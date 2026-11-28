@@ -20,7 +20,7 @@ const json = JSON.parse(
 /** proposed null = 변경 전과 동일(유지) */
 const META = /** @type {Record<number, RowMeta>} */ ({
   1: { tag: 'action', likert: 'action', proposed: '흠을 잡기보다, 잘한 점이나 장점을 칭찬하곤 한다.' },
-  2: { tag: 'effort', likert: 'action', proposed: '인정이나 예외보다, 정해진 규칙과 절차대로 정확히 맞추려 한다.' },
+  2: { tag: 'effort', likert: 'action', proposed: '업무나 일상에서 특별히 봐주기보다, 정해진 절차와 기준을 그대로 맞추려 한다.' },
   3: { tag: 'state', likert: 'agree', proposed: '나 자신의 성격과 삶의 방식을, 있는 그대로 받아들이고 아낀다.' },
   4: {
     tag: 'action',
