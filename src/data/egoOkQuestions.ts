@@ -38,7 +38,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 15, text: "누군가의 잘나가는 모습에,\n잠깐이나마 부러움을 느끼곤 한다.", readingText: "누군가의 잘나가는 모습에,\n잠깐이나마 부러움을 느끼곤 한다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_lie", scaleKind: 'validity' },
   { no: 16, text: "의견이 엇갈리면,\n상대와 조금씩 양보해 맞추려는 편이다.", readingText: "의견이 엇갈리면,\n상대와 조금씩 양보해 맞추려는 편이다.", code: "EA", egoIndex: 18, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
   { no: 17, text: "해야 할 일이 있어도,\n기분에 따라 미루거나 바꿔 버리곤 한다.", readingText: "해야 할 일이 있어도,\n기분에 따라 미루거나 바꿔 버리곤 한다.", code: "DB", egoIndex: 8, okIndex: null, scaleType: "fc_negative", scaleKind: 'egogram' },
-  { no: 18, text: "평소에 다른 사람이 자신의 뜻을 당당히 말하는 것은,\n바람직하다고 본다.", readingText: "평소에 다른 사람이 자신의 뜻을 당당히 말하는 것은,\n바람직하다고 본다.", code: "BC", egoIndex: null, okIndex: 25, scaleType: "u_plus", scaleKind: 'okgram' },
+  { no: 18, text: "평소에 다른 사람이 자신의 뜻을,\n당당히 말하는 것은 바람직하다고 본다.", readingText: "평소에 다른 사람이 자신의 뜻을,\n당당히 말하는 것은 바람직하다고 본다.", code: "BC", egoIndex: null, okIndex: 25, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 19, text: "어릴 적,\n든든하게 받쳐 주는 관계가 없었다고 생각한다.", readingText: "어릴 적,\n든든하게 받쳐 주는 관계가 없었다고 생각한다.", code: "EC", egoIndex: null, okIndex: 4, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 20, text: "남들의 뚜렷한 성과나 좋은 결과에,\n선뜻 인정하고 칭찬해 주기가 어려운 편이다.", readingText: "남들의 뚜렷한 성과나 좋은 결과에,\n선뜻 인정하고 칭찬해 주기가 어려운 편이다.", code: "AC", egoIndex: null, okIndex: 37, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 21, text: "이야기할 때,\n상대 말에 귀 기울이고 마음을 헤아려 주는 편이다.", readingText: "이야기할 때,\n상대 말에 귀 기울이고 마음을 헤아려 주는 편이다.", code: "BA", egoIndex: 12, okIndex: null, scaleType: "np_positive", scaleKind: 'egogram' },
