@@ -588,57 +588,37 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const QUESTION_FRAME_HEIGHT = 112;
 
-  const QUESTION_ENTER_DURATION = 0.54;
-  const QUESTION_EXIT_DURATION = 1.12;
-  // 기존 글이 사라지기 시작한 직후 새 글이 등장 (mode="sync"로 겹쳐 재생)
-  const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.1;
+  const QUESTION_ENTER_DURATION = 0.48;
+  const QUESTION_EXIT_DURATION = 0.42;
+  const QUESTION_SLIDE_PX = 80;
+  // 기존 글이 왼쪽으로 빠져나가기 시작한 직후 새 글이 오른쪽에서 진입 (mode="sync")
+  const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.12;
 
-  // 등장은 시작부터 끝까지 일정한 속도
-  const QUESTION_ENTER_EASE = 'linear' as const;
-  const QUESTION_EXIT_EASE: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
+  const QUESTION_ENTER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+  const QUESTION_EXIT_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
-  const variants = {
+  const questionTextVariants = {
     enter: (dir: number) => ({
-      y: dir > 0 ? -32 : 32,
+      x: dir >= 0 ? QUESTION_SLIDE_PX : -QUESTION_SLIDE_PX,
       opacity: 0,
-      scale: 0.9,
-      filter: 'blur(6px)',
     }),
     center: {
-      y: 0,
+      x: 0,
       opacity: 1,
-      scale: 1,
-      filter: 'blur(0px)',
       transition: {
         duration: QUESTION_ENTER_DURATION,
         ease: QUESTION_ENTER_EASE,
         delay: QUESTION_ENTER_DELAY,
       },
     },
-    exit: (dir: number) => {
-      // 답변 선택(전진) 시 아래로 퇴장, 이전 문항(후진) 시 위로 퇴장
-      const sign = dir > 0 ? 1 : -1;
-      return {
-        y: [0, sign * 96],
-        opacity: [1, 0],
-        scale: 1,
-        filter: ['blur(0px)', 'blur(1px)'],
-        transition: {
-          y: {
-            duration: QUESTION_EXIT_DURATION,
-            ease: QUESTION_EXIT_EASE,
-          },
-          opacity: {
-            duration: QUESTION_EXIT_DURATION,
-            ease: QUESTION_EXIT_EASE,
-          },
-          filter: {
-            duration: QUESTION_EXIT_DURATION,
-            ease: QUESTION_EXIT_EASE,
-          },
-        },
-      };
-    },
+    exit: (dir: number) => ({
+      x: dir >= 0 ? -QUESTION_SLIDE_PX : QUESTION_SLIDE_PX,
+      opacity: 0,
+      transition: {
+        duration: QUESTION_EXIT_DURATION,
+        ease: QUESTION_EXIT_EASE,
+      },
+    }),
   };
 
   // 포털 상담(코드) 전용: accessCode 없이 직접 접근 차단 (로컬 메뉴 테스트는 예외)
@@ -829,32 +809,38 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                 className={`${v.questionCard} relative mb-10 min-h-[112px] overflow-hidden ${isEgoOkFlow ? 'min-h-[136px] !backdrop-blur-none !shadow-none' : ''}`}
                 style={{ height: isEgoOkFlow ? Math.max(QUESTION_FRAME_HEIGHT, 136) : QUESTION_FRAME_HEIGHT }}
               >
-                {isEgoOkFlow && isEgoOkQuestion(selectedQuestions[currentQuestion]) ? (
-                  <h2
-                    key={currentQuestion}
-                    className="absolute inset-0 flex items-center justify-center px-5 py-4 text-center font-[inherit] tracking-normal [transform:none]"
-                  >
-                    <EgoOkQuestionReading
-                      readingText={
-                        selectedQuestions[currentQuestion].readingText ?? selectedQuestions[currentQuestion].text
-                      }
-                    />
-                  </h2>
-                ) : (
-                  <AnimatePresence initial={false} mode="sync" custom={direction}>
+                <AnimatePresence initial={false} mode="sync" custom={direction}>
+                  {isEgoOkFlow && isEgoOkQuestion(selectedQuestions[currentQuestion]) ? (
                     <motion.h2
                       key={currentQuestion}
                       custom={direction}
-                      variants={variants}
+                      variants={questionTextVariants}
                       initial="enter"
                       animate="center"
                       exit="exit"
-                      className={`absolute inset-0 flex items-center justify-center px-4 py-3 text-center will-change-[transform,opacity,filter] text-xl leading-relaxed ${uiTheme === 'portal' ? 'text-white font-semibold tracking-tight' : 'text-slate-50 font-semibold'}`}
+                      className="absolute inset-0 flex items-center justify-center px-5 py-4 text-center font-[inherit] tracking-normal will-change-[transform,opacity]"
+                    >
+                      <EgoOkQuestionReading
+                        readingText={
+                          selectedQuestions[currentQuestion].readingText ??
+                          selectedQuestions[currentQuestion].text
+                        }
+                      />
+                    </motion.h2>
+                  ) : (
+                    <motion.h2
+                      key={currentQuestion}
+                      custom={direction}
+                      variants={questionTextVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      className={`absolute inset-0 flex items-center justify-center px-4 py-3 text-center will-change-[transform,opacity] text-xl leading-relaxed ${uiTheme === 'portal' ? 'text-white font-semibold tracking-tight' : 'text-slate-50 font-semibold'}`}
                     >
                       {selectedQuestions[currentQuestion].text}
                     </motion.h2>
-                  </AnimatePresence>
-                )}
+                  )}
+                </AnimatePresence>
               </div>
               
               <div className="flex flex-col gap-5">
