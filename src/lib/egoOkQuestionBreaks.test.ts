@@ -1,6 +1,7 @@
 import {
   applyBalancedTwoLineBreak,
   applyCommaBreakForTwoLines,
+  applyCommaParagraphReflow,
   countCommaSpaces,
 } from '@/lib/egoOkQuestionBreaks';
 
@@ -18,5 +19,11 @@ describe('egoOkQuestionBreaks', () => {
     const out = applyBalancedTwoLineBreak(text, 22);
     expect(out).toContain('\n');
     expect(out!.split('\n')).toHaveLength(2);
+  });
+
+  it('prefers comma two-line even when short', () => {
+    const text = '평소 다른 사람을 볼 때, 단점보다 장점을 먼저 칭찬하는 편이다.';
+    const out = applyCommaParagraphReflow(text, 42);
+    expect(out).toBe('평소 다른 사람을 볼 때,\n단점보다 장점을 먼저 칭찬하는 편이다.');
   });
 });

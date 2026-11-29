@@ -78,3 +78,87 @@ export function estimateCharsPerLine(widthPx: number): number {
   if (widthPx <= 0) return 42;
   return Math.max(14, Math.floor(widthPx / 19));
 }
+
+function commaSegments(text: string): string[] {
+  const parts = text.split(', ');
+  if (parts.length === 1) return [text];
+  return parts.map((p, i) => (i < parts.length - 1 ? `${p},` : p));
+}
+
+function splitTwoBalancedAtSpace(text: string, lineMax: number): string {
+  let bestAt = -1;
+  let bestDiff = Infinity;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] !== ' ') continue;
+    const line1Len = i;
+    const line2Len = text.length - i - 1;
+    if (!line1Len || !line2Len) continue;
+    if (line1Len > lineMax || line2Len > lineMax) continue;
+    const diff = Math.abs(line1Len - line2Len);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestAt = i;
+    }
+  }
+  if (bestAt < 0) {
+    const mid = Math.floor(text.length / 2);
+    const space = text.indexOf(' ', mid);
+    if (space > 0) return `${text.slice(0, space)}\n${text.slice(space + 1)}`;
+    return text;
+  }
+  return `${text.slice(0, bestAt)}\n${text.slice(bestAt + 1)}`;
+}
+
+/**
+ * 쉼표 단위로 2줄을 우선 구성하고, 줄당 lineMax를 넘으면 3줄 이상(의미 단위 유지).
+ * 저장 빌드와 동일 규칙 — `scripts/ego-ok-reading-wrap.mjs`
+ */
+export function applyCommaParagraphReflow(text: string, lineMax: number): string {
+  const collapsed = collapseOptionalLineBreaks(text);
+  if (lineMax < 8) return collapsed;
+
+  const indices = commaSpaceIndices(collapsed);
+  if (indices.length === 1) {
+    const c = indices[0];
+    const line1 = collapsed.slice(0, c + 1);
+    const line2 = collapsed.slice(c + 2);
+    if (line1.length <= lineMax && line2.length <= lineMax) {
+      return breakAfterCommaAt(collapsed, c);
+    }
+  } else if (indices.length > 1) {
+    let bestComma = -1;
+    let bestDiff = Infinity;
+    for (const c of indices) {
+      const line1 = collapsed.slice(0, c + 1);
+      const line2 = collapsed.slice(c + 2);
+      if (line1.length > lineMax || line2.length > lineMax) continue;
+      const diff = Math.abs(line1.length - line2.length);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestComma = c;
+      }
+    }
+    if (bestComma >= 0) return breakAfterCommaAt(collapsed, bestComma);
+  }
+
+  const segments = commaSegments(collapsed);
+  if (segments.length === 1) {
+    if (collapsed.length <= lineMax) return collapsed;
+    return splitTwoBalancedAtSpace(collapsed, lineMax);
+  }
+
+  const lines: string[] = [];
+  let current = '';
+  for (const seg of segments) {
+    const joiner = current ? ' ' : '';
+    const candidate = `${current}${joiner}${seg}`;
+    if (!current || candidate.length <= lineMax) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = seg;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.join('\n');
+}

@@ -2,12 +2,10 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
-  applyBalancedTwoLineBreak,
-  applyCommaBreakForTwoLines,
+  applyCommaParagraphReflow,
   applyOptionalLineBreaks,
   collapseOptionalLineBreaks,
   estimateCharsPerLine,
-  hasOptionalLineBreak,
 } from '@/lib/egoOkQuestionBreaks';
 
 /** h2 전역 tracking-tight·가는 글꼴 합성으로 한글이 겹쳐 보이지 않도록 인라인으로 고정 */
@@ -83,42 +81,18 @@ export function measureLineCountOffscreen(widthPx: number, textWithBreaks: strin
   return Math.max(1, lines);
 }
 
-function resolveTwoLineDisplay(widthPx: number, flowText: string): string {
-  const lineMax = estimateCharsPerLine(widthPx);
-  const commaBreak = applyCommaBreakForTwoLines(flowText);
-  if (commaBreak) {
-    const commaLines = measureLineCountOffscreen(widthPx, commaBreak);
-    if (commaLines < MIN_LINES_TO_STRIP) {
-      return commaBreak;
-    }
-  }
-  const balanced = applyBalancedTwoLineBreak(flowText, lineMax);
-  if (balanced) {
-    const balancedLines = measureLineCountOffscreen(widthPx, balanced);
-    if (balancedLines < MIN_LINES_TO_STRIP) {
-      return balanced;
-    }
-  }
-  return flowText;
-}
-
-/** 쉼표 뒤 줄바꿈 우선; 화면상 3줄 이상이면 쉼표 줄바꿈 없이 2줄(단어 경계) */
+/** 저장된 줄바꿈 우선; 좁은 화면에서는 쉼표·단락 단위로 2줄(필요 시 3줄 이상) 재배치 */
 function resolveReadingDisplayText(widthPx: number, readingText: string): string {
-  const withBreaks = applyOptionalLineBreaks(readingText);
   const flowText = collapseOptionalLineBreaks(readingText);
-  const hasBreak = hasOptionalLineBreak(readingText);
+  const lineMax = estimateCharsPerLine(widthPx);
+  const stored = applyOptionalLineBreaks(readingText);
 
-  let text = hasBreak ? withBreaks : flowText;
-  if (hasBreak && measureLineCountOffscreen(widthPx, withBreaks) >= MIN_LINES_TO_STRIP) {
-    text = flowText;
+  const storedLines = measureLineCountOffscreen(widthPx, stored);
+  if (stored.includes('\n') && storedLines < MIN_LINES_TO_STRIP) {
+    return stored;
   }
 
-  const lines = measureLineCountOffscreen(widthPx, text);
-  if (lines >= MIN_LINES_TO_STRIP || lines >= 2) {
-    return resolveTwoLineDisplay(widthPx, flowText);
-  }
-
-  return text;
+  return applyCommaParagraphReflow(flowText, lineMax);
 }
 
 function LineBlocks({ text }: { text: string }) {
