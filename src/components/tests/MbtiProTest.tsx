@@ -588,35 +588,62 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const QUESTION_FRAME_HEIGHT = 112;
 
-  const QUESTION_ENTER_DURATION = 0.48;
-  const QUESTION_EXIT_DURATION = 0.42;
-  /** 문항 카드 안: 퇴장은 아래(또는 이전 시 위), 등장은 위(또는 이전 시 아래)에서 중앙으로 */
-  const QUESTION_SLIDE_Y = 56;
-  const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.12;
+  const QUESTION_ENTER_DURATION = 0.52;
+  const QUESTION_EXIT_DURATION = 0.46;
+  /** 다음 문항: 퇴장 왼쪽(빠르게 시작·느리게 끝), 등장 오른쪽→중앙(느리게 시작·빠르게 끝), 스케일 100↔50% */
+  const QUESTION_SLIDE_X = 84;
+  const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.1;
 
-  const QUESTION_ENTER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-  const QUESTION_EXIT_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
+  /** ease-out — 빠르게 시작, 서서히 멈춤 (퇴장) */
+  const QUESTION_EXIT_EASE: [number, number, number, number] = [0, 0, 0.2, 1];
+  /** ease-in — 느리게 시작, 빠르게 도착 (등장) */
+  const QUESTION_ENTER_EASE: [number, number, number, number] = [0.4, 0, 1, 1];
 
   const questionTextVariants = {
     enter: (dir: number) => ({
-      y: dir >= 0 ? -QUESTION_SLIDE_Y : QUESTION_SLIDE_Y,
+      x: dir >= 0 ? QUESTION_SLIDE_X : -QUESTION_SLIDE_X,
       opacity: 0,
+      scale: 0.5,
     }),
     center: {
-      y: 0,
+      x: 0,
       opacity: 1,
+      scale: 1,
       transition: {
-        duration: QUESTION_ENTER_DURATION,
-        ease: QUESTION_ENTER_EASE,
-        delay: QUESTION_ENTER_DELAY,
+        x: {
+          duration: QUESTION_ENTER_DURATION,
+          ease: QUESTION_ENTER_EASE,
+          delay: QUESTION_ENTER_DELAY,
+        },
+        opacity: {
+          duration: QUESTION_ENTER_DURATION,
+          ease: QUESTION_ENTER_EASE,
+          delay: QUESTION_ENTER_DELAY,
+        },
+        scale: {
+          duration: QUESTION_ENTER_DURATION,
+          ease: QUESTION_ENTER_EASE,
+          delay: QUESTION_ENTER_DELAY,
+        },
       },
     },
     exit: (dir: number) => ({
-      y: dir >= 0 ? QUESTION_SLIDE_Y : -QUESTION_SLIDE_Y,
+      x: dir >= 0 ? -QUESTION_SLIDE_X : QUESTION_SLIDE_X,
       opacity: 0,
+      scale: 0.5,
       transition: {
-        duration: QUESTION_EXIT_DURATION,
-        ease: QUESTION_EXIT_EASE,
+        x: {
+          duration: QUESTION_EXIT_DURATION,
+          ease: QUESTION_EXIT_EASE,
+        },
+        opacity: {
+          duration: QUESTION_EXIT_DURATION,
+          ease: QUESTION_EXIT_EASE,
+        },
+        scale: {
+          duration: QUESTION_EXIT_DURATION,
+          ease: QUESTION_EXIT_EASE,
+        },
       },
     }),
   };
