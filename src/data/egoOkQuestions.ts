@@ -27,7 +27,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 4, text: "함께하다가 의견이 서로 갈릴 때,\n상대보다 내가 맞다고 끝까지 주장하는 편이다.", readingText: "함께하다가 의견이 서로 갈릴 때,\n상대보다 내가 맞다고 끝까지 주장하는 편이다.", code: "AB", egoIndex: 2, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
   { no: 5, text: "대화나 일을 할 때 의견이 달라도,\n서로 생각이 다를 수 있다고 받아들이는 편이다.", readingText: "대화나 일을 할 때 의견이 달라도,\n서로 생각이 다를 수 있다고 받아들이는 편이다.", code: "BC", egoIndex: null, okIndex: 8, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 6, text: "주변 시선이 신경 쓰여,\n사소한 행동도 지나치게 조심하는 편이다.", readingText: "주변 시선이 신경 쓰여,\n사소한 행동도 지나치게 조심하는 편이다.", code: "EB", egoIndex: 11, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
-  { no: 7, text: "사람들과 어울릴 때,\n속마음을 숨기기보다 편하게 웃고 즐기는 편이다.", readingText: "사람들과 어울릴 때,\n속마음을 숨기기보다 편하게 웃고 즐기는 편이다.", code: "DA", egoIndex: 4, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
+  { no: 7, text: "사람들과 함께 어울릴 때,\n속마음을 숨기기보다 웃고 즐기는 편이다.", readingText: "사람들과 함께 어울릴 때,\n속마음을 숨기기보다 웃고 즐기는 편이다.", code: "DA", egoIndex: 4, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
   { no: 8, text: "사람들에게 호감이나 좋은 인상을 주지 못한다고,\n느낄 때가 많다.", readingText: "사람들에게 호감이나 좋은 인상을 주지 못한다고,\n느낄 때가 많다.", code: "EC", egoIndex: null, okIndex: 2, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 9, text: "낯선 사람을 잠깐 만나도,\n금방 그 사람 성격을 거의 다 안다고 느낀다.", readingText: "낯선 사람을 잠깐 만나도,\n금방 그 사람 성격을 거의 다 안다고 느낀다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_infreq", scaleKind: 'validity' },
   { no: 10, text: "평소에 남들의 사소한 실수나 약속 어김이 보이면,\n대충 넘기거나 용서하기 어렵다.", readingText: "평소에 남들의 사소한 실수나 약속 어김이 보이면,\n대충 넘기거나 용서하기 어렵다.", code: "AC", egoIndex: null, okIndex: 36, scaleType: "u_minus", scaleKind: 'okgram' },
