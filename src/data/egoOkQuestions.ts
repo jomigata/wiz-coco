@@ -45,7 +45,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 22, text: "사람을 대하거나 일을 선택할 때,\n손해와 이익을 철저히 따져보는 편이다.", readingText: "사람을 대하거나 일을 선택할 때,\n손해와 이익을 철저히 따져보는 편이다.", code: "CB", egoIndex: 9, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
   { no: 23, text: "현실에만 안주하지 않고,\n더 높은 목표를 향해 꾸준히 노력하는 편이다.", readingText: "현실에만 안주하지 않고,\n더 높은 목표를 향해 꾸준히 노력하는 편이다.", code: "AA", egoIndex: 6, okIndex: null, scaleType: "cp_positive", scaleKind: 'egogram' },
   { no: 24, text: "힘들거나 곤란할 때,\n스스로보다 누군가에게 의지하고 싶어진다.", readingText: "힘들거나 곤란할 때,\n스스로보다 누군가에게 의지하고 싶어진다.", code: "EB", egoIndex: 17, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
-  { no: 25, text: "가까운 사람들이,\n나와 있으면 의지가 된다고 말하는 편이다.", readingText: "가까운 사람들이,\n나와 있으면 의지가 된다고 말하는 편이다.", code: "DC", egoIndex: null, okIndex: 10, scaleType: "i_plus", scaleKind: 'okgram' },
+  { no: 25, text: "가까운 사람들이 나와 있을 때,\n나를 믿고 의지가 된다고 말하는 편이다.", readingText: "가까운 사람들이 나와 있을 때,\n나를 믿고 의지가 된다고 말하는 편이다.", code: "DC", egoIndex: null, okIndex: 10, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 26, text: "살면서 기쁨이나 분노를,\n마음 깊이 느껴본 적이 거의 없다.", readingText: "살면서 기쁨이나 분노를,\n마음 깊이 느껴본 적이 거의 없다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_infreq", scaleKind: 'validity' },
   { no: 27, text: "남이 잘되면,\n내 일처럼 기분이 좋아지는 편이다.", readingText: "남이 잘되면,\n내 일처럼 기분이 좋아지는 편이다.", code: "BC", egoIndex: null, okIndex: 28, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 28, text: "다른 사람 눈치나 규칙보다,\n내가 편한 방식을 먼저 택하는 편이다.", readingText: "다른 사람 눈치나 규칙보다,\n내가 편한 방식을 먼저 택하는 편이다.", code: "DB", egoIndex: 16, okIndex: null, scaleType: "fc_negative", scaleKind: 'egogram' },
