@@ -590,8 +590,8 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const QUESTION_ENTER_DURATION = 0.48;
   const QUESTION_EXIT_DURATION = 0.42;
-  const QUESTION_SLIDE_PX = 80;
-  // 기존 글이 왼쪽으로 빠져나가기 시작한 직후 새 글이 오른쪽에서 진입 (mode="sync")
+  /** 문항 카드 안: 퇴장은 아래(또는 이전 시 위), 등장은 위(또는 이전 시 아래)에서 중앙으로 */
+  const QUESTION_SLIDE_Y = 56;
   const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.12;
 
   const QUESTION_ENTER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -599,11 +599,11 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const questionTextVariants = {
     enter: (dir: number) => ({
-      x: dir >= 0 ? QUESTION_SLIDE_PX : -QUESTION_SLIDE_PX,
+      y: dir >= 0 ? -QUESTION_SLIDE_Y : QUESTION_SLIDE_Y,
       opacity: 0,
     }),
     center: {
-      x: 0,
+      y: 0,
       opacity: 1,
       transition: {
         duration: QUESTION_ENTER_DURATION,
@@ -612,7 +612,7 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
       },
     },
     exit: (dir: number) => ({
-      x: dir >= 0 ? -QUESTION_SLIDE_PX : QUESTION_SLIDE_PX,
+      y: dir >= 0 ? QUESTION_SLIDE_Y : -QUESTION_SLIDE_Y,
       opacity: 0,
       transition: {
         duration: QUESTION_EXIT_DURATION,
