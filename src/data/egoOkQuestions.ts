@@ -54,7 +54,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 31, text: "문제가 헷갈리거나 꼬이면,\n느낌보다 사실과 근거를 먼저 따져 보는 편이다.", readingText: "문제가 헷갈리거나 꼬이면,\n느낌보다 사실과 근거를 먼저 따져 보는 편이다.", code: "CA", egoIndex: 19, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
   { no: 32, text: "가정이나 일터에서,\n남의 일에 자주 끼어들어 참견하는 편이다.", readingText: "가정이나 일터에서,\n남의 일에 자주 끼어들어 참견하는 편이다.", code: "BB", egoIndex: 14, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 33, text: "새로운 것을 보면 호기심이 들어,\n직접 시도해 보고 싶어진다.", readingText: "새로운 것을 보면 호기심이 들어,\n직접 시도해 보고 싶어진다.", code: "DA", egoIndex: 10, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
-  { no: 34, text: "여럿이 함께 일할 때,\n내가 방향과 진행 속도를 잡아 가는 편이다. ", readingText: "여럿이 함께 일할 때,\n내가 방향과 진행 속도를 잡아 가는 편이다. ", code: "AB", egoIndex: 31, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
+  { no: 34, text: "함께 일하는 자리에서는,\n흐름과 속도를 내가 이끄는 편이다.", readingText: "함께 일하는 자리에서는,\n흐름과 속도를 내가 이끄는 편이다.", code: "AB", egoIndex: 31, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
   { no: 35, text: "일이나 결정에 있어서 내 방식이 더 낫다고 느껴도,\n억지로 따르게 하지 않는 편이다.", readingText: "일이나 결정에 있어서 내 방식이 더 낫다고 느껴도,\n억지로 따르게 하지 않는 편이다.", code: "BC", egoIndex: null, okIndex: 18, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 36, text: "서운한 일이 있어도,\n말로 풀지 못하고 혼자 마음에 담아 두는 편이다.", readingText: "서운한 일이 있어도,\n말로 풀지 못하고 혼자 마음에 담아 두는 편이다.", code: "EB", egoIndex: 29, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
   { no: 37, text: "맡은 일이 생기면,\n스스로 잘 이끌 수 있다고 믿는 편이다.", readingText: "맡은 일이 생기면,\n스스로 잘 이끌 수 있다고 믿는 편이다.", code: "DC", egoIndex: null, okIndex: 11, scaleType: "i_plus", scaleKind: 'okgram' },
