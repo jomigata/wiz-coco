@@ -1,8 +1,5 @@
 import type { CSSProperties } from 'react';
 
-/** 의미 단위(줄) 사이 간격 — 줄 높이(line-height)와 별도 */
-export const EGO_OK_READING_LINE_GAP_EM = 0.42;
-
 export const EGO_OK_READING_FONT_PX = 18;
 export const EGO_OK_READING_FONT_PX_SM = 19;
 

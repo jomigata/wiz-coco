@@ -10,7 +10,6 @@ import {
 import {
   EGO_OK_READING_FONT_PX,
   EGO_OK_READING_LINE_CLASS,
-  EGO_OK_READING_LINE_GAP_EM,
   EGO_OK_READING_WRAPPER_CLASS,
   egoOkReadingTextStyle,
 } from '@/lib/egoOkQuestionReadingStyles';
@@ -51,29 +50,19 @@ export function measureLineCountOffscreen(widthPx: number, textWithBreaks: strin
     ...egoOkReadingTextStyle(EGO_OK_READING_FONT_PX),
   });
 
-  const stack = document.createElement('div');
-  Object.assign(stack.style, {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: `${EGO_OK_READING_LINE_GAP_EM}em`,
-    width: '100%',
-  });
-
   const formatted = formatCommaSpacing(textWithBreaks);
   for (const segment of formatted.split('\n')) {
     const line = document.createElement('div');
     line.className = EGO_OK_READING_LINE_CLASS;
     line.textContent = segment;
-    stack.appendChild(line);
+    probe.appendChild(line);
   }
 
-  probe.appendChild(stack);
   host.appendChild(probe);
   document.body.appendChild(host);
 
   let lines = 0;
-  stack.querySelectorAll('div').forEach((line) => {
+  probe.querySelectorAll('div').forEach((line) => {
     const textNode = line.firstChild;
     if (textNode && textNode.nodeType === Node.TEXT_NODE) {
       lines += countTextNodeLines(textNode as Text);
@@ -98,24 +87,16 @@ function resolveReadingDisplayText(widthPx: number, readingText: string): string
   return applyCommaParagraphReflow(flowText, lineMax);
 }
 
-const STACK_STYLE: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: `${EGO_OK_READING_LINE_GAP_EM}em`,
-  width: '100%',
-};
-
 function LineBlocks({ text }: { text: string }) {
   const lines = formatCommaSpacing(text).split('\n');
   return (
-    <div style={STACK_STYLE}>
+    <>
       {lines.map((line, index) => (
         <div key={`${index}-${line.slice(0, 16)}`} className={EGO_OK_READING_LINE_CLASS}>
           {line}
         </div>
       ))}
-    </div>
+    </>
   );
 }
 
