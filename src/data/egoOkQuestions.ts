@@ -35,7 +35,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 12, text: "가까운 사람이 실수하지 않도록,\n미리 챙겨 알려 주는 편이다.", readingText: "가까운 사람이 실수하지 않도록,\n미리 챙겨 알려 주는 편이다.", code: "BB", egoIndex: 7, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 13, text: "내가 속한 곳에서,\n내 역할을 다하며 기여하고 있다고 느낀다.", readingText: "내가 속한 곳에서,\n내 역할을 다하며 기여하고 있다고 느낀다.", code: "DC", egoIndex: null, okIndex: 6, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 14, text: "가까운 사람의 행동이나 일에,\n쓴소리나 지적을 쉽게 하는 편이다.", readingText: "가까운 사람의 행동이나 일에,\n쓴소리나 지적을 쉽게 하는 편이다.", code: "AB", egoIndex: 24, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
-  { no: 15, text: "누군가 잘나가는 모습을 볼 때,\n잠깐 부러움을 느낄 때가 있다.", readingText: "누군가 잘나가는 모습을 볼 때,\n잠깐 부러움을 느낄 때가 있다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_lie", scaleKind: 'validity' },
+  { no: 15, text: "누군가의 잘나가는 모습을 보면,\n잠깐이나마 부러움을 느끼곤 한다.", readingText: "누군가의 잘나가는 모습을 보면,\n잠깐이나마 부러움을 느끼곤 한다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_lie", scaleKind: 'validity' },
   { no: 16, text: "의견이 엇갈리면,\n양쪽이 조금씩 양보해 맞추려는 편이다.", readingText: "의견이 엇갈리면,\n양쪽이 조금씩 양보해 맞추려는 편이다.", code: "EA", egoIndex: 18, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
   { no: 17, text: "해야 할 일이 있어도,\n기분에 따라 미루거나 바꿔 버리는 편이다.", readingText: "해야 할 일이 있어도,\n기분에 따라 미루거나 바꿔 버리는 편이다.", code: "DB", egoIndex: 8, okIndex: null, scaleType: "fc_negative", scaleKind: 'egogram' },
   { no: 18, text: "평소에 다른 사람이 자신의 뜻을 당당히 말하는 것은,\n바람직하다고 본다.", readingText: "평소에 다른 사람이 자신의 뜻을 당당히 말하는 것은,\n바람직하다고 본다.", code: "BC", egoIndex: null, okIndex: 25, scaleType: "u_plus", scaleKind: 'okgram' },
