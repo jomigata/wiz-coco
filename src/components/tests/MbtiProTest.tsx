@@ -590,8 +590,8 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const QUESTION_ENTER_DURATION = 0.52;
   const QUESTION_EXIT_DURATION = 0.46;
-  /** 다음 문항: 블록 좌·우 끝(±100% 너비)에서 시작·퇴장, 스케일 100↔50% */
-  const QUESTION_SLIDE_EXIT = '100%' as const;
+  /** 다음 문항: 퇴장은 상단, 등장은 하단(이전은 반대). 세로 ±100% + 스케일 100↔50% */
+  const QUESTION_SLIDE_OFFSET = '100%' as const;
   const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.1;
 
   /** ease-out — 빠르게 시작, 서서히 멈춤 (퇴장) */
@@ -601,16 +601,16 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const questionTextVariants = {
     enter: (dir: number) => ({
-      x: dir >= 0 ? QUESTION_SLIDE_EXIT : `-${QUESTION_SLIDE_EXIT}`,
+      y: dir >= 0 ? QUESTION_SLIDE_OFFSET : `-${QUESTION_SLIDE_OFFSET}`,
       opacity: 0,
       scale: 0.5,
     }),
     center: {
-      x: 0,
+      y: 0,
       opacity: 1,
       scale: 1,
       transition: {
-        x: {
+        y: {
           duration: QUESTION_ENTER_DURATION,
           ease: QUESTION_ENTER_EASE,
           delay: QUESTION_ENTER_DELAY,
@@ -628,11 +628,11 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
       },
     },
     exit: (dir: number) => ({
-      x: dir >= 0 ? `-${QUESTION_SLIDE_EXIT}` : QUESTION_SLIDE_EXIT,
+      y: dir >= 0 ? `-${QUESTION_SLIDE_OFFSET}` : QUESTION_SLIDE_OFFSET,
       opacity: 0,
       scale: 0.5,
       transition: {
-        x: {
+        y: {
           duration: QUESTION_EXIT_DURATION,
           ease: QUESTION_EXIT_EASE,
         },
