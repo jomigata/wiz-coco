@@ -39,7 +39,7 @@
 
 ## 검사 화면 타이포 (가독성)
 
-`src/lib/egoOkQuestionReadingStyles.ts` — Noto Sans KR(`font-sans`), **500** 굵기, `line-height: 1.82`, 자간 `0.018em`, 어간 `0.06em`, 쉼표 뒤 U+2009. 의미 줄 사이 **추가 gap 없음**(이전과 동일, `line-height`만).
+`src/lib/egoOkQuestionReadingStyles.ts` — Noto Sans KR(`font-sans`), **400** 굵기 + 약한 `text-shadow`, `line-height: 1.82`, 자간 `0.018em`, 어간 `0.06em`, 쉼표 뒤 U+2009. 의미 줄 사이 **추가 gap 없음**.
 
 ## 갱신
 
