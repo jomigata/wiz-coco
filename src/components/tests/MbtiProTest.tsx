@@ -826,14 +826,13 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
             <div className="text-center mb-3">
               <div
-                className={`${v.questionCard} relative mb-10 min-h-[112px] overflow-hidden ${isEgoOkFlow ? 'min-h-[128px] !backdrop-blur-none !shadow-none' : ''}`}
-                style={{ height: isEgoOkFlow ? Math.max(QUESTION_FRAME_HEIGHT, 128) : QUESTION_FRAME_HEIGHT }}
+                className={`${v.questionCard} relative mb-10 min-h-[112px] overflow-hidden ${isEgoOkFlow ? 'min-h-[136px] !backdrop-blur-none !shadow-none' : ''}`}
+                style={{ height: isEgoOkFlow ? Math.max(QUESTION_FRAME_HEIGHT, 136) : QUESTION_FRAME_HEIGHT }}
               >
                 {isEgoOkFlow && isEgoOkQuestion(selectedQuestions[currentQuestion]) ? (
                   <h2
                     key={currentQuestion}
-                    className="absolute inset-0 flex items-center justify-center px-4 py-3 text-center font-normal tracking-normal [transform:none]"
-                    style={{ letterSpacing: '0px', fontWeight: 400 }}
+                    className="absolute inset-0 flex items-center justify-center px-5 py-4 text-center font-[inherit] tracking-normal [transform:none]"
                   >
                     <EgoOkQuestionReading
                       readingText={

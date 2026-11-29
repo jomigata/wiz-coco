@@ -76,7 +76,7 @@ export function applyBalancedTwoLineBreak(text: string, lineMax: number): string
 /** 뷰포트 너비(17px 고딕) 기준 대략적 한 줄 글자 수 */
 export function estimateCharsPerLine(widthPx: number): number {
   if (widthPx <= 0) return 42;
-  return Math.max(14, Math.floor(widthPx / 19));
+  return Math.max(14, Math.floor(widthPx / 20));
 }
 
 function commaSegments(text: string): string[] {

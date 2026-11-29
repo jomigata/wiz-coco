@@ -7,22 +7,17 @@ import {
   collapseOptionalLineBreaks,
   estimateCharsPerLine,
 } from '@/lib/egoOkQuestionBreaks';
-
-/** h2 전역 tracking-tight·가는 글꼴 합성으로 한글이 겹쳐 보이지 않도록 인라인으로 고정 */
-const TEXT_STYLE: CSSProperties = {
-  letterSpacing: '0px',
-  fontWeight: 400,
-  fontSynthesis: 'none',
-  lineHeight: 1.7,
-  WebkitFontSmoothing: 'auto',
-  textRendering: 'auto',
-};
-
-const WRAPPER_CLASS =
-  "mx-auto w-full max-w-[min(100%,38rem)] font-['Malgun_Gothic','Apple_SD_Gothic_Neo','Noto_Sans_KR',sans-serif] text-[17px] text-slate-50 sm:text-[18px]";
+import {
+  EGO_OK_READING_FONT_PX,
+  EGO_OK_READING_LINE_CLASS,
+  EGO_OK_READING_LINE_GAP_EM,
+  EGO_OK_READING_WRAPPER_CLASS,
+  egoOkReadingTextStyle,
+} from '@/lib/egoOkQuestionReadingStyles';
 
 const MIN_LINES_TO_STRIP = 3;
 
+/** 쉼표 뒤는 얇은 공백(U+2009), 쉼표 앞 일반 공백은 유지 */
 function formatCommaSpacing(text: string): string {
   return text.replace(/, /g, ',\u2009');
 }
@@ -49,28 +44,36 @@ export function measureLineCountOffscreen(widthPx: number, textWithBreaks: strin
   });
 
   const probe = document.createElement('div');
-  probe.className = WRAPPER_CLASS;
+  probe.className = `${EGO_OK_READING_WRAPPER_CLASS} text-center`;
   Object.assign(probe.style, {
     width: `${widthPx}px`,
     textAlign: 'center',
-    letterSpacing: '0px',
-    fontWeight: '400',
-    lineHeight: '1.7',
-    fontSize: '17px',
+    ...egoOkReadingTextStyle(EGO_OK_READING_FONT_PX),
+  });
+
+  const stack = document.createElement('div');
+  Object.assign(stack.style, {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: `${EGO_OK_READING_LINE_GAP_EM}em`,
+    width: '100%',
   });
 
   const formatted = formatCommaSpacing(textWithBreaks);
   for (const segment of formatted.split('\n')) {
     const line = document.createElement('div');
+    line.className = EGO_OK_READING_LINE_CLASS;
     line.textContent = segment;
-    probe.appendChild(line);
+    stack.appendChild(line);
   }
 
+  probe.appendChild(stack);
   host.appendChild(probe);
   document.body.appendChild(host);
 
   let lines = 0;
-  probe.querySelectorAll('div').forEach((line) => {
+  stack.querySelectorAll('div').forEach((line) => {
     const textNode = line.firstChild;
     if (textNode && textNode.nodeType === Node.TEXT_NODE) {
       lines += countTextNodeLines(textNode as Text);
@@ -95,24 +98,37 @@ function resolveReadingDisplayText(widthPx: number, readingText: string): string
   return applyCommaParagraphReflow(flowText, lineMax);
 }
 
+const STACK_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: `${EGO_OK_READING_LINE_GAP_EM}em`,
+  width: '100%',
+};
+
 function LineBlocks({ text }: { text: string }) {
   const lines = formatCommaSpacing(text).split('\n');
   return (
-    <>
+    <div style={STACK_STYLE}>
       {lines.map((line, index) => (
-        <div key={`${index}-${line.slice(0, 16)}`} className="w-full">
+        <div key={`${index}-${line.slice(0, 16)}`} className={EGO_OK_READING_LINE_CLASS}>
           {line}
         </div>
       ))}
-    </>
+    </div>
   );
 }
 
-/** 엑셀 체크리스트와 유사한 고딕 · 구절 쉼표(,) · @ 선택 줄바꿈 */
+/** 이고·오케이 99문항 — 고딕·의미 단위 줄·쉼표(,) 간격 */
 export function EgoOkQuestionReading({ readingText }: { readingText: string }) {
   const [displayText, setDisplayText] = useState(() => applyOptionalLineBreaks(readingText));
   const rootRef = useRef<HTMLDivElement>(null);
   const widthRef = useRef(0);
+
+  const wrapperStyle: CSSProperties = {
+    ...egoOkReadingTextStyle(EGO_OK_READING_FONT_PX),
+    fontSize: 'clamp(17px, 4.1vw, 19px)',
+  };
 
   useLayoutEffect(() => {
     setDisplayText(applyOptionalLineBreaks(readingText));
@@ -139,7 +155,11 @@ export function EgoOkQuestionReading({ readingText }: { readingText: string }) {
   }, [readingText]);
 
   return (
-    <div ref={rootRef} className={`${WRAPPER_CLASS} text-center`} style={TEXT_STYLE}>
+    <div
+      ref={rootRef}
+      className={`${EGO_OK_READING_WRAPPER_CLASS} text-center`}
+      style={wrapperStyle}
+    >
       <LineBlocks text={displayText} />
     </div>
   );

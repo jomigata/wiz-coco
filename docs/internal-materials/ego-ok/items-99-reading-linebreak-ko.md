@@ -37,6 +37,10 @@
 
 (기타 타당도 문항은 쉼표만으로 2줄 처리되는 경우가 많음.)
 
+## 검사 화면 타이포 (가독성)
+
+`src/lib/egoOkQuestionReadingStyles.ts` — Noto Sans KR(`font-sans`), **500** 굵기, `line-height: 1.82`, 자간 `0.018em`, 어간 `0.06em`, 의미 줄 사이 `gap: 0.42em`, 쉼표 뒤 U+2009.
+
 ## 갱신
 
 문구·`@` 변경 후: `npm run build:ego-ok-items-99`
