@@ -11,8 +11,8 @@ export function egoOkReadingTextStyle(fontSizePx = EGO_OK_READING_FONT_PX): CSSP
   return {
     fontFamily: FONT_STACK,
     fontSize: `${fontSizePx}px`,
-    fontWeight: 400,
-    lineHeight: 1.82,
+    fontWeight: 480,
+    lineHeight: 1.7,
     letterSpacing: '0.018em',
     wordSpacing: '0.06em',
     fontSynthesis: 'none',
