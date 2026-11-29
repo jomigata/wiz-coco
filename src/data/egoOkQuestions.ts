@@ -34,7 +34,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 11, text: "문제가 생겼을 때,\n감정보다 차분하고 이성적으로 대처하는 편이다.", readingText: "문제가 생겼을 때,\n감정보다 차분하고 이성적으로 대처하는 편이다.", code: "CB", egoIndex: 5, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
   { no: 12, text: "가까운 사람이 실수하지 않도록,\n미리 챙겨 알려 주는 편이다.", readingText: "가까운 사람이 실수하지 않도록,\n미리 챙겨 알려 주는 편이다.", code: "BB", egoIndex: 7, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 13, text: "내가 속한 곳에서,\n내 역할을 다하며 기여하고 있다고 느낀다.", readingText: "내가 속한 곳에서,\n내 역할을 다하며 기여하고 있다고 느낀다.", code: "DC", egoIndex: null, okIndex: 6, scaleType: "i_plus", scaleKind: 'okgram' },
-  { no: 14, text: "함께하는 사람의 행동이나 일 처리에,\n쓴소리나 지적을 쉽게 하는 편이다.", readingText: "함께하는 사람의 행동이나 일 처리에,\n쓴소리나 지적을 쉽게 하는 편이다.", code: "AB", egoIndex: 24, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
+  { no: 14, text: "가까운 사람의 행동이나 일에,\n쓴소리나 지적을 쉽게 하는 편이다.", readingText: "가까운 사람의 행동이나 일에,\n쓴소리나 지적을 쉽게 하는 편이다.", code: "AB", egoIndex: 24, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
   { no: 15, text: "누군가 잘나가는 모습을 볼 때,\n잠깐 부러움을 느낄 때가 있다.", readingText: "누군가 잘나가는 모습을 볼 때,\n잠깐 부러움을 느낄 때가 있다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_lie", scaleKind: 'validity' },
   { no: 16, text: "의견이 엇갈리면,\n양쪽이 조금씩 양보해 맞추려는 편이다.", readingText: "의견이 엇갈리면,\n양쪽이 조금씩 양보해 맞추려는 편이다.", code: "EA", egoIndex: 18, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
   { no: 17, text: "해야 할 일이 있어도,\n기분에 따라 미루거나 바꿔 버리는 편이다.", readingText: "해야 할 일이 있어도,\n기분에 따라 미루거나 바꿔 버리는 편이다.", code: "DB", egoIndex: 8, okIndex: null, scaleType: "fc_negative", scaleKind: 'egogram' },
