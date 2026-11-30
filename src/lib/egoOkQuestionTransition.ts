@@ -18,7 +18,7 @@ export const QUESTION_TRANSITION_ROLLOUT_ORDER: QuestionTransitionStyleId[] = [
   'crossfade-scale',
 ];
 
-/** 현재 롤아웃 단계 — 다음 테스트 시 이 값만 순서대로 올리면 됨 */
+/** 프로덕션 기본: 크로스페이드 + 미세 스케일 (위치 고정, opacity 교차) */
 export const ACTIVE_QUESTION_TRANSITION_STYLE: QuestionTransitionStyleId = 'crossfade-scale';
 
 const STYLE_IDS = new Set<string>(QUESTION_TRANSITION_ROLLOUT_ORDER);
@@ -154,18 +154,23 @@ function variantsInstantProgress(): Variants {
   };
 }
 
-/** 크로스페이드 + 미세 스케일: 이동 없음, scale 0.98↔1 */
+/**
+ * 크로스페이드 + 미세 스케일 — 부드러운 교체
+ * 위치 고정(x/y=0). 등장 opacity 0→1 · scale 0.98→1, 퇴장 opacity 1→0 · scale 1→0.96
+ */
 function variantsCrossfadeScale(): Variants {
-  const enterDur = 0.42;
-  const exitDur = 0.35;
-  const enterDelay = exitDur * 0.12;
+  const enterDur = 0.4;
+  const exitDur = 0.34;
+  const enterDelay = exitDur * 0.1;
   return {
     enter: () => ({
+      x: 0,
       y: 0,
       opacity: 0,
       scale: 0.98,
     }),
     center: {
+      x: 0,
       y: 0,
       opacity: 1,
       scale: 1,
@@ -175,9 +180,10 @@ function variantsCrossfadeScale(): Variants {
       },
     },
     exit: () => ({
+      x: 0,
       y: 0,
       opacity: 0,
-      scale: 0.98,
+      scale: 0.96,
       transition: {
         opacity: exitTransition(exitDur),
         scale: exitTransition(exitDur),
