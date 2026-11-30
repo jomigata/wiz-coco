@@ -56,40 +56,52 @@ function exitTransition(duration: number): Transition {
   };
 }
 
+/** ease-in — 천천히 시작, 끝으로 갈수록 빠름 (퇴장·등장 공통) */
+const VERTICAL_EASE_IN: [number, number, number, number] = [0.4, 0, 1, 1];
+
+function verticalEaseInTransition(duration: number, delay = 0): Transition {
+  return {
+    duration,
+    ease: VERTICAL_EASE_IN,
+    delay,
+  };
+}
+
 /**
  * 세로 카드 슬라이드 — 다음 장 넘기기
  * 다음: 퇴장 위(−100%), 등장 아래(+100%). 이전은 반대.
- * opacity + scale 0.92↔1
+ * opacity + scale 0.5↔1, ease-in
  */
 function variantsVerticalCard(): Variants {
   const slideOffset = '100%' as const;
   const enterDur = 0.45;
   const exitDur = 0.4;
   const enterDelay = exitDur * 0.1;
+  const miniScale = 0.5;
   return {
     enter: (dir: number) => ({
       y: dir >= 0 ? slideOffset : `-${slideOffset}`,
       opacity: 0,
-      scale: 0.92,
+      scale: miniScale,
     }),
     center: {
       y: 0,
       opacity: 1,
       scale: 1,
       transition: {
-        y: enterTransition(enterDur, enterDelay),
-        opacity: enterTransition(enterDur, enterDelay),
-        scale: enterTransition(enterDur, enterDelay),
+        y: verticalEaseInTransition(enterDur, enterDelay),
+        opacity: verticalEaseInTransition(enterDur, enterDelay),
+        scale: verticalEaseInTransition(enterDur, enterDelay),
       },
     },
     exit: (dir: number) => ({
       y: dir >= 0 ? `-${slideOffset}` : slideOffset,
       opacity: 0,
-      scale: 0.92,
+      scale: miniScale,
       transition: {
-        y: exitTransition(exitDur),
-        opacity: exitTransition(exitDur),
-        scale: exitTransition(exitDur),
+        y: verticalEaseInTransition(exitDur),
+        opacity: verticalEaseInTransition(exitDur),
+        scale: verticalEaseInTransition(exitDur),
       },
     }),
   };
