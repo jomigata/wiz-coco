@@ -32,6 +32,11 @@ import { isPortalModeForAccessCode } from '@/lib/joinFlowMode';
 import { JOIN_STORAGE_KEY } from '@/lib/joinAssessmentSession';
 import { buildPortalProgressReturnUrl, getPortalReturnPath, setPortalReturnPath } from '@/lib/portalReturnPath';
 import { buildMbtiProJoinResponses, mbtiProResponsesChanged, parseMbtiProJoinResponses } from '@/lib/mbtiProJoinResponses';
+import {
+  QUESTION_TRANSITION_STYLE_LABELS,
+  buildQuestionTextVariants,
+  resolveQuestionTransitionStyle,
+} from '@/lib/egoOkQuestionTransition';
 import { readClientPortalSession } from '@/lib/clientPortalSession';
 
 function PortalAmbientBackground() {
@@ -100,6 +105,7 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
   const [answers, setAnswers] = useState<Answer>({});
   const [isMouseMoved, setIsMouseMoved] = useState(false);
   const [direction, setDirection] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [selectedQuestions, setSelectedQuestions] = useState<SelectedQuestion[]>([]);
   const [clientInfo, setClientInfo] = useState<ClientInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -588,65 +594,31 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const QUESTION_FRAME_HEIGHT = 112;
 
-  const QUESTION_ENTER_DURATION = 0.52;
-  const QUESTION_EXIT_DURATION = 0.46;
-  /** 다음 문항: 퇴장은 상단, 등장은 하단(이전은 반대). 세로 ±100% + 스케일 100↔50% */
-  const QUESTION_SLIDE_OFFSET = '100%' as const;
-  const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.1;
+  const questionTransitionStyle = useMemo(
+    () =>
+      resolveQuestionTransitionStyle(
+        isEgoOkFlow ? searchParams.get('qTransition') : null,
+        prefersReducedMotion,
+      ),
+    [isEgoOkFlow, searchParams, prefersReducedMotion],
+  );
 
-  /** ease-out — 빠르게 시작, 서서히 멈춤 (퇴장) */
-  const QUESTION_EXIT_EASE: [number, number, number, number] = [0, 0, 0.2, 1];
-  /** ease-in — 느리게 시작, 빠르게 도착 (등장) */
-  const QUESTION_ENTER_EASE: [number, number, number, number] = [0.4, 0, 1, 1];
+  const questionTextVariants = useMemo(
+    () => buildQuestionTextVariants(questionTransitionStyle),
+    [questionTransitionStyle],
+  );
 
-  const questionTextVariants = {
-    enter: (dir: number) => ({
-      y: dir >= 0 ? QUESTION_SLIDE_OFFSET : `-${QUESTION_SLIDE_OFFSET}`,
-      opacity: 0,
-      scale: 0.5,
-    }),
-    center: {
-      y: 0,
-      opacity: 1,
-      scale: 1,
-      transition: {
-        y: {
-          duration: QUESTION_ENTER_DURATION,
-          ease: QUESTION_ENTER_EASE,
-          delay: QUESTION_ENTER_DELAY,
-        },
-        opacity: {
-          duration: QUESTION_ENTER_DURATION,
-          ease: QUESTION_ENTER_EASE,
-          delay: QUESTION_ENTER_DELAY,
-        },
-        scale: {
-          duration: QUESTION_ENTER_DURATION,
-          ease: QUESTION_ENTER_EASE,
-          delay: QUESTION_ENTER_DELAY,
-        },
-      },
-    },
-    exit: (dir: number) => ({
-      y: dir >= 0 ? `-${QUESTION_SLIDE_OFFSET}` : QUESTION_SLIDE_OFFSET,
-      opacity: 0,
-      scale: 0.5,
-      transition: {
-        y: {
-          duration: QUESTION_EXIT_DURATION,
-          ease: QUESTION_EXIT_EASE,
-        },
-        opacity: {
-          duration: QUESTION_EXIT_DURATION,
-          ease: QUESTION_EXIT_EASE,
-        },
-        scale: {
-          duration: QUESTION_EXIT_DURATION,
-          ease: QUESTION_EXIT_EASE,
-        },
-      },
-    }),
-  };
+  const highlightProgressOnItemChange =
+    isEgoOkFlow && questionTransitionStyle === 'instant-progress';
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const apply = () => setPrefersReducedMotion(mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
 
   // 포털 상담(코드) 전용: accessCode 없이 직접 접근 차단 (로컬 메뉴 테스트는 예외)
   if (
@@ -810,6 +782,14 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
             {localDirect ? (
               <p className="mb-2 text-xs font-medium text-amber-200/90">
                 로컬 테스트 모드 — 상담코드·서버 저장 생략 · 완료 시 브라우저 보관함에 임시 저장
+                {isEgoOkFlow ? (
+                  <>
+                    {' '}
+                    · 문항 전환: {QUESTION_TRANSITION_STYLE_LABELS[questionTransitionStyle]} (
+                    <span className="font-mono text-[11px]">?qTransition=vertical-card|fade-hint|instant-progress|crossfade-scale</span>
+                    )
+                  </>
+                ) : null}
               </p>
             ) : null}
             <h1 className="text-2xl font-bold text-white mb-1">{screenTitle}</h1>
@@ -824,10 +804,18 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
               <div className={v.progressLabel}>진행률: {Math.round(progress)}%</div>
             </div>
 
-            <div className={`w-full ${v.progressTrack} rounded-full h-1.5 mb-5`}>
-              <div
-                className={`${v.progressFill} h-1.5 rounded-full transition-all duration-300`}
+            <div className={`w-full ${v.progressTrack} rounded-full h-1.5 mb-5 overflow-hidden`}>
+              <motion.div
+                key={highlightProgressOnItemChange ? `prog-${currentQuestion}` : 'prog'}
+                className={`${v.progressFill} h-1.5 rounded-full origin-left`}
                 style={{ width: `${progress}%` }}
+                initial={
+                  highlightProgressOnItemChange
+                    ? { opacity: 0.55, scaleY: 1.85 }
+                    : false
+                }
+                animate={{ opacity: 1, scaleY: 1 }}
+                transition={{ duration: highlightProgressOnItemChange ? 0.28 : 0.3 }}
               />
             </div>
 
