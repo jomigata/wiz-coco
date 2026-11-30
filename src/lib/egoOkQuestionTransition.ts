@@ -18,8 +18,8 @@ export const QUESTION_TRANSITION_ROLLOUT_ORDER: QuestionTransitionStyleId[] = [
   'crossfade-scale',
 ];
 
-/** 프로덕션 기본: 크로스페이드 + 미세 스케일 (위치 고정, opacity 교차) */
-export const ACTIVE_QUESTION_TRANSITION_STYLE: QuestionTransitionStyleId = 'crossfade-scale';
+/** 프로덕션 기본: 세로 카드 슬라이드 (다음 장 넘기기) */
+export const ACTIVE_QUESTION_TRANSITION_STYLE: QuestionTransitionStyleId = 'vertical-card';
 
 const STYLE_IDS = new Set<string>(QUESTION_TRANSITION_ROLLOUT_ORDER);
 
@@ -56,17 +56,21 @@ function exitTransition(duration: number): Transition {
   };
 }
 
-/** 세로 카드 (완화): ±28px, scale 0.96, 짧은 duration */
+/**
+ * 세로 카드 슬라이드 — 다음 장 넘기기
+ * 다음: 퇴장 위(−100%), 등장 아래(+100%). 이전은 반대.
+ * opacity + scale 0.92↔1
+ */
 function variantsVerticalCard(): Variants {
-  const slidePx = 28;
-  const enterDur = 0.38;
-  const exitDur = 0.32;
-  const enterDelay = exitDur * 0.08;
+  const slideOffset = '100%' as const;
+  const enterDur = 0.45;
+  const exitDur = 0.4;
+  const enterDelay = exitDur * 0.1;
   return {
     enter: (dir: number) => ({
-      y: dir >= 0 ? slidePx : -slidePx,
+      y: dir >= 0 ? slideOffset : `-${slideOffset}`,
       opacity: 0,
-      scale: 0.96,
+      scale: 0.92,
     }),
     center: {
       y: 0,
@@ -79,9 +83,9 @@ function variantsVerticalCard(): Variants {
       },
     },
     exit: (dir: number) => ({
-      y: dir >= 0 ? -slidePx : slidePx,
+      y: dir >= 0 ? `-${slideOffset}` : slideOffset,
       opacity: 0,
-      scale: 0.96,
+      scale: 0.92,
       transition: {
         y: exitTransition(exitDur),
         opacity: exitTransition(exitDur),
