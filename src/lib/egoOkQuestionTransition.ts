@@ -19,7 +19,7 @@ export const QUESTION_TRANSITION_ROLLOUT_ORDER: QuestionTransitionStyleId[] = [
 ];
 
 /** 현재 롤아웃 단계 — 다음 테스트 시 이 값만 순서대로 올리면 됨 */
-export const ACTIVE_QUESTION_TRANSITION_STYLE: QuestionTransitionStyleId = 'fade-hint';
+export const ACTIVE_QUESTION_TRANSITION_STYLE: QuestionTransitionStyleId = 'instant-progress';
 
 const STYLE_IDS = new Set<string>(QUESTION_TRANSITION_ROLLOUT_ORDER);
 
