@@ -62,7 +62,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 39, text: "문제가 생기거나 일이 어긋나면,\n먼저 내가 잘못한 것 같다고 느끼곤 한다.", readingText: "문제가 생기거나 일이 어긋나면,\n먼저 내가 잘못한 것 같다고 느끼곤 한다.", code: "EC", egoIndex: null, okIndex: 22, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 40, text: "이야기할 때,\n상대 말에 진심이나 깊이가 부족하다고 느끼는 편이다.", readingText: "이야기할 때,\n상대 말에 진심이나 깊이가 부족하다고 느끼는 편이다.", code: "AC", egoIndex: null, okIndex: 39, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 41, text: "함께 일할 때,\n팀에 맞춰 조화롭게 돕는 편이다.", readingText: "함께 일할 때,\n팀에 맞춰 조화롭게 돕는 편이다.", code: "EA", egoIndex: 3, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
-  { no: 42, text: "일상 대화에서 농담이나 감정 표현을 잘 안 하고,\n말투가 건조하게 들리는 편이다.", readingText: "일상 대화에서 농담이나 감정 표현을 잘 안 하고,\n말투가 건조하게 들리는 편이다.", code: "CB", egoIndex: 33, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
+  { no: 42, text: "일상 대화에서 농담이나 감정 표현을 줄이고,\n사실과 내용 위주로 말하는 편이다.", readingText: "일상 대화에서 농담이나 감정 표현을 줄이고,\n사실과 내용 위주로 말하는 편이다.", code: "CB", egoIndex: 33, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
   { no: 43, text: "힘들어하는 사람을 보면,\n도움을 제안하며 함께 방법을 찾는 편이다.", readingText: "힘들어하는 사람을 보면,\n도움을 제안하며 함께 방법을 찾는 편이다.", code: "BA", egoIndex: 26, okIndex: null, scaleType: "np_positive", scaleKind: 'egogram' },
   { no: 44, text: "이익이 걸린 일이라도,\n양심에 부끄럽지 않게 바르게 행동하려는 편이다.", readingText: "이익이 걸린 일이라도,\n양심에 부끄럽지 않게 바르게 행동하려는 편이다.", code: "AA", egoIndex: 13, okIndex: null, scaleType: "cp_positive", scaleKind: 'egogram' },
   { no: 45, text: "내 외모나 첫인상에,\n대체로 만족하는 편이다.", readingText: "내 외모나 첫인상에,\n대체로 만족하는 편이다.", code: "DC", egoIndex: null, okIndex: 21, scaleType: "i_plus", scaleKind: 'okgram' },
