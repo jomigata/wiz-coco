@@ -94,7 +94,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 71, text: "일이 뜻대로 안 풀릴 때,\n걱정만 하기보다 실행할 대안부터 찾는 편이다.", readingText: "일이 뜻대로 안 풀릴 때,\n걱정만 하기보다 실행할 대안부터 찾는 편이다.", code: "CA", egoIndex: 46, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
   { no: 72, text: "시키지도 않아도,\n남의 할 일을 내가 대신 해 버리는 편이다.", readingText: "시키지도 않아도,\n남의 할 일을 내가 대신 해 버리는 편이다.", code: "BB", egoIndex: 30, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 73, text: "즐거운 자리에선,\n분위기에 맞춰 밝고 유쾌하게 행동하는 편이다.", readingText: "즐거운 자리에선,\n분위기에 맞춰 밝고 유쾌하게 행동하는 편이다.", code: "DA", egoIndex: 38, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
-  { no: 74, text: "사소한 일에도 답답해져,\n쉽게 욱하며 화를 내는 편이다.", readingText: "사소한 일에도 답답해져,\n쉽게 욱하며 화를 내는 편이다.", code: "AB", egoIndex: 50, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
+  { no: 74, text: "작은 일에도,\n답답함이 쌓이면 쉽게 욱하며 화내는 편이다.", readingText: "작은 일에도,\n답답함이 쌓이면 쉽게 욱하며 화내는 편이다.", code: "AB", egoIndex: 50, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
   { no: 75, text: "일상이나 사회생활에서 남들이 보통 해내는 일은,\n나도 해낼 수 있다고 생각한다.", readingText: "일상이나 사회생활에서 남들이 보통 해내는 일은,\n나도 해낼 수 있다고 생각한다.", code: "DC", egoIndex: null, okIndex: 38, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 76, text: "마음에 들지 않는 사람 앞에서도,\n겉으로는 평소처럼 대하는 편이다.", readingText: "마음에 들지 않는 사람 앞에서도,\n겉으로는 평소처럼 대하는 편이다.", code: "EB", egoIndex: 47, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
   { no: 77, text: "평소 주변 사람들과\n대체로 좋은 관계를 이어가는 편이다.", readingText: "평소 주변 사람들과\n대체로 좋은 관계를 이어가는 편이다.", code: "BC", egoIndex: null, okIndex: 27, scaleType: "u_plus", scaleKind: 'okgram' },
