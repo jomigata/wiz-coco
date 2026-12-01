@@ -82,7 +82,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 59, text: "실패가 두려워,\n새로운 일이나 도전에 선뜻 나서지 못하는 편이다.", readingText: "실패가 두려워,\n새로운 일이나 도전에 선뜻 나서지 못하는 편이다.", code: "EC", egoIndex: null, okIndex: 12, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 60, text: "나와 생각이나 가치관이 다르면,\n거부감이 들어 마음을 닫는 편이다.", readingText: "나와 생각이나 가치관이 다르면,\n거부감이 들어 마음을 닫는 편이다.", code: "AC", egoIndex: null, okIndex: 26, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 61, text: "주위에서 예의 바르고 착하다는 말을\n종종 듣는 편이다.", readingText: "주위에서 예의 바르고 착하다는 말을\n종종 듣는 편이다.", code: "EA", egoIndex: 21, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
-  { no: 62, text: "의문이 생긴 말을 들으면,\n끝까지 사실·근거가 맞는지 확인하는 편이다.", readingText: "의문이 생긴 말을 들으면,\n끝까지 사실·근거가 맞는지 확인하는 편이다.", code: "CB", egoIndex: 41, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
+  { no: 62, text: "미심쩍은 말을 들으면,\n끝까지 사실과 근거를 확인하는 편이다.", readingText: "미심쩍은 말을 들으면,\n끝까지 사실과 근거를 확인하는 편이다.", code: "CB", egoIndex: 41, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
   { no: 63, text: "후배나 동료가 노력하는 모습을 보면,\n말로 격려하며 힘이 되어 주는 편이다.", readingText: "후배나 동료가 노력하는 모습을 보면,\n말로 격려하며 힘이 되어 주는 편이다.", code: "BA", egoIndex: 23, okIndex: null, scaleType: "np_positive", scaleKind: 'egogram' },
   { no: 64, text: "남이 보지 않아도,\n공공 질서와 규칙을 지키는 편이다.", readingText: "남이 보지 않아도,\n공공 질서와 규칙을 지키는 편이다.", code: "AA", egoIndex: 28, okIndex: null, scaleType: "cp_positive", scaleKind: 'egogram' },
   { no: 65, text: "내가 잘하는 분야에서는,\n자신감이 있는 편이다.", readingText: "내가 잘하는 분야에서는,\n자신감이 있는 편이다.", code: "DC", egoIndex: null, okIndex: 24, scaleType: "i_plus", scaleKind: 'okgram' },
