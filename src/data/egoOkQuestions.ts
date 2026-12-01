@@ -74,7 +74,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 51, text: "문제가 생겼을 때,\n막연한 기대보다 지금 벌어진 상황부터 보는 편이다.", readingText: "문제가 생겼을 때,\n막연한 기대보다 지금 벌어진 상황부터 보는 편이다.", code: "CA", egoIndex: 22, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
   { no: 52, text: "주변 사람의 고민을 들으면,\n내 일처럼 끌어안고 신경 쓰는 편이다.", readingText: "주변 사람의 고민을 들으면,\n내 일처럼 끌어안고 신경 쓰는 편이다.", code: "BB", egoIndex: 25, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 53, text: "뜻밖의 일이 생기면,\n앞뒤를 따지기보다 직감으로 먼저 상황을 읽는 편이다.", readingText: "뜻밖의 일이 생기면,\n앞뒤를 따지기보다 직감으로 먼저 상황을 읽는 편이다.", code: "DA", egoIndex: 27, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
-  { no: 54, text: "상식이나 기본 매너에서 벗어난 행동을 보면,\n받아들이기 어려운 편이다.", readingText: "상식이나 기본 매너에서 벗어난 행동을 보면,\n받아들이기 어려운 편이다.", code: "AB", egoIndex: 43, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
+  { no: 54, text: "상식에 어긋나는 행동을 보면,\n이해가 안 되고 거부감이 드는 편이다.", readingText: "상식에 어긋나는 행동을 보면,\n이해가 안 되고 거부감이 드는 편이다.", code: "AB", egoIndex: 43, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
   { no: 55, text: "나는 따뜻한 관심 속에서\n자랐다고 느낀다.", readingText: "나는 따뜻한 관심 속에서\n자랐다고 느낀다.", code: "DC", egoIndex: null, okIndex: 3, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 56, text: "사소한 선택도 혼자 정하기 어려워,\n결국 가까운 사람이 정한 쪽을 따르는 편이다.", readingText: "사소한 선택도 혼자 정하기 어려워,\n결국 가까운 사람이 정한 쪽을 따르는 편이다.", code: "EB", egoIndex: 39, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
   { no: 57, text: "함께 지내는 사람의 단점이나 약한 점도,\n고치려 하기보다 있는 그대로 받아들이려 하는 편이다.", readingText: "함께 지내는 사람의 단점이나 약한 점도,\n고치려 하기보다 있는 그대로 받아들이려 하는 편이다.", code: "BC", egoIndex: null, okIndex: 9, scaleType: "u_plus", scaleKind: 'okgram' },
