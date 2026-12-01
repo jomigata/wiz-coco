@@ -78,85 +78,109 @@ function isEgoOkQuestion(q: SelectedQuestion): q is {
   return 'scaleKind' in q;
 }
 
-const QUESTION_ENTER_DURATION = 0.52;
-const QUESTION_EXIT_DURATION = 0.46;
-const QUESTION_SLIDE_OFFSET = '100%';
-const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.1;
 const QUESTION_EXIT_EASE: [number, number, number, number] = [0, 0, 0.2, 1];
 const QUESTION_ENTER_EASE: [number, number, number, number] = [0.4, 0, 1, 1];
 
-/** 로컬 임시: 문항 전환 프리뷰 (1~5) */
+/** 로컬 임시: 페이드+힌트 기본(①) 및 응용 ②~⑤ */
 type QuestionTransitionStyleId = 1 | 2 | 3 | 4 | 5;
 
 type QuestionTransitionCustom = { dir: number; q: number };
 
-const QUESTION_TRANSITION_STYLES: Record<
-  QuestionTransitionStyleId,
-  { title: string; hint: string }
-> = {
-  1: { title: '세로 슬라이드', hint: '카드 상·하 100%' },
-  2: { title: '크로스페이드', hint: '이동 없음, scale 0.96' },
-  3: { title: '방향 교차', hint: '문항번호 %3: 세로/가로/페이드' },
-  4: { title: '페이드+힌트', hint: '±12px 세로 + 페이드' },
-  5: { title: '즉시 전환', hint: '0.12s 페이드, 진행률 강조' },
+type FadeHintPreset = {
+  title: string;
+  hint: string;
+  hintY: number;
+  hintX: number;
+  scale: number;
+  enterDur: number;
+  exitDur: number;
+  enterDelay: number;
+  progressFlash?: boolean;
+};
+
+const QUESTION_TRANSITION_STYLES: Record<QuestionTransitionStyleId, FadeHintPreset> = {
+  1: {
+    title: '기본',
+    hint: '±12px 세로 + fade 0.99',
+    hintY: 12,
+    hintX: 0,
+    scale: 0.99,
+    enterDur: 0.4,
+    exitDur: 0.35,
+    enterDelay: 0.05,
+  },
+  2: {
+    title: '세로 강조',
+    hint: '±20px 세로 + fade 0.985',
+    hintY: 20,
+    hintX: 0,
+    scale: 0.985,
+    enterDur: 0.42,
+    exitDur: 0.36,
+    enterDelay: 0.04,
+  },
+  3: {
+    title: '대각 힌트',
+    hint: '±8px 세로 · ±6px 가로',
+    hintY: 8,
+    hintX: 6,
+    scale: 0.99,
+    enterDur: 0.38,
+    exitDur: 0.34,
+    enterDelay: 0.05,
+  },
+  4: {
+    title: '미세 이동',
+    hint: '±4px 세로 + fade 0.995',
+    hintY: 4,
+    hintX: 0,
+    scale: 0.995,
+    enterDur: 0.45,
+    exitDur: 0.38,
+    enterDelay: 0.03,
+  },
+  5: {
+    title: '빠른 페이드',
+    hint: '±12px · 0.22s + 진행률 강조',
+    hintY: 12,
+    hintX: 0,
+    scale: 0.98,
+    enterDur: 0.22,
+    exitDur: 0.18,
+    enterDelay: 0,
+    progressFlash: true,
+  },
 };
 
 function buildQuestionTextVariants(styleId: QuestionTransitionStyleId) {
-  const instant = styleId === 5;
-  const enterDur = instant ? 0.12 : styleId === 4 ? 0.4 : styleId === 2 ? 0.42 : QUESTION_ENTER_DURATION;
-  const exitDur = instant ? 0.1 : styleId === 4 ? 0.35 : styleId === 2 ? 0.38 : QUESTION_EXIT_DURATION;
-  const enterDelay = instant ? 0 : styleId === 2 ? 0.05 : QUESTION_ENTER_DELAY;
+  const preset = QUESTION_TRANSITION_STYLES[styleId];
 
   const transitionFor = (isEnter: boolean) => ({
-    duration: isEnter ? enterDur : exitDur,
+    duration: isEnter ? preset.enterDur : preset.exitDur,
     ease: isEnter ? QUESTION_ENTER_EASE : QUESTION_EXIT_EASE,
-    ...(isEnter ? { delay: enterDelay } : {}),
+    ...(isEnter ? { delay: preset.enterDelay } : {}),
   });
 
   const motionFor = (custom: QuestionTransitionCustom, phase: 'enter' | 'exit') => {
     const dir = custom.dir;
-    const sub = custom.q % 3;
+    const { hintY, hintX, scale } = preset;
+    const ySign = dir >= 0 ? 1 : -1;
+    const xSign = dir >= 0 ? 1 : -1;
 
-    if (styleId === 5) {
-      return { x: 0, y: 0, opacity: 0, scale: 1 };
+    if (phase === 'enter') {
+      return {
+        x: hintX ? xSign * hintX : 0,
+        y: ySign * hintY,
+        opacity: 0,
+        scale,
+      };
     }
-    if (styleId === 2) {
-      return { x: 0, y: 0, opacity: 0, scale: 0.96 };
-    }
-    if (styleId === 4) {
-      const hint = 12;
-      return phase === 'enter'
-        ? { x: 0, y: dir >= 0 ? hint : -hint, opacity: 0, scale: 0.99 }
-        : { x: 0, y: dir >= 0 ? -hint : hint, opacity: 0, scale: 0.99 };
-    }
-    if (styleId === 3) {
-      if (sub === 0) {
-        const off = '30%';
-        return phase === 'enter'
-          ? { x: 0, y: dir >= 0 ? off : `-${off}`, opacity: 0, scale: 0.92 }
-          : { x: 0, y: dir >= 0 ? `-${off}` : off, opacity: 0, scale: 0.92 };
-      }
-      if (sub === 1) {
-        const off = '15%';
-        return phase === 'enter'
-          ? { x: dir >= 0 ? off : `-${off}`, y: 0, opacity: 0, scale: 0.97 }
-          : { x: dir >= 0 ? `-${off}` : off, y: 0, opacity: 0, scale: 0.97 };
-      }
-      return { x: 0, y: 0, opacity: 0, scale: 0.96 };
-    }
-    return phase === 'enter'
-      ? {
-          x: 0,
-          y: dir >= 0 ? QUESTION_SLIDE_OFFSET : `-${QUESTION_SLIDE_OFFSET}`,
-          opacity: 0,
-          scale: 0.5,
-        }
-      : {
-          x: 0,
-          y: dir >= 0 ? `-${QUESTION_SLIDE_OFFSET}` : QUESTION_SLIDE_OFFSET,
-          opacity: 0,
-          scale: 0.5,
-        };
+    return {
+      x: hintX ? -xSign * hintX : 0,
+      y: -ySign * hintY,
+      opacity: 0,
+      scale,
+    };
   };
 
   const transitionBlock = transitionFor(true);
@@ -701,9 +725,13 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const QUESTION_FRAME_HEIGHT = 112;
 
+  const activeQuestionTransitionStyle: QuestionTransitionStyleId = localDirect
+    ? questionTransitionStyle
+    : 1;
+
   const questionTextVariants = useMemo(
-    () => buildQuestionTextVariants(questionTransitionStyle),
-    [questionTransitionStyle],
+    () => buildQuestionTextVariants(activeQuestionTransitionStyle),
+    [activeQuestionTransitionStyle],
   );
 
   const questionMotionCustom: QuestionTransitionCustom = useMemo(
@@ -712,11 +740,12 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
   );
 
   useEffect(() => {
-    if (currentStep !== 'test' || questionTransitionStyle !== 5) return;
+    if (currentStep !== 'test') return;
+    if (!QUESTION_TRANSITION_STYLES[activeQuestionTransitionStyle].progressFlash) return;
     setProgressTransitionFlash(true);
     const t = window.setTimeout(() => setProgressTransitionFlash(false), 450);
     return () => window.clearTimeout(t);
-  }, [currentQuestion, currentStep, questionTransitionStyle]);
+  }, [currentQuestion, currentStep, activeQuestionTransitionStyle]);
 
   // 포털 상담(코드) 전용: accessCode 없이 직접 접근 차단 (로컬 메뉴 테스트는 예외)
   if (
@@ -1198,7 +1227,7 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                   aria-label="문항 전환 스타일 로컬 테스트"
                 >
                   <p className="mb-2 text-center text-[11px] font-medium text-amber-200/90">
-                    문항 전환 스타일 (로컬 전용)
+                    문항 전환 (페이드+힌트, 로컬 전용) — ①이 기본·운영 기본값
                     <span className="mt-0.5 block text-[10px] font-normal text-amber-100/60">
                       {QUESTION_TRANSITION_STYLES[questionTransitionStyle].title} —{' '}
                       {QUESTION_TRANSITION_STYLES[questionTransitionStyle].hint}
