@@ -58,7 +58,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 35, text: "내 생각이 더 낫다고 느껴도,\n강요하지 않고 상대 방식을 존중하는 편이다.", readingText: "내 생각이 더 낫다고 느껴도,\n강요하지 않고 상대 방식을 존중하는 편이다.", code: "BC", egoIndex: null, okIndex: 18, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 36, text: "서운한 일이 있어도,\n겉으로 말하지 않고 마음에 담아 두는 편이다.", readingText: "서운한 일이 있어도,\n겉으로 말하지 않고 마음에 담아 두는 편이다.", code: "EB", egoIndex: 29, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
   { no: 37, text: "새로운 일이 생기면,\n망설이지 않고 스스로 밀고 나가는 편이다.", readingText: "새로운 일이 생기면,\n망설이지 않고 스스로 밀고 나가는 편이다.", code: "DC", egoIndex: null, okIndex: 11, scaleType: "i_plus", scaleKind: 'okgram' },
-  { no: 38, text: "오래 미뤄 둔 일을 끝냈을 때,\n걸렸던 부담이 조금 풀리는 느낌이 든다.", readingText: "오래 미뤄 둔 일을 끝냈을 때,\n걸렸던 부담이 조금 풀리는 느낌이 든다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_imc", scaleKind: 'validity' },
+  { no: 38, text: "오래 끌던 일을 마쳤을 때,\n마음이 조금 편안해지는 느낌이 든다.", readingText: "오래 끌던 일을 마쳤을 때,\n마음이 조금 편안해지는 느낌이 든다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_imc", scaleKind: 'validity' },
   { no: 39, text: "문제가 생기거나 일이 어긋나면,\n먼저 내가 잘못한 것 같다고 느끼곤 한다.", readingText: "문제가 생기거나 일이 어긋나면,\n먼저 내가 잘못한 것 같다고 느끼곤 한다.", code: "EC", egoIndex: null, okIndex: 22, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 40, text: "사람들과 의견을 나눌 때,\n맞추기보다 내 원칙을 먼저 내세우는 편이다.", readingText: "사람들과 의견을 나눌 때,\n맞추기보다 내 원칙을 먼저 내세우는 편이다.", code: "AC", egoIndex: null, okIndex: 39, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 41, text: "여럿이 일할 때,\n서로 호흡을 맞추며 돕는 편이다.", readingText: "여럿이 일할 때,\n서로 호흡을 맞추며 돕는 편이다.", code: "EA", egoIndex: 3, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
