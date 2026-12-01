@@ -92,7 +92,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 69, text: "지나간 말이나 행동을,\n자책하며 되돌아볼 때가 많다.", readingText: "지나간 말이나 행동을,\n자책하며 되돌아볼 때가 많다.", code: "EC", egoIndex: null, okIndex: 14, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 70, text: "대화에서 의견을 말할 때,\n잘한 점보다 고칠 점을 먼저 말하는 편이다.", readingText: "대화에서 의견을 말할 때,\n잘한 점보다 고칠 점을 먼저 말하는 편이다.", code: "AC", egoIndex: null, okIndex: 16, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 71, text: "일이 뜻대로 안 풀릴 때,\n걱정만 하기보다 실행할 대안부터 찾는 편이다.", readingText: "일이 뜻대로 안 풀릴 때,\n걱정만 하기보다 실행할 대안부터 찾는 편이다.", code: "CA", egoIndex: 46, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
-  { no: 72, text: "부탁받지 않아도,\n남의 할 일을 내가 대신 해 버리는 편이다.", readingText: "부탁받지 않아도,\n남의 할 일을 내가 대신 해 버리는 편이다.", code: "BB", egoIndex: 30, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
+  { no: 72, text: "시키지도 않아도,\n남의 할 일을 내가 대신 해 버리는 편이다.", readingText: "시키지도 않아도,\n남의 할 일을 내가 대신 해 버리는 편이다.", code: "BB", egoIndex: 30, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 73, text: "즐겁게 어울리는 자리에 있을 때,\n분위기에 맞춰 밝고 발랄하게 행동하는 편이다.", readingText: "즐겁게 어울리는 자리에 있을 때,\n분위기에 맞춰 밝고 발랄하게 행동하는 편이다.", code: "DA", egoIndex: 38, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
   { no: 74, text: "사소한 일에도 답답해져,\n쉽게 욱하며 화를 내는 편이다.", readingText: "사소한 일에도 답답해져,\n쉽게 욱하며 화를 내는 편이다.", code: "AB", egoIndex: 50, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
   { no: 75, text: "일상이나 사회생활에서 남들이 보통 해내는 일은,\n나도 해낼 수 있다고 생각한다.", readingText: "일상이나 사회생활에서 남들이 보통 해내는 일은,\n나도 해낼 수 있다고 생각한다.", code: "DC", egoIndex: null, okIndex: 38, scaleType: "i_plus", scaleKind: 'okgram' },
