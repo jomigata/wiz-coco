@@ -96,7 +96,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 73, text: "즐거운 자리에선,\n분위기에 맞춰 밝고 유쾌하게 행동하는 편이다.", readingText: "즐거운 자리에선,\n분위기에 맞춰 밝고 유쾌하게 행동하는 편이다.", code: "DA", egoIndex: 38, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
   { no: 74, text: "작은 일에도,\n답답함이 쌓이면 쉽게 욱하며 화내는 편이다.", readingText: "작은 일에도,\n답답함이 쌓이면 쉽게 욱하며 화내는 편이다.", code: "AB", egoIndex: 50, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
   { no: 75, text: "일상에서 남들이 보통 해내는 일이면,\n나도 충분히 해낼 수 있다고 생각한다.", readingText: "일상에서 남들이 보통 해내는 일이면,\n나도 충분히 해낼 수 있다고 생각한다.", code: "DC", egoIndex: null, okIndex: 38, scaleType: "i_plus", scaleKind: 'okgram' },
-  { no: 76, text: "마음에 들지 않는 사람 앞에서도,\n겉으로는 평소처럼 대하는 편이다.", readingText: "마음에 들지 않는 사람 앞에서도,\n겉으로는 평소처럼 대하는 편이다.", code: "EB", egoIndex: 47, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
+  { no: 76, text: "마음에 들지 않아도,\n그 사람 앞에서는 평소처럼 대하는 편이다.", readingText: "마음에 들지 않아도,\n그 사람 앞에서는 평소처럼 대하는 편이다.", code: "EB", egoIndex: 47, okIndex: null, scaleType: "ac_negative", scaleKind: 'egogram' },
   { no: 77, text: "평소 주변 사람들과\n대체로 좋은 관계를 이어가는 편이다.", readingText: "평소 주변 사람들과\n대체로 좋은 관계를 이어가는 편이다.", code: "BC", egoIndex: null, okIndex: 27, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 78, text: "일상에서 깜빡하거나 착각해,\n작은 실수를 한 적이 거의 없다.", readingText: "일상에서 깜빡하거나 착각해,\n작은 실수를 한 적이 거의 없다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_infreq", scaleKind: 'validity' },
   { no: 79, text: "사람들과 어울리는 게 부담스러워,\n혼자 시간을 보내는 것을 더 선호하는 편이다.", readingText: "사람들과 어울리는 게 부담스러워,\n혼자 시간을 보내는 것을 더 선호하는 편이다.", code: "EC", egoIndex: null, okIndex: 30, scaleType: "i_minus", scaleKind: 'okgram' },
