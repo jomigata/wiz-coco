@@ -32,11 +32,6 @@ import { isPortalModeForAccessCode } from '@/lib/joinFlowMode';
 import { JOIN_STORAGE_KEY } from '@/lib/joinAssessmentSession';
 import { buildPortalProgressReturnUrl, getPortalReturnPath, setPortalReturnPath } from '@/lib/portalReturnPath';
 import { buildMbtiProJoinResponses, mbtiProResponsesChanged, parseMbtiProJoinResponses } from '@/lib/mbtiProJoinResponses';
-import {
-  QUESTION_TRANSITION_STYLE_LABELS,
-  buildQuestionTextVariants,
-  resolveQuestionTransitionStyle,
-} from '@/lib/egoOkQuestionTransition';
 import { readClientPortalSession } from '@/lib/clientPortalSession';
 
 function PortalAmbientBackground() {
@@ -83,6 +78,116 @@ function isEgoOkQuestion(q: SelectedQuestion): q is {
   return 'scaleKind' in q;
 }
 
+const QUESTION_ENTER_DURATION = 0.52;
+const QUESTION_EXIT_DURATION = 0.46;
+const QUESTION_SLIDE_OFFSET = '100%';
+const QUESTION_ENTER_DELAY = QUESTION_EXIT_DURATION * 0.1;
+const QUESTION_EXIT_EASE: [number, number, number, number] = [0, 0, 0.2, 1];
+const QUESTION_ENTER_EASE: [number, number, number, number] = [0.4, 0, 1, 1];
+
+/** 로컬 임시: 문항 전환 프리뷰 (1~5) */
+type QuestionTransitionStyleId = 1 | 2 | 3 | 4 | 5;
+
+type QuestionTransitionCustom = { dir: number; q: number };
+
+const QUESTION_TRANSITION_STYLES: Record<
+  QuestionTransitionStyleId,
+  { title: string; hint: string }
+> = {
+  1: { title: '세로 슬라이드', hint: '카드 상·하 100%' },
+  2: { title: '크로스페이드', hint: '이동 없음, scale 0.96' },
+  3: { title: '방향 교차', hint: '문항번호 %3: 세로/가로/페이드' },
+  4: { title: '페이드+힌트', hint: '±12px 세로 + 페이드' },
+  5: { title: '즉시 전환', hint: '0.12s 페이드, 진행률 강조' },
+};
+
+function buildQuestionTextVariants(styleId: QuestionTransitionStyleId) {
+  const instant = styleId === 5;
+  const enterDur = instant ? 0.12 : styleId === 4 ? 0.4 : styleId === 2 ? 0.42 : QUESTION_ENTER_DURATION;
+  const exitDur = instant ? 0.1 : styleId === 4 ? 0.35 : styleId === 2 ? 0.38 : QUESTION_EXIT_DURATION;
+  const enterDelay = instant ? 0 : styleId === 2 ? 0.05 : QUESTION_ENTER_DELAY;
+
+  const transitionFor = (isEnter: boolean) => ({
+    duration: isEnter ? enterDur : exitDur,
+    ease: isEnter ? QUESTION_ENTER_EASE : QUESTION_EXIT_EASE,
+    ...(isEnter ? { delay: enterDelay } : {}),
+  });
+
+  const motionFor = (custom: QuestionTransitionCustom, phase: 'enter' | 'exit') => {
+    const dir = custom.dir;
+    const sub = custom.q % 3;
+
+    if (styleId === 5) {
+      return { x: 0, y: 0, opacity: 0, scale: 1 };
+    }
+    if (styleId === 2) {
+      return { x: 0, y: 0, opacity: 0, scale: 0.96 };
+    }
+    if (styleId === 4) {
+      const hint = 12;
+      return phase === 'enter'
+        ? { x: 0, y: dir >= 0 ? hint : -hint, opacity: 0, scale: 0.99 }
+        : { x: 0, y: dir >= 0 ? -hint : hint, opacity: 0, scale: 0.99 };
+    }
+    if (styleId === 3) {
+      if (sub === 0) {
+        const off = '30%';
+        return phase === 'enter'
+          ? { x: 0, y: dir >= 0 ? off : `-${off}`, opacity: 0, scale: 0.92 }
+          : { x: 0, y: dir >= 0 ? `-${off}` : off, opacity: 0, scale: 0.92 };
+      }
+      if (sub === 1) {
+        const off = '15%';
+        return phase === 'enter'
+          ? { x: dir >= 0 ? off : `-${off}`, y: 0, opacity: 0, scale: 0.97 }
+          : { x: dir >= 0 ? `-${off}` : off, y: 0, opacity: 0, scale: 0.97 };
+      }
+      return { x: 0, y: 0, opacity: 0, scale: 0.96 };
+    }
+    return phase === 'enter'
+      ? {
+          x: 0,
+          y: dir >= 0 ? QUESTION_SLIDE_OFFSET : `-${QUESTION_SLIDE_OFFSET}`,
+          opacity: 0,
+          scale: 0.5,
+        }
+      : {
+          x: 0,
+          y: dir >= 0 ? `-${QUESTION_SLIDE_OFFSET}` : QUESTION_SLIDE_OFFSET,
+          opacity: 0,
+          scale: 0.5,
+        };
+  };
+
+  const transitionBlock = transitionFor(true);
+  const exitTransition = transitionFor(false);
+
+  return {
+    enter: (custom: QuestionTransitionCustom) => motionFor(custom, 'enter'),
+    center: {
+      x: 0,
+      y: 0,
+      opacity: 1,
+      scale: 1,
+      transition: {
+        x: transitionBlock,
+        y: transitionBlock,
+        opacity: transitionBlock,
+        scale: transitionBlock,
+      },
+    },
+    exit: (custom: QuestionTransitionCustom) => ({
+      ...motionFor(custom, 'exit'),
+      transition: {
+        x: exitTransition,
+        y: exitTransition,
+        opacity: exitTransition,
+        scale: exitTransition,
+      },
+    }),
+  };
+}
+
 interface MbtiProTestProps {
   isLoggedIn: boolean;
   flow?: MbtiProTestFlowConfig;
@@ -105,7 +210,9 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
   const [answers, setAnswers] = useState<Answer>({});
   const [isMouseMoved, setIsMouseMoved] = useState(false);
   const [direction, setDirection] = useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [questionTransitionStyle, setQuestionTransitionStyle] =
+    useState<QuestionTransitionStyleId>(1);
+  const [progressTransitionFlash, setProgressTransitionFlash] = useState(false);
   const [selectedQuestions, setSelectedQuestions] = useState<SelectedQuestion[]>([]);
   const [clientInfo, setClientInfo] = useState<ClientInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -594,31 +701,22 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
 
   const QUESTION_FRAME_HEIGHT = 112;
 
-  const questionTransitionStyle = useMemo(
-    () =>
-      resolveQuestionTransitionStyle(
-        isEgoOkFlow ? searchParams.get('qTransition') : null,
-        prefersReducedMotion,
-      ),
-    [isEgoOkFlow, searchParams, prefersReducedMotion],
-  );
-
   const questionTextVariants = useMemo(
     () => buildQuestionTextVariants(questionTransitionStyle),
     [questionTransitionStyle],
   );
 
-  const highlightProgressOnItemChange =
-    isEgoOkFlow && questionTransitionStyle === 'instant-progress';
+  const questionMotionCustom: QuestionTransitionCustom = useMemo(
+    () => ({ dir: direction, q: currentQuestion }),
+    [direction, currentQuestion],
+  );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const apply = () => setPrefersReducedMotion(mq.matches);
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, []);
+    if (currentStep !== 'test' || questionTransitionStyle !== 5) return;
+    setProgressTransitionFlash(true);
+    const t = window.setTimeout(() => setProgressTransitionFlash(false), 450);
+    return () => window.clearTimeout(t);
+  }, [currentQuestion, currentStep, questionTransitionStyle]);
 
   // 포털 상담(코드) 전용: accessCode 없이 직접 접근 차단 (로컬 메뉴 테스트는 예외)
   if (
@@ -782,14 +880,6 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
             {localDirect ? (
               <p className="mb-2 text-xs font-medium text-amber-200/90">
                 로컬 테스트 모드 — 상담코드·서버 저장 생략 · 완료 시 브라우저 보관함에 임시 저장
-                {isEgoOkFlow ? (
-                  <>
-                    {' '}
-                    · 문항 전환: {QUESTION_TRANSITION_STYLE_LABELS[questionTransitionStyle]} (
-                    <span className="font-mono text-[11px]">?qTransition=vertical-card|fade-hint|instant-progress|crossfade-scale</span>
-                    )
-                  </>
-                ) : null}
               </p>
             ) : null}
             <h1 className="text-2xl font-bold text-white mb-1">{screenTitle}</h1>
@@ -804,18 +894,16 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
               <div className={v.progressLabel}>진행률: {Math.round(progress)}%</div>
             </div>
 
-            <div className={`w-full ${v.progressTrack} rounded-full h-1.5 mb-5 overflow-hidden`}>
-              <motion.div
-                key={highlightProgressOnItemChange ? `prog-${currentQuestion}` : 'prog'}
-                className={`${v.progressFill} h-1.5 rounded-full origin-left`}
+            <div
+              className={`w-full ${v.progressTrack} rounded-full h-1.5 mb-5 ${
+                progressTransitionFlash ? 'ring-2 ring-sky-400/50 ring-offset-2 ring-offset-transparent' : ''
+              } transition-shadow duration-300`}
+            >
+              <div
+                className={`${v.progressFill} h-1.5 rounded-full transition-all duration-300 ${
+                  progressTransitionFlash ? 'brightness-125' : ''
+                }`}
                 style={{ width: `${progress}%` }}
-                initial={
-                  highlightProgressOnItemChange
-                    ? { opacity: 0.55, scaleY: 1.85 }
-                    : false
-                }
-                animate={{ opacity: 1, scaleY: 1 }}
-                transition={{ duration: highlightProgressOnItemChange ? 0.28 : 0.3 }}
               />
             </div>
 
@@ -824,11 +912,11 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                 className={`${v.questionCard} relative mb-10 min-h-[112px] overflow-hidden ${isEgoOkFlow ? 'min-h-[136px] !backdrop-blur-none !shadow-none' : ''}`}
                 style={{ height: isEgoOkFlow ? Math.max(QUESTION_FRAME_HEIGHT, 136) : QUESTION_FRAME_HEIGHT }}
               >
-                <AnimatePresence initial={false} mode="sync" custom={direction}>
+                <AnimatePresence initial={false} mode="sync" custom={questionMotionCustom}>
                   {isEgoOkFlow && isEgoOkQuestion(selectedQuestions[currentQuestion]) ? (
                     <motion.h2
                       key={currentQuestion}
-                      custom={direction}
+                      custom={questionMotionCustom}
                       variants={questionTextVariants}
                       initial="enter"
                       animate="center"
@@ -845,7 +933,7 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                   ) : (
                     <motion.h2
                       key={currentQuestion}
-                      custom={direction}
+                      custom={questionMotionCustom}
                       variants={questionTextVariants}
                       initial="enter"
                       animate="center"
@@ -1101,6 +1189,44 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                   >
                     {isLoading ? '저장 중…' : '수정완료'}
                   </button>
+                </div>
+              ) : null}
+
+              {localDirect && currentStep === 'test' ? (
+                <div
+                  className="mt-4 border-t border-amber-500/25 pt-3"
+                  aria-label="문항 전환 스타일 로컬 테스트"
+                >
+                  <p className="mb-2 text-center text-[11px] font-medium text-amber-200/90">
+                    문항 전환 스타일 (로컬 전용)
+                    <span className="mt-0.5 block text-[10px] font-normal text-amber-100/60">
+                      {QUESTION_TRANSITION_STYLES[questionTransitionStyle].title} —{' '}
+                      {QUESTION_TRANSITION_STYLES[questionTransitionStyle].hint}
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    {([1, 2, 3, 4, 5] as QuestionTransitionStyleId[]).map((id) => {
+                      const active = questionTransitionStyle === id;
+                      const meta = QUESTION_TRANSITION_STYLES[id];
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          title={`${id}. ${meta.title} (${meta.hint})`}
+                          onClick={() => setQuestionTransitionStyle(id)}
+                          className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-all ${
+                            active
+                              ? 'bg-sky-500 text-white shadow-[0_0_12px_rgba(56,189,248,0.55)] ring-2 ring-sky-300/80'
+                              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white'
+                          }`}
+                          aria-pressed={active}
+                          aria-label={`전환 스타일 ${id}: ${meta.title}`}
+                        >
+                          {id}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : null}
             </div>
