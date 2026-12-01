@@ -71,7 +71,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 48, text: "몸이 무겁고 지친 날에는,\n잠깐이라도 쉬고 싶어진다.", readingText: "몸이 무겁고 지친 날에는,\n잠깐이라도 쉬고 싶어진다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_lie", scaleKind: 'validity' },
   { no: 49, text: "가끔은 나 자신이,\n많이 부족하거나 무기력하게 느껴지는 편이다.", readingText: "가끔은 나 자신이,\n많이 부족하거나 무기력하게 느껴지는 편이다.", code: "EC", egoIndex: null, okIndex: 7, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 50, text: "가까운 사람이 나의 기대에 못 미칠 때,\n답답하고 화가 나는 편이다.", readingText: "가까운 사람이 나의 기대에 못 미칠 때,\n답답하고 화가 나는 편이다.", code: "AC", egoIndex: null, okIndex: 15, scaleType: "u_minus", scaleKind: 'okgram' },
-  { no: 51, text: "문제가 생겼을 때,\n막연한 기대보다 지금 벌어진 상황부터 보는 편이다.", readingText: "문제가 생겼을 때,\n막연한 기대보다 지금 벌어진 상황부터 보는 편이다.", code: "CA", egoIndex: 22, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
+  { no: 51, text: "예기치 않은 일이 생기면,\n막연한 기대보다 지금 벌어진 사실부터 짚어보는 편이다.", readingText: "예기치 않은 일이 생기면,\n막연한 기대보다 지금 벌어진 사실부터 짚어보는 편이다.", code: "CA", egoIndex: 22, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
   { no: 52, text: "주변 사람의 고민을 들으면,\n내 일처럼 끌어안고 신경 쓰는 편이다.", readingText: "주변 사람의 고민을 들으면,\n내 일처럼 끌어안고 신경 쓰는 편이다.", code: "BB", egoIndex: 25, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 53, text: "뜻밖의 일이 생기면,\n앞뒤를 따지기보다 직감으로 먼저 상황을 읽는 편이다.", readingText: "뜻밖의 일이 생기면,\n앞뒤를 따지기보다 직감으로 먼저 상황을 읽는 편이다.", code: "DA", egoIndex: 27, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
   { no: 54, text: "상식에 어긋나는 행동을 보면,\n이해가 안 되고 거부감이 드는 편이다.", readingText: "상식에 어긋나는 행동을 보면,\n이해가 안 되고 거부감이 드는 편이다.", code: "AB", egoIndex: 43, okIndex: null, scaleType: "cp_negative", scaleKind: 'egogram' },
