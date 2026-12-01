@@ -88,7 +88,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 65, text: "내가 잘하는 분야에서는,\n자신감 있게 맡은 일을 해내는 편이다.", readingText: "내가 잘하는 분야에서는,\n자신감 있게 맡은 일을 해내는 편이다.", code: "DC", egoIndex: null, okIndex: 24, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 66, text: "상대의 기분을 헤아리기보다,\n내 감정대로 말하거나 행동할 때가 있다.", readingText: "상대의 기분을 헤아리기보다,\n내 감정대로 말하거나 행동할 때가 있다.", code: "DB", egoIndex: 32, okIndex: null, scaleType: "fc_negative", scaleKind: 'egogram' },
   { no: 67, text: "사람을 만나면,\n쉽게 의심하지 않고 대체로 믿고 연을 맺는 편이다.", readingText: "사람을 만나면,\n쉽게 의심하지 않고 대체로 믿고 연을 맺는 편이다.", code: "BC", egoIndex: null, okIndex: 17, scaleType: "u_plus", scaleKind: 'okgram' },
-  { no: 68, text: "칭찬이나 따뜻한 격려를 들으면,\n기분이 한결 나고 힘이 조금 생긴다.", readingText: "칭찬이나 따뜻한 격려를 들으면,\n기분이 한결 나고 힘이 조금 생긴다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_imc", scaleKind: 'validity' },
+  { no: 68, text: "칭찬을 들으면,\n마음이 가벼워지고 힘이 조금 생긴다.", readingText: "칭찬을 들으면,\n마음이 가벼워지고 힘이 조금 생긴다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_imc", scaleKind: 'validity' },
   { no: 69, text: "지나간 말이나 행동을,\n자책하며 되돌아볼 때가 많다.", readingText: "지나간 말이나 행동을,\n자책하며 되돌아볼 때가 많다.", code: "EC", egoIndex: null, okIndex: 14, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 70, text: "사람들과 이야기할 때,\n잘한 점보다 고칠 점을 먼저 말하는 편이다.", readingText: "사람들과 이야기할 때,\n잘한 점보다 고칠 점을 먼저 말하는 편이다.", code: "AC", egoIndex: null, okIndex: 16, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 71, text: "일이 뜻대로 안 풀릴 때,\n걱정만 하기보다 실행할 대안부터 찾는 편이다.", readingText: "일이 뜻대로 안 풀릴 때,\n걱정만 하기보다 실행할 대안부터 찾는 편이다.", code: "CA", egoIndex: 46, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
