@@ -60,7 +60,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 37, text: "새로운 일이 생기면,\n망설이지 않고 스스로 밀고 나가는 편이다.", readingText: "새로운 일이 생기면,\n망설이지 않고 스스로 밀고 나가는 편이다.", code: "DC", egoIndex: null, okIndex: 11, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 38, text: "오래 끌던 일을 마쳤을 때,\n마음이 조금 편안해지는 느낌이 든다.", readingText: "오래 끌던 일을 마쳤을 때,\n마음이 조금 편안해지는 느낌이 든다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_imc", scaleKind: 'validity' },
   { no: 39, text: "문제가 생기거나 일이 어긋나면,\n먼저 내가 잘못한 것 같다고 느끼곤 한다.", readingText: "문제가 생기거나 일이 어긋나면,\n먼저 내가 잘못한 것 같다고 느끼곤 한다.", code: "EC", egoIndex: null, okIndex: 22, scaleType: "i_minus", scaleKind: 'okgram' },
-  { no: 40, text: "익숙하지 않은 방식을 보면,\n쉽게 거슬리거나 마음에 걸리는 편이다.", readingText: "익숙하지 않은 방식을 보면,\n쉽게 거슬리거나 마음에 걸리는 편이다.", code: "AC", egoIndex: null, okIndex: 39, scaleType: "u_minus", scaleKind: 'okgram' },
+  { no: 40, text: "이야기할 때,\n상대 말에 진심이나 깊이가 부족하다고 느끼는 편이다.", readingText: "이야기할 때,\n상대 말에 진심이나 깊이가 부족하다고 느끼는 편이다.", code: "AC", egoIndex: null, okIndex: 39, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 41, text: "함께 일할 때,\n팀에 맞춰 조화롭게 돕는 편이다.", readingText: "함께 일할 때,\n팀에 맞춰 조화롭게 돕는 편이다.", code: "EA", egoIndex: 3, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
   { no: 42, text: "일상 대화에서 농담이나 감정 표현을 잘 안 하고,\n말투가 건조하게 들리는 편이다.", readingText: "일상 대화에서 농담이나 감정 표현을 잘 안 하고,\n말투가 건조하게 들리는 편이다.", code: "CB", egoIndex: 33, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
   { no: 43, text: "힘들어하는 사람을 보면,\n도움을 제안하며 함께 방법을 찾는 편이다.", readingText: "힘들어하는 사람을 보면,\n도움을 제안하며 함께 방법을 찾는 편이다.", code: "BA", egoIndex: 26, okIndex: null, scaleType: "np_positive", scaleKind: 'egogram' },
