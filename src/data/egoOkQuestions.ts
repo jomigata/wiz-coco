@@ -85,7 +85,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 62, text: "미심쩍은 말을 들으면,\n끝까지 사실과 근거를 확인하는 편이다.", readingText: "미심쩍은 말을 들으면,\n끝까지 사실과 근거를 확인하는 편이다.", code: "CB", egoIndex: 41, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
   { no: 63, text: "후배나 동료가 노력하는 걸 보면,\n따뜻하게 말로 격려하며 힘이 되어 주는 편이다.", readingText: "후배나 동료가 노력하는 걸 보면,\n따뜻하게 말로 격려하며 힘이 되어 주는 편이다.", code: "BA", egoIndex: 23, okIndex: null, scaleType: "np_positive", scaleKind: 'egogram' },
   { no: 64, text: "남이 보지 않아도,\n공공 질서와 규칙을 지키는 편이다.", readingText: "남이 보지 않아도,\n공공 질서와 규칙을 지키는 편이다.", code: "AA", egoIndex: 28, okIndex: null, scaleType: "cp_positive", scaleKind: 'egogram' },
-  { no: 65, text: "내가 잘하는 분야에서는,\n자신감이 있는 편이다.", readingText: "내가 잘하는 분야에서는,\n자신감이 있는 편이다.", code: "DC", egoIndex: null, okIndex: 24, scaleType: "i_plus", scaleKind: 'okgram' },
+  { no: 65, text: "내가 잘하는 분야에서는,\n자신감 있게 맡은 일을 해내는 편이다.", readingText: "내가 잘하는 분야에서는,\n자신감 있게 맡은 일을 해내는 편이다.", code: "DC", egoIndex: null, okIndex: 24, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 66, text: "상대의 기분을 헤아리기보다,\n내 감정을 먼저 말하거나 행동할 때가 있다.", readingText: "상대의 기분을 헤아리기보다,\n내 감정을 먼저 말하거나 행동할 때가 있다.", code: "DB", egoIndex: 32, okIndex: null, scaleType: "fc_negative", scaleKind: 'egogram' },
   { no: 67, text: "다른 사람을 쉽게 의심하기보다,\n대체로 신뢰하는 편이다.", readingText: "다른 사람을 쉽게 의심하기보다,\n대체로 신뢰하는 편이다.", code: "BC", egoIndex: null, okIndex: 17, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 68, text: "칭찬이나 따뜻한 격려를 들으면,\n기분이 한결 나고 힘이 조금 생긴다.", readingText: "칭찬이나 따뜻한 격려를 들으면,\n기분이 한결 나고 힘이 조금 생긴다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_imc", scaleKind: 'validity' },
