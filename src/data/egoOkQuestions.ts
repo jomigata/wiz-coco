@@ -103,7 +103,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 80, text: "평소에 친절해도,\n그 사람 진심까지는 믿기 어렵다고 느낀다.", readingText: "평소에 친절해도,\n그 사람 진심까지는 믿기 어렵다고 느낀다.", code: "AC", egoIndex: null, okIndex: 32, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 81, text: "함께 정한 일이면,\n내 생각과 달라도 그대로 따르는 편이다.", readingText: "함께 정한 일이면,\n내 생각과 달라도 그대로 따르는 편이다.", code: "EA", egoIndex: 35, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
   { no: 82, text: "누가 힘들다고 하면,\n위로나 들어 주기보다 원인과 대책부터 말하는 편이다.", readingText: "누가 힘들다고 하면,\n위로나 들어 주기보다 원인과 대책부터 말하는 편이다.", code: "CB", egoIndex: 20, okIndex: null, scaleType: "a_negative", scaleKind: 'egogram' },
-  { no: 83, text: "상대가 실수를 해도,\n탓하지 않고 상황을 이해하려는 편이다.", readingText: "상대가 실수를 해도,\n탓하지 않고 상황을 이해하려는 편이다.", code: "BA", egoIndex: 40, okIndex: null, scaleType: "np_positive", scaleKind: 'egogram' },
+  { no: 83, text: "누가 실수를 해도,\n탓하기보다 그때 상황을 이해하려는 편이다.", readingText: "누가 실수를 해도,\n탓하기보다 그때 상황을 이해하려는 편이다.", code: "BA", egoIndex: 40, okIndex: null, scaleType: "np_positive", scaleKind: 'egogram' },
   { no: 84, text: "아무리 바빠도,\n말과 행동에서 기본 예의를 지키려는 편이다.", readingText: "아무리 바빠도,\n말과 행동에서 기본 예의를 지키려는 편이다.", code: "AA", egoIndex: 34, okIndex: null, scaleType: "cp_positive", scaleKind: 'egogram' },
   { no: 85, text: "사람들 앞에서는 대체로 긴장하지 않고,\n내 생각을 자연스럽게 표현하는 편이다.", readingText: "사람들 앞에서는 대체로 긴장하지 않고,\n내 생각을 자연스럽게 표현하는 편이다.", code: "DC", egoIndex: null, okIndex: 29, scaleType: "i_plus", scaleKind: 'okgram' },
   { no: 86, text: "조용하고 진지해야 할 자리에서,\n나도 모르게 가볍게 행동하는 편이다.", readingText: "조용하고 진지해야 할 자리에서,\n나도 모르게 가볍게 행동하는 편이다.", code: "DB", egoIndex: 44, okIndex: null, scaleType: "fc_negative", scaleKind: 'egogram' },
