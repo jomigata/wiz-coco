@@ -119,7 +119,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 96, text: "마음이 안 맞아도,\n일에서는 그 역할을 인정하고 협력할 수 있다.", readingText: "마음이 안 맞아도,\n일에서는 그 역할을 인정하고 협력할 수 있다.", code: "BC", egoIndex: null, okIndex: 31, scaleType: "u_plus", scaleKind: 'okgram' },
   { no: 97, text: "결정해야 할 때,\n잘못될까 봐 쉽게 결론을 내지 못하는 편이다.", readingText: "결정해야 할 때,\n잘못될까 봐 쉽게 결론을 내지 못하는 편이다.", code: "EC", egoIndex: null, okIndex: 19, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 98, text: "일이 잘 안 풀려도,\n포기하지 않고 다시 시도하는 편이다.", readingText: "일이 잘 안 풀려도,\n포기하지 않고 다시 시도하는 편이다.", code: "DC", egoIndex: null, okIndex: 40, scaleType: "i_plus", scaleKind: 'okgram' },
-  { no: 99, text: "일이나 취미를 할 때,\n뻔하지 않고 색다른 아이디어가 자주 떠오르는 편이다.", readingText: "일이나 취미를 할 때,\n뻔하지 않고 색다른 아이디어가 자주 떠오르는 편이다.", code: "DA", egoIndex: 49, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
+  { no: 99, text: "일이나 취미활동에서,\n색다른 아이디어가 자주 떠오르는 편이다.", readingText: "일이나 취미활동에서,\n색다른 아이디어가 자주 떠오르는 편이다.", code: "DA", egoIndex: 49, okIndex: null, scaleType: "fc_positive", scaleKind: 'egogram' },
 ];
 
 export const EGO_OK_QUESTION_COUNT = EGO_OK_QUESTIONS.length;
