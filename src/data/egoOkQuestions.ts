@@ -111,7 +111,7 @@ export const EGO_OK_QUESTIONS: EgoOkQuestion[] = [
   { no: 88, text: "가족이나 친구의 사소한 말이나 행동에,\n순간 서운함을 느낄 때가 있다.", readingText: "가족이나 친구의 사소한 말이나 행동에,\n순간 서운함을 느낄 때가 있다.", code: "VX", egoIndex: null, okIndex: null, scaleType: "validity_lie", scaleKind: 'validity' },
   { no: 89, text: "평소 내 옷차림이나 스타일에,\n만족하지 못해 자신이 없는 편이다.", readingText: "평소 내 옷차림이나 스타일에,\n만족하지 못해 자신이 없는 편이다.", code: "EC", egoIndex: null, okIndex: 20, scaleType: "i_minus", scaleKind: 'okgram' },
   { no: 90, text: "중요한 일은 남에게 맡기기보다,\n내가 직접 처리하려는 편이다.", readingText: "중요한 일은 남에게 맡기기보다,\n내가 직접 처리하려는 편이다.", code: "AC", egoIndex: null, okIndex: 5, scaleType: "u_minus", scaleKind: 'okgram' },
-  { no: 91, text: "업무나 일상에서 새로운 일이 생기면,\n바로 시작하기보다 순서와 계획을 먼저 정리하는 편이다.", readingText: "업무나 일상에서 새로운 일이 생기면,\n바로 시작하기보다 순서와 계획을 먼저 정리하는 편이다.", code: "CA", egoIndex: 37, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
+  { no: 91, text: "새 일이 생기면,\n먼저 순서와 계획을 정리하는 편이다.", readingText: "새 일이 생기면,\n먼저 순서와 계획을 정리하는 편이다.", code: "CA", egoIndex: 37, okIndex: null, scaleType: "a_positive", scaleKind: 'egogram' },
   { no: 92, text: "다른 사람이 부탁을 하면,\n내가 힘들거나 바빠도 쉽게 거절하지 못하는 편이다.", readingText: "다른 사람이 부탁을 하면,\n내가 힘들거나 바빠도 쉽게 거절하지 못하는 편이다.", code: "BB", egoIndex: 45, okIndex: null, scaleType: "np_negative", scaleKind: 'egogram' },
   { no: 93, text: "화가 나면,\n상대가 내 말에 동의할 때까지 계속 밀어붙이는 편이다.", readingText: "화가 나면,\n상대가 내 말에 동의할 때까지 계속 밀어붙이는 편이다.", code: "AC", egoIndex: null, okIndex: 13, scaleType: "u_minus", scaleKind: 'okgram' },
   { no: 94, text: "평소 사소한 행동이라도,\n남에게 불편이 없도록 주위를 보며 행동하는 편이다.", readingText: "평소 사소한 행동이라도,\n남에게 불편이 없도록 주위를 보며 행동하는 편이다.", code: "EA", egoIndex: 42, okIndex: null, scaleType: "ac_positive", scaleKind: 'egogram' },
