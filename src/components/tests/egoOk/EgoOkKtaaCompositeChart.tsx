@@ -924,8 +924,8 @@ export default function EgoOkKtaaCompositeChart({
         <p className="font-bold text-sky-900">점수가 그래프에 표시되는 방식</p>
         <ol className="list-decimal space-y-2 pl-4 text-gray-800">
           <li>
-            <strong>응답 → 문항 점수</strong>: 전 문항 동일 5지선다(A 거의 항상 그렇다=5 … E 거의 그렇지
-            않다=1, C 보통 그렇다=3). 선택값을 그대로 1~5점으로 합산(과거 6점 저장만 5점 환산). 이고
+            <strong>응답 → 문항 점수</strong>: 전 문항 동일 5지선다(A 매우 그런 편이다=5 … E 거의
+            아니다=1, C 보통이다=3). 선택값을 그대로 1~5점으로 합산(과거 6점 저장만 5점 환산). 이고
             10문항 합 <strong>10~50</strong>, 소수 합산 후 <strong>0.5 이상 반올림</strong>.
           </li>
           <li>

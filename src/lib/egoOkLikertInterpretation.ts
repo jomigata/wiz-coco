@@ -6,14 +6,14 @@ export function likertLabelForValue(value: number): string {
   const v = Math.round(value);
   const opt = EGO_OK_LIKERT_OPTIONS.find((o) => o.value === v);
   if (opt) return `${opt.letter} ${opt.labelLines.join(' ')}`;
-  if (v <= EGO_OK_LIKERT_MIN) return 'E 거의 그렇지 않다';
-  if (v >= EGO_OK_LIKERT_MAX) return 'A 거의 항상 그렇다';
+  if (v <= EGO_OK_LIKERT_MIN) return 'E 거의 아니다';
+  if (v >= EGO_OK_LIKERT_MAX) return 'A 매우 그런 편이다';
   return `${v}점`;
 }
 
 /** 보고서·상담 공통 — 5점 척도 한 줄 요약 */
 export const EGO_OK_LIKERT_SCALE_ONE_LINER =
-  'A 거의 항상 그렇다(5) · B 자주 그렇다(4) · C 보통 그렇다(3) · D 가끔 그렇다(2) · E 거의 그렇지 않다(1)';
+  'A 매우 그런 편이다(5) · B 그런 편이다(4) · C 보통이다(3) · D 아닌 편이다(2) · E 거의 아니다(1)';
 
 /** 문항별 점수 = 선택 번호와 동일 (구 6점 저장분만 5로 환산) */
 export const EGO_OK_ITEM_SCORING_NOTE =
@@ -21,7 +21,7 @@ export const EGO_OK_ITEM_SCORING_NOTE =
 
 /** 긍정·부정 문항 의미 */
 export const EGO_OK_POSITIVE_ITEM_MEANING =
-  '「긍정」5문항: 해당 척도의 건설적·바람직한 쪽 행동·태도에 대한 진술입니다. 「거의 항상 그렇다」에 가깝게 답할수록 긍정 합·긍정 %가 커집니다.';
+  '「긍정」5문항: 해당 척도의 건설적·바람직한 쪽 행동·태도에 대한 진술입니다. 「매우 그런 편이다」에 가깝게 답할수록 긍정 합·긍정 %가 커집니다.';
 
 export const EGO_OK_NEGATIVE_ITEM_MEANING =
   '「부정」5문항: 같은 척도의 경직·과잉·회피 등 주의가 필요한 쪽 진술입니다. 「그렇다」 쪽(특히 A·B)에 가깝게 답할수록 부정 합·부정 %가 커집니다.';
@@ -81,7 +81,7 @@ export function explainEgogramPolarityLikert(
   };
 }
 
-/** 타당도·VRIN 등 임계 설명용 (3점 = C 보통 그렇다) */
+/** 타당도·VRIN 등 임계 설명용 (3점 = C 보통이다) */
 export function likertThresholdPhrase(atMost: number): string {
   return `${atMost}점 이하(${likertLabelForValue(atMost)} 이하)`;
 }
