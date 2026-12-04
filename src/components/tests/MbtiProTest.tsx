@@ -14,7 +14,11 @@ import {
   localArchiveListHref,
   saveLocalPsychTestArchive,
 } from '@/lib/localPsychTestArchive';
-import { EGO_OK_LIKERT_HEIGHT_BY_LETTER, EGO_OK_LIKERT_OPTIONS } from '@/lib/egoOkLikert';
+import {
+  EGO_OK_LIKERT_HEIGHT_BY_LETTER,
+  EGO_OK_LIKERT_HEIGHT_C_REM,
+  EGO_OK_LIKERT_OPTIONS,
+} from '@/lib/egoOkLikert';
 import { EgoOkQuestionReading } from '@/lib/egoOkQuestionReading';
 import { findEgoOkIncompleteQuestionNumbers } from '@/lib/egoOkScoring';
 import Link from 'next/link';
@@ -941,9 +945,15 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                                 <span className="text-white font-bold">{opt.letter}</span>
                               </div>
                             </div>
+                            {/* 원 위치 유지. 문구는 흐름에서 빼서 아래 absolute 로 고정 */}
+                            <div className="mt-2 h-[2.9em] w-full shrink-0" aria-hidden />
                             <span
-                              className={`mt-2 flex h-[2.9em] w-full flex-col items-center justify-end gap-0.5 text-center font-bold leading-snug ${v.answerLabel} transform transition-all duration-500 ${isMouseMoved ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}`}
-                              style={{ fontSize: 'clamp(8px, 2.55vw, 12px)' }}
+                              className={`absolute inset-x-0 flex flex-col items-center justify-end gap-0.5 text-center font-bold leading-snug ${v.answerLabel} transform transition-all duration-500 ${isMouseMoved ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}`}
+                              style={{
+                                fontSize: 'clamp(8px, 2.55vw, 12px)',
+                                // 수정 전 C(보통이다) 높이에서 0.75rem 위
+                                bottom: `calc((${EGO_OK_LIKERT_HEIGHT_C_REM}rem - 2px - 3rem - 0.75rem - 1.375em) / 2 + 0.75rem)`,
+                              }}
                             >
                               {opt.labelLines.map((line, i) => (
                                 <span key={`${opt.letter}-${i}`} className="block whitespace-nowrap">
