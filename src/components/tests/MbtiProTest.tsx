@@ -923,7 +923,7 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                               'py-0',
                               isCenterLikert ? cDualBottomGlow : '',
                               isCenterLikert ? '' : glow,
-                            )} ${EGO_OK_LIKERT_HEIGHT_BY_LETTER[opt.letter] ?? 'h-[9rem]'} flex min-w-0 flex-col justify-center !px-1`}
+                            )} ${EGO_OK_LIKERT_HEIGHT_BY_LETTER[opt.letter] ?? 'h-[9rem]'} flex min-w-0 flex-col justify-end pb-3 !px-1`}
                           >
                             {answers[currentQuestion] === opt.value && (
                               <div
@@ -934,23 +934,23 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                                 </svg>
                               </div>
                             )}
-                            <div className="flex flex-col items-center justify-center w-full space-y-3">
+                            <div className="flex w-full flex-1 items-center justify-center">
                               <div
                                 className={`${circleClass} rounded-full ${v.answerCircle} flex items-center justify-center transform group-hover:scale-110 transition-all duration-300`}
                               >
                                 <span className="text-white font-bold">{opt.letter}</span>
                               </div>
-                              <span
-                                className={`flex w-full flex-col items-center gap-1 text-center font-bold leading-snug ${v.answerLabel} transform transition-all duration-500 ${isMouseMoved ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}`}
-                                style={{ fontSize: 'clamp(8px, 2.55vw, 12px)' }}
-                              >
-                                {opt.labelLines.map((line, i) => (
-                                  <span key={`${opt.letter}-${i}`} className="block whitespace-nowrap">
-                                    {line}
-                                  </span>
-                                ))}
-                              </span>
                             </div>
+                            <span
+                              className={`mt-2 flex h-[2.9em] w-full flex-col items-center justify-end gap-0.5 text-center font-bold leading-snug ${v.answerLabel} transform transition-all duration-500 ${isMouseMoved ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}`}
+                              style={{ fontSize: 'clamp(8px, 2.55vw, 12px)' }}
+                            >
+                              {opt.labelLines.map((line, i) => (
+                                <span key={`${opt.letter}-${i}`} className="block whitespace-nowrap">
+                                  {line}
+                                </span>
+                              ))}
+                            </span>
                           </button>
                         );
                       })}
