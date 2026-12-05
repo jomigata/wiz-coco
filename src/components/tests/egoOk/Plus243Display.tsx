@@ -3,14 +3,14 @@
 import {
   EGO_SCALE_PATTERN_ORDER,
   plus243StageDigitColor,
-  plus243StageExponentSign,
+  plus243StageExponentGlyph,
   type Pattern243Plus,
   type Plus243ScaleEntry,
   type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
 
-/** 1·4·7 → 우측상단 − / 2·5·8 → 없음 / 3·6·9 → 우측상단 + */
+/** 1·4·7 → 굵은 − / 2·5·8 → ○ / 3·6·9 → 굵은 + (우측 상단 지수) */
 export function Plus243StageExponentMark({
   stage,
   className,
@@ -18,19 +18,45 @@ export function Plus243StageExponentMark({
   stage: Plus243Stage;
   className?: string;
 }) {
-  const sign = plus243StageExponentSign(stage);
-  if (!sign) return null;
+  const kind = plus243StageExponentGlyph(stage);
+  const color = plus243StageDigitColor(stage);
+  const supClass = `ml-px inline-block align-baseline leading-none ${className ?? ''}`;
+
+  if (kind === 'circle') {
+    return (
+      <sup className={supClass} aria-hidden>
+        <span
+          className="inline-block rounded-full border-[1.75px] border-current"
+          style={{ width: '0.42em', height: '0.42em', color, marginTop: '0.02em' }}
+        />
+      </sup>
+    );
+  }
+
+  if (kind === 'minus') {
+    return (
+      <sup
+        className={`${supClass} text-[0.74em] font-black`}
+        style={{
+          color,
+          fontWeight: 900,
+          WebkitTextStroke: '0.55px currentColor',
+          paintOrder: 'stroke fill',
+        }}
+      >
+        −
+      </sup>
+    );
+  }
+
   return (
-    <sup
-      className={`ml-px align-baseline text-[0.62em] font-extrabold leading-none ${className ?? ''}`}
-      style={{ color: plus243StageDigitColor(stage) }}
-    >
-      {sign}
+    <sup className={`${supClass} text-[0.68em] font-black`} style={{ color, fontWeight: 800 }}>
+      +
     </sup>
   );
 }
 
-/** 알파벳(A/B/C) + 단계 지수(− / 없음 / +) */
+/** 알파벳(A/B/C) + 단계 지수(− / ○ / +) */
 export function Plus243LetterStageGlyph({
   tier,
   className,

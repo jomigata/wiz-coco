@@ -6,7 +6,7 @@ import {
   formatCurrentStageLeadIn,
   isPlus243RecommendedRaw,
   isPlus243RecommendedStage,
-  plus243StageExponentSign,
+  plus243StageExponentGlyph,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
@@ -32,16 +32,16 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(isPlus243RecommendedRaw(30)).toBe(true);
   });
 
-  it('maps 9 stages to − / blank / + exponent marks', () => {
-    expect(plus243StageExponentSign(1)).toBe('-');
-    expect(plus243StageExponentSign(2)).toBeNull();
-    expect(plus243StageExponentSign(3)).toBe('+');
-    expect(plus243StageExponentSign(4)).toBe('-');
-    expect(plus243StageExponentSign(5)).toBeNull();
-    expect(plus243StageExponentSign(6)).toBe('+');
-    expect(plus243StageExponentSign(7)).toBe('-');
-    expect(plus243StageExponentSign(8)).toBeNull();
-    expect(plus243StageExponentSign(9)).toBe('+');
+  it('maps 9 stages to − / ○ / + exponent glyphs', () => {
+    expect(plus243StageExponentGlyph(1)).toBe('minus');
+    expect(plus243StageExponentGlyph(2)).toBe('circle');
+    expect(plus243StageExponentGlyph(3)).toBe('plus');
+    expect(plus243StageExponentGlyph(4)).toBe('minus');
+    expect(plus243StageExponentGlyph(5)).toBe('circle');
+    expect(plus243StageExponentGlyph(6)).toBe('plus');
+    expect(plus243StageExponentGlyph(7)).toBe('minus');
+    expect(plus243StageExponentGlyph(8)).toBe('circle');
+    expect(plus243StageExponentGlyph(9)).toBe('plus');
   });
 
   it('stage lead-in avoids raw score', () => {

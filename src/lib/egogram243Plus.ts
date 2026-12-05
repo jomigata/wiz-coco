@@ -69,11 +69,21 @@ export function plus243StageDigitColor(stage: Plus243Stage): string {
   return '#f472b6';
 }
 
-/** 243+ 패턴 옆 표기: 1·4·7 → −, 2·5·8 → 없음, 3·6·9 → + */
-export function plus243StageExponentSign(stage: Plus243Stage): '-' | '+' | null {
+/** 243+ 패턴 옆 지수: 1·4·7 → −, 2·5·8 → ○, 3·6·9 → + */
+export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
+
+export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExponentGlyph {
   const mod = stage % 3;
-  if (mod === 1) return '-';
-  if (mod === 2) return null;
+  if (mod === 1) return 'minus';
+  if (mod === 2) return 'circle';
+  return 'plus';
+}
+
+/** @deprecated plus243StageExponentGlyph 사용 */
+export function plus243StageExponentSign(stage: Plus243Stage): '-' | '+' | 'o' {
+  const g = plus243StageExponentGlyph(stage);
+  if (g === 'minus') return '-';
+  if (g === 'circle') return 'o';
   return '+';
 }
 
