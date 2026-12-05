@@ -817,7 +817,7 @@ function EgogramScaleRow({
       <span className="font-mono text-sm text-white">{raw}</span>
       <ThreeLevelBadge level={threeLevel} />
       <span className="flex min-w-[2rem] items-center justify-center font-mono text-sm font-bold">
-        <Plus243StageExponentMark stage={plusStage as Plus243Stage} />
+        <Plus243StageExponentMark stage={plusStage as Plus243Stage} compact />
       </span>
     </li>
   );
