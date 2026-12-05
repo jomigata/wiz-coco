@@ -146,8 +146,8 @@ export function Plus243LetterStageParenLabel({
     >
       {layout === 'stagePattern' ? (
         <>
-          <span className={stageTextClass}>{tier.stage}단계</span>
-          <span className={stageTextClass}>{' ('}</span>
+          <span className={stageTextClass}>{`${tier.stage}단계 `}</span>
+          <span className={stageTextClass}>(</span>
           {glyph}
           <span className={stageTextClass}>)</span>
         </>
