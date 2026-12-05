@@ -2,6 +2,8 @@
 
 import {
   EGO_SCALE_PATTERN_ORDER,
+  PLUS243_EXPONENT_PLUS_COLOR,
+  PLUS243_EXPONENT_ZERO_COLOR,
   plus243StageDigitColor,
   plus243StageExponentGlyph,
   type Pattern243Plus,
@@ -10,7 +12,7 @@ import {
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
 
-/** 1·4·7 → 굵은 − / 2·5·8 → ○ / 3·6·9 → 굵은 + (우측 상단 지수) */
+/** 1·4·7 → 굵은 − / 2·5·8 → 0 / 3·6·9 → 굵은 + (우측 상단 지수) */
 export function Plus243StageExponentMark({
   stage,
   className,
@@ -24,11 +26,11 @@ export function Plus243StageExponentMark({
 
   if (kind === 'circle') {
     return (
-      <sup className={supClass} aria-hidden>
-        <span
-          className="inline-block rounded-full border-[1.75px] border-current"
-          style={{ width: '0.42em', height: '0.42em', color, marginTop: '0.02em' }}
-        />
+      <sup
+        className={`${supClass} text-[0.58em] font-bold tabular-nums`}
+        style={{ color: PLUS243_EXPONENT_ZERO_COLOR }}
+      >
+        0
       </sup>
     );
   }
@@ -50,13 +52,16 @@ export function Plus243StageExponentMark({
   }
 
   return (
-    <sup className={`${supClass} text-[0.68em] font-black`} style={{ color, fontWeight: 800 }}>
+    <sup
+      className={`${supClass} text-[0.68em] font-black`}
+      style={{ color: PLUS243_EXPONENT_PLUS_COLOR, fontWeight: 800 }}
+    >
       +
     </sup>
   );
 }
 
-/** 알파벳(A/B/C) + 단계 지수(− / ○ / +) */
+/** 알파벳(A/B/C) + 단계 지수(− / 0 / +) */
 export function Plus243LetterStageGlyph({
   tier,
   className,
