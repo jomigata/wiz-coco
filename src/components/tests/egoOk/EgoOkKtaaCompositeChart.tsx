@@ -145,6 +145,7 @@ function Plus243LeftAxisBandLabels({
             <Plus243LetterStageParenLabel
               tier={tier}
               layout="stagePattern"
+              exponentPosition="middle"
               letterClassName={patternLetterClass}
               suffixClassName={traitTextClass}
               exponentPlusColor={AXIS_243_EXPONENT_PLUS}
@@ -1036,7 +1037,7 @@ export default function EgoOkKtaaCompositeChart({
             . 배경은 <strong>0~23점 하늘</strong>, <strong>24~35점 흰</strong>, <strong>36~50점 살구</strong>입니다.
             좌측 눈금은 <strong>{ktaaYAxisTickLabelsForCopy()}</strong>점이며, 같은 높이에 회색 가로 실선이 있습니다.
             (29 눈금·선은 29.5점 높이)
-            눈금 숫자 사이(6구간)에 <strong>단계(243패턴)</strong> 형식(예: 3단계(B-))으로 가로 한 줄 표시됩니다.
+            눈금 숫자 사이(6구간)에 <strong>단계 (243패턴)</strong> 형식(예: 3단계 (B-))으로 가로 한 줄 표시됩니다.
             막대·오케이 선은 <strong>23~29점</strong> 구간을 축의 <strong>23~29.5</strong> 높이에 맞춰 균등 배치합니다.
           </li>
         </ol>

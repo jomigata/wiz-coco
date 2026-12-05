@@ -24,19 +24,26 @@ function exponentHeavyStyle(color: string, strokePx = PLUS243_EXPONENT_STROKE_PX
 }
 
 /** 지수 기호만 좌우 폭을 약간 줄임 (세로 크기는 유지) */
-const EXPONENT_NARROW_X: CSSProperties = {
+const EXPONENT_NARROW_X_SUP: CSSProperties = {
   display: 'inline-block',
   transform: 'scaleX(0.84)',
   transformOrigin: '0% 88%',
 };
 
-/** 6단계: 짝수 A+·B+·C+ → 굵은 + / 홀수 A-·B-·C- → 굵은 − (우측 상단 지수) */
+const EXPONENT_NARROW_X_MID: CSSProperties = {
+  display: 'inline-block',
+  transform: 'scaleX(0.84)',
+  transformOrigin: '50% 50%',
+};
+
+/** 6단계: 짝수 A+·B+·C+ → 굵은 + / 홀수 A-·B-·C- → 굵은 − */
 export function Plus243StageExponentMark({
   stage,
   className,
   plusColor = PLUS243_EXPONENT_PLUS_COLOR,
   minusColor,
   exponentEmClass,
+  position = 'superscript',
 }: {
   stage: Plus243Stage;
   className?: string;
@@ -46,17 +53,23 @@ export function Plus243StageExponentMark({
   minusColor?: string;
   /** 지수 +/− 상대 크기 (예: text-[1em]) */
   exponentEmClass?: string;
+  position?: 'superscript' | 'middle';
 }) {
   const kind = plus243StageExponentGlyph(stage);
   const color = minusColor ?? plus243StageDigitColor(stage);
-  const supClass = `inline-block align-baseline leading-none ${className ?? ''}`;
-  const minusEm = exponentEmClass ?? 'text-[0.7em]';
-  const plusEm = exponentEmClass ?? 'text-[0.66em]';
+  const isMid = position === 'middle';
+  const narrow = isMid ? EXPONENT_NARROW_X_MID : EXPONENT_NARROW_X_SUP;
+  const MarkTag = isMid ? 'span' : 'sup';
+  const markClass = isMid
+    ? `inline-flex items-center leading-none ${className ?? ''}`
+    : `inline-block align-baseline leading-none ${className ?? ''}`;
+  const minusEm = exponentEmClass ?? (isMid ? 'text-[0.85em]' : 'text-[0.7em]');
+  const plusEm = exponentEmClass ?? (isMid ? 'text-[0.82em]' : 'text-[0.66em]');
   const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * 2;
 
   if (kind === 'circle') {
     return (
-      <sup className={supClass} style={EXPONENT_NARROW_X} aria-hidden>
+      <MarkTag className={markClass} style={narrow} aria-hidden>
         <span
           className="inline-block rounded-full border-solid border-current"
           style={{
@@ -67,28 +80,28 @@ export function Plus243StageExponentMark({
             marginTop: '0.04em',
           }}
         />
-      </sup>
+      </MarkTag>
     );
   }
 
   if (kind === 'minus') {
     return (
-      <sup
-        className={`${supClass} ${minusEm} font-black tracking-tighter`}
-        style={{ ...exponentHeavyStyle(color), ...EXPONENT_NARROW_X }}
+      <MarkTag
+        className={`${markClass} ${minusEm} font-black tracking-tighter`}
+        style={{ ...exponentHeavyStyle(color), ...narrow }}
       >
         −
-      </sup>
+      </MarkTag>
     );
   }
 
   return (
-    <sup
-      className={`${supClass} ${plusEm} font-black tracking-tighter`}
-      style={{ ...exponentHeavyStyle(plusColor), ...EXPONENT_NARROW_X }}
+    <MarkTag
+      className={`${markClass} ${plusEm} font-black tracking-tighter`}
+      style={{ ...exponentHeavyStyle(plusColor), ...narrow }}
     >
       +
-    </sup>
+    </MarkTag>
   );
 }
 
@@ -100,6 +113,7 @@ export function Plus243LetterStageParenLabel({
   exponentPlusColor,
   exponentMinusColor,
   exponentEmClass,
+  exponentPosition,
   className,
   layout = 'patternStage',
 }: {
@@ -109,6 +123,7 @@ export function Plus243LetterStageParenLabel({
   exponentPlusColor?: string;
   exponentMinusColor?: string;
   exponentEmClass?: string;
+  exponentPosition?: 'superscript' | 'middle';
   className?: string;
   layout?: 'patternStage' | 'stagePattern';
 }) {
@@ -120,16 +135,19 @@ export function Plus243LetterStageParenLabel({
       exponentPlusColor={exponentPlusColor}
       exponentMinusColor={exponentMinusColor}
       exponentEmClass={exponentEmClass}
+      exponentPosition={exponentPosition}
     />
   );
+  const rowAlign =
+    exponentPosition === 'middle' ? 'items-center' : 'items-baseline';
   return (
     <span
-      className={`inline-flex max-w-full items-baseline whitespace-nowrap leading-none ${className ?? ''}`}
+      className={`inline-flex max-w-full whitespace-nowrap leading-none ${rowAlign} ${className ?? ''}`}
     >
       {layout === 'stagePattern' ? (
         <>
           <span className={stageTextClass}>{tier.stage}단계</span>
-          <span className={stageTextClass}>(</span>
+          <span className={stageTextClass}>{' ('}</span>
           {glyph}
           <span className={stageTextClass}>)</span>
         </>
@@ -151,6 +169,7 @@ export function Plus243LetterStageGlyph({
   exponentPlusColor,
   exponentMinusColor,
   exponentEmClass,
+  exponentPosition = 'superscript',
 }: {
   tier: Plus243Tier;
   className?: string;
@@ -158,19 +177,35 @@ export function Plus243LetterStageGlyph({
   exponentPlusColor?: string;
   exponentMinusColor?: string;
   exponentEmClass?: string;
+  exponentPosition?: 'superscript' | 'middle';
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
+  const align = exponentPosition === 'middle' ? 'items-center' : 'items-baseline';
+  const mark = (
+    <Plus243StageExponentMark
+      stage={stage}
+      plusColor={exponentPlusColor}
+      minusColor={exponentMinusColor}
+      exponentEmClass={exponentEmClass}
+      position={exponentPosition}
+    />
+  );
+  if (exponentPosition === 'middle') {
+    return (
+      <span className={`inline-flex ${align} font-mono ${className ?? ''}`}>
+        <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
+          {letter}
+        </span>
+        {mark}
+      </span>
+    );
+  }
   return (
-    <span className={`inline-flex items-baseline font-mono ${className ?? ''}`}>
+    <span className={`inline-flex ${align} font-mono ${className ?? ''}`}>
       <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
         {letter}
-        <Plus243StageExponentMark
-          stage={stage}
-          plusColor={exponentPlusColor}
-          minusColor={exponentMinusColor}
-          exponentEmClass={exponentEmClass}
-        />
+        {mark}
       </span>
     </span>
   );
