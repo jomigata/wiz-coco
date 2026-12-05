@@ -7,6 +7,7 @@ import {
   isPlus243RecommendedRaw,
   isPlus243RecommendedStage,
   plus243StageAxisRows,
+  plus243StageAxisRowsBetweenScoreTicks,
   plus243StageBoundaryScores,
   plus243StageExponentGlyph,
   rawScoreToPlus243Tier,
@@ -47,6 +48,21 @@ describe('243+ recommended stage (single source of truth)', () => {
       'B- 3',
       'C+ 2',
       'C- 1',
+    ]);
+  });
+
+  it('axis rows sit at midpoints between KTAA score ticks', () => {
+    const ticks = [0, 10, 16, 23, 29, 36, 43, 50] as const;
+    expect(plus243StageAxisRowsBetweenScoreTicks(ticks).map((r) => r.center)).toEqual([
+      13, 19.5, 26, 32.5, 39.5, 46.5,
+    ]);
+    expect(plus243StageAxisRowsBetweenScoreTicks(ticks).map((r) => r.pattern)).toEqual([
+      'C-',
+      'C+',
+      'B-',
+      'B+',
+      'A-',
+      'A+',
     ]);
   });
 

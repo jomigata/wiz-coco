@@ -207,6 +207,26 @@ export function plus243StageAxisRows(): Array<{
   });
 }
 
+/**
+ * 좌측 점수 눈금 인접 쌍 사이(1~6구간)에 맞춘 패턴·단계 행. ticks[0]은 0 등 하한, 이후 6쌍.
+ * 예: [0,10,16,23,29,36,43,50] → C-(10~16 중앙) … A+(43~50 중앙).
+ */
+export function plus243StageAxisRowsBetweenScoreTicks(ticks: readonly number[]): Array<{
+  stage: Plus243Stage;
+  pattern: string;
+  center: number;
+}> {
+  const byStage = [...plus243StageAxisRows()].sort((a, b) => a.stage - b.stage);
+  if (ticks.length !== byStage.length + 2) {
+    throw new Error(`Expected ${byStage.length + 2} score ticks, got ${ticks.length}`);
+  }
+  return byStage.map((row, i) => {
+    const lo = ticks[i + 1]!;
+    const hi = ticks[i + 2]!;
+    return { ...row, center: (lo + hi) / 2 };
+  });
+}
+
 export function plus243RecommendedRawRange(): { min: number; max: number } {
   const low = TIER_DEFS.find((t) => t.stage === PLUS243_RECOMMENDED_STAGE_MIN)!;
   const high = TIER_DEFS.find((t) => t.stage === PLUS243_RECOMMENDED_STAGE_MAX)!;

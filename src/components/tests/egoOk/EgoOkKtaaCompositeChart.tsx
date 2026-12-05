@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243StageAxisRows } from '@/lib/egogram243Plus';
+import { plus243StageAxisRowsBetweenScoreTicks } from '@/lib/egogram243Plus';
 import { type EgoOkCompositeColumn } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
@@ -24,14 +24,14 @@ const EGO_NEG_COLOR = '#e8954a';
 const EGO_POS_COLOR = '#9cc9e8';
 const EGO_TOTAL_BOX_STROKE = '#0284c7';
 const OK_LINE_COLOR = '#d32f2f';
-/** 0~23 하늘 · 24~36 흰 · 37~50 살구 */
+/** 0~23 하늘 · 24~35 흰 · 36~50 살구 */
 const ZONE_WHITE = '#ffffff';
 const ZONE_SKY = '#d6e8f5';
 const ZONE_APRICOT = '#f6c9a8';
 const GRAPH_SKY_TO = 23;
 const GRAPH_WHITE_FROM = 24;
-const GRAPH_WHITE_TO = 36;
-const GRAPH_APRICOT_FROM = 37;
+const GRAPH_WHITE_TO = 35;
+const GRAPH_APRICOT_FROM = 36;
 
 const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2);
 const CHART_PLOT_HEIGHT_COMPACT_PX = 168;
@@ -42,7 +42,7 @@ const Y_GRID_STROKE = '#94a3b8';
 
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
 
-const Y_AXIS_WIDTH = 34;
+const Y_AXIS_WIDTH = 48;
 /** 플롯 상·하 대칭 (이고 합계 라벨·척도명 간격) */
 const CHART_EDGE_MARGIN = 8;
 const CHART_MARGIN = {
@@ -68,48 +68,47 @@ const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
 
-/** 플롯 안 최좌측 243+ 패턴(A+~C-), 최우측 N단계. 높이는 구간 중앙 */
-function Plus243SideScale({ plotBox, compact }: { plotBox: KtaaPlotBox | null; compact: boolean }) {
+const PLUS243_AXIS_ROWS = plus243StageAxisRowsBetweenScoreTicks(Y_SCORE_TICKS);
+
+/** 좌측 점수 눈금 사이(6구간)에 243+ 패턴·N단계 */
+function Plus243LeftAxisBandLabels({
+  plotBox,
+  compact,
+  axisWidthPx,
+}: {
+  plotBox: KtaaPlotBox | null;
+  compact: boolean;
+  axisWidthPx: number;
+}) {
   if (!plotBox) return null;
   const yOf = (score: number) => plotBox.top + plotBox.height * (1 - score / 50);
-  const fontSize = compact ? 7 : 11;
-  const inset = compact ? 1 : 2;
-  const patternWidth = compact ? 18 : 30;
-  const stageWidth = compact ? 30 : 44;
+  const patternSize = compact ? 7 : 9;
+  const stageSize = compact ? 6 : 8;
   const halo = '0 0 2px #fff, 0 0 2px #fff';
+  const left = Math.max(0, plotBox.left - axisWidthPx);
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
-      {plus243StageAxisRows().map((row) => {
+      {PLUS243_AXIS_ROWS.map((row) => {
         const top = yOf(row.center);
         return (
-          <span key={row.stage}>
-            <span
-              className="absolute text-left font-bold leading-none text-slate-900"
-              style={{
-                left: plotBox.left + inset,
-                width: patternWidth,
-                top,
-                transform: 'translateY(-50%)',
-                fontSize,
-                textShadow: halo,
-              }}
-            >
+          <div
+            key={row.stage}
+            className="absolute flex flex-col items-center justify-center leading-tight text-slate-800"
+            style={{
+              left,
+              width: axisWidthPx - (compact ? 14 : 18),
+              top,
+              transform: 'translateY(-50%)',
+              textShadow: halo,
+            }}
+          >
+            <span className="font-bold" style={{ fontSize: patternSize }}>
               {row.pattern}
             </span>
-            <span
-              className="absolute text-right font-semibold leading-none text-slate-900"
-              style={{
-                left: plotBox.left + plotBox.width - stageWidth - inset,
-                width: stageWidth,
-                top,
-                transform: 'translateY(-50%)',
-                fontSize,
-                textShadow: halo,
-              }}
-            >
+            <span className="font-semibold text-slate-600" style={{ fontSize: stageSize }}>
               {row.stage}단계
             </span>
-          </span>
+          </div>
         );
       })}
     </div>
@@ -178,7 +177,7 @@ function scoreBandRect(x: number, w: number, from: number, to: number, fill: str
   return <rect key={key} x={x} y={y} width={w} height={h} fill={fill} />;
 }
 
-/** 전 열 동일: 0~23 하늘, 24~36 흰, 37~50 살구 */
+/** 전 열 동일: 0~23 하늘, 24~35 흰, 36~50 살구 */
 function KtaaPlotBackground(props: PlotBackgroundProps) {
   const { offset, yAxisMap } = props;
   if (!offset?.width || !yAxisMap) return null;
@@ -753,7 +752,7 @@ export default function EgoOkKtaaCompositeChart({
   compact?: boolean;
 }) {
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
-  const yAxisWidth = compact ? 26 : Y_AXIS_WIDTH;
+  const yAxisWidth = compact ? 36 : Y_AXIS_WIDTH;
   const chartMargin = compact
     ? { top: 4, right: 4, left: yAxisWidth, bottom: 4 }
     : CHART_MARGIN;
@@ -867,7 +866,7 @@ export default function EgoOkKtaaCompositeChart({
             />
           </ComposedChart>
         </ResponsiveContainer>
-        <Plus243SideScale plotBox={plotBox} compact={compact} />
+        <Plus243LeftAxisBandLabels plotBox={plotBox} compact={compact} axisWidthPx={yAxisWidth} />
       </div>
 
       <KtaaPlotLabelColumns plotBox={plotBox} style={traitGapBottom}>
@@ -943,9 +942,9 @@ export default function EgoOkKtaaCompositeChart({
               className="inline-block h-2 w-3 rounded-sm border border-orange-200 align-middle"
               style={{ background: ZONE_APRICOT }}
             />
-            . 배경은 <strong>0~23점 하늘</strong>, <strong>24~36점 흰</strong>, <strong>37~50점 살구</strong>입니다.
+            . 배경은 <strong>0~23점 하늘</strong>, <strong>24~35점 흰</strong>, <strong>36~50점 살구</strong>입니다.
             좌측 눈금은 <strong>{Y_SCORE_TICKS.join('·')}</strong>점이며, 같은 높이에 회색 가로 실선이 있습니다.
-            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다.
+            눈금 숫자 사이(6구간)에 243+ 패턴(C-·C+·…·A+)과 <strong>1~6단계</strong>가 표시됩니다.
           </li>
         </ol>
         <p className="border-t border-sky-200 pt-2 text-gray-700">
