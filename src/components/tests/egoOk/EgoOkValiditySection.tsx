@@ -1,9 +1,10 @@
 'use client';
 
+import EgoOkValidityOverviewChart from '@/components/tests/egoOk/EgoOkValidityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   buildValidityScaleDisplayRows,
-  validityOverallClientSummary,
+  validityOverallBlurb,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
 
@@ -25,84 +26,55 @@ function statusKo(status: ValidityScaleStatus): string {
   return '무효';
 }
 
-function statusClass(status: ValidityScaleStatus): string {
-  if (status === 'normal') return 'text-emerald-300 bg-emerald-500/15 ring-emerald-400/40';
-  if (status === 'caution') return 'text-amber-200 bg-amber-500/15 ring-amber-400/40';
-  return 'text-rose-200 bg-rose-500/15 ring-rose-400/40';
+function statusPillClass(status: ValidityScaleStatus): string {
+  if (status === 'normal') return 'text-emerald-200 bg-emerald-500/20 ring-emerald-400/35';
+  if (status === 'caution') return 'text-amber-100 bg-amber-500/20 ring-amber-400/35';
+  return 'text-rose-100 bg-rose-500/20 ring-rose-400/35';
 }
 
-export function ValidityTable({ validity }: { validity: EgoOkValidityProfile }) {
+function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
 
   return (
-    <div className="space-y-3">
+    <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
       {rows.map((row) => (
-        <div
-          key={row.id}
-          className="rounded-xl border border-white/10 bg-black/20 p-3 sm:p-4"
-        >
-          <div className="flex flex-wrap items-center gap-2 gap-y-1">
-            <h4 className="text-sm font-semibold text-white">{row.label}</h4>
+        <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-3 sm:px-4">
+          <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
+            <span className="text-sm font-semibold text-white">{row.shortLabel}</span>
             <span
-              className={`inline-flex rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${statusClass(row.status)}`}
+              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${statusPillClass(row.status)}`}
             >
               {statusKo(row.status)}
             </span>
-            <span className="font-mono text-xs text-slate-400">{row.resultLine}</span>
           </div>
-
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5 text-sm leading-relaxed text-slate-300">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                해석 기준
-              </p>
-              <p>{row.criteriaWhat}</p>
-              <ul className="space-y-1 text-xs text-slate-400">
-                {row.criteriaBands.map((band) => (
-                  <li key={band} className="rounded-md bg-black/25 px-2 py-1 ring-1 ring-white/5">
-                    {band}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-2 text-sm leading-relaxed">
-              <p className="text-slate-300">
-                <span className="font-semibold text-sky-200">내담자 · </span>
-                {row.clientNote}
-              </p>
-              <p className="text-slate-300">
-                <span className="font-semibold text-violet-200">상담사 · </span>
-                {row.counselorNote}
-              </p>
-            </div>
+          <div className="min-w-0 text-sm leading-relaxed text-slate-300">
+            <p>{row.summary}</p>
+            <p className="mt-1 text-xs text-slate-500">{row.criteriaWhat}</p>
           </div>
-        </div>
+        </li>
       ))}
+    </ul>
+  );
+}
+
+function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <EgoOkValidityOverviewChart validity={validity} />
+      <div className="min-w-0 flex-1 space-y-2 sm:pl-2">
+        <p className="text-base font-semibold text-slate-100">
+          <span className={trafficColor(validity.overall)}>
+            {trafficDot(validity.overall)} {validity.overallTitle}
+          </span>
+        </p>
+        <p className="text-sm leading-relaxed text-slate-300">{validityOverallBlurb(validity)}</p>
+      </div>
     </div>
   );
 }
 
-function ValidityOverallBlock({ validity }: { validity: EgoOkValidityProfile }) {
-  return (
-    <div className="space-y-3">
-      <p className="text-sm font-semibold text-slate-200">
-        <span className={trafficColor(validity.overall)}>
-          {trafficDot(validity.overall)} {validity.overallTitle}
-        </span>
-      </p>
-      <p className="text-sm leading-relaxed text-slate-300">
-        <span className="font-semibold text-sky-200">내담자 · </span>
-        {validityOverallClientSummary(validity.overall)}
-      </p>
-      <p className="text-sm leading-relaxed text-slate-300">
-        <span className="font-semibold text-violet-200">상담사 · </span>
-        {validity.overallSummary}
-      </p>
-      <p className="text-[11px] text-slate-500">
-        ● 정상(유효) · ▲ 주의(조건부 해석) · ■ 무효(재검사 권고)
-      </p>
-    </div>
-  );
+export function ValidityTable({ validity }: { validity: EgoOkValidityProfile }) {
+  return <ValidityScaleList validity={validity} />;
 }
 
 export default function EgoOkValiditySection({
@@ -116,15 +88,10 @@ export default function EgoOkValiditySection({
     return (
       <div className="flex flex-col gap-3">
         <ReportInsightBlock tone="indigo" title="검사 반응 품질 (타당도)">
-          <p className="text-sm leading-relaxed text-slate-400">
-            성격 점수와 별도로, 응답이 얼마나 믿을 만한지 네 가지로 요약합니다.
-          </p>
-        </ReportInsightBlock>
-        <ReportInsightBlock tone="amber" title="종합 판정">
-          <ValidityOverallBlock validity={validity} />
+          <ValidityHero validity={validity} />
         </ReportInsightBlock>
         <ReportInsightBlock tone="sky" title="지표별 요약">
-          <ValidityTable validity={validity} />
+          <ValidityScaleList validity={validity} />
         </ReportInsightBlock>
       </div>
     );
@@ -134,18 +101,13 @@ export default function EgoOkValiditySection({
     <section className="rounded-2xl border-2 border-white bg-slate-900/50 p-5 shadow-xl sm:p-6">
       <header className="border-b border-white pb-4">
         <h2 className="text-lg font-semibold text-white">검사 반응 품질 (타당도)</h2>
-        <p className="mt-1 text-sm text-slate-400">
-          성격 점수와 별도로, 응답이 얼마나 믿을 만한지 네 가지로 요약합니다.
-        </p>
       </header>
-      <div className="mt-4 rounded-lg border border-white bg-black/25 p-4">
-        <p className="text-xs font-semibold text-slate-400">[ 종합 판정 ]</p>
-        <div className="mt-2">
-          <ValidityOverallBlock validity={validity} />
-        </div>
+      <div className="mt-4 rounded-lg border border-white/15 bg-black/25 p-4">
+        <ValidityHero validity={validity} />
       </div>
-      <div className="mt-6">
-        <ValidityTable validity={validity} />
+      <div className="mt-4">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">지표별 요약</h3>
+        <ValidityScaleList validity={validity} />
       </div>
     </section>
   );
