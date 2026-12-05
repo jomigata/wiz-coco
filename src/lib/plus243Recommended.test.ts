@@ -7,6 +7,7 @@ import {
   isPlus243RecommendedRaw,
   isPlus243RecommendedStage,
   plus243StageAxisRows,
+  plus243StageBoundaryScores,
   plus243StageExponentGlyph,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
@@ -32,6 +33,10 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(tier.label).toBe('B+');
     expect(isPlus243RecommendedStage(tier.stage)).toBe(true);
     expect(isPlus243RecommendedRaw(30)).toBe(true);
+  });
+
+  it('stage boundary lines sit at tier mins 17 through 44', () => {
+    expect(plus243StageBoundaryScores()).toEqual([17, 24, 30, 37, 44]);
   });
 
   it('axis rows pair A+~C- with stages 6~1', () => {

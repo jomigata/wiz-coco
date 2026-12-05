@@ -183,6 +183,14 @@ export const PLUS243_RECOMMENDED_STAGE_MAX = 4 as Plus243Stage;
 export const PLUS243_STAGE_TOP = 6 as Plus243Stage;
 
 /** 종합 그래프 축: 좌 A+·A-·B+·B-·C+·C- , 우 6~1단계. 점수는 구간 중앙 */
+/** 1|2 … 5|6 단계가 바뀌는 눈금(상위 단계 min) — 종합 그래프 점선용 */
+export function plus243StageBoundaryScores(): number[] {
+  return [...TIER_DEFS]
+    .sort((a, b) => a.stage - b.stage)
+    .slice(1)
+    .map((t) => t.min);
+}
+
 export function plus243StageAxisRows(): Array<{
   stage: Plus243Stage;
   pattern: string;

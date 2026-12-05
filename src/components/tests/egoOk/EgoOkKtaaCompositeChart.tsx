@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243StageAxisRows } from '@/lib/egogram243Plus';
+import { plus243StageAxisRows, plus243StageBoundaryScores } from '@/lib/egogram243Plus';
 import { type EgoOkCompositeColumn } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
@@ -26,9 +26,8 @@ const EGO_NEG_COLOR = '#e8954a';
 const EGO_POS_COLOR = '#9cc9e8';
 const EGO_TOTAL_BOX_STROKE = '#0284c7';
 const OK_LINE_COLOR = '#d32f2f';
-/** 점선: 아래 24점, 위 37점 */
-const GRAPH_GUIDE_LOW = 24;
-const GRAPH_GUIDE_HIGH = 37;
+/** 분홍 점선 — 1~6단계 경계(17·24·30·37·44점) */
+const PLUS243_STAGE_BOUNDARY_Y = plus243StageBoundaryScores();
 const RECOMMENDED_LINE_COLOR = '#f472b6';
 const RECOMMENDED_REFERENCE_LINE = {
   stroke: RECOMMENDED_LINE_COLOR,
@@ -41,7 +40,7 @@ const RECOMMENDED_REFERENCE_LINE = {
 function CompositeChartTitleRecommendedLegend() {
   return (
     <span className="ml-2 font-normal text-gray-500">
-      ( 243+ 권장구간 :{' '}
+      ( 243+ 단계경계 :{' '}
       <span
         className="inline-block align-middle"
         style={{
@@ -55,12 +54,13 @@ function CompositeChartTitleRecommendedLegend() {
     </span>
   );
 }
-/** 10~23 하늘 · 24~36 흰 · 37~50 살구 */
+/** 0~23 하늘 · 24~36 흰 · 37~50 살구 */
 const ZONE_WHITE = '#ffffff';
 const ZONE_SKY = '#d6e8f5';
 const ZONE_APRICOT = '#f6c9a8';
-const GRAPH_SKY_FROM = 10;
 const GRAPH_SKY_TO = 23;
+const GRAPH_WHITE_FROM = 24;
+const GRAPH_WHITE_TO = 36;
 const GRAPH_APRICOT_FROM = 37;
 
 const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2);
@@ -207,7 +207,7 @@ function scoreBandRect(x: number, w: number, from: number, to: number, fill: str
   return <rect key={key} x={x} y={y} width={w} height={h} fill={fill} />;
 }
 
-/** 전 열 동일: 10~23 하늘, 37~50 살구, 그 밖은 흰색 */
+/** 전 열 동일: 0~23 하늘, 24~36 흰, 37~50 살구 */
 function KtaaPlotBackground(props: PlotBackgroundProps) {
   const { offset, yAxisMap } = props;
   if (!offset?.width || !yAxisMap) return null;
@@ -226,9 +226,8 @@ function KtaaPlotBackground(props: PlotBackgroundProps) {
         </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`}>
-        {scoreBandRect(left, width, 0, GRAPH_SKY_FROM, ZONE_WHITE, 'band-low', scale)}
-        {scoreBandRect(left, width, GRAPH_SKY_FROM, GRAPH_SKY_TO, ZONE_SKY, 'band-sky', scale)}
-        {scoreBandRect(left, width, GRAPH_SKY_TO, GRAPH_APRICOT_FROM, ZONE_WHITE, 'band-mid', scale)}
+        {scoreBandRect(left, width, 0, GRAPH_SKY_TO, ZONE_SKY, 'band-sky', scale)}
+        {scoreBandRect(left, width, GRAPH_WHITE_FROM, GRAPH_WHITE_TO, ZONE_WHITE, 'band-mid', scale)}
         {scoreBandRect(left, width, GRAPH_APRICOT_FROM, 50, ZONE_APRICOT, 'band-apricot', scale)}
         {[1, 2, 3, 4].map((k) => (
           <line
@@ -749,7 +748,7 @@ export default function EgoOkKtaaCompositeChart({
   compact = false,
 }: {
   columns: EgoOkCompositeColumn[];
-  /** 호출부 호환. 배경 구간은 10~23 하늘, 37~50 살구로 고정 */
+  /** 호출부 호환. 배경·단계 경계 점선은 성별과 무관하게 고정 */
   gender?: string;
   /** 종합 요약 등 — 축소 KTAA 종합 그래프 */
   compact?: boolean;
@@ -822,8 +821,9 @@ export default function EgoOkKtaaCompositeChart({
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={chartMargin} style={{ background: 'transparent' }}>
             <Customized component={PlotBackgroundLayer} />
-            <ReferenceLine y={GRAPH_GUIDE_LOW} {...RECOMMENDED_REFERENCE_LINE} />
-            <ReferenceLine y={GRAPH_GUIDE_HIGH} {...RECOMMENDED_REFERENCE_LINE} />
+            {PLUS243_STAGE_BOUNDARY_Y.map((y) => (
+              <ReferenceLine key={y} y={y} {...RECOMMENDED_REFERENCE_LINE} />
+            ))}
             <CartesianGrid stroke="#cbd5e1" strokeDasharray="0" vertical horizontal fillOpacity={0} />
             <YAxis
               domain={[0, 50]}
@@ -948,9 +948,9 @@ export default function EgoOkKtaaCompositeChart({
               className="inline-block h-2 w-3 rounded-sm border border-orange-200 align-middle"
               style={{ background: ZONE_APRICOT }}
             />
-            . 배경은 <strong>10~23점 하늘</strong>, <strong>37~50점 살구</strong>입니다.
-            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다. 붉은 점선은{' '}
-            <strong>아래 {GRAPH_GUIDE_LOW}점</strong>, <strong>위 {GRAPH_GUIDE_HIGH}점</strong>입니다.
+            . 배경은 <strong>0~23점 하늘</strong>, <strong>24~36점 흰</strong>, <strong>37~50점 살구</strong>입니다.
+            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다. 분홍 점선은 243+{' '}
+            <strong>1~6단계 경계</strong>({PLUS243_STAGE_BOUNDARY_Y.join('·')}점)입니다.
           </li>
         </ol>
         <p className="border-t border-sky-200 pt-2 text-gray-700">
