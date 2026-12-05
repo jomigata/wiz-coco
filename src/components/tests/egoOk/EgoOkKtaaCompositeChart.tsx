@@ -40,8 +40,18 @@ const GRAPH_APRICOT_FROM = 36;
 const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2);
 const CHART_PLOT_HEIGHT_COMPACT_PX = 168;
 
-/** 좌측 눈금·가로 실선 (10점 눈금·선 없음) */
-const Y_SCORE_TICKS = [0, 16, 23, 29, 36, 43, 50] as const;
+/** 좌측 눈금·가로 실선 (10점 없음 · 29 눈금은 29.5 높이에 표시) */
+const Y_TICK_SCORE_AT_29 = 29.5;
+const Y_SCORE_TICKS = [0, 16, 23, Y_TICK_SCORE_AT_29, 36, 43, 50] as const;
+
+function formatKtaaYAxisTick(value: number): string {
+  if (value === Y_TICK_SCORE_AT_29) return '29';
+  return Number.isInteger(value) ? String(value) : String(value);
+}
+
+function ktaaYAxisTickLabelsForCopy(): string {
+  return Y_SCORE_TICKS.map((v) => (v === Y_TICK_SCORE_AT_29 ? '29(29.5)' : String(v))).join('·');
+}
 /** 243+ 6구간 중앙용 — 10·16 사이 C- 등 (표시 눈금과 분리) */
 const Y_PLUS243_BAND_TICKS = [0, 10, 16, 23, 29, 36, 43, 50] as const;
 const Y_GRID_STROKE = '#94a3b8';
@@ -79,6 +89,15 @@ const TRAIT_LABEL_TEXT_COMPACT_CLASS =
 const AXIS_243_EXPONENT_PLUS = '#dc2626';
 const AXIS_243_EXPONENT_MINUS = '#0284c7';
 
+/** 좌측 243 패턴(알파벳) — 상단 척도명보다 한 단계 크게 */
+const AXIS_243_PATTERN_LETTER_CLASS =
+  'text-xs font-bold leading-tight text-gray-800 sm:text-sm';
+const AXIS_243_PATTERN_LETTER_COMPACT_CLASS =
+  'text-[9px] font-bold leading-tight text-gray-800 sm:text-[11px]';
+/** 지수는 알파벳 대비 더 크게 */
+const AXIS_243_EXPONENT_EM_CLASS = 'text-[1.08em]';
+const AXIS_243_EXPONENT_EM_COMPACT_CLASS = 'text-[1.05em]';
+
 const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
@@ -98,6 +117,10 @@ function Plus243LeftAxisBandLabels({
   if (!plotBox) return null;
   const yOf = (score: number) => plotBox.top + plotBox.height * (1 - score / 50);
   const traitTextClass = compact ? TRAIT_LABEL_TEXT_COMPACT_CLASS : TRAIT_LABEL_TEXT_CLASS;
+  const patternLetterClass = compact
+    ? AXIS_243_PATTERN_LETTER_COMPACT_CLASS
+    : AXIS_243_PATTERN_LETTER_CLASS;
+  const exponentEmClass = compact ? AXIS_243_EXPONENT_EM_COMPACT_CLASS : AXIS_243_EXPONENT_EM_CLASS;
   const halo = '0 0 2px #fff, 0 0 2px #fff';
   const left = Math.max(0, plotBox.left - axisWidthPx);
   return (
@@ -119,9 +142,10 @@ function Plus243LeftAxisBandLabels({
           >
             <Plus243LetterStageGlyph
               tier={tier}
-              letterClassName={traitTextClass}
+              letterClassName={patternLetterClass}
               exponentPlusColor={AXIS_243_EXPONENT_PLUS}
               exponentMinusColor={AXIS_243_EXPONENT_MINUS}
+              exponentEmClass={exponentEmClass}
             />
             <span>{row.stage}단계</span>
           </div>
@@ -840,6 +864,7 @@ export default function EgoOkKtaaCompositeChart({
               allowDataOverflow
               padding={{ top: 0, bottom: 0 }}
               ticks={yTicks}
+              tickFormatter={formatKtaaYAxisTick}
               tick={{ fill: '#64748b', fontSize: compact ? 8 : 10 }}
               axisLine={{ stroke: '#94a3b8' }}
               width={yAxisWidth}
@@ -959,7 +984,8 @@ export default function EgoOkKtaaCompositeChart({
               style={{ background: ZONE_APRICOT }}
             />
             . 배경은 <strong>0~23점 하늘</strong>, <strong>24~35점 흰</strong>, <strong>36~50점 살구</strong>입니다.
-            좌측 눈금은 <strong>{Y_SCORE_TICKS.join('·')}</strong>점이며, 같은 높이에 회색 가로 실선이 있습니다.
+            좌측 눈금은 <strong>{ktaaYAxisTickLabelsForCopy()}</strong>점이며, 같은 높이에 회색 가로 실선이 있습니다.
+            (29 눈금·선은 29.5점 높이)
             눈금 숫자 사이(6구간)에 243+ 패턴(C-·C+·…·A+)과 <strong>1~6단계</strong>가 표시됩니다.
           </li>
         </ol>

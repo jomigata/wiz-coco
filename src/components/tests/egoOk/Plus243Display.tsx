@@ -36,6 +36,7 @@ export function Plus243StageExponentMark({
   className,
   plusColor = PLUS243_EXPONENT_PLUS_COLOR,
   minusColor,
+  exponentEmClass,
 }: {
   stage: Plus243Stage;
   className?: string;
@@ -43,10 +44,14 @@ export function Plus243StageExponentMark({
   plusColor?: string;
   /** 미지정 시 단계 구간색 */
   minusColor?: string;
+  /** 지수 +/− 상대 크기 (예: text-[1em]) */
+  exponentEmClass?: string;
 }) {
   const kind = plus243StageExponentGlyph(stage);
   const color = minusColor ?? plus243StageDigitColor(stage);
   const supClass = `inline-block align-baseline leading-none ${className ?? ''}`;
+  const minusEm = exponentEmClass ?? 'text-[0.7em]';
+  const plusEm = exponentEmClass ?? 'text-[0.66em]';
   const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * 2;
 
   if (kind === 'circle') {
@@ -69,7 +74,7 @@ export function Plus243StageExponentMark({
   if (kind === 'minus') {
     return (
       <sup
-        className={`${supClass} text-[0.7em] font-black tracking-tighter`}
+        className={`${supClass} ${minusEm} font-black tracking-tighter`}
         style={{ ...exponentHeavyStyle(color), ...EXPONENT_NARROW_X }}
       >
         −
@@ -79,7 +84,7 @@ export function Plus243StageExponentMark({
 
   return (
     <sup
-      className={`${supClass} text-[0.66em] font-black tracking-tighter`}
+      className={`${supClass} ${plusEm} font-black tracking-tighter`}
       style={{ ...exponentHeavyStyle(plusColor), ...EXPONENT_NARROW_X }}
     >
       +
@@ -94,12 +99,14 @@ export function Plus243LetterStageGlyph({
   letterClassName,
   exponentPlusColor,
   exponentMinusColor,
+  exponentEmClass,
 }: {
   tier: Plus243Tier;
   className?: string;
   letterClassName?: string;
   exponentPlusColor?: string;
   exponentMinusColor?: string;
+  exponentEmClass?: string;
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
@@ -111,6 +118,7 @@ export function Plus243LetterStageGlyph({
           stage={stage}
           plusColor={exponentPlusColor}
           minusColor={exponentMinusColor}
+          exponentEmClass={exponentEmClass}
         />
       </span>
     </span>
