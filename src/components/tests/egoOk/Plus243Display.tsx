@@ -23,65 +23,56 @@ function exponentHeavyStyle(color: string, strokePx = PLUS243_EXPONENT_STROKE_PX
   };
 }
 
-function Plus243StageExponentMarkBody({
-  stage,
-  className,
-}: {
-  stage: Plus243Stage;
-  className?: string;
-}) {
+function Plus243StageExponentContent({ stage }: { stage: Plus243Stage }) {
   const kind = plus243StageExponentGlyph(stage);
   const color = plus243StageDigitColor(stage);
-  const wrapClass = `inline-block leading-none ${className ?? ''}`;
   const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * 2;
 
   if (kind === 'circle') {
     return (
-      <span className={wrapClass} aria-hidden>
-        <span
-          className="block rounded-full border-solid border-current"
-          style={{
-            width: '0.46em',
-            height: '0.46em',
-            color: PLUS243_EXPONENT_ZERO_COLOR,
-            borderWidth: circleBorderPx,
-          }}
-        />
-      </span>
+      <span
+        className="inline-block rounded-full border-solid border-current"
+        style={{
+          width: '0.5em',
+          height: '0.5em',
+          color: PLUS243_EXPONENT_ZERO_COLOR,
+          borderWidth: circleBorderPx,
+        }}
+      />
     );
   }
 
   if (kind === 'minus') {
     return (
-      <span className={`${wrapClass} text-[0.78em] font-black`} style={exponentHeavyStyle(color)}>
+      <span className="text-[0.78em] font-black leading-none" style={exponentHeavyStyle(color)}>
         −
       </span>
     );
   }
 
   return (
-    <span className={`${wrapClass} text-[0.74em] font-black`} style={exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR)}>
+    <span className="text-[0.74em] font-black leading-none" style={exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR)}>
       +
     </span>
   );
 }
 
-/** anchored: 알파벳 우측 상단에 붙일 때(글리프 내부). 미설정 시 단독 열(9단계)용 baseline 표기 */
+/** 표에 단독 표기(9단계 열 등) */
 export function Plus243StageExponentMark({
   stage,
   className,
-  anchored = false,
 }: {
   stage: Plus243Stage;
   className?: string;
-  anchored?: boolean;
 }) {
-  const body = <Plus243StageExponentMarkBody stage={stage} className={className} />;
-  if (anchored) return body;
-  return <sup className="ml-px inline-block align-baseline leading-none">{body}</sup>;
+  return (
+    <span className={`inline-flex items-center justify-center leading-none ${className ?? ''}`}>
+      <Plus243StageExponentContent stage={stage} />
+    </span>
+  );
 }
 
-/** 알파벳(A/B/C) + 단계 지수(− / ○ / +) */
+/** 알파벳(A/B/C) 좌측 상단에 지수(− / ○ / +)를 붙임 */
 export function Plus243LetterStageGlyph({
   tier,
   className,
@@ -94,15 +85,16 @@ export function Plus243LetterStageGlyph({
   const letter = tier.letter;
   const stage = tier.stage;
   return (
-    <span
-      className={`relative inline-block align-baseline pr-[0.34em] font-mono leading-none ${className ?? ''}`}
-    >
-      <span className={`text-sm font-semibold leading-none text-slate-700 ${letterClassName ?? ''}`}>{letter}</span>
-      <span
-        className="pointer-events-none absolute leading-none"
-        style={{ top: '-0.02em', left: '100%', transform: 'translate(-38%, -54%)' }}
-      >
-        <Plus243StageExponentMark stage={stage} anchored />
+    <span className={`inline-block font-mono leading-none ${className ?? ''}`}>
+      <span className={`relative inline-block text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
+        <span
+          className="pointer-events-none absolute left-0 top-0 z-[1] leading-none"
+          style={{ transform: 'translate(-38%, -48%)' }}
+          aria-hidden
+        >
+          <Plus243StageExponentContent stage={stage} />
+        </span>
+        {letter}
       </span>
     </span>
   );
@@ -126,7 +118,7 @@ export function Plus243ScaleEntryGlyph({
 export function Pattern243PlusCode({
   plus,
   className,
-  gapClassName = 'gap-0',
+  gapClassName = 'gap-1',
   letterClassName,
 }: {
   plus: Pattern243Plus;
