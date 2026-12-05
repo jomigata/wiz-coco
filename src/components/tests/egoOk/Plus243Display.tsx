@@ -3,16 +3,20 @@
 import type { CSSProperties } from 'react';
 import {
   EGO_SCALE_PATTERN_ORDER,
+  PLUS243_EXPONENT_AXIS_MINUS_COLOR,
+  PLUS243_EXPONENT_AXIS_PLUS_COLOR,
+  PLUS243_EXPONENT_DISPLAY_EM_CLASS,
   PLUS243_EXPONENT_STROKE_PX,
   PLUS243_EXPONENT_ZERO_COLOR,
-  PLUS243_PATTERN_MARK_MINUS_COLOR,
-  PLUS243_PATTERN_MARK_PLUS_COLOR,
   plus243StageExponentGlyph,
   type Pattern243Plus,
   type Plus243ScaleEntry,
   type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
+import { plus243ReportExponentOptions } from '@/components/tests/egoOk/plus243ExponentStyle';
+
+const REPORT_EXPONENT = plus243ReportExponentOptions('superscript');
 
 function exponentHeavyStyle(color: string, strokePx = PLUS243_EXPONENT_STROKE_PX): CSSProperties {
   return {
@@ -36,14 +40,14 @@ const EXPONENT_NARROW_X_MID: CSSProperties = {
   transformOrigin: '50% 50%',
 };
 
-/** 6단계: 짝수 A+·B+·C+ → 굵은 + / 홀수 A-·B-·C- → 굵은 − (기본: 알파벳 가운데 옆) */
+/** 6단계: 짝수 A+·B+·C+ → 굵은 + / 홀수 A-·B-·C- → 굵은 − */
 export function Plus243StageExponentMark({
   stage,
   className,
-  plusColor = PLUS243_PATTERN_MARK_PLUS_COLOR,
-  minusColor = PLUS243_PATTERN_MARK_MINUS_COLOR,
+  plusColor = PLUS243_EXPONENT_AXIS_PLUS_COLOR,
+  minusColor = PLUS243_EXPONENT_AXIS_MINUS_COLOR,
   exponentEmClass,
-  position = 'middle',
+  position = 'superscript',
 }: {
   stage: Plus243Stage;
   className?: string;
@@ -61,8 +65,10 @@ export function Plus243StageExponentMark({
   const markClass = isMid
     ? `inline-flex items-center leading-none ${className ?? ''}`
     : `inline-block align-baseline leading-none ${className ?? ''}`;
-  const minusEm = exponentEmClass ?? (isMid ? 'text-[0.85em]' : 'text-[0.7em]');
-  const plusEm = exponentEmClass ?? (isMid ? 'text-[0.82em]' : 'text-[0.66em]');
+  const minusEm =
+    exponentEmClass ?? (isMid ? 'text-[0.85em]' : PLUS243_EXPONENT_DISPLAY_EM_CLASS);
+  const plusEm =
+    exponentEmClass ?? (isMid ? 'text-[0.82em]' : PLUS243_EXPONENT_DISPLAY_EM_CLASS);
   const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * 2;
 
   if (kind === 'circle') {
@@ -111,7 +117,7 @@ export function Plus243LetterStageParenLabel({
   exponentPlusColor,
   exponentMinusColor,
   exponentEmClass,
-  exponentPosition = 'middle',
+  exponentPosition,
   className,
   layout = 'patternStage',
 }: {
@@ -171,7 +177,7 @@ export function Plus243LetterStageGlyph({
   exponentPlusColor,
   exponentMinusColor,
   exponentEmClass,
-  exponentPosition = 'middle',
+  exponentPosition = REPORT_EXPONENT.exponentPosition,
 }: {
   tier: Plus243Tier;
   className?: string;
@@ -183,13 +189,16 @@ export function Plus243LetterStageGlyph({
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
+  const plusColor = exponentPlusColor ?? REPORT_EXPONENT.exponentPlusColor;
+  const minusColor = exponentMinusColor ?? REPORT_EXPONENT.exponentMinusColor;
+  const emClass = exponentEmClass ?? REPORT_EXPONENT.exponentEmClass;
   const align = exponentPosition === 'middle' ? 'items-center' : 'items-baseline';
   const mark = (
     <Plus243StageExponentMark
       stage={stage}
-      plusColor={exponentPlusColor}
-      minusColor={exponentMinusColor}
-      exponentEmClass={exponentEmClass}
+      plusColor={plusColor}
+      minusColor={minusColor}
+      exponentEmClass={emClass}
       position={exponentPosition}
     />
   );
@@ -217,13 +226,29 @@ export function Plus243ScaleEntryGlyph({
   entry,
   className,
   letterClassName,
+  exponentPlusColor,
+  exponentMinusColor,
+  exponentEmClass,
+  exponentPosition,
 }: {
   entry: Plus243ScaleEntry;
   className?: string;
   letterClassName?: string;
+  exponentPlusColor?: string;
+  exponentMinusColor?: string;
+  exponentEmClass?: string;
+  exponentPosition?: 'superscript' | 'middle';
 }) {
   return (
-    <Plus243LetterStageGlyph tier={entry.tier} className={className} letterClassName={letterClassName} />
+    <Plus243LetterStageGlyph
+      tier={entry.tier}
+      className={className}
+      letterClassName={letterClassName}
+      exponentPlusColor={exponentPlusColor}
+      exponentMinusColor={exponentMinusColor}
+      exponentEmClass={exponentEmClass}
+      exponentPosition={exponentPosition}
+    />
   );
 }
 
@@ -240,7 +265,7 @@ export function Pattern243PlusCode({
   letterClassName?: string;
 }) {
   return (
-    <span className={`inline-flex flex-wrap items-center ${gapClassName} ${className ?? ''}`}>
+    <span className={`inline-flex flex-wrap items-baseline ${gapClassName} ${className ?? ''}`}>
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
         <Plus243ScaleEntryGlyph key={id} entry={plus.byScale[id]} letterClassName={letterClassName} />
       ))}
@@ -259,7 +284,7 @@ export function Pattern243PlusInline({
   className?: string;
 }) {
   return (
-    <span className={`inline-flex flex-wrap items-center gap-1 ${className ?? ''}`}>
+    <span className={`inline-flex flex-wrap items-baseline gap-1 ${className ?? ''}`}>
       {prefix ? <span className="text-xs font-semibold text-slate-600">{prefix}</span> : null}
       <Pattern243PlusCode plus={plus} />
     </span>
@@ -267,6 +292,16 @@ export function Pattern243PlusInline({
 }
 
 /** 레거시: 글자 + 지수 표기 */
-export function Plus243TierToken({ tier, className }: { tier: Plus243Tier; className?: string }) {
-  return <Plus243LetterStageGlyph tier={tier} className={className} />;
+export function Plus243TierToken({
+  tier,
+  className,
+  letterClassName,
+}: {
+  tier: Plus243Tier;
+  className?: string;
+  letterClassName?: string;
+}) {
+  return (
+    <Plus243LetterStageGlyph tier={tier} className={className} letterClassName={letterClassName} />
+  );
 }

@@ -20,11 +20,9 @@ import {
   EGO_SCALE_PATTERN_ORDER,
   plus243RecommendedRawRange,
   plus243StageDigitColor,
-  plus243TierToAscii,
   rawScoreToPlus243Tier,
   type Pattern243Plus,
   type Plus243ScaleEntry,
-  type Plus243Stage,
 } from '@/lib/egogram243Plus';
 import {
   buildInnerMindPairs,
@@ -67,7 +65,7 @@ import {
   ReportInsightBlock,
   type ReportInsightTone,
 } from '@/components/tests/egoOk/egoOkReportInsight';
-import { Pattern243PlusCode, Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusCode, Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
 
 const THREE_LEVEL_STYLE: Record<string, string> = {
   A: 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/40',
@@ -195,7 +193,10 @@ function Pattern243AndPlusCode({
       </span>
       <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">243+ 플러스</span>
       <span className="flex justify-center">
-        <Pattern243PlusCode plus={plus} />
+        <Pattern243PlusCode
+          plus={plus}
+          letterClassName="text-lg font-extrabold text-slate-100"
+        />
       </span>
     </span>
   );
@@ -802,22 +803,21 @@ function EgogramScaleRow({
   label,
   raw,
   threeLevel,
-  plusStage,
 }: {
   id: string;
   label: string;
   raw: number;
   threeLevel: string;
-  plusStage: number;
 }) {
+  const tier = rawScoreToPlus243Tier(raw);
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-xl bg-black/25 px-4 py-3 ring-1 ring-white/5">
       <span className="w-8 font-mono text-sm font-bold text-indigo-300">{id}</span>
       <span className="min-w-0 flex-1 text-sm text-slate-200">{label}</span>
       <span className="font-mono text-sm text-white">{raw}</span>
       <ThreeLevelBadge level={threeLevel} />
-      <span className="flex min-w-[2rem] items-center justify-center font-mono text-sm font-bold">
-        <Plus243StageExponentMark stage={plusStage as Plus243Stage} />
+      <span className="flex min-w-[2.5rem] items-center justify-center font-mono text-sm font-bold text-white">
+        <Plus243LetterStageGlyph tier={tier} letterClassName="text-sm font-bold text-white" />
       </span>
     </li>
   );
@@ -1254,7 +1254,6 @@ export default function EgoOkCounselorReport({
                       label={s.label}
                       raw={s.raw}
                       threeLevel={s.threeLevel}
-                      plusStage={rawScoreToPlus243Tier(s.raw).stage}
                     />
                   ))}
                 </ul>

@@ -9,6 +9,9 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  PLUS243_EXPONENT_AXIS_MINUS_COLOR,
+  PLUS243_EXPONENT_AXIS_PLUS_COLOR,
+  PLUS243_EXPONENT_DISPLAY_EM_CLASS,
   plus243StageAxisRowsBetweenScoreTicks,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
@@ -91,13 +94,16 @@ const TRAIT_LABEL_TEXT_CLASS = 'text-[10px] font-semibold leading-tight text-gra
 const TRAIT_LABEL_TEXT_COMPACT_CLASS =
   'text-[7px] font-semibold leading-[1.15] text-gray-700 sm:text-[8px]';
 
+const AXIS_243_EXPONENT_PLUS = PLUS243_EXPONENT_AXIS_PLUS_COLOR;
+const AXIS_243_EXPONENT_MINUS = PLUS243_EXPONENT_AXIS_MINUS_COLOR;
+
 /** 좌측 243 패턴(알파벳) — 상단 척도명보다 한 단계 크게 */
 const AXIS_243_PATTERN_LETTER_CLASS =
   'text-xs font-bold leading-tight text-gray-800 sm:text-sm';
 const AXIS_243_PATTERN_LETTER_COMPACT_CLASS =
   'text-[9px] font-bold leading-tight text-gray-800 sm:text-[11px]';
 /** 지수는 알파벳 대비 더 크게 */
-const AXIS_243_EXPONENT_EM_CLASS = 'text-[1.08em]';
+const AXIS_243_EXPONENT_EM_CLASS = PLUS243_EXPONENT_DISPLAY_EM_CLASS;
 const AXIS_243_EXPONENT_EM_COMPACT_CLASS = 'text-[1.05em]';
 
 const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
@@ -149,8 +155,11 @@ function Plus243LeftAxisBandLabels({
             <Plus243LetterStageParenLabel
               tier={tier}
               layout="stagePattern"
+              exponentPosition="middle"
               letterClassName={patternLetterClass}
               suffixClassName={traitTextClass}
+              exponentPlusColor={AXIS_243_EXPONENT_PLUS}
+              exponentMinusColor={AXIS_243_EXPONENT_MINUS}
               exponentEmClass={exponentEmClass}
             />
           </div>

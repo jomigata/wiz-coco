@@ -31,7 +31,10 @@ export default function EgoOkReportTraitOverviewSection({
         <div>
           <p className="flex flex-wrap items-center gap-2">
             <strong className="text-slate-900">243 이고그램 유형</strong>
-            <Pattern243PlusCode plus={report.pattern243Plus} />
+            <Pattern243PlusCode
+              plus={report.pattern243Plus}
+              letterClassName="text-sm font-bold text-slate-800"
+            />
           </p>
         </div>
 

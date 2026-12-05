@@ -18,7 +18,6 @@ import EgoOkKtaaCompositeChart from '@/components/tests/egoOk/EgoOkKtaaComposite
 import {
   EGO_SCALE_PATTERN_ORDER,
   plus243StageDigitColor,
-  plus243TierToAscii,
   rawScoreToPlus243Tier,
   type Pattern243Plus,
   type Plus243ScaleEntry,
@@ -29,7 +28,7 @@ import { buildCounselorPairAndAdultGuidance } from '@/lib/egogramManualNineStage
 import { INNER_MIND_ALIGNED_MAX, type InnerMindPair } from '@/lib/egoOkInnerMind';
 import { formatEgogramEnergyHeadline } from '@/lib/egogramEnergyStageComments';
 import EgoOkReportCstBridgeSection from '@/components/tests/egoOk/EgoOkReportCstBridgeSection';
-import { Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusCode, Plus243TierToken } from '@/components/tests/egoOk/Plus243Display';
 import type { ClientInfo } from '@/components/tests/MbtiProClientInfo';
 import { egoOkGenderToLabel } from '@/lib/egoOkTestGender';
 import type { EgoOkValidityProfile, ValidityScaleStatus } from '@/lib/egoOkValidity';
@@ -107,8 +106,11 @@ function Pattern243Block({ patternCode, plus }: { patternCode: string; plus: Pat
       </div>
       <div className="rounded-xl bg-violet-50 px-4 py-2 ring-1 ring-violet-100">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-500">243+ 플러스</p>
-        <p className="mt-0.5">
-          <Pattern243PlusCode plus={plus} letterClassName="text-xl font-extrabold text-violet-900" />
+        <p className="mt-0.5 flex flex-wrap gap-0.5">
+          <Pattern243PlusCode
+            plus={plus}
+            letterClassName="text-xl font-extrabold text-violet-900"
+          />
         </p>
       </div>
     </div>
@@ -527,14 +529,18 @@ export default function EgoOkReportExecutiveSummary({
         <SummaryShell title="243+ Plus 해석" targetTabId="plus243" className="lg:col-span-2 xl:col-span-1">
           <p className="text-xs leading-relaxed text-slate-600">{firstParagraph(plus243Section6)}</p>
           <ul className="mt-3 space-y-1">
-            {report.egogram.map((s) => (
-              <li key={s.id} className="flex justify-between text-[11px] text-slate-600">
-                <span className="font-semibold text-slate-700">{s.id}</span>
-                <span>
-                  {rawScoreToPlus243Tier(s.raw).stage}단계 · {plus243TierToAscii(rawScoreToPlus243Tier(s.raw))}
-                </span>
-              </li>
-            ))}
+            {report.egogram.map((s) => {
+              const tier = rawScoreToPlus243Tier(s.raw);
+              return (
+                <li key={s.id} className="flex justify-between text-[11px] text-slate-600">
+                  <span className="font-semibold text-slate-700">{s.id}</span>
+                  <span className="inline-flex items-baseline gap-1">
+                    {tier.stage}단계 ·{' '}
+                    <Plus243TierToken tier={tier} letterClassName="text-[11px] font-bold text-slate-700" />
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </SummaryShell>
 
