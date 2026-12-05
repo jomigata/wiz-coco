@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243StageAxisRows, plus243StageBoundaryScores } from '@/lib/egogram243Plus';
+import { plus243StageAxisRows } from '@/lib/egogram243Plus';
 import { type EgoOkCompositeColumn } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
@@ -16,9 +16,7 @@ import {
   Line,
   XAxis,
   YAxis,
-  CartesianGrid,
   ResponsiveContainer,
-  ReferenceLine,
   Customized,
 } from 'recharts';
 
@@ -26,34 +24,6 @@ const EGO_NEG_COLOR = '#e8954a';
 const EGO_POS_COLOR = '#9cc9e8';
 const EGO_TOTAL_BOX_STROKE = '#0284c7';
 const OK_LINE_COLOR = '#d32f2f';
-/** 분홍 점선 — 1~6단계 경계(17·24·30·37·44점) */
-const PLUS243_STAGE_BOUNDARY_Y = plus243StageBoundaryScores();
-const RECOMMENDED_LINE_COLOR = '#f472b6';
-const RECOMMENDED_REFERENCE_LINE = {
-  stroke: RECOMMENDED_LINE_COLOR,
-  strokeDasharray: '7 5',
-  strokeWidth: 1.5,
-  strokeOpacity: 0.88,
-  ifOverflow: 'extendDomain' as const,
-};
-
-function CompositeChartTitleRecommendedLegend() {
-  return (
-    <span className="ml-2 font-normal text-gray-500">
-      ( 243+ 단계경계 :{' '}
-      <span
-        className="inline-block align-middle"
-        style={{
-          width: '1.75rem',
-          borderBottom: `2.5px dashed ${RECOMMENDED_LINE_COLOR}`,
-          marginBottom: '0.2em',
-        }}
-        aria-hidden
-      />{' '}
-      )
-    </span>
-  );
-}
 /** 0~23 하늘 · 24~36 흰 · 37~50 살구 */
 const ZONE_WHITE = '#ffffff';
 const ZONE_SKY = '#d6e8f5';
@@ -66,12 +36,13 @@ const GRAPH_APRICOT_FROM = 37;
 const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2);
 const CHART_PLOT_HEIGHT_COMPACT_PX = 168;
 
-const Y_TICKS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
-const Y_TICKS_COMPACT = [0, 10, 20, 30, 40, 50];
+/** 좌측 눈금·가로 실선 공통 */
+const Y_SCORE_TICKS = [0, 10, 16, 23, 29, 36, 43, 50] as const;
+const Y_GRID_STROKE = '#94a3b8';
 
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
 
-const Y_AXIS_WIDTH = 32;
+const Y_AXIS_WIDTH = 34;
 /** 플롯 상·하 대칭 (이고 합계 라벨·척도명 간격) */
 const CHART_EDGE_MARGIN = 8;
 const CHART_MARGIN = {
@@ -241,6 +212,34 @@ function KtaaPlotBackground(props: PlotBackgroundProps) {
           />
         ))}
       </g>
+    </g>
+  );
+}
+
+/** 좌측 눈금(Y_SCORE_TICKS) 높이에 맞춘 얇은 회색 가로 실선 */
+function KtaaScoreGridLines(props: PlotBackgroundProps) {
+  const { offset, yAxisMap } = props;
+  if (!offset?.width || !yAxisMap) return null;
+  const scale = Object.values(yAxisMap)[0]?.scale;
+  if (!scale) return null;
+  const { left, top, width, height } = offset;
+  return (
+    <g clipPath={`url(#ktaa-plot-clip)`} pointerEvents="none">
+      {Y_SCORE_TICKS.map((score) => {
+        const y = scale(score);
+        if (y < top - 0.5 || y > top + height + 0.5) return null;
+        return (
+          <line
+            key={score}
+            x1={left}
+            y1={y}
+            x2={left + width}
+            y2={y}
+            stroke={Y_GRID_STROKE}
+            strokeWidth={1}
+          />
+        );
+      })}
     </g>
   );
 }
@@ -754,12 +753,12 @@ export default function EgoOkKtaaCompositeChart({
   compact?: boolean;
 }) {
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
-  const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
+  const yAxisWidth = compact ? 26 : Y_AXIS_WIDTH;
   const chartMargin = compact
     ? { top: 4, right: 4, left: yAxisWidth, bottom: 4 }
     : CHART_MARGIN;
   const barSize = compact ? 20 : 52;
-  const yTicks = compact ? Y_TICKS_COMPACT : Y_TICKS;
+  const yTicks = [...Y_SCORE_TICKS];
   const columnDividerClass = compact ? 'border-r border-slate-400/70' : COLUMN_DIVIDER_CLASS;
   const traitTitleClass = compact ? COLUMN_TRAIT_TITLE_COMPACT_CLASS : COLUMN_TRAIT_TITLE_CLASS;
   const traitGapTop = compact ? { paddingBottom: 2 } : TRAIT_LABEL_PLOT_GAP_TOP;
@@ -801,7 +800,6 @@ export default function EgoOkKtaaCompositeChart({
         <div className="border-b border-sky-100 bg-gradient-to-r from-sky-50 to-white px-4 py-3">
           <p className="text-sm font-bold text-sky-900">
             ◈ 이고-오케이 그램 (Ego-Ok Gram) 의 종합 결과 그래프
-            <CompositeChartTitleRecommendedLegend />
           </p>
         </div>
       ) : null}
@@ -821,10 +819,7 @@ export default function EgoOkKtaaCompositeChart({
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={chartMargin} style={{ background: 'transparent' }}>
             <Customized component={PlotBackgroundLayer} />
-            {PLUS243_STAGE_BOUNDARY_Y.map((y) => (
-              <ReferenceLine key={y} y={y} {...RECOMMENDED_REFERENCE_LINE} />
-            ))}
-            <CartesianGrid stroke="#cbd5e1" strokeDasharray="0" vertical horizontal fillOpacity={0} />
+            <Customized component={KtaaScoreGridLines} />
             <YAxis
               domain={[0, 50]}
               allowDataOverflow
@@ -949,8 +944,8 @@ export default function EgoOkKtaaCompositeChart({
               style={{ background: ZONE_APRICOT }}
             />
             . 배경은 <strong>0~23점 하늘</strong>, <strong>24~36점 흰</strong>, <strong>37~50점 살구</strong>입니다.
-            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다. 분홍 점선은 243+{' '}
-            <strong>1~6단계 경계</strong>({PLUS243_STAGE_BOUNDARY_Y.join('·')}점)입니다.
+            좌측 눈금은 <strong>{Y_SCORE_TICKS.join('·')}</strong>점이며, 같은 높이에 회색 가로 실선이 있습니다.
+            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다.
           </li>
         </ol>
         <p className="border-t border-sky-200 pt-2 text-gray-700">
