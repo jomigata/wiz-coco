@@ -180,6 +180,23 @@ export function formatPlus243StageLabel(tier: Plus243Tier): string {
 export const PLUS243_RECOMMENDED_STAGE_MIN = 4 as Plus243Stage;
 export const PLUS243_RECOMMENDED_STAGE_MAX = 6 as Plus243Stage;
 
+/** 종합 그래프 축: 좌 A+·A·A− … 우 9~1. 점수는 구간 중앙 */
+export function plus243StageAxisRows(): Array<{
+  stage: Plus243Stage;
+  pattern: string;
+  center: number;
+}> {
+  return TIER_DEFS.map((t) => {
+    const glyph = plus243StageExponentGlyph(t.stage);
+    const mark = glyph === 'plus' ? '+' : glyph === 'minus' ? '-' : '';
+    return {
+      stage: t.stage,
+      pattern: `${t.letter}${mark}`,
+      center: (t.min + t.max) / 2,
+    };
+  });
+}
+
 export function plus243RecommendedRawRange(): { min: number; max: number } {
   const low = TIER_DEFS.find((t) => t.stage === PLUS243_RECOMMENDED_STAGE_MIN)!;
   const high = TIER_DEFS.find((t) => t.stage === PLUS243_RECOMMENDED_STAGE_MAX)!;

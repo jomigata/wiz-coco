@@ -6,6 +6,7 @@ import {
   formatCurrentStageLeadIn,
   isPlus243RecommendedRaw,
   isPlus243RecommendedStage,
+  plus243StageAxisRows,
   plus243StageExponentGlyph,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
@@ -30,6 +31,20 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(tier.stage).toBe(5);
     expect(isPlus243RecommendedStage(tier.stage)).toBe(true);
     expect(isPlus243RecommendedRaw(30)).toBe(true);
+  });
+
+  it('axis rows pair A+~C- with stages 9~1', () => {
+    expect(plus243StageAxisRows().map((row) => `${row.pattern} ${row.stage}`)).toEqual([
+      'A+ 9',
+      'A 8',
+      'A- 7',
+      'B+ 6',
+      'B 5',
+      'B- 4',
+      'C+ 3',
+      'C 2',
+      'C- 1',
+    ]);
   });
 
   it('maps 9 stages to − / circle / + exponent glyphs', () => {

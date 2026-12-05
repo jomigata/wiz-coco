@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243RecommendedRawRange } from '@/lib/egogram243Plus';
+import { plus243RecommendedRawRange, plus243StageAxisRows } from '@/lib/egogram243Plus';
 import {
   KTAA_GRAPH_ZONES,
   normalizeEgoOkGender,
@@ -85,12 +85,15 @@ const Y_TICKS_COMPACT = [0, 10, 20, 30, 40, 50];
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
 
 const Y_AXIS_WIDTH = 32;
+/** 좌 243+ 패턴 글자 칸. 숫자 눈금은 그 오른쪽 */
+const PLUS243_PATTERN_GUTTER = 26;
+const PLUS243_STAGE_GUTTER = 24;
 /** 플롯 상·하 대칭 (이고 합계 라벨·척도명 간격) */
 const CHART_EDGE_MARGIN = 8;
 const CHART_MARGIN = {
   top: CHART_EDGE_MARGIN,
-  right: 16,
-  left: Y_AXIS_WIDTH,
+  right: PLUS243_STAGE_GUTTER,
+  left: PLUS243_PATTERN_GUTTER,
   bottom: CHART_EDGE_MARGIN,
 };
 
@@ -109,6 +112,53 @@ const COLUMN_TRAIT_TITLE_COMPACT_CLASS =
 const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
+
+/** 플롯 좌측 243+ 패턴(A+~C-), 우측 단계(9~1). 눈금 0~50의 구간 중앙에 맞춤 */
+function Plus243SideScale({
+  plotBox,
+  compact,
+  yAxisWidth,
+}: {
+  plotBox: KtaaPlotBox | null;
+  compact: boolean;
+  yAxisWidth: number;
+}) {
+  if (!plotBox) return null;
+  const yOf = (score: number) => plotBox.top + plotBox.height * (1 - score / 50);
+  const fontSize = compact ? 7 : 10;
+  const patternWidth = compact ? 16 : PLUS243_PATTERN_GUTTER;
+  const stageWidth = compact ? 14 : PLUS243_STAGE_GUTTER;
+  const patternLeft = Math.max(0, plotBox.left - yAxisWidth - patternWidth);
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10">
+      {plus243StageAxisRows().map((row) => {
+        const top = yOf(row.center);
+        return (
+          <span key={row.stage}>
+            <span
+              className="absolute text-center font-bold leading-none text-slate-800"
+              style={{ left: patternLeft, width: patternWidth, top, transform: 'translateY(-50%)', fontSize }}
+            >
+              {row.pattern}
+            </span>
+            <span
+              className="absolute text-center font-semibold leading-none text-slate-600"
+              style={{
+                left: plotBox.left + plotBox.width,
+                width: stageWidth,
+                top,
+                transform: 'translateY(-50%)',
+                fontSize,
+              }}
+            >
+              {row.stage}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 type YScale = ((v: number) => number) & { bandwidth?: () => number };
 
@@ -749,10 +799,15 @@ export default function EgoOkKtaaCompositeChart({
   compact?: boolean;
 }) {
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
-  const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
-  const chartMargin = compact
-    ? { top: 4, right: 6, left: yAxisWidth, bottom: 4 }
-    : CHART_MARGIN;
+  const yAxisWidth = compact ? 18 : Y_AXIS_WIDTH;
+  const patternGutter = compact ? 16 : PLUS243_PATTERN_GUTTER;
+  const stageGutter = compact ? 14 : PLUS243_STAGE_GUTTER;
+  const chartMargin = {
+    top: compact ? 4 : CHART_EDGE_MARGIN,
+    right: stageGutter,
+    left: patternGutter,
+    bottom: compact ? 4 : CHART_EDGE_MARGIN,
+  };
   const barSize = compact ? 20 : 52;
   const yTicks = compact ? Y_TICKS_COMPACT : Y_TICKS;
   const columnDividerClass = compact ? 'border-r border-slate-400/70' : COLUMN_DIVIDER_CLASS;
@@ -874,6 +929,7 @@ export default function EgoOkKtaaCompositeChart({
             />
           </ComposedChart>
         </ResponsiveContainer>
+        <Plus243SideScale plotBox={plotBox} compact={compact} yAxisWidth={yAxisWidth} />
       </div>
 
       <KtaaPlotLabelColumns plotBox={plotBox} style={traitGapBottom}>
@@ -950,7 +1006,8 @@ export default function EgoOkKtaaCompositeChart({
               style={{ background: ZONE_PINK }}
             />
             . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
-            분홍 점선은 243+ 플러스 <strong>권장 구간(4~6단계)</strong> 하한·상한(
+            그래프 왼쪽은 243+ 패턴(A+~C-), 오른쪽은 단계(9~1)입니다. 분홍 점선은 243+ 플러스{' '}
+            <strong>권장 구간(4~6단계)</strong> 하한·상한(
             {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점)입니다.
             {!genderProvided ? (
               <span className="text-gray-600"> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>
