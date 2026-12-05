@@ -60,9 +60,9 @@ const Y_GRID_STROKE = '#94a3b8';
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
 
 const Y_AXIS_WIDTH = 56;
-/** 플롯 좌·우 바깥 여백 (좌가 약간 더 큼) */
-const CHART_MARGIN_RIGHT = 10;
-const CHART_MARGIN_LEFT_OUTER = 12;
+/** 플롯 좌·우 바깥 여백 (우측 라벨 여유 · 좌측은 단계 라벨 앞만 최소) */
+const CHART_MARGIN_RIGHT = 16;
+const CHART_MARGIN_LEFT_OUTER = 4;
 /** 단계 (패턴) 라벨의 `)` 와 플롯 테두리 사이 */
 const LABEL_INSET_FROM_PLOT_PX = 12;
 /** 플롯 상·하 대칭 (이고 합계 라벨·척도명 간격) */
@@ -830,8 +830,8 @@ export default function EgoOkKtaaCompositeChart({
 }) {
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 42 : Y_AXIS_WIDTH;
-  const marginLeftOuter = compact ? 8 : CHART_MARGIN_LEFT_OUTER;
-  const marginRight = compact ? 8 : CHART_MARGIN_RIGHT;
+  const marginLeftOuter = compact ? 3 : CHART_MARGIN_LEFT_OUTER;
+  const marginRight = compact ? 12 : CHART_MARGIN_RIGHT;
   const labelInsetFromPlot = compact ? 8 : LABEL_INSET_FROM_PLOT_PX;
   const chartMargin = compact
     ? { top: 4, right: marginRight, left: marginLeftOuter + yAxisWidth, bottom: 4 }
