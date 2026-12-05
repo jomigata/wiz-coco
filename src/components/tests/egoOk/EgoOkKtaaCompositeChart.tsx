@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243RecommendedRawRange, plus243StageAxisRows } from '@/lib/egogram243Plus';
+import { plus243RecommendedRawRange } from '@/lib/egogram243Plus';
 import {
   KTAA_GRAPH_ZONES,
   normalizeEgoOkGender,
@@ -109,54 +109,6 @@ const COLUMN_TRAIT_TITLE_COMPACT_CLASS =
 const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
-
-/** 플롯 안 최좌측 243+ 패턴(A+~C-), 최우측 N단계. 높이는 구간 중앙 */
-function Plus243SideScale({ plotBox, compact }: { plotBox: KtaaPlotBox | null; compact: boolean }) {
-  if (!plotBox) return null;
-  const yOf = (score: number) => plotBox.top + plotBox.height * (1 - score / 50);
-  const fontSize = compact ? 7 : 11;
-  const inset = compact ? 1 : 2;
-  const patternWidth = compact ? 18 : 30;
-  const stageWidth = compact ? 30 : 44;
-  const halo = '0 0 2px #fff, 0 0 2px #fff';
-  return (
-    <div className="pointer-events-none absolute inset-0 z-10">
-      {plus243StageAxisRows().map((row) => {
-        const top = yOf(row.center);
-        return (
-          <span key={row.stage}>
-            <span
-              className="absolute text-left font-bold leading-none text-slate-900"
-              style={{
-                left: plotBox.left + inset,
-                width: patternWidth,
-                top,
-                transform: 'translateY(-50%)',
-                fontSize,
-                textShadow: halo,
-              }}
-            >
-              {row.pattern}
-            </span>
-            <span
-              className="absolute text-right font-semibold leading-none text-slate-900"
-              style={{
-                left: plotBox.left + plotBox.width - stageWidth - inset,
-                width: stageWidth,
-                top,
-                transform: 'translateY(-50%)',
-                fontSize,
-                textShadow: halo,
-              }}
-            >
-              {row.stage}단계
-            </span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
 
 type YScale = ((v: number) => number) & { bandwidth?: () => number };
 
@@ -922,7 +874,6 @@ export default function EgoOkKtaaCompositeChart({
             />
           </ComposedChart>
         </ResponsiveContainer>
-        <Plus243SideScale plotBox={plotBox} compact={compact} />
       </div>
 
       <KtaaPlotLabelColumns plotBox={plotBox} style={traitGapBottom}>
@@ -999,7 +950,7 @@ export default function EgoOkKtaaCompositeChart({
               style={{ background: ZONE_PINK }}
             />
             . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
-            그래프 왼쪽 끝은 243+ 패턴(A+~C-), 오른쪽 끝은 단계(9단계~1단계)입니다. 분홍 점선은 243+ 플러스{' '}
+            분홍 점선은 243+ 플러스{' '}
             <strong>권장 구간(4~6단계)</strong> 하한·상한(
             {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점)입니다.
             {!genderProvided ? (
