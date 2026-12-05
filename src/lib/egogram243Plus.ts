@@ -78,8 +78,8 @@ export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 
 /** 지수 + 전용 (구간색과 무관, 진한 푸른색) — 구식 기본값 */
 export const PLUS243_EXPONENT_PLUS_COLOR = '#0284c7';
-/** 종합 그래프·리포트 공통: + 빨강 · − 파랑 */
-export const PLUS243_EXPONENT_AXIS_PLUS_COLOR = '#dc2626';
+/** 종합 그래프·리포트 공통: + 분홍 · − 파랑 */
+export const PLUS243_EXPONENT_AXIS_PLUS_COLOR = '#ec4899';
 export const PLUS243_EXPONENT_AXIS_MINUS_COLOR = '#0284c7';
 /** 알파벳 대비 지수 크기·굵기 (그래프 좌측 라벨과 동일 em) */
 export const PLUS243_EXPONENT_DISPLAY_EM_CLASS = 'text-[1.08em]';
