@@ -939,8 +939,9 @@ export default function MbtiProTest({ isLoggedIn, flow = MBTI_PRO_TEST_FLOW }: M
                               </div>
                             )}
                             <div className="flex w-full flex-1 items-center justify-center">
+                              {/* A·E 원이 더 커서 중심이 B–C 직선보다 낮아 보인다. 2px 올려 맞춘다 */}
                               <div
-                                className={`${circleClass} rounded-full ${v.answerCircle} flex items-center justify-center transform group-hover:scale-110 transition-all duration-300`}
+                                className={`${circleClass} ${opt.letter === 'A' || opt.letter === 'E' ? '-translate-y-0.5' : ''} rounded-full ${v.answerCircle} flex items-center justify-center transform group-hover:scale-110 transition-all duration-300`}
                               >
                                 <span className="text-white font-bold">{opt.letter}</span>
                               </div>
