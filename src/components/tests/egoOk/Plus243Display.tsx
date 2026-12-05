@@ -43,7 +43,7 @@ export function Plus243StageExponentMark({
   plusColor = PLUS243_EXPONENT_PLUS_COLOR,
   minusColor,
   exponentEmClass,
-  position = 'superscript',
+  position = 'middle',
 }: {
   stage: Plus243Stage;
   className?: string;
@@ -53,6 +53,7 @@ export function Plus243StageExponentMark({
   minusColor?: string;
   /** 지수 +/− 상대 크기 (예: text-[1em]) */
   exponentEmClass?: string;
+  /** 기본은 알파벳 세로 가운데; `superscript`는 레거시 */
   position?: 'superscript' | 'middle';
 }) {
   const kind = plus243StageExponentGlyph(stage);
@@ -113,7 +114,7 @@ export function Plus243LetterStageParenLabel({
   exponentPlusColor,
   exponentMinusColor,
   exponentEmClass,
-  exponentPosition,
+  exponentPosition = 'middle',
   className,
   layout = 'patternStage',
 }: {
@@ -139,7 +140,7 @@ export function Plus243LetterStageParenLabel({
     />
   );
   const rowAlign =
-    exponentPosition === 'middle' ? 'items-center' : 'items-baseline';
+    exponentPosition === 'superscript' ? 'items-baseline' : 'items-center';
   return (
     <span
       className={`inline-flex max-w-full whitespace-nowrap leading-none ${rowAlign} ${className ?? ''}`}
@@ -173,7 +174,7 @@ export function Plus243LetterStageGlyph({
   exponentPlusColor,
   exponentMinusColor,
   exponentEmClass,
-  exponentPosition = 'superscript',
+  exponentPosition = 'middle',
 }: {
   tier: Plus243Tier;
   className?: string;
@@ -185,7 +186,8 @@ export function Plus243LetterStageGlyph({
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
-  const align = exponentPosition === 'middle' ? 'items-center' : 'items-baseline';
+  const align =
+    exponentPosition === 'superscript' ? 'items-baseline' : 'items-center';
   const mark = (
     <Plus243StageExponentMark
       stage={stage}
@@ -195,13 +197,13 @@ export function Plus243LetterStageGlyph({
       position={exponentPosition}
     />
   );
-  if (exponentPosition === 'middle') {
+  if (exponentPosition === 'superscript') {
     return (
       <span className={`inline-flex ${align} font-mono ${className ?? ''}`}>
         <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
           {letter}
+          {mark}
         </span>
-        {mark}
       </span>
     );
   }
@@ -209,8 +211,8 @@ export function Plus243LetterStageGlyph({
     <span className={`inline-flex ${align} font-mono ${className ?? ''}`}>
       <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
         {letter}
-        {mark}
       </span>
+      {mark}
     </span>
   );
 }
@@ -242,7 +244,7 @@ export function Pattern243PlusCode({
   letterClassName?: string;
 }) {
   return (
-    <span className={`inline-flex flex-wrap items-baseline ${gapClassName} ${className ?? ''}`}>
+    <span className={`inline-flex flex-wrap items-center ${gapClassName} ${className ?? ''}`}>
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
         <Plus243ScaleEntryGlyph key={id} entry={plus.byScale[id]} letterClassName={letterClassName} />
       ))}
@@ -261,7 +263,7 @@ export function Pattern243PlusInline({
   className?: string;
 }) {
   return (
-    <span className={`inline-flex flex-wrap items-baseline gap-1 ${className ?? ''}`}>
+    <span className={`inline-flex flex-wrap items-center gap-1 ${className ?? ''}`}>
       {prefix ? <span className="text-xs font-semibold text-slate-600">{prefix}</span> : null}
       <Pattern243PlusCode plus={plus} />
     </span>

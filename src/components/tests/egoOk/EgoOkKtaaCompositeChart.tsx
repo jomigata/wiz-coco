@@ -153,7 +153,6 @@ function Plus243LeftAxisBandLabels({
             <Plus243LetterStageParenLabel
               tier={tier}
               layout="stagePattern"
-              exponentPosition="middle"
               letterClassName={patternLetterClass}
               suffixClassName={traitTextClass}
               exponentPlusColor={AXIS_243_EXPONENT_PLUS}
