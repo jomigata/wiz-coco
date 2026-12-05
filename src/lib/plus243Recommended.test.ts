@@ -32,7 +32,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(isPlus243RecommendedRaw(30)).toBe(true);
   });
 
-  it('maps 9 stages to − / 0 / + exponent glyphs', () => {
+  it('maps 9 stages to − / circle / + exponent glyphs', () => {
     expect(plus243StageExponentGlyph(1)).toBe('minus');
     expect(plus243StageExponentGlyph(2)).toBe('circle');
     expect(plus243StageExponentGlyph(3)).toBe('plus');

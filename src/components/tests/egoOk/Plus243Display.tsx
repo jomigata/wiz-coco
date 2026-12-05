@@ -23,7 +23,7 @@ function exponentHeavyStyle(color: string, strokePx = PLUS243_EXPONENT_STROKE_PX
   };
 }
 
-/** 1·4·7 → 굵은 − / 2·5·8 → 0 / 3·6·9 → 굵은 + (우측 상단 지수) */
+/** 1·4·7 → 굵은 − / 2·5·8 → ○ / 3·6·9 → 굵은 + (우측 상단 지수) */
 export function Plus243StageExponentMark({
   stage,
   className,
@@ -34,14 +34,21 @@ export function Plus243StageExponentMark({
   const kind = plus243StageExponentGlyph(stage);
   const color = plus243StageDigitColor(stage);
   const supClass = `ml-px inline-block align-baseline leading-none ${className ?? ''}`;
+  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * 2;
 
   if (kind === 'circle') {
     return (
-      <sup
-        className={`${supClass} text-[0.62em] font-black tabular-nums`}
-        style={exponentHeavyStyle(PLUS243_EXPONENT_ZERO_COLOR, PLUS243_EXPONENT_STROKE_PX * 0.85)}
-      >
-        0
+      <sup className={supClass} aria-hidden>
+        <span
+          className="inline-block rounded-full border-solid border-current"
+          style={{
+            width: '0.5em',
+            height: '0.5em',
+            color: PLUS243_EXPONENT_ZERO_COLOR,
+            borderWidth: circleBorderPx,
+            marginTop: '0.04em',
+          }}
+        />
       </sup>
     );
   }
@@ -64,7 +71,7 @@ export function Plus243StageExponentMark({
   );
 }
 
-/** 알파벳(A/B/C) + 단계 지수(− / 0 / +) */
+/** 알파벳(A/B/C) + 단계 지수(− / ○ / +) */
 export function Plus243LetterStageGlyph({
   tier,
   className,

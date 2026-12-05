@@ -69,12 +69,12 @@ export function plus243StageDigitColor(stage: Plus243Stage): string {
   return '#f472b6';
 }
 
-/** 243+ 패턴 옆 지수: 1·4·7 → −, 2·5·8 → 0, 3·6·9 → + */
+/** 243+ 패턴 옆 지수: 1·4·7 → −, 2·5·8 → ○, 3·6·9 → + */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 
 /** 지수 + 전용 (구간색과 무관, 진한 푸른색) */
 export const PLUS243_EXPONENT_PLUS_COLOR = '#0284c7';
-/** 지수 0(2·5·8단계, 짙은 회색) */
+/** 지수 동그라미(2·5·8단계, 짙은 회색) */
 export const PLUS243_EXPONENT_ZERO_COLOR = '#27272a';
 /** 지수 − 보조 stroke (기본 대비 약 2배 굵기) */
 export const PLUS243_EXPONENT_STROKE_PX = 1.1;
