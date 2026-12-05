@@ -3,9 +3,9 @@
 import type { CSSProperties } from 'react';
 import {
   EGO_SCALE_PATTERN_ORDER,
-  PLUS243_EXPONENT_AXIS_MINUS_COLOR,
-  PLUS243_EXPONENT_AXIS_PLUS_COLOR,
   PLUS243_EXPONENT_DISPLAY_EM_CLASS,
+  PLUS243_EXPONENT_REPORT_MINUS_COLOR,
+  PLUS243_EXPONENT_REPORT_PLUS_COLOR,
   PLUS243_EXPONENT_STROKE_PX,
   PLUS243_EXPONENT_ZERO_COLOR,
   plus243StageExponentGlyph,
@@ -44,8 +44,8 @@ const EXPONENT_NARROW_X_MID: CSSProperties = {
 export function Plus243StageExponentMark({
   stage,
   className,
-  plusColor = PLUS243_EXPONENT_AXIS_PLUS_COLOR,
-  minusColor = PLUS243_EXPONENT_AXIS_MINUS_COLOR,
+  plusColor = PLUS243_EXPONENT_REPORT_PLUS_COLOR,
+  minusColor = PLUS243_EXPONENT_REPORT_MINUS_COLOR,
   exponentEmClass,
   position = 'superscript',
 }: {
