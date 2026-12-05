@@ -13,7 +13,7 @@ import {
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
 import { ktaaCompositeScoreToPlotY } from '@/lib/ktaaCompositePlotScale';
-import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
+import { Plus243LetterStageParenLabel } from '@/components/tests/egoOk/Plus243Display';
 import { type EgoOkCompositeColumn } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
@@ -59,7 +59,7 @@ const Y_GRID_STROKE = '#94a3b8';
 
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
 
-const Y_AXIS_WIDTH = 48;
+const Y_AXIS_WIDTH = 56;
 /** 플롯 상·하 대칭 (이고 합계 라벨·척도명 간격) */
 const CHART_EDGE_MARGIN = 8;
 const CHART_MARGIN = {
@@ -133,23 +133,23 @@ function Plus243LeftAxisBandLabels({
         return (
           <div
             key={row.stage}
-            className={`absolute flex flex-row flex-wrap items-baseline justify-center gap-0.5 text-center ${traitTextClass}`}
+            className="absolute flex justify-center text-center"
             style={{
               left,
-              width: axisWidthPx - (compact ? 10 : 14),
+              width: axisWidthPx - (compact ? 8 : 12),
               top,
               transform: 'translateY(-50%)',
               textShadow: halo,
             }}
           >
-            <Plus243LetterStageGlyph
+            <Plus243LetterStageParenLabel
               tier={tier}
               letterClassName={patternLetterClass}
+              suffixClassName={traitTextClass}
               exponentPlusColor={AXIS_243_EXPONENT_PLUS}
               exponentMinusColor={AXIS_243_EXPONENT_MINUS}
               exponentEmClass={exponentEmClass}
             />
-            <span className={traitTextClass}>({row.stage}단계)</span>
           </div>
         );
       })}
@@ -819,7 +819,7 @@ export default function EgoOkKtaaCompositeChart({
   compact?: boolean;
 }) {
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
-  const yAxisWidth = compact ? 36 : Y_AXIS_WIDTH;
+  const yAxisWidth = compact ? 42 : Y_AXIS_WIDTH;
   const chartMargin = compact
     ? { top: 4, right: 4, left: yAxisWidth, bottom: 4 }
     : CHART_MARGIN;
@@ -1035,7 +1035,7 @@ export default function EgoOkKtaaCompositeChart({
             . 배경은 <strong>0~23점 하늘</strong>, <strong>24~35점 흰</strong>, <strong>36~50점 살구</strong>입니다.
             좌측 눈금은 <strong>{ktaaYAxisTickLabelsForCopy()}</strong>점이며, 같은 높이에 회색 가로 실선이 있습니다.
             (29 눈금·선은 29.5점 높이)
-            눈금 숫자 사이(6구간)에 243+ 패턴과 단계가 한 줄(예: B-(3단계))로 표시됩니다.
+            눈금 숫자 사이(6구간)에 <strong>243패턴(단계)</strong> 형식(예: B-(3단계))으로 가로 한 줄 표시됩니다.
             막대·오케이 선은 <strong>23~29점</strong> 구간을 축의 <strong>23~29.5</strong> 높이에 맞춰 균등 배치합니다.
           </li>
         </ol>

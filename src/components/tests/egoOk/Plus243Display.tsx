@@ -92,6 +92,41 @@ export function Plus243StageExponentMark({
   );
 }
 
+/** 한 줄: A±(N단계) — 축·리포트 등 */
+export function Plus243LetterStageParenLabel({
+  tier,
+  letterClassName,
+  suffixClassName,
+  exponentPlusColor,
+  exponentMinusColor,
+  exponentEmClass,
+  className,
+}: {
+  tier: Plus243Tier;
+  letterClassName?: string;
+  suffixClassName?: string;
+  exponentPlusColor?: string;
+  exponentMinusColor?: string;
+  exponentEmClass?: string;
+  className?: string;
+}) {
+  const suffix = suffixClassName ?? letterClassName ?? '';
+  return (
+    <span
+      className={`inline-flex max-w-full items-baseline whitespace-nowrap leading-none ${className ?? ''}`}
+    >
+      <Plus243LetterStageGlyph
+        tier={tier}
+        letterClassName={letterClassName}
+        exponentPlusColor={exponentPlusColor}
+        exponentMinusColor={exponentMinusColor}
+        exponentEmClass={exponentEmClass}
+      />
+      <span className={suffix}>({tier.stage}단계)</span>
+    </span>
+  );
+}
+
 /** 알파벳(A/B/C) + 패턴 지수(− / +) */
 export function Plus243LetterStageGlyph({
   tier,
