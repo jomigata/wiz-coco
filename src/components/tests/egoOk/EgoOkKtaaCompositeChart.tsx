@@ -60,12 +60,17 @@ const Y_GRID_STROKE = '#94a3b8';
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
 
 const Y_AXIS_WIDTH = 56;
+/** 플롯 좌·우 바깥 여백 (좌가 약간 더 큼) */
+const CHART_MARGIN_RIGHT = 10;
+const CHART_MARGIN_LEFT_OUTER = 12;
+/** 단계 (패턴) 라벨의 `)` 와 플롯 테두리 사이 */
+const LABEL_INSET_FROM_PLOT_PX = 12;
 /** 플롯 상·하 대칭 (이고 합계 라벨·척도명 간격) */
 const CHART_EDGE_MARGIN = 8;
 const CHART_MARGIN = {
   top: CHART_EDGE_MARGIN,
-  right: 8,
-  left: Y_AXIS_WIDTH,
+  right: CHART_MARGIN_RIGHT,
+  left: CHART_MARGIN_LEFT_OUTER + Y_AXIS_WIDTH,
   bottom: CHART_EDGE_MARGIN,
 };
 
@@ -109,11 +114,13 @@ const PLUS243_AXIS_ROWS = plus243StageAxisRowsBetweenScoreTicks(Y_PLUS243_BAND_T
 function Plus243LeftAxisBandLabels({
   plotBox,
   compact,
-  axisWidthPx,
+  marginLeftOuterPx,
+  labelInsetFromPlotPx,
 }: {
   plotBox: KtaaPlotBox | null;
   compact: boolean;
-  axisWidthPx: number;
+  marginLeftOuterPx: number;
+  labelInsetFromPlotPx: number;
 }) {
   if (!plotBox) return null;
   const yOf = (dataScore: number) =>
@@ -124,7 +131,8 @@ function Plus243LeftAxisBandLabels({
     : AXIS_243_PATTERN_LETTER_CLASS;
   const exponentEmClass = compact ? AXIS_243_EXPONENT_EM_COMPACT_CLASS : AXIS_243_EXPONENT_EM_CLASS;
   const halo = '0 0 2px #fff, 0 0 2px #fff';
-  const left = Math.max(0, plotBox.left - axisWidthPx);
+  const left = marginLeftOuterPx;
+  const width = Math.max(0, plotBox.left - marginLeftOuterPx - labelInsetFromPlotPx);
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
       {PLUS243_AXIS_ROWS.map((row) => {
@@ -133,10 +141,10 @@ function Plus243LeftAxisBandLabels({
         return (
           <div
             key={row.stage}
-            className="absolute flex justify-center text-center"
+            className="absolute flex justify-end text-right"
             style={{
               left,
-              width: axisWidthPx - (compact ? 8 : 12),
+              width,
               top,
               transform: 'translateY(-50%)',
               textShadow: halo,
@@ -178,7 +186,7 @@ function KtaaPlotLabelColumns({
   className?: string;
   style?: CSSProperties;
 }) {
-  const fallbackLeft = CHART_MARGIN.left + Y_AXIS_WIDTH;
+  const fallbackLeft = CHART_MARGIN.left;
   const fallbackWidth = `calc(100% - ${fallbackLeft + CHART_MARGIN.right}px)`;
   const gridStyle = plotBox
     ? { marginLeft: plotBox.left, width: plotBox.width }
@@ -822,8 +830,11 @@ export default function EgoOkKtaaCompositeChart({
 }) {
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 42 : Y_AXIS_WIDTH;
+  const marginLeftOuter = compact ? 8 : CHART_MARGIN_LEFT_OUTER;
+  const marginRight = compact ? 8 : CHART_MARGIN_RIGHT;
+  const labelInsetFromPlot = compact ? 8 : LABEL_INSET_FROM_PLOT_PX;
   const chartMargin = compact
-    ? { top: 4, right: 4, left: yAxisWidth, bottom: 4 }
+    ? { top: 4, right: marginRight, left: marginLeftOuter + yAxisWidth, bottom: 4 }
     : CHART_MARGIN;
   const barSize = compact ? 20 : 52;
   const yTicks = [...Y_SCORE_TICKS];
@@ -958,7 +969,12 @@ export default function EgoOkKtaaCompositeChart({
             />
           </ComposedChart>
         </ResponsiveContainer>
-        <Plus243LeftAxisBandLabels plotBox={plotBox} compact={compact} axisWidthPx={yAxisWidth} />
+        <Plus243LeftAxisBandLabels
+          plotBox={plotBox}
+          compact={compact}
+          marginLeftOuterPx={marginLeftOuter}
+          labelInsetFromPlotPx={labelInsetFromPlot}
+        />
       </div>
 
       <KtaaPlotLabelColumns plotBox={plotBox} style={traitGapBottom}>
