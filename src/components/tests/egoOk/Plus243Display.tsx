@@ -3,10 +3,10 @@
 import type { CSSProperties } from 'react';
 import {
   EGO_SCALE_PATTERN_ORDER,
-  PLUS243_EXPONENT_PLUS_COLOR,
   PLUS243_EXPONENT_STROKE_PX,
   PLUS243_EXPONENT_ZERO_COLOR,
-  plus243StageDigitColor,
+  PLUS243_PATTERN_MARK_MINUS_COLOR,
+  PLUS243_PATTERN_MARK_PLUS_COLOR,
   plus243StageExponentGlyph,
   type Pattern243Plus,
   type Plus243ScaleEntry,
@@ -36,28 +36,25 @@ const EXPONENT_NARROW_X_MID: CSSProperties = {
   transformOrigin: '50% 50%',
 };
 
-/** 6단계: 짝수 A+·B+·C+ → 굵은 + / 홀수 A-·B-·C- → 굵은 − */
+/** 6단계: 짝수 A+·B+·C+ → 굵은 + / 홀수 A-·B-·C- → 굵은 − (기본: 알파벳 가운데 옆) */
 export function Plus243StageExponentMark({
   stage,
   className,
-  plusColor = PLUS243_EXPONENT_PLUS_COLOR,
-  minusColor,
+  plusColor = PLUS243_PATTERN_MARK_PLUS_COLOR,
+  minusColor = PLUS243_PATTERN_MARK_MINUS_COLOR,
   exponentEmClass,
   position = 'middle',
 }: {
   stage: Plus243Stage;
   className?: string;
-  /** 기본 진한 푸른 + ; 차트 축 등에서 빨강 지정 가능 */
   plusColor?: string;
-  /** 미지정 시 단계 구간색 */
   minusColor?: string;
   /** 지수 +/− 상대 크기 (예: text-[1em]) */
   exponentEmClass?: string;
-  /** 기본은 알파벳 세로 가운데; `superscript`는 레거시 */
   position?: 'superscript' | 'middle';
 }) {
   const kind = plus243StageExponentGlyph(stage);
-  const color = minusColor ?? plus243StageDigitColor(stage);
+  const color = minusColor;
   const isMid = position === 'middle';
   const narrow = isMid ? EXPONENT_NARROW_X_MID : EXPONENT_NARROW_X_SUP;
   const MarkTag = isMid ? 'span' : 'sup';
@@ -140,7 +137,7 @@ export function Plus243LetterStageParenLabel({
     />
   );
   const rowAlign =
-    exponentPosition === 'superscript' ? 'items-baseline' : 'items-center';
+    exponentPosition === 'middle' ? 'items-center' : 'items-baseline';
   return (
     <span
       className={`inline-flex max-w-full whitespace-nowrap leading-none ${rowAlign} ${className ?? ''}`}
@@ -186,8 +183,7 @@ export function Plus243LetterStageGlyph({
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
-  const align =
-    exponentPosition === 'superscript' ? 'items-baseline' : 'items-center';
+  const align = exponentPosition === 'middle' ? 'items-center' : 'items-baseline';
   const mark = (
     <Plus243StageExponentMark
       stage={stage}
@@ -197,13 +193,13 @@ export function Plus243LetterStageGlyph({
       position={exponentPosition}
     />
   );
-  if (exponentPosition === 'superscript') {
+  if (exponentPosition === 'middle') {
     return (
       <span className={`inline-flex ${align} font-mono ${className ?? ''}`}>
         <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
           {letter}
-          {mark}
         </span>
+        {mark}
       </span>
     );
   }
@@ -211,8 +207,8 @@ export function Plus243LetterStageGlyph({
     <span className={`inline-flex ${align} font-mono ${className ?? ''}`}>
       <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
         {letter}
+        {mark}
       </span>
-      {mark}
     </span>
   );
 }

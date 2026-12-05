@@ -91,10 +91,6 @@ const TRAIT_LABEL_TEXT_CLASS = 'text-[10px] font-semibold leading-tight text-gra
 const TRAIT_LABEL_TEXT_COMPACT_CLASS =
   'text-[7px] font-semibold leading-[1.15] text-gray-700 sm:text-[8px]';
 
-/** 좌측 축 243+ 지수: + 빨강 · − 파랑 */
-const AXIS_243_EXPONENT_PLUS = '#dc2626';
-const AXIS_243_EXPONENT_MINUS = '#0284c7';
-
 /** 좌측 243 패턴(알파벳) — 상단 척도명보다 한 단계 크게 */
 const AXIS_243_PATTERN_LETTER_CLASS =
   'text-xs font-bold leading-tight text-gray-800 sm:text-sm';
@@ -155,8 +151,6 @@ function Plus243LeftAxisBandLabels({
               layout="stagePattern"
               letterClassName={patternLetterClass}
               suffixClassName={traitTextClass}
-              exponentPlusColor={AXIS_243_EXPONENT_PLUS}
-              exponentMinusColor={AXIS_243_EXPONENT_MINUS}
               exponentEmClass={exponentEmClass}
             />
           </div>

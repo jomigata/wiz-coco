@@ -76,8 +76,11 @@ export function plus243StageDigitColor(stage: Plus243Stage): string {
 /** 243+ 패턴 지수: 짝수 → + , 홀수 → − */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 
-/** 지수 + 전용 (구간색과 무관, 진한 푸른색) */
+/** @deprecated 리포트 ± 표기는 PLUS243_PATTERN_MARK_* 사용 */
 export const PLUS243_EXPONENT_PLUS_COLOR = '#0284c7';
+/** 243+ 패턴 ± (알파벳 가운데 옆) — 그래프·리포트 공통 */
+export const PLUS243_PATTERN_MARK_PLUS_COLOR = '#dc2626';
+export const PLUS243_PATTERN_MARK_MINUS_COLOR = '#0284c7';
 /** 지수 동그라미(6단계 체계에서는 쓰지 않음) */
 export const PLUS243_EXPONENT_ZERO_COLOR = '#27272a';
 /** 지수 +/− stroke 두께 */
