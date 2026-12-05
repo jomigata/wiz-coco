@@ -12,6 +12,7 @@ import {
   plus243StageAxisRowsBetweenScoreTicks,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
+import { ktaaCompositeScoreToPlotY } from '@/lib/ktaaCompositePlotScale';
 import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
 import { type EgoOkCompositeColumn } from '@/lib/egoOkScoring';
 import {
@@ -115,7 +116,8 @@ function Plus243LeftAxisBandLabels({
   axisWidthPx: number;
 }) {
   if (!plotBox) return null;
-  const yOf = (score: number) => plotBox.top + plotBox.height * (1 - score / 50);
+  const yOf = (dataScore: number) =>
+    plotBox.top + plotBox.height * (1 - ktaaCompositeScoreToPlotY(dataScore) / 50);
   const traitTextClass = compact ? TRAIT_LABEL_TEXT_COMPACT_CLASS : TRAIT_LABEL_TEXT_CLASS;
   const patternLetterClass = compact
     ? AXIS_243_PATTERN_LETTER_COMPACT_CLASS
@@ -131,10 +133,10 @@ function Plus243LeftAxisBandLabels({
         return (
           <div
             key={row.stage}
-            className={`absolute flex flex-col items-center justify-center text-center ${traitTextClass}`}
+            className={`absolute flex flex-row flex-wrap items-baseline justify-center gap-0.5 text-center ${traitTextClass}`}
             style={{
               left,
-              width: axisWidthPx - (compact ? 14 : 18),
+              width: axisWidthPx - (compact ? 10 : 14),
               top,
               transform: 'translateY(-50%)',
               textShadow: halo,
@@ -147,7 +149,7 @@ function Plus243LeftAxisBandLabels({
               exponentMinusColor={AXIS_243_EXPONENT_MINUS}
               exponentEmClass={exponentEmClass}
             />
-            <span>{row.stage}단계</span>
+            <span className={traitTextClass}>({row.stage}단계)</span>
           </div>
         );
       })}
@@ -209,9 +211,17 @@ function KtaaPlotLayoutReporter(props: {
 
 const PLOT_FRAME_STROKE = '#64748b';
 
-function scoreBandRect(x: number, w: number, from: number, to: number, fill: string, key: string, scale: YScale) {
-  const y1 = scale(from);
-  const y2 = scale(to);
+function scoreBandRect(
+  x: number,
+  w: number,
+  fromRaw: number,
+  toRaw: number,
+  fill: string,
+  key: string,
+  scale: YScale,
+) {
+  const y1 = scale(ktaaCompositeScoreToPlotY(fromRaw));
+  const y2 = scale(ktaaCompositeScoreToPlotY(toRaw));
   const y = Math.min(y1, y2);
   const h = Math.abs(y2 - y1);
   return <rect key={key} x={x} y={y} width={w} height={h} fill={fill} />;
@@ -308,7 +318,24 @@ type ChartRow = EgoOkCompositeColumn & {
   okLineCpNp: number | null;
   /** FC·AC 구간만 */
   okLineFcAc: number | null;
+  /** 23~29점 → 23~29.5 플롯 축 막대 스택 */
+  egoNegativePlot: number;
+  egoPositivePlot: number;
+  okLineCpNpPlot: number | null;
+  okLineFcAcPlot: number | null;
 };
+
+function ktaaStackedEgoPlotValues(egoNegative: number, egoTotal: number): {
+  egoNegativePlot: number;
+  egoPositivePlot: number;
+} {
+  const negPlot = ktaaCompositeScoreToPlotY(egoNegative);
+  const totalPlot = ktaaCompositeScoreToPlotY(egoTotal);
+  return {
+    egoNegativePlot: negPlot,
+    egoPositivePlot: Math.max(0, totalPlot - negPlot),
+  };
+}
 
 const OK_DOT_R = 7;
 const SUM_LABEL_BOX_H = 18;
@@ -510,7 +537,7 @@ function computeColumnSumLayout(
   yScale: YScale,
 ): { cyOk: number | null; okRect: SumLabelRect | null; egoRect: SumLabelRect } | null {
   if (row.egoTotal <= 0) return null;
-  const cyBarTop = yScale(row.egoTotal);
+  const cyBarTop = yScale(ktaaCompositeScoreToPlotY(row.egoTotal));
   const egoW = sumLabelBoxWidth(row.egoTotal);
 
   if (row.id === 'A') {
@@ -523,7 +550,7 @@ function computeColumnSumLayout(
 
   const ok = row.okLineCpNp ?? row.okLineFcAc;
   if (ok == null) return null;
-  const cyOk = yScale(ok);
+  const cyOk = yScale(ktaaCompositeScoreToPlotY(ok));
   const { ok: okRect, ego: egoRectInitial } = resolveOkEgoSumLabels(
     ok,
     row.egoTotal,
@@ -725,9 +752,9 @@ function createKtaaEgoSegmentLabels(chartData: ChartRow[]) {
           const layout = computeColumnSumLayout(row, cx, yScale);
           const obstacles = layout ? segmentObstaclesFromLayout(cx, layout) : [];
 
-          const y0 = yScale(0);
-          const yNeg = yScale(row.egoNegative);
-          const yTotal = yScale(row.egoTotal);
+          const y0 = yScale(ktaaCompositeScoreToPlotY(0));
+          const yNeg = yScale(ktaaCompositeScoreToPlotY(row.egoNegative));
+          const yTotal = yScale(ktaaCompositeScoreToPlotY(row.egoTotal));
           const segments: { key: string; value: number; segTop: number; segBottom: number }[] = [];
           if (row.egoNegative > 0 && y0 - yNeg >= 12) {
             segments.push({
@@ -804,12 +831,22 @@ export default function EgoOkKtaaCompositeChart({
   const traitGapBottom = compact ? { paddingTop: 2 } : TRAIT_LABEL_PLOT_GAP_BOTTOM;
   const PlotBackgroundLayer = KtaaPlotBackground;
 
-  const data: ChartRow[] = columns.map((col) => ({
-    ...col,
-    xLabel: col.codeLabel,
-    okLineCpNp: col.id === 'CP' || col.id === 'NP' ? col.okLine : null,
-    okLineFcAc: col.id === 'FC' || col.id === 'AC' ? col.okLine : null,
-  }));
+  const data: ChartRow[] = columns.map((col) => {
+    const egoPlot = ktaaStackedEgoPlotValues(col.egoNegative, col.egoTotal);
+    const okPlot =
+      col.okLine != null ? ktaaCompositeScoreToPlotY(col.okLine) : null;
+    return {
+      ...col,
+      xLabel: col.codeLabel,
+      okLineCpNp: col.id === 'CP' || col.id === 'NP' ? col.okLine : null,
+      okLineFcAc: col.id === 'FC' || col.id === 'AC' ? col.okLine : null,
+      okLineCpNpPlot:
+        col.id === 'CP' || col.id === 'NP' ? okPlot : null,
+      okLineFcAcPlot:
+        col.id === 'FC' || col.id === 'AC' ? okPlot : null,
+      ...egoPlot,
+    };
+  });
 
   const OkEgoSumLabelsLayer = useMemo(() => createKtaaOkEgoSumLabels(data), [data]);
   const EgoSegmentLabelsLayer = useMemo(() => createKtaaEgoSegmentLabels(data), [data]);
@@ -875,11 +912,23 @@ export default function EgoOkKtaaCompositeChart({
               height={0}
               padding={{ left: 0, right: 0 }}
             />
-            <Bar dataKey="egoNegative" stackId="ego" fill={EGO_NEG_COLOR} barSize={barSize} radius={[0, 0, 0, 0]} />
-            <Bar dataKey="egoPositive" stackId="ego" fill={EGO_POS_COLOR} barSize={barSize} radius={[2, 2, 0, 0]} />
+            <Bar
+              dataKey="egoNegativePlot"
+              stackId="ego"
+              fill={EGO_NEG_COLOR}
+              barSize={barSize}
+              radius={[0, 0, 0, 0]}
+            />
+            <Bar
+              dataKey="egoPositivePlot"
+              stackId="ego"
+              fill={EGO_POS_COLOR}
+              barSize={barSize}
+              radius={[2, 2, 0, 0]}
+            />
             <Line
               type="linear"
-              dataKey="okLineCpNp"
+              dataKey="okLineCpNpPlot"
               stroke={OK_LINE_COLOR}
               strokeWidth={compact ? 2 : 3}
               dot={<OkLineDot />}
@@ -889,7 +938,7 @@ export default function EgoOkKtaaCompositeChart({
             />
             <Line
               type="linear"
-              dataKey="okLineFcAc"
+              dataKey="okLineFcAcPlot"
               stroke={OK_LINE_COLOR}
               strokeWidth={compact ? 2 : 3}
               dot={<OkLineDot />}
@@ -986,7 +1035,8 @@ export default function EgoOkKtaaCompositeChart({
             . 배경은 <strong>0~23점 하늘</strong>, <strong>24~35점 흰</strong>, <strong>36~50점 살구</strong>입니다.
             좌측 눈금은 <strong>{ktaaYAxisTickLabelsForCopy()}</strong>점이며, 같은 높이에 회색 가로 실선이 있습니다.
             (29 눈금·선은 29.5점 높이)
-            눈금 숫자 사이(6구간)에 243+ 패턴(C-·C+·…·A+)과 <strong>1~6단계</strong>가 표시됩니다.
+            눈금 숫자 사이(6구간)에 243+ 패턴과 단계가 한 줄(예: B-(3단계))로 표시됩니다.
+            막대·오케이 선은 <strong>23~29점</strong> 구간을 축의 <strong>23~29.5</strong> 높이에 맞춰 균등 배치합니다.
           </li>
         </ol>
         <p className="border-t border-sky-200 pt-2 text-gray-700">
