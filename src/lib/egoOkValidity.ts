@@ -52,6 +52,8 @@ export type EgoOkValidityProfile = {
     status: ValidityScaleStatus;
     detail: string;
     issueBrief?: string;
+    /** 불일치한 대립 주제 요지 (문항 번호 없음) */
+    mismatchThemes?: string[];
   };
   counselorNotes: ValidityCounselorNote[];
 };
@@ -308,6 +310,15 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
           : 'normal';
 
   const mismatchedPairs = vrinMismatchPairs(answers, vrinPairs);
+  const vrinMismatchThemes =
+    is99 && mismatchedPairs.length > 0
+      ? mismatchedPairs.map(([a, b]) => {
+          const idx = EGO_OK_VRIN_PAIRS_99.findIndex(([x, y]) => x === a && y === b);
+          return idx >= 0 ? EGO_OK_VRIN_PAIR_RATIONALE_99[idx]! : '성격 진술 대립';
+        })
+      : mismatchedPairs.length > 0
+        ? mismatchedPairs.map(() => '서로 반대되는 성격 진술')
+        : [];
   const vrinIssueBrief =
     mismatchedPairs.length > 0
       ? `대립 문항 불일치 — ${mismatchedPairs.length}쌍 (양쪽 모두 강한 동의)`
@@ -404,6 +415,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
       status: vrinStatus,
       detail: vrinDetail,
       issueBrief: vrinIssueBrief,
+      mismatchThemes: vrinMismatchThemes.length > 0 ? vrinMismatchThemes : undefined,
     },
     counselorNotes,
   };

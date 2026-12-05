@@ -62,6 +62,7 @@ describe('computeEgoOkValidityProfile (99-item bank)', () => {
     );
     expect(v.vrin.mismatchPairs).toBeGreaterThanOrEqual(1);
     expect(v.vrin.issueBrief).toMatch(/1쌍/);
+    expect(v.vrin.mismatchThemes?.length).toBeGreaterThanOrEqual(1);
   });
 
   it('VRIN: pair 4-81 (CP− vs AC+) both 4+ → mismatch', () => {

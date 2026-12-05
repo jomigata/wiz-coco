@@ -32,6 +32,23 @@ function statusPillClass(status: ValidityScaleStatus): string {
   return 'text-rose-100 bg-rose-500/20 ring-rose-400/35';
 }
 
+function ValidityEmphasisText({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.startsWith('**') && part.endsWith('**') ? (
+          <strong key={index} className="font-semibold text-slate-100">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
 
@@ -47,9 +64,16 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
               {statusKo(row.status)}
             </span>
           </div>
-          <div className="min-w-0 text-sm leading-relaxed text-slate-300">
-            <p>{row.summary}</p>
-            <p className="mt-1 text-xs text-slate-500">{row.criteriaWhat}</p>
+          <div className="min-w-0 space-y-2 text-sm leading-relaxed">
+            <p className="text-slate-200">{row.purpose}</p>
+            <p className="text-xs leading-relaxed text-slate-400">
+              <span className="font-semibold text-slate-500">참고 예 · </span>
+              {row.examples}
+            </p>
+            <p className="rounded-lg bg-white/5 px-2.5 py-2 text-slate-300 ring-1 ring-white/10">
+              <span className="font-semibold text-sky-200/90">이번 결과 · </span>
+              <ValidityEmphasisText text={row.resultDetail} />
+            </p>
           </div>
         </li>
       ))}
