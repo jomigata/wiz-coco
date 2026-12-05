@@ -92,7 +92,7 @@ export function Plus243StageExponentMark({
   );
 }
 
-/** 한 줄: A±(N단계) — 축·리포트 등 */
+/** 한 줄: A±(N단계) 또는 N단계(A±) */
 export function Plus243LetterStageParenLabel({
   tier,
   letterClassName,
@@ -101,6 +101,7 @@ export function Plus243LetterStageParenLabel({
   exponentMinusColor,
   exponentEmClass,
   className,
+  layout = 'patternStage',
 }: {
   tier: Plus243Tier;
   letterClassName?: string;
@@ -109,20 +110,35 @@ export function Plus243LetterStageParenLabel({
   exponentMinusColor?: string;
   exponentEmClass?: string;
   className?: string;
+  layout?: 'patternStage' | 'stagePattern';
 }) {
-  const suffix = suffixClassName ?? letterClassName ?? '';
+  const stageTextClass = suffixClassName ?? letterClassName ?? '';
+  const glyph = (
+    <Plus243LetterStageGlyph
+      tier={tier}
+      letterClassName={letterClassName}
+      exponentPlusColor={exponentPlusColor}
+      exponentMinusColor={exponentMinusColor}
+      exponentEmClass={exponentEmClass}
+    />
+  );
   return (
     <span
       className={`inline-flex max-w-full items-baseline whitespace-nowrap leading-none ${className ?? ''}`}
     >
-      <Plus243LetterStageGlyph
-        tier={tier}
-        letterClassName={letterClassName}
-        exponentPlusColor={exponentPlusColor}
-        exponentMinusColor={exponentMinusColor}
-        exponentEmClass={exponentEmClass}
-      />
-      <span className={suffix}>({tier.stage}단계)</span>
+      {layout === 'stagePattern' ? (
+        <>
+          <span className={stageTextClass}>{tier.stage}단계</span>
+          <span className={stageTextClass}>(</span>
+          {glyph}
+          <span className={stageTextClass}>)</span>
+        </>
+      ) : (
+        <>
+          {glyph}
+          <span className={stageTextClass}>({tier.stage}단계)</span>
+        </>
+      )}
     </span>
   );
 }
