@@ -36,8 +36,10 @@ const GRAPH_APRICOT_FROM = 36;
 const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2);
 const CHART_PLOT_HEIGHT_COMPACT_PX = 168;
 
-/** 좌측 눈금·가로 실선 공통 */
-const Y_SCORE_TICKS = [0, 10, 16, 23, 29, 36, 43, 50] as const;
+/** 좌측 눈금·가로 실선 (10점 눈금·선 없음) */
+const Y_SCORE_TICKS = [0, 16, 23, 29, 36, 43, 50] as const;
+/** 243+ 6구간 중앙용 — 10·16 사이 C- 등 (표시 눈금과 분리) */
+const Y_PLUS243_BAND_TICKS = [0, 10, 16, 23, 29, 36, 43, 50] as const;
 const Y_GRID_STROKE = '#94a3b8';
 
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
@@ -68,7 +70,7 @@ const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
 
-const PLUS243_AXIS_ROWS = plus243StageAxisRowsBetweenScoreTicks(Y_SCORE_TICKS);
+const PLUS243_AXIS_ROWS = plus243StageAxisRowsBetweenScoreTicks(Y_PLUS243_BAND_TICKS);
 
 /** 좌측 점수 눈금 사이(6구간)에 243+ 패턴·N단계 */
 function Plus243LeftAxisBandLabels({
