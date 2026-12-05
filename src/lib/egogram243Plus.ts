@@ -78,6 +78,12 @@ export const PLUS243_EXPONENT_PLUS_COLOR = '#0284c7';
 export const PLUS243_EXPONENT_ZERO_COLOR = '#27272a';
 /** 지수 − 보조 stroke (기본 대비 약 2배 굵기) */
 export const PLUS243_EXPONENT_STROKE_PX = 1.1;
+/** 243 패턴(ABBAB)과 동일한 글자 간격 — tracking-[0.2em] */
+export const PLUS243_PATTERN_LETTER_SPACING_EM = 0.2;
+/** 글자 간격 왼쪽에 두는 지수의 위쪽 오프셋(em) */
+export const PLUS243_PATTERN_EXPONENT_RAISE_EM = 0.34;
+/** 첫 글자 앞 지수가 잘리지 않도록 */
+export const PLUS243_PATTERN_LEADING_PAD_EM = 0.42;
 
 export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExponentGlyph {
   const mod = stage % 3;
