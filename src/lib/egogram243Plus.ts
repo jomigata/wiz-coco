@@ -69,6 +69,14 @@ export function plus243StageDigitColor(stage: Plus243Stage): string {
   return '#f472b6';
 }
 
+/** 243+ 패턴 옆 표기: 1·4·7 → −, 2·5·8 → 없음, 3·6·9 → + */
+export function plus243StageExponentSign(stage: Plus243Stage): '-' | '+' | null {
+  const mod = stage % 3;
+  if (mod === 1) return '-';
+  if (mod === 2) return null;
+  return '+';
+}
+
 export type Plus243ScaleEntry = {
   tier: Plus243Tier;
   /** 243패턴(A/B/C) — 척도별 threeLevel */

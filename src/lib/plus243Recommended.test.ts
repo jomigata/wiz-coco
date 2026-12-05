@@ -6,6 +6,7 @@ import {
   formatCurrentStageLeadIn,
   isPlus243RecommendedRaw,
   isPlus243RecommendedStage,
+  plus243StageExponentSign,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
@@ -29,6 +30,18 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(tier.stage).toBe(5);
     expect(isPlus243RecommendedStage(tier.stage)).toBe(true);
     expect(isPlus243RecommendedRaw(30)).toBe(true);
+  });
+
+  it('maps 9 stages to − / blank / + exponent marks', () => {
+    expect(plus243StageExponentSign(1)).toBe('-');
+    expect(plus243StageExponentSign(2)).toBeNull();
+    expect(plus243StageExponentSign(3)).toBe('+');
+    expect(plus243StageExponentSign(4)).toBe('-');
+    expect(plus243StageExponentSign(5)).toBeNull();
+    expect(plus243StageExponentSign(6)).toBe('+');
+    expect(plus243StageExponentSign(7)).toBe('-');
+    expect(plus243StageExponentSign(8)).toBeNull();
+    expect(plus243StageExponentSign(9)).toBe('+');
   });
 
   it('stage lead-in avoids raw score', () => {

@@ -67,7 +67,7 @@ import {
   ReportInsightBlock,
   type ReportInsightTone,
 } from '@/components/tests/egoOk/egoOkReportInsight';
-import { Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusCode, Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
 
 const THREE_LEVEL_STYLE: Record<string, string> = {
   A: 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/40',
@@ -223,7 +223,11 @@ function EgogramRadarSummarySubtitle({
         243패턴 :{' '}
         <span className="font-mono font-bold tracking-widest text-indigo-100">{patternCode}</span>
         {' · '}
-        <Pattern243PlusCode plus={pattern243Plus} className="inline-flex align-middle" />
+        <Pattern243PlusCode
+          plus={pattern243Plus}
+          className="inline-flex align-middle"
+          letterClassName="text-slate-300"
+        />
         <span className="text-slate-500"> (243+ 플러스)</span>
       </p>
       {formLabel && formLabel !== '—' ? <p className="text-slate-300">{formLabel}</p> : null}
@@ -812,11 +816,8 @@ function EgogramScaleRow({
       <span className="min-w-0 flex-1 text-sm text-slate-200">{label}</span>
       <span className="font-mono text-sm text-white">{raw}</span>
       <ThreeLevelBadge level={threeLevel} />
-      <span
-        className="min-w-[2rem] text-center font-mono text-sm font-bold"
-        style={{ color: plus243StageDigitColor(plusStage as Plus243Stage) }}
-      >
-        {plusStage}
+      <span className="flex min-w-[2rem] items-center justify-center font-mono text-sm font-bold">
+        <Plus243StageExponentMark stage={plusStage as Plus243Stage} />
       </span>
     </li>
   );

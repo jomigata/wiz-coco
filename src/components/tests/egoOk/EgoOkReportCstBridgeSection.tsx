@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildCstBridgeScores, type CstMajorScore, type CstMiddleScore } from '@/lib/egoOkCstBridgeScoring';
 import { formatEnergyStageLine } from '@/lib/egoOkCstBridgeEnergy';
-import { plus243StageDigitColor } from '@/lib/egogram243Plus';
+import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
 import {
   egoOkReportSectionNumber,
   formatEgoOkSectionTitle,
@@ -24,15 +24,8 @@ function ScoreHeadline({
     <p className="font-mono text-sm font-bold tabular-nums text-indigo-700">
       {uniqueItemCount > 0 ? `${uniqueItemCount}문항 / ` : ''}
       {pct}%
-      <span className="ml-1 inline-flex items-baseline text-xs font-semibold text-violet-700">
-        ·{' '}
-        <span className="font-mono">
-          {energy.tierAscii.slice(0, 1)}
-          <span className="font-extrabold" style={{ color: plus243StageDigitColor(energy.stage) }}>
-            {energy.stage}
-          </span>
-        </span>
-        단계
+      <span className="ml-1 inline-flex items-baseline gap-0.5 text-xs font-semibold text-violet-700">
+        · <Plus243LetterStageGlyph tier={energy.tier} letterClassName="text-violet-800" />단계
       </span>
     </p>
   );

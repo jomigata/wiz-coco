@@ -6,10 +6,12 @@ import {
   rawScoreToPlus243Tier,
   type Plus243Stage,
   type Plus243StageBand,
+  type Plus243Tier,
 } from '@/lib/egogram243Plus';
 
 export type CstScaleEnergyMeta = {
   stage: Plus243Stage;
+  tier: Plus243Tier;
   tierAscii: string;
   band: Plus243StageBand;
   bandLabel: string;
@@ -41,6 +43,7 @@ export function pctToPlus243EnergyMeta(pct: number): CstScaleEnergyMeta {
 
   return {
     stage: tier.stage,
+    tier,
     tierAscii: plus243TierToAscii(tier),
     band,
     bandLabel,

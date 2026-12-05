@@ -3,13 +3,34 @@
 import {
   EGO_SCALE_PATTERN_ORDER,
   plus243StageDigitColor,
-  plus243TierToAscii,
+  plus243StageExponentSign,
   type Pattern243Plus,
   type Plus243ScaleEntry,
+  type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
 
-/** 알파벳(A/B/C) + 굵은 단계 숫자(1~9, 구간별 색) */
+/** 1·4·7 → 우측상단 − / 2·5·8 → 없음 / 3·6·9 → 우측상단 + */
+export function Plus243StageExponentMark({
+  stage,
+  className,
+}: {
+  stage: Plus243Stage;
+  className?: string;
+}) {
+  const sign = plus243StageExponentSign(stage);
+  if (!sign) return null;
+  return (
+    <sup
+      className={`ml-px align-baseline text-[0.62em] font-extrabold leading-none ${className ?? ''}`}
+      style={{ color: plus243StageDigitColor(stage) }}
+    >
+      {sign}
+    </sup>
+  );
+}
+
+/** 알파벳(A/B/C) + 단계 지수(− / 없음 / +) */
 export function Plus243LetterStageGlyph({
   tier,
   className,
@@ -23,12 +44,9 @@ export function Plus243LetterStageGlyph({
   const stage = tier.stage;
   return (
     <span className={`inline-flex items-baseline font-mono ${className ?? ''}`}>
-      <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>{letter}</span>
-      <span
-        className="text-base font-extrabold tabular-nums leading-none"
-        style={{ color: plus243StageDigitColor(stage) }}
-      >
-        {stage}
+      <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
+        {letter}
+        <Plus243StageExponentMark stage={stage} />
       </span>
     </span>
   );
@@ -37,11 +55,15 @@ export function Plus243LetterStageGlyph({
 export function Plus243ScaleEntryGlyph({
   entry,
   className,
+  letterClassName,
 }: {
   entry: Plus243ScaleEntry;
   className?: string;
+  letterClassName?: string;
 }) {
-  return <Plus243LetterStageGlyph tier={entry.tier} className={className} />;
+  return (
+    <Plus243LetterStageGlyph tier={entry.tier} className={className} letterClassName={letterClassName} />
+  );
 }
 
 /** CP→NP→A→FC→AC 연속 243+ 유형 */
@@ -49,15 +71,17 @@ export function Pattern243PlusCode({
   plus,
   className,
   gapClassName = 'gap-0.5',
+  letterClassName,
 }: {
   plus: Pattern243Plus;
   className?: string;
   gapClassName?: string;
+  letterClassName?: string;
 }) {
   return (
     <span className={`inline-flex flex-wrap items-baseline ${gapClassName} ${className ?? ''}`}>
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
-        <Plus243ScaleEntryGlyph key={id} entry={plus.byScale[id]} />
+        <Plus243ScaleEntryGlyph key={id} entry={plus.byScale[id]} letterClassName={letterClassName} />
       ))}
     </span>
   );
@@ -81,15 +105,7 @@ export function Pattern243PlusInline({
   );
 }
 
-/** 레거시: 전체 토큰 한 덩어리 색 (호환) */
+/** 레거시: 글자 + 지수 표기 */
 export function Plus243TierToken({ tier, className }: { tier: Plus243Tier; className?: string }) {
-  const label = plus243TierToAscii(tier);
-  return (
-    <span
-      className={`font-mono text-sm font-bold tabular-nums ${className ?? ''}`}
-      style={{ color: plus243StageDigitColor(tier.stage) }}
-    >
-      {label}
-    </span>
-  );
+  return <Plus243LetterStageGlyph tier={tier} className={className} />;
 }
