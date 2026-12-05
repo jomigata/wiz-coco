@@ -8,7 +8,11 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243StageAxisRowsBetweenScoreTicks } from '@/lib/egogram243Plus';
+import {
+  plus243StageAxisRowsBetweenScoreTicks,
+  rawScoreToPlus243Tier,
+} from '@/lib/egogram243Plus';
+import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
 import { type EgoOkCompositeColumn } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
@@ -66,6 +70,15 @@ const COLUMN_TRAIT_TITLE_CLASS =
 const COLUMN_TRAIT_TITLE_COMPACT_CLASS =
   'flex items-center justify-center px-px text-center text-[7px] font-semibold leading-[1.15] text-gray-700 sm:text-[8px]';
 
+/** 상단 척도명과 동일 글자 크기(패턴·단계 라벨용) */
+const TRAIT_LABEL_TEXT_CLASS = 'text-[10px] font-semibold leading-tight text-gray-700 sm:text-xs';
+const TRAIT_LABEL_TEXT_COMPACT_CLASS =
+  'text-[7px] font-semibold leading-[1.15] text-gray-700 sm:text-[8px]';
+
+/** 좌측 축 243+ 지수: + 빨강 · − 파랑 */
+const AXIS_243_EXPONENT_PLUS = '#dc2626';
+const AXIS_243_EXPONENT_MINUS = '#0284c7';
+
 const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
@@ -84,18 +97,18 @@ function Plus243LeftAxisBandLabels({
 }) {
   if (!plotBox) return null;
   const yOf = (score: number) => plotBox.top + plotBox.height * (1 - score / 50);
-  const patternSize = compact ? 7 : 9;
-  const stageSize = compact ? 6 : 8;
+  const traitTextClass = compact ? TRAIT_LABEL_TEXT_COMPACT_CLASS : TRAIT_LABEL_TEXT_CLASS;
   const halo = '0 0 2px #fff, 0 0 2px #fff';
   const left = Math.max(0, plotBox.left - axisWidthPx);
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
       {PLUS243_AXIS_ROWS.map((row) => {
         const top = yOf(row.center);
+        const tier = rawScoreToPlus243Tier(row.center);
         return (
           <div
             key={row.stage}
-            className="absolute flex flex-col items-center justify-center leading-tight text-slate-800"
+            className={`absolute flex flex-col items-center justify-center text-center ${traitTextClass}`}
             style={{
               left,
               width: axisWidthPx - (compact ? 14 : 18),
@@ -104,12 +117,13 @@ function Plus243LeftAxisBandLabels({
               textShadow: halo,
             }}
           >
-            <span className="font-bold" style={{ fontSize: patternSize }}>
-              {row.pattern}
-            </span>
-            <span className="font-semibold text-slate-600" style={{ fontSize: stageSize }}>
-              {row.stage}단계
-            </span>
+            <Plus243LetterStageGlyph
+              tier={tier}
+              letterClassName={traitTextClass}
+              exponentPlusColor={AXIS_243_EXPONENT_PLUS}
+              exponentMinusColor={AXIS_243_EXPONENT_MINUS}
+            />
+            <span>{row.stage}단계</span>
           </div>
         );
       })}

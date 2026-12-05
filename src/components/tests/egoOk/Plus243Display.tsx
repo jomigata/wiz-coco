@@ -34,12 +34,18 @@ const EXPONENT_NARROW_X: CSSProperties = {
 export function Plus243StageExponentMark({
   stage,
   className,
+  plusColor = PLUS243_EXPONENT_PLUS_COLOR,
+  minusColor,
 }: {
   stage: Plus243Stage;
   className?: string;
+  /** 기본 진한 푸른 + ; 차트 축 등에서 빨강 지정 가능 */
+  plusColor?: string;
+  /** 미지정 시 단계 구간색 */
+  minusColor?: string;
 }) {
   const kind = plus243StageExponentGlyph(stage);
-  const color = plus243StageDigitColor(stage);
+  const color = minusColor ?? plus243StageDigitColor(stage);
   const supClass = `inline-block align-baseline leading-none ${className ?? ''}`;
   const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * 2;
 
@@ -74,7 +80,7 @@ export function Plus243StageExponentMark({
   return (
     <sup
       className={`${supClass} text-[0.66em] font-black tracking-tighter`}
-      style={{ ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR), ...EXPONENT_NARROW_X }}
+      style={{ ...exponentHeavyStyle(plusColor), ...EXPONENT_NARROW_X }}
     >
       +
     </sup>
@@ -86,10 +92,14 @@ export function Plus243LetterStageGlyph({
   tier,
   className,
   letterClassName,
+  exponentPlusColor,
+  exponentMinusColor,
 }: {
   tier: Plus243Tier;
   className?: string;
   letterClassName?: string;
+  exponentPlusColor?: string;
+  exponentMinusColor?: string;
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
@@ -97,7 +107,11 @@ export function Plus243LetterStageGlyph({
     <span className={`inline-flex items-baseline font-mono ${className ?? ''}`}>
       <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
         {letter}
-        <Plus243StageExponentMark stage={stage} />
+        <Plus243StageExponentMark
+          stage={stage}
+          plusColor={exponentPlusColor}
+          minusColor={exponentMinusColor}
+        />
       </span>
     </span>
   );
