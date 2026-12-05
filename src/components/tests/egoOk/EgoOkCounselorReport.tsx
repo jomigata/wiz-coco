@@ -1402,7 +1402,7 @@ export default function EgoOkCounselorReport({
       <EgoOkCounselorReportTabShell tabs={reportTabs} defaultTabId="cover" fixedTopClass="top-[6.25rem]" />
 
       <p className="relative z-30 mt-2 text-center text-[10px] text-slate-600">
-        기준: docs/internal-materials/ego-ok (items-96, norms 2020-04-01, patterns-243-reports) · 타당도 15·30·47·63·77·90
+        기준: docs/internal-materials/ego-ok (items-99, norms 2020-04-01, patterns-243-reports)
         미포함
       </p>
     </div>

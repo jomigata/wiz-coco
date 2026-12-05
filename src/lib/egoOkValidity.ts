@@ -1,6 +1,5 @@
 import { EGO_OK_ITEM_BANK_ID } from '@/data/egoOkQuestions';
 import { likertToItemPoints } from '@/lib/egoOkScoring';
-import { formatItemRefs, formatVrinPairRef } from '@/lib/egoOkValiditySummaries';
 
 export type ValidityTraffic = 'normal' | 'caution' | 'invalid';
 
@@ -27,7 +26,7 @@ export type EgoOkValidityProfile = {
     failCount: number;
     status: ValidityScaleStatus;
     detail: string;
-    /** 정상 외 — 측정 문항 키워드 요약 */
+    /** 정상 외 — 요약 (보고서 UI에는 미표시) */
     issueBrief?: string;
   };
   lie: {
@@ -159,7 +158,7 @@ function computeImcFor100(answers: Record<string, number>) {
     itemNos: IMC_CHECKS_100.map((c) => c.no),
     failCount: imcFails,
     status,
-    detail: `지시 응답 실패 2개 이상 무효 · 1개 주의 (3문항 IMC: ${IMC_CHECKS_100.map((c) => c.no).join('·')})`,
+    detail: '지시 응답 실패 2개 이상 무효 · 1개 주의',
     issueBrief: undefined,
   };
 }
@@ -182,13 +181,13 @@ function computeImcFor99(answers: Record<string, number>) {
         : 'normal';
   const issueBrief =
     imcFails > 0
-      ? `현실·주의 반응 이상 — ${formatItemRefs(flagged)}에 3점 이하(무성의·부정)`
+      ? `현실·주의 반응 이상 — 기준 이하 응답 ${imcFails}곳(무성의·부정 가능)`
       : undefined;
   return {
     itemNos: [...IMC_ITEMS_99],
     failCount: imcFails,
     status,
-    detail: `3점 이하 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 무효 · 1개 주의 (IMC: ${IMC_ITEMS_99.join('·')})`,
+    detail: `3점 이하 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 무효 · 1개 주의`,
     issueBrief,
   };
 }
@@ -206,15 +205,13 @@ function computeInfreqFor99(answers: Record<string, number>) {
   const status: ValidityScaleStatus =
     hits >= VALIDITY_HIT_INVALID_MIN_99 ? 'invalid' : hits >= 1 ? 'caution' : 'normal';
   const issueBrief =
-    hits > 0
-      ? `비현실·과장 동의 — ${formatItemRefs(flagged)}에 3점 이상`
-      : undefined;
+    hits > 0 ? `비현실·과장 동의 — 기준 이상 응답 ${hits}곳` : undefined;
   return {
     itemNos: [...INFREQ_ITEMS_99],
     raw: hits,
     max: VALIDITY_HIT_INVALID_MIN_99,
     status,
-    detail: `3점 이상 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 무효 · 1개 주의 (F: ${INFREQ_ITEMS_99.join('·')})`,
+    detail: `3점 이상 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 무효 · 1개 주의`,
     issueBrief,
   };
 }
@@ -232,15 +229,13 @@ function computeLieFor99(answers: Record<string, number>) {
   const status: ValidityScaleStatus =
     hits >= VALIDITY_HIT_INVALID_MIN_99 ? 'caution' : 'normal';
   const issueBrief =
-    hits > 0
-      ? `도덕적 포장 — ${formatItemRefs(flagged)}에 2점 이하(경험 부인)`
-      : undefined;
+    hits > 0 ? `도덕적 포장 — 기준 이하 응답 ${hits}곳(경험 부인)` : undefined;
   return {
     itemNos: [...LIE_ITEMS_99],
     raw: hits,
     max: VALIDITY_HIT_INVALID_MIN_99,
     status,
-    detail: `2점 이하 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 도덕적 포장 주의 (L: ${LIE_ITEMS_99.join('·')})`,
+    detail: `2점 이하 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 도덕적 포장 주의`,
     issueBrief,
   };
 }
@@ -267,7 +262,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
           raw: summed.raw,
           max: lieMax,
           status,
-          detail: `원점수 비율 60% 이상 주의 · 80% 이상 무효 (3문항 L: ${LIE_ITEMS_100.join('·')})`,
+          detail: '원점수 비율 60% 이상 주의 · 80% 이상 무효',
           issueBrief: undefined,
         };
       })();
@@ -285,7 +280,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
           raw: summed.raw,
           max: infreqMax,
           status,
-          detail: `원점수 비율 40% 이상 주의 · 60% 이상 무효 (3문항 F: ${INFREQ_ITEMS_100.join('·')})`,
+          detail: '원점수 비율 40% 이상 주의 · 60% 이상 무효',
           issueBrief: undefined,
         };
       })();
@@ -314,11 +309,9 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
 
   const mismatchedPairs = vrinMismatchPairs(answers, vrinPairs);
   const vrinIssueBrief =
-    is99 && mismatchedPairs.length > 0
-      ? `대립 문항 동시 강동의 — ${mismatchedPairs.map(([a, b]) => formatVrinPairRef(a, b)).join(' · ')}`
-      : !is99 && mismatchedPairs.length > 0
-        ? `대립 문항 불일치 — ${mismatchedPairs.map(([a, b]) => formatVrinPairRef(a, b)).join(' · ')}`
-        : undefined;
+    mismatchedPairs.length > 0
+      ? `대립 문항 불일치 — ${mismatchedPairs.length}쌍 (양쪽 모두 강한 동의)`
+      : undefined;
 
   const scalesForOverall = [imc.status, lieStatus, infreqStatus, vrinStatus];
 
@@ -343,12 +336,10 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
 
   const imcNoteBody =
     imc.status === 'normal'
-      ? is99
-        ? `반응 성실도 (IMC)는 정상입니다. 현실·주의 문항(${imc.itemNos.join('·')})에 타당하게 응답한 것으로 볼 수 있습니다.`
-        : `반응 성실도 (IMC)는 정상입니다. 지시 문항(${imc.itemNos.join('·')})을 읽고 응답한 것으로 볼 수 있습니다.`
-      : is99 && imc.issueBrief
-        ? `${imc.issueBrief}. 피로·무성의 응답 가능성을 점검하고 재검사를 고려하세요.`
-        : '반응 성실도 (IMC)가 주의 또는 무효입니다. 피로·집중력 저하로 지문을 제대로 읽지 않았을 가능성이 있습니다. 수검 당시 컨디션을 점검한 뒤 재검사를 권장합니다.';
+      ? '반응 성실도는 정상입니다. 집중해서 응답한 것으로 볼 수 있습니다.'
+      : imc.issueBrief
+        ? `${imc.issueBrief}. 피로·무성의 가능성을 점검하고 재검사를 고려하세요.`
+        : '반응 성실도가 주의 또는 무효입니다. 컨디션·집중을 점검한 뒤 재검사를 권합니다.';
 
   const counselorNotes: ValidityCounselorNote[] = [
     { label: VALIDITY_SCALE_LABELS.imc, body: imcNoteBody },
@@ -383,7 +374,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
     },
   ];
 
-  const vrinDetail = `불일치 쌍 2개 이상 무효 · 1개 주의 (VRIN: ${vrinPairs.map(([a, b]) => `${a}-${b}`).join(', ')})`;
+  const vrinDetail = '불일치 쌍 2개 이상 무효 · 1개 주의';
 
   return {
     overall,

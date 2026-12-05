@@ -122,7 +122,6 @@ type ValidityDonutItem = {
   acquired: number;
   total: number;
   status: ValidityScaleStatus;
-  hint: string;
 };
 
 function validityStatusKo(status: ValidityScaleStatus): string {
@@ -145,9 +144,9 @@ function validityStatusBadgeClass(status: ValidityScaleStatus): string {
 
 const VALIDITY_DONUT_SHORT_TITLE: Record<'imc' | 'lie' | 'infreq' | 'vrin', string> = {
   imc: '성실도',
-  lie: 'L',
-  infreq: 'F',
-  vrin: 'VRIN',
+  lie: '바람직성',
+  infreq: '비전형',
+  vrin: '일관성',
 };
 
 function buildValidityDonutItems(validity: EgoOkValidityProfile): ValidityDonutItem[] {
@@ -159,7 +158,6 @@ function buildValidityDonutItems(validity: EgoOkValidityProfile): ValidityDonutI
       acquired: validity.imc.failCount,
       total: 2,
       status: validity.imc.status,
-      hint: `${validity.imc.itemNos.join('·')}번`,
     },
     {
       id: 'lie',
@@ -168,7 +166,6 @@ function buildValidityDonutItems(validity: EgoOkValidityProfile): ValidityDonutI
       acquired: validity.lie.raw,
       total: validity.lie.max,
       status: validity.lie.status,
-      hint: `${validity.lie.itemNos.join('·')}번`,
     },
     {
       id: 'infreq',
@@ -177,7 +174,6 @@ function buildValidityDonutItems(validity: EgoOkValidityProfile): ValidityDonutI
       acquired: validity.infreq.raw,
       total: validity.infreq.max,
       status: validity.infreq.status,
-      hint: `${validity.infreq.itemNos.join('·')}번`,
     },
     {
       id: 'vrin',
@@ -186,7 +182,6 @@ function buildValidityDonutItems(validity: EgoOkValidityProfile): ValidityDonutI
       acquired: validity.vrin.mismatchPairs,
       total: validity.vrin.maxPairs,
       status: validity.vrin.status,
-      hint: `대립 ${validity.vrin.pairCount}쌍`,
     },
   ];
 }
@@ -243,7 +238,6 @@ function ValidityDonutRing({ item }: { item: ValidityDonutItem }) {
       >
         {validityStatusKo(item.status)}
       </span>
-      <p className="mt-0.5 text-center text-[7px] leading-tight text-slate-500 sm:text-[8px]">{item.hint}</p>
     </div>
   );
 }
