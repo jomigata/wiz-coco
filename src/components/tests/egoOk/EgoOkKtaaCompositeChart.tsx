@@ -8,14 +8,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243RecommendedRawRange, plus243StageAxisRows } from '@/lib/egogram243Plus';
-import {
-  KTAA_GRAPH_ZONES,
-  normalizeEgoOkGender,
-  type EgoOkCompositeColumn,
-  type EgoOkGender,
-  type KtaaGraphZoneBounds,
-} from '@/lib/egoOkScoring';
+import { plus243StageAxisRows } from '@/lib/egogram243Plus';
+import { type EgoOkCompositeColumn } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
   Bar,
@@ -32,8 +26,9 @@ const EGO_NEG_COLOR = '#e8954a';
 const EGO_POS_COLOR = '#9cc9e8';
 const EGO_TOTAL_BOX_STROKE = '#0284c7';
 const OK_LINE_COLOR = '#d32f2f';
-/** 243+ 3~4단계 권장 구간 (합계 0~50 눈금, 원점수 24~36) */
-const PLUS243_RECOMMENDED_Y = plus243RecommendedRawRange();
+/** 점선: 아래 24점, 위 37점 */
+const GRAPH_GUIDE_LOW = 24;
+const GRAPH_GUIDE_HIGH = 37;
 const RECOMMENDED_LINE_COLOR = '#f472b6';
 const RECOMMENDED_REFERENCE_LINE = {
   stroke: RECOMMENDED_LINE_COLOR,
@@ -60,21 +55,13 @@ function CompositeChartTitleRecommendedLegend() {
     </span>
   );
 }
-/** KTAA C(하)·B(중)·A(상) — 남/여 동일: 하단 하늘 · 중간 흰 · 상단 분홍 */
+/** 10~23 하늘 · 24~36 흰 · 37~50 살구 */
 const ZONE_WHITE = '#ffffff';
 const ZONE_SKY = '#d6e8f5';
-const ZONE_PINK = '#f5d6d6';
-
-const CHART_ZONE_COLORS = {
-  bottom: ZONE_SKY,
-  middle: ZONE_WHITE,
-  top: ZONE_PINK,
-} as const;
-
-function isClientGenderProvided(genderInput: string | undefined): boolean {
-  const g = (genderInput ?? '').trim();
-  return g.length > 0 && g !== '—' && g !== '-';
-}
+const ZONE_APRICOT = '#f6c9a8';
+const GRAPH_SKY_FROM = 10;
+const GRAPH_SKY_TO = 23;
+const GRAPH_APRICOT_FROM = 37;
 
 const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2);
 const CHART_PLOT_HEIGHT_COMPACT_PX = 168;
@@ -212,64 +199,37 @@ function KtaaPlotLayoutReporter(props: {
 
 const PLOT_FRAME_STROKE = '#64748b';
 
-function ktaaZoneRects(
-  x: number,
-  w: number,
-  band: KtaaGraphZoneBounds,
-  colors: typeof CHART_ZONE_COLORS,
-  scale: YScale,
-  keyPrefix: string,
-) {
-  const yBand = (from: number, to: number, fill: string, key: string) => {
-    const y1 = scale(from);
-    const y2 = scale(to);
-    const y = Math.min(y1, y2);
-    const h = Math.abs(y2 - y1);
-    return <rect key={key} x={x} y={y} width={w} height={h} fill={fill} />;
-  };
-  return [
-    yBand(0, band.redTop, colors.bottom, `${keyPrefix}-c`),
-    yBand(band.redTop, band.whiteTop, colors.middle, `${keyPrefix}-b`),
-    yBand(band.whiteTop, 50, colors.top, `${keyPrefix}-a`),
-  ];
+function scoreBandRect(x: number, w: number, from: number, to: number, fill: string, key: string, scale: YScale) {
+  const y1 = scale(from);
+  const y2 = scale(to);
+  const y = Math.min(y1, y2);
+  const h = Math.abs(y2 - y1);
+  return <rect key={key} x={x} y={y} width={w} height={h} fill={fill} />;
 }
 
-/** 내담자 성별 기준: 열 전체 동일 색·동일 C/B/A 구간 높이(남 또는 여 컷) */
-function createKtaaPlotBackground(displayGender: EgoOkGender) {
-  return function KtaaPlotBackground(props: PlotBackgroundProps) {
-    const { offset, yAxisMap } = props;
-    if (!offset?.width || !yAxisMap) return null;
-    const scale = Object.values(yAxisMap)[0]?.scale;
-    if (!scale) return null;
+/** 전 열 동일: 10~23 하늘, 37~50 살구, 그 밖은 흰색 */
+function KtaaPlotBackground(props: PlotBackgroundProps) {
+  const { offset, yAxisMap } = props;
+  if (!offset?.width || !yAxisMap) return null;
+  const scale = Object.values(yAxisMap)[0]?.scale;
+  if (!scale) return null;
 
-    const { left, top, width, height } = offset;
-    const colW = width / COLUMN_ORDER.length;
-    const clipId = 'ktaa-plot-clip';
-    const zoneBands = KTAA_GRAPH_ZONES[displayGender];
+  const { left, top, width, height } = offset;
+  const colW = width / COLUMN_ORDER.length;
+  const clipId = 'ktaa-plot-clip';
 
-    return (
-      <g>
-        <defs>
-          <clipPath id={clipId}>
-            <rect x={left} y={top} width={width} height={height} />
-          </clipPath>
-        </defs>
-        <g clipPath={`url(#${clipId})`}>
-          {COLUMN_ORDER.map((code, i) => {
-            const xCol = left + i * colW;
-            return (
-              <g key={code}>
-                {ktaaZoneRects(
-                  xCol,
-                  colW,
-                  zoneBands[code],
-                  CHART_ZONE_COLORS,
-                  scale,
-                  `${code}-zones`,
-                )}
-              </g>
-            );
-          })}
+  return (
+    <g>
+      <defs>
+        <clipPath id={clipId}>
+          <rect x={left} y={top} width={width} height={height} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        {scoreBandRect(left, width, 0, GRAPH_SKY_FROM, ZONE_WHITE, 'band-low', scale)}
+        {scoreBandRect(left, width, GRAPH_SKY_FROM, GRAPH_SKY_TO, ZONE_SKY, 'band-sky', scale)}
+        {scoreBandRect(left, width, GRAPH_SKY_TO, GRAPH_APRICOT_FROM, ZONE_WHITE, 'band-mid', scale)}
+        {scoreBandRect(left, width, GRAPH_APRICOT_FROM, 50, ZONE_APRICOT, 'band-apricot', scale)}
         {[1, 2, 3, 4].map((k) => (
           <line
             key={`col-${k}`}
@@ -281,10 +241,9 @@ function createKtaaPlotBackground(displayGender: EgoOkGender) {
             strokeWidth={2}
           />
         ))}
-        </g>
       </g>
-    );
-  };
+    </g>
+  );
 }
 
 function KtaaPlotFrameBorder(props: {
@@ -787,11 +746,10 @@ function createKtaaEgoSegmentLabels(chartData: ChartRow[]) {
 
 export default function EgoOkKtaaCompositeChart({
   columns,
-  gender: genderInput,
   compact = false,
 }: {
   columns: EgoOkCompositeColumn[];
-  /** 내담자 성별 — 배경 구간 높이(C/B/A 컷); 색상은 남/여 동일 */
+  /** 호출부 호환. 배경 구간은 10~23 하늘, 37~50 살구로 고정 */
   gender?: string;
   /** 종합 요약 등 — 축소 KTAA 종합 그래프 */
   compact?: boolean;
@@ -807,15 +765,7 @@ export default function EgoOkKtaaCompositeChart({
   const traitTitleClass = compact ? COLUMN_TRAIT_TITLE_COMPACT_CLASS : COLUMN_TRAIT_TITLE_CLASS;
   const traitGapTop = compact ? { paddingBottom: 2 } : TRAIT_LABEL_PLOT_GAP_TOP;
   const traitGapBottom = compact ? { paddingTop: 2 } : TRAIT_LABEL_PLOT_GAP_BOTTOM;
-  const genderProvided = isClientGenderProvided(genderInput);
-  const backgroundGender: EgoOkGender = genderProvided
-    ? normalizeEgoOkGender(genderInput)
-    : 'male';
-
-  const PlotBackgroundLayer = useMemo(
-    () => createKtaaPlotBackground(backgroundGender),
-    [backgroundGender],
-  );
+  const PlotBackgroundLayer = KtaaPlotBackground;
 
   const data: ChartRow[] = columns.map((col) => ({
     ...col,
@@ -872,8 +822,8 @@ export default function EgoOkKtaaCompositeChart({
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={chartMargin} style={{ background: 'transparent' }}>
             <Customized component={PlotBackgroundLayer} />
-            <ReferenceLine y={PLUS243_RECOMMENDED_Y.min} {...RECOMMENDED_REFERENCE_LINE} />
-            <ReferenceLine y={PLUS243_RECOMMENDED_Y.max} {...RECOMMENDED_REFERENCE_LINE} />
+            <ReferenceLine y={GRAPH_GUIDE_LOW} {...RECOMMENDED_REFERENCE_LINE} />
+            <ReferenceLine y={GRAPH_GUIDE_HIGH} {...RECOMMENDED_REFERENCE_LINE} />
             <CartesianGrid stroke="#cbd5e1" strokeDasharray="0" vertical horizontal fillOpacity={0} />
             <YAxis
               domain={[0, 50]}
@@ -995,16 +945,12 @@ export default function EgoOkKtaaCompositeChart({
             <span className="inline-block h-2 w-3 rounded-sm border border-gray-200 align-middle bg-white" />{' '}
             ·{' '}
             <span
-              className="inline-block h-2 w-3 rounded-sm border border-red-200 align-middle"
-              style={{ background: ZONE_PINK }}
+              className="inline-block h-2 w-3 rounded-sm border border-orange-200 align-middle"
+              style={{ background: ZONE_APRICOT }}
             />
-            . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
-            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다. 분홍 점선은 243+ 플러스{' '}
-            <strong>권장 구간(3~4단계)</strong> 하한·상한(
-            {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점)입니다.
-            {!genderProvided ? (
-              <span className="text-gray-600"> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>
-            ) : null}
+            . 배경은 <strong>10~23점 하늘</strong>, <strong>37~50점 살구</strong>입니다.
+            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다. 붉은 점선은{' '}
+            <strong>아래 {GRAPH_GUIDE_LOW}점</strong>, <strong>위 {GRAPH_GUIDE_HIGH}점</strong>입니다.
           </li>
         </ol>
         <p className="border-t border-sky-200 pt-2 text-gray-700">
