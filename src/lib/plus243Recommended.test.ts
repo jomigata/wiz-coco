@@ -26,69 +26,60 @@ const sampleScale = {
 };
 
 describe('243+ recommended stage (single source of truth)', () => {
-  it('30 points is stage 5 and inside recommended 4~6', () => {
+  it('30 points is stage 4 (B+) and inside recommended 3~4', () => {
     const tier = rawScoreToPlus243Tier(30);
-    expect(tier.stage).toBe(5);
+    expect(tier.stage).toBe(4);
+    expect(tier.label).toBe('B+');
     expect(isPlus243RecommendedStage(tier.stage)).toBe(true);
     expect(isPlus243RecommendedRaw(30)).toBe(true);
   });
 
-  it('axis rows pair A+~C- with stages 9~1', () => {
+  it('axis rows pair A+~C- with stages 6~1', () => {
     expect(plus243StageAxisRows().map((row) => `${row.pattern} ${row.stage}`)).toEqual([
-      'A+ 9',
-      'A 8',
-      'A- 7',
-      'B+ 6',
-      'B 5',
-      'B- 4',
-      'C+ 3',
-      'C 2',
+      'A+ 6',
+      'A- 5',
+      'B+ 4',
+      'B- 3',
+      'C+ 2',
       'C- 1',
     ]);
   });
 
-  it('maps 9 stages to − / circle / + exponent glyphs', () => {
+  it('maps 6 stages to − / + exponent glyphs', () => {
     expect(plus243StageExponentGlyph(1)).toBe('minus');
-    expect(plus243StageExponentGlyph(2)).toBe('circle');
-    expect(plus243StageExponentGlyph(3)).toBe('plus');
-    expect(plus243StageExponentGlyph(4)).toBe('minus');
-    expect(plus243StageExponentGlyph(5)).toBe('circle');
+    expect(plus243StageExponentGlyph(2)).toBe('plus');
+    expect(plus243StageExponentGlyph(3)).toBe('minus');
+    expect(plus243StageExponentGlyph(4)).toBe('plus');
+    expect(plus243StageExponentGlyph(5)).toBe('minus');
     expect(plus243StageExponentGlyph(6)).toBe('plus');
-    expect(plus243StageExponentGlyph(7)).toBe('minus');
-    expect(plus243StageExponentGlyph(8)).toBe('circle');
-    expect(plus243StageExponentGlyph(9)).toBe('plus');
   });
 
   it('stage lead-in avoids raw score', () => {
     const tier = rawScoreToPlus243Tier(30);
     const lead = formatCurrentStageLeadIn(tier);
-    expect(lead).toMatch(/현재 5단계\(권장구간 4~6단계\)/);
+    expect(lead).toMatch(/현재 4단계\(권장구간 3~4단계\)/);
+    expect(lead).toMatch(/B\+/);
     expect(lead).not.toMatch(/점/);
   });
 
-  it('self-help plan for stage 5 includes maintain benefits', () => {
+  it('self-help plan for stage 4 includes maintain benefits', () => {
     const plan = buildSelfHelpTherapyScalePlan(sampleScale);
     expect(plan.inRecommended).toBe(true);
     expect(plan.summary).not.toMatch(/권장 밖/);
     expect(plan.guidanceLines.some((l) => l.includes('유지'))).toBe(true);
-    expect(plan.guidanceLines.some((l) => l.includes('4·5·6'))).toBe(true);
+    expect(plan.guidanceLines.some((l) => l.includes('3·4'))).toBe(true);
   });
 
-  it('stage 5 has maintain only; stage 6 warns on move to 7', () => {
-    const g5 = buildPlus243StageGuidance('A', 5);
-    expect(g5).toHaveLength(1);
-    expect(g5[0]).toMatch(/A ·.*유지/);
-    const g6 = buildPlus243StageGuidance('A', 6);
-    expect(g6.some((l) => l.includes('7단계'))).toBe(true);
+  it('stage 4 warns on move to 5; stage 3 warns on move to 2', () => {
+    const g4 = buildPlus243StageGuidance('A', 4);
+    expect(g4.some((l) => /A ·.*유지/.test(l))).toBe(true);
+    expect(g4.some((l) => l.includes('5단계'))).toBe(true);
+    const g3 = buildPlus243StageGuidance('A', 3);
+    expect(g3.some((l) => l.includes('2단계'))).toBe(true);
   });
 
-  it('stage 4 warns when stepping down to deficit', () => {
-    const hints = buildPlus243StageGuidance('A', 4);
-    expect(hints.some((h) => h.includes('3단계'))).toBe(true);
-  });
-
-  it('stage 2 still outside recommended after one step up', () => {
-    const g = buildPlus243StageGuidance('FC', 2);
+  it('stage 1 still outside recommended after one step up', () => {
+    const g = buildPlus243StageGuidance('FC', 1);
     expect(g.some((l) => l.includes('권장:') && l.includes('아직 부족'))).toBe(true);
   });
 
@@ -107,7 +98,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     );
     const fc = sections['4'] ?? '';
     expect(fc).not.toMatch(/\d+점/);
-    expect(fc).toMatch(/7단계|과잉/);
+    expect(fc).toMatch(/5단계|과잉/);
     expect(fc).toMatch(/FC ·.*권장:|FC ·.*주의:/);
   });
 });

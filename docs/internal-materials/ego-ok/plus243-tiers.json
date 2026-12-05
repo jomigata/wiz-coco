@@ -1,31 +1,28 @@
 {
-  "id": "ego-243plus-nine-tiers",
+  "id": "ego-243plus-six-tiers",
   "source": "docs/internal-materials/ego-ok/README.md",
-  "note": "243Plus 9단계. 개별 척도 합(10~50) 및 그룹 합(CP+NP, A, FC+AC)에 동일 구간 적용(레거시 plus243Label과 동일).",
+  "note": "243Plus 6단계. 개별 척도 합(10~50)에 동일 구간 적용. 패턴은 A+ A- B+ B- C+ C- 만 쓴다. 부족·권장·과함 원점수는 이전 9단계와 같다.",
   "tiers": [
-    { "stage": 9, "letter": "A", "degree": 3, "min": 46, "max": 50 },
-    { "stage": 8, "letter": "A", "degree": 2, "min": 41, "max": 45 },
-    { "stage": 7, "letter": "A", "degree": 1, "min": 37, "max": 40 },
-    { "stage": 6, "letter": "B", "degree": 3, "min": 33, "max": 36 },
-    { "stage": 5, "letter": "B", "degree": 2, "min": 28, "max": 32 },
-    { "stage": 4, "letter": "B", "degree": 1, "min": 24, "max": 27 },
-    { "stage": 3, "letter": "C", "degree": 3, "min": 19, "max": 23 },
-    { "stage": 2, "letter": "C", "degree": 2, "min": 15, "max": 18 },
-    { "stage": 1, "letter": "C", "degree": 1, "min": 10, "max": 14 }
+    { "stage": 6, "letter": "A", "mark": "+", "pattern": "A+", "min": 44, "max": 50 },
+    { "stage": 5, "letter": "A", "mark": "-", "pattern": "A-", "min": 37, "max": 43 },
+    { "stage": 4, "letter": "B", "mark": "+", "pattern": "B+", "min": 30, "max": 36 },
+    { "stage": 3, "letter": "B", "mark": "-", "pattern": "B-", "min": 24, "max": 29 },
+    { "stage": 2, "letter": "C", "mark": "+", "pattern": "C+", "min": 17, "max": 23 },
+    { "stage": 1, "letter": "C", "mark": "-", "pattern": "C-", "min": 10, "max": 16 }
   ],
   "commentBands": {
-    "deficit": [1, 2, 3],
-    "normal": [4, 5, 6],
-    "excess": [7, 8, 9]
+    "deficit": [1, 2],
+    "normal": [3, 4],
+    "excess": [5, 6]
   },
   "patternPlusOrder": ["CP", "NP", "A", "FC", "AC"],
   "display": {
     "label": "243+ 플러스",
-    "glyph": "243 pattern letter (A/B/C per scale) + superscript stage 1-9",
+    "glyph": "243 pattern A+ A- B+ B- C+ C- plus stage 1-6",
     "digitColors": {
-      "1-3": "#7dd3fc",
-      "4-6": "#34d399",
-      "7-9": "#f472b6"
+      "1-2": "#7dd3fc",
+      "3-4": "#34d399",
+      "5-6": "#f472b6"
     }
   }
 }

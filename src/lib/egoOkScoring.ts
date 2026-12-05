@@ -65,7 +65,7 @@ export type EgoOkOkScore = {
 export type EgoOkReport = {
   itemBankId: string;
   patternCode: string;
-  /** 243Plus 9단계 — CP~AC 각 척도 + 그룹(CP+NP, A, FC+AC) */
+  /** 243Plus 6단계 — CP~AC 각 척도 + 그룹(CP+NP, A, FC+AC) */
   pattern243Plus: Pattern243Plus;
   pattern243: {
     basicPattern: string;

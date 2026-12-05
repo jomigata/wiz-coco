@@ -1,12 +1,15 @@
 /**
  * 2020.04.02 이고그램총합 원고(서은숙) — docs/internal-materials/egogram-manual/source-before-243.txt
- * 9단계(243+플러스) 구간만 사용. 충돌 시 이 모듈 문구가 egogramEnergyStageComments보다 우선.
+ * 6단계(243+플러스 A+~C-) 구간만 사용. 충돌 시 이 모듈 문구가 egogramEnergyStageComments보다 우선.
  */
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import type { Plus243Stage, Plus243Tier } from '@/lib/egogram243Plus';
 import {
   formatCurrentStageLeadIn,
   isPlus243RecommendedStage,
+  PLUS243_RECOMMENDED_STAGE_MAX,
+  PLUS243_RECOMMENDED_STAGE_MIN,
+  PLUS243_STAGE_TOP,
   plus243StageBand,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
@@ -18,9 +21,9 @@ export type ManualNineStageBlock = {
   trait: string;
   strengths: string[];
   cautions: string[];
-  /** 에너지를 키울 때(1~3단계·최저) */
+  /** 에너지를 키울 때(1~2단계·최저) */
   raiseMeasures: string[];
-  /** 에너지를 낮출 때(7~9단계·최고) */
+  /** 에너지를 낮출 때(5~6단계·최고) */
   lowerMeasures: string[];
 };
 
@@ -39,14 +42,14 @@ const CP: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     ],
   },
   normal: {
-    trait: 'CP가 권장 구간(4~6단계)을 넘어 높아지면 이상·양심·책임·권위적 특성이 강해져 상대에게 안정감을 주기도 합니다.',
+    trait: 'CP가 권장 구간(3~4단계)을 넘어 높아지면 이상·양심·책임·권위적 특성이 강해져 상대에게 안정감을 주기도 합니다.',
     strengths: [
       '원칙과 책임감을 바탕으로 일을 끝까지 해내려는 태도가 있습니다.',
       '기준과 질서를 지키려는 긍정적 CP 면이 드러납니다.',
     ],
     cautions: [
       '권위적 태도가 강해지면 상대가 반발하거나 위축될 수 있습니다.',
-      '7단계 이상으로 치솟으면 비판·통제 쪽으로 기울기 쉬우니 강도 조절이 필요합니다.',
+      '5단계 이상으로 치솟으면 비판·통제 쪽으로 기울기 쉬우니 강도 조절이 필요합니다.',
     ],
   },
   excess: {
@@ -72,7 +75,7 @@ const NP: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     ],
   },
   normal: {
-    trait: 'NP가 권장 구간(4~6단계) 상단~과잉 쪽이면 모성적·온화하고, 돕고 동정하며 거절을 잘 못하는 경향이 있습니다.',
+    trait: 'NP가 권장 구간(3~4단계) 상단~과잉 쪽이면 모성적·온화하고, 돕고 동정하며 거절을 잘 못하는 경향이 있습니다.',
     strengths: [
       '타인을 배려하고 공감하며, 관계를 따뜻하게 유지하려 합니다.',
       '원조 요청에 응하며 협력 분위기를 만듭니다.',
@@ -99,12 +102,12 @@ const A: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMeas
     ],
   },
   normal: {
-    trait: 'A가 권장 구간(4~6단계)을 넘어 높아지면 이성·합리·냉정·결단이 강하고 계획적으로 일을 처리합니다.',
+    trait: 'A가 권장 구간(3~4단계)을 넘어 높아지면 이성·합리·냉정·결단이 강하고 계획적으로 일을 처리합니다.',
     strengths: [
       '경청하고 사실을 모아 문제 해결로 연결합니다.',
       '감정적 꾸중보다 이해 가능한 태도를 취합니다.',
     ],
-    cautions: ['7단계 이상이면 감정·관계 쪽 배려가 줄어들 수 있으니 균형을 봅니다.'],
+    cautions: ['5단계 이상이면 감정·관계 쪽 배려가 줄어들 수 있으니 균형을 봅니다.'],
   },
   excess: {
     trait: 'A가 지나치면 무감정·기계적으로 보여 상대에게 차갑게 느껴질 수 있습니다.',
@@ -131,7 +134,7 @@ const FC: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
       '개방적 태도로 주변에 즐거움을 줍니다.',
       '새로운 시도·창의적 과제에 기여합니다.',
     ],
-    cautions: ['7단계 이상으로 가면 충동·자기중심 쪽을 의식적으로 조절합니다.'],
+    cautions: ['5단계 이상으로 가면 충동·자기중심 쪽을 의식적으로 조절합니다.'],
   },
   excess: {
     trait: 'FC가 지나치면 충동·자기중심·무책임·제멋대로로 보일 수 있습니다.',
@@ -222,35 +225,35 @@ const LOWER_MEASURES: Record<EgoScaleId, string[]> = {
     '『그 까지것 아무려면 어때』『의견을 말해 봤자…』 같은 회피·무책임 패턴을 줄입니다.',
     '과잉 보호·침묵·걱정만 하는 태도 대신, 분명한 기대와 피드백을 균형 있게 줍니다.',
     '두 의자요법으로 상대 입장을 먼저 말해 보며 비판 강도를 낮춥니다.',
-    '4~6단계 권장 구간을 목표로 CP 에너지를 한 단계씩 조절합니다.',
+    '3~4단계 권장 구간을 목표로 CP 에너지를 한 단계씩 조절합니다.',
   ],
   NP: [
     '『확실히 하세요』『무슨 짓을』 등 압박·비판 언어를 줄입니다.',
     '도움 거절 연습·역할 분담으로 과보호·과잉개입을 낮춥니다.',
     '상대가 스스로 해낼 수 있는 일에는 개입을 줄이고 칭찬만 합니다.',
     '감점주의·실수 찾기 대신 장점·노력에 플러스 스트로크를 줍니다.',
-    '4~6단계 권장 구간을 유지하며 NP를 한 단계 낮추는 것을 목표로 합니다.',
+    '3~4단계 권장 구간을 유지하며 NP를 한 단계 낮추는 것을 목표로 합니다.',
   ],
   A: [
     '『모르겠습니다』『Yes, but』 즉답·변명 패턴을 줄이고 감정 반응 전 휴지를 둡니다.',
     '상대 말을 끝까지 듣고, 감정 라벨링(『화가 나셨군요』)을 추가합니다.',
     '명상·요가·단전호호흡 등 긴장 이완으로 냉정함만 남지 않게 합니다.',
     '일 외 여가·FC 활동을 일정에 넣어 ‘컴퓨터 인간’ 인상을 완화합니다.',
-    '7단계 이상이면 6단계(권장) 쪽으로 에너지를 한 단계씩 낮추는 것을 목표로 합니다.',
+    '5단계 이상이면 4단계(권장) 쪽으로 에너지를 한 단계씩 낮추는 것을 목표로 합니다.',
   ],
   FC: [
     '『하기 싫어』『지루해』『우울해』 등 FC 저하 언어·수동 태도를 줄입니다.',
     '약속·시간·규칙을 작은 것부터 지켜 충동·제멋대로를 조절합니다.',
     '즐거운 활동 후에도 타인 기대·AC 쪽 배려 한 줄을 덧붙입니다.',
     '라켓 감정에 오래 머무르지 않고, 짧은 공상·유머로 전환합니다.',
-    '9단계에서 8→7→6단계로 인접 계단만 목표로 낮춥니다.',
+    '6단계에서 5→4단계로 인접 계단만 목표로 낮춥니다.',
   ],
   AC: [
     '『멋대로 해』『손해 본다』 등 AC 억압·독단 언어를 줄입니다.',
     '방약무인·완고·타인 감정 무시 태도를 줄이고, 잘못을 시인합니다.',
     '과한 자기비하·『어차피 나 같은 것은』 말 대신 구체적 요청을 연습합니다.',
     '불평만 쌓지 않고, 경계·거절을 A 자아로 문장화합니다.',
-    '7단계 이상 AC는 6단계 권장 구간을 향해 표현·자기주장 균형을 맞춥니다.',
+    '5단계 이상 AC는 4단계 권장 구간을 향해 표현·자기주장 균형을 맞춥니다.',
   ],
 };
 
@@ -264,7 +267,7 @@ function stageIntensityNote(tier: Plus243Tier): string {
 
 /**
  * 243+ · 자율치료 · 이고 탭 공통 — 단계만 사용(점수 없음).
- * - 권장(4~6): 유지 장점 + 4·5·6 내부 이동은 유지 권장 + 벗어날 때만 주의
+ * - 권장(3~4, B-·B+): 유지 + 3·4 안 이동은 유지 + 벗어날 때만 주의
  * - 권장 밖: 과·부족 설명 + 한 단계 이동 후에도 밖이면 회복 방법
  */
 export function buildPlus243StageGuidance(scaleId: EgoScaleId, stage: Plus243Stage): string[] {
@@ -273,65 +276,63 @@ export function buildPlus243StageGuidance(scaleId: EgoScaleId, stage: Plus243Sta
   const prev = (stage - 1) as Plus243Stage;
   const next = (stage + 1) as Plus243Stage;
   const head = `${scaleId} ·`;
+  const rec = `${PLUS243_RECOMMENDED_STAGE_MIN}~${PLUS243_RECOMMENDED_STAGE_MAX}`;
+  const recInside = `${PLUS243_RECOMMENDED_STAGE_MIN}·${PLUS243_RECOMMENDED_STAGE_MAX}`;
 
   if (isPlus243RecommendedStage(stage)) {
     const strengthText = block.strengths.filter(Boolean).slice(0, 2).join(' ');
     lines.push(
-      `${head} 지금 ${stage}단계(권장 4~6)를 유지하는 것이 좋습니다. ${strengthText} 한 단계만 올리거나 내려도 4·5·6단계 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`,
+      `${head} 지금 ${stage}단계(권장 ${rec})를 유지하는 것이 좋습니다. ${strengthText} 한 단계만 올리거나 내려도 ${recInside}단계 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`,
     );
-    if (prev === 3) {
-      const b = getManualNineStageBlock(scaleId, 3);
+    if (stage === PLUS243_RECOMMENDED_STAGE_MIN) {
+      const b = getManualNineStageBlock(scaleId, prev);
       const downs = b.cautions.filter(Boolean).slice(0, 2).join(' ');
       lines.push(
-        `${head} 주의: 한 단계 내려 3단계(부족)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
+        `${head} 주의: 한 단계 내려 ${prev}단계(부족)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
       );
     }
-    if (next === 7) {
-      const b = getManualNineStageBlock(scaleId, 7);
+    if (stage === PLUS243_RECOMMENDED_STAGE_MAX) {
+      const b = getManualNineStageBlock(scaleId, next);
       const downs = b.cautions.filter(Boolean).slice(0, 2).join(' ');
       lines.push(
-        `${head} 주의: 한 단계 올려 7단계(과잉)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
+        `${head} 주의: 한 단계 올려 ${next}단계(과잉)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
       );
     }
     return lines;
   }
 
-  if (stage <= 3) {
-    const lack =
-      stage === 1
-        ? '에너지가 매우 부족한 편입니다.'
-        : stage === 2
-          ? '에너지가 꽤 부족한 편입니다.'
-          : '에너지가 부족한 편입니다.';
-    lines.push(`${head} 현재 ${stage}단계(부족 1~3)입니다. ${lack} ${block.cautions[0] ?? block.trait}`);
+  if (plus243StageBand(stage) === 'deficit') {
+    const lack = stage === 1 ? '에너지가 매우 부족한 편입니다.' : '에너지가 부족한 편입니다.';
+    lines.push(`${head} 현재 ${stage}단계(부족 1~2)입니다. ${lack} ${block.cautions[0] ?? block.trait}`);
     if (isPlus243RecommendedStage(next)) {
-      const b4 = getManualNineStageBlock(scaleId, next);
+      const up = getManualNineStageBlock(scaleId, next);
       lines.push(
-        `${head} 권장: 한 단계 올리면 ${next}단계(권장 4~6)에 들어옵니다. ${b4.strengths[0] ?? b4.trait} 급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`,
+        `${head} 권장: 한 단계 올리면 ${next}단계(권장 ${rec})에 들어옵니다. ${up.strengths[0] ?? up.trait} 급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`,
       );
     } else {
       lines.push(
-        `${head} 권장: 한 단계 올려도 아직 부족 구간일 수 있습니다. 조금씩 4~6단계를 향해 가세요. ${block.raiseMeasures.slice(0, 3).join(' · ')}`,
+        `${head} 권장: 한 단계 올려도 아직 부족 구간일 수 있습니다. 조금씩 ${rec}단계를 향해 가세요. ${block.raiseMeasures.slice(0, 3).join(' · ')}`,
       );
     }
     return lines;
   }
 
-  if (stage >= 7) {
-    const heavy =
-      stage >= 9 ? '에너지가 매우 과한 편입니다.' : stage === 8 ? '에너지가 꽤 과한 편입니다.' : '에너지가 과한 편입니다.';
-    lines.push(`${head} 현재 ${stage}단계(과잉 7~9)입니다. ${heavy} ${block.cautions.filter(Boolean).slice(0, 2).join(' ')}`);
+  if (plus243StageBand(stage) === 'excess') {
+    const heavy = stage === PLUS243_STAGE_TOP ? '에너지가 매우 과한 편입니다.' : '에너지가 과한 편입니다.';
+    lines.push(
+      `${head} 현재 ${stage}단계(과잉 5~6)입니다. ${heavy} ${block.cautions.filter(Boolean).slice(0, 2).join(' ')}`,
+    );
     if (isPlus243RecommendedStage(prev)) {
-      const b6 = getManualNineStageBlock(scaleId, prev);
+      const down = getManualNineStageBlock(scaleId, prev);
       lines.push(
-        `${head} 권장: 한 단계 내리면 ${prev}단계(권장 4~6)에 가까워집니다. ${b6.strengths[0] ?? b6.trait} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`,
+        `${head} 권장: 한 단계 내리면 ${prev}단계(권장 ${rec})에 가까워집니다. ${down.strengths[0] ?? down.trait} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`,
       );
     } else {
       lines.push(
-        `${head} 권장: 한 단계 내려도 아직 과잉일 수 있습니다. 조금씩 4~6단계를 향해 가세요. ${block.lowerMeasures.slice(0, 3).join(' · ')}`,
+        `${head} 권장: 한 단계 내려도 아직 과잉일 수 있습니다. 조금씩 ${rec}단계를 향해 가세요. ${block.lowerMeasures.slice(0, 3).join(' · ')}`,
       );
     }
-    if (stage < 9 && next <= 9) {
+    if (stage < PLUS243_STAGE_TOP) {
       const bNext = getManualNineStageBlock(scaleId, next);
       lines.push(
         `${head} 주의: 한 단계 더 올리면 ${next}단계로 과잉이 더 커집니다. ${bNext.cautions[0] ?? bNext.trait}`,
@@ -385,16 +386,16 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
     lines.push(`FC↔AC: FC·AC 모두 ${fcSt}단계로 같습니다. 아이 에너지 균형은 유지하되, 한쪽만 올리면 다른 쪽이 줄 수 있음을 안내합니다.`);
   }
 
-  const aLow = aSt <= 3;
-  const aHigh = aSt >= 7;
+  const aLow = plus243StageBand(aSt) === 'deficit';
+  const aHigh = plus243StageBand(aSt) === 'excess';
   let aTail =
     '성인(A) 점수가 중간이면, 위처럼 문제와 목표를 글로 정리한 뒤 다른 에너지 조절로 이어갑니다.';
   if (aLow) {
     aTail =
-      '성인(A) 점수가 낮으면(1~3단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.';
+      '성인(A) 점수가 낮으면(1~2단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.';
   } else if (aHigh) {
     aTail =
-      '성인(A) 점수가 높으면(7~9단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.';
+      '성인(A) 점수가 높으면(5~6단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.';
   }
   lines.push(
     `A(성인) ${aSt}단계: 다른 에너지를 바꾸기 전에 「지금 무엇이 문제인지」「한 가지만 바꾸면 뭐가 좋아질지」를 글로 적게 합니다. ${aTail}`,
@@ -416,11 +417,12 @@ export function buildAdjacentTransitionMessages(scaleId: EgoScaleId, stage: Plus
   return buildPlus243StageGuidance(scaleId, stage);
 }
 
-/** 현재 단계와 맞지 않는 ‘7단계 이상’ 등 일반 경고 문구 제거 */
+/** 현재 단계와 맞지 않는 ‘5단계 이상’ 등 일반 경고 문구 제거 */
 function cautionsForStage(cautions: string[], stage: Plus243Stage): string[] {
+  const band = plus243StageBand(stage);
   return cautions.filter((line) => {
-    if (stage < 7 && /7단계\s*이상/.test(line)) return false;
-    if (stage >= 7 && /4~6단계|권장 구간에서 안정/.test(line) && stage > 6) return false;
+    if (band !== 'excess' && /5단계\s*이상/.test(line)) return false;
+    if (band === 'excess' && /3~4단계|권장 구간에서 안정/.test(line)) return false;
     return true;
   });
 }
@@ -428,23 +430,23 @@ function cautionsForStage(cautions: string[], stage: Plus243Stage): string[] {
 const COUNSELOR_TASKS: Record<EgoScaleId, Record<BandKey, string[]>> = {
   CP: {
     deficit: [
-      '현재 CP 단계·243+ 표기(A9~C1)를 설명하고, 목표를 인접 단계(현재+1)로만 합의합니다.',
+      '현재 CP 단계·243+ 표기(A+~C-)를 설명하고, 목표를 인접 단계(현재+1)로만 합의합니다.',
       '과제: 두 의자·리더십 훈련 등 1~2가지를 주간 단위로 정하고 다음 상담에서 점검합니다.',
       'FC·AC와의 조합을 보며 impulsive/억압 패턴이 있는지 관찰합니다.',
     ],
     normal: [
-      '현재 CP 단계가 권장(4~6)인지 확인하고, 7단계(과잉)로 올라가는 스트레스 요인을 짚습니다.',
+      '현재 CP 단계가 권장(3~4)인지 확인하고, 5단계(과잉)로 올라가는 스트레스 요인을 짚습니다.',
       '원칙·책임 강점을 인정한 뒤, 관계에서의 권위 사용 방식을 구체 사례로 검토합니다.',
     ],
     excess: [
-      '과잉 CP(7~9단계)의 비판·통제가 관계에 미치는 영향을 사실 위주로 정리합니다.',
+      '과잉 CP(5~6단계)의 비판·통제가 관계에 미치는 영향을 사실 위주로 정리합니다.',
       '한 단계 낮추기 계약(경청·질문 비율 늘리기)을 세우고, 소진 징후를 모니터링합니다.',
       'CP·AC 동반 과잉 시 억압 후 폭발 가능성을 안전하게 탐색합니다.',
     ],
   },
   NP: {
     deficit: [
-      'NP 부족(1~3)일 때 관계·가정에서의 ‘차가움’ 인식을 탐색하고, 작은 돌봄 행동 하나를 과제로 둡니다.',
+      'NP 부족(1~2)일 때 관계·가정에서의 ‘차가움’ 인식을 탐색하고, 작은 돌봄 행동 하나를 과제로 둡니다.',
       'CP가 높은 경우 엄격함+NP 부족 조합을 설명합니다.',
     ],
     normal: [
@@ -452,7 +454,7 @@ const COUNSELOR_TASKS: Record<EgoScaleId, Record<BandKey, string[]>> = {
       '거절 연습·역할 분담을 상담 안에서 리허설합니다.',
     ],
     excess: [
-      '7~9단계 NP는 과보호·과잉개입 구간임을 명확히 설명합니다(권장 4~6 아님).',
+      '5~6단계 NP는 과보호·과잉개입 구간임을 명확히 설명합니다(권장 3~4 아님).',
       '상대의 자립을 해치지 않도록 개입 강도를 단계적으로 낮추는 계획을 세웁니다.',
     ],
   },
@@ -464,32 +466,32 @@ const COUNSELOR_TASKS: Record<EgoScaleId, Record<BandKey, string[]>> = {
       '현재 A 단계가 권장인지 확인하고, 감정·관계 배려 균형을 점검합니다.',
     ],
     excess: [
-      '7~9단계 A는 과잉(기계적·무감정) 구간임을 설명합니다.',
+      '5~6단계 A는 과잉(기계적·무감정) 구간임을 설명합니다.',
       'FC·여가 활동을 일정에 넣도록 돕고, 감정 라벨링을 연습하게 합니다.',
     ],
   },
   FC: {
     deficit: [
-      'FC 낮음(1~3)과 폐쇄·억압 패턴을 탐색하고, 유머·작은 즐거움 과제를 1개씩 부여합니다.',
+      'FC 낮음(1~2)과 폐쇄·억압 패턴을 탐색하고, 유머·작은 즐거움 과제를 1개씩 부여합니다.',
       'AC·CP가 높을 때의 스트레스 배출 경로를 함께 봅니다.',
     ],
     normal: [
-      '현재 FC 단계 유지·미세 조절(6↔7)만 논의합니다.',
+      '현재 FC 단계 유지·미세 조절(4↔5)만 논의합니다.',
     ],
     excess: [
-      '7~9단계 FC는 충동·자기중심 과잉 구간임을 설명합니다.',
+      '5~6단계 FC는 충동·자기중심 과잉 구간임을 설명합니다.',
       '약속·규칙 준수 계약과 AC 쪽 배려 행동을 짝지어 과제로 둡니다.',
     ],
   },
   AC: {
     deficit: [
-      'AC 낮음(1~3)과 독단·자기중심 인상을 사례로 검토하고, 경청·타협 과제를 둡니다.',
+      'AC 낮음(1~2)과 독단·자기중심 인상을 사례로 검토하고, 경청·타협 과제를 둡니다.',
     ],
     normal: [
       '현재 AC 단계와 협력 강점을 인정하고, 억압 누적 신호를 체크합니다.',
     ],
     excess: [
-      '7~9단계 AC는 자기비하·과순응 과잉 구간임을 설명합니다.',
+      '5~6단계 AC는 자기비하·과순응 과잉 구간임을 설명합니다.',
       'A 자아로 경계·거절 문장을 작성하는 연습을 상담에서 합니다.',
     ],
   },
@@ -522,12 +524,12 @@ export function resolveManualInsightRole(
     return 'inRange';
   }
   if (context === 'extreme') {
-    return stage >= 7 ? 'peak' : 'low';
+    return plus243StageBand(stage) === 'excess' ? 'peak' : 'low';
   }
   return 'offRange';
 }
 
-/** peak/low=극단 척도 · inRange=4~6 · offRange=권장 밖(중간 척도) */
+/** peak/low=극단 척도 · inRange=3~4 · offRange=권장 밖(중간 척도) */
 export function buildManualNineStageInsight(
   scaleId: EgoScaleId,
   raw: number,
@@ -539,15 +541,15 @@ export function buildManualNineStageInsight(
 
   let trait = `${leadIn}. ${block.trait}`;
   if (role === 'offRange') {
-    trait = `${leadIn}. 권장 구간(4~6단계) 밖입니다. ${block.trait}`;
+    trait = `${leadIn}. 권장 구간(3~4단계) 밖입니다. ${block.trait}`;
   } else if (role === 'inRange') {
     trait = `${leadIn}. ${block.trait}`;
   }
 
   const measures =
-    tier.stage >= 7
+    plus243StageBand(tier.stage) === 'excess'
       ? block.lowerMeasures
-      : tier.stage <= 3
+      : plus243StageBand(tier.stage) === 'deficit'
         ? block.raiseMeasures
         : isPlus243RecommendedStage(tier.stage)
           ? [...block.raiseMeasures.slice(0, 2), ...block.lowerMeasures.slice(0, 2)]

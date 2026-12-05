@@ -153,9 +153,9 @@ export default function EgoOkReportCstBridgeSection({
         <p className="mt-1 text-xs leading-relaxed text-slate-600">
           긍정심리학 CST(1~9)와 IIP·MPD·NEO·Station·KDS·IESS·SRI·SCI-II·MindFit·SAED(10~19)를 한
           체계로 정리했습니다. 각 척도는 <strong className="font-semibold text-slate-800">문항수 / %</strong>
-          와 <strong className="font-semibold text-slate-800">243+ 9단계 에너지 빈도</strong>를 표시하며,{' '}
-          <strong className="font-semibold text-emerald-700">권장 구간은 4~6단계</strong>입니다. 1~3단계는
-          부족(장점·과제), 7~9단계는 과함(장점·과제) 코멘트를 함께 봅니다. 문항 충분성·내용 적합도·종합
+          와 <strong className="font-semibold text-slate-800">243+ 6단계 에너지 빈도</strong>를 표시하며,{' '}
+          <strong className="font-semibold text-emerald-700">권장 구간은 3~4단계</strong>입니다. 1~2단계는
+          부족(장점·과제), 5~6단계는 과함(장점·과제) 코멘트를 함께 봅니다. 문항 충분성·내용 적합도·종합
           적합도는 이고-오케이 문항으로 원 척도를 근사할 때의 참고 지표입니다.
         </p>
       </header>

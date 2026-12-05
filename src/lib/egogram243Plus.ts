@@ -1,19 +1,21 @@
 /**
- * 243Plus(+) 9단계 — docs/internal-materials/ego-ok/README.md · plus243-tiers.json
- * 합계 10~50: A9(46~50) … C1(10~14) — UI 표기는 A9,A8,A7,B6,B5,B4,C3,C2,C1
+ * 243Plus(+) 6단계 — docs/internal-materials/ego-ok/README.md · plus243-tiers.json
+ * 합계 10~50: A+(44~50) A-(37~43) B+(30~36) B-(24~29) C+(17~23) C-(10~16)
+ * 부족·권장·과함의 원점수 구간은 이전 9단계와 같다(10~23 / 24~36 / 37~50).
  */
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 export type Plus243Letter = 'A' | 'B' | 'C';
+/** 1 = −(낮은 반) · 2 = +(높은 반) */
 export type Plus243Degree = 1 | 2 | 3;
-/** 1=가장 낮음(C1) … 9=가장 높음(A9) */
-export type Plus243Stage = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+/** 1=가장 낮음(C-) … 6=가장 높음(A+) */
+export type Plus243Stage = 1 | 2 | 3 | 4 | 5 | 6;
 
 export type Plus243Tier = {
   letter: Plus243Letter;
   degree: Plus243Degree;
   stage: Plus243Stage;
-  /** 243+플러스 9단계 표기 (예: A9, B5, C1) */
+  /** 243+ 패턴 (예: A+, B-, C-) */
   label: string;
   min: number;
   max: number;
@@ -26,21 +28,23 @@ const TIER_DEFS: Array<{
   min: number;
   max: number;
 }> = [
-  { stage: 9, letter: 'A', degree: 3, min: 46, max: 50 },
-  { stage: 8, letter: 'A', degree: 2, min: 41, max: 45 },
-  { stage: 7, letter: 'A', degree: 1, min: 37, max: 40 },
-  { stage: 6, letter: 'B', degree: 3, min: 33, max: 36 },
-  { stage: 5, letter: 'B', degree: 2, min: 28, max: 32 },
-  { stage: 4, letter: 'B', degree: 1, min: 24, max: 27 },
-  { stage: 3, letter: 'C', degree: 3, min: 19, max: 23 },
-  { stage: 2, letter: 'C', degree: 2, min: 15, max: 18 },
-  { stage: 1, letter: 'C', degree: 1, min: 10, max: 14 },
+  { stage: 6, letter: 'A', degree: 2, min: 44, max: 50 },
+  { stage: 5, letter: 'A', degree: 1, min: 37, max: 43 },
+  { stage: 4, letter: 'B', degree: 2, min: 30, max: 36 },
+  { stage: 3, letter: 'B', degree: 1, min: 24, max: 29 },
+  { stage: 2, letter: 'C', degree: 2, min: 17, max: 23 },
+  { stage: 1, letter: 'C', degree: 1, min: 10, max: 16 },
 ];
 
 export const EGO_SCALE_PATTERN_ORDER: EgoScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
+/** 짝수 단계 A+·B+·C+ / 홀수 단계 A-·B-·C- */
+export function plus243PatternMark(stage: Plus243Stage): '+' | '-' {
+  return stage % 2 === 0 ? '+' : '-';
+}
+
 export function formatPlus243NineStageLabel(tier: Pick<Plus243Tier, 'letter' | 'stage'>): string {
-  return `${tier.letter}${tier.stage}`;
+  return `${tier.letter}${plus243PatternMark(tier.stage)}`;
 }
 
 export function rawScoreToPlus243Tier(raw: number): Plus243Tier {
@@ -57,24 +61,24 @@ export function rawScoreToPlus243Tier(raw: number): Plus243Tier {
   };
 }
 
-/** 243+ 플러스 9단계 표기 (A9 … C1) */
+/** 243+ 패턴 표기 (A+ … C-) */
 export function plus243TierToAscii(tier: Plus243Tier): string {
   return formatPlus243NineStageLabel(tier);
 }
 
-/** 1~3 하늘 · 4~6 녹색 · 7~9 분홍 */
+/** 1~2 하늘 · 3~4 녹색 · 5~6 분홍 */
 export function plus243StageDigitColor(stage: Plus243Stage): string {
-  if (stage <= 3) return '#7dd3fc';
-  if (stage <= 6) return '#34d399';
+  if (stage <= 2) return '#7dd3fc';
+  if (stage <= 4) return '#34d399';
   return '#f472b6';
 }
 
-/** 243+ 패턴 옆 지수: 1·4·7 → −, 2·5·8 → ○, 3·6·9 → + */
+/** 243+ 패턴 지수: 짝수 → + , 홀수 → − */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 
 /** 지수 + 전용 (구간색과 무관, 진한 푸른색) */
 export const PLUS243_EXPONENT_PLUS_COLOR = '#0284c7';
-/** 지수 동그라미(2·5·8단계, 짙은 회색) */
+/** 지수 동그라미(6단계 체계에서는 쓰지 않음) */
 export const PLUS243_EXPONENT_ZERO_COLOR = '#27272a';
 /** 지수 +/− stroke 두께 */
 export const PLUS243_EXPONENT_STROKE_PX = 0.5;
@@ -82,10 +86,7 @@ export const PLUS243_EXPONENT_STROKE_PX = 0.5;
 export const PLUS243_EXPONENT_CIRCLE_BORDER_PX = 1.1;
 
 export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExponentGlyph {
-  const mod = stage % 3;
-  if (mod === 1) return 'minus';
-  if (mod === 2) return 'circle';
-  return 'plus';
+  return plus243PatternMark(stage) === '+' ? 'plus' : 'minus';
 }
 
 /** @deprecated plus243StageExponentGlyph 사용 */
@@ -103,7 +104,7 @@ export type Plus243ScaleEntry = {
 };
 
 export type Pattern243Plus = {
-  /** CP→NP→A→FC→AC — 243글자+9단계 (예: B⁵B⁶…) */
+  /** CP→NP→A→FC→AC — 243 패턴 (예: B+B-A+…) */
   codeAscii: string;
   codeLabel: string;
   byScale: Record<EgoScaleId, Plus243ScaleEntry>;
@@ -157,12 +158,12 @@ export type Plus243StageBand = 'deficit' | 'normal' | 'excess';
 
 /**
  * 보고서 설명 기준 (계단 이동 가정)
- * - 1~3: 에너지 사용 부족 · 4~6: 권장 · 7~9: 에너지 사용 과다
+ * - 1~2: 에너지 사용 부족 · 3~4: 권장 · 5~6: 에너지 사용 과다
  * - 이탈 언급은 현재 단계의 ±1 계단만 (egogramEnergyStageComments)
  */
 export function plus243StageBand(stage: Plus243Stage): Plus243StageBand {
-  if (stage <= 3) return 'deficit';
-  if (stage <= 6) return 'normal';
+  if (stage <= 2) return 'deficit';
+  if (stage <= 4) return 'normal';
   return 'excess';
 }
 
@@ -176,11 +177,12 @@ export function formatPlus243StageLabel(tier: Plus243Tier): string {
   return `243+ 플러스 ${tier.stage}단계`;
 }
 
-/** 4~6단계(243+플러스 권장) — 9단계 점수표만 사용 */
-export const PLUS243_RECOMMENDED_STAGE_MIN = 4 as Plus243Stage;
-export const PLUS243_RECOMMENDED_STAGE_MAX = 6 as Plus243Stage;
+/** 3~4단계(B-·B+, 원점수 24~36) — 6단계 점수표의 권장 구간 */
+export const PLUS243_RECOMMENDED_STAGE_MIN = 3 as Plus243Stage;
+export const PLUS243_RECOMMENDED_STAGE_MAX = 4 as Plus243Stage;
+export const PLUS243_STAGE_TOP = 6 as Plus243Stage;
 
-/** 종합 그래프 축: 좌 A+·A·A− … 우 9~1. 점수는 구간 중앙 */
+/** 종합 그래프 축: 좌 A+·A-·B+·B-·C+·C- , 우 6~1단계. 점수는 구간 중앙 */
 export function plus243StageAxisRows(): Array<{
   stage: Plus243Stage;
   pattern: string;
@@ -203,7 +205,7 @@ export function plus243RecommendedRawRange(): { min: number; max: number } {
   return { min: low.min, max: high.max };
 }
 
-/** 4~6단계 = 권장 구간 (점수·단계 판정의 단일 기준) */
+/** 3~4단계 = 권장 구간 (점수·단계 판정의 단일 기준) */
 export function isPlus243RecommendedStage(stage: Plus243Stage): boolean {
   return stage >= PLUS243_RECOMMENDED_STAGE_MIN && stage <= PLUS243_RECOMMENDED_STAGE_MAX;
 }
@@ -212,14 +214,14 @@ export function isPlus243RecommendedRaw(raw: number): boolean {
   return isPlus243RecommendedStage(rawScoreToPlus243Tier(raw).stage);
 }
 
-/** 최초 단계 언급(점수 없음) — 권장이면 (권장구간 4~6단계) */
+/** 최초 단계 언급(점수 없음) — 권장이면 (권장구간 3~4단계) */
 export function formatCurrentStageLeadIn(tier: Plus243Tier): string {
   const tag = ` · ${tier.label}`;
   if (isPlus243RecommendedStage(tier.stage)) {
-    return `현재 ${tier.stage}단계(권장구간 4~6단계)${tag}`;
+    return `현재 ${tier.stage}단계(권장구간 3~4단계)${tag}`;
   }
-  if (tier.stage <= 3) {
-    return `현재 ${tier.stage}단계(부족 1~3단계)${tag}`;
+  if (tier.stage <= 2) {
+    return `현재 ${tier.stage}단계(부족 1~2단계)${tag}`;
   }
-  return `현재 ${tier.stage}단계(과잉 7~9단계)${tag}`;
+  return `현재 ${tier.stage}단계(과잉 5~6단계)${tag}`;
 }

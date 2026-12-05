@@ -32,7 +32,7 @@ const EGO_NEG_COLOR = '#e8954a';
 const EGO_POS_COLOR = '#9cc9e8';
 const EGO_TOTAL_BOX_STROKE = '#0284c7';
 const OK_LINE_COLOR = '#d32f2f';
-/** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
+/** 243+ 3~4단계 권장 구간 (합계 0~50 눈금, 원점수 24~36) */
 const PLUS243_RECOMMENDED_Y = plus243RecommendedRawRange();
 const RECOMMENDED_LINE_COLOR = '#f472b6';
 const RECOMMENDED_REFERENCE_LINE = {
@@ -999,8 +999,8 @@ export default function EgoOkKtaaCompositeChart({
               style={{ background: ZONE_PINK }}
             />
             . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
-            그래프 왼쪽 끝은 243+ 패턴(A+~C-), 오른쪽 끝은 단계(9단계~1단계)입니다. 분홍 점선은 243+ 플러스{' '}
-            <strong>권장 구간(4~6단계)</strong> 하한·상한(
+            그래프 왼쪽 끝은 243+ 패턴(A+·A-·B+·B-·C+·C-), 오른쪽 끝은 단계(6단계~1단계)입니다. 분홍 점선은 243+ 플러스{' '}
+            <strong>권장 구간(3~4단계)</strong> 하한·상한(
             {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점)입니다.
             {!genderProvided ? (
               <span className="text-gray-600"> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>

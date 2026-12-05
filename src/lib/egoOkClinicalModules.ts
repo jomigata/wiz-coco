@@ -149,7 +149,7 @@ function personalize(def: ClinicalModuleDef, report: EgoOkReport, indexPct: numb
     case 6: {
       const a = report.egogram.find((s) => s.id === 'A')!;
       const stage = rawScoreToPlus243Tier(a.raw).stage;
-      return `A 합계 ${a.raw} · 9단계 ${stage}단계 — 계약·구조화 상담 기반 ${indexPct}%`;
+      return `A 합계 ${a.raw} · 6단계 ${stage}단계 — 계약·구조화 상담 기반 ${indexPct}%`;
     }
     default:
       return `이고·오케이 가중 참고 지수 ${indexPct}% (모듈 신뢰도 참고 ${def.accuracyPct}%)`;

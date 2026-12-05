@@ -30,7 +30,7 @@ const EXPONENT_NARROW_X: CSSProperties = {
   transformOrigin: '0% 88%',
 };
 
-/** 1·4·7 → 굵은 − / 2·5·8 → ○ / 3·6·9 → 굵은 + (우측 상단 지수) */
+/** 6단계: 짝수 A+·B+·C+ → 굵은 + / 홀수 A-·B-·C- → 굵은 − (우측 상단 지수) */
 export function Plus243StageExponentMark({
   stage,
   className,
@@ -81,7 +81,7 @@ export function Plus243StageExponentMark({
   );
 }
 
-/** 알파벳(A/B/C) + 단계 지수(− / ○ / +) */
+/** 알파벳(A/B/C) + 패턴 지수(− / +) */
 export function Plus243LetterStageGlyph({
   tier,
   className,
@@ -138,7 +138,7 @@ export function Pattern243PlusCode({
   );
 }
 
-/** 접두 텍스트 + 243+ 코드 (예: 「243+ A9B5…」) */
+/** 접두 텍스트 + 243+ 코드 (예: 「243+ A+B-…」) */
 export function Pattern243PlusInline({
   plus,
   prefix = '243+',

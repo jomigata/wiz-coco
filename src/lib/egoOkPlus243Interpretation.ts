@@ -18,7 +18,7 @@ const SECTION_LABELS: Record<string, string> = {
   '3': '성인 자아 (A)',
   '4': 'FC (자유로운 아이)',
   '5': 'AC (순응하는 아이)',
-  '6': '9단계 기준 종합 평가',
+  '6': '6단계 기준 종합 평가',
 };
 
 function pickTiedExtremeScales(scales: EgoOkScaleScore[], mode: 'max' | 'min'): EgoOkScaleScore[] {
@@ -109,7 +109,7 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
       : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 기울고, ${lows.map((l) => l.id).join('·')}은(는) 상대적으로 약합니다.`;
 
   return [
-    `9단계 기준 다섯 이고그램을 함께 봅니다. ${highLine} ${lowLine} ${tilt}`,
+    `6단계 기준 다섯 이고그램을 함께 봅니다. ${highLine} ${lowLine} ${tilt}`,
     `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 기준·비판 쪽이 두드러집니다.' : 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.'} CP와 NP는 한쪽이 커지면 다른 쪽이 상대적으로 작아 보이기 쉽다고 설명할 수 있습니다.`,
     `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} FC와 AC도 서로 상대적으로 비교해 설명합니다.`,
     simpleBalanceHint(highs, lows, aStage),

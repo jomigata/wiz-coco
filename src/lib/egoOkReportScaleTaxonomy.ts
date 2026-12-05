@@ -199,7 +199,7 @@ export const EGO_OK_TAB_TO_LEGACY_AND_SCALES: {
   { tabId: 'ktaa', tabTitle: 'KTAA 종합 그래프', legacySections: ['종합적/개별적인 성격진단결과'], majorGroup: '통합 그래프' },
   { tabId: 'trait-overview', tabTitle: '전체적인 성격특성', legacySections: ['개인의 전체적인 성격특성'], majorGroup: '성격 요약' },
   { tabId: 'egogram', tabTitle: '이고그램 · 243 유형', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
-  { tabId: 'plus243', tabTitle: '243+ Plus 해석', legacySections: ['243 이고그램 유형', '종합적/개별적인 성격진단결과'], majorGroup: '243+ 9단계' },
+  { tabId: 'plus243', tabTitle: '243+ Plus 해석', legacySections: ['243 이고그램 유형', '종합적/개별적인 성격진단결과'], majorGroup: '243+ 6단계' },
   { tabId: 'ok-life', tabTitle: '오케이그램 · 인생태도', legacySections: ['기본적인생태도'], majorGroup: '오케이그램 40문항' },
   { tabId: 'inner', tabTitle: '나의 속마음', legacySections: ['겉마음과 속마음의 비교'], majorGroup: '겉·속 마음' },
   { tabId: 'polarity', tabTitle: '이고그램-부정성', legacySections: ['부정성분석(CP~AC)'], majorGroup: '이고 부정성 비율' },

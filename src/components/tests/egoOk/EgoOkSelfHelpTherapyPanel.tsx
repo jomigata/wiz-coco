@@ -92,8 +92,8 @@ export function EgoOkSelfHelpTherapyPanel({ egogram }: { egogram: EgoOkScaleScor
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="rounded-xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-indigo-950/40 px-5 py-4">
         <p className="text-sm leading-relaxed text-slate-300">
-          <span className="font-semibold text-white">상담사용</span> 대책 안내입니다. 243+플러스 9단계(A9~C1) 기준,
-          권장은 <span className="font-semibold text-emerald-200/90">4~6단계</span>입니다. 내담자 자율치료는 아래처럼{' '}
+          <span className="font-semibold text-white">상담사용</span> 대책 안내입니다. 243+플러스 6단계(A+~C-) 기준,
+          권장은 <span className="font-semibold text-emerald-200/90">3~4단계</span>입니다. 내담자 자율치료는 아래처럼{' '}
           <span className="text-slate-200">설명하고 과제로 정하는 방식</span>으로 적었습니다.
         </p>
       </div>

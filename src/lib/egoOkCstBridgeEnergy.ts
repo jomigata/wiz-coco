@@ -19,15 +19,15 @@ export type CstScaleEnergyMeta = {
   balanceComment: string;
 };
 
-/** % → 243+ 9단계 에너지 사용 빈도 (합계 10~50 근사) */
+/** % → 243+ 6단계 에너지 사용 빈도 (합계 10~50 근사) */
 export function pctToPlus243EnergyMeta(pct: number): CstScaleEnergyMeta {
   const raw = Math.round(10 + (Math.min(100, Math.max(0, pct)) / 100) * 40);
   const tier = rawScoreToPlus243Tier(raw);
   const band = plus243StageBand(tier.stage);
   const bandLabel = plus243StageBandLabel(band);
   const recommendedNote = isPlus243RecommendedStage(tier.stage)
-    ? '권장 구간(4~6단계)에 해당합니다.'
-    : '권장 구간은 4~6단계입니다.';
+    ? '권장 구간(3~4단계)에 해당합니다.'
+    : '권장 구간은 3~4단계입니다.';
 
   let balanceComment: string;
   if (band === 'deficit') {

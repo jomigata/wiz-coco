@@ -35,8 +35,8 @@ export const EGO_ENERGY_DISPLAY_NAMES: Record<EgoScaleId, string> = {
 
 function insightRoleForExtreme(stage: Plus243Stage): ManualInsightRole {
   if (isPlus243RecommendedStage(stage)) return 'inRange';
-  if (stage >= 7) return 'peak';
-  if (stage <= 3) return 'low';
+  if (plus243StageBand(stage) === 'excess') return 'peak';
+  if (plus243StageBand(stage) === 'deficit') return 'low';
   return 'offRange';
 }
 
@@ -74,7 +74,7 @@ export function formatEgogramEnergyHeadline(scale: EgoOkScaleScore): string {
   return `${scale.id} - ${EGO_ENERGY_DISPLAY_NAMES[scale.id]}`;
 }
 
-/** 최고·최저가 아닌 척도 — 9단계 4~6단계 밖일 때 */
+/** 최고·최저가 아닌 척도 — 6단계 3~4단계 밖일 때 */
 export function buildOffRangeEgogramComment(scale: EgoOkScaleScore): string | null {
   const tier = rawScoreToPlus243Tier(scale.raw);
   if (isPlus243RecommendedStage(tier.stage)) return null;
@@ -82,12 +82,12 @@ export function buildOffRangeEgogramComment(scale: EgoOkScaleScore): string | nu
   const manual = buildManualNineStageInsight(scale.id, scale.raw, 'offRange');
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const bandLabel =
-    tier.stage <= 3
-      ? '1~3단계 부족 — 권장 4~6단계보다 낮음'
-      : '7~9단계 과잉 — 권장 4~6단계보다 높음';
+    plus243StageBand(tier.stage) === 'deficit'
+      ? '1~2단계 부족 — 권장 3~4단계보다 낮음'
+      : '5~6단계 과잉 — 권장 3~4단계보다 높음';
 
   const steer =
-    tier.stage <= 3
+    plus243StageBand(tier.stage) === 'deficit'
       ? '「자율치료 및 대책」 탭의 상담·설명 안내를 참고하세요.'
       : '「자율치료 및 대책」 탭의 상담·설명 안내를 참고하세요.';
 

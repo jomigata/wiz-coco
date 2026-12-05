@@ -362,7 +362,7 @@ type EgogramRadarRow = {
 
 const EGOGRAM_RADAR_PINK = '#f472b6';
 const EGOGRAM_RADAR_OK_RED = '#ef4444';
-/** 합계 눈금 0~50. 243+ 플러스 4~6단계(9단계 점수표 24~36점) */
+/** 합계 눈금 0~50. 243+ 플러스 3~4단계(6단계 점수표 24~36점) */
 const EGOGRAM_RADAR_SCORE_MAX = 50;
 const EGOGRAM_PLUS_BAND_INNER = plus243RecommendedRawRange().min;
 const EGOGRAM_PLUS_BAND_OUTER = plus243RecommendedRawRange().max;
@@ -662,7 +662,7 @@ function EgogramFiveScaleRadarChart({
               showPlusBand ? 'text-base font-semibold text-yellow-100' : ''
             }`}
           >
-            243+플러스(9단계)
+            243+플러스(6단계)
           </span>
         </button>
       </div>
@@ -725,7 +725,7 @@ function bandRingPath(
   return `${polygonPath(outer)} ${polygonPath(inner)}`;
 }
 
-/** 243패턴=KTAA 흰 구간(성별별) · 243+ = 4~6단계(24~36점) */
+/** 243패턴=KTAA 흰 구간(성별별) · 243+ = 3~4단계(24~36점) */
 function createEgogramRadarBands(rows: EgogramRadarRow[], gender: EgoOkGender, showPlus: boolean) {
   return function EgogramRadarRecommendedBand(props: {
     angleAxisMap?: Record<string, RadarAxisGeometry>;
@@ -817,7 +817,7 @@ function EgogramScaleRow({
       <span className="font-mono text-sm text-white">{raw}</span>
       <ThreeLevelBadge level={threeLevel} />
       <span className="flex min-w-[2rem] items-center justify-center font-mono text-sm font-bold">
-        <Plus243StageExponentMark stage={plusStage as Plus243Stage} variant="inline" />
+        <Plus243StageExponentMark stage={plusStage as Plus243Stage} />
       </span>
     </li>
   );
@@ -1245,7 +1245,7 @@ export default function EgoOkCounselorReport({
                     <span className="flex-1">명칭</span>
                     <span className="w-8 text-right">합계</span>
                     <span className="w-10 text-center">243</span>
-                    <span className="w-8 text-center">9단계</span>
+                    <span className="w-8 text-center">6단계</span>
                   </li>
                   {report.egogram.map((s) => (
                     <EgogramScaleRow
@@ -1268,7 +1268,7 @@ export default function EgoOkCounselorReport({
         label: '243+ Plus 해석',
         short: '243+',
         panel: (
-          <SectionCard compact title="243+Plus 종합 해석" subtitle={`9단계 A9~C1 · ${chartGender ?? '성별 미입력'}`}>
+          <SectionCard compact title="243+Plus 종합 해석" subtitle={`6단계 A+~C- · ${chartGender ?? '성별 미입력'}`}>
             <InterpretationArticles
               sectionOrder={plus243SectionOrder}
               sections={plus243Sections.sections}
@@ -1281,9 +1281,9 @@ export default function EgoOkCounselorReport({
         id: 'self-help',
         label: '자율치료 및 대책',
         short: '대책',
-        description: '상담사 개입 · 내담자 자율 실천 (9단계 기준)',
+        description: '상담사 개입 · 내담자 자율 실천 (6단계 기준)',
         panel: (
-          <SectionCard compact title="자율치료 및 대책" subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)">
+          <SectionCard compact title="자율치료 및 대책" subtitle="243+플러스 6단계 · 상담사용 (자율치료는 설명·과제로 전달)">
             <EgoOkSelfHelpTherapyPanel egogram={report.egogram} />
           </SectionCard>
         ),
