@@ -18,8 +18,8 @@ export const QUESTION_TRANSITION_ROLLOUT_ORDER: QuestionTransitionStyleId[] = [
   'crossfade-scale',
 ];
 
-/** 프로덕션 기본: 세로 카드 슬라이드 (다음 장 넘기기) */
-export const ACTIVE_QUESTION_TRANSITION_STYLE: QuestionTransitionStyleId = 'vertical-card';
+/** 현재 롤아웃 단계 — 다음 테스트 시 이 값만 순서대로 올리면 됨 */
+export const ACTIVE_QUESTION_TRANSITION_STYLE: QuestionTransitionStyleId = 'fade-hint';
 
 const STYLE_IDS = new Set<string>(QUESTION_TRANSITION_ROLLOUT_ORDER);
 
@@ -56,52 +56,36 @@ function exitTransition(duration: number): Transition {
   };
 }
 
-/** ease-in — 천천히 시작, 끝으로 갈수록 빠름 (퇴장·등장 공통) */
-const VERTICAL_EASE_IN: [number, number, number, number] = [0.4, 0, 1, 1];
-
-function verticalEaseInTransition(duration: number, delay = 0): Transition {
-  return {
-    duration,
-    ease: VERTICAL_EASE_IN,
-    delay,
-  };
-}
-
-/**
- * 세로 카드 슬라이드 — 다음 장 넘기기
- * 다음: 퇴장 위(−100%), 등장 아래(+100%). 이전은 반대.
- * opacity + scale 0.5↔1, ease-in
- */
+/** 세로 카드 (완화): ±28px, scale 0.96, 짧은 duration */
 function variantsVerticalCard(): Variants {
-  const slideOffset = '100%' as const;
-  const enterDur = 0.45;
-  const exitDur = 0.4;
-  const enterDelay = exitDur * 0.1;
-  const miniScale = 0.5;
+  const slidePx = 28;
+  const enterDur = 0.38;
+  const exitDur = 0.32;
+  const enterDelay = exitDur * 0.08;
   return {
     enter: (dir: number) => ({
-      y: dir >= 0 ? slideOffset : `-${slideOffset}`,
+      y: dir >= 0 ? slidePx : -slidePx,
       opacity: 0,
-      scale: miniScale,
+      scale: 0.96,
     }),
     center: {
       y: 0,
       opacity: 1,
       scale: 1,
       transition: {
-        y: verticalEaseInTransition(enterDur, enterDelay),
-        opacity: verticalEaseInTransition(enterDur, enterDelay),
-        scale: verticalEaseInTransition(enterDur, enterDelay),
+        y: enterTransition(enterDur, enterDelay),
+        opacity: enterTransition(enterDur, enterDelay),
+        scale: enterTransition(enterDur, enterDelay),
       },
     },
     exit: (dir: number) => ({
-      y: dir >= 0 ? `-${slideOffset}` : slideOffset,
+      y: dir >= 0 ? -slidePx : slidePx,
       opacity: 0,
-      scale: miniScale,
+      scale: 0.96,
       transition: {
-        y: verticalEaseInTransition(exitDur),
-        opacity: verticalEaseInTransition(exitDur),
-        scale: verticalEaseInTransition(exitDur),
+        y: exitTransition(exitDur),
+        opacity: exitTransition(exitDur),
+        scale: exitTransition(exitDur),
       },
     }),
   };
@@ -170,23 +154,18 @@ function variantsInstantProgress(): Variants {
   };
 }
 
-/**
- * 크로스페이드 + 미세 스케일 — 부드러운 교체
- * 위치 고정(x/y=0). 등장 opacity 0→1 · scale 0.98→1, 퇴장 opacity 1→0 · scale 1→0.96
- */
+/** 크로스페이드 + 미세 스케일: 이동 없음, scale 0.98↔1 */
 function variantsCrossfadeScale(): Variants {
-  const enterDur = 0.4;
-  const exitDur = 0.34;
-  const enterDelay = exitDur * 0.1;
+  const enterDur = 0.42;
+  const exitDur = 0.35;
+  const enterDelay = exitDur * 0.12;
   return {
     enter: () => ({
-      x: 0,
       y: 0,
       opacity: 0,
       scale: 0.98,
     }),
     center: {
-      x: 0,
       y: 0,
       opacity: 1,
       scale: 1,
@@ -196,10 +175,9 @@ function variantsCrossfadeScale(): Variants {
       },
     },
     exit: () => ({
-      x: 0,
       y: 0,
       opacity: 0,
-      scale: 0.96,
+      scale: 0.98,
       transition: {
         opacity: exitTransition(exitDur),
         scale: exitTransition(exitDur),
