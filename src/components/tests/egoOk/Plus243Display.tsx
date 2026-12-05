@@ -1,8 +1,10 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import {
   EGO_SCALE_PATTERN_ORDER,
   PLUS243_EXPONENT_PLUS_COLOR,
+  PLUS243_EXPONENT_STROKE_PX,
   PLUS243_EXPONENT_ZERO_COLOR,
   plus243StageDigitColor,
   plus243StageExponentGlyph,
@@ -11,6 +13,15 @@ import {
   type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
+
+function exponentHeavyStyle(color: string, strokePx = PLUS243_EXPONENT_STROKE_PX): CSSProperties {
+  return {
+    color,
+    fontWeight: 900,
+    WebkitTextStroke: `${strokePx}px currentColor`,
+    paintOrder: 'stroke fill',
+  };
+}
 
 /** 1·4·7 → 굵은 − / 2·5·8 → 0 / 3·6·9 → 굵은 + (우측 상단 지수) */
 export function Plus243StageExponentMark({
@@ -27,8 +38,8 @@ export function Plus243StageExponentMark({
   if (kind === 'circle') {
     return (
       <sup
-        className={`${supClass} text-[0.58em] font-bold tabular-nums`}
-        style={{ color: PLUS243_EXPONENT_ZERO_COLOR }}
+        className={`${supClass} text-[0.62em] font-black tabular-nums`}
+        style={exponentHeavyStyle(PLUS243_EXPONENT_ZERO_COLOR, PLUS243_EXPONENT_STROKE_PX * 0.85)}
       >
         0
       </sup>
@@ -37,15 +48,7 @@ export function Plus243StageExponentMark({
 
   if (kind === 'minus') {
     return (
-      <sup
-        className={`${supClass} text-[0.74em] font-black`}
-        style={{
-          color,
-          fontWeight: 900,
-          WebkitTextStroke: '0.55px currentColor',
-          paintOrder: 'stroke fill',
-        }}
-      >
+      <sup className={`${supClass} text-[0.78em] font-black`} style={exponentHeavyStyle(color)}>
         −
       </sup>
     );
@@ -53,8 +56,8 @@ export function Plus243StageExponentMark({
 
   return (
     <sup
-      className={`${supClass} text-[0.68em] font-black`}
-      style={{ color: PLUS243_EXPONENT_PLUS_COLOR, fontWeight: 800 }}
+      className={`${supClass} text-[0.74em] font-black`}
+      style={exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR)}
     >
       +
     </sup>
