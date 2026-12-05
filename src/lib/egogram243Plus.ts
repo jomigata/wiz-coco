@@ -76,10 +76,10 @@ export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 export const PLUS243_EXPONENT_PLUS_COLOR = '#0284c7';
 /** 지수 동그라미(2·5·8단계, 짙은 회색) */
 export const PLUS243_EXPONENT_ZERO_COLOR = '#27272a';
-/** 지수 −·+ stroke (글자 상단 표시용, 소형) */
+/** 지수 +/− stroke 두께 */
 export const PLUS243_EXPONENT_STROKE_PX = 0.5;
-/** 지수 동그라미 테두리 */
-export const PLUS243_EXPONENT_CIRCLE_BORDER_PX = 0.9;
+/** 지수 동그라미 테두리 (px) */
+export const PLUS243_EXPONENT_CIRCLE_BORDER_PX = 1.1;
 
 export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExponentGlyph {
   const mod = stage % 3;
