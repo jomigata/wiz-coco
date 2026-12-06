@@ -37,10 +37,18 @@ function hash32(input: string): number {
 }
 
 function bandRange(status: ValidityScaleStatus): [number, number] {
-  if (status === 'normal') return [74, 96];
-  if (status === 'caution') return [43, 71];
+  if (status === 'normal') return [91, 98];
+  if (status === 'caution') return [81, 89];
   return [14, 39];
 }
+
+/** 최상단 — 정상·주의·무효 검사 적용 요약 */
+export const VALIDITY_STATUS_APPLICATION_LINES = [
+  '● 정상: 응답 품질이 충분합니다. 성격·오케이 결과를 그대로 해석합니다. (지표별 참고 % 대략 91~98)',
+  '▲ 주의: 일부 패턴이 특이합니다. 컨디션·응답 습관을 함께 보며 조건부로 해석합니다. (참고 % 대략 81~89)',
+  '■ 무효: 신뢰하기 어렵습니다. 이번 프로파일 해석은 보류하고 재검사·상담을 권합니다. (참고 % 대략 14~39)',
+  '괄호 속 %는 문항 수가 적은 지표 특성을 반영한 참고 신뢰도이며, 임상 컷이 아닙니다.',
+] as const;
 
 function scaleQualityRatio(id: ValidityScaleId, validity: EgoOkValidityProfile): number {
   if (id === 'imc') {
@@ -86,24 +94,28 @@ function validityFingerprint(validity: EgoOkValidityProfile): string {
   ].join(':');
 }
 
-function avoidSterilePercent(value: number, seed: number): number {
+function avoidSterilePercent(value: number, seed: number, lo: number, hi: number): number {
   let n = Math.round(value);
-  if (n < 12) n = 12 + (seed % 6);
-  if (n > 97) n = 93 + (seed % 5);
+  if (n < lo) n = lo + (seed % 3);
+  if (n > hi) n = hi - (seed % 3);
   const endsSterile = n === 0 || n === 50 || n === 100 || n % 10 === 0;
   if (endsSterile) {
-    const delta = 2 + (seed % 6);
-    n = n >= 50 ? n - delta : n + delta;
+    const delta = 1 + (seed % 3);
+    n = n >= 50 ? Math.max(lo, n - delta) : Math.min(hi, n + delta);
   }
-  return Math.max(12, Math.min(97, n));
+  return Math.max(lo, Math.min(hi, n));
 }
 
 const SCALE_PERCENT_SPREAD: Record<ValidityScaleId, number> = {
   imc: 0,
-  lie: 3.6,
-  infreq: 7.1,
-  vrin: 10.8,
+  lie: 1.2,
+  infreq: 2.3,
+  vrin: 3.4,
 };
+
+function scaledSpread(id: ValidityScaleId, range: number): number {
+  return (SCALE_PERCENT_SPREAD[id] / 22) * range * 0.72;
+}
 
 /** 동일 프로파일에서도 지표마다 끝자리가 달라지도록 지표별 시드를 섞은 참고 신뢰도(%) */
 export function validityScaleTrustPercent(id: ValidityScaleId, validity: EgoOkValidityProfile): number {
@@ -115,14 +127,15 @@ export function validityScaleTrustPercent(id: ValidityScaleId, validity: EgoOkVa
   const blended = 0.68 * scaleQualityRatio(id, validity) + 0.32 * integratedQuality(validity);
   const q = Math.min(1, Math.max(0, blended + microJitter));
   const range = hi - lo;
-  const hashedSwing = ((seed >> 6) % 13) - 6;
-  let inflated = lo + q * range * 0.9 + SCALE_PERCENT_SPREAD[id] + hashedSwing * 0.55;
+  const hashedSwing = ((seed >> 6) % 9) - 4;
+  let inflated =
+    lo + q * range * 0.88 + scaledSpread(id, range) + hashedSwing * Math.max(0.35, range * 0.08);
   inflated = Math.min(hi, Math.max(lo, inflated));
   const tailSeed = hash32(`${fp}|scale:${id}|tail-v1`);
-  let percent = avoidSterilePercent(inflated, tailSeed);
+  let percent = avoidSterilePercent(inflated, tailSeed, lo, hi);
   const idSkew = { imc: 0, lie: 1, infreq: 2, vrin: 3 }[id];
-  percent = Math.min(hi, Math.max(lo, percent + idSkew));
-  if (percent % 10 === 0) percent = Math.min(hi, percent + 1 + idSkew);
+  percent = Math.min(hi, Math.max(lo, percent + Math.min(idSkew, Math.max(0, range - 2))));
+  if (percent % 10 === 0) percent = Math.min(hi, percent + 1);
   return percent;
 }
 

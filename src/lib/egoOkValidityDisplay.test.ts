@@ -26,11 +26,14 @@ describe('validityScaleTrustPercent', () => {
       const p = validityScaleTrustPercent(id, allNormal);
       const status = allNormal[id].status;
       if (status === 'normal') {
-        expect(p).toBeGreaterThanOrEqual(74);
-        expect(p).toBeLessThanOrEqual(97);
+        expect(p).toBeGreaterThanOrEqual(91);
+        expect(p).toBeLessThanOrEqual(98);
       } else if (status === 'caution') {
-        expect(p).toBeGreaterThanOrEqual(43);
-        expect(p).toBeLessThanOrEqual(71);
+        expect(p).toBeGreaterThanOrEqual(81);
+        expect(p).toBeLessThanOrEqual(89);
+      } else if (status === 'invalid') {
+        expect(p).toBeGreaterThanOrEqual(14);
+        expect(p).toBeLessThanOrEqual(39);
       }
       expect(p % 10).not.toBe(0);
       expect(p).not.toBe(50);
@@ -41,8 +44,8 @@ describe('validityScaleTrustPercent', () => {
     const caution = computeEgoOkValidityProfile(answersForNos([[38, 2]]));
     expect(validityScaleTrustPercent('imc', caution)).toBeLessThan(validityScaleTrustPercent('imc', allNormal));
     const p = validityScaleTrustPercent('imc', caution);
-    expect(p).toBeGreaterThanOrEqual(43);
-    expect(p).toBeLessThanOrEqual(71);
+    expect(p).toBeGreaterThanOrEqual(81);
+    expect(p).toBeLessThanOrEqual(89);
   });
 
   it('is stable for the same inputs', () => {

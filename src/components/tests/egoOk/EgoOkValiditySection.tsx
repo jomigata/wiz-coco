@@ -4,6 +4,7 @@ import EgoOkValidityOverviewChart from '@/components/tests/egoOk/EgoOkValidityOv
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   buildValidityScaleDisplayRows,
+  VALIDITY_STATUS_APPLICATION_LINES,
   validityOverallBlurb,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
@@ -62,6 +63,19 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   );
 }
 
+function ValidityStatusApplicationGuide() {
+  return (
+    <div className="mb-4 space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-xs leading-relaxed text-slate-400 ring-1 ring-white/10">
+      <p className="font-semibold text-slate-300">판정 적용 안내</p>
+      <ul className="space-y-1">
+        {VALIDITY_STATUS_APPLICATION_LINES.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -93,6 +107,7 @@ export default function EgoOkValiditySection({
     return (
       <div className="flex flex-col gap-3">
         <ReportInsightBlock tone="indigo" title="검사 반응 품질 (타당도)">
+          <ValidityStatusApplicationGuide />
           <ValidityHero validity={validity} />
         </ReportInsightBlock>
         <ReportInsightBlock tone="sky" title="지표별 요약">
@@ -108,6 +123,7 @@ export default function EgoOkValiditySection({
         <h2 className="text-lg font-semibold text-white">검사 반응 품질 (타당도)</h2>
       </header>
       <div className="mt-4 rounded-lg border border-white/15 bg-black/25 p-4">
+        <ValidityStatusApplicationGuide />
         <ValidityHero validity={validity} />
       </div>
       <div className="mt-4">
