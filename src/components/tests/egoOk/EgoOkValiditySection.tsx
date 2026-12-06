@@ -5,10 +5,13 @@ import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight'
 import {
   buildValidityScaleDisplayRows,
   VALIDITY_STATUS_APPLICATION_ITEMS,
-  type ValidityApplicationGuideKind,
   validityOverallBlurb,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
+import {
+  egoOkValidityJudgmentAccentClass,
+  egoOkValidityStatusPillClass,
+} from '@/lib/egoOkValidityStatusStyle';
 
 function trafficDot(overall: ValidityTraffic): string {
   if (overall === 'normal') return '●';
@@ -17,9 +20,7 @@ function trafficDot(overall: ValidityTraffic): string {
 }
 
 function trafficColor(overall: ValidityTraffic): string {
-  if (overall === 'normal') return 'text-emerald-400';
-  if (overall === 'caution') return 'text-amber-400';
-  return 'text-rose-400';
+  return egoOkValidityJudgmentAccentClass(overall);
 }
 
 function statusKo(status: ValidityScaleStatus): string {
@@ -28,11 +29,6 @@ function statusKo(status: ValidityScaleStatus): string {
   return '무효';
 }
 
-function statusPillClass(status: ValidityScaleStatus): string {
-  if (status === 'normal') return 'text-emerald-200 bg-emerald-500/20 ring-emerald-400/35';
-  if (status === 'caution') return 'text-amber-100 bg-amber-500/20 ring-amber-400/35';
-  return 'text-rose-100 bg-rose-500/20 ring-rose-400/35';
-}
 
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
@@ -44,7 +40,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
           <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
             <span className="text-sm font-semibold text-white">{row.shortLabel}</span>
             <span
-              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${statusPillClass(row.status)}`}
+              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
             >
               {statusKo(row.status)}
             </span>
@@ -53,7 +49,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
             <p className="text-slate-200">{row.purpose}</p>
             <p className="rounded-lg bg-white/5 px-2.5 py-2 text-slate-300 ring-1 ring-white/10">
               <span className="font-semibold text-slate-300">이번 결과 · </span>
-              <span className={`font-semibold ${validityJudgmentAccentClass(row.status)}`}>
+              <span className={`font-semibold ${egoOkValidityJudgmentAccentClass(row.status)}`}>
                 ({row.trustPercent}%){' '}
               </span>
               {row.resultDetail}
@@ -65,13 +61,6 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   );
 }
 
-function validityJudgmentAccentClass(kind: ValidityApplicationGuideKind | ValidityScaleStatus): string {
-  if (kind === 'normal') return 'text-emerald-400';
-  if (kind === 'caution') return 'text-amber-400';
-  if (kind === 'invalid') return 'text-rose-400';
-  return 'text-slate-400';
-}
-
 function ValidityStatusApplicationGuide() {
   return (
     <div className="mb-4 space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-xs leading-relaxed text-slate-400 ring-1 ring-white/10">
@@ -80,7 +69,7 @@ function ValidityStatusApplicationGuide() {
         {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (
           <li key={item.kind}>
             {item.label ? (
-              <span className={`font-semibold ${validityJudgmentAccentClass(item.kind)}`}>
+              <span className={`font-semibold ${egoOkValidityJudgmentAccentClass(item.kind)}`}>
                 {item.icon} {item.label}
                 <span className="font-normal text-slate-500"> · </span>
               </span>

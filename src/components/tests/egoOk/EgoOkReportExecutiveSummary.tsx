@@ -34,6 +34,10 @@ import type { ClientInfo } from '@/components/tests/MbtiProClientInfo';
 import { egoOkGenderToLabel } from '@/lib/egoOkTestGender';
 import type { EgoOkValidityProfile, ValidityScaleStatus } from '@/lib/egoOkValidity';
 import {
+  egoOkValidityOverallBadgeClass,
+  egoOkValidityStatusBadgeClass,
+} from '@/lib/egoOkValidityStatusStyle';
+import {
   Cell,
   Pie,
   PieChart,
@@ -132,15 +136,10 @@ function validityStatusKo(status: ValidityScaleStatus): string {
 
 function validityStatusRingColor(status: ValidityScaleStatus): string {
   if (status === 'normal') return '#10b981';
-  if (status === 'caution') return '#f59e0b';
-  return '#f43f5e';
+  if (status === 'caution') return '#facc15';
+  return '#ef4444';
 }
 
-function validityStatusBadgeClass(status: ValidityScaleStatus): string {
-  if (status === 'normal') return 'bg-emerald-50 text-emerald-800 ring-emerald-200';
-  if (status === 'caution') return 'bg-amber-50 text-amber-900 ring-amber-200';
-  return 'bg-rose-50 text-rose-800 ring-rose-200';
-}
 
 const VALIDITY_DONUT_SHORT_TITLE: Record<'imc' | 'lie' | 'infreq' | 'vrin', string> = {
   imc: '성실도',
@@ -234,7 +233,7 @@ function ValidityDonutRing({ item }: { item: ValidityDonutItem }) {
         </div>
       </div>
       <span
-        className={`mt-0.5 inline-flex rounded px-1 py-px text-[8px] font-bold ring-1 sm:text-[9px] ${validityStatusBadgeClass(item.status)}`}
+        className={`mt-0.5 inline-flex rounded px-1 py-px text-[8px] font-bold ring-1 sm:text-[9px] ${egoOkValidityStatusBadgeClass(item.status)}`}
       >
         {validityStatusKo(item.status)}
       </span>
@@ -254,12 +253,7 @@ function ValiditySummaryDonuts({ validity }: { validity: EgoOkValidityProfile })
 }
 
 function ValidityTrafficBadge({ overall }: { overall: 'normal' | 'caution' | 'invalid' | undefined }) {
-  const styles =
-    overall === 'invalid'
-      ? 'bg-rose-50 text-rose-800 ring-rose-200'
-      : overall === 'caution'
-        ? 'bg-amber-50 text-amber-900 ring-amber-200'
-        : 'bg-emerald-50 text-emerald-800 ring-emerald-200';
+  const styles = egoOkValidityOverallBadgeClass(overall);
   const label =
     overall === 'invalid' ? '주의 · 재검토' : overall === 'caution' ? '일부 주의' : '신뢰 가능';
   return (

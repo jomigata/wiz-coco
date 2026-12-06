@@ -18,14 +18,14 @@ import type { EgoOkValidityProfile, ValidityTraffic } from '@/lib/egoOkValidity'
 
 function statusFill(status: 'normal' | 'caution' | 'invalid'): string {
   if (status === 'normal') return '#34d399';
-  if (status === 'caution') return '#fbbf24';
-  return '#fb7185';
+  if (status === 'caution') return '#facc15';
+  return '#ef4444';
 }
 
 function overallRingStroke(overall: ValidityTraffic): string {
   if (overall === 'normal') return '#34d399';
-  if (overall === 'caution') return '#fbbf24';
-  return '#fb7185';
+  if (overall === 'caution') return '#facc15';
+  return '#ef4444';
 }
 
 function overallLabel(overall: ValidityTraffic): string {
