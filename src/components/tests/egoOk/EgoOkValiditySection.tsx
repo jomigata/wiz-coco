@@ -1,6 +1,6 @@
 'use client';
 
-import EgoOkValidityOverviewChart from '@/components/tests/egoOk/EgoOkValidityOverviewChart';
+import EgoOkValidityTabChart from '@/components/tests/egoOk/EgoOkValidityTabChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   buildValidityScaleDisplayRows,
@@ -85,7 +85,7 @@ function ValidityStatusApplicationGuide() {
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <EgoOkValidityOverviewChart validity={validity} showPercents={false} />
+      <EgoOkValidityTabChart validity={validity} />
       <div className="min-w-0 flex-1 space-y-2 sm:pl-2">
         <p className="text-base font-semibold text-slate-100">
           <span className={trafficColor(validity.overall)}>
