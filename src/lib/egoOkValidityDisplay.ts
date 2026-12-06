@@ -203,7 +203,7 @@ function lieResultDetail(validity: EgoOkValidityProfile): string {
   const { status } = validity.lie;
   if (is99) {
     if (status === 'normal') {
-      return '짜증·피곤함·서운함 같은 일상 감정을 편하게 인정한 솔직한 응답으로 보입니다. 편안하게 결과를 참고하셔도 됩니다.';
+      return '일상 감정을 편하게 인정한 솔직한 응답으로 보입니다. 편안하게 결과를 참고하셔도 됩니다.';
     }
     return '흔한 감정·경험을 없다고 한 응답이 있어, 나를 좋게 보이려 한 패턴이 의심됩니다. 성격 점수는 조건부로 해석합니다.';
   }
