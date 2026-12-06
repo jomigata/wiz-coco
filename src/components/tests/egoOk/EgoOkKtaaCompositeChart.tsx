@@ -891,32 +891,32 @@ export default function EgoOkKtaaCompositeChart({
         plotBox={plotBox}
         className={compact ? 'px-0.5 pb-1 pt-0.5' : `pb-2 ${BOTTOM_TRAIT_TO_CODE_GAP}`}
       >
-        {columns.map((col, index) => {
-          const isA = col.id === 'A';
-          return (
-            <div
-              key={`${col.id}-code`}
-              className={`flex items-center justify-center ${
-                index < columns.length - 1 ? columnDividerClass : ''
+        {columns.map((col, index) => (
+          <div
+            key={`${col.id}-code`}
+            className={`flex items-center justify-center ${
+              index < columns.length - 1 ? columnDividerClass : ''
+            }`}
+          >
+            <span
+              className={`rounded border border-sky-500 font-bold ${
+                compact ? 'px-1 py-px text-[9px]' : 'px-2 py-0.5 text-xs'
               }`}
             >
-              <span
-                className={`rounded border font-bold ${
-                  compact
-                    ? `px-1 py-px text-[9px] ${isA ? 'border-sky-500 text-sky-700' : 'border-red-400 text-red-600'}`
-                    : `px-2 py-0.5 text-xs ${isA ? 'border-sky-500 text-sky-700' : 'border-red-400 text-red-600'}`
-                }`}
-              >
+              <span className="text-sky-700" style={{ color: EGO_TOTAL_BOX_STROKE }}>
                 {col.codeLabel}
-                {col.okTag ? (
-                  <span className={`ml-0.5 font-semibold ${compact ? 'text-[8px]' : 'text-[10px]'}`}>
-                    ({col.okTag})
-                  </span>
-                ) : null}
               </span>
-            </div>
-          );
-        })}
+              {col.okTag ? (
+                <span
+                  className={`ml-0.5 font-semibold ${compact ? 'text-[8px]' : 'text-[10px]'}`}
+                  style={{ color: OK_LINE_COLOR }}
+                >
+                  ({col.okTag})
+                </span>
+              ) : null}
+            </span>
+          </div>
+        ))}
       </KtaaPlotLabelColumns>
 
       {!compact ? (
@@ -959,11 +959,26 @@ export default function EgoOkKtaaCompositeChart({
           </li>
         </ol>
         <p className="border-t border-sky-200 pt-2 text-gray-700">
-          <span className="font-bold text-red-600">CP</span> (비판적·지배적 / 느슨함) ·{' '}
-          <span className="font-bold text-red-600">NP</span> (과보호·헌신적 / 방임적) ·{' '}
-          <span className="font-bold text-sky-700">A</span> (기계적·현실적 / 즉흥적) ·{' '}
-          <span className="font-bold text-red-600">FC</span> (개구쟁이·개방적 / 폐쇄적) ·{' '}
-          <span className="font-bold text-red-600">AC</span> (자기비하·의존적 / 독단적)
+          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+            CP
+          </span>{' '}
+          (비판적·지배적 / 느슨함) ·{' '}
+          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+            NP
+          </span>{' '}
+          (과보호·헌신적 / 방임적) ·{' '}
+          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+            A
+          </span>{' '}
+          (기계적·현실적 / 즉흥적) ·{' '}
+          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+            FC
+          </span>{' '}
+          (개구쟁이·개방적 / 폐쇄적) ·{' '}
+          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+            AC
+          </span>{' '}
+          (자기비하·의존적 / 독단적)
         </p>
       </div>
       ) : null}
