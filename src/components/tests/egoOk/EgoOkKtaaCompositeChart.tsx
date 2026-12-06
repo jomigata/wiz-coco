@@ -45,18 +45,19 @@ const RECOMMENDED_REFERENCE_LINE = {
 
 function CompositeChartTitleRecommendedLegend() {
   return (
-    <span className="ml-2 font-normal text-gray-500">
-      ( 243+ 권장구간 :{' '}
+    <span className="ml-2 inline-block text-xs font-normal leading-snug text-gray-500">
+      (
       <span
-        className="inline-block align-middle"
+        className="mx-1 inline-block align-middle"
         style={{
-          width: '1.75rem',
+          width: '1.5rem',
           borderBottom: `2.5px dashed ${RECOMMENDED_LINE_COLOR}`,
           marginBottom: '0.2em',
         }}
         aria-hidden
-      />{' '}
-      )
+      />
+      분홍 점선은 <span className="font-semibold text-gray-600">243+</span> 에너지{' '}
+      <span className="font-semibold text-gray-600">B−~B+</span> 권장구간의 상·하한)
     </span>
   );
 }
@@ -951,7 +952,7 @@ export default function EgoOkKtaaCompositeChart({
             />
             . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
             분홍 점선은 243+ 플러스{' '}
-            <strong>권장 구간(4~6단계)</strong> 하한·상한(
+            <strong>권장 에너지 B−~B+ (4~6단계)</strong>의 상·하한(
             {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점)입니다.
             {!genderProvided ? (
               <span className="text-gray-600"> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>
