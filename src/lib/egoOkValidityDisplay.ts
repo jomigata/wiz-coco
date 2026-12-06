@@ -42,12 +42,37 @@ function bandRange(status: ValidityScaleStatus): [number, number] {
   return [14, 39];
 }
 
+export type ValidityApplicationGuideKind = 'normal' | 'caution' | 'invalid' | 'retest';
+
 /** 최상단 — 정상·주의·무효 검사 적용 요약 */
-export const VALIDITY_STATUS_APPLICATION_LINES = [
-  '● 정상: 응답 품질이 충분합니다. 성격·오케이 결과를 그대로 해석합니다. (지표별 참고 % 대략 91~98)',
-  '▲ 주의: 일부 패턴이 특이합니다. 컨디션·응답 습관을 함께 보며 조건부로 해석합니다. (참고 % 대략 81~89)',
-  '■ 무효: 신뢰하기 어렵습니다. 이번 프로파일 해석은 보류하고 재검사·상담을 권합니다. (참고 % 대략 14~39)',
-  '괄호 속 %는 문항 수가 적은 지표 특성을 반영한 참고 신뢰도이며, 임상 컷이 아닙니다.',
+export const VALIDITY_STATUS_APPLICATION_ITEMS: readonly {
+  kind: ValidityApplicationGuideKind;
+  icon?: string;
+  label?: string;
+  body: string;
+}[] = [
+  {
+    kind: 'normal',
+    icon: '●',
+    label: '정상',
+    body: '응답 품질이 충분합니다. 성격·오케이 결과를 그대로 해석합니다.',
+  },
+  {
+    kind: 'caution',
+    icon: '▲',
+    label: '주의',
+    body: '일부 패턴이 특이합니다. 컨디션·응답 습관을 함께 보며 조건부로 해석합니다.',
+  },
+  {
+    kind: 'invalid',
+    icon: '■',
+    label: '무효',
+    body: '신뢰하기 어렵습니다. 이번 프로파일 해석은 보류하고 재검사·상담을 권합니다.',
+  },
+  {
+    kind: 'retest',
+    body: '성실도·바람직성·비전형·일관성 네 지표 중 하나라도 무효이면, 종합 판정과 관계없이 재검사를 권합니다.',
+  },
 ] as const;
 
 function scaleQualityRatio(id: ValidityScaleId, validity: EgoOkValidityProfile): number {

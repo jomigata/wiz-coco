@@ -4,7 +4,8 @@ import EgoOkValidityOverviewChart from '@/components/tests/egoOk/EgoOkValidityOv
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   buildValidityScaleDisplayRows,
-  VALIDITY_STATUS_APPLICATION_LINES,
+  VALIDITY_STATUS_APPLICATION_ITEMS,
+  type ValidityApplicationGuideKind,
   validityOverallBlurb,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
@@ -63,13 +64,28 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   );
 }
 
+function validityGuideKindClass(kind: ValidityApplicationGuideKind): string {
+  if (kind === 'normal') return 'text-emerald-400';
+  if (kind === 'caution') return 'text-amber-400';
+  if (kind === 'invalid') return 'text-rose-400';
+  return 'text-slate-400';
+}
+
 function ValidityStatusApplicationGuide() {
   return (
     <div className="mb-4 space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-xs leading-relaxed text-slate-400 ring-1 ring-white/10">
       <p className="font-semibold text-slate-300">판정 적용 안내</p>
-      <ul className="space-y-1">
-        {VALIDITY_STATUS_APPLICATION_LINES.map((line) => (
-          <li key={line}>{line}</li>
+      <ul className="space-y-1.5">
+        {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (
+          <li key={item.kind}>
+            {item.label ? (
+              <span className={`font-semibold ${validityGuideKindClass(item.kind)}`}>
+                {item.icon} {item.label}
+                <span className="font-normal text-slate-500"> · </span>
+              </span>
+            ) : null}
+            <span className="text-slate-400">{item.body}</span>
+          </li>
         ))}
       </ul>
     </div>
