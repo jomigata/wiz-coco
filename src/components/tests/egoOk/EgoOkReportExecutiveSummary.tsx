@@ -145,7 +145,7 @@ function validityStatusBadgeClass(status: ValidityScaleStatus): string {
 const VALIDITY_DONUT_SHORT_TITLE: Record<'imc' | 'lie' | 'infreq' | 'vrin', string> = {
   imc: '성실도',
   lie: '바람직성',
-  infreq: '비전형',
+  infreq: '현실감',
   vrin: '일관성',
 };
 

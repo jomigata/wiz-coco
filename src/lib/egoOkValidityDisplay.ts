@@ -12,7 +12,7 @@ export type ValidityScaleId = 'imc' | 'lie' | 'infreq' | 'vrin';
 export const VALIDITY_SCALE_SHORT_LABEL: Record<ValidityScaleId, string> = {
   imc: '성실도',
   lie: '바람직성',
-  infreq: '비전형',
+  infreq: '현실감',
   vrin: '일관성',
 };
 
@@ -71,7 +71,7 @@ export const VALIDITY_STATUS_APPLICATION_ITEMS: readonly {
   },
   {
     kind: 'retest',
-    body: '성실도·바람직성·비전형·일관성 네 지표 중 하나라도 무효이면, 종합 판정과 관계없이 재검사를 권합니다.',
+    body: '성실도·바람직성·현실감·일관성 네 지표 중 하나라도 무효이면, 종합 판정과 관계없이 재검사를 권합니다.',
   },
 ] as const;
 
@@ -180,12 +180,12 @@ const SCALE_PURPOSE: Record<ValidityScaleId, string> = {
     ? '검사에 집중해 문항을 읽었는지, 누구나 겪는 일상 경험을 지나치게 부정하지 않았는지 보는 지표입니다.'
     : '지시문을 따랐는지 봐, 무성의·끝까지 읽지 않은 응답을 걸러냅니다.',
   lie: is99
-    ? '나를 지나치게 좋은 사람처럼 보이려 하거나, 흔한 짜증·게으름·서운함까지 「전혀 없다」고 한 경향을 봅니다.'
+    ? '나를 지나치게 좋은 사람처럼 보이려 하거나, 흔한 짜증·게으름·서운함 등의 솔직함의 경향을 봅니다.'
     : '사회적으로 바람직한 모습만 드러내려 한 정도를 봅니다.',
   infreq: is99
-    ? '감정이 거의 없거나 실수가 전혀 없다는 식, 현실과 동떨어진 진술에 동의했는지 봅니다.'
+    ? '지나치게 완벽하거나 남들과 다른 드문 경험만 고르지 않았는지, 현실과 동떨어진 답에 무리하게 동의하지 않았는지 넓게 봅니다.'
     : '매우 드물거나 과장된 반응을 골랐는지 봅니다.',
-  vrin: '서로 반대되는 성격·태도 문항에 동시에 「매우 그렇다」고 답했는지 봐, 답의 일관성을 확인합니다.',
+  vrin: '서로 반대되는 성격·태도 문항들에서 답변이 일관성을 유지하는지를 확인합니다.',
 };
 
 function imcResultDetail(validity: EgoOkValidityProfile): string {
@@ -203,7 +203,7 @@ function lieResultDetail(validity: EgoOkValidityProfile): string {
   const { status } = validity.lie;
   if (is99) {
     if (status === 'normal') {
-      return '솔직한 범위로 보이며, 자신을 과도하게 미화했다고 보기 어렵습니다.';
+      return '짜증·피곤함·서운함 같은 일상 감정을 편하게 인정한 솔직한 응답으로 보입니다. 편안하게 결과를 참고하셔도 됩니다.';
     }
     return '흔한 감정·경험을 없다고 한 응답이 있어, 나를 좋게 보이려 한 패턴이 의심됩니다. 성격 점수는 조건부로 해석합니다.';
   }
@@ -220,12 +220,12 @@ function infreqResultDetail(validity: EgoOkValidityProfile): string {
   const { status } = validity.infreq;
   if (is99) {
     if (status === 'normal') {
-      return '지나친 완벽·비현실 진술이 두드러지지 않아, 일반적인 범위로 보입니다.';
+      return '대부분 사람이 겪을 법한 수준의 답으로 보이며, 현실과 크게 어긋난 과장은 두드러지지 않습니다.';
     }
     if (status === 'caution') {
-      return '비현실적·과장된 진술에 동의한 부분이 있어, 무작위·과장 응답 여부를 함께 살펴볼 필요가 있습니다.';
+      return '현실과 맞지 않게 과하게 동의한 부분이 있어, 무작위·과장 응답 여부를 함께 살펴볼 필요가 있습니다.';
     }
-    return '응답이 실제와 크게 다를 수 있습니다. 상담·재검사를 권합니다.';
+    return '실제 경험과 거리가 먼 답이 많을 수 있습니다. 상담·재검사를 권합니다.';
   }
   if (status === 'normal') {
     return '특이 반응이 두드러지지 않습니다.';
@@ -243,12 +243,12 @@ function vrinResultDetail(validity: EgoOkValidityProfile): string {
       ? ` 불일치 주제: ${mismatchThemes.map((t) => `「${t}」`).join(', ')}.`
       : '';
   if (status === 'normal') {
-    return '반대 성향을 동시에 강하게 인정한 패턴이 없어, 답이 서로 크게 모순되지 않습니다.';
+    return '반대되는 문항들 사이에서도 답이 서로 맞게 이어져, 응답 일관성이 잘 유지된 것으로 보입니다.';
   }
   if (status === 'caution') {
-    return `서로 맞지 않는 답을 함께 고른 패턴이 있습니다.${themeText} 컨디션·속도를 점검하며 조건부 해석합니다.`;
+    return `반대되는 문항에서 답이 엇갈려 일관성이 흔들린 부분이 있습니다.${themeText} 컨디션·속도를 점검하며 조건부 해석합니다.`;
   }
-  return `모순된 강한 동의가 많습니다.${themeText} 이번 프로파일 전반의 신뢰를 낮춥니다.`;
+  return `반대 문항에 동시에 강하게 맞장구친 등 일관성이 크게 깨진 패턴이 보입니다.${themeText} 이번 프로파일 전반의 신뢰를 낮춥니다.`;
 }
 
 const RESULT_DETAIL: Record<ValidityScaleId, (v: EgoOkValidityProfile) => string> = {
