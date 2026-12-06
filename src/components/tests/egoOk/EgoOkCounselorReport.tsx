@@ -1186,9 +1186,9 @@ export default function EgoOkCounselorReport({
       },
       {
         id: 'scale-90',
-        label: '90문항 척도별 분석',
-        short: '90문항',
-        description: '대·중·소분류 · CP~I± 점수 · 문항 번호',
+        label: '척도별 특징',
+        short: '척도',
+        description: '이고·오케이 소척도 점수 · 척도기준 · 활용 요약',
         panel: <EgoOkReportScaleBreakdownSection report={report} />,
       },
       {
