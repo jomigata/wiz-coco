@@ -52,8 +52,9 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
           <div className="min-w-0 space-y-2 text-sm leading-relaxed">
             <p className="text-slate-200">{row.purpose}</p>
             <p className="rounded-lg bg-white/5 px-2.5 py-2 text-slate-300 ring-1 ring-white/10">
-              <span className="font-semibold text-sky-200/90">
-                이번 결과 · ({row.trustPercent}%){' '}
+              <span className="font-semibold text-slate-300">이번 결과 · </span>
+              <span className={`font-semibold ${validityJudgmentAccentClass(row.status)}`}>
+                ({row.trustPercent}%){' '}
               </span>
               {row.resultDetail}
             </p>
@@ -64,7 +65,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   );
 }
 
-function validityGuideKindClass(kind: ValidityApplicationGuideKind): string {
+function validityJudgmentAccentClass(kind: ValidityApplicationGuideKind | ValidityScaleStatus): string {
   if (kind === 'normal') return 'text-emerald-400';
   if (kind === 'caution') return 'text-amber-400';
   if (kind === 'invalid') return 'text-rose-400';
@@ -79,7 +80,7 @@ function ValidityStatusApplicationGuide() {
         {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (
           <li key={item.kind}>
             {item.label ? (
-              <span className={`font-semibold ${validityGuideKindClass(item.kind)}`}>
+              <span className={`font-semibold ${validityJudgmentAccentClass(item.kind)}`}>
                 {item.icon} {item.label}
                 <span className="font-normal text-slate-500"> · </span>
               </span>
