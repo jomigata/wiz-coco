@@ -45,19 +45,24 @@ const RECOMMENDED_REFERENCE_LINE = {
 
 function CompositeChartTitleRecommendedLegend() {
   return (
-    <span className="ml-2 inline-block text-xs font-normal leading-snug text-gray-500">
+    <span className="ml-2 inline-block text-xs font-normal leading-snug text-gray-600">
       (
-      <span
-        className="mx-1 inline-block align-middle"
-        style={{
-          width: '1.5rem',
-          borderBottom: `2.5px dashed ${RECOMMENDED_LINE_COLOR}`,
-          marginBottom: '0.2em',
-        }}
-        aria-hidden
-      />
-      분홍 점선은 <span className="font-semibold text-gray-600">243+ 패턴</span>의 권장구간{' '}
-      <span className="font-semibold text-gray-600">B−~B+</span> 상·하한선)
+      <span className="inline-flex flex-wrap items-baseline gap-x-1">
+        <span
+          className="mx-0.5 inline-block align-middle"
+          style={{
+            width: '1.5rem',
+            borderBottom: `2.5px dashed ${RECOMMENDED_LINE_COLOR}`,
+            marginBottom: '0.2em',
+          }}
+          aria-hidden
+        />
+        <span className="rounded-sm bg-gray-200/90 px-1.5 py-0.5 font-medium text-gray-700">
+          분홍 점선은 243+ 패턴의 권장구간 B+-
+        </span>
+        <span className="text-gray-600">상·하한선</span>
+      </span>
+      )
     </span>
   );
 }
@@ -951,7 +956,7 @@ export default function EgoOkKtaaCompositeChart({
               style={{ background: ZONE_PINK }}
             />
             . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
-            분홍 점선은 243+ 패턴의 권장구간 <strong>B−~B+</strong> 상·하한선(
+            분홍 점선은 243+ 패턴의 권장구간 <strong>B+-</strong> 상·하한선(
             {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점 · 4~6단계)입니다.
             {!genderProvided ? (
               <span className="text-gray-600"> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>
