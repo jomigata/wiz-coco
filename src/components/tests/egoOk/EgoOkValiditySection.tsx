@@ -85,7 +85,7 @@ function ValidityStatusApplicationGuide() {
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <EgoOkValidityOverviewChart validity={validity} />
+      <EgoOkValidityOverviewChart validity={validity} showPercents={false} />
       <div className="min-w-0 flex-1 space-y-2 sm:pl-2">
         <p className="text-base font-semibold text-slate-100">
           <span className={trafficColor(validity.overall)}>

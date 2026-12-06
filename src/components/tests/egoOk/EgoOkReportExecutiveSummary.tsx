@@ -32,15 +32,9 @@ import EgoOkReportCstBridgeSection from '@/components/tests/egoOk/EgoOkReportCst
 import { Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
 import type { ClientInfo } from '@/components/tests/MbtiProClientInfo';
 import { egoOkGenderToLabel } from '@/lib/egoOkTestGender';
-import type { EgoOkValidityProfile, ValidityScaleStatus } from '@/lib/egoOkValidity';
+import EgoOkValidityOverviewChart from '@/components/tests/egoOk/EgoOkValidityOverviewChart';
+import { egoOkValidityOverallBadgeClass } from '@/lib/egoOkValidityStatusStyle';
 import {
-  egoOkValidityOverallBadgeClass,
-  egoOkValidityStatusBadgeClass,
-} from '@/lib/egoOkValidityStatusStyle';
-import {
-  Cell,
-  Pie,
-  PieChart,
   Radar,
   RadarChart,
   PolarGrid,
@@ -115,139 +109,6 @@ function Pattern243Block({ patternCode, plus }: { patternCode: string; plus: Pat
           <Pattern243PlusCode plus={plus} letterClassName="text-xl font-extrabold text-violet-900" />
         </p>
       </div>
-    </div>
-  );
-}
-
-type ValidityDonutItem = {
-  id: string;
-  title: string;
-  scoreText: string;
-  acquired: number;
-  total: number;
-  status: ValidityScaleStatus;
-};
-
-function validityStatusKo(status: ValidityScaleStatus): string {
-  if (status === 'normal') return '정상';
-  if (status === 'caution') return '주의';
-  return '무효';
-}
-
-function validityStatusRingColor(status: ValidityScaleStatus): string {
-  if (status === 'normal') return '#10b981';
-  if (status === 'caution') return '#facc15';
-  return '#ef4444';
-}
-
-
-const VALIDITY_DONUT_SHORT_TITLE: Record<'imc' | 'lie' | 'infreq' | 'vrin', string> = {
-  imc: '성실도',
-  lie: '바람직성',
-  infreq: '현실감',
-  vrin: '일관성',
-};
-
-function buildValidityDonutItems(validity: EgoOkValidityProfile): ValidityDonutItem[] {
-  return [
-    {
-      id: 'imc',
-      title: VALIDITY_DONUT_SHORT_TITLE.imc,
-      scoreText: `${validity.imc.failCount} / 2`,
-      acquired: validity.imc.failCount,
-      total: 2,
-      status: validity.imc.status,
-    },
-    {
-      id: 'lie',
-      title: VALIDITY_DONUT_SHORT_TITLE.lie,
-      scoreText: `${validity.lie.raw} / ${validity.lie.max}`,
-      acquired: validity.lie.raw,
-      total: validity.lie.max,
-      status: validity.lie.status,
-    },
-    {
-      id: 'infreq',
-      title: VALIDITY_DONUT_SHORT_TITLE.infreq,
-      scoreText: `${validity.infreq.raw} / ${validity.infreq.max}`,
-      acquired: validity.infreq.raw,
-      total: validity.infreq.max,
-      status: validity.infreq.status,
-    },
-    {
-      id: 'vrin',
-      title: VALIDITY_DONUT_SHORT_TITLE.vrin,
-      scoreText: `${validity.vrin.mismatchPairs} / ${validity.vrin.maxPairs}`,
-      acquired: validity.vrin.mismatchPairs,
-      total: validity.vrin.maxPairs,
-      status: validity.vrin.status,
-    },
-  ];
-}
-
-function ValidityDonutRing({ item }: { item: ValidityDonutItem }) {
-  const total = Math.max(item.total, 1);
-  const acquired = Math.min(Math.max(item.acquired, 0), total);
-  const rest = total - acquired;
-  const ringColor = validityStatusRingColor(item.status);
-  const pieData =
-    acquired <= 0
-      ? [{ key: 'rest', value: total }]
-      : rest <= 0
-        ? [{ key: 'acquired', value: total }]
-        : [
-            { key: 'acquired', value: acquired },
-            { key: 'rest', value: rest },
-          ];
-
-  return (
-    <div className="flex min-w-0 flex-col items-center rounded-lg bg-white/80 px-0.5 py-1 ring-1 ring-slate-100">
-      <p className="line-clamp-2 text-center text-[8px] font-bold leading-tight text-slate-700 sm:text-[9px]">
-        {item.title}
-      </p>
-      <div className="relative mx-auto aspect-square w-full max-w-[3.75rem] sm:max-w-[4.25rem]">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-            <Pie
-              data={pieData}
-              dataKey="value"
-              cx="50%"
-              cy="50%"
-              innerRadius="52%"
-              outerRadius="92%"
-              startAngle={90}
-              endAngle={-270}
-              stroke="none"
-              isAnimationActive={false}
-            >
-              {pieData.map((slice) => (
-                <Cell key={slice.key} fill={slice.key === 'acquired' ? ringColor : '#e2e8f0'} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="font-mono text-[10px] font-bold leading-none tabular-nums text-slate-800 sm:text-[11px]">
-            {item.scoreText}
-          </span>
-        </div>
-      </div>
-      <span
-        className={`mt-0.5 inline-flex rounded px-1 py-px text-[8px] font-bold ring-1 sm:text-[9px] ${egoOkValidityStatusBadgeClass(item.status)}`}
-      >
-        {validityStatusKo(item.status)}
-      </span>
-    </div>
-  );
-}
-
-function ValiditySummaryDonuts({ validity }: { validity: EgoOkValidityProfile }) {
-  const items = buildValidityDonutItems(validity);
-  return (
-    <div className="mt-2 grid grid-cols-4 gap-0.5 sm:gap-1">
-      {items.map((item) => (
-        <ValidityDonutRing key={item.id} item={item} />
-      ))}
     </div>
   );
 }
@@ -484,7 +345,11 @@ export default function EgoOkReportExecutiveSummary({
               {report.validity.overallSummary}
             </p>
           ) : null}
-          {report.validity ? <ValiditySummaryDonuts validity={report.validity} /> : null}
+          {report.validity ? (
+            <div className="mt-2 rounded-lg bg-slate-50/90 px-2 py-2 ring-1 ring-slate-200">
+              <EgoOkValidityOverviewChart validity={report.validity} variant="light" showPercents />
+            </div>
+          ) : null}
         </SummaryShell>
 
         <SummaryShell title="KTAA 종합 그래프" targetTabId="ktaa">
