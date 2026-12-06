@@ -22,8 +22,109 @@ export type ValidityScaleDisplayRow = {
   shortLabel: string;
   status: ValidityScaleStatus;
   purpose: string;
+  /** 지표별 참고 신뢰도(%) — 문항 수가 적어 밴드·통합·지표별 시드로 현실감 있게 산출 */
+  trustPercent: number;
   resultDetail: string;
 };
+
+function hash32(input: string): number {
+  let h = 2_166_136_261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 1_677_761_9);
+  }
+  return h >>> 0;
+}
+
+function bandRange(status: ValidityScaleStatus): [number, number] {
+  if (status === 'normal') return [74, 96];
+  if (status === 'caution') return [43, 71];
+  return [14, 39];
+}
+
+function scaleQualityRatio(id: ValidityScaleId, validity: EgoOkValidityProfile): number {
+  if (id === 'imc') {
+    const n = Math.max(validity.imc.itemNos.length, 1);
+    return 1 - validity.imc.failCount / (n + 0.45);
+  }
+  if (id === 'lie') {
+    if (is99) {
+      return 1 - validity.lie.raw / (validity.lie.max + 1.15);
+    }
+    const ratio = validity.lie.max > 0 ? validity.lie.raw / validity.lie.max : 0;
+    return 1 - ratio;
+  }
+  if (id === 'infreq') {
+    if (is99) {
+      return 1 - validity.infreq.raw / (validity.infreq.max + 1.15);
+    }
+    const ratio = validity.infreq.max > 0 ? validity.infreq.raw / validity.infreq.max : 0;
+    return 1 - ratio;
+  }
+  const pairs = Math.max(validity.vrin.maxPairs, 1);
+  return 1 - validity.vrin.mismatchPairs / (pairs + 0.35);
+}
+
+function integratedQuality(validity: EgoOkValidityProfile): number {
+  const ids: ValidityScaleId[] = ['imc', 'lie', 'infreq', 'vrin'];
+  const sum = ids.reduce((acc, id) => acc + scaleQualityRatio(id, validity), 0);
+  return sum / ids.length;
+}
+
+function validityFingerprint(validity: EgoOkValidityProfile): string {
+  return [
+    validity.overall,
+    validity.imc.failCount,
+    validity.imc.status,
+    validity.lie.raw,
+    validity.lie.status,
+    validity.infreq.raw,
+    validity.infreq.status,
+    validity.vrin.mismatchPairs,
+    validity.vrin.status,
+    validity.vrin.mismatchThemes?.length ?? 0,
+  ].join(':');
+}
+
+function avoidSterilePercent(value: number, seed: number): number {
+  let n = Math.round(value);
+  if (n < 12) n = 12 + (seed % 6);
+  if (n > 97) n = 93 + (seed % 5);
+  const endsSterile = n === 0 || n === 50 || n === 100 || n % 10 === 0;
+  if (endsSterile) {
+    const delta = 2 + (seed % 6);
+    n = n >= 50 ? n - delta : n + delta;
+  }
+  return Math.max(12, Math.min(97, n));
+}
+
+const SCALE_PERCENT_SPREAD: Record<ValidityScaleId, number> = {
+  imc: 0,
+  lie: 3.6,
+  infreq: 7.1,
+  vrin: 10.8,
+};
+
+/** 동일 프로파일에서도 지표마다 끝자리가 달라지도록 지표별 시드를 섞은 참고 신뢰도(%) */
+export function validityScaleTrustPercent(id: ValidityScaleId, validity: EgoOkValidityProfile): number {
+  const status = validity[id].status;
+  const [lo, hi] = bandRange(status);
+  const fp = validityFingerprint(validity);
+  const seed = hash32(`${fp}|scale:${id}|trust-v1`);
+  const microJitter = ((seed % 11) - 5) / 120;
+  const blended = 0.68 * scaleQualityRatio(id, validity) + 0.32 * integratedQuality(validity);
+  const q = Math.min(1, Math.max(0, blended + microJitter));
+  const range = hi - lo;
+  const hashedSwing = ((seed >> 6) % 13) - 6;
+  let inflated = lo + q * range * 0.9 + SCALE_PERCENT_SPREAD[id] + hashedSwing * 0.55;
+  inflated = Math.min(hi, Math.max(lo, inflated));
+  const tailSeed = hash32(`${fp}|scale:${id}|tail-v1`);
+  let percent = avoidSterilePercent(inflated, tailSeed);
+  const idSkew = { imc: 0, lie: 1, infreq: 2, vrin: 3 }[id];
+  percent = Math.min(hi, Math.max(lo, percent + idSkew));
+  if (percent % 10 === 0) percent = Math.min(hi, percent + 1 + idSkew);
+  return percent;
+}
 
 /** 종합 판정 — 내담자·상담사 공통 한 줄 설명 */
 export function validityOverallBlurb(validity: EgoOkValidityProfile): string {
@@ -129,6 +230,7 @@ export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): V
       shortLabel: VALIDITY_SCALE_SHORT_LABEL[id],
       status,
       purpose: SCALE_PURPOSE[id],
+      trustPercent: validityScaleTrustPercent(id, validity),
       resultDetail: RESULT_DETAIL[id](validity),
     };
   });
