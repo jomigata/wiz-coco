@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
-import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusCode, Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
 import { rawScoreToPlus243Tier, type Plus243Letter, type Plus243Tier } from '@/lib/egogram243Plus';
 import {
   buildEgoScaleTraitBullets,
@@ -262,9 +262,13 @@ export default function EgoOkReportScaleBreakdownSection({
       {!embedded ? (
         <header className="border-b border-white/10 pb-3">
           <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">척도별 특징</h2>
-          <p className="mt-1 text-sm text-slate-400">
-            243 패턴 {report.patternCode} · 243+ {report.pattern243Plus.codeLabel} — 긍·부 비교와 패턴·척도 해석을 함께
-            봅니다.
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-slate-400">
+            <span>243 패턴 {report.patternCode}</span>
+            <span className="inline-flex items-baseline gap-1.5">
+              <span>243+</span>
+              <Pattern243PlusCode plus={report.pattern243Plus} letterClassName="text-sm text-slate-200" />
+            </span>
+            <span>— 긍·부 비교와 패턴·척도 해석을 함께 봅니다.</span>
           </p>
         </header>
       ) : null}

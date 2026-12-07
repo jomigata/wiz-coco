@@ -1,6 +1,6 @@
 /**
  * 243Plus(+) 9단계 — docs/internal-materials/ego-ok/README.md · plus243-tiers.json
- * 합계 10~50: A9(46~50) … C1(10~14) — UI 표기는 A9,A8,A7,B6,B5,B4,C3,C2,C1
+ * 합계 10~50 → 9단계. 표기: 문자(A/B/C) + 지수(1·4·7 −, 2·5·8 ○, 3·6·9 +). 예: B4단계 → B−
  */
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -13,8 +13,10 @@ export type Plus243Tier = {
   letter: Plus243Letter;
   degree: Plus243Degree;
   stage: Plus243Stage;
-  /** 243+플러스 9단계 표기 (예: A9, B5, C1) */
+  /** 243+플러스 패턴 표기 (예: A+, B°, C−) */
   label: string;
+  /** 내부·자료 대응용 숫자 단계 표기 (예: A9, B5) */
+  digitLabel: string;
   min: number;
   max: number;
 };
@@ -39,10 +41,6 @@ const TIER_DEFS: Array<{
 
 export const EGO_SCALE_PATTERN_ORDER: EgoScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
-export function formatPlus243NineStageLabel(tier: Pick<Plus243Tier, 'letter' | 'stage'>): string {
-  return `${tier.letter}${tier.stage}`;
-}
-
 export function rawScoreToPlus243Tier(raw: number): Plus243Tier {
   const clamped = Math.min(50, Math.max(10, Math.round(raw)));
   const hit = TIER_DEFS.find((t) => clamped >= t.min && clamped <= t.max);
@@ -51,15 +49,16 @@ export function rawScoreToPlus243Tier(raw: number): Plus243Tier {
     letter: def.letter,
     degree: def.degree,
     stage: def.stage,
-    label: formatPlus243NineStageLabel(def),
+    label: formatPlus243PatternLabel(def),
+    digitLabel: formatPlus243NineStageDigitLabel(def),
     min: def.min,
     max: def.max,
   };
 }
 
-/** 243+ 플러스 9단계 표기 (A9 … C1) */
+/** 243+ 연속 패턴 문자열 (예: B−A−C+B+B°) */
 export function plus243TierToAscii(tier: Plus243Tier): string {
-  return formatPlus243NineStageLabel(tier);
+  return formatPlus243PatternLabel(tier);
 }
 
 /** 1~3 하늘 · 4~6 녹색 · 7~9 분홍 */
@@ -88,6 +87,29 @@ export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExpo
   return 'plus';
 }
 
+/** 1·4·7 → −, 2·5·8 → °, 3·6·9 → + (평문·codeAscii) */
+export function formatPlus243ExponentPlainSuffix(stage: Plus243Stage): string {
+  const glyph = plus243StageExponentGlyph(stage);
+  if (glyph === 'minus') return '−';
+  if (glyph === 'plus') return '+';
+  return '°';
+}
+
+/** 243+ UI·연속 패턴용 — A+, B°, C− */
+export function formatPlus243PatternLabel(tier: Pick<Plus243Tier, 'letter' | 'stage'>): string {
+  return `${tier.letter}${formatPlus243ExponentPlainSuffix(tier.stage)}`;
+}
+
+/** 자료·로그용 숫자 단계 (A9 … C1) */
+export function formatPlus243NineStageDigitLabel(tier: Pick<Plus243Tier, 'letter' | 'stage'>): string {
+  return `${tier.letter}${tier.stage}`;
+}
+
+/** 지수 패턴 표기 (formatPlus243PatternLabel 동일) */
+export function formatPlus243NineStageLabel(tier: Pick<Plus243Tier, 'letter' | 'stage'>): string {
+  return formatPlus243PatternLabel(tier);
+}
+
 /** @deprecated plus243StageExponentGlyph 사용 */
 export function plus243StageExponentSign(stage: Plus243Stage): '-' | '+' | 'o' {
   const g = plus243StageExponentGlyph(stage);
@@ -103,7 +125,7 @@ export type Plus243ScaleEntry = {
 };
 
 export type Pattern243Plus = {
-  /** CP→NP→A→FC→AC — 243글자+9단계 (예: B⁵B⁶…) */
+  /** CP→NP→A→FC→AC — 지수 패턴 연속 (예: B−A−C+B+B°) */
   codeAscii: string;
   codeLabel: string;
   byScale: Record<EgoScaleId, Plus243ScaleEntry>;

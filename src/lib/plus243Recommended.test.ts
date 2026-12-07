@@ -4,6 +4,7 @@ import {
 } from '@/lib/egogramManualNineStage';
 import {
   formatCurrentStageLeadIn,
+  formatPlus243PatternLabel,
   isPlus243RecommendedRaw,
   isPlus243RecommendedStage,
   plus243StageAxisRows,
@@ -29,8 +30,22 @@ describe('243+ recommended stage (single source of truth)', () => {
   it('30 points is stage 5 and inside recommended 4~6', () => {
     const tier = rawScoreToPlus243Tier(30);
     expect(tier.stage).toBe(5);
+    expect(tier.label).toBe('B°');
+    expect(tier.digitLabel).toBe('B5');
     expect(isPlus243RecommendedStage(tier.stage)).toBe(true);
     expect(isPlus243RecommendedRaw(30)).toBe(true);
+  });
+
+  it('maps legacy digit tiers B4A7C3B6B5 to exponent pattern string', () => {
+    const digits: Array<{ letter: 'B' | 'A' | 'C'; stage: 3 | 4 | 5 | 6 | 7 }> = [
+      { letter: 'B', stage: 4 },
+      { letter: 'A', stage: 7 },
+      { letter: 'C', stage: 3 },
+      { letter: 'B', stage: 6 },
+      { letter: 'B', stage: 5 },
+    ];
+    const code = digits.map((d) => formatPlus243PatternLabel(d)).join('');
+    expect(code).toBe('B−A−C+B+B°');
   });
 
   it('axis rows pair A+~C- with stages 9~1', () => {

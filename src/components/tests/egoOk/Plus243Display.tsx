@@ -121,7 +121,7 @@ export function Plus243ScaleEntryGlyph({
 export function Pattern243PlusCode({
   plus,
   className,
-  gapClassName = 'gap-0.5',
+  gapClassName = 'gap-1.5',
   letterClassName,
 }: {
   plus: Pattern243Plus;
@@ -138,7 +138,7 @@ export function Pattern243PlusCode({
   );
 }
 
-/** 접두 텍스트 + 243+ 코드 (예: 「243+ A9B5…」) */
+/** 접두 텍스트 + 243+ 코드 (예: 「243+ B°A−…」) */
 export function Pattern243PlusInline({
   plus,
   prefix = '243+',
