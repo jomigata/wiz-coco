@@ -1,0 +1,83 @@
+'use client';
+
+import {
+  Pattern243PlusCode,
+  type Plus243ExponentSize,
+} from '@/components/tests/egoOk/Plus243Display';
+import type { Pattern243Plus } from '@/lib/egogram243Plus';
+
+export function Pattern243PlusLead({
+  plus,
+  patternCode,
+  theme = 'dark',
+  exponentSize = 'lg',
+  letterClassName,
+  gapClassName = 'gap-0',
+  plainClassName,
+}: {
+  plus: Pattern243Plus;
+  patternCode: string;
+  theme?: 'dark' | 'light';
+  exponentSize?: Plus243ExponentSize;
+  letterClassName?: string;
+  gapClassName?: string;
+  plainClassName?: string;
+}) {
+  const letter =
+    letterClassName ??
+    (theme === 'dark' ? 'text-3xl font-black sm:text-4xl' : 'text-xl font-extrabold text-violet-900');
+  const plain =
+    plainClassName ??
+    (theme === 'dark'
+      ? 'text-xs font-mono font-semibold tracking-wide text-slate-500'
+      : 'text-[11px] font-mono font-semibold tracking-wide text-slate-500');
+
+  return (
+    <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+      <Pattern243PlusCode
+        plus={plus}
+        gapClassName={gapClassName}
+        exponentSize={exponentSize}
+        colorLetterByStage
+        letterClassName={letter}
+      />
+      {patternCode ? <span className={plain}>{patternCode}</span> : null}
+    </span>
+  );
+}
+
+/** 접두 + 243+ (주) + 작은 243 패턴(단색·뒤) */
+export function Pattern243PlusInline({
+  plus,
+  patternCode = '',
+  prefix = '243+',
+  className,
+  theme = 'light',
+}: {
+  plus: Pattern243Plus;
+  patternCode?: string;
+  prefix?: string;
+  className?: string;
+  theme?: 'dark' | 'light';
+}) {
+  return (
+    <span className={`inline-flex flex-wrap items-baseline gap-1.5 ${className ?? ''}`}>
+      {prefix ? (
+        <span
+          className={`text-xs font-semibold ${theme === 'dark' ? 'text-slate-400' : 'text-slate-600'}`}
+        >
+          {prefix}
+        </span>
+      ) : null}
+      <Pattern243PlusLead
+        plus={plus}
+        patternCode={patternCode}
+        theme={theme}
+        exponentSize="sm"
+        letterClassName={
+          theme === 'dark' ? 'text-sm font-bold text-slate-200' : 'text-sm font-bold text-violet-900'
+        }
+      />
+    </span>
+  );
+}

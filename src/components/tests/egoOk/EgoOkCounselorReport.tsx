@@ -68,6 +68,7 @@ import {
   type ReportInsightTone,
 } from '@/components/tests/egoOk/egoOkReportInsight';
 import { Pattern243PlusCode, Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 
 const THREE_LEVEL_STYLE: Record<string, string> = {
   A: 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/40',
@@ -171,36 +172,6 @@ function pickTiedEgogramScales(scales: EgoOkScaleScore[], mode: 'max' | 'min'): 
   });
 }
 
-function Pattern243AndPlusCode({
-  patternCode,
-  plus,
-  className,
-  block,
-}: {
-  patternCode: string;
-  plus: Pattern243Plus;
-  className?: string;
-  /** 카드 등 — 값 열을 넓혀 BBBBB / B⁴B⁵… 세로 중심 맞춤 */
-  block?: boolean;
-}) {
-  return (
-    <span
-      className={`grid grid-cols-[minmax(4.5rem,auto)_1fr] items-center gap-x-2 gap-y-2 ${block ? 'w-full' : 'inline-grid min-w-[11rem]'} ${className ?? ''}`}
-    >
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300/90">243 패턴</span>
-      <span className="flex justify-center">
-        <span className="rounded-lg bg-indigo-500/15 px-2.5 py-0.5 font-mono text-lg font-extrabold tracking-[0.22em] text-indigo-50 ring-1 ring-indigo-400/25">
-          {patternCode}
-        </span>
-      </span>
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">243+ 플러스</span>
-      <span className="flex justify-center">
-        <Pattern243PlusCode plus={plus} />
-      </span>
-    </span>
-  );
-}
-
 function EgogramRadarSummarySubtitle({
   peakScales,
   patternCode,
@@ -220,15 +191,14 @@ function EgogramRadarSummarySubtitle({
         최고 사용 에너지 : {peakScales.map((scale) => formatEgogramEnergyHeadline(scale)).join(' · ')}
       </p>
       <p className="text-slate-400">
-        243패턴 :{' '}
-        <span className="font-mono font-bold tracking-widest text-indigo-100">{patternCode}</span>
-        {' · '}
-        <Pattern243PlusCode
+        243+{' '}
+        <Pattern243PlusLead
           plus={pattern243Plus}
-          className="inline-flex align-middle"
-          letterClassName="text-slate-300"
+          patternCode={patternCode}
+          theme="dark"
+          exponentSize="md"
+          letterClassName="text-base font-bold text-slate-200"
         />
-        <span className="text-slate-500"> (243+ 플러스)</span>
       </p>
       {formLabel && formLabel !== '—' ? <p className="text-slate-300">{formLabel}</p> : null}
       {missing ? <p className="text-amber-200/80">기준 보고서 문장 없음</p> : null}

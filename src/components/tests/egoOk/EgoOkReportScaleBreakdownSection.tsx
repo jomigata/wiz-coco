@@ -4,7 +4,8 @@ import { useMemo } from 'react';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
-import { Pattern243PlusCode, Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import { rawScoreToPlus243Tier, type Plus243Letter, type Plus243Tier } from '@/lib/egogram243Plus';
 import {
   buildEgoScaleTraitBullets,
@@ -51,21 +52,6 @@ function TraitPatternGlyph({
   );
 }
 
-function Pattern243TightCode({ patternCode }: { patternCode: string }) {
-  return (
-    <span className="inline-flex font-mono text-3xl font-black leading-none tracking-tight sm:text-4xl">
-      {patternCode.split('').map((ch, index) => (
-        <span
-          key={`${ch}-${index}`}
-          className={PATTERN_LETTER_CLASS[ch as Plus243Letter] ?? 'text-white'}
-        >
-          {ch}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 function ScaleTraitsPatternHero({
   patternCode,
   plus,
@@ -74,25 +60,11 @@ function ScaleTraitsPatternHero({
   plus: EgoOkReport['pattern243Plus'];
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <div className="rounded-xl bg-indigo-500/10 px-4 py-4 ring-1 ring-indigo-400/25">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">243 패턴</p>
-        <p className="mt-2">
-          <Pattern243TightCode patternCode={patternCode} />
-        </p>
-      </div>
-      <div className="rounded-xl bg-violet-500/10 px-4 py-4 ring-1 ring-violet-400/25">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/90">243+ 플러스</p>
-        <p className="mt-2">
-          <Pattern243PlusCode
-            plus={plus}
-            gapClassName="gap-0"
-            exponentSize="lg"
-            colorLetterByStage
-            letterClassName="text-3xl font-black sm:text-4xl"
-          />
-        </p>
-      </div>
+    <div className="rounded-xl bg-violet-500/10 px-4 py-4 ring-1 ring-violet-400/25">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/90">243+ 플러스</p>
+      <p className="mt-2">
+        <Pattern243PlusLead plus={plus} patternCode={patternCode} theme="dark" exponentSize="lg" />
+      </p>
     </div>
   );
 }
@@ -102,20 +74,19 @@ function CompareBarRow({
   raw,
   max,
   fillColor,
-  tier,
 }: {
   label: string;
   raw: number;
   max: number;
   fillColor: string;
-  tier: Plus243Tier;
 }) {
   const pct = Math.min(100, Math.max(0, (raw / max) * 100));
+  const pctLabel = `${Math.round(pct * 10) / 10}%`.replace(/\.0%$/, '%');
   return (
     <div className="space-y-1">
       <div className="flex items-end justify-between gap-2">
         <span className="text-xs font-semibold text-slate-300">{label}</span>
-        <TraitPatternGlyph tier={tier} prominence="bar" />
+        <span className="font-mono text-sm font-bold tabular-nums text-slate-100">{pctLabel}</span>
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10">
         <div
@@ -168,7 +139,8 @@ function EgoScaleTraitBlock({
           <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">이고그램</p>
           <h3 className="mt-0.5 text-base font-bold text-white">{scaleDisplayMiddle(scaleId)}</h3>
           <p className="mt-1 text-xs text-slate-400">
-            243+ 척도 합 {entry.tier.label} · 243 패턴 「{entry.pattern243Letter}」
+            243+ <span className="font-semibold text-slate-200">{entry.tier.label}</span>
+            <span className="text-slate-500"> {report.patternCode}</span>
           </p>
         </div>
         <TraitPatternGlyph tier={entry.tier} prominence="hero" />
@@ -180,14 +152,12 @@ function EgoScaleTraitBlock({
           raw={scale.positiveRaw}
           max={25}
           fillColor={EGO_POS_BAR}
-          tier={posTier}
         />
         <CompareBarRow
           label="부정"
           raw={scale.negativeRaw}
           max={25}
           fillColor={EGO_NEG_BAR}
-          tier={negTier}
         />
       </div>
 
@@ -260,14 +230,12 @@ function OkAxisTraitBlock({
           raw={plus.raw}
           max={50}
           fillColor="#a7f3d0"
-          tier={plusTier}
         />
         <CompareBarRow
           label={minus.label}
           raw={minus.raw}
           max={50}
           fillColor="#fda4af"
-          tier={minusTier}
         />
       </div>
       <ul className="mt-4 space-y-2 border-t border-white/10 pt-3 text-sm leading-relaxed text-slate-200">

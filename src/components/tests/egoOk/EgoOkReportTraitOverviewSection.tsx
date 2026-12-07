@@ -1,6 +1,6 @@
 'use client';
 
-import { Pattern243PlusInline, Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusInline } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   buildIntegratedTraitSections,
   formatEnergyLineWith243Plus,
@@ -28,17 +28,15 @@ export default function EgoOkReportTraitOverviewSection({
         <p className="mt-1 text-xs text-slate-500">다섯 이고그램·243+·오케이그램을 통합한 요약입니다.</p>
       </header>
       <div className="space-y-4 text-sm leading-relaxed text-slate-700">
-        <div>
-          <p className="flex flex-wrap items-center gap-2">
-            <strong className="text-slate-900">243 이고그램 유형</strong>
-            <Pattern243PlusCode plus={report.pattern243Plus} />
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2">
-          <p className="text-xs font-bold text-slate-800">패턴</p>
-          <p className="mt-1 font-mono text-base font-extrabold tracking-[0.18em] text-indigo-800">
-            {report.patternCode}
+        <div className="rounded-lg border border-violet-100 bg-violet-50/50 px-3 py-2">
+          <p className="text-xs font-bold text-violet-900">243+ 유형</p>
+          <p className="mt-1">
+            <Pattern243PlusInline
+              plus={report.pattern243Plus}
+              patternCode={report.patternCode}
+              prefix=""
+              className="inline-flex"
+            />
           </p>
           {patternLine ? <p className="mt-1 text-xs text-slate-600">{patternLine}</p> : null}
           {formLabel && formLabel !== '—' ? (
@@ -48,7 +46,12 @@ export default function EgoOkReportTraitOverviewSection({
 
         <p>
           <strong className="text-slate-900">에너지 사용</strong> · {formatEnergyLineWith243Plus(peakEgograms, lowEgograms)}{' '}
-          <Pattern243PlusInline plus={report.pattern243Plus} prefix="243+" className="ml-1 inline-flex" />
+          <Pattern243PlusInline
+            plus={report.pattern243Plus}
+            patternCode={report.patternCode}
+            prefix="243+"
+            className="ml-1 inline-flex"
+          />
         </p>
 
         <p>

@@ -29,7 +29,7 @@ import { buildCounselorPairAndAdultGuidance } from '@/lib/egogramManualNineStage
 import { INNER_MIND_ALIGNED_MAX, type InnerMindPair } from '@/lib/egoOkInnerMind';
 import { formatEgogramEnergyHeadline } from '@/lib/egogramEnergyStageComments';
 import EgoOkReportCstBridgeSection from '@/components/tests/egoOk/EgoOkReportCstBridgeSection';
-import { Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
+import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import type { ClientInfo } from '@/components/tests/MbtiProClientInfo';
 import { egoOkGenderToLabel } from '@/lib/egoOkTestGender';
 import EgoOkValidityOverviewChart from '@/components/tests/egoOk/EgoOkValidityOverviewChart';
@@ -98,23 +98,11 @@ function SummaryShell({
 
 function Pattern243Block({ patternCode, plus }: { patternCode: string; plus: Pattern243Plus }) {
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <div className="rounded-xl bg-indigo-50 px-4 py-2 ring-1 ring-indigo-100">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-500">243 패턴</p>
-        <p className="font-mono text-xl font-extrabold tracking-[0.2em] text-indigo-900">{patternCode}</p>
-      </div>
-      <div className="rounded-xl bg-violet-50 px-4 py-2 ring-1 ring-violet-100">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-500">243+ 플러스</p>
-        <p className="mt-0.5">
-          <Pattern243PlusCode
-            plus={plus}
-            gapClassName="gap-0"
-            exponentSize="lg"
-            colorLetterByStage
-            letterClassName="text-xl font-extrabold"
-          />
-        </p>
-      </div>
+    <div className="rounded-xl bg-violet-50 px-4 py-3 ring-1 ring-violet-100">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-500">243+ 플러스</p>
+      <p className="mt-1">
+        <Pattern243PlusLead plus={plus} patternCode={patternCode} theme="light" exponentSize="lg" />
+      </p>
     </div>
   );
 }

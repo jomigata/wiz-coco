@@ -30,7 +30,7 @@ const EXPONENT_NARROW_X: CSSProperties = {
   transformOrigin: '0% 88%',
 };
 
-export type Plus243ExponentSize = 'sm' | 'lg';
+export type Plus243ExponentSize = 'sm' | 'md' | 'lg';
 
 /** 1·4·7 → 굵은 − / 2·5·8 → ○ / 3·6·9 → 굵은 + (우측 상단 지수) */
 export function Plus243StageExponentMark({
@@ -45,9 +45,9 @@ export function Plus243StageExponentMark({
   const kind = plus243StageExponentGlyph(stage);
   const color = plus243StageDigitColor(stage);
   const supClass = `inline-block align-baseline leading-none ${className ?? ''}`;
-  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * (size === 'lg' ? 2.4 : 2);
-  const minusPlusEm = size === 'lg' ? '0.92em' : '0.7em';
-  const circleEm = size === 'lg' ? '0.52em' : '0.42em';
+  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * (size === 'lg' ? 2.4 : size === 'md' ? 2 : 1.8);
+  const minusPlusEm = size === 'lg' ? '0.92em' : size === 'md' ? '0.8em' : '0.7em';
+  const circleEm = size === 'lg' ? '0.52em' : size === 'md' ? '0.46em' : '0.42em';
 
   if (kind === 'circle') {
     return (
@@ -72,7 +72,10 @@ export function Plus243StageExponentMark({
         className={`${supClass} font-black tracking-tighter`}
         style={{
           fontSize: minusPlusEm,
-          ...exponentHeavyStyle(color, size === 'lg' ? 0.65 : PLUS243_EXPONENT_STROKE_PX),
+          ...exponentHeavyStyle(
+            color,
+            size === 'lg' ? 0.65 : size === 'md' ? 0.58 : PLUS243_EXPONENT_STROKE_PX,
+          ),
           ...EXPONENT_NARROW_X,
         }}
       >
@@ -85,7 +88,7 @@ export function Plus243StageExponentMark({
     <sup
       className={`${supClass} font-black tracking-tighter`}
       style={{
-        fontSize: size === 'lg' ? '0.88em' : '0.66em',
+        fontSize: size === 'lg' ? '0.88em' : size === 'md' ? '0.76em' : '0.66em',
         ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR, size === 'lg' ? 0.65 : PLUS243_EXPONENT_STROKE_PX),
         ...EXPONENT_NARROW_X,
       }}
@@ -180,25 +183,9 @@ export function Pattern243PlusCode({
   );
 }
 
-/** 접두 텍스트 + 243+ 코드 (예: 「243+ B°A−…」) */
-export function Pattern243PlusInline({
-  plus,
-  prefix = '243+',
-  className,
-}: {
-  plus: Pattern243Plus;
-  prefix?: string;
-  className?: string;
-}) {
-  return (
-    <span className={`inline-flex flex-wrap items-baseline gap-1 ${className ?? ''}`}>
-      {prefix ? <span className="text-xs font-semibold text-slate-600">{prefix}</span> : null}
-      <Pattern243PlusCode plus={plus} />
-    </span>
-  );
-}
-
 /** 레거시: 글자 + 지수 표기 */
 export function Plus243TierToken({ tier, className }: { tier: Plus243Tier; className?: string }) {
   return <Plus243LetterStageGlyph tier={tier} className={className} />;
 }
+
+export { Pattern243PlusInline, Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';

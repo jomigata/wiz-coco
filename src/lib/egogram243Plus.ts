@@ -68,7 +68,7 @@ export function plus243StageDigitColor(stage: Plus243Stage): string {
   return '#f472b6';
 }
 
-/** 243+ 패턴 옆 지수: 1·4·7 → −, 2·5·8 → ○, 3·6·9 → + */
+/** 243+ 지수: 1·4·8 → −, 2·5·7 → ○, 3·6·9 → + */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 
 /** 지수 + 전용 (구간색과 무관, 진한 푸른색) */
@@ -81,13 +81,12 @@ export const PLUS243_EXPONENT_STROKE_PX = 0.5;
 export const PLUS243_EXPONENT_CIRCLE_BORDER_PX = 1.1;
 
 export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExponentGlyph {
-  const mod = stage % 3;
-  if (mod === 1) return 'minus';
-  if (mod === 2) return 'circle';
-  return 'plus';
+  if (stage === 2 || stage === 5 || stage === 7) return 'circle';
+  if (stage === 3 || stage === 6 || stage === 9) return 'plus';
+  return 'minus';
 }
 
-/** 1·4·7 → −, 2·5·8 → °, 3·6·9 → + (평문·codeAscii) */
+/** 1·4·8 → −, 2·5·7 → °, 3·6·9 → + (평문·codeAscii) */
 export function formatPlus243ExponentPlainSuffix(stage: Plus243Stage): string {
   const glyph = plus243StageExponentGlyph(stage);
   if (glyph === 'minus') return '−';
@@ -210,7 +209,7 @@ export function plus243StageAxisRows(): Array<{
 }> {
   return TIER_DEFS.map((t) => {
     const glyph = plus243StageExponentGlyph(t.stage);
-    const mark = glyph === 'plus' ? '+' : glyph === 'minus' ? '-' : '';
+    const mark = glyph === 'plus' ? '+' : glyph === 'minus' ? '−' : '°';
     return {
       stage: t.stage,
       pattern: `${t.letter}${mark}`,

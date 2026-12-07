@@ -8,6 +8,7 @@ import {
   EGO_OK_POLARITY_FORMULA,
 } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
+import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 
 function pct(raw: number, max: number): string {
   if (max <= 0) return '—';
@@ -37,8 +38,16 @@ export default function EgoOkReportBasicInfoSection({
             <dd className="font-medium text-slate-900">{displayGenderLine}</dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold uppercase text-slate-400">243 패턴</dt>
-            <dd className="font-mono text-lg font-bold tracking-widest text-indigo-700">{report.patternCode}</dd>
+            <dt className="text-[10px] font-semibold uppercase text-slate-400">243+ 유형</dt>
+            <dd className="mt-0.5">
+              <Pattern243PlusLead
+                plus={report.pattern243Plus}
+                patternCode={report.patternCode}
+                theme="light"
+                exponentSize="md"
+                letterClassName="text-base font-bold text-violet-900"
+              />
+            </dd>
           </div>
           <div>
             <dt className="text-[10px] font-semibold uppercase text-slate-400">인생태도</dt>
