@@ -1189,7 +1189,20 @@ export default function EgoOkCounselorReport({
         label: '척도별 특징',
         short: '척도',
         description: '이고·오케이 소척도 점수 · 척도기준 · 활용 요약',
-        panel: <EgoOkReportScaleBreakdownSection report={report} />,
+        panel: (
+          <SectionCard
+            compact
+            title="척도별 특징"
+            subtitle={
+              <>
+                243 패턴 <span className="font-mono text-slate-200">{report.patternCode}</span> · 243+{' '}
+                <span className="font-mono text-slate-200">{report.pattern243Plus.codeLabel}</span>
+              </>
+            }
+          >
+            <EgoOkReportScaleBreakdownSection report={report} embedded />
+          </SectionCard>
+        ),
       },
       {
         id: 'trait-overview',

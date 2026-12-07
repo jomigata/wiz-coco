@@ -2,114 +2,289 @@
 
 import { useMemo } from 'react';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
+import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
+import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
+import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import { rawScoreToPlus243Tier, type Plus243Letter, type Plus243Tier } from '@/lib/egogram243Plus';
 import {
-  buildPersonalityScaleBreakdown,
-  groupBreakdownByMajor,
-  groupBreakdownByMiddle,
-  type PersonalityScaleBreakdownRow,
-} from '@/lib/egoOkPersonalityScaleBreakdown';
-import { aggregateScaleCriteria } from '@/lib/egoOkItemScaleCriteria';
+  buildEgoScaleTraitBullets,
+  buildOkPairTraitBullets,
+  egoSubscaleRawToPlus243Tier,
+  scaleDisplayMiddle,
+  EGO_SCALE_PATTERN_ORDER,
+} from '@/lib/egoOkScaleTraitNarrative';
 import {
   egoOkReportSectionNumber,
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 
-function scaleMinorLabel(minor: string): string {
-  return minor.replace(/\s*\(\d+문항\)\s*$/, '').trim();
+const EGO_POS_BAR = '#9cc9e8';
+const EGO_NEG_BAR = '#e8954a';
+
+const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
+  A: 'text-pink-400',
+  B: 'text-emerald-400',
+  C: 'text-sky-400',
+};
+
+function rowsForScale(rows: PersonalityScaleBreakdownRow[], scaleId: EgoScaleId, pole: 'positive' | 'negative') {
+  const type = `${scaleId.toLowerCase()}_${pole}` as PersonalityScaleBreakdownRow['scaleType'];
+  return rows.find((r) => r.scaleType === type);
 }
 
-function scaleMajorHeading(major: string): string {
-  if (major.includes('90문항')) return '척도별 특징';
-  return major;
-}
-
-function ScaleRowCard({ row }: { row: PersonalityScaleBreakdownRow }) {
-  const nav = useEgoOkReportTabNav();
-  const tabNo = egoOkReportSectionNumber(row.relatedTabId);
-  const barPct = Math.min(100, row.pct);
-  const { criteriaLines, tipLines } = useMemo(
-    () => aggregateScaleCriteria(row.itemNos),
-    [row.itemNos],
-  );
-
+function TraitPatternGlyph({
+  patternLetter,
+  tier,
+  prominence,
+}: {
+  patternLetter: Plus243Letter;
+  tier: Plus243Tier;
+  prominence: 'hero' | 'bar';
+}) {
+  const letterClass = PATTERN_LETTER_CLASS[patternLetter];
+  const size = prominence === 'hero' ? 'text-4xl sm:text-5xl' : 'text-xl sm:text-2xl';
   return (
-    <button
-      type="button"
-      onClick={() => nav?.selectTab(row.relatedTabId)}
-      className="flex w-full flex-col gap-2.5 rounded-xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm ring-1 ring-slate-100 transition hover:border-indigo-200 hover:ring-indigo-200/70"
-    >
-      <div>
-        <p className="text-xs font-semibold tracking-wide text-slate-500">{row.middle}</p>
-        <p className="mt-0.5 text-sm font-bold text-slate-800">{scaleMinorLabel(row.minor)}</p>
+    <span className={`inline-flex items-baseline font-mono font-black leading-none ${size}`}>
+      <span className={letterClass}>{patternLetter}</span>
+      <Plus243StageExponentMark stage={tier.stage} />
+    </span>
+  );
+}
+
+function CompareBarRow({
+  label,
+  raw,
+  max,
+  fillColor,
+  patternLetter,
+  tier,
+}: {
+  label: string;
+  raw: number;
+  max: number;
+  fillColor: string;
+  patternLetter: Plus243Letter;
+  tier: Plus243Tier;
+}) {
+  const pct = Math.min(100, Math.max(0, (raw / max) * 100));
+  return (
+    <div className="space-y-1">
+      <div className="flex items-end justify-between gap-2">
+        <span className="text-xs font-semibold text-slate-300">{label}</span>
+        <TraitPatternGlyph patternLetter={patternLetter} tier={tier} prominence="bar" />
       </div>
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="font-mono text-lg font-bold tabular-nums text-indigo-700">
-          {row.raw}
-          <span className="text-sm font-medium text-slate-500"> / {row.maxScore}</span>
-        </p>
-        <p className="font-mono text-sm font-semibold tabular-nums text-slate-600">{row.pct}%</p>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+      <div className="h-3 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-sky-400"
-          style={{ width: `${barPct}%` }}
+          className="h-full rounded-full transition-[width] duration-300"
+          style={{ width: `${pct}%`, background: fillColor }}
         />
       </div>
-      {criteriaLines.length > 0 ? (
-        <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
-          {criteriaLines.slice(0, 3).map((line) => (
-            <p key={line} className="text-xs leading-relaxed text-slate-600">
-              {line}
-            </p>
-          ))}
-          {tipLines[0] ? (
-            <p className="text-xs leading-relaxed text-indigo-700/90">{tipLines[0]}</p>
-          ) : null}
-        </div>
-      ) : null}
-      {tabNo != null ? (
-        <p className="text-xs font-medium text-indigo-600">
-          → {formatEgoOkSectionTitle(tabNo, '상세 탭')} 이동
-        </p>
-      ) : null}
-    </button>
+    </div>
   );
 }
 
-export default function EgoOkReportScaleBreakdownSection({ report }: { report: EgoOkReport }) {
-  const rows = useMemo(() => buildPersonalityScaleBreakdown(report), [report]);
-  const byMajor = useMemo(() => groupBreakdownByMajor(rows), [rows]);
+function EgoScaleTraitBlock({
+  scaleId,
+  report,
+  rows,
+}: {
+  scaleId: EgoScaleId;
+  report: EgoOkReport;
+  rows: PersonalityScaleBreakdownRow[];
+}) {
+  const nav = useEgoOkReportTabNav();
+  const scale = report.egogram.find((s) => s.id === scaleId)!;
+  const entry = report.pattern243Plus.byScale[scaleId];
+  const posRow = rowsForScale(rows, scaleId, 'positive');
+  const negRow = rowsForScale(rows, scaleId, 'negative');
+  const bullets = useMemo(
+    () =>
+      buildEgoScaleTraitBullets(
+        scaleId,
+        scale,
+        entry,
+        report.patternCode,
+        posRow?.itemNos ?? [],
+        negRow?.itemNos ?? [],
+      ),
+    [scaleId, scale, entry, report.patternCode, posRow?.itemNos, negRow?.itemNos],
+  );
+  const tabNo = egoOkReportSectionNumber('egogram');
+
+  const posTier = egoSubscaleRawToPlus243Tier(scale.positiveRaw);
+  const negTier = egoSubscaleRawToPlus243Tier(scale.negativeRaw);
 
   return (
-    <section className="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/30 to-white p-4 ring-1 ring-indigo-50">
-      <header className="mb-4 border-b border-indigo-100/80 pb-3">
-        <h2 className="text-base font-bold text-slate-900">척도별 특징</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-          각 소척도의 점수·비율과 척도기준·활용 요약입니다. 카드를 선택하면 연결된 상세 탭에서 더 볼 수
-          있습니다.
-        </p>
-      </header>
-
-      <div className="space-y-5">
-        {byMajor.map(({ major, rows: majorRows }) => (
-          <div key={major}>
-            <h3 className="mb-2 text-sm font-bold tracking-wide text-indigo-700">{scaleMajorHeading(major)}</h3>
-            <div className="space-y-4">
-              {groupBreakdownByMiddle(majorRows).map(({ middle, rows: midRows }) => (
-                <div key={middle}>
-                  <p className="mb-2 text-sm font-semibold text-slate-700">{middle}</p>
-                  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                    {midRows.map((row) => (
-                      <ScaleRowCard key={row.scaleType} row={row} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+    <article className="rounded-xl bg-black/25 p-4 ring-1 ring-white/10 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">이고그램</p>
+          <h3 className="mt-0.5 text-base font-bold text-white">{scaleDisplayMiddle(scaleId)}</h3>
+          <p className="mt-1 text-xs text-slate-400">
+            243+ 척도 합 {entry.tier.label} · 243 패턴 「{entry.pattern243Letter}」
+          </p>
+        </div>
+        <TraitPatternGlyph patternLetter={entry.pattern243Letter} tier={entry.tier} prominence="hero" />
       </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <CompareBarRow
+          label="긍정"
+          raw={scale.positiveRaw}
+          max={25}
+          fillColor={EGO_POS_BAR}
+          patternLetter={entry.pattern243Letter}
+          tier={posTier}
+        />
+        <CompareBarRow
+          label="부정"
+          raw={scale.negativeRaw}
+          max={25}
+          fillColor={EGO_NEG_BAR}
+          patternLetter={entry.pattern243Letter}
+          tier={negTier}
+        />
+      </div>
+
+      <ul className="mt-4 space-y-2 border-t border-white/10 pt-3 text-sm leading-relaxed text-slate-200">
+        {bullets.map((line) => (
+          <li key={line} className="flex gap-2">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400/90" aria-hidden />
+            <span>{line}</span>
+          </li>
+        ))}
+      </ul>
+
+      {nav && tabNo != null ? (
+        <button
+          type="button"
+          onClick={() => nav.selectTab('egogram')}
+          className="mt-3 text-xs font-medium text-indigo-300 hover:text-indigo-200"
+        >
+          → {formatEgoOkSectionTitle(tabNo, '이고그램')} 상세
+        </button>
+      ) : null}
+    </article>
+  );
+}
+
+function OkAxisTraitBlock({
+  axisLabel,
+  plusId,
+  minusId,
+  report,
+  rows,
+}: {
+  axisLabel: string;
+  plusId: OkScaleId;
+  minusId: OkScaleId;
+  report: EgoOkReport;
+  rows: PersonalityScaleBreakdownRow[];
+}) {
+  const nav = useEgoOkReportTabNav();
+  const plus = report.okgram.find((s) => s.id === plusId)!;
+  const minus = report.okgram.find((s) => s.id === minusId)!;
+  const plusRow = rows.find((r) => r.scaleType === (plusId === 'U+' ? 'u_plus' : plusId === 'U-' ? 'u_minus' : plusId === 'I+' ? 'i_plus' : 'i_minus'));
+  const minusRow = rows.find((r) => r.scaleType === (minusId === 'U+' ? 'u_plus' : minusId === 'U-' ? 'u_minus' : minusId === 'I+' ? 'i_plus' : 'i_minus'));
+  const plusTier = rawScoreToPlus243Tier(plus.raw);
+  const minusTier = rawScoreToPlus243Tier(minus.raw);
+
+  const bullets = useMemo(
+    () =>
+      buildOkPairTraitBullets(
+        plus,
+        minus,
+        plusRow?.itemNos ?? [],
+        minusRow?.itemNos ?? [],
+        axisLabel,
+      ),
+    [plus, minus, plusRow?.itemNos, minusRow?.itemNos, axisLabel],
+  );
+  const tabNo = egoOkReportSectionNumber('ok-life');
+
+  return (
+    <article className="rounded-xl bg-black/25 p-4 ring-1 ring-white/10 sm:p-5">
+      <div className="border-b border-white/10 pb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/90">오케이그램</p>
+        <h3 className="mt-0.5 text-base font-bold text-white">{axisLabel}</h3>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <CompareBarRow
+          label={plus.label}
+          raw={plus.raw}
+          max={50}
+          fillColor="#a7f3d0"
+          patternLetter={plusTier.letter}
+          tier={plusTier}
+        />
+        <CompareBarRow
+          label={minus.label}
+          raw={minus.raw}
+          max={50}
+          fillColor="#fda4af"
+          patternLetter={minusTier.letter}
+          tier={minusTier}
+        />
+      </div>
+      <ul className="mt-4 space-y-2 border-t border-white/10 pt-3 text-sm leading-relaxed text-slate-200">
+        {bullets.map((line) => (
+          <li key={line} className="flex gap-2">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400/90" aria-hidden />
+            <span>{line}</span>
+          </li>
+        ))}
+      </ul>
+      {nav && tabNo != null ? (
+        <button
+          type="button"
+          onClick={() => nav.selectTab('ok-life')}
+          className="mt-3 text-xs font-medium text-violet-300 hover:text-violet-200"
+        >
+          → {formatEgoOkSectionTitle(tabNo, '오케이그램')} 상세
+        </button>
+      ) : null}
+    </article>
+  );
+}
+
+export default function EgoOkReportScaleBreakdownSection({
+  report,
+  embedded,
+}: {
+  report: EgoOkReport;
+  embedded?: boolean;
+}) {
+  const rows = useMemo(() => buildPersonalityScaleBreakdown(report), [report]);
+
+  return (
+    <section className={embedded ? 'space-y-4' : 'space-y-4 rounded-2xl border-2 border-white bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-indigo-950/80 p-4 shadow-xl shadow-black/30 sm:p-6'}>
+      {!embedded ? (
+        <header className="border-b border-white/10 pb-3">
+          <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">척도별 특징</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            243 패턴 {report.patternCode} · 243+ {report.pattern243Plus.codeLabel} — 긍·부 비교와 패턴·척도 해석을 함께
+            봅니다.
+          </p>
+        </header>
+      ) : null}
+
+      <section className="space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">이고그램 5척도</p>
+        <div className="grid gap-4 xl:grid-cols-2">
+          {EGO_SCALE_PATTERN_ORDER.map((id) => (
+            <EgoScaleTraitBlock key={id} scaleId={id} report={report} rows={rows} />
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4 border-t border-white/10 pt-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">오케이그램 U · I</p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <OkAxisTraitBlock axisLabel="타인 (U)" plusId="U+" minusId="U-" report={report} rows={rows} />
+          <OkAxisTraitBlock axisLabel="자기 (I)" plusId="I+" minusId="I-" report={report} rows={rows} />
+        </div>
+      </section>
     </section>
   );
 }
