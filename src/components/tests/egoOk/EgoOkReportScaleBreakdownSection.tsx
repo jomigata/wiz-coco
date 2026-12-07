@@ -5,7 +5,7 @@ import type { EgoOkReport } from '@/lib/egoOkScoring';
 import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
 import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
-import { formatPlain243PatternCaption, Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
+import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import { rawScoreToPlus243Tier, type Plus243Letter, type Plus243Tier } from '@/lib/egogram243Plus';
 import {
   buildEgoScaleTraitBullets,
@@ -123,13 +123,12 @@ function EgoScaleTraitBlock({
         scaleId,
         scale,
         entry,
-        report.patternCode,
         posRow?.itemNos ?? [],
         negRow?.itemNos ?? [],
         posTier,
         negTier,
       ),
-    [scaleId, scale, entry, report.patternCode, posRow?.itemNos, negRow?.itemNos, scale.positiveRaw, scale.negativeRaw],
+    [scaleId, scale, entry, posRow?.itemNos, negRow?.itemNos, scale.positiveRaw, scale.negativeRaw],
   );
 
   return (
@@ -140,7 +139,10 @@ function EgoScaleTraitBlock({
           <h3 className="mt-0.5 text-base font-bold text-white">{scaleDisplayMiddle(scaleId)}</h3>
           <p className="mt-1 text-xs text-slate-400">
             243+ <span className="font-semibold text-slate-200">{entry.tier.label}</span>
-            <span className="text-slate-500"> {formatPlain243PatternCaption(report.patternCode)}</span>
+            <span className="text-slate-500">
+              {' '}
+              · {entry.tier.stage}단계 · 합 {scale.raw}점
+            </span>
           </p>
         </div>
         <TraitPatternGlyph tier={entry.tier} prominence="hero" />

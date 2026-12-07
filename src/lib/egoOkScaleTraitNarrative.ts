@@ -19,14 +19,6 @@ export function egoSubscaleRawToPlus243Tier(subRaw: number) {
   return rawScoreToPlus243Tier(mapped);
 }
 
-const PATTERN_INDEX: Record<EgoScaleId, number> = {
-  CP: 0,
-  NP: 1,
-  A: 2,
-  FC: 3,
-  AC: 4,
-};
-
 function pushUnique(lines: string[], seen: Set<string>, line: string) {
   const t = line.trim();
   if (!t || seen.has(t)) return;
@@ -38,7 +30,6 @@ export function buildEgoScaleTraitBullets(
   scaleId: EgoScaleId,
   scale: EgoOkScaleScore,
   entry: Plus243ScaleEntry,
-  patternCode: string,
   posItemNos: number[],
   negItemNos: number[],
   posTier: Plus243Tier,
@@ -47,18 +38,17 @@ export function buildEgoScaleTraitBullets(
   const lines: string[] = [];
   const seen = new Set<string>();
   const name = EGO_ENERGY_DISPLAY_NAMES[scaleId];
-  const patternChar = patternCode[PATTERN_INDEX[scaleId]] ?? entry.pattern243Letter;
   const band = plus243StageBand(entry.tier.stage);
 
   pushUnique(
     lines,
     seen,
-    `이번 검사 — ${scaleId}(${name}): 243 유형 ${patternCode} 중 「${patternChar}」 · 243+ 합 ${entry.tier.label}(${scale.raw}점, ${entry.tier.stage}단계).`,
+    `이번 검사 — ${scaleId}(${name}): 243+ 합 ${entry.tier.label} · ${entry.tier.stage}단계 · 척도 합 ${scale.raw}점.`,
   );
   pushUnique(
     lines,
     seen,
-    `긍정 ${plus243TierToAscii(posTier)} · 부정 ${plus243TierToAscii(negTier)} · 243 ${patternChar}구간 · 5단계 ${scale.fiveLevel} · 에너지 ${plus243StageBandLabel(band)}.`,
+    `긍정 ${plus243TierToAscii(posTier)} · 부정 ${plus243TierToAscii(negTier)} · 5단계 ${scale.fiveLevel} · 에너지 ${plus243StageBandLabel(band)}.`,
   );
   pushUnique(lines, seen, formatCurrentStageLeadIn(entry.tier));
 
