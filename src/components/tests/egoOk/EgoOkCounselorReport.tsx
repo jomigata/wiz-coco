@@ -61,6 +61,7 @@ import EgoOkCounselorReportTabShell, {
 import { egoOkReportSectionNumber } from '@/components/tests/egoOk/egoOkReportTabNav';
 import EgoOkReportExecutiveSummary from '@/components/tests/egoOk/EgoOkReportExecutiveSummary';
 import EgoOkReportScaleBreakdownSection from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
+import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
 import EgoOkReportTraitOverviewSection from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
 import EgoOkEgogramPolarityPanel from '@/components/tests/egoOk/EgoOkEgogramPolarityPanel';
 import {
@@ -787,7 +788,7 @@ function EgogramScaleRow({
       <span className="font-mono text-sm text-white">{raw}</span>
       <ThreeLevelBadge level={threeLevel} />
       <span className="flex min-w-[2rem] items-center justify-center font-mono text-sm font-bold">
-        <Plus243StageExponentMark stage={plusStage as Plus243Stage} variant="inline" />
+        <Plus243StageExponentMark stage={plusStage as Plus243Stage} size="sm" />
       </span>
     </li>
   );
@@ -1133,6 +1134,13 @@ export default function EgoOkCounselorReport({
             plus243Section6={plus243Sections.sections['6'] ?? ''}
           />
         ),
+      },
+      {
+        id: 'deck-20',
+        label: '20장 리포트',
+        short: '20장',
+        description: '결과 10 · 보고 10 · 4막 · 수검자/상담사',
+        panel: <EgoOkReportTwentyDeck report={report} clientName={clientInfo?.name} />,
       },
       {
         id: 'validity',
