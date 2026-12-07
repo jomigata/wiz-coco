@@ -80,9 +80,9 @@ export function Pattern243PlusInline({
         plus={plus}
         patternCode={patternCode}
         theme={theme}
-        exponentSize="sm"
+        exponentSize={theme === 'dark' ? 'md' : 'sm'}
         letterClassName={
-          theme === 'dark' ? 'text-sm font-bold text-slate-200' : 'text-sm font-bold text-violet-900'
+          theme === 'dark' ? 'text-base font-bold text-slate-100 sm:text-lg' : 'text-sm font-bold text-violet-900'
         }
       />
     </span>

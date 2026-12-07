@@ -1175,12 +1175,18 @@ export default function EgoOkCounselorReport({
         short: '성격',
         description: '243 패턴 · 에너지 · CST 2차원 참고',
         panel: (
-          <EgoOkReportTraitOverviewSection
-            report={report}
-            peakEgograms={peakEgograms}
-            lowEgograms={lowEgograms}
-            formLabel={formLabel}
-          />
+          <SectionCard
+            compact
+            title="개인의 전체적인 성격특성"
+            subtitle="이고·오케이·243+를 통합한 성격 윤곽과 척도별 요약"
+          >
+            <EgoOkReportTraitOverviewSection
+              report={report}
+              peakEgograms={peakEgograms}
+              lowEgograms={lowEgograms}
+              formLabel={formLabel}
+            />
+          </SectionCard>
         ),
       },
       {

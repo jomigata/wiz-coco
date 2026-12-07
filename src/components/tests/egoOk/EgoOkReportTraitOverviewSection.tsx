@@ -1,6 +1,6 @@
 'use client';
 
-import { Pattern243PlusInline } from '@/components/tests/egoOk/pattern243PlusLead';
+import { Pattern243PlusInline, Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   buildIntegratedTraitSections,
   formatEnergyLineWith243Plus,
@@ -22,68 +22,72 @@ export default function EgoOkReportTraitOverviewSection({
   const integrated = buildIntegratedTraitSections(report);
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200/90 bg-white p-4 ring-1 ring-slate-100">
-      <header>
-        <h3 className="text-base font-bold text-slate-900">개인의 전체적인 성격특성</h3>
-        <p className="mt-1 text-xs text-slate-500">다섯 이고그램·243+·오케이그램을 통합한 요약입니다.</p>
-      </header>
-      <div className="space-y-4 text-sm leading-relaxed text-slate-700">
-        <div className="rounded-lg border border-violet-100 bg-violet-50/50 px-3 py-2">
-          <p className="text-xs font-bold text-violet-900">243+ 유형</p>
-          <p className="mt-1">
-            <Pattern243PlusInline
-              plus={report.pattern243Plus}
-              patternCode={report.patternCode}
-              prefix=""
-              className="inline-flex"
-            />
-          </p>
-          {patternLine ? <p className="mt-1 text-xs text-slate-600">{patternLine}</p> : null}
-          {formLabel && formLabel !== '—' ? (
-            <p className="mt-1 text-xs text-slate-600">{formLabel}</p>
-          ) : null}
-        </div>
+    <div className="space-y-5">
+      <div className="rounded-xl bg-violet-500/10 px-4 py-4 ring-1 ring-violet-400/25 sm:px-5 sm:py-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-violet-300/90">243+ 플러스</p>
+        <p className="mt-2">
+          <Pattern243PlusLead
+            plus={report.pattern243Plus}
+            patternCode={report.patternCode}
+            theme="dark"
+            exponentSize="lg"
+          />
+        </p>
+        {patternLine ? <p className="mt-3 text-sm leading-relaxed text-slate-300">{patternLine}</p> : null}
+        {formLabel && formLabel !== '—' ? (
+          <p className="mt-2 text-sm text-slate-400">{formLabel}</p>
+        ) : null}
+      </div>
 
-        <p>
-          <strong className="text-slate-900">에너지 사용</strong> · {formatEnergyLineWith243Plus(peakEgograms, lowEgograms)}{' '}
+      <p className="text-base leading-relaxed text-slate-200 sm:text-[17px]">
+        <strong className="font-semibold text-white">에너지 사용</strong>{' '}
+        <span className="text-slate-300">{formatEnergyLineWith243Plus(peakEgograms, lowEgograms)}</span>
+        <span className="mt-2 block sm:mt-0 sm:inline">
           <Pattern243PlusInline
             plus={report.pattern243Plus}
             patternCode={report.patternCode}
             prefix="243+"
-            className="ml-1 inline-flex"
+            theme="dark"
+            className="sm:ml-2"
           />
-        </p>
+        </span>
+      </p>
 
-        <p>
-          <strong className="text-slate-900">인생태도</strong> · {report.lifePosition.kind} — {report.lifePosition.summary}
-        </p>
+      <p className="text-base leading-relaxed text-slate-200 sm:text-[17px]">
+        <strong className="font-semibold text-white">인생태도</strong>{' '}
+        <span className="text-indigo-200">{report.lifePosition.kind}</span>
+        <span className="text-slate-400"> — </span>
+        <span className="text-slate-300">{report.lifePosition.summary}</span>
+      </p>
 
-        <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-3">
-          <p className="text-[11px] font-bold text-indigo-900">종합 성격특성</p>
-          <p className="mt-2 text-xs leading-relaxed text-slate-800">{integrated.contour}</p>
-          <ul className="mt-3 space-y-3">
-            {integrated.scaleBlocks.map((b) => (
-              <li key={b.id} className="rounded-md bg-white/80 px-2.5 py-2 text-xs ring-1 ring-indigo-100/80">
-                <p className="font-bold text-slate-900">{b.title}</p>
-                <p className="mt-1 text-slate-700">{b.trait}</p>
-                <p className="mt-1 text-slate-600">
-                  <span className="font-semibold text-emerald-800">잘 쓰일 때</span> {b.strength || '—'}
-                </p>
-                <p className="mt-0.5 text-slate-600">
-                  <span className="font-semibold text-amber-800">주의할 때</span> {b.caution || '—'}
-                </p>
-              </li>
+      <div className="rounded-xl bg-black/25 p-4 ring-1 ring-white/10 sm:p-5">
+        <p className="text-sm font-bold uppercase tracking-wide text-indigo-300/90">종합 성격특성</p>
+        <p className="mt-3 text-base leading-relaxed text-slate-200">{integrated.contour}</p>
+        <ul className="mt-4 space-y-3">
+          {integrated.scaleBlocks.map((b) => (
+            <li
+              key={b.id}
+              className="rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:px-4 sm:py-3.5"
+            >
+              <p className="text-base font-bold text-white">{b.title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">{b.trait}</p>
+              <p className="mt-2 text-sm text-slate-300 sm:text-base">
+                <span className="font-semibold text-emerald-300">잘 쓰일 때</span> {b.strength || '—'}
+              </p>
+              <p className="mt-1 text-sm text-slate-300 sm:text-base">
+                <span className="font-semibold text-amber-300">주의할 때</span> {b.caution || '—'}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-base leading-relaxed text-slate-200">{integrated.composite}</p>
+        {integrated.dynamics.length > 0 ? (
+          <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-slate-300 sm:text-base">
+            {integrated.dynamics.map((line) => (
+              <li key={line.slice(0, 36)}>{line}</li>
             ))}
           </ul>
-          <p className="mt-3 text-xs leading-relaxed text-slate-800">{integrated.composite}</p>
-          {integrated.dynamics.length > 0 ? (
-            <ul className="mt-2 list-inside list-disc space-y-1 text-[11px] text-slate-700">
-              {integrated.dynamics.map((line) => (
-                <li key={line.slice(0, 36)}>{line}</li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+        ) : null}
       </div>
     </div>
   );
