@@ -106,7 +106,13 @@ function Pattern243Block({ patternCode, plus }: { patternCode: string; plus: Pat
       <div className="rounded-xl bg-violet-50 px-4 py-2 ring-1 ring-violet-100">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-500">243+ 플러스</p>
         <p className="mt-0.5">
-          <Pattern243PlusCode plus={plus} letterClassName="text-xl font-extrabold text-violet-900" />
+          <Pattern243PlusCode
+            plus={plus}
+            gapClassName="gap-0"
+            exponentSize="lg"
+            colorLetterByStage
+            letterClassName="text-xl font-extrabold"
+          />
         </p>
       </div>
     </div>

@@ -34,21 +34,66 @@ function rowsForScale(rows: PersonalityScaleBreakdownRow[], scaleId: EgoScaleId,
 }
 
 function TraitPatternGlyph({
-  patternLetter,
   tier,
   prominence,
 }: {
-  patternLetter: Plus243Letter;
   tier: Plus243Tier;
   prominence: 'hero' | 'bar';
 }) {
-  const letterClass = PATTERN_LETTER_CLASS[patternLetter];
-  const size = prominence === 'hero' ? 'text-4xl sm:text-5xl' : 'text-xl sm:text-2xl';
+  const letterClass = PATTERN_LETTER_CLASS[tier.letter];
+  const size = prominence === 'hero' ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl';
+  const exponentSize = prominence === 'hero' ? 'lg' : 'lg';
   return (
     <span className={`inline-flex items-baseline font-mono font-black leading-none ${size}`}>
-      <span className={letterClass}>{patternLetter}</span>
-      <Plus243StageExponentMark stage={tier.stage} />
+      <span className={letterClass}>{tier.letter}</span>
+      <Plus243StageExponentMark stage={tier.stage} size={exponentSize} />
     </span>
+  );
+}
+
+function Pattern243TightCode({ patternCode }: { patternCode: string }) {
+  return (
+    <span className="inline-flex font-mono text-3xl font-black leading-none tracking-tight sm:text-4xl">
+      {patternCode.split('').map((ch, index) => (
+        <span
+          key={`${ch}-${index}`}
+          className={PATTERN_LETTER_CLASS[ch as Plus243Letter] ?? 'text-white'}
+        >
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function ScaleTraitsPatternHero({
+  patternCode,
+  plus,
+}: {
+  patternCode: string;
+  plus: EgoOkReport['pattern243Plus'];
+}) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <div className="rounded-xl bg-indigo-500/10 px-4 py-4 ring-1 ring-indigo-400/25">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">243 패턴</p>
+        <p className="mt-2">
+          <Pattern243TightCode patternCode={patternCode} />
+        </p>
+      </div>
+      <div className="rounded-xl bg-violet-500/10 px-4 py-4 ring-1 ring-violet-400/25">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/90">243+ 플러스</p>
+        <p className="mt-2">
+          <Pattern243PlusCode
+            plus={plus}
+            gapClassName="gap-0"
+            exponentSize="lg"
+            colorLetterByStage
+            letterClassName="text-3xl font-black sm:text-4xl"
+          />
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -57,14 +102,12 @@ function CompareBarRow({
   raw,
   max,
   fillColor,
-  patternLetter,
   tier,
 }: {
   label: string;
   raw: number;
   max: number;
   fillColor: string;
-  patternLetter: Plus243Letter;
   tier: Plus243Tier;
 }) {
   const pct = Math.min(100, Math.max(0, (raw / max) * 100));
@@ -72,7 +115,7 @@ function CompareBarRow({
     <div className="space-y-1">
       <div className="flex items-end justify-between gap-2">
         <span className="text-xs font-semibold text-slate-300">{label}</span>
-        <TraitPatternGlyph patternLetter={patternLetter} tier={tier} prominence="bar" />
+        <TraitPatternGlyph tier={tier} prominence="bar" />
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10">
         <div
@@ -98,6 +141,11 @@ function EgoScaleTraitBlock({
   const entry = report.pattern243Plus.byScale[scaleId];
   const posRow = rowsForScale(rows, scaleId, 'positive');
   const negRow = rowsForScale(rows, scaleId, 'negative');
+  const tabNo = egoOkReportSectionNumber('egogram');
+
+  const posTier = egoSubscaleRawToPlus243Tier(scale.positiveRaw);
+  const negTier = egoSubscaleRawToPlus243Tier(scale.negativeRaw);
+
   const bullets = useMemo(
     () =>
       buildEgoScaleTraitBullets(
@@ -107,13 +155,11 @@ function EgoScaleTraitBlock({
         report.patternCode,
         posRow?.itemNos ?? [],
         negRow?.itemNos ?? [],
+        posTier,
+        negTier,
       ),
-    [scaleId, scale, entry, report.patternCode, posRow?.itemNos, negRow?.itemNos],
+    [scaleId, scale, entry, report.patternCode, posRow?.itemNos, negRow?.itemNos, scale.positiveRaw, scale.negativeRaw],
   );
-  const tabNo = egoOkReportSectionNumber('egogram');
-
-  const posTier = egoSubscaleRawToPlus243Tier(scale.positiveRaw);
-  const negTier = egoSubscaleRawToPlus243Tier(scale.negativeRaw);
 
   return (
     <article className="rounded-xl bg-black/25 p-4 ring-1 ring-white/10 sm:p-5">
@@ -125,7 +171,7 @@ function EgoScaleTraitBlock({
             243+ 척도 합 {entry.tier.label} · 243 패턴 「{entry.pattern243Letter}」
           </p>
         </div>
-        <TraitPatternGlyph patternLetter={entry.pattern243Letter} tier={entry.tier} prominence="hero" />
+        <TraitPatternGlyph tier={entry.tier} prominence="hero" />
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -134,7 +180,6 @@ function EgoScaleTraitBlock({
           raw={scale.positiveRaw}
           max={25}
           fillColor={EGO_POS_BAR}
-          patternLetter={entry.pattern243Letter}
           tier={posTier}
         />
         <CompareBarRow
@@ -142,7 +187,6 @@ function EgoScaleTraitBlock({
           raw={scale.negativeRaw}
           max={25}
           fillColor={EGO_NEG_BAR}
-          patternLetter={entry.pattern243Letter}
           tier={negTier}
         />
       </div>
@@ -192,14 +236,15 @@ function OkAxisTraitBlock({
 
   const bullets = useMemo(
     () =>
-      buildOkPairTraitBullets(
+        buildOkPairTraitBullets(
         plus,
         minus,
         plusRow?.itemNos ?? [],
         minusRow?.itemNos ?? [],
         axisLabel,
+        report.lifePosition.kind,
       ),
-    [plus, minus, plusRow?.itemNos, minusRow?.itemNos, axisLabel],
+    [plus, minus, plusRow?.itemNos, minusRow?.itemNos, axisLabel, report.lifePosition.kind],
   );
   const tabNo = egoOkReportSectionNumber('ok-life');
 
@@ -215,7 +260,6 @@ function OkAxisTraitBlock({
           raw={plus.raw}
           max={50}
           fillColor="#a7f3d0"
-          patternLetter={plusTier.letter}
           tier={plusTier}
         />
         <CompareBarRow
@@ -223,7 +267,6 @@ function OkAxisTraitBlock({
           raw={minus.raw}
           max={50}
           fillColor="#fda4af"
-          patternLetter={minusTier.letter}
           tier={minusTier}
         />
       </div>
@@ -262,16 +305,10 @@ export default function EgoOkReportScaleBreakdownSection({
       {!embedded ? (
         <header className="border-b border-white/10 pb-3">
           <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">척도별 특징</h2>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-slate-400">
-            <span>243 패턴 {report.patternCode}</span>
-            <span className="inline-flex items-baseline gap-1.5">
-              <span>243+</span>
-              <Pattern243PlusCode plus={report.pattern243Plus} letterClassName="text-sm text-slate-200" />
-            </span>
-            <span>— 긍·부 비교와 패턴·척도 해석을 함께 봅니다.</span>
-          </p>
         </header>
       ) : null}
+
+      <ScaleTraitsPatternHero patternCode={report.patternCode} plus={report.pattern243Plus} />
 
       <section className="space-y-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">이고그램 5척도</p>

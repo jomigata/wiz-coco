@@ -30,18 +30,24 @@ const EXPONENT_NARROW_X: CSSProperties = {
   transformOrigin: '0% 88%',
 };
 
+export type Plus243ExponentSize = 'sm' | 'lg';
+
 /** 1·4·7 → 굵은 − / 2·5·8 → ○ / 3·6·9 → 굵은 + (우측 상단 지수) */
 export function Plus243StageExponentMark({
   stage,
   className,
+  size = 'sm',
 }: {
   stage: Plus243Stage;
   className?: string;
+  size?: Plus243ExponentSize;
 }) {
   const kind = plus243StageExponentGlyph(stage);
   const color = plus243StageDigitColor(stage);
   const supClass = `inline-block align-baseline leading-none ${className ?? ''}`;
-  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * 2;
+  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * (size === 'lg' ? 2.4 : 2);
+  const minusPlusEm = size === 'lg' ? '0.92em' : '0.7em';
+  const circleEm = size === 'lg' ? '0.52em' : '0.42em';
 
   if (kind === 'circle') {
     return (
@@ -49,11 +55,11 @@ export function Plus243StageExponentMark({
         <span
           className="inline-block rounded-full border-solid border-current"
           style={{
-            width: '0.42em',
-            height: '0.42em',
+            width: circleEm,
+            height: circleEm,
             color: PLUS243_EXPONENT_ZERO_COLOR,
             borderWidth: circleBorderPx,
-            marginTop: '0.04em',
+            marginTop: size === 'lg' ? '0.02em' : '0.04em',
           }}
         />
       </sup>
@@ -63,8 +69,12 @@ export function Plus243StageExponentMark({
   if (kind === 'minus') {
     return (
       <sup
-        className={`${supClass} text-[0.7em] font-black tracking-tighter`}
-        style={{ ...exponentHeavyStyle(color), ...EXPONENT_NARROW_X }}
+        className={`${supClass} font-black tracking-tighter`}
+        style={{
+          fontSize: minusPlusEm,
+          ...exponentHeavyStyle(color, size === 'lg' ? 0.65 : PLUS243_EXPONENT_STROKE_PX),
+          ...EXPONENT_NARROW_X,
+        }}
       >
         −
       </sup>
@@ -73,8 +83,12 @@ export function Plus243StageExponentMark({
 
   return (
     <sup
-      className={`${supClass} text-[0.66em] font-black tracking-tighter`}
-      style={{ ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR), ...EXPONENT_NARROW_X }}
+      className={`${supClass} font-black tracking-tighter`}
+      style={{
+        fontSize: size === 'lg' ? '0.88em' : '0.66em',
+        ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR, size === 'lg' ? 0.65 : PLUS243_EXPONENT_STROKE_PX),
+        ...EXPONENT_NARROW_X,
+      }}
     >
       +
     </sup>
@@ -86,18 +100,26 @@ export function Plus243LetterStageGlyph({
   tier,
   className,
   letterClassName,
+  exponentSize = 'sm',
+  colorLetterByStage = false,
 }: {
   tier: Plus243Tier;
   className?: string;
   letterClassName?: string;
+  exponentSize?: Plus243ExponentSize;
+  colorLetterByStage?: boolean;
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
+  const letterColor = colorLetterByStage ? plus243StageDigitColor(stage) : undefined;
   return (
-    <span className={`inline-flex items-baseline font-mono ${className ?? ''}`}>
-      <span className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}>
+    <span className={`inline-flex items-baseline font-mono leading-none ${className ?? ''}`}>
+      <span
+        className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}
+        style={letterColor ? { color: letterColor } : undefined}
+      >
         {letter}
-        <Plus243StageExponentMark stage={stage} />
+        <Plus243StageExponentMark stage={stage} size={exponentSize} />
       </span>
     </span>
   );
@@ -107,13 +129,23 @@ export function Plus243ScaleEntryGlyph({
   entry,
   className,
   letterClassName,
+  exponentSize,
+  colorLetterByStage,
 }: {
   entry: Plus243ScaleEntry;
   className?: string;
   letterClassName?: string;
+  exponentSize?: Plus243ExponentSize;
+  colorLetterByStage?: boolean;
 }) {
   return (
-    <Plus243LetterStageGlyph tier={entry.tier} className={className} letterClassName={letterClassName} />
+    <Plus243LetterStageGlyph
+      tier={entry.tier}
+      className={className}
+      letterClassName={letterClassName}
+      exponentSize={exponentSize}
+      colorLetterByStage={colorLetterByStage}
+    />
   );
 }
 
@@ -121,18 +153,28 @@ export function Plus243ScaleEntryGlyph({
 export function Pattern243PlusCode({
   plus,
   className,
-  gapClassName = 'gap-1.5',
+  gapClassName = 'gap-0',
   letterClassName,
+  exponentSize = 'sm',
+  colorLetterByStage = false,
 }: {
   plus: Pattern243Plus;
   className?: string;
   gapClassName?: string;
   letterClassName?: string;
+  exponentSize?: Plus243ExponentSize;
+  colorLetterByStage?: boolean;
 }) {
   return (
-    <span className={`inline-flex flex-wrap items-baseline ${gapClassName} ${className ?? ''}`}>
+    <span className={`inline-flex flex-nowrap items-baseline ${gapClassName} ${className ?? ''}`}>
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
-        <Plus243ScaleEntryGlyph key={id} entry={plus.byScale[id]} letterClassName={letterClassName} />
+        <Plus243ScaleEntryGlyph
+          key={id}
+          entry={plus.byScale[id]}
+          letterClassName={letterClassName}
+          exponentSize={exponentSize}
+          colorLetterByStage={colorLetterByStage}
+        />
       ))}
     </span>
   );

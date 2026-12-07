@@ -1193,17 +1193,7 @@ export default function EgoOkCounselorReport({
           <SectionCard
             compact
             title="척도별 특징"
-            subtitle={
-              <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span>
-                  243 패턴 <span className="font-mono text-slate-200">{report.patternCode}</span>
-                </span>
-                <span className="inline-flex items-baseline gap-1.5">
-                  <span>243+</span>
-                  <Pattern243PlusCode plus={report.pattern243Plus} letterClassName="text-sm text-slate-100" />
-                </span>
-              </span>
-            }
+            subtitle="243·243+ 패턴과 긍·부 비교, 이번 검사 점수에 맞춘 척도별 해석"
           >
             <EgoOkReportScaleBreakdownSection report={report} embedded />
           </SectionCard>

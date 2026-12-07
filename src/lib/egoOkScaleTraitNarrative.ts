@@ -1,12 +1,15 @@
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   EGO_SCALE_PATTERN_ORDER,
+  formatCurrentStageLeadIn,
   plus243StageBand,
   plus243StageBandLabel,
+  plus243TierToAscii,
   rawScoreToPlus243Tier,
   type Plus243ScaleEntry,
+  type Plus243Tier,
 } from '@/lib/egogram243Plus';
-import { buildManualNineStageInsight } from '@/lib/egogramManualNineStage';
+import { buildManualNineStageInsight, buildPlus243StageGuidance } from '@/lib/egogramManualNineStage';
 import { aggregateScaleCriteria } from '@/lib/egoOkItemScaleCriteria';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
@@ -38,6 +41,8 @@ export function buildEgoScaleTraitBullets(
   patternCode: string,
   posItemNos: number[],
   negItemNos: number[],
+  posTier: Plus243Tier,
+  negTier: Plus243Tier,
 ): string[] {
   const lines: string[] = [];
   const seen = new Set<string>();
@@ -48,13 +53,14 @@ export function buildEgoScaleTraitBullets(
   pushUnique(
     lines,
     seen,
-    `243 패턴 ${patternChar}구간 — ${scaleId}(${name})은 검사 유형 ${patternCode}에서 「${patternChar}」에 해당합니다.`,
+    `이번 검사 — ${scaleId}(${name}): 243 유형 ${patternCode} 중 「${patternChar}」 · 243+ 합 ${entry.tier.label}(${scale.raw}점, ${entry.tier.stage}단계).`,
   );
   pushUnique(
     lines,
     seen,
-    `243+ ${entry.tier.stage}단계 · 에너지 ${plus243StageBandLabel(band)}(척도 합 ${scale.raw}점 기준).`,
+    `긍정 ${plus243TierToAscii(posTier)} · 부정 ${plus243TierToAscii(negTier)} · 243 ${patternChar}구간 · 5단계 ${scale.fiveLevel} · 에너지 ${plus243StageBandLabel(band)}.`,
   );
+  pushUnique(lines, seen, formatCurrentStageLeadIn(entry.tier));
 
   const pos = scale.positiveRaw;
   const neg = scale.negativeRaw;
@@ -74,6 +80,10 @@ export function buildEgoScaleTraitBullets(
   if (manual.strengths[0]) pushUnique(lines, seen, `강점: ${manual.strengths[0]}`);
   if (manual.cautions[0]) pushUnique(lines, seen, `주의: ${manual.cautions[0]}`);
 
+  for (const hint of buildPlus243StageGuidance(scaleId, entry.tier.stage).slice(0, 2)) {
+    pushUnique(lines, seen, hint);
+  }
+
   const posCrit = aggregateScaleCriteria(posItemNos);
   const negCrit = aggregateScaleCriteria(negItemNos);
   for (const line of [...posCrit.criteriaLines.slice(0, 2), ...negCrit.criteriaLines.slice(0, 2)]) {
@@ -82,7 +92,7 @@ export function buildEgoScaleTraitBullets(
   const tip = posCrit.tipLines[0] ?? negCrit.tipLines[0];
   if (tip) pushUnique(lines, seen, `활용: ${tip}`);
 
-  return lines.slice(0, 8);
+  return lines.slice(0, 10);
 }
 
 export function buildOkPairTraitBullets(
@@ -91,6 +101,7 @@ export function buildOkPairTraitBullets(
   posItemNos: number[],
   negItemNos: number[],
   axisLabel: string,
+  lifePositionKind: string,
 ): string[] {
   const lines: string[] = [];
   const seen = new Set<string>();
@@ -100,7 +111,12 @@ export function buildOkPairTraitBullets(
   pushUnique(
     lines,
     seen,
-    `${axisLabel} — ${polePositive.id} ${plusTier.stage}단계 / ${poleNegative.id} ${minusTier.stage}단계 (243+ 9단계).`,
+    `이번 검사 — ${axisLabel}: ${polePositive.id} ${plusTier.label}(${polePositive.raw}점) · ${poleNegative.id} ${minusTier.label}(${poleNegative.raw}점).`,
+  );
+  pushUnique(
+    lines,
+    seen,
+    `인생태도 ${lifePositionKind} 맥락에서 ${axisLabel} 양극 차이 ${polePositive.raw - poleNegative.raw >= 0 ? '+' : ''}${polePositive.raw - poleNegative.raw}점.`,
   );
 
   const diff = polePositive.raw - poleNegative.raw;
@@ -120,7 +136,7 @@ export function buildOkPairTraitBullets(
   const tip = posCrit.tipLines[0] ?? negCrit.tipLines[0];
   if (tip) pushUnique(lines, seen, `활용: ${tip}`);
 
-  return lines.slice(0, 7);
+  return lines.slice(0, 9);
 }
 
 export function scaleDisplayMiddle(scaleId: EgoScaleId): string {
