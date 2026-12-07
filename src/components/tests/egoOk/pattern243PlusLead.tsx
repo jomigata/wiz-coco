@@ -6,6 +6,13 @@ import {
 } from '@/components/tests/egoOk/Plus243Display';
 import type { Pattern243Plus } from '@/lib/egogram243Plus';
 
+/** 243+ 뒤 괄호 표기 — 예: (243패턴 : ABBAC) */
+export function formatPlain243PatternCaption(patternCode: string): string {
+  const code = patternCode.trim();
+  if (!code) return '';
+  return `(243패턴 : ${code})`;
+}
+
 export function Pattern243PlusLead({
   plus,
   patternCode,
@@ -41,7 +48,7 @@ export function Pattern243PlusLead({
         colorLetterByStage
         letterClassName={letter}
       />
-      {patternCode ? <span className={plain}>{patternCode}</span> : null}
+      {patternCode ? <span className={plain}>{formatPlain243PatternCaption(patternCode)}</span> : null}
     </span>
   );
 }
