@@ -20,6 +20,9 @@ const FILTERS: { id: DeckFilter; label: string; hint: string }[] = [
 
 const ACT_ORDER: EgoOkDeckActId[] = ['trust', 'whole', 'scale', 'life'];
 
+/** PC에서도 폰 탭과 동일한 단일 열·최대 너비 */
+const DECK_BLOCK_WIDTH = 'mx-auto w-full max-w-sm';
+
 function matches(page: EgoOkDeckPage, filter: DeckFilter): boolean {
   if (filter === 'all') return true;
   if (filter === 'result') return page.kind === 'result';
@@ -76,11 +79,11 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
   const resultBlock = (
     <div className="space-y-3">
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sky-300">결과 칸</p>
-      <div className={`grid gap-2 ${page.kpis.length > 4 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}>
+      <div className="grid grid-cols-2 gap-2">
         {page.kpis.map((kpi) => (
           <div key={kpi.label} className="rounded-lg bg-black/30 px-2.5 py-2 ring-1 ring-white/10">
             <p className="truncate text-[10px] text-slate-400">{kpi.label}</p>
-            <p className="mt-1 truncate text-sm font-black text-sky-200 sm:text-base">{kpi.value}</p>
+            <p className="mt-1 truncate text-sm font-black text-sky-200">{kpi.value}</p>
           </div>
         ))}
       </div>
@@ -93,7 +96,7 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
       ) : null}
       {page.tableHead.length > 0 ? (
         <div className="overflow-x-auto rounded-lg ring-1 ring-white/10">
-          <table className="w-full min-w-[16rem] text-left text-[12px] text-slate-200">
+          <table className="w-full text-left text-[11px] text-slate-200">
             <thead className="bg-indigo-700/80 text-[11px] text-white">
               <tr>
                 {page.tableHead.map((cell) => (
@@ -107,7 +110,7 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
               {page.tableRows.map((row) => (
                 <tr key={row.join('|')} className="border-t border-white/10">
                   {row.map((cell, index) => (
-                    <td key={`${cell}-${index}`} className="max-w-[14rem] px-2 py-1.5 align-top leading-snug">
+                    <td key={`${cell}-${index}`} className="px-1.5 py-1.5 align-top leading-snug break-words">
                       {cell}
                     </td>
                   ))}
@@ -123,8 +126,8 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
   const reportBlock = (
     <div className="space-y-3">
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-violet-300">보고 칸</p>
-      <p className={`leading-relaxed text-slate-100 ${resultFirst ? 'text-sm' : 'text-base sm:text-[17px]'}`}>{page.lead}</p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <p className="text-sm leading-relaxed text-slate-100">{page.lead}</p>
+      <div className="grid grid-cols-1 gap-2">
         <div className="rounded-lg bg-black/30 px-3 py-3 ring-1 ring-white/10">
           <p className="text-[11px] font-bold text-sky-300">결과 요약</p>
           <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{page.summary}</p>
@@ -138,9 +141,9 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
   );
 
   return (
-    <article className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10">
+    <article className={`${DECK_BLOCK_WIDTH} overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10`}>
       <header
-        className={`relative overflow-hidden px-4 py-4 sm:px-5 ${
+        className={`relative overflow-hidden px-4 py-4 ${
           resultFirst
             ? 'bg-gradient-to-r from-black via-slate-950 to-sky-900'
             : 'bg-gradient-to-r from-black via-indigo-950 to-violet-800'
@@ -160,7 +163,7 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
             <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-300">
               {String(page.no).padStart(2, '0')} · {page.actLabel}
             </p>
-            <h3 className="mt-1 text-lg font-black text-white sm:text-xl">{page.title}</h3>
+            <h3 className="mt-1 text-lg font-black text-white">{page.title}</h3>
             <p className="mt-1 text-sm text-slate-300">{page.subtitle}</p>
           </div>
           <div className="flex gap-1.5">
@@ -179,18 +182,9 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
           </div>
         </div>
       </header>
-      <div className={`grid gap-5 p-4 sm:p-5 ${resultFirst ? '' : 'lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]'}`}>
-        {resultFirst ? (
-          <>
-            {resultBlock}
-            <div className="border-t border-white/10 pt-4">{reportBlock}</div>
-          </>
-        ) : (
-          <>
-            <div className="lg:order-2">{reportBlock}</div>
-            <div className="lg:order-1">{resultBlock}</div>
-          </>
-        )}
+      <div className="grid grid-cols-1 gap-5 p-4">
+        {resultBlock}
+        <div className="border-t border-white/10 pt-4">{reportBlock}</div>
       </div>
     </article>
   );
@@ -208,16 +202,16 @@ export default function EgoOkReportTwentyDeck({
   const visible = pages.filter((page) => matches(page, filter));
 
   return (
-    <div className="space-y-4 rounded-2xl bg-[#060910] p-3 text-slate-200 sm:p-4">
+    <div className="mx-auto w-full max-w-sm space-y-4 rounded-2xl bg-[#060910] p-3 text-slate-200">
       <header className="rounded-xl bg-gradient-to-r from-black via-indigo-950 to-violet-900 px-4 py-4 ring-1 ring-white/10">
         <p className="text-[11px] font-semibold tracking-[0.18em] text-sky-200/80">EGO-OK REPORT DECK</p>
-        <h2 className="mt-1 text-lg font-black text-white sm:text-xl">20장 결과 · 보고</h2>
+        <h2 className="mt-1 text-lg font-black text-white">20장 결과 · 보고</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-300">
           앞 10장은 결과, 뒤의 해석 10장은 보고입니다. 이고 5척도는 결과 다음 보고가 붙고, 1막 신뢰 → 2막 전체 → 3막 척도 → 4막 생활 순서입니다. 수검자·상담사로 장을 거르며, 모든 장에 결과 칸과 보고 칸이 함께 있습니다.
         </p>
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2">
         {FILTERS.map((item) => {
           const count = pages.filter((page) => matches(page, item.id)).length;
           const active = filter === item.id;
@@ -226,7 +220,7 @@ export default function EgoOkReportTwentyDeck({
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`rounded-full px-3 py-1.5 text-left text-xs ring-1 ${
+              className={`w-full rounded-xl px-3 py-2 text-left text-xs ring-1 ${
                 active
                   ? 'bg-white text-slate-950 ring-white'
                   : 'bg-white/5 text-slate-200 ring-white/15 hover:bg-white/10'
