@@ -12,6 +12,15 @@ type BlurbPools = {
 
 const POOLS = blurbData as BlurbPools;
 
+/** 구버전 접두(내담자·상담사 / 안내·결과…) 제거 */
+export function sanitizeValiditySupplementaryBlurb(line: string): string {
+  return line
+    .replace(/^(?:안내|결과|요약|참고)\s*·\s*/u, '')
+    .replace(/^(?:내담자|상담사)\s*—\s*/u, '')
+    .replace(/\s+\(\d+\)\s*$/u, '')
+    .trim();
+}
+
 /** 동일 검사(동일 지문) → 동일 문장. 지표마다 다른 문장. */
 export function validityScaleSupplementaryBlurb(
   scaleId: ValidityScaleId,
@@ -21,7 +30,7 @@ export function validityScaleSupplementaryBlurb(
   const pool = POOLS[status];
   const fp = validity.responseFingerprint || validityAssignmentFingerprint(validity);
   const seed = hash32(`${fp}|validity-blurb-v1|${scaleId}`);
-  return pool[seed % pool.length] ?? pool[0];
+  return sanitizeValiditySupplementaryBlurb(pool[seed % pool.length] ?? pool[0]);
 }
 
 export const VALIDITY_STATUS_BLURB_COUNT = 100;
