@@ -1,5 +1,6 @@
 import { computeEgoOkValidityProfile } from '@/lib/egoOkValidity';
 import {
+  buildValidityScaleDisplayRows,
   type ValidityScaleId,
   validityScaleTrustPercent,
 } from '@/lib/egoOkValidityDisplay';
@@ -52,5 +53,22 @@ describe('validityScaleTrustPercent', () => {
     const a = validityScaleTrustPercent('vrin', allNormal);
     const b = validityScaleTrustPercent('vrin', allNormal);
     expect(a).toBe(b);
+  });
+});
+
+describe('buildValidityScaleDisplayRows supplementary blurbs', () => {
+  const allNormal = computeEgoOkValidityProfile(answersForNos([]));
+
+  it('includes distinct supplementary blurbs per scale', () => {
+    const rows = buildValidityScaleDisplayRows(allNormal);
+    const blurbs = rows.map((r) => r.supplementaryBlurb);
+    expect(blurbs.every((b) => b.length > 8)).toBe(true);
+    expect(new Set(blurbs).size).toBe(4);
+  });
+
+  it('keeps supplementary blurbs stable for the same exam', () => {
+    const a = buildValidityScaleDisplayRows(allNormal).map((r) => r.supplementaryBlurb);
+    const b = buildValidityScaleDisplayRows(allNormal).map((r) => r.supplementaryBlurb);
+    expect(a).toEqual(b);
   });
 });

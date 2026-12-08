@@ -47,12 +47,13 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
           </div>
           <div className="min-w-0 space-y-2 text-sm leading-relaxed">
             <p className="text-slate-200">{row.purpose}</p>
-            <p className="rounded-lg bg-white/5 px-2.5 py-2 text-slate-300 ring-1 ring-white/10">
-              <span className="font-semibold text-slate-300">이번 결과 · </span>
+            <p className="rounded-lg bg-white/[0.12] px-2.5 py-2.5 text-slate-200 ring-1 ring-white/15">
+              <span className="font-semibold text-slate-200">이번 결과 · </span>
               <span className={`font-semibold ${egoOkValidityJudgmentAccentClass(row.status)}`}>
                 ({row.trustPercent}%){' '}
               </span>
-              {row.resultDetail}
+              {row.resultDetail}{' '}
+              <span className="text-slate-300">{row.supplementaryBlurb}</span>
             </p>
           </div>
         </li>

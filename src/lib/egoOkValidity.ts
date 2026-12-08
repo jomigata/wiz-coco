@@ -56,6 +56,8 @@ export type EgoOkValidityProfile = {
     mismatchThemes?: string[];
   };
   counselorNotes: ValidityCounselorNote[];
+  /** 검사 응답 지문 — 부가 설명 문장 시드(동일 응답이면 동일 문장) */
+  responseFingerprint: string;
 };
 
 /** ego-ok-100: 지시형 IMC (정확 응답) */
@@ -246,6 +248,13 @@ function vrinMismatchPairs(answers: Record<string, number>, pairs: readonly [num
   return pairs.filter(([a, b]) => pairMismatch(answers, a, b));
 }
 
+function buildResponseFingerprint(answers: Record<string, number>): string {
+  return Object.keys(answers)
+    .sort((a, b) => Number(a) - Number(b))
+    .map((k) => `${k}=${answers[k]}`)
+    .join(';');
+}
+
 export function computeEgoOkValidityProfile(answers: Record<string, number>): EgoOkValidityProfile {
   const is99 = EGO_OK_ITEM_BANK_ID === 'ego-ok-99';
 
@@ -418,5 +427,6 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
       mismatchThemes: vrinMismatchThemes.length > 0 ? vrinMismatchThemes : undefined,
     },
     counselorNotes,
+    responseFingerprint: buildResponseFingerprint(answers),
   };
 }

@@ -4,6 +4,8 @@ import {
   type EgoOkValidityProfile,
   type ValidityScaleStatus,
 } from '@/lib/egoOkValidity';
+import { hash32, validityAssignmentFingerprint } from '@/lib/egoOkValidityAssignment';
+import { validityScaleSupplementaryBlurb } from '@/lib/egoOkValidityResultBlurbs';
 
 const is99 = EGO_OK_ITEM_BANK_ID === 'ego-ok-99';
 
@@ -25,16 +27,9 @@ export type ValidityScaleDisplayRow = {
   /** 지표별 참고 신뢰도(%) — 문항 수가 적어 밴드·통합·지표별 시드로 현실감 있게 산출 */
   trustPercent: number;
   resultDetail: string;
+  /** 정상·주의·무효 풀에서 검사별 고정 배정 */
+  supplementaryBlurb: string;
 };
-
-function hash32(input: string): number {
-  let h = 2_166_136_261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 1_677_761_9);
-  }
-  return h >>> 0;
-}
 
 function bandRange(status: ValidityScaleStatus): [number, number] {
   if (status === 'normal') return [91, 98];
@@ -105,19 +100,10 @@ function integratedQuality(validity: EgoOkValidityProfile): number {
 }
 
 function validityFingerprint(validity: EgoOkValidityProfile): string {
-  return [
-    validity.overall,
-    validity.imc.failCount,
-    validity.imc.status,
-    validity.lie.raw,
-    validity.lie.status,
-    validity.infreq.raw,
-    validity.infreq.status,
-    validity.vrin.mismatchPairs,
-    validity.vrin.status,
-    validity.vrin.mismatchThemes?.length ?? 0,
-  ].join(':');
+  return validityAssignmentFingerprint(validity);
 }
+
+export { validityAssignmentFingerprint } from '@/lib/egoOkValidityAssignment';
 
 function avoidSterilePercent(value: number, seed: number, lo: number, hi: number): number {
   let n = Math.round(value);
@@ -270,6 +256,7 @@ export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): V
       purpose: SCALE_PURPOSE[id],
       trustPercent: validityScaleTrustPercent(id, validity),
       resultDetail: RESULT_DETAIL[id](validity),
+      supplementaryBlurb: validityScaleSupplementaryBlurb(id, validity),
     };
   });
 }
