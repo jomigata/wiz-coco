@@ -23,82 +23,96 @@ function exponentHeavyStyle(color: string, strokePx = PLUS243_EXPONENT_STROKE_PX
   };
 }
 
-/** 지수 기호만 좌우 폭을 약간 줄임 (세로 크기는 유지) */
-const EXPONENT_NARROW_X: CSSProperties = {
-  display: 'inline-block',
-  transform: 'scaleX(0.84)',
-  transformOrigin: '0% 88%',
-};
-
 export type Plus243ExponentSize = 'sm' | 'md' | 'lg';
 
-/** 1·4·7 → 굵은 − / 2·5·8 → ○ / 3·6·9 → 굵은 + (우측 상단 지수) */
+/** 지수만 단독(표 행 등) — 글자 없이 옆에 붙일 때 */
+export type Plus243ExponentLayout = 'superscript' | 'corner';
+
+const SIZE_METRICS: Record<
+  Plus243ExponentSize,
+  { minusPlusEm: string; circleEm: string; circleBorderMul: number; strokeMul: number }
+> = {
+  sm: { minusPlusEm: '0.68em', circleEm: '0.4em', circleBorderMul: 1.8, strokeMul: 1 },
+  md: { minusPlusEm: '0.76em', circleEm: '0.44em', circleBorderMul: 2, strokeMul: 1.1 },
+  lg: { minusPlusEm: '0.84em', circleEm: '0.48em', circleBorderMul: 2.4, strokeMul: 1.3 },
+};
+
+/** 글자 1자 슬롯 + 우측 상단 지수 (5연속 공백 없음) */
+const CORNER_SLOT: Record<Plus243ExponentSize, { width: string; expLeft: string; expTop: string }> = {
+  sm: { width: '1ch', expLeft: '0.52em', expTop: '-0.42em' },
+  md: { width: '1ch', expLeft: '0.54em', expTop: '-0.46em' },
+  lg: { width: '1ch', expLeft: '0.56em', expTop: '-0.5em' },
+};
+
+/** 1·4·7 → 굵은 − / 2·5·7 → ○ / 3·6·9 → 굵은 + */
 export function Plus243StageExponentMark({
   stage,
   className,
   size = 'sm',
+  layout = 'superscript',
 }: {
   stage: Plus243Stage;
   className?: string;
   size?: Plus243ExponentSize;
+  layout?: Plus243ExponentLayout;
 }) {
   const kind = plus243StageExponentGlyph(stage);
   const color = plus243StageDigitColor(stage);
-  const supClass = `inline-block align-baseline leading-none ${className ?? ''}`;
-  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * (size === 'lg' ? 2.4 : size === 'md' ? 2 : 1.8);
-  const minusPlusEm = size === 'lg' ? '0.92em' : size === 'md' ? '0.8em' : '0.7em';
-  const circleEm = size === 'lg' ? '0.52em' : size === 'md' ? '0.46em' : '0.42em';
+  const metrics = SIZE_METRICS[size];
+  const Wrapper = layout === 'corner' ? 'span' : 'sup';
+  const wrapClass =
+    layout === 'corner'
+      ? `pointer-events-none block leading-none ${className ?? ''}`
+      : `inline-block align-[0.55em] leading-none ${className ?? ''}`;
+
+  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * metrics.circleBorderMul;
 
   if (kind === 'circle') {
     return (
-      <sup className={supClass} style={EXPONENT_NARROW_X} aria-hidden>
+      <Wrapper className={wrapClass} aria-hidden>
         <span
-          className="inline-block rounded-full border-solid border-current"
+          className="block rounded-full border-solid border-current"
           style={{
-            width: circleEm,
-            height: circleEm,
+            width: metrics.circleEm,
+            height: metrics.circleEm,
             color: PLUS243_EXPONENT_ZERO_COLOR,
             borderWidth: circleBorderPx,
-            marginTop: size === 'lg' ? '0.02em' : '0.04em',
           }}
         />
-      </sup>
+      </Wrapper>
     );
   }
 
   if (kind === 'minus') {
     return (
-      <sup
-        className={`${supClass} font-black tracking-tighter`}
+      <Wrapper
+        className={`${wrapClass} font-black`}
         style={{
-          fontSize: minusPlusEm,
-          ...exponentHeavyStyle(
-            color,
-            size === 'lg' ? 0.65 : size === 'md' ? 0.58 : PLUS243_EXPONENT_STROKE_PX,
-          ),
-          ...EXPONENT_NARROW_X,
+          fontSize: metrics.minusPlusEm,
+          lineHeight: 1,
+          ...exponentHeavyStyle(color, PLUS243_EXPONENT_STROKE_PX * metrics.strokeMul),
         }}
       >
         −
-      </sup>
+      </Wrapper>
     );
   }
 
   return (
-    <sup
-      className={`${supClass} font-black tracking-tighter`}
+    <Wrapper
+      className={`${wrapClass} font-black`}
       style={{
-        fontSize: size === 'lg' ? '0.88em' : size === 'md' ? '0.76em' : '0.66em',
-        ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR, size === 'lg' ? 0.65 : PLUS243_EXPONENT_STROKE_PX),
-        ...EXPONENT_NARROW_X,
+        fontSize: metrics.minusPlusEm,
+        lineHeight: 1,
+        ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR, PLUS243_EXPONENT_STROKE_PX * metrics.strokeMul),
       }}
     >
       +
-    </sup>
+    </Wrapper>
   );
 }
 
-/** 알파벳(A/B/C) + 단계 지수(− / ○ / +) */
+/** 알파벳(A/B/C) + 단계 지수 — 지수는 글자 우측 상단, 5연속은 슬롯 폭 1ch로 맞춤 */
 export function Plus243LetterStageGlyph({
   tier,
   className,
@@ -115,14 +129,22 @@ export function Plus243LetterStageGlyph({
   const letter = tier.letter;
   const stage = tier.stage;
   const letterColor = colorLetterByStage ? plus243StageDigitColor(stage) : undefined;
+  const slot = CORNER_SLOT[exponentSize];
+
   return (
-    <span className={`inline-flex items-baseline font-mono leading-none ${className ?? ''}`}>
+    <span
+      className={`relative inline-block shrink-0 align-bottom overflow-visible font-mono leading-none ${
+        letterClassName ?? 'text-sm font-semibold text-slate-700'
+      } ${className ?? ''}`}
+      style={{ width: slot.width, ...(letterColor ? { color: letterColor } : {}) }}
+    >
+      <span className="relative z-[1] block text-center leading-none">{letter}</span>
       <span
-        className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}
-        style={letterColor ? { color: letterColor } : undefined}
+        className="pointer-events-none absolute z-[2]"
+        style={{ left: slot.expLeft, top: slot.expTop }}
+        aria-hidden
       >
-        {letter}
-        <Plus243StageExponentMark stage={stage} size={exponentSize} />
+        <Plus243StageExponentMark stage={stage} size={exponentSize} layout="corner" />
       </span>
     </span>
   );
@@ -152,7 +174,7 @@ export function Plus243ScaleEntryGlyph({
   );
 }
 
-/** CP→NP→A→FC→AC 연속 243+ 유형 */
+/** CP→NP→A→FC→AC 연속 243+ 유형 — 슬롯 1ch × 5, 지수는 글자 우상단 */
 export function Pattern243PlusCode({
   plus,
   className,
@@ -168,8 +190,13 @@ export function Pattern243PlusCode({
   exponentSize?: Plus243ExponentSize;
   colorLetterByStage?: boolean;
 }) {
+  const padTop = exponentSize === 'lg' ? 'pt-[0.42em]' : exponentSize === 'md' ? 'pt-[0.36em]' : 'pt-[0.3em]';
+
   return (
-    <span className={`inline-flex flex-nowrap items-baseline ${gapClassName} ${className ?? ''}`}>
+    <span
+      className={`inline-flex flex-nowrap items-end tracking-[0] ${padTop} ${gapClassName} ${className ?? ''}`}
+      style={{ letterSpacing: 0, wordSpacing: 0 }}
+    >
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
         <Plus243ScaleEntryGlyph
           key={id}

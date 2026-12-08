@@ -4,13 +4,12 @@ import { useMemo } from 'react';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
-import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   plus243StageBand,
   plus243StageBandLabel,
   plus243TierToAscii,
-  type Plus243Letter,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
@@ -28,12 +27,6 @@ import {
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
-
-const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
-  A: 'text-pink-400',
-  B: 'text-emerald-400',
-  C: 'text-sky-400',
-};
 
 const REPORT_CARD = 'rounded-2xl bg-white/[0.06] ring-1 ring-white/10';
 const ACCENT_PILL =
@@ -54,12 +47,13 @@ function rowsForScale(rows: PersonalityScaleBreakdownRow[], scaleId: EgoScaleId,
 }
 
 function TraitPatternGlyph({ tier }: { tier: Plus243Tier }) {
-  const letterClass = PATTERN_LETTER_CLASS[tier.letter];
   return (
-    <span className="inline-flex items-baseline font-mono text-4xl font-black leading-none sm:text-5xl">
-      <span className={letterClass}>{tier.letter}</span>
-      <Plus243StageExponentMark stage={tier.stage} size="lg" />
-    </span>
+    <Plus243LetterStageGlyph
+      tier={tier}
+      exponentSize="lg"
+      colorLetterByStage
+      letterClassName="text-4xl font-black sm:text-5xl"
+    />
   );
 }
 
