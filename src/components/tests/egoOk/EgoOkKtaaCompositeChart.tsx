@@ -196,6 +196,7 @@ function CompositeChartRecommendedLegend({
               gapClassName="gap-px"
               colorLetterByStage
               letterClassName={plusLetter}
+              exponentOnDarkPanel={dark}
             />
           </span>
         ) : (
@@ -978,48 +979,6 @@ export default function EgoOkKtaaCompositeChart({
       {!compact ? (
         <div className={`${theme.header} mb-5`}>
           <p className={theme.title}>◈ 이고-오케이 그램 (Ego-Ok Gram) 결과 그래프</p>
-          <div className={`mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] ${theme.legendMuted}`}>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="inline-block h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10"
-                style={{ backgroundColor: theme.egoNeg }}
-                aria-hidden
-              />
-              <span>
-                막대 <strong className="font-semibold text-inherit">부정성</strong> 합(주황)
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="inline-block h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10"
-                style={{ backgroundColor: theme.egoPos }}
-                aria-hidden
-              />
-              <span>
-                막대 <strong className="font-semibold text-inherit">긍정성</strong> 합(하늘)
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className={`inline-block h-3 min-w-[1.25rem] shrink-0 rounded-sm ring-1 ${chartTone === 'dark' ? 'ring-sky-400/50' : 'ring-sky-600/40'}`}
-                style={{ backgroundColor: theme.egoBoxFill }}
-                aria-hidden
-              />
-              <span>
-                합계 <strong className="font-semibold text-inherit">이고그램</strong>(하늘 박스)
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className={`inline-block h-3 min-w-[1.25rem] shrink-0 rounded-sm ring-1 ${chartTone === 'dark' ? 'ring-orange-400/50' : 'ring-orange-600/40'}`}
-                style={{ backgroundColor: theme.okBoxFill }}
-                aria-hidden
-              />
-              <span>
-                합계 <strong className="font-semibold text-inherit">오케이그램</strong>(주황 박스)
-              </span>
-            </span>
-          </div>
         </div>
       ) : null}
 
