@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import EgoOkValidityTabChart from '@/components/tests/egoOk/EgoOkValidityTabChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   buildValidityScaleDisplayRows,
   VALIDITY_STATUS_APPLICATION_ITEMS,
   validityOverallBlurb,
+  type ValidityScaleId,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
 import {
@@ -32,33 +34,59 @@ function statusKo(status: ValidityScaleStatus): string {
 
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
+  const [detailId, setDetailId] = useState<ValidityScaleId | null>(null);
 
   return (
     <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-      {rows.map((row) => (
-        <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-3 sm:px-4">
-          <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-sm font-semibold text-white">{row.shortLabel}</span>
-            <span
-              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
-            >
-              {statusKo(row.status)}
-            </span>
-          </div>
-          <div className="min-w-0 space-y-2 text-sm leading-relaxed">
-            <p className="text-slate-200">{row.purpose}</p>
-            {row.resultDetail ? (
-              <p className="rounded-lg bg-white/[0.12] px-2.5 py-2.5 text-slate-200 ring-1 ring-white/15">
-                <span className="font-semibold text-slate-200">이번 결과 · </span>
-                <span className={`font-semibold ${egoOkValidityJudgmentAccentClass(row.status)}`}>
-                  ({row.trustPercent}%){' '}
-                </span>
-                {row.resultDetail}
-              </p>
-            ) : null}
-          </div>
-        </li>
-      ))}
+      {rows.map((row) => {
+        const open = detailId === row.id;
+        return (
+          <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-3 sm:px-4">
+            <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
+              <span className="text-sm font-semibold text-white">{row.shortLabel}</span>
+              <span
+                className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
+              >
+                {statusKo(row.status)}
+              </span>
+            </div>
+            <div className="min-w-0 space-y-2 text-sm leading-relaxed">
+              <p className="text-slate-200">{row.purpose}</p>
+              <div className="relative rounded-lg bg-white/[0.12] px-2.5 pb-7 pt-2.5 text-slate-200 ring-1 ring-white/15">
+                <p className="pr-16">
+                  <span className="font-semibold text-slate-200">이번 결과 · </span>
+                  <span className={`font-semibold ${egoOkValidityJudgmentAccentClass(row.status)}`}>
+                    ({row.trustPercent}%){' '}
+                  </span>
+                  {row.resultDetail}
+                </p>
+                <button
+                  type="button"
+                  className="absolute bottom-2 right-2.5 text-[11px] font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline"
+                  aria-expanded={open}
+                  onClick={() => setDetailId(open ? null : row.id)}
+                >
+                  상세보기→
+                </button>
+              </div>
+              {open ? (
+                <div
+                  className="rounded-lg border border-sky-400/25 bg-sky-950/35 px-3 py-2.5 text-xs leading-relaxed text-slate-200 ring-1 ring-sky-400/20"
+                  role="region"
+                  aria-label={`${row.shortLabel} 상세보기`}
+                >
+                  <p className="mb-1.5 font-semibold text-sky-200">상세보기</p>
+                  <ul className="space-y-1 text-slate-300">
+                    {row.evidenceLines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

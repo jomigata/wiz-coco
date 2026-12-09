@@ -26,6 +26,8 @@ export type ValidityScaleDisplayRow = {
   /** 지표별 참고 신뢰도(%) — 문항 수가 적어 밴드·통합·지표별 시드로 현실감 있게 산출 */
   trustPercent: number;
   resultDetail: string;
+  /** 상세보기 — 근거 수치·기준 설명 */
+  evidenceLines: string[];
 };
 
 function bandRange(status: ValidityScaleStatus): [number, number] {
@@ -241,18 +243,85 @@ const RESULT_DETAIL: Record<ValidityScaleId, (v: EgoOkValidityProfile) => string
   vrin: vrinResultDetail,
 };
 
+function validityStatusKo(status: ValidityScaleStatus): string {
+  if (status === 'normal') return '정상';
+  if (status === 'caution') return '주의';
+  return '무효';
+}
+
+function imcEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+  const { imc } = validity;
+  const lines = [
+    `판정: ${validityStatusKo(imc.status)}`,
+    `참고 신뢰도: ${trustPercent}%`,
+    `성실·지시 문항 ${imc.itemNos.length}개 중 실패 ${imc.failCount}개`,
+    `채점 기준: ${imc.detail}`,
+  ];
+  if (imc.issueBrief) lines.push(`근거 요약: ${imc.issueBrief}`);
+  return lines;
+}
+
+function lieEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+  const { lie } = validity;
+  const lines = [
+    `판정: ${validityStatusKo(lie.status)}`,
+    `참고 신뢰도: ${trustPercent}%`,
+    `원점수 합: ${lie.raw} / ${lie.max}`,
+    `채점 기준: ${lie.detail}`,
+  ];
+  if (lie.issueBrief) lines.push(`근거 요약: ${lie.issueBrief}`);
+  return lines;
+}
+
+function infreqEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+  const { infreq } = validity;
+  const ratioPct = infreq.max > 0 ? Math.round((infreq.raw / infreq.max) * 100) : 0;
+  const lines = [
+    `판정: ${validityStatusKo(infreq.status)}`,
+    `참고 신뢰도: ${trustPercent}%`,
+    `원점수 합: ${infreq.raw} / ${infreq.max} (비율 약 ${ratioPct}%)`,
+    `채점 기준: ${infreq.detail}`,
+  ];
+  if (infreq.issueBrief) lines.push(`근거 요약: ${infreq.issueBrief}`);
+  return lines;
+}
+
+function vrinEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+  const { vrin } = validity;
+  const lines = [
+    `판정: ${validityStatusKo(vrin.status)}`,
+    `참고 신뢰도: ${trustPercent}%`,
+    `대립 문항 쌍: 불일치 ${vrin.mismatchPairs} / 검사 ${vrin.maxPairs}쌍`,
+    `채점 기준: ${vrin.detail}`,
+  ];
+  if (vrin.issueBrief) lines.push(`근거 요약: ${vrin.issueBrief}`);
+  if (vrin.mismatchThemes?.length) {
+    lines.push(`불일치 주제: ${vrin.mismatchThemes.join(' · ')}`);
+  }
+  return lines;
+}
+
+const EVIDENCE_LINES: Record<ValidityScaleId, (v: EgoOkValidityProfile, trust: number) => string[]> = {
+  imc: imcEvidence,
+  lie: lieEvidence,
+  infreq: infreqEvidence,
+  vrin: vrinEvidence,
+};
+
 export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): ValidityScaleDisplayRow[] {
   const ids: ValidityScaleId[] = ['imc', 'lie', 'infreq', 'vrin'];
   return ids.map((id) => {
     const status = validity[id].status;
+    const trustPercent = validityScaleTrustPercent(id, validity);
     return {
       id,
       label: VALIDITY_SCALE_LABELS[id],
       shortLabel: VALIDITY_SCALE_SHORT_LABEL[id],
       status,
       purpose: SCALE_PURPOSE[id],
-      trustPercent: validityScaleTrustPercent(id, validity),
+      trustPercent,
       resultDetail: RESULT_DETAIL[id](validity),
+      evidenceLines: EVIDENCE_LINES[id](validity, trustPercent),
     };
   });
 }

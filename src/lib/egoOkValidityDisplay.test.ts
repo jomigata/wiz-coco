@@ -66,4 +66,13 @@ describe('buildValidityScaleDisplayRows', () => {
     const vrin = rows.find((row) => row.id === 'vrin');
     expect(vrin?.resultDetail).toContain('일관성');
   });
+
+  it('includes numeric evidence lines for detail expand', () => {
+    const rows = buildValidityScaleDisplayRows(allNormal);
+    const vrin = rows.find((row) => row.id === 'vrin');
+    expect(vrin?.evidenceLines.some((line) => line.includes('참고 신뢰도'))).toBe(true);
+    expect(vrin?.evidenceLines.some((line) => line.includes('대립 문항 쌍'))).toBe(true);
+    const lie = rows.find((row) => row.id === 'lie');
+    expect(lie?.evidenceLines.some((line) => line.includes('원점수 합'))).toBe(true);
+  });
 });
