@@ -145,6 +145,12 @@ function EgoOkResultContent() {
               >
                 로컬 결과 목록
               </Link>
+              <Link
+                href={`/tests/ego-ok-pro/client-book${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
+                className="my-2 block text-sm leading-snug text-pink-200 hover:text-pink-100"
+              >
+                내담자 마음 지도
+              </Link>
               <button
                 type="button"
                 className="my-2 block text-sm leading-snug text-slate-500 hover:text-slate-300"
