@@ -79,9 +79,11 @@ function ValidityEvidencePanel({
     >
       <p className="mb-2 font-semibold text-sky-200">상세보기</p>
       <div className="space-y-2.5">
-        {blocks.map((block) => (
-          <div key={block.heading}>
-            <p className="mb-0.5 text-[11px] font-semibold text-violet-200/95">{block.heading}</p>
+        {blocks.map((block, index) => (
+          <div key={`${index}-${block.heading}`}>
+            <p className="mb-0.5 text-[11px] font-semibold text-violet-200/95">
+              <span className="tabular-nums text-violet-300/80">{index + 1}.</span> {block.heading}
+            </p>
             <EvidenceSentence parts={block.parts} />
           </div>
         ))}
