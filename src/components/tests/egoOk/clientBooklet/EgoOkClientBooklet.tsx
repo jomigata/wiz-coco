@@ -189,7 +189,7 @@ const PRINT_CSS = `
 .ego-client-book .terms th { color: var(--muted); font-weight: 650; }
 .ego-client-book .glance {
   display: grid;
-  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 0.85rem;
   margin: 0 0 0.75rem;
   align-items: stretch;
@@ -215,12 +215,12 @@ const PRINT_CSS = `
 .ego-client-book .energy-c { color: #facc15; }
 .ego-client-book .glance-score {
   display: grid;
-  grid-template-columns: 4.8rem 1fr;
-  gap: 0.35rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
   align-items: baseline;
   padding: 0.28rem 0;
   border-bottom: 1px solid var(--line);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
 }
 .ego-client-book .glance-score b { font-weight: 750; text-align: right; }
 .ego-client-book .energy-dot { width: 0.45rem; height: 0.45rem; border-radius: 999px; display: inline-block; margin-right: 0.35rem; }
@@ -236,13 +236,13 @@ const PRINT_CSS = `
 .ego-client-book .shape-bar,
 .ego-client-book .shape-shadow { position: absolute; bottom: 0; min-height: 4px; border-radius: 2px 2px 0 0; }
 .ego-client-book .shape-bar { left: 0; width: 68%; z-index: 2; }
-.ego-client-book .shape-shadow { left: 24%; width: 68%; z-index: 1; bottom: 5px; filter: brightness(0.62); }
+.ego-client-book .shape-shadow { left: 24%; width: 68%; z-index: 1; bottom: 5px; background: #94a3b8; }
 .ego-client-book .band-A { background: #fb7185; }
 .ego-client-book .band-B { background: #7dd3fc; }
 .ego-client-book .band-C { background: #facc15; }
 .ego-client-book .shape-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0.28rem; }
 .ego-client-book .shape-labels span { text-align: center; color: var(--muted); font-size: 0.68rem; white-space: nowrap; }
-.ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; text-align: center; }
+.ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.45; text-align: center; word-break: keep-all; }
 @media (max-width: 640px) {
   .ego-client-book .dual { grid-template-columns: 1fr; }
   .ego-client-book .glance { grid-template-columns: 1fr; }
@@ -279,7 +279,7 @@ const PRINT_CSS = `
   .ego-client-book .band-A { background: #db2777; }
   .ego-client-book .band-B { background: #0284c7; }
   .ego-client-book .band-C { background: #ca8a04; }
-  .ego-client-book .shape-shadow { filter: brightness(0.72); }
+  .ego-client-book .shape-shadow { background: #a8a29e; }
   .no-print { display: none !important; }
   body * { visibility: hidden; }
   .ego-client-book, .ego-client-book * { visibility: visible; }
@@ -336,7 +336,7 @@ function GlanceChart({
           <span className="shape-col" key={item.label}>
             {item.okValue != null ? (
               <span
-                className={`shape-shadow band-${item.band}`}
+                className="shape-shadow"
                 style={{ height: `${Math.max(4, skylinePercent(okShadowScore(item.value, item.okValue)))}%` }}
               />
             ) : null}

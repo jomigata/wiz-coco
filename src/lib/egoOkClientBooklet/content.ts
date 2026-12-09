@@ -123,6 +123,30 @@ const AXIS: Record<BookletScaleId, string> = {
   AC: 'AC/I−',
 };
 
+const OK_MARK: Record<BookletScaleId, string | null> = {
+  CP: 'U-',
+  NP: 'U+',
+  A: null,
+  FC: 'I+',
+  AC: 'I-',
+};
+
+const TRAIT: Record<BookletScaleId, { high: string; low: string }> = {
+  CP: { high: '기준이 선명합니다.', low: '여유가 있습니다.' },
+  NP: { high: '돌봄이 큽니다.', low: '거리가 먼저입니다.' },
+  A: { high: '사실 정리가 빠릅니다.', low: '즉흥이 가볍습니다.' },
+  FC: { high: '즐거움이 밝습니다.', low: '신중합니다.' },
+  AC: { high: '맞추는 힘이 큽니다.', low: '자기 속도를 지킵니다.' },
+};
+
+const HEAL: Record<BookletScaleId, { high: string; low: string }> = {
+  CP: { high: '지킬 규칙 하나만 남깁니다.', low: '약속 하나를 시각까지 적습니다.' },
+  NP: { high: '돕기 전에 내 컨디션을 묻습니다.', low: '인정 한 문장을 보탭니다.' },
+  A: { high: '결론 전에 원하는 것 한 줄을 적습니다.', low: '중요한 약속만 한 줄로 남깁니다.' },
+  FC: { high: '농담 전에 상대 표정을 봅니다.', low: '10분짜리 좋아하는 일을 넣습니다.' },
+  AC: { high: '“지금은 어렵다”를 연습합니다.', low: '상대 문장을 한 번 되풀이합니다.' },
+};
+
 const LEVEL_KO = { A: '높음', B: '보통', C: '낮음' } as const;
 
 const VALIDITY_KO: Record<BookletValidityStatus, string> = {
@@ -144,20 +168,28 @@ function plusMark(raw: number): { letter: 'A' | 'B' | 'C'; stage: number; token:
   return { letter: tier.letter, stage: tier.stage, token: `${tier.letter}${mark}` };
 }
 
+function glanceLabel(id: BookletScaleId, raw: number, okValue: number | null): string {
+  const mark = OK_MARK[id];
+  if (!mark || okValue == null) return `${id} (${raw})`;
+  return `${id} / ${mark} (${raw} / ${okValue})`;
+}
+
 function glanceMind(profile: ClientBookletProfile): { strength: string; caution: string } {
   const rows = ORDER.map((id) => ({ id, ...plusMark(rawOf(profile, id)) }));
-  const high = rows.filter((row) => row.letter === 'A').map((row) => row.id);
-  const low = rows.filter((row) => row.letter === 'C').map((row) => row.id);
-  const strength = high.length ? `${high.join('·')} 에너지가 높습니다.` : '에너지가 고르게 퍼져 있습니다.';
-  const notes: string[] = [];
-  if (low.length) notes.push(`${low.join('·')} 에너지를 채웁니다.`);
-  if (profile.validity.overall === 'caution') notes.push('응답을 차분히 고릅니다.');
-  if (profile.validity.overall === 'invalid') notes.push('응답을 다시 받습니다.');
-  if (profile.ok.otherMinus >= profile.ok.otherPlus + 8) notes.push('타인긍정 U+를 채웁니다.');
-  if (profile.ok.selfMinus >= profile.ok.selfPlus + 8) notes.push('자기긍정 I+를 채웁니다.');
+  const high = rows.filter((row) => row.letter === 'A');
+  const low = rows.filter((row) => row.letter === 'C');
+  const highLine = high.length
+    ? high.map((row) => `${row.id} 높음: ${TRAIT[row.id].high}`).join(' ')
+    : '높은 척도는 없습니다.';
+  const lowLine = low.length
+    ? low.map((row) => `${row.id} 낮음: ${TRAIT[row.id].low}`).join(' ')
+    : '낮은 척도는 없습니다.';
+  const adjust = rows.filter((row) => row.letter === 'A' || row.letter === 'C');
   return {
-    strength,
-    caution: notes.length ? notes.join(' ') : '지금 채울 부분은 없습니다.',
+    strength: `${highLine} ${lowLine}`,
+    caution: adjust.length
+      ? adjust.map((row) => `${row.id}: ${row.letter === 'A' ? HEAL[row.id].high : HEAL[row.id].low}`).join(' ')
+      : '조정할 이고그램은 없습니다.',
   };
 }
 
@@ -220,11 +252,11 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
           const raw = rawOf(profile, id);
           const plus = plusMark(raw);
           return {
-            label: `${id} (${raw})`,
+            label: glanceLabel(id, raw, okByScale[id]),
             axis: AXIS[id],
             value: raw,
             band: plus.letter,
-            energy: `에너지 ${plus.stage}단계 - ${LEVEL_KO[plus.letter]}`,
+            energy: `이고그램 ${plus.stage}단계 - ${LEVEL_KO[plus.letter]}`,
             okValue: okByScale[id],
           };
         }),
