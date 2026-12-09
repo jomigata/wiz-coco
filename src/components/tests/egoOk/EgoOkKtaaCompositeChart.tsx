@@ -50,11 +50,8 @@ type KtaaChartTheme = {
   dividerCompact: string;
   codeBadge: string;
   footer: string;
-  footerTitle: string;
-  footerBody: string;
   footerRule: string;
   zone: { bottom: string; middle: string; top: string };
-  zoneSwatchBorder: { bottom: string; middle: string; top: string };
   grid: string;
   axisTick: string;
   axisLine: string;
@@ -88,11 +85,8 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
     'mx-3 mb-4 space-y-3 rounded border border-sky-300 bg-sky-50/80 px-4 py-3 text-[11px] leading-relaxed text-gray-800 sm:text-xs',
-  footerTitle: 'font-bold text-sky-900',
-  footerBody: 'text-gray-800',
   footerRule: 'border-t border-sky-200 pt-2 text-gray-700',
   zone: { bottom: '#d6e8f5', middle: '#ffffff', top: '#f5d6d6' },
-  zoneSwatchBorder: { bottom: 'border-sky-200', middle: 'border-gray-200', top: 'border-red-200' },
   grid: '#cbd5e1',
   axisTick: '#64748b',
   axisLine: '#94a3b8',
@@ -128,11 +122,8 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-400/55 bg-slate-950/70 font-bold',
   footer:
     'mx-3 mb-4 space-y-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs',
-  footerTitle: 'font-bold text-indigo-100',
-  footerBody: 'text-slate-300',
   footerRule: 'border-t border-white/10 pt-2 text-slate-300',
   zone: { bottom: '#16324a', middle: '#2a3548', top: '#4a2d38' },
-  zoneSwatchBorder: { bottom: 'border-sky-400/40', middle: 'border-slate-400/50', top: 'border-rose-300/40' },
   grid: 'rgb(226 232 240 / 0.16)',
   axisTick: '#e2e8f0',
   axisLine: '#64748b',
@@ -165,7 +156,7 @@ function CompositeChartRecommendedLegend({ theme }: { theme: KtaaChartTheme }) {
         }}
         aria-hidden
       />
-      <span className={theme.legendChip}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선</span>
+      <span className={theme.legendChip}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
     </p>
   );
 }
@@ -1021,50 +1012,7 @@ export default function EgoOkKtaaCompositeChart({
 
       {!compact ? (
       <div className={theme.footer}>
-        <div
-          className={`mb-3 border-b pb-3 ${chartTone === 'dark' ? 'border-white/10' : 'border-sky-200'}`}
-        >
-          <CompositeChartRecommendedLegend theme={theme} />
-        </div>
-        <p className={theme.footerTitle}>점수가 그래프에 표시되는 방식</p>
-        <ol className={`list-decimal space-y-2 pl-4 ${theme.footerBody}`}>
-          <li>
-            <strong>응답 → 문항 점수</strong>: 전 문항 동일 5지선다(A 매우 그런 편이다=5 … E 거의
-            아니다=1, C 보통이다=3). 선택값을 그대로 1~5점으로 합산(과거 6점 저장만 5점 환산). 이고
-            10문항 합 <strong>10~50</strong>, 소수 합산 후 <strong>0.5 이상 반올림</strong>.
-          </li>
-          <li>
-            <strong>막대 = 이고그램(CP·NP·A·FC·AC)</strong>: 척도마다 긍정 진술 5문항·부정 진술 5문항.{' '}
-            <span className="inline-block h-2 w-3 rounded-sm align-middle" style={{ background: theme.egoNeg }} />{' '}
-            <strong>주황(아래)</strong> = 부정 5문항 동의 점수 합(5~25),{' '}
-            <span className="inline-block h-2 w-3 rounded-sm align-middle" style={{ background: theme.egoPos }} />{' '}
-            <strong>하늘(위)</strong> = 긍정 5문항 동의 점수 합(5~25).{' '}
-            <strong>긍정 %</strong> = 하늘 ÷ (하늘+주황)×100, <strong>부정 %</strong> = 100−긍정 %.
-          </li>
-          <li>
-            <strong>배경색:</strong>{' '}
-            <span
-              className={`inline-block h-2 w-3 rounded-sm border align-middle ${theme.zoneSwatchBorder.bottom}`}
-              style={{ background: theme.zone.bottom }}
-            />{' '}
-            ·{' '}
-            <span
-              className={`inline-block h-2 w-3 rounded-sm border align-middle ${theme.zoneSwatchBorder.middle}`}
-              style={{ background: theme.zone.middle }}
-            />{' '}
-            ·{' '}
-            <span
-              className={`inline-block h-2 w-3 rounded-sm border align-middle ${theme.zoneSwatchBorder.top}`}
-              style={{ background: theme.zone.top }}
-            />
-            . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
-            분홍 점선은 243+ 패턴의 권장구간 <strong>B+-</strong> 상·하한선(
-            {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점 · 4~6단계)입니다.
-            {!genderProvided ? (
-              <span className={theme.legendMuted}> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>
-            ) : null}
-          </li>
-        </ol>
+        <CompositeChartRecommendedLegend theme={theme} />
         <p className={theme.footerRule}>
           <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
             CP
