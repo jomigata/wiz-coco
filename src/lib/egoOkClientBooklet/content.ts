@@ -148,17 +148,16 @@ function glanceMind(profile: ClientBookletProfile): { strength: string; caution:
   const rows = ORDER.map((id) => ({ id, ...plusMark(rawOf(profile, id)) }));
   const high = rows.filter((row) => row.letter === 'A').map((row) => row.id);
   const low = rows.filter((row) => row.letter === 'C').map((row) => row.id);
-  const strength = high.length
-    ? `${high.join('·')} 에너지가 높음입니다. 지금 먼저 쓰는 힘입니다.`
-    : '에너지가 한 척도로 몰리지 않습니다. 고르게 쓰는 것이 장점입니다.';
+  const strength = high.length ? `${high.join('·')} 에너지가 높습니다.` : '에너지가 고르게 퍼져 있습니다.';
   const notes: string[] = [];
-  if (low.length) notes.push(`${low.join('·')} 에너지는 낮음입니다.`);
-  if (profile.validity.overall !== 'normal') notes.push(`타당도는 ${VALIDITY_KO[profile.validity.overall]}입니다.`);
-  if (profile.ok.otherMinus >= profile.ok.otherPlus + 8) notes.push('타인부정 U−가 큽니다.');
-  if (profile.ok.selfMinus >= profile.ok.selfPlus + 8) notes.push('자기부정 I−가 큽니다.');
+  if (low.length) notes.push(`${low.join('·')} 에너지를 채웁니다.`);
+  if (profile.validity.overall === 'caution') notes.push('응답을 차분히 고릅니다.');
+  if (profile.validity.overall === 'invalid') notes.push('응답을 다시 받습니다.');
+  if (profile.ok.otherMinus >= profile.ok.otherPlus + 8) notes.push('타인긍정 U+를 채웁니다.');
+  if (profile.ok.selfMinus >= profile.ok.selfPlus + 8) notes.push('자기긍정 I+를 채웁니다.');
   return {
     strength,
-    caution: notes.length ? notes.join(' ') : '낮음 에너지와 타당도 주의는 없습니다.',
+    caution: notes.length ? notes.join(' ') : '지금 채울 부분은 없습니다.',
   };
 }
 
@@ -221,7 +220,7 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
           const raw = rawOf(profile, id);
           const plus = plusMark(raw);
           return {
-            label: `${id} (${plus.token})`,
+            label: `${id} (${raw})`,
             axis: AXIS[id],
             value: raw,
             band: plus.letter,
@@ -233,8 +232,8 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
       },
       {
         type: 'dual',
-        clientTitle: '내마음의 장점',
-        counselorTitle: '내마음의 단점',
+        clientTitle: '내마음의 특징',
+        counselorTitle: '내마음의 영양제',
         client: mind.strength,
         counselor: mind.caution,
       },
