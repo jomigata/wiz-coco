@@ -1159,7 +1159,12 @@ export default function EgoOkCounselorReport({
         description: '이고·오케이 전체 결과 그래프',
         panel: (
           <div className="mx-auto w-full max-w-5xl">
-            <EgoOkKtaaCompositeChart columns={report.compositeChart} gender={chartGender} tone="dark" />
+            <EgoOkKtaaCompositeChart
+              columns={report.compositeChart}
+              gender={chartGender}
+              tone="dark"
+              pattern243Plus={report.pattern243Plus}
+            />
           </div>
         ),
       },

@@ -8,7 +8,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { plus243RecommendedRawRange } from '@/lib/egogram243Plus';
+import { Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
+import { plus243RecommendedRawRange, type Pattern243Plus } from '@/lib/egogram243Plus';
 import {
   KTAA_GRAPH_ZONES,
   normalizeEgoOkGender,
@@ -142,9 +143,33 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
 function ktaaChartTheme(tone: KtaaChartTone): KtaaChartTheme {
   return tone === 'dark' ? KTAA_THEME_DARK : KTAA_THEME_LIGHT;
 }
-function CompositeChartRecommendedLegend({ theme }: { theme: KtaaChartTheme }) {
+function CompositeChartRecommendedLegend({
+  theme,
+  tone,
+  pattern243Plus,
+}: {
+  theme: KtaaChartTheme;
+  tone: KtaaChartTone;
+  pattern243Plus?: Pattern243Plus;
+}) {
+  const plusLetter =
+    tone === 'dark' ? 'text-sm font-bold text-slate-100' : 'text-sm font-bold text-violet-900';
+
   return (
     <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium leading-snug ${theme.legendMuted}`}>
+      {pattern243Plus ? (
+        <span className="inline-flex items-baseline gap-1.5">
+          <span className={tone === 'dark' ? 'font-semibold text-pink-200' : 'font-semibold text-pink-700'}>
+            243+
+          </span>
+          <Pattern243PlusCode
+            plus={pattern243Plus}
+            exponentSize="sm"
+            colorLetterByStage
+            letterClassName={plusLetter}
+          />
+        </span>
+      ) : null}
       <span
         className="inline-block shrink-0"
         style={{
@@ -829,6 +854,7 @@ export default function EgoOkKtaaCompositeChart({
   gender: genderInput,
   compact = false,
   tone,
+  pattern243Plus,
 }: {
   columns: EgoOkCompositeColumn[];
   /** 내담자 성별 — 배경 구간 높이(C/B/A 컷); 색상은 남/여 동일 */
@@ -837,6 +863,8 @@ export default function EgoOkKtaaCompositeChart({
   compact?: boolean;
   /** 전체 결과 탭은 어두운 배경이 기본. 요약 카드(compact)만 밝은 배경 */
   tone?: KtaaChartTone;
+  /** 분홍 점선 안내 앞에 표시할 243+ 유형 */
+  pattern243Plus?: Pattern243Plus;
 }) {
   const chartTone: KtaaChartTone = tone ?? (compact ? 'light' : 'dark');
   const theme = ktaaChartTheme(chartTone);
@@ -896,8 +924,8 @@ export default function EgoOkKtaaCompositeChart({
   return (
     <div className={compact ? 'overflow-hidden rounded-lg bg-white text-gray-900 ring-1 ring-slate-200/80' : theme.shell}>
       {!compact ? (
-        <div className={theme.header}>
-          <p className={theme.title}>◈ 이고-오케이 그램 (Ego-Ok Gram) 전체 결과</p>
+        <div className={`${theme.header} mb-5`}>
+          <p className={theme.title}>◈ 이고-오케이 그램 (Ego-Ok Gram) 결과 그래프</p>
         </div>
       ) : null}
 
@@ -1009,7 +1037,7 @@ export default function EgoOkKtaaCompositeChart({
 
       {!compact ? (
       <div className={theme.footer}>
-        <CompositeChartRecommendedLegend theme={theme} />
+        <CompositeChartRecommendedLegend theme={theme} tone={chartTone} pattern243Plus={pattern243Plus} />
       </div>
       ) : null}
     </div>
