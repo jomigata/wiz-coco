@@ -52,9 +52,8 @@ const SCROLL_TRACK_UNIVERSAL = {
   glowActive: 'shadow-[0_0_14px_rgba(148,163,184,0.32)]',
 };
 
-/** 상·하 트랙 — 화면보다 좁게 좌우 여백 */
-export const VIEWPORT_EDGE_HINT_WIDTH_CLASS =
-  'left-1/2 w-[min(calc(100vw-2rem),calc(100%-1rem))] -translate-x-1/2';
+/** 상·하 트랙 — 약 10자 폭, 패널 우측 정렬 */
+export const VIEWPORT_EDGE_HINT_WIDTH_CLASS = 'right-2 w-[10ch] max-w-[10ch]';
 
 function DualStrokeChevron({ side, sizeClass = 'h-6 w-6' }: { side: Side; sizeClass?: string }) {
   const d = CHEVRON_PATH[side];
@@ -100,7 +99,7 @@ function TopBottomScrollTrack({
   const track = SCROLL_TRACK_UNIVERSAL;
   return (
     <div
-      className={`relative flex h-8 w-full items-center justify-center overflow-hidden rounded-lg border-2 bg-transparent transition-[border-color,box-shadow] duration-150 ${
+      className={`relative flex h-7 w-full items-center justify-center overflow-hidden rounded-md border bg-transparent transition-[border-color,box-shadow] duration-150 ${
         active ? `${track.borderActive} ${track.glowActive}` : `${track.border} ${track.glow}`
       }`}
       title={label}
@@ -108,7 +107,7 @@ function TopBottomScrollTrack({
       <span
         className={`relative inline-flex ${TRACK_NUDGE_CLASS[side]} ${active ? 'scale-110' : 'scale-100'} transition-transform duration-150`}
       >
-        <DualStrokeChevron side={side} />
+        <DualStrokeChevron side={side} sizeClass="h-4 w-4" />
       </span>
     </div>
   );
@@ -174,9 +173,9 @@ function EdgeHint({
 
   const position = pinEdges
     ? side === 'top'
-      ? `top-0 flex justify-center pt-1.5 ${isVerticalTrack ? VIEWPORT_EDGE_HINT_WIDTH_CLASS : 'inset-x-0'}`
+      ? `top-0 pt-1.5 ${isVerticalTrack ? VIEWPORT_EDGE_HINT_WIDTH_CLASS : 'inset-x-0 flex justify-center'}`
       : side === 'bottom'
-        ? `bottom-0 flex justify-center pb-1.5 ${isVerticalTrack ? VIEWPORT_EDGE_HINT_WIDTH_CLASS : 'inset-x-0'}`
+        ? `bottom-0 pb-1.5 ${isVerticalTrack ? VIEWPORT_EDGE_HINT_WIDTH_CLASS : 'inset-x-0 flex justify-center'}`
         : side === 'left'
           ? 'inset-y-0 left-0 flex w-11 items-center justify-center'
           : 'inset-y-0 right-0 flex w-11 items-center justify-center'
