@@ -82,29 +82,24 @@ function ValidityStatusApplicationGuide() {
   );
 }
 
+const VALIDITY_RESULT_TITLE = '타당도 결과';
+
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   const chartColumnClass =
     'mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0 sm:max-w-[17rem]';
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
       <div className={chartColumnClass}>
-        <h3 className="text-center text-base font-bold tracking-tight text-indigo-100 sm:text-lg">
-          검사 반응 품질 (타당도)
-        </h3>
+        <EgoOkValidityTabChart validity={validity} />
       </div>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-        <div className={chartColumnClass}>
-          <EgoOkValidityTabChart validity={validity} />
-        </div>
-        <div className="min-w-0 flex-1 space-y-2 sm:pl-1">
-          <p className="text-base font-semibold text-slate-100">
-            <span className={trafficColor(validity.overall)}>
-              {trafficDot(validity.overall)} {validity.overallTitle}
-            </span>
-          </p>
-          <p className="text-sm leading-relaxed text-slate-300">{validityOverallBlurb(validity)}</p>
-        </div>
+      <div className="min-w-0 flex-1 space-y-2 sm:pl-1">
+        <p className="text-base font-semibold text-slate-100">
+          <span className={trafficColor(validity.overall)}>
+            {trafficDot(validity.overall)} {validity.overallTitle}
+          </span>
+        </p>
+        <p className="text-sm leading-relaxed text-slate-300">{validityOverallBlurb(validity)}</p>
       </div>
     </div>
   );
@@ -124,7 +119,12 @@ export default function EgoOkValiditySection({
   if (embedded) {
     return (
       <div className="flex flex-col gap-3">
-        <ReportInsightBlock tone="indigo">
+        <ReportInsightBlock
+          tone="indigo"
+          title={
+            <span className="text-base font-bold tracking-tight sm:text-lg">{VALIDITY_RESULT_TITLE}</span>
+          }
+        >
           <ValidityHero validity={validity} />
         </ReportInsightBlock>
         <ReportInsightBlock tone="sky" title="지표별 요약">
@@ -137,8 +137,9 @@ export default function EgoOkValiditySection({
 
   return (
     <section className="rounded-2xl border-2 border-white bg-slate-900/50 p-5 shadow-xl sm:p-6">
-      <header className="border-b border-white pb-4">
-        <h2 className="text-lg font-semibold text-white">검사 반응 품질 (타당도)</h2>
+      <header className="border-b border-white/15 pb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">타당도</p>
+        <h2 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">{VALIDITY_RESULT_TITLE}</h2>
       </header>
       <div className="mt-4 rounded-lg border border-white/15 bg-black/25 p-4">
         <ValidityHero validity={validity} />
