@@ -19,7 +19,7 @@ export function Pattern243PlusLead({
   theme = 'dark',
   exponentSize = 'lg',
   letterClassName,
-  gapClassName = 'gap-0',
+  gapClassName,
   plainClassName,
 }: {
   plus: Pattern243Plus;

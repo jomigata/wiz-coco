@@ -43,7 +43,7 @@ const PRINT_CSS = `
 .ego-client-book .book-plus {
   display: inline-flex;
   align-items: center;
-  gap: 0.12rem;
+  gap: 0.32em;
   padding: 0.22rem 0.42rem 0.28rem;
   border-radius: 10px;
   background: rgba(255,255,255,0.08);

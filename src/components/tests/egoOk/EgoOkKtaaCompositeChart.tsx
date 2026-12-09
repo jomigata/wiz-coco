@@ -174,8 +174,8 @@ function CompositeChartRecommendedLegend({
     ? 'text-[13px] font-medium leading-relaxed text-slate-100'
     : 'text-[13px] font-medium leading-relaxed text-slate-800';
   const plusValueWrap = dark
-    ? 'inline-flex items-baseline rounded-md bg-white/10 px-2 py-0.5 ring-1 ring-white/15'
-    : 'inline-flex items-baseline rounded-md bg-slate-100/90 px-2 py-0.5 ring-1 ring-slate-300/80';
+    ? 'inline-flex items-center justify-center rounded-md bg-white/10 px-2.5 py-1 ring-1 ring-white/15'
+    : 'inline-flex items-center justify-center rounded-md bg-slate-100/90 px-2.5 py-1 ring-1 ring-slate-300/80';
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
@@ -193,7 +193,6 @@ function CompositeChartRecommendedLegend({
             <Pattern243PlusCode
               plus={pattern243Plus}
               exponentSize="sm"
-              gapClassName="gap-px"
               colorLetterByStage
               letterClassName={plusLetter}
               exponentOnDarkPanel={dark}

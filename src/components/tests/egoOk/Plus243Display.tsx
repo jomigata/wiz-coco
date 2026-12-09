@@ -6,8 +6,6 @@ import {
   PLUS243_EXPONENT_MINUS_COLOR,
   PLUS243_EXPONENT_PLUS_COLOR,
   PLUS243_EXPONENT_STROKE_PX,
-  PLUS243_EXPONENT_ZERO_COLOR,
-  PLUS243_EXPONENT_CIRCLE_BORDER_PX,
   plus243StageDigitColor,
   plus243StageExponentGlyph,
   type Pattern243Plus,
@@ -33,6 +31,9 @@ const EXPONENT_ON_DARK_FILL = '#ffffff';
 const EXPONENT_ON_DARK_STROKE = '#0f172a';
 
 export type Plus243ExponentSize = 'sm' | 'md' | 'lg';
+
+/** CP·NP·A·FC·AC 다섯 글자 — 프로젝트 공통 간격 */
+export const PLUS243_CODE_LETTER_GAP_CLASS = 'gap-x-[0.32em]';
 
 /** − / ○ / + 공통 — 글자 우측 상단 지수 슬롯 (○ 기준 정렬) */
 function exponentSupSlotStyle(size: Plus243ExponentSize): CSSProperties {
@@ -83,26 +84,11 @@ export function Plus243StageExponentMark({
   const minusColor = onDarkPanel ? EXPONENT_ON_DARK_FILL : PLUS243_EXPONENT_MINUS_COLOR;
   const plusColor = onDarkPanel ? EXPONENT_ON_DARK_FILL : PLUS243_EXPONENT_PLUS_COLOR;
   const minusPlusStroke = onDarkPanel ? EXPONENT_ON_DARK_STROKE : undefined;
-  const circleBorderPx =
-    PLUS243_EXPONENT_CIRCLE_BORDER_PX * (size === 'lg' ? 1.35 : size === 'md' ? 1.15 : 1);
   const minusPlusEm = size === 'lg' ? '0.95em' : size === 'md' ? '0.84em' : '0.78em';
-  const circleEm = size === 'lg' ? '0.54em' : size === 'md' ? '0.48em' : '0.44em';
   const plusEm = size === 'lg' ? '0.92em' : size === 'md' ? '0.8em' : '0.74em';
 
   if (kind === 'circle') {
-    return (
-      <sup className={supClass} style={slot} aria-hidden>
-        <span
-          className="inline-block rounded-full border-solid border-current"
-          style={{
-            width: circleEm,
-            height: circleEm,
-            color: onDarkPanel ? EXPONENT_ON_DARK_FILL : PLUS243_EXPONENT_ZERO_COLOR,
-            borderWidth: onDarkPanel ? circleBorderPx * 1.15 : circleBorderPx,
-          }}
-        />
-      </sup>
-    );
+    return null;
   }
 
   if (kind === 'minus') {
@@ -154,7 +140,7 @@ export function Plus243LetterStageGlyph({
   const stage = tier.stage;
   const letterColor = colorLetterByStage ? plus243StageDigitColor(stage) : undefined;
   return (
-    <span className={`inline-flex items-baseline font-mono leading-none ${className ?? ''}`}>
+    <span className={`inline-flex items-center justify-center font-mono leading-none ${className ?? ''}`}>
       <span
         className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}
         style={letterColor ? { color: letterColor } : undefined}
@@ -197,7 +183,7 @@ export function Plus243ScaleEntryGlyph({
 export function Pattern243PlusCode({
   plus,
   className,
-  gapClassName = 'gap-0',
+  gapClassName = PLUS243_CODE_LETTER_GAP_CLASS,
   letterClassName,
   exponentSize = 'sm',
   colorLetterByStage = false,
@@ -212,7 +198,9 @@ export function Pattern243PlusCode({
   exponentOnDarkPanel?: boolean;
 }) {
   return (
-    <span className={`inline-flex flex-nowrap items-baseline ${gapClassName} ${className ?? ''}`}>
+    <span
+      className={`inline-grid w-max grid-cols-5 items-center justify-items-center ${gapClassName} ${className ?? ''}`}
+    >
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
         <Plus243ScaleEntryGlyph
           key={id}

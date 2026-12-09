@@ -13,7 +13,7 @@ export type Plus243Tier = {
   letter: Plus243Letter;
   degree: Plus243Degree;
   stage: Plus243Stage;
-  /** 243+플러스 패턴 표기 (예: A+, B°, C−) */
+  /** 243+플러스 패턴 표기 (예: A+, B, C−) */
   label: string;
   /** 내부·자료 대응용 숫자 단계 표기 (예: A9, B5) */
   digitLabel: string;
@@ -56,7 +56,7 @@ export function rawScoreToPlus243Tier(raw: number): Plus243Tier {
   };
 }
 
-/** 243+ 연속 패턴 문자열 (예: B−A−C+B+B°) */
+/** 243+ 연속 패턴 문자열 (예: B−A−C+B+B) */
 export function plus243TierToAscii(tier: Plus243Tier): string {
   return formatPlus243PatternLabel(tier);
 }
@@ -88,15 +88,15 @@ export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExpo
   return 'minus';
 }
 
-/** 1·4·8 → −, 2·5·7 → °, 3·6·9 → + (평문·codeAscii) */
+/** 1·4·8 → −, 2·5·7 → (없음), 3·6·9 → + (평문·codeAscii · 동그라미 지수 미사용) */
 export function formatPlus243ExponentPlainSuffix(stage: Plus243Stage): string {
   const glyph = plus243StageExponentGlyph(stage);
   if (glyph === 'minus') return '−';
   if (glyph === 'plus') return '+';
-  return '°';
+  return '';
 }
 
-/** 243+ UI·연속 패턴용 — A+, B°, C− */
+/** 243+ UI·연속 패턴용 — A+, B, C− */
 export function formatPlus243PatternLabel(tier: Pick<Plus243Tier, 'letter' | 'stage'>): string {
   return `${tier.letter}${formatPlus243ExponentPlainSuffix(tier.stage)}`;
 }
@@ -126,7 +126,7 @@ export type Plus243ScaleEntry = {
 };
 
 export type Pattern243Plus = {
-  /** CP→NP→A→FC→AC — 지수 패턴 연속 (예: B−A−C+B+B°) */
+  /** CP→NP→A→FC→AC — 지수 패턴 연속 (예: B−A−C+B+B) */
   codeAscii: string;
   codeLabel: string;
   byScale: Record<EgoScaleId, Plus243ScaleEntry>;
@@ -211,7 +211,7 @@ export function plus243StageAxisRows(): Array<{
 }> {
   return TIER_DEFS.map((t) => {
     const glyph = plus243StageExponentGlyph(t.stage);
-    const mark = glyph === 'plus' ? '+' : glyph === 'minus' ? '−' : '°';
+    const mark = glyph === 'plus' ? '+' : glyph === 'minus' ? '−' : '';
     return {
       stage: t.stage,
       pattern: `${t.letter}${mark}`,

@@ -30,7 +30,7 @@ describe('243+ recommended stage (single source of truth)', () => {
   it('30 points is stage 5 and inside recommended 4~6', () => {
     const tier = rawScoreToPlus243Tier(30);
     expect(tier.stage).toBe(5);
-    expect(tier.label).toBe('B°');
+    expect(tier.label).toBe('B');
     expect(tier.digitLabel).toBe('B5');
     expect(isPlus243RecommendedStage(tier.stage)).toBe(true);
     expect(isPlus243RecommendedRaw(30)).toBe(true);
@@ -45,19 +45,19 @@ describe('243+ recommended stage (single source of truth)', () => {
       { letter: 'B', stage: 5 },
     ];
     const code = digits.map((d) => formatPlus243PatternLabel(d)).join('');
-    expect(code).toBe('B−A°C+B+B°');
+    expect(code).toBe('B−AC+B+B');
   });
 
   it('axis rows pair A+~C- with stages 9~1', () => {
     expect(plus243StageAxisRows().map((row) => `${row.pattern} ${row.stage}`)).toEqual([
       'A+ 9',
       'A− 8',
-      'A° 7',
+      'A 7',
       'B+ 6',
-      'B° 5',
+      'B 5',
       'B− 4',
       'C+ 3',
-      'C° 2',
+      'C 2',
       'C− 1',
     ]);
   });
