@@ -32,8 +32,10 @@ const EXPONENT_ON_DARK_STROKE = '#0f172a';
 
 export type Plus243ExponentSize = 'sm' | 'md' | 'lg';
 
-/** CP·NP·A·FC·AC 다섯 글자 — 프로젝트 공통 간격 */
-export const PLUS243_CODE_LETTER_GAP_CLASS = 'gap-x-[0.32em]';
+/**
+ * CP·NP·A·FC·AC 다섯 글자 간격 — 이고-오케이 그램 하단 243+ 칩과 동일 (타당도 탭·전체 결과 그래프 푸터).
+ */
+export const PLUS243_CODE_LETTER_GAP_CLASS = 'gap-px';
 
 /** − / ○ / + 공통 — 글자 우측 상단 지수 슬롯 (○ 기준 정렬) */
 function exponentSupSlotStyle(size: Plus243ExponentSize): CSSProperties {
@@ -140,7 +142,7 @@ export function Plus243LetterStageGlyph({
   const stage = tier.stage;
   const letterColor = colorLetterByStage ? plus243StageDigitColor(stage) : undefined;
   return (
-    <span className={`inline-flex items-center justify-center font-mono leading-none ${className ?? ''}`}>
+    <span className={`inline-flex items-baseline font-mono leading-none ${className ?? ''}`}>
       <span
         className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}
         style={letterColor ? { color: letterColor } : undefined}
@@ -198,9 +200,7 @@ export function Pattern243PlusCode({
   exponentOnDarkPanel?: boolean;
 }) {
   return (
-    <span
-      className={`inline-grid w-max grid-cols-5 items-center justify-items-center ${gapClassName} ${className ?? ''}`}
-    >
+    <span className={`inline-flex w-max flex-nowrap items-baseline ${gapClassName} ${className ?? ''}`}>
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
         <Plus243ScaleEntryGlyph
           key={id}
