@@ -71,14 +71,16 @@ export function plus243StageDigitColor(stage: Plus243Stage): string {
 /** 243+ 지수: 1·4·8 → −, 2·5·7 → ○, 3·6·9 → + */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 
-/** 지수 + 전용 (구간색과 무관, 진한 푸른색) */
-export const PLUS243_EXPONENT_PLUS_COLOR = '#0284c7';
-/** 지수 동그라미(2·5·8단계, 짙은 회색) */
-export const PLUS243_EXPONENT_ZERO_COLOR = '#27272a';
-/** 지수 +/− stroke 두께 */
-export const PLUS243_EXPONENT_STROKE_PX = 0.5;
+/** 지수 − 전용 (구간 하늘색과 분리, 밝은 배경에서도 보이게) */
+export const PLUS243_EXPONENT_MINUS_COLOR = '#c2410c';
+/** 지수 + 전용 (진한 푸른색) */
+export const PLUS243_EXPONENT_PLUS_COLOR = '#0369a1';
+/** 지수 동그라미(2·5·7단계) */
+export const PLUS243_EXPONENT_ZERO_COLOR = '#52525b';
+/** 지수 +/− stroke 두께 (em 단위로 Plus243Display에서도 사용) */
+export const PLUS243_EXPONENT_STROKE_PX = 0.72;
 /** 지수 동그라미 테두리 (px) */
-export const PLUS243_EXPONENT_CIRCLE_BORDER_PX = 1.1;
+export const PLUS243_EXPONENT_CIRCLE_BORDER_PX = 1.35;
 
 export function plus243StageExponentGlyph(stage: Plus243Stage): Plus243StageExponentGlyph {
   if (stage === 2 || stage === 5 || stage === 7) return 'circle';

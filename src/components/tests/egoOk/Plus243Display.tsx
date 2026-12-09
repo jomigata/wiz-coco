@@ -3,9 +3,11 @@
 import type { CSSProperties } from 'react';
 import {
   EGO_SCALE_PATTERN_ORDER,
+  PLUS243_EXPONENT_MINUS_COLOR,
   PLUS243_EXPONENT_PLUS_COLOR,
   PLUS243_EXPONENT_STROKE_PX,
   PLUS243_EXPONENT_ZERO_COLOR,
+  PLUS243_EXPONENT_CIRCLE_BORDER_PX,
   plus243StageDigitColor,
   plus243StageExponentGlyph,
   type Pattern243Plus,
@@ -55,13 +57,15 @@ export function Plus243StageExponentMark({
   size?: Plus243ExponentSize;
 }) {
   const kind = plus243StageExponentGlyph(stage);
-  const color = plus243StageDigitColor(stage);
   const supClass = `inline-block leading-none ${className ?? ''}`;
   const slot = exponentSupSlotStyle(size);
-  const circleBorderPx = PLUS243_EXPONENT_STROKE_PX * (size === 'lg' ? 2.4 : size === 'md' ? 2 : 1.8);
-  const minusPlusEm = size === 'lg' ? '0.92em' : size === 'md' ? '0.8em' : '0.7em';
-  const circleEm = size === 'lg' ? '0.52em' : size === 'md' ? '0.46em' : '0.42em';
-  const plusEm = size === 'lg' ? '0.88em' : size === 'md' ? '0.76em' : '0.66em';
+  const strokeEm =
+    size === 'lg' ? 0.9 : size === 'md' ? Math.max(PLUS243_EXPONENT_STROKE_PX, 0.78) : PLUS243_EXPONENT_STROKE_PX;
+  const circleBorderPx =
+    PLUS243_EXPONENT_CIRCLE_BORDER_PX * (size === 'lg' ? 1.35 : size === 'md' ? 1.15 : 1);
+  const minusPlusEm = size === 'lg' ? '0.95em' : size === 'md' ? '0.84em' : '0.78em';
+  const circleEm = size === 'lg' ? '0.54em' : size === 'md' ? '0.48em' : '0.44em';
+  const plusEm = size === 'lg' ? '0.92em' : size === 'md' ? '0.8em' : '0.74em';
 
   if (kind === 'circle') {
     return (
@@ -86,10 +90,7 @@ export function Plus243StageExponentMark({
         style={{
           ...slot,
           fontSize: minusPlusEm,
-          ...exponentHeavyStyle(
-            color,
-            size === 'lg' ? 0.65 : size === 'md' ? 0.58 : PLUS243_EXPONENT_STROKE_PX,
-          ),
+          ...exponentHeavyStyle(PLUS243_EXPONENT_MINUS_COLOR, strokeEm),
         }}
       >
         −
@@ -103,7 +104,7 @@ export function Plus243StageExponentMark({
       style={{
         ...slot,
         fontSize: plusEm,
-        ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR, size === 'lg' ? 0.65 : PLUS243_EXPONENT_STROKE_PX),
+        ...exponentHeavyStyle(PLUS243_EXPONENT_PLUS_COLOR, strokeEm),
       }}
     >
       +
