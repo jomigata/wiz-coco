@@ -168,7 +168,7 @@ const SCALE_PURPOSE: Record<ValidityScaleId, string> = {
   infreq: is99
     ? '지나치게 완벽하거나 남들과 다른 드문 경험만 고르지 않았는지, 현실과 동떨어진 답에 무리하게 동의하지 않았는지 넓게 봅니다.'
     : '매우 드물거나 과장된 반응을 골랐는지 봅니다.',
-  vrin: '서로 반대되는 성격·태도 문항들에서 답변이 일관성을 유지하는지를 확인합니다.',
+  vrin: '성격·태도를 반대로 물은 질문에도 답이 앞뒤로 맞게 이어졌는지 봅니다.',
 };
 
 function imcResultDetail(validity: EgoOkValidityProfile): string {
@@ -219,26 +219,11 @@ function infreqResultDetail(validity: EgoOkValidityProfile): string {
   return '응답 타당도를 크게 훼손할 수 있습니다.';
 }
 
-function vrinResultDetail(validity: EgoOkValidityProfile): string {
-  const { status, mismatchThemes } = validity.vrin;
-  const themeText =
-    mismatchThemes && mismatchThemes.length > 0
-      ? ` 불일치 주제: ${mismatchThemes.map((t) => `「${t}」`).join(', ')}.`
-      : '';
-  if (status === 'normal') {
-    return '반대되는 문항들 사이에서도 답이 서로 맞게 이어져, 응답 일관성이 잘 유지된 것으로 보입니다.';
-  }
-  if (status === 'caution') {
-    return `반대되는 문항에서 답이 엇갈려 일관성이 흔들린 부분이 있습니다.${themeText} 컨디션·속도를 점검하며 조건부 해석합니다.`;
-  }
-  return `반대 문항에 동시에 강하게 맞장구친 등 일관성이 크게 깨진 패턴이 보입니다.${themeText} 이번 프로파일 전반의 신뢰를 낮춥니다.`;
-}
-
 const RESULT_DETAIL: Record<ValidityScaleId, (v: EgoOkValidityProfile) => string> = {
   imc: imcResultDetail,
   lie: lieResultDetail,
   infreq: infreqResultDetail,
-  vrin: vrinResultDetail,
+  vrin: () => '',
 };
 
 export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): ValidityScaleDisplayRow[] {

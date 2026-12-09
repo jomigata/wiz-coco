@@ -59,9 +59,11 @@ describe('validityScaleTrustPercent', () => {
 describe('buildValidityScaleDisplayRows', () => {
   const allNormal = computeEgoOkValidityProfile(answersForNos([]));
 
-  it('includes resultDetail for each scale', () => {
+  it('includes resultDetail except consistency (vrin)', () => {
     const rows = buildValidityScaleDisplayRows(allNormal);
     expect(rows).toHaveLength(4);
-    expect(rows.every((r) => r.resultDetail.length > 4)).toBe(true);
+    const vrin = rows.find((r) => r.id === 'vrin');
+    expect(vrin?.resultDetail).toBe('');
+    expect(rows.filter((r) => r.id !== 'vrin').every((r) => r.resultDetail.length > 4)).toBe(true);
   });
 });
