@@ -210,7 +210,7 @@ const PRINT_CSS = `
 .ego-client-book .validity-normal { background: #34d399; color: #052e16; }
 .ego-client-book .validity-caution { background: #fbbf24; color: #422006; }
 .ego-client-book .validity-invalid { background: #fb7185; color: #fff; }
-.ego-client-book .energy-a { color: #ef4444; }
+.ego-client-book .energy-a { color: #fb7185; }
 .ego-client-book .energy-b { color: #7dd3fc; }
 .ego-client-book .energy-c { color: #facc15; }
 .ego-client-book .glance-score {
@@ -237,7 +237,7 @@ const PRINT_CSS = `
 .ego-client-book .shape-shadow { position: absolute; bottom: 0; min-height: 4px; border-radius: 2px 2px 0 0; }
 .ego-client-book .shape-bar { left: 0; width: 68%; z-index: 2; }
 .ego-client-book .shape-shadow { left: 24%; width: 68%; z-index: 1; bottom: 5px; filter: brightness(0.62); }
-.ego-client-book .band-A { background: #ef4444; }
+.ego-client-book .band-A { background: #fb7185; }
 .ego-client-book .band-B { background: #7dd3fc; }
 .ego-client-book .band-C { background: #facc15; }
 .ego-client-book .shape-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0.28rem; }
@@ -269,14 +269,14 @@ const PRINT_CSS = `
   .ego-client-book .validity-normal { background: #059669; color: #fff; }
   .ego-client-book .validity-caution { background: #d97706; color: #fff; }
   .ego-client-book .validity-invalid { background: #e11d48; color: #fff; }
-  .ego-client-book .energy-a { color: #e11d48; }
+  .ego-client-book .energy-a { color: #db2777; }
   .ego-client-book .energy-b { color: #0369a1; }
   .ego-client-book .energy-c { color: #a16207; }
   .ego-client-book .for-client em { color: #be123c; }
   .ego-client-book .for-counsel em { color: #0369a1; }
   .ego-client-book .stack-pos { background: #0284c7; }
   .ego-client-book .stack-neg { background: #ea580c; }
-  .ego-client-book .band-A { background: #e11d48; }
+  .ego-client-book .band-A { background: #db2777; }
   .ego-client-book .band-B { background: #0284c7; }
   .ego-client-book .band-C { background: #ca8a04; }
   .ego-client-book .shape-shadow { filter: brightness(0.72); }
