@@ -1,4 +1,5 @@
 import type { BookletBlock, ClientBooklet } from '@/lib/egoOkClientBooklet/types';
+import { okShadowScore } from '@/lib/egoOkClientBooklet/okShadow';
 
 const PRINT_CSS = `
 .ego-client-book {
@@ -183,14 +184,15 @@ const PRINT_CSS = `
   padding: 0.75rem 0.8rem 0.65rem;
 }
 .ego-client-book .shape-name { margin: 0 0 0.55rem; font-size: 1.2rem; font-weight: 750; letter-spacing: 0.02em; }
-.ego-client-book .shape-plot { position: relative; height: 9.2rem; display: flex; align-items: flex-end; gap: 0; }
-.ego-client-book .shape-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 2; }
-.ego-client-book .shape-col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
-.ego-client-book .shape-bar { width: 100%; min-height: 4px; box-shadow: inset -1px 0 0 rgba(16,24,38,.55); }
+.ego-client-book .shape-plot { position: relative; height: 9.2rem; display: flex; align-items: flex-end; gap: 0.35rem; }
+.ego-client-book .shape-col { position: relative; flex: 1; height: 100%; }
+.ego-client-book .shape-bar,
+.ego-client-book .shape-shadow { position: absolute; bottom: 0; min-height: 4px; border-radius: 2px 2px 0 0; }
+.ego-client-book .shape-bar { left: 0; width: 68%; z-index: 2; }
+.ego-client-book .shape-shadow { left: 24%; width: 68%; z-index: 1; bottom: 5px; filter: brightness(0.62); }
 .ego-client-book .band-A { background: #fb7185; }
 .ego-client-book .band-B { background: #7dd3fc; }
 .ego-client-book .band-C { background: #94a3b8; }
-.ego-client-book .shape-col:last-child .shape-bar { box-shadow: none; }
 .ego-client-book .shape-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0.28rem; }
 .ego-client-book .shape-labels span { text-align: center; color: var(--muted); font-size: 0.68rem; }
 .ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
@@ -218,11 +220,10 @@ const PRINT_CSS = `
   .ego-client-book .for-counsel em { color: #0369a1; }
   .ego-client-book .stack-pos { background: #0284c7; }
   .ego-client-book .stack-neg { background: #ea580c; }
-  .ego-client-book .shape-bar { box-shadow: inset -1px 0 0 #fff; }
   .ego-client-book .band-A { background: #e11d48; }
   .ego-client-book .band-B { background: #0284c7; }
   .ego-client-book .band-C { background: #a8a29e; }
-  .ego-client-book .shape-svg line { stroke: #be123c; }
+  .ego-client-book .shape-shadow { filter: brightness(0.72); }
   .no-print { display: none !important; }
   body * { visibility: hidden; }
   .ego-client-book, .ego-client-book * { visibility: visible; }
@@ -271,52 +272,28 @@ function GlanceChart({
   scores: { label: string; value: number; band: 'A' | 'B' | 'C'; okValue: number | null }[];
   title: string;
 }) {
-  const at = (index: number, value: number) => ({
-    x: ((index + 0.5) / scores.length) * 100,
-    y: 100 - skylinePercent(value),
-  });
-  const pairs: Array<[number, number]> = [
-    [0, 1],
-    [3, 4],
-  ];
   return (
     <div className="glance-chart">
       <p className="shape-name">{title}</p>
       <div className="shape-plot" aria-label={title}>
         {scores.map((item) => (
           <span className="shape-col" key={item.label}>
+            {item.okValue != null ? (
+              <span
+                className={`shape-shadow band-${item.band}`}
+                style={{ height: `${Math.max(4, skylinePercent(okShadowScore(item.value, item.okValue)))}%` }}
+              />
+            ) : null}
             <span className={`shape-bar band-${item.band}`} style={{ height: `${Math.max(6, skylinePercent(item.value))}%` }} />
           </span>
         ))}
-        <svg className="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          {pairs.map(([from, to]) => {
-            const left = scores[from];
-            const right = scores[to];
-            if (left?.okValue == null || right?.okValue == null) return null;
-            const a = at(from, left.okValue);
-            const b = at(to, right.okValue);
-            return (
-              <line
-                key={`${from}-${to}`}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                stroke="#ef4444"
-                strokeWidth="2.6"
-                vectorEffect="non-scaling-stroke"
-                strokeLinecap="round"
-              />
-            );
-          })}
-        </svg>
       </div>
       <div className="shape-labels">
         {scores.map((item) => (
           <span key={item.label}>{item.label.replace(/^기준 |^돌봄 |^현실 |^자유 |^맞춤 /, '')}</span>
         ))}
       </div>
-      <p className="shape-plain">빨간 선은 오케이그램입니다. CP–NP, FC–AC.</p>
+      <p className="shape-plain">뒤 그림자는 오케이그램입니다. U−는 CP, U+는 NP, I+는 FC, I−는 AC. 차이는 약 3배로 키웠습니다.</p>
     </div>
   );
 }

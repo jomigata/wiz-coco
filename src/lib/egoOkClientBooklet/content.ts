@@ -190,7 +190,7 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
       },
       {
         type: 'dual',
-        client: `분홍은 높은 에너지 사용, 하늘은 보통, 회색은 낮은 에너지 사용입니다. 빨간 선은 오케이그램으로, CP–NP와 FC–AC를 잇습니다.`,
+        client: `분홍은 높은 에너지 사용, 하늘은 보통, 회색은 낮은 에너지 사용입니다. 막대 뒤 그림자는 오케이그램(U−는 CP, U+는 NP, I+는 FC, I−는 AC)이고, 차이는 약 3배로 키워 그렸습니다.`,
         counselor: `${title} · 243패턴 ${profile.scales.map((scale) => scale.level).join('')} · 243+ ${ORDER.map((id) => rawScoreToPlus243Tier(rawOf(profile, id)).label).join('')} · 오케이 U− ${ok.otherMinus} / U+ ${ok.otherPlus} / I+ ${ok.selfPlus} / I− ${ok.selfMinus} · 인생태도 ${ok.position} · 타당도 ${STATUS_KO[v.overall]}.`,
       },
     ]),
