@@ -26,16 +26,20 @@ export type ValidityScaleDisplayRow = {
   /** 지표별 참고 신뢰도(%) — 차트·레거시용, 타당도 문구에는 미표시 */
   trustPercent: number;
   resultDetail: string;
-  /** 상세보기 — 문항·기준 대비 */
-  evidence: ValidityScaleEvidence[];
+  /** 상세보기 — 문항 번호 없이 기준·개수·대화형 설명 */
+  evidence: ValidityScaleEvidenceBlock[];
 };
 
-export type ValidityEvidenceTone = 'criteria' | 'items' | 'ok' | 'warn' | 'bad' | 'neutral';
+export type ValidityEvidenceTone = 'metric' | 'ok' | 'warn' | 'bad' | 'accent';
 
-export type ValidityScaleEvidence = {
-  label: string;
-  value: string;
-  tone: ValidityEvidenceTone;
+export type ValidityEvidencePart = {
+  text: string;
+  tone?: ValidityEvidenceTone;
+};
+
+export type ValidityScaleEvidenceBlock = {
+  heading: string;
+  parts: ValidityEvidencePart[];
 };
 
 function bandRange(status: ValidityScaleStatus): [number, number] {
@@ -257,84 +261,258 @@ function validityStatusKo(status: ValidityScaleStatus): string {
   return '무효';
 }
 
-function formatItemNos(nos: number[]): string {
-  return nos.length > 0 ? nos.map((no) => `${no}번`).join(', ') : '없음';
-}
-
-function resultTone(status: ValidityScaleStatus): ValidityEvidenceTone {
+function statusTone(status: ValidityScaleStatus): ValidityEvidenceTone {
   if (status === 'normal') return 'ok';
   if (status === 'caution') return 'warn';
   return 'bad';
 }
 
-function imcEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
+function countWord(n: number, unit: string): ValidityEvidencePart[] {
+  return [
+    { text: String(n), tone: 'metric' },
+    { text: unit },
+  ];
+}
+
+function imcEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBlock[] {
   const { imc } = validity;
-  const rows: ValidityScaleEvidence[] = [
-    { label: '채점 기준', value: imc.detail, tone: 'criteria' },
-    {
-      label: '이번 결과',
-      value: `실패 ${imc.failCount}개 · 판정 ${validityStatusKo(imc.status)}`,
-      tone: resultTone(imc.status),
-    },
-    { label: '성실도(IMC) 문항', value: formatItemNos(imc.itemNos), tone: 'items' },
-    { label: '기준에 걸린 문항', value: formatItemNos(imc.flaggedItemNos), tone: imc.flaggedItemNos.length ? 'warn' : 'ok' },
-  ];
-  if (imc.issueBrief) rows.push({ label: '해석', value: imc.issueBrief, tone: 'neutral' });
-  return rows;
+  const nItems = imc.itemNos.length;
+  const flagged = imc.flaggedItemNos.length;
+  const criteria: ValidityScaleEvidenceBlock = {
+    heading: '채점 기준',
+    parts: is99
+      ? [
+          { text: '반응 성실도(IMC)는 일상·현실에 흔한 경험을 지나치게 부정했는지 봅니다. ' },
+          { text: '3점 이하', tone: 'accent' },
+          { text: '가 ' },
+          { text: '2곳 이상', tone: 'accent' },
+          { text: '이면 무효, ' },
+          { text: '1곳', tone: 'accent' },
+          { text: '이면 주의로 봅니다.' },
+        ]
+      : [
+          { text: '지시문에 정확히 따랐는지 봅니다. 지시와 다른 응답이 ' },
+          { text: '2곳 이상', tone: 'accent' },
+          { text: '이면 무효, ' },
+          { text: '1곳', tone: 'accent' },
+          { text: '이면 주의로 봅니다.' },
+        ],
+  };
+  const scope: ValidityScaleEvidenceBlock = {
+    heading: '검사 구성',
+    parts: [
+      { text: is99 ? 'IMC 전용 문항 ' : '지시 확인 문항 ' },
+      ...countWord(nItems, '개'),
+      { text: '를 두고, 성실·주의 반응만 따로 채점합니다.' },
+    ],
+  };
+  const outcome: ValidityScaleEvidenceBlock = {
+    heading: '이번 결과',
+    parts:
+      flagged === 0
+        ? [
+            { text: '기준에 걸린 응답은 없어 ' },
+            { text: validityStatusKo(imc.status), tone: statusTone(imc.status) },
+            { text: '으로 보았습니다.' },
+          ]
+        : [
+            { text: '기준에 걸린 응답이 ' },
+            ...countWord(flagged, '곳'),
+            { text: ' 있어 ' },
+            { text: validityStatusKo(imc.status), tone: statusTone(imc.status) },
+            { text: '으로 보았습니다.' },
+          ],
+  };
+  const interpret: ValidityScaleEvidenceBlock = {
+    heading: '해석',
+    parts: [{ text: RESULT_DETAIL.imc(validity) }],
+  };
+  return [criteria, scope, outcome, interpret];
 }
 
-function lieEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
+function lieEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBlock[] {
   const { lie } = validity;
-  const isHitScale = lie.max <= 3;
-  const outcome = isHitScale
-    ? `기준 이하 응답 ${lie.raw}개 · 판정 ${validityStatusKo(lie.status)}`
-    : `원점수 합 ${lie.raw} / ${lie.max} · 판정 ${validityStatusKo(lie.status)}`;
-  const rows: ValidityScaleEvidence[] = [
-    { label: '채점 기준', value: lie.detail, tone: 'criteria' },
-    { label: '이번 결과', value: outcome, tone: resultTone(lie.status) },
-    { label: '바람직성(L) 문항', value: formatItemNos(lie.itemNos), tone: 'items' },
-    { label: '기준에 걸린 문항', value: formatItemNos(lie.flaggedItemNos), tone: lie.flaggedItemNos.length ? 'warn' : 'ok' },
-  ];
-  if (lie.issueBrief) rows.push({ label: '해석', value: lie.issueBrief, tone: 'neutral' });
-  return rows;
+  const flagged = lie.flaggedItemNos.length;
+  const hitScale = lie.max <= 3;
+  const criteria: ValidityScaleEvidenceBlock = {
+    heading: '채점 기준',
+    parts: is99
+      ? [
+          { text: '사회적 바람직성(L)은 흔한 감정·경험을 없다고 한 정도를 봅니다. ' },
+          { text: '2점 이하', tone: 'accent' },
+          { text: '가 ' },
+          { text: '2곳 이상', tone: 'accent' },
+          { text: '이면 도덕적 포장으로 보아 ' },
+          { text: '주의', tone: 'warn' },
+          { text: ' 판정을 씁니다.' },
+        ]
+      : [
+          { text: '바람직하게 보이려 한 정도를 문항 합산 점수로 봅니다. 원점수가 최대 대비 ' },
+          { text: '60% 이상', tone: 'accent' },
+          { text: '이면 주의, ' },
+          { text: '80% 이상', tone: 'accent' },
+          { text: '이면 무효로 봅니다.' },
+        ],
+  };
+  const scope: ValidityScaleEvidenceBlock = {
+    heading: '검사 구성',
+    parts: [
+      { text: 'L(바람직성) 전용 문항 ' },
+      ...countWord(lie.itemNos.length, '개'),
+      { text: hitScale ? '에서 솔직함·경험 부인 패턴을 봅니다.' : '의 채점 합으로 판단합니다.' },
+    ],
+  };
+  const outcomeParts: ValidityEvidencePart[] = hitScale
+    ? [
+        { text: '기준에 해당하는 응답이 ' },
+        ...countWord(lie.raw, '곳'),
+        { text: ' 있어 ' },
+        { text: validityStatusKo(lie.status), tone: statusTone(lie.status) },
+        { text: '로 보았습니다.' },
+      ]
+    : [
+        { text: '원점수 합은 ' },
+        { text: `${lie.raw}`, tone: 'metric' },
+        { text: ' / ' },
+        { text: `${lie.max}`, tone: 'metric' },
+        { text: '이며, 판정은 ' },
+        { text: validityStatusKo(lie.status), tone: statusTone(lie.status) },
+        { text: '입니다.' },
+      ];
+  if (hitScale && flagged === 0 && lie.status === 'normal') {
+    outcomeParts.length = 0;
+    outcomeParts.push(
+      { text: '기준에 걸린 응답은 없어 ' },
+      { text: validityStatusKo(lie.status), tone: statusTone(lie.status) },
+      { text: '으로 보았습니다.' },
+    );
+  }
+  const outcome: ValidityScaleEvidenceBlock = { heading: '이번 결과', parts: outcomeParts };
+  const interpret: ValidityScaleEvidenceBlock = {
+    heading: '해석',
+    parts: [{ text: RESULT_DETAIL.lie(validity) }],
+  };
+  return [criteria, scope, outcome, interpret];
 }
 
-function infreqEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
+function infreqEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBlock[] {
   const { infreq } = validity;
-  const isHitScale = infreq.max <= 3;
-  const outcome = isHitScale
-    ? `기준 이상 응답 ${infreq.raw}개 · 판정 ${validityStatusKo(infreq.status)}`
-    : `원점수 합 ${infreq.raw} / ${infreq.max} · 판정 ${validityStatusKo(infreq.status)}`;
-  const rows: ValidityScaleEvidence[] = [
-    { label: '채점 기준', value: infreq.detail, tone: 'criteria' },
-    { label: '이번 결과', value: outcome, tone: resultTone(infreq.status) },
-    { label: '현실감(F) 문항', value: formatItemNos(infreq.itemNos), tone: 'items' },
-    { label: '기준에 걸린 문항', value: formatItemNos(infreq.flaggedItemNos), tone: infreq.flaggedItemNos.length ? 'warn' : 'ok' },
-  ];
-  if (infreq.issueBrief) rows.push({ label: '해석', value: infreq.issueBrief, tone: 'neutral' });
-  return rows;
+  const flagged = infreq.flaggedItemNos.length;
+  const hitScale = infreq.max <= 3;
+  const criteria: ValidityScaleEvidenceBlock = {
+    heading: '채점 기준',
+    parts: is99
+      ? [
+          { text: '비전형 왜곡(F)은 현실과 동떨어진 과장·동의가 있는지 봅니다. ' },
+          { text: '3점 이상', tone: 'accent' },
+          { text: '이 ' },
+          { text: '2곳 이상', tone: 'accent' },
+          { text: '이면 무효, ' },
+          { text: '1곳', tone: 'accent' },
+          { text: '이면 주의로 봅니다.' },
+        ]
+      : [
+          { text: '드문·과장 반응 정도를 문항 합산으로 봅니다. 원점수가 최대 대비 ' },
+          { text: '40% 이상', tone: 'accent' },
+          { text: '이면 주의, ' },
+          { text: '60% 이상', tone: 'accent' },
+          { text: '이면 무효로 봅니다.' },
+        ],
+  };
+  const scope: ValidityScaleEvidenceBlock = {
+    heading: '검사 구성',
+    parts: [
+      { text: 'F(현실감) 전용 문항 ' },
+      ...countWord(infreq.itemNos.length, '개'),
+      { text: '에서 비현실적 동의가 얼마나 있는지 봅니다.' },
+    ],
+  };
+  const outcomeParts: ValidityEvidencePart[] =
+    hitScale && flagged === 0
+      ? [
+          { text: '기준에 걸린 응답은 없어 ' },
+          { text: validityStatusKo(infreq.status), tone: statusTone(infreq.status) },
+          { text: '으로 보았습니다.' },
+        ]
+      : hitScale
+        ? [
+            { text: '기준에 걸린 응답이 ' },
+            ...countWord(infreq.raw, '곳'),
+            { text: ' 있어 ' },
+            { text: validityStatusKo(infreq.status), tone: statusTone(infreq.status) },
+            { text: '으로 보았습니다.' },
+          ]
+        : [
+            { text: '원점수 합은 ' },
+            { text: `${infreq.raw}`, tone: 'metric' },
+            { text: ' / ' },
+            { text: `${infreq.max}`, tone: 'metric' },
+            { text: '이며, 판정은 ' },
+            { text: validityStatusKo(infreq.status), tone: statusTone(infreq.status) },
+            { text: '입니다.' },
+          ];
+  const outcome: ValidityScaleEvidenceBlock = { heading: '이번 결과', parts: outcomeParts };
+  const interpret: ValidityScaleEvidenceBlock = {
+    heading: '해석',
+    parts: [{ text: RESULT_DETAIL.infreq(validity) }],
+  };
+  return [criteria, scope, outcome, interpret];
 }
 
-function vrinEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
+function vrinEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBlock[] {
   const { vrin } = validity;
-  const rows: ValidityScaleEvidence[] = [
-    { label: '채점 기준', value: vrin.detail, tone: 'criteria' },
-    {
-      label: '이번 결과',
-      value: `불일치 ${vrin.mismatchPairs}쌍 / 검사 ${vrin.maxPairs}쌍 · 판정 ${validityStatusKo(vrin.status)}`,
-      tone: resultTone(vrin.status),
-    },
-    ...vrin.pairItems.map((pair) => ({
-      label: `${pair.a}번 ↔ ${pair.b}번`,
-      value: `${pair.theme} · ${pair.mismatch ? '불일치(양쪽 4점 이상)' : '일치'}`,
-      tone: (pair.mismatch ? 'warn' : 'ok') as ValidityEvidenceTone,
-    })),
-  ];
-  if (vrin.issueBrief) rows.push({ label: '해석', value: vrin.issueBrief, tone: 'neutral' });
-  return rows;
+  const criteria: ValidityScaleEvidenceBlock = {
+    heading: '채점 기준',
+    parts: [
+      { text: '성격·태도가 서로 반대인 문항 쌍에서, 양쪽 모두 ' },
+      { text: '4점 이상', tone: 'accent' },
+      { text: '으로 강하게 답하면 한 쌍을 불일치로 봅니다. 불일치가 ' },
+      { text: '3쌍 이상', tone: 'accent' },
+      { text: '이면 무효, ' },
+      { text: '1~2쌍', tone: 'accent' },
+      { text: '이면 주의로 봅니다.' },
+    ],
+  };
+  const scope: ValidityScaleEvidenceBlock = {
+    heading: '검사 구성',
+    parts: [
+      { text: '대립 쌍 ' },
+      ...countWord(vrin.maxPairs, '쌍'),
+      { text: '을 두고, 대립하는 성격·태도 축마다 일치 여부를 요약합니다.' },
+    ],
+  };
+  const pairBlocks: ValidityScaleEvidenceBlock[] = vrin.pairItems.map((pair) => ({
+    heading: pair.theme,
+    parts: pair.mismatch
+      ? [
+          { text: '양쪽 모두 높게 답해 ' },
+          { text: '불일치', tone: 'warn' },
+          { text: '로 보였습니다.' },
+        ]
+      : [
+          { text: '답이 서로 맞게 이어져 ' },
+          { text: '일치', tone: 'ok' },
+          { text: '합니다.' },
+        ],
+  }));
+  const outcome: ValidityScaleEvidenceBlock = {
+    heading: '이번 결과',
+    parts: [
+      { text: '검사한 쌍 중 ' },
+      ...countWord(vrin.mismatchPairs, '쌍'),
+      { text: '이 엇갈렸고, 종합 판정은 ' },
+      { text: validityStatusKo(vrin.status), tone: statusTone(vrin.status) },
+      { text: '입니다.' },
+    ],
+  };
+  const interpret: ValidityScaleEvidenceBlock = {
+    heading: '해석',
+    parts: [{ text: RESULT_DETAIL.vrin(validity) }],
+  };
+  return [criteria, scope, outcome, ...pairBlocks, interpret];
 }
 
-const EVIDENCE_BUILDERS: Record<ValidityScaleId, (v: EgoOkValidityProfile) => ValidityScaleEvidence[]> = {
+const EVIDENCE_BUILDERS: Record<ValidityScaleId, (v: EgoOkValidityProfile) => ValidityScaleEvidenceBlock[]> = {
   imc: imcEvidence,
   lie: lieEvidence,
   infreq: infreqEvidence,

@@ -67,13 +67,16 @@ describe('buildValidityScaleDisplayRows', () => {
     expect(vrin?.resultDetail).toContain('일관성');
   });
 
-  it('includes item and criteria evidence for detail expand', () => {
+  it('includes conversational detail blocks without item numbers', () => {
     const rows = buildValidityScaleDisplayRows(allNormal);
+    const serialized = JSON.stringify(rows);
+    expect(serialized).not.toMatch(/\d+번/);
+    expect(serialized).not.toContain('참고 신뢰도');
     const vrin = rows.find((row) => row.id === 'vrin');
-    expect(vrin?.evidence.some((line) => line.label === '채점 기준')).toBe(true);
-    expect(vrin?.evidence.some((line) => line.label.includes('번 ↔'))).toBe(true);
+    expect(vrin?.evidence.some((block) => block.heading === '채점 기준')).toBe(true);
+    expect(vrin?.evidence.some((block) => block.heading.includes('vs'))).toBe(true);
     const lie = rows.find((row) => row.id === 'lie');
-    expect(lie?.evidence.some((line) => line.label === '바람직성(L) 문항')).toBe(true);
-    expect(JSON.stringify(rows)).not.toContain('참고 신뢰도');
+    const lieScope = lie?.evidence.find((block) => block.heading === '검사 구성');
+    expect(lieScope?.parts.some((p) => p.text.includes('L'))).toBe(true);
   });
 });
