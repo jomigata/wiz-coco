@@ -50,7 +50,6 @@ type KtaaChartTheme = {
   dividerCompact: string;
   codeBadge: string;
   footer: string;
-  footerRule: string;
   zone: { bottom: string; middle: string; top: string };
   grid: string;
   axisTick: string;
@@ -84,8 +83,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   dividerCompact: 'border-r border-slate-400/70',
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
-    'mx-3 mb-4 space-y-3 rounded border border-sky-300 bg-sky-50/80 px-4 py-3 text-[11px] leading-relaxed text-gray-800 sm:text-xs',
-  footerRule: 'border-t border-sky-200 pt-2 text-gray-700',
+    'mx-3 mb-4 rounded border border-sky-300 bg-sky-50/80 px-4 py-3 text-[11px] leading-relaxed text-gray-800 sm:text-xs',
   zone: { bottom: '#d6e8f5', middle: '#ffffff', top: '#f5d6d6' },
   grid: '#cbd5e1',
   axisTick: '#64748b',
@@ -121,8 +119,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   dividerCompact: 'border-r border-slate-400/45',
   codeBadge: 'rounded border border-sky-400/55 bg-slate-950/70 font-bold',
   footer:
-    'mx-3 mb-4 space-y-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs',
-  footerRule: 'border-t border-white/10 pt-2 text-slate-300',
+    'mx-3 mb-4 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs',
   zone: { bottom: '#16324a', middle: '#2a3548', top: '#4a2d38' },
   grid: 'rgb(226 232 240 / 0.16)',
   axisTick: '#e2e8f0',
@@ -1013,28 +1010,6 @@ export default function EgoOkKtaaCompositeChart({
       {!compact ? (
       <div className={theme.footer}>
         <CompositeChartRecommendedLegend theme={theme} />
-        <p className={theme.footerRule}>
-          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
-            CP
-          </span>{' '}
-          (비판적·지배적 / 느슨함) ·{' '}
-          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
-            NP
-          </span>{' '}
-          (과보호·헌신적 / 방임적) ·{' '}
-          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
-            A
-          </span>{' '}
-          (기계적·현실적 / 즉흥적) ·{' '}
-          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
-            FC
-          </span>{' '}
-          (개구쟁이·개방적 / 폐쇄적) ·{' '}
-          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
-            AC
-          </span>{' '}
-          (자기비하·의존적 / 독단적)
-        </p>
       </div>
       ) : null}
     </div>
