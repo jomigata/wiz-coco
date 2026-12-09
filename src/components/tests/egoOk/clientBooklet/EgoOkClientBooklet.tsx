@@ -2,8 +2,7 @@
 
 import type { BookletBlock, BookletScaleId, ClientBooklet, ClientBookletProfile } from '@/lib/egoOkClientBooklet/types';
 import { okShadowScore } from '@/lib/egoOkClientBooklet/okShadow';
-import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
-import { formatPlus243PatternLabel, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { plus243StageExponentGlyph, rawScoreToPlus243Tier, type Plus243Stage } from '@/lib/egogram243Plus';
 
 const PRINT_CSS = `
 .ego-client-book {
@@ -44,25 +43,46 @@ const PRINT_CSS = `
 }
 .ego-client-book .book-plus {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.08rem;
-  transform: perspective(220px) rotateX(12deg);
-  transform-origin: left bottom;
+  align-items: center;
+  gap: 0.28rem;
 }
-.ego-client-book .book-plus-letter {
-  color: #f8fafc !important;
-  font-size: 1.28rem !important;
+.ego-client-book .book-plus-cell {
+  position: relative;
+  box-sizing: border-box;
+  width: 1.85rem;
+  height: 1.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 1.02rem;
   font-weight: 800;
-  text-shadow:
-    0 1px 0 rgba(255,255,255,.45),
-    1px 1px 0 #334155,
-    2px 2px 0 #1e293b,
-    3px 4px 0 #0f172a,
-    4px 7px 8px rgba(0,0,0,.45);
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    0 2px 0 rgba(15,23,42,.45),
+    0 4px 7px rgba(0,0,0,.32);
 }
-.ego-client-book .book-plus sup span.rounded-full {
-  color: #e7eef8 !important;
-  border-color: #e7eef8 !important;
+.ego-client-book .book-plus-cell.band-A {
+  background: linear-gradient(180deg, #fda4af 0%, #fb7185 52%, #e11d48 100%);
+  color: #fff;
+}
+.ego-client-book .book-plus-cell.band-B {
+  background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 55%, #0284c7 100%);
+  color: #0f172a;
+}
+.ego-client-book .book-plus-cell.band-C {
+  background: linear-gradient(180deg, #fef9c3 0%, #facc15 55%, #ca8a04 100%);
+  color: #1c1917;
+}
+.ego-client-book .book-plus-exp {
+  position: absolute;
+  top: 0.01rem;
+  right: 0.05rem;
+  font-size: 0.74rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255,255,255,.4);
 }
 .ego-client-book .book-p,
 .ego-client-book .book-box,
@@ -246,15 +266,12 @@ const PRINT_CSS = `
   .ego-client-book .tone-sky { --mark: #0369a1; }
   .ego-client-book .tone-amber { --mark: #b45309; }
   .ego-client-book .tone-violet { --mark: #6d28d9; }
-  .ego-client-book .book-plus { transform: none; }
-  .ego-client-book .book-plus-letter {
-    color: #1c1917 !important;
-    text-shadow: 1px 1px 0 #e7e5e4, 2px 2px 0 #d6d3d1, 3px 4px 0 #a8a29e;
+  .ego-client-book .book-plus-cell {
+    box-shadow: inset 0 1px 0 #fff, 0 1px 0 #a8a29e;
   }
-  .ego-client-book .book-plus sup span.rounded-full {
-    color: #1c1917 !important;
-    border-color: #1c1917 !important;
-  }
+  .ego-client-book .book-plus-cell.band-A { color: #fff; }
+  .ego-client-book .book-plus-cell.band-B,
+  .ego-client-book .book-plus-cell.band-C { color: #1c1917; }
   .ego-client-book .for-client em { color: #be123c; }
   .ego-client-book .for-counsel em { color: #0369a1; }
   .ego-client-book .stack-pos { background: #0284c7; }
@@ -571,18 +588,27 @@ function BlockView({ block }: { block: BookletBlock }) {
 
 const PLUS_ORDER: BookletScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
+function glanceExponent(stage: Plus243Stage): '+' | '−' | '' {
+  const glyph = plus243StageExponentGlyph(stage);
+  if (glyph === 'plus') return '+';
+  if (glyph === 'minus') return '−';
+  return '';
+}
+
 function GlancePlusMark({ profile }: { profile: ClientBookletProfile }) {
-  const tiers = PLUS_ORDER.map((id) => rawScoreToPlus243Tier(profile.scales.find((scale) => scale.id === id)?.raw ?? 0));
-  const spoken = tiers.map((tier) => formatPlus243PatternLabel(tier)).join('');
+  const cells = PLUS_ORDER.map((id) => {
+    const tier = rawScoreToPlus243Tier(profile.scales.find((scale) => scale.id === id)?.raw ?? 0);
+    const mark = glanceExponent(tier.stage);
+    return { id, letter: tier.letter, mark };
+  });
+  const spoken = cells.map((cell) => `${cell.letter}${cell.mark}`).join('');
   return (
     <span className="book-plus" aria-label={`243+ ${spoken}`}>
-      {tiers.map((tier, index) => (
-        <Plus243LetterStageGlyph
-          key={PLUS_ORDER[index]}
-          tier={tier}
-          letterClassName="book-plus-letter"
-          exponentSize="lg"
-        />
+      {cells.map((cell) => (
+        <span className={`book-plus-cell band-${cell.letter}`} key={cell.id}>
+          {cell.letter}
+          {cell.mark ? <sup className="book-plus-exp">{cell.mark}</sup> : null}
+        </span>
       ))}
     </span>
   );
