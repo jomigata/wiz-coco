@@ -123,6 +123,13 @@ const PRINT_CSS = `
   line-height: 1.55;
   font-weight: 650;
 }
+.ego-client-book .book-note.meta {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
 .ego-client-book .stat-grid,
 .ego-client-book .light-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; margin: 0 0 0.75rem; }
 .ego-client-book .stat-card,
@@ -189,18 +196,32 @@ const PRINT_CSS = `
 .ego-client-book .glance {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.85rem;
+  grid-template-rows: auto minmax(8.4rem, 1fr) auto auto;
+  column-gap: 0.85rem;
   margin: 0 0 0.75rem;
   align-items: stretch;
 }
-.ego-client-book .glance-values { display: flex; flex-direction: column; gap: 0.15rem; }
-.ego-client-book .glance-fact {
+.ego-client-book .glance-values {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 0.35rem;
+}
+.ego-client-book .glance-gap { flex: 0 0 0.85rem; }
+.ego-client-book .glance-fact,
+.ego-client-book .glance-score {
+  flex: 1 1 0;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.45rem;
-  align-items: baseline;
-  padding: 0.28rem 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 0;
+  padding: 0;
   border-bottom: 1px solid var(--line);
+}
+.ego-client-book .glance-fact {
   font-size: 0.8rem;
 }
 .ego-client-book .glance-fact span { color: var(--muted); }
@@ -212,25 +233,21 @@ const PRINT_CSS = `
 .ego-client-book .energy-a { color: #fb7185; }
 .ego-client-book .energy-b { color: #7dd3fc; }
 .ego-client-book .energy-c { color: #facc15; }
-.ego-client-book .glance-score {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.4rem;
-  align-items: baseline;
-  padding: 0.28rem 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.72rem;
-}
+.ego-client-book .glance-score { font-size: 0.72rem; }
 .ego-client-book .glance-score b { font-weight: 750; text-align: right; }
 .ego-client-book .energy-dot { width: 0.45rem; height: 0.45rem; border-radius: 999px; display: inline-block; margin-right: 0.35rem; }
 .ego-client-book .glance-chart {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  display: grid;
+  grid-template-rows: subgrid;
   background: var(--box);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 0.75rem 0.8rem 0.65rem;
+  padding: 0.7rem 0.8rem 0.55rem;
 }
-.ego-client-book .shape-name { margin: 0 0 0.55rem; font-size: 1.2rem; font-weight: 750; letter-spacing: 0.02em; }
-.ego-client-book .shape-plot { position: relative; height: 9.2rem; display: flex; align-items: flex-end; gap: 0.35rem; }
+.ego-client-book .shape-name { margin: 0; font-size: 1.2rem; font-weight: 750; letter-spacing: 0.02em; align-self: end; }
+.ego-client-book .shape-plot { position: relative; height: 100%; min-height: 8.4rem; display: flex; align-items: flex-end; gap: 0.35rem; }
 .ego-client-book .shape-col { position: relative; flex: 1; height: 100%; }
 .ego-client-book .shape-bar,
 .ego-client-book .shape-shadow { position: absolute; bottom: 0; min-height: 4px; border-radius: 2px 2px 0 0; }
@@ -244,7 +261,11 @@ const PRINT_CSS = `
 .ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.45; text-align: center; word-break: keep-all; }
 @media (max-width: 640px) {
   .ego-client-book .dual { grid-template-columns: 1fr; }
-  .ego-client-book .glance { grid-template-columns: 1fr; }
+  .ego-client-book .glance { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .ego-client-book .glance-values,
+  .ego-client-book .glance-chart { grid-column: auto; grid-row: auto; }
+  .ego-client-book .glance-chart { display: block; }
+  .ego-client-book .shape-plot { height: 9.2rem; }
 }
 @media print {
   .ego-client-book {
@@ -378,7 +399,9 @@ function HBars({
 
 function BlockView({ block }: { block: BookletBlock }) {
   if (block.type === 'p') return <p className="book-p">{block.text}</p>;
-  if (block.type === 'note') return <p className="book-note">{block.text}</p>;
+  if (block.type === 'note') {
+    return <p className={block.variant === 'meta' ? 'book-note meta' : 'book-note'}>{block.text}</p>;
+  }
   if (block.type === 'stats') {
     return (
       <div className="stat-grid">
@@ -410,25 +433,22 @@ function BlockView({ block }: { block: BookletBlock }) {
     return (
       <div className="glance">
         <div className="glance-values">
-          <div>
-            {block.facts.map((item) => (
-              <div className="glance-fact" key={item.label}>
-                <span>{item.label}</span>
-                {item.tone ? <b className={`validity-chip validity-${item.tone}`}>{item.value}</b> : <b>{item.value}</b>}
-              </div>
-            ))}
-          </div>
-          <div>
-            {block.scores.map((item) => (
-              <div className="glance-score" key={item.label}>
-                <span>
-                  <i className={`energy-dot band-${item.band}`} aria-hidden />
-                  {item.label}
-                </span>
-                <b className={`energy-${item.band.toLowerCase()}`}>{item.energy}</b>
-              </div>
-            ))}
-          </div>
+          {block.facts.map((item) => (
+            <div className="glance-fact" key={item.label}>
+              <span>{item.label}</span>
+              {item.tone ? <b className={`validity-chip validity-${item.tone}`}>{item.value}</b> : <b>{item.value}</b>}
+            </div>
+          ))}
+          <div className="glance-gap" aria-hidden />
+          {block.scores.map((item) => (
+            <div className="glance-score" key={item.label}>
+              <span>
+                <i className={`energy-dot band-${item.band}`} aria-hidden />
+                {item.label}
+              </span>
+              <b className={`energy-${item.band.toLowerCase()}`}>{item.energy}</b>
+            </div>
+          ))}
         </div>
         <GlanceChart scores={block.scores} title={block.title} />
       </div>

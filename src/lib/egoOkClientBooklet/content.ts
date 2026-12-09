@@ -139,15 +139,6 @@ const TRAIT: Record<BookletScaleId, { high: string; low: string }> = {
   AC: { high: '자기비하.의존적', low: '독단적' },
 };
 
-const OK_TRAIT = {
-  'U-': { high: '비판.통제', low: '온화.수용' },
-  'U+': { high: '수용.신뢰', low: '거리.불신' },
-  'I+': { high: '긍정.수용', low: '위축.회의' },
-  'I-': { high: '부정.억압', low: '존중.당당' },
-} as const;
-
-type OkTraitId = keyof typeof OK_TRAIT;
-
 const LEVEL_KO = { A: '높음', B: '보통', C: '낮음' } as const;
 
 const VALIDITY_KO: Record<BookletValidityStatus, string> = {
@@ -183,24 +174,33 @@ function bandNotes<T extends string>(
   const low = rows.filter((row) => row.letter === 'C');
   const parts: string[] = [];
   if (high.length) parts.push(high.map((row) => `${row.id} 높음: ${trait[row.id].high}`).join(' '));
-  else parts.push('높은 척도는 없습니다.');
   if (low.length) parts.push(low.map((row) => `${row.id} 낮음: ${trait[row.id].low}`).join(' '));
   return parts.join(' ');
 }
 
+function okLifeApply(profile: ClientBookletProfile): string {
+  const otherGap = profile.ok.otherPlus - profile.ok.otherMinus;
+  const selfGap = profile.ok.selfPlus - profile.ok.selfMinus;
+  const other =
+    otherGap >= 5
+      ? '타인긍정입니다. 수용을 유지합니다.'
+      : otherGap >= 0
+        ? '타인 축은 긍정에 가깝습니다. NP를 조금 더 둡니다.'
+        : '타인부정입니다. NP를 키우고 CP 비판은 낮춥니다.';
+  const self =
+    selfGap >= 5
+      ? '자기긍정입니다. FC의 여유를 유지합니다.'
+      : selfGap >= 0
+        ? '자기 축은 긍정에 가깝습니다. FC를 조금 더 둡니다.'
+        : '자기부정입니다. FC를 키우고 AC는 낮춥니다.';
+  return `${other} ${self}`;
+}
+
 function glanceMind(profile: ClientBookletProfile): { strength: string; caution: string } {
   const rows = ORDER.map((id) => ({ id, ...plusMark(rawOf(profile, id)) }));
-  const okRows: { id: OkTraitId; letter: 'A' | 'B' | 'C' }[] = (
-    [
-      ['U-', profile.ok.otherMinus],
-      ['U+', profile.ok.otherPlus],
-      ['I+', profile.ok.selfPlus],
-      ['I-', profile.ok.selfMinus],
-    ] as const
-  ).map(([id, raw]) => ({ id, letter: plusMark(raw).letter }));
   return {
     strength: bandNotes(rows, TRAIT),
-    caution: bandNotes(okRows, OK_TRAIT),
+    caution: okLifeApply(profile),
   };
 }
 
@@ -251,7 +251,8 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
     page(1, '표지', '한눈에 보는 내 마음', [
       {
         type: 'note',
-        text: `이름 : ${profile.clientName} / 출생년도 : ${profile.birthYear ? `${profile.birthYear}년` : '-'} / 성별 : ${genderKo(profile.gender)} / 검사일 : ${profile.reportDate}`,
+        variant: 'meta',
+        text: `${profile.clientName} / ${profile.birthYear ? `${profile.birthYear}년` : '-'} / ${genderKo(profile.gender)} / ${profile.reportDate}`,
       },
       {
         type: 'glance',

@@ -56,7 +56,7 @@ export type BookletQuad = 'pp' | 'pn' | 'np' | 'nn';
 
 export type BookletBlock =
   | { type: 'p'; text: string }
-  | { type: 'note'; text: string }
+  | { type: 'note'; text: string; variant?: 'meta' }
   | { type: 'stats'; items: { label: string; value: string }[] }
   | { type: 'lights'; items: { label: string; status: BookletValidityStatus }[] }
   | {
