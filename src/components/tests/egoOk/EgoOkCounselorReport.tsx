@@ -1154,11 +1154,12 @@ export default function EgoOkCounselorReport({
       },
       {
         id: 'ktaa',
-        label: 'KTAA 종합 그래프',
+        label: 'KTAA 종합결과',
         short: 'KTAA',
+        description: '이고·오케이 전체 결과 그래프',
         panel: (
-          <div className="max-h-[min(78vh,680px)] overflow-hidden rounded-xl">
-            <EgoOkKtaaCompositeChart columns={report.compositeChart} gender={chartGender} />
+          <div className="mx-auto w-full max-w-5xl">
+            <EgoOkKtaaCompositeChart columns={report.compositeChart} gender={chartGender} tone="dark" />
           </div>
         ),
       },

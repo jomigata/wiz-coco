@@ -35,48 +35,146 @@ const OK_LINE_COLOR = '#d32f2f';
 /** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
 const PLUS243_RECOMMENDED_Y = plus243RecommendedRawRange();
 const RECOMMENDED_LINE_COLOR = '#f472b6';
-const RECOMMENDED_REFERENCE_LINE = {
-  stroke: RECOMMENDED_LINE_COLOR,
-  strokeDasharray: '7 5',
-  strokeWidth: 1.5,
-  strokeOpacity: 0.88,
-  ifOverflow: 'extendDomain' as const,
+
+type KtaaChartTone = 'light' | 'dark';
+
+type KtaaChartTheme = {
+  shell: string;
+  header: string;
+  title: string;
+  legendMuted: string;
+  legendChip: string;
+  trait: string;
+  traitCompact: string;
+  divider: string;
+  dividerCompact: string;
+  codeBadge: string;
+  footer: string;
+  footerTitle: string;
+  footerBody: string;
+  footerRule: string;
+  zone: { bottom: string; middle: string; top: string };
+  zoneSwatchBorder: { bottom: string; middle: string; top: string };
+  grid: string;
+  axisTick: string;
+  axisLine: string;
+  frame: string;
+  egoNeg: string;
+  egoPos: string;
+  egoBoxStroke: string;
+  egoBoxFill: string;
+  egoBoxText: string;
+  ok: string;
+  okBoxFill: string;
+  okBoxText: string;
+  dotStroke: string;
+  segmentFill: string;
+  segmentStroke: string;
+  recommended: string;
 };
 
-function CompositeChartTitleRecommendedLegend() {
+const KTAA_THEME_LIGHT: KtaaChartTheme = {
+  shell: 'overflow-hidden rounded-xl border border-sky-200 bg-white text-gray-900 shadow-inner',
+  header: 'border-b border-sky-100 bg-gradient-to-r from-sky-50 to-white px-4 py-3',
+  title: 'text-sm font-bold text-sky-900',
+  legendMuted: 'text-gray-600',
+  legendChip: 'rounded-sm bg-gray-200/90 px-1.5 py-0.5 font-medium text-gray-700',
+  trait:
+    'flex items-center justify-center px-0.5 text-center text-[10px] font-semibold leading-tight text-gray-700 sm:text-xs',
+  traitCompact:
+    'flex items-center justify-center px-px text-center text-[7px] font-semibold leading-[1.15] text-gray-700 sm:text-[8px]',
+  divider: 'border-r-2 border-slate-500/80',
+  dividerCompact: 'border-r border-slate-400/70',
+  codeBadge: 'rounded border border-sky-500 font-bold',
+  footer:
+    'mx-3 mb-4 space-y-3 rounded border border-sky-300 bg-sky-50/80 px-4 py-3 text-[11px] leading-relaxed text-gray-800 sm:text-xs',
+  footerTitle: 'font-bold text-sky-900',
+  footerBody: 'text-gray-800',
+  footerRule: 'border-t border-sky-200 pt-2 text-gray-700',
+  zone: { bottom: '#d6e8f5', middle: '#ffffff', top: '#f5d6d6' },
+  zoneSwatchBorder: { bottom: 'border-sky-200', middle: 'border-gray-200', top: 'border-red-200' },
+  grid: '#cbd5e1',
+  axisTick: '#64748b',
+  axisLine: '#94a3b8',
+  frame: '#64748b',
+  egoNeg: EGO_NEG_COLOR,
+  egoPos: EGO_POS_COLOR,
+  egoBoxStroke: EGO_TOTAL_BOX_STROKE,
+  egoBoxFill: '#ffffff',
+  egoBoxText: '#0c4a6e',
+  ok: OK_LINE_COLOR,
+  okBoxFill: '#ffffff',
+  okBoxText: OK_LINE_COLOR,
+  dotStroke: '#ffffff',
+  segmentFill: '#ffffff',
+  segmentStroke: '#00000033',
+  recommended: RECOMMENDED_LINE_COLOR,
+};
+
+/** 상담사 리포트 기본 — 어두운 패널 위의 C(하)·B(중)·A(상) 구간 */
+const KTAA_THEME_DARK: KtaaChartTheme = {
+  shell:
+    'overflow-hidden rounded-xl border border-indigo-300/25 bg-[#0c1222] text-slate-100 shadow-lg shadow-black/40',
+  header: 'border-b border-white/10 bg-gradient-to-r from-indigo-950/90 via-slate-900 to-[#0c1222] px-4 py-3',
+  title: 'text-sm font-bold text-indigo-100 sm:text-base',
+  legendMuted: 'text-slate-400',
+  legendChip: 'rounded-sm bg-white/10 px-1.5 py-0.5 font-medium text-slate-100 ring-1 ring-white/15',
+  trait:
+    'flex items-center justify-center px-0.5 text-center text-[10px] font-semibold leading-tight text-slate-100 sm:text-xs',
+  traitCompact:
+    'flex items-center justify-center px-px text-center text-[7px] font-semibold leading-[1.15] text-slate-100 sm:text-[8px]',
+  divider: 'border-r-2 border-slate-400/55',
+  dividerCompact: 'border-r border-slate-400/45',
+  codeBadge: 'rounded border border-sky-400/55 bg-slate-950/70 font-bold',
+  footer:
+    'mx-3 mb-4 space-y-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs',
+  footerTitle: 'font-bold text-indigo-100',
+  footerBody: 'text-slate-300',
+  footerRule: 'border-t border-white/10 pt-2 text-slate-300',
+  zone: { bottom: '#16324a', middle: '#2a3548', top: '#4a2d38' },
+  zoneSwatchBorder: { bottom: 'border-sky-400/40', middle: 'border-slate-400/50', top: 'border-rose-300/40' },
+  grid: 'rgb(226 232 240 / 0.16)',
+  axisTick: '#e2e8f0',
+  axisLine: '#64748b',
+  frame: '#94a3b8',
+  egoNeg: '#fb923c',
+  egoPos: '#7dd3fc',
+  egoBoxStroke: '#38bdf8',
+  egoBoxFill: '#071018',
+  egoBoxText: '#e0f2fe',
+  ok: '#fb7185',
+  okBoxFill: '#1a0d12',
+  okBoxText: '#ffe4e6',
+  dotStroke: '#fff1f2',
+  segmentFill: '#f8fafc',
+  segmentStroke: '#020617aa',
+  recommended: '#f9a8d4',
+};
+
+function ktaaChartTheme(tone: KtaaChartTone): KtaaChartTheme {
+  return tone === 'dark' ? KTAA_THEME_DARK : KTAA_THEME_LIGHT;
+}
+function CompositeChartTitleRecommendedLegend({ theme }: { theme: KtaaChartTheme }) {
   return (
-    <span className="ml-2 inline-block text-xs font-normal leading-snug text-gray-600">
+    <span className={`ml-2 inline-block text-xs font-normal leading-snug ${theme.legendMuted}`}>
       (
       <span className="inline-flex flex-wrap items-baseline gap-x-1">
         <span
           className="mx-0.5 inline-block align-middle"
           style={{
             width: '1.5rem',
-            borderBottom: `2.5px dashed ${RECOMMENDED_LINE_COLOR}`,
+            borderBottom: `2.5px dashed ${theme.recommended}`,
             marginBottom: '0.2em',
           }}
           aria-hidden
         />
-        <span className="rounded-sm bg-gray-200/90 px-1.5 py-0.5 font-medium text-gray-700">
-          분홍 점선은 243+ 패턴의 권장구간 B+-
-        </span>
-        <span className="text-gray-600">상·하한선</span>
+        <span className={theme.legendChip}>분홍 점선은 243+ 패턴의 권장구간 B+-</span>
+        <span className={theme.legendMuted}>상·하한선</span>
       </span>
       )
     </span>
   );
 }
-/** KTAA C(하)·B(중)·A(상) — 남/여 동일: 하단 하늘 · 중간 흰 · 상단 분홍 */
-const ZONE_WHITE = '#ffffff';
-const ZONE_SKY = '#d6e8f5';
-const ZONE_PINK = '#f5d6d6';
-
-const CHART_ZONE_COLORS = {
-  bottom: ZONE_SKY,
-  middle: ZONE_WHITE,
-  top: ZONE_PINK,
-} as const;
-
 function isClientGenderProvided(genderInput: string | undefined): boolean {
   const g = (genderInput ?? '').trim();
   return g.length > 0 && g !== '—' && g !== '-';
@@ -105,14 +203,6 @@ const TRAIT_LABEL_PLOT_GAP_PX = 6;
 const TRAIT_LABEL_PLOT_GAP_TOP = { paddingBottom: TRAIT_LABEL_PLOT_GAP_PX };
 const TRAIT_LABEL_PLOT_GAP_BOTTOM = { paddingTop: TRAIT_LABEL_PLOT_GAP_PX };
 const BOTTOM_TRAIT_TO_CODE_GAP = 'pt-2.5';
-
-const COLUMN_TRAIT_TITLE_CLASS =
-  'flex items-center justify-center px-0.5 text-center text-[10px] font-semibold leading-tight text-gray-700 sm:text-xs';
-
-const COLUMN_TRAIT_TITLE_COMPACT_CLASS =
-  'flex items-center justify-center px-px text-center text-[7px] font-semibold leading-[1.15] text-gray-700 sm:text-[8px]';
-
-const COLUMN_DIVIDER_CLASS = 'border-r-2 border-slate-500/80';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
 
@@ -168,13 +258,11 @@ function KtaaPlotLayoutReporter(props: {
   return null;
 }
 
-const PLOT_FRAME_STROKE = '#64748b';
-
 function ktaaZoneRects(
   x: number,
   w: number,
   band: KtaaGraphZoneBounds,
-  colors: typeof CHART_ZONE_COLORS,
+  colors: KtaaChartTheme['zone'],
   scale: YScale,
   keyPrefix: string,
 ) {
@@ -193,7 +281,7 @@ function ktaaZoneRects(
 }
 
 /** 내담자 성별 기준: 열 전체 동일 색·동일 C/B/A 구간 높이(남 또는 여 컷) */
-function createKtaaPlotBackground(displayGender: EgoOkGender) {
+function createKtaaPlotBackground(displayGender: EgoOkGender, theme: KtaaChartTheme) {
   return function KtaaPlotBackground(props: PlotBackgroundProps) {
     const { offset, yAxisMap } = props;
     if (!offset?.width || !yAxisMap) return null;
@@ -221,7 +309,7 @@ function createKtaaPlotBackground(displayGender: EgoOkGender) {
                   xCol,
                   colW,
                   zoneBands[code],
-                  CHART_ZONE_COLORS,
+                  theme.zone,
                   scale,
                   `${code}-zones`,
                 )}
@@ -235,7 +323,7 @@ function createKtaaPlotBackground(displayGender: EgoOkGender) {
             y1={top}
             x2={left + k * colW}
             y2={top + height}
-            stroke={PLOT_FRAME_STROKE}
+            stroke={theme.frame}
             strokeWidth={2}
           />
         ))}
@@ -245,23 +333,25 @@ function createKtaaPlotBackground(displayGender: EgoOkGender) {
   };
 }
 
-function KtaaPlotFrameBorder(props: {
-  offset?: { left: number; top: number; width: number; height: number };
-}) {
-  const { offset } = props;
-  if (!offset?.width) return null;
-  const { left, top, width, height } = offset;
-  return (
-    <rect
-      x={left}
-      y={top}
-      width={width}
-      height={height}
-      fill="none"
-      stroke={PLOT_FRAME_STROKE}
-      strokeWidth={2}
-    />
-  );
+function createKtaaPlotFrameBorder(theme: KtaaChartTheme) {
+  return function KtaaPlotFrameBorder(props: {
+    offset?: { left: number; top: number; width: number; height: number };
+  }) {
+    const { offset } = props;
+    if (!offset?.width) return null;
+    const { left, top, width, height } = offset;
+    return (
+      <rect
+        x={left}
+        y={top}
+        width={width}
+        height={height}
+        fill="none"
+        stroke={theme.frame}
+        strokeWidth={2}
+      />
+    );
+  };
 }
 
 type ChartRow = EgoOkCompositeColumn & {
@@ -571,11 +661,15 @@ function SumLabelBox({
   value,
   stroke,
   fill,
+  boxFill,
+  strokeWidth = 1.5,
 }: {
   rect: SumLabelRect;
   value: number;
   stroke: string;
   fill: string;
+  boxFill: string;
+  strokeWidth?: number;
 }) {
   return (
     <g>
@@ -584,10 +678,10 @@ function SumLabelBox({
         y={rect.y}
         width={rect.w}
         height={SUM_LABEL_BOX_H}
-        rx={0}
-        fill="#fff"
+        rx={2}
+        fill={boxFill}
         stroke={stroke}
-        strokeWidth={stroke === OK_LINE_COLOR ? 1 : 1.5}
+        strokeWidth={strokeWidth}
       />
       <text
         x={rect.textX}
@@ -603,7 +697,7 @@ function SumLabelBox({
   );
 }
 
-function createKtaaOkEgoSumLabels(chartData: ChartRow[]) {
+function createKtaaOkEgoSumLabels(chartData: ChartRow[], theme: KtaaChartTheme) {
   return function KtaaOkEgoSumLabels(props: PlotBackgroundProps) {
     const { offset, yAxisMap } = props;
     if (!offset?.width || !yAxisMap) return null;
@@ -628,8 +722,9 @@ function createKtaaOkEgoSumLabels(chartData: ChartRow[]) {
                 key={`sums-${row.id}`}
                 rect={layout.egoRect}
                 value={row.egoTotal}
-                stroke={EGO_TOTAL_BOX_STROKE}
-                fill="#0c4a6e"
+                stroke={theme.egoBoxStroke}
+                fill={theme.egoBoxText}
+                boxFill={theme.egoBoxFill}
               />
             );
           }
@@ -641,14 +736,17 @@ function createKtaaOkEgoSumLabels(chartData: ChartRow[]) {
               <SumLabelBox
                 rect={layout.okRect}
                 value={ok}
-                stroke={OK_LINE_COLOR}
-                fill={OK_LINE_COLOR}
+                stroke={theme.ok}
+                fill={theme.okBoxText}
+                boxFill={theme.okBoxFill}
+                strokeWidth={1}
               />
               <SumLabelBox
                 rect={layout.egoRect}
                 value={row.egoTotal}
-                stroke={EGO_TOTAL_BOX_STROKE}
-                fill="#0c4a6e"
+                stroke={theme.egoBoxStroke}
+                fill={theme.egoBoxText}
+                boxFill={theme.egoBoxFill}
               />
             </g>
           );
@@ -658,17 +756,18 @@ function createKtaaOkEgoSumLabels(chartData: ChartRow[]) {
   };
 }
 
-function OkLineDot(props: { cx?: number; cy?: number; payload?: ChartRow }) {
-  const { cx, cy, payload } = props;
-  const hasOk =
-    payload?.okLineCpNp != null || payload?.okLineFcAc != null;
-  if (cx == null || cy == null || !hasOk) return null;
-  return (
-    <circle cx={cx} cy={cy} r={OK_DOT_R} fill={OK_LINE_COLOR} stroke="#fff" strokeWidth={2} />
-  );
+function createOkLineDot(theme: KtaaChartTheme) {
+  return function OkLineDot(props: { cx?: number; cy?: number; payload?: ChartRow }) {
+    const { cx, cy, payload } = props;
+    const hasOk = payload?.okLineCpNp != null || payload?.okLineFcAc != null;
+    if (cx == null || cy == null || !hasOk) return null;
+    return (
+      <circle cx={cx} cy={cy} r={OK_DOT_R} fill={theme.ok} stroke={theme.dotStroke} strokeWidth={2} />
+    );
+  };
 }
 
-function createKtaaEgoSegmentLabels(chartData: ChartRow[]) {
+function createKtaaEgoSegmentLabels(chartData: ChartRow[], theme: KtaaChartTheme) {
   return function KtaaEgoSegmentLabels(props: PlotBackgroundProps) {
     const { offset, yAxisMap } = props;
     if (!offset?.width || !yAxisMap) return null;
@@ -726,10 +825,10 @@ function createKtaaEgoSegmentLabels(chartData: ChartRow[]) {
                 x={cx}
                 y={labelY}
                 textAnchor="middle"
-                fill="#fff"
+                fill={theme.segmentFill}
                 fontSize={11}
-                fontWeight={600}
-                stroke="#00000033"
+                fontWeight={700}
+                stroke={theme.segmentStroke}
                 strokeWidth={0.4}
                 paintOrder="stroke"
               >
@@ -747,13 +846,18 @@ export default function EgoOkKtaaCompositeChart({
   columns,
   gender: genderInput,
   compact = false,
+  tone,
 }: {
   columns: EgoOkCompositeColumn[];
   /** 내담자 성별 — 배경 구간 높이(C/B/A 컷); 색상은 남/여 동일 */
   gender?: string;
   /** 종합 요약 등 — 축소 KTAA 종합 그래프 */
   compact?: boolean;
+  /** 전체 결과 탭은 어두운 배경이 기본. 요약 카드(compact)만 밝은 배경 */
+  tone?: KtaaChartTone;
 }) {
+  const chartTone: KtaaChartTone = tone ?? (compact ? 'light' : 'dark');
+  const theme = ktaaChartTheme(chartTone);
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
   const chartMargin = compact
@@ -761,8 +865,8 @@ export default function EgoOkKtaaCompositeChart({
     : CHART_MARGIN;
   const barSize = compact ? 20 : 52;
   const yTicks = compact ? Y_TICKS_COMPACT : Y_TICKS;
-  const columnDividerClass = compact ? 'border-r border-slate-400/70' : COLUMN_DIVIDER_CLASS;
-  const traitTitleClass = compact ? COLUMN_TRAIT_TITLE_COMPACT_CLASS : COLUMN_TRAIT_TITLE_CLASS;
+  const columnDividerClass = compact ? theme.dividerCompact : theme.divider;
+  const traitTitleClass = compact ? theme.traitCompact : theme.trait;
   const traitGapTop = compact ? { paddingBottom: 2 } : TRAIT_LABEL_PLOT_GAP_TOP;
   const traitGapBottom = compact ? { paddingTop: 2 } : TRAIT_LABEL_PLOT_GAP_BOTTOM;
   const genderProvided = isClientGenderProvided(genderInput);
@@ -771,9 +875,18 @@ export default function EgoOkKtaaCompositeChart({
     : 'male';
 
   const PlotBackgroundLayer = useMemo(
-    () => createKtaaPlotBackground(backgroundGender),
-    [backgroundGender],
+    () => createKtaaPlotBackground(backgroundGender, theme),
+    [backgroundGender, theme],
   );
+  const PlotFrameLayer = useMemo(() => createKtaaPlotFrameBorder(theme), [theme]);
+  const OkDot = useMemo(() => createOkLineDot(theme), [theme]);
+  const recommendedLine = {
+    stroke: theme.recommended,
+    strokeDasharray: '7 5',
+    strokeWidth: 1.75,
+    strokeOpacity: 0.95,
+    ifOverflow: 'extendDomain' as const,
+  };
 
   const data: ChartRow[] = columns.map((col) => ({
     ...col,
@@ -782,8 +895,8 @@ export default function EgoOkKtaaCompositeChart({
     okLineFcAc: col.id === 'FC' || col.id === 'AC' ? col.okLine : null,
   }));
 
-  const OkEgoSumLabelsLayer = useMemo(() => createKtaaOkEgoSumLabels(data), [data]);
-  const EgoSegmentLabelsLayer = useMemo(() => createKtaaEgoSegmentLabels(data), [data]);
+  const OkEgoSumLabelsLayer = useMemo(() => createKtaaOkEgoSumLabels(data, theme), [data, theme]);
+  const EgoSegmentLabelsLayer = useMemo(() => createKtaaEgoSegmentLabels(data, theme), [data, theme]);
 
   const [plotBox, setPlotBox] = useState<KtaaPlotBox | null>(null);
   const handlePlotBox = useCallback((box: KtaaPlotBox) => {
@@ -799,18 +912,12 @@ export default function EgoOkKtaaCompositeChart({
   }, []);
 
   return (
-    <div
-      className={
-        compact
-          ? 'overflow-hidden rounded-lg bg-white text-gray-900 ring-1 ring-slate-200/80'
-          : 'overflow-hidden rounded-xl border border-sky-200 bg-white text-gray-900 shadow-inner'
-      }
-    >
+    <div className={compact ? 'overflow-hidden rounded-lg bg-white text-gray-900 ring-1 ring-slate-200/80' : theme.shell}>
       {!compact ? (
-        <div className="border-b border-sky-100 bg-gradient-to-r from-sky-50 to-white px-4 py-3">
-          <p className="text-sm font-bold text-sky-900">
-            ◈ 이고-오케이 그램 (Ego-Ok Gram) 의 종합 결과 그래프
-            <CompositeChartTitleRecommendedLegend />
+        <div className={theme.header}>
+          <p className={theme.title}>
+            ◈ 이고-오케이 그램 (Ego-Ok Gram) 전체 결과
+            <CompositeChartTitleRecommendedLegend theme={theme} />
           </p>
         </div>
       ) : null}
@@ -830,16 +937,16 @@ export default function EgoOkKtaaCompositeChart({
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={chartMargin} style={{ background: 'transparent' }}>
             <Customized component={PlotBackgroundLayer} />
-            <ReferenceLine y={PLUS243_RECOMMENDED_Y.min} {...RECOMMENDED_REFERENCE_LINE} />
-            <ReferenceLine y={PLUS243_RECOMMENDED_Y.max} {...RECOMMENDED_REFERENCE_LINE} />
-            <CartesianGrid stroke="#cbd5e1" strokeDasharray="0" vertical horizontal fillOpacity={0} />
+            <ReferenceLine y={PLUS243_RECOMMENDED_Y.min} {...recommendedLine} />
+            <ReferenceLine y={PLUS243_RECOMMENDED_Y.max} {...recommendedLine} />
+            <CartesianGrid stroke={theme.grid} strokeDasharray="0" vertical horizontal fillOpacity={0} />
             <YAxis
               domain={[0, 50]}
               allowDataOverflow
               padding={{ top: 0, bottom: 0 }}
               ticks={yTicks}
-              tick={{ fill: '#64748b', fontSize: compact ? 8 : 10 }}
-              axisLine={{ stroke: '#94a3b8' }}
+              tick={{ fill: theme.axisTick, fontSize: compact ? 8 : 11, fontWeight: 600 }}
+              axisLine={{ stroke: theme.axisLine }}
               width={yAxisWidth}
             />
             <XAxis
@@ -848,14 +955,14 @@ export default function EgoOkKtaaCompositeChart({
               height={0}
               padding={{ left: 0, right: 0 }}
             />
-            <Bar dataKey="egoNegative" stackId="ego" fill={EGO_NEG_COLOR} barSize={barSize} radius={[0, 0, 0, 0]} />
-            <Bar dataKey="egoPositive" stackId="ego" fill={EGO_POS_COLOR} barSize={barSize} radius={[2, 2, 0, 0]} />
+            <Bar dataKey="egoNegative" stackId="ego" fill={theme.egoNeg} barSize={barSize} radius={[0, 0, 0, 0]} />
+            <Bar dataKey="egoPositive" stackId="ego" fill={theme.egoPos} barSize={barSize} radius={[2, 2, 0, 0]} />
             <Line
               type="linear"
               dataKey="okLineCpNp"
-              stroke={OK_LINE_COLOR}
+              stroke={theme.ok}
               strokeWidth={compact ? 2 : 3}
-              dot={<OkLineDot />}
+              dot={<OkDot />}
               activeDot={false}
               connectNulls={false}
               isAnimationActive={false}
@@ -863,14 +970,14 @@ export default function EgoOkKtaaCompositeChart({
             <Line
               type="linear"
               dataKey="okLineFcAc"
-              stroke={OK_LINE_COLOR}
+              stroke={theme.ok}
               strokeWidth={compact ? 2 : 3}
-              dot={<OkLineDot />}
+              dot={<OkDot />}
               activeDot={false}
               connectNulls={false}
               isAnimationActive={false}
             />
-            <Customized component={KtaaPlotFrameBorder} />
+            <Customized component={PlotFrameLayer} />
             <Customized component={OkEgoSumLabelsLayer} />
             <Customized component={EgoSegmentLabelsLayer} />
             <Customized
@@ -905,17 +1012,13 @@ export default function EgoOkKtaaCompositeChart({
             }`}
           >
             <span
-              className={`rounded border border-sky-500 font-bold ${
-                compact ? 'px-1 py-px text-[9px]' : 'px-2 py-0.5 text-xs'
-              }`}
+              className={`${theme.codeBadge} ${compact ? 'px-1 py-px text-[9px]' : 'px-2 py-0.5 text-xs'}`}
             >
-              <span className="text-sky-700" style={{ color: EGO_TOTAL_BOX_STROKE }}>
-                {col.codeLabel}
-              </span>
+              <span style={{ color: theme.egoBoxStroke }}>{col.codeLabel}</span>
               {col.okTag ? (
                 <span
                   className={`ml-0.5 font-semibold ${compact ? 'text-[8px]' : 'text-[10px]'}`}
-                  style={{ color: OK_LINE_COLOR }}
+                  style={{ color: theme.ok }}
                 >
                   ({col.okTag})
                 </span>
@@ -926,9 +1029,9 @@ export default function EgoOkKtaaCompositeChart({
       </KtaaPlotLabelColumns>
 
       {!compact ? (
-      <div className="mx-3 mb-4 space-y-3 rounded border border-sky-300 bg-sky-50/80 px-4 py-3 text-[11px] leading-relaxed text-gray-800 sm:text-xs">
-        <p className="font-bold text-sky-900">점수가 그래프에 표시되는 방식</p>
-        <ol className="list-decimal space-y-2 pl-4 text-gray-800">
+      <div className={theme.footer}>
+        <p className={theme.footerTitle}>점수가 그래프에 표시되는 방식</p>
+        <ol className={`list-decimal space-y-2 pl-4 ${theme.footerBody}`}>
           <li>
             <strong>응답 → 문항 점수</strong>: 전 문항 동일 5지선다(A 매우 그런 편이다=5 … E 거의
             아니다=1, C 보통이다=3). 선택값을 그대로 1~5점으로 합산(과거 6점 저장만 5점 환산). 이고
@@ -936,51 +1039,54 @@ export default function EgoOkKtaaCompositeChart({
           </li>
           <li>
             <strong>막대 = 이고그램(CP·NP·A·FC·AC)</strong>: 척도마다 긍정 진술 5문항·부정 진술 5문항.{' '}
-            <span className="inline-block h-2 w-3 rounded-sm align-middle" style={{ background: EGO_NEG_COLOR }} />{' '}
+            <span className="inline-block h-2 w-3 rounded-sm align-middle" style={{ background: theme.egoNeg }} />{' '}
             <strong>주황(아래)</strong> = 부정 5문항 동의 점수 합(5~25),{' '}
-            <span className="inline-block h-2 w-3 rounded-sm align-middle" style={{ background: EGO_POS_COLOR }} />{' '}
+            <span className="inline-block h-2 w-3 rounded-sm align-middle" style={{ background: theme.egoPos }} />{' '}
             <strong>하늘(위)</strong> = 긍정 5문항 동의 점수 합(5~25).{' '}
             <strong>긍정 %</strong> = 하늘 ÷ (하늘+주황)×100, <strong>부정 %</strong> = 100−긍정 %.
           </li>
           <li>
             <strong>배경색:</strong>{' '}
             <span
-              className="inline-block h-2 w-3 rounded-sm border border-sky-200 align-middle"
-              style={{ background: ZONE_SKY }}
+              className={`inline-block h-2 w-3 rounded-sm border align-middle ${theme.zoneSwatchBorder.bottom}`}
+              style={{ background: theme.zone.bottom }}
             />{' '}
             ·{' '}
-            <span className="inline-block h-2 w-3 rounded-sm border border-gray-200 align-middle bg-white" />{' '}
+            <span
+              className={`inline-block h-2 w-3 rounded-sm border align-middle ${theme.zoneSwatchBorder.middle}`}
+              style={{ background: theme.zone.middle }}
+            />{' '}
             ·{' '}
             <span
-              className="inline-block h-2 w-3 rounded-sm border border-red-200 align-middle"
-              style={{ background: ZONE_PINK }}
+              className={`inline-block h-2 w-3 rounded-sm border align-middle ${theme.zoneSwatchBorder.top}`}
+              style={{ background: theme.zone.top }}
             />
             . 배경색은 243패턴을 기준으로 각 에너지 사용을 A (높음), B (보통), C (낮음) 3단계로 구분하였다.
             분홍 점선은 243+ 패턴의 권장구간 <strong>B+-</strong> 상·하한선(
             {PLUS243_RECOMMENDED_Y.min}~{PLUS243_RECOMMENDED_Y.max}점 · 4~6단계)입니다.
             {!genderProvided ? (
-              <span className="text-gray-600"> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>
+              <span className={theme.legendMuted}> 테스트 성별: 새로고침 시 남/여 구간 높이 교대.</span>
             ) : null}
           </li>
         </ol>
-        <p className="border-t border-sky-200 pt-2 text-gray-700">
-          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+        <p className={theme.footerRule}>
+          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
             CP
           </span>{' '}
           (비판적·지배적 / 느슨함) ·{' '}
-          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
             NP
           </span>{' '}
           (과보호·헌신적 / 방임적) ·{' '}
-          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
             A
           </span>{' '}
           (기계적·현실적 / 즉흥적) ·{' '}
-          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
             FC
           </span>{' '}
           (개구쟁이·개방적 / 폐쇄적) ·{' '}
-          <span className="font-bold" style={{ color: EGO_TOTAL_BOX_STROKE }}>
+          <span className="font-bold" style={{ color: theme.egoBoxStroke }}>
             AC
           </span>{' '}
           (자기비하·의존적 / 독단적)
