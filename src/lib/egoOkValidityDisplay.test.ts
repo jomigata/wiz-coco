@@ -59,11 +59,11 @@ describe('validityScaleTrustPercent', () => {
 describe('buildValidityScaleDisplayRows', () => {
   const allNormal = computeEgoOkValidityProfile(answersForNos([]));
 
-  it('includes resultDetail except consistency (vrin)', () => {
+  it('includes a result sentence for every scale, including consistency', () => {
     const rows = buildValidityScaleDisplayRows(allNormal);
     expect(rows).toHaveLength(4);
-    const vrin = rows.find((r) => r.id === 'vrin');
-    expect(vrin?.resultDetail).toBe('');
-    expect(rows.filter((r) => r.id !== 'vrin').every((r) => r.resultDetail.length > 4)).toBe(true);
+    expect(rows.every((row) => row.resultDetail.length > 4)).toBe(true);
+    const vrin = rows.find((row) => row.id === 'vrin');
+    expect(vrin?.resultDetail).toContain('일관성');
   });
 });
