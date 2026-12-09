@@ -83,21 +83,28 @@ function ValidityStatusApplicationGuide() {
 }
 
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
+  const chartColumnClass =
+    'mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0 sm:max-w-[17rem]';
+
   return (
-    <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-      <div className="mx-auto flex w-full max-w-[15.5rem] shrink-0 flex-col sm:mx-0 sm:max-w-[17rem]">
-        <h3 className="mb-3 text-center text-base font-bold tracking-tight text-indigo-100 sm:mb-3.5 sm:text-lg">
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <div className={chartColumnClass}>
+        <h3 className="text-center text-base font-bold tracking-tight text-indigo-100 sm:text-lg">
           검사 반응 품질 (타당도)
         </h3>
-        <EgoOkValidityTabChart validity={validity} />
       </div>
-      <div className="min-w-0 flex-1 space-y-2 sm:pt-1 sm:pl-1">
-        <p className="text-base font-semibold text-slate-100">
-          <span className={trafficColor(validity.overall)}>
-            {trafficDot(validity.overall)} {validity.overallTitle}
-          </span>
-        </p>
-        <p className="text-sm leading-relaxed text-slate-300">{validityOverallBlurb(validity)}</p>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+        <div className={chartColumnClass}>
+          <EgoOkValidityTabChart validity={validity} />
+        </div>
+        <div className="min-w-0 flex-1 space-y-2 sm:pl-1">
+          <p className="text-base font-semibold text-slate-100">
+            <span className={trafficColor(validity.overall)}>
+              {trafficDot(validity.overall)} {validity.overallTitle}
+            </span>
+          </p>
+          <p className="text-sm leading-relaxed text-slate-300">{validityOverallBlurb(validity)}</p>
+        </div>
       </div>
     </div>
   );
