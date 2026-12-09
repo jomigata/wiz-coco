@@ -78,6 +78,9 @@ function ClientBookContent() {
         <Link href="/tests/ego-ok-pro/result?localDirect=1" className="text-sm text-sky-300 hover:text-sky-200">
           상담사 리포트
         </Link>
+        <Link href="/tests/ego-ok-pro/primary-readout" className="text-sm text-sky-200 hover:text-sky-100">
+          1차 판독
+        </Link>
         <span className="text-slate-600">·</span>
         <span className="text-sm text-slate-400">{profile.sourceLabel}</span>
         <button

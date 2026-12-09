@@ -151,6 +151,12 @@ function EgoOkResultContent() {
               >
                 내담자 마음 지도
               </Link>
+              <Link
+                href={`/tests/ego-ok-pro/primary-readout${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
+                className="my-2 block text-sm leading-snug text-sky-200 hover:text-sky-100"
+              >
+                1차 판독
+              </Link>
               <button
                 type="button"
                 className="my-2 block text-sm leading-snug text-slate-500 hover:text-slate-300"
