@@ -146,8 +146,55 @@ const PRINT_CSS = `
 .ego-client-book .terms { width: 100%; border-collapse: collapse; margin: 0 0 0.75rem; font-size: 0.78rem; }
 .ego-client-book .terms th, .ego-client-book .terms td { border-bottom: 1px solid var(--line); text-align: left; padding: 0.35rem 0.3rem; vertical-align: top; }
 .ego-client-book .terms th { color: var(--muted); font-weight: 650; }
+.ego-client-book .glance {
+  display: grid;
+  grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
+  gap: 0.85rem;
+  margin: 0 0 0.75rem;
+  align-items: stretch;
+}
+.ego-client-book .glance-values { display: flex; flex-direction: column; gap: 0.15rem; }
+.ego-client-book .glance-fact {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem;
+  align-items: baseline;
+  padding: 0.28rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.ego-client-book .glance-fact span { color: var(--muted); }
+.ego-client-book .glance-fact b { font-weight: 750; text-align: right; }
+.ego-client-book .glance-score {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.22rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+.ego-client-book .glance-score b { font-weight: 750; }
+.ego-client-book .glance-dot { width: 0.45rem; height: 0.45rem; border-radius: 999px; display: inline-block; margin-right: 0.35rem; background: var(--mark, var(--fill)); }
+.ego-client-book .glance-chart {
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem 0.8rem 0.65rem;
+}
+.ego-client-book .shape-name { margin: 0; font-size: 1.35rem; font-weight: 750; letter-spacing: 0.02em; }
+.ego-client-book .shape-title { margin: 0.1rem 0 0.55rem; color: var(--accent); font-size: 0.78rem; font-weight: 700; }
+.ego-client-book .shape-plot { position: relative; height: 9.2rem; display: flex; align-items: flex-end; gap: 0; }
+.ego-client-book .shape-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ego-client-book .shape-col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.ego-client-book .shape-bar { width: 100%; background: #fb7185; min-height: 4px; box-shadow: inset -1px 0 0 rgba(16,24,38,.55); }
+.ego-client-book .shape-col:last-child .shape-bar { box-shadow: none; }
+.ego-client-book .shape-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0.28rem; }
+.ego-client-book .shape-labels span { text-align: center; color: var(--muted); font-size: 0.68rem; }
+.ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
 @media (max-width: 640px) {
   .ego-client-book .dual { grid-template-columns: 1fr; }
+  .ego-client-book .glance { grid-template-columns: 1fr; }
 }
 @media print {
   .ego-client-book {
@@ -169,6 +216,10 @@ const PRINT_CSS = `
   .ego-client-book .for-counsel em { color: #0369a1; }
   .ego-client-book .stack-pos { background: #0284c7; }
   .ego-client-book .stack-neg { background: #ea580c; }
+  .ego-client-book .shape-bar { background: #e11d48; box-shadow: inset -1px 0 0 #fff; }
+  .ego-client-book .shape-title { color: #9d174d; }
+  .ego-client-book .shape-svg polyline { stroke: #9f1239; }
+  .ego-client-book .shape-svg polygon { fill: rgba(225, 29, 72, 0.16); }
   .no-print { display: none !important; }
   body * { visibility: hidden; }
   .ego-client-book, .ego-client-book * { visibility: visible; }
@@ -203,6 +254,49 @@ function widthOf(value: number, max: number): string {
 
 function heightOf(value: number, max: number): string {
   return `${Math.max(6, Math.min(100, (value / max) * 100))}%`;
+}
+
+function skylinePercent(value: number): number {
+  const clamped = Math.min(50, Math.max(10, value));
+  return ((clamped - 10) / 40) * 100;
+}
+
+function GlanceChart({
+  scores,
+  shape,
+}: {
+  scores: { label: string; value: number; tone: string }[];
+  shape: { name: string; title: string; plain: string };
+}) {
+  const points = scores.map((item, index) => {
+    const x = ((index + 0.5) / scores.length) * 100;
+    const y = 100 - skylinePercent(item.value);
+    return `${x},${y}`;
+  });
+  const area = `0,100 ${points.join(' ')} 100,100`;
+  return (
+    <div className="glance-chart">
+      <p className="shape-name">{shape.name}</p>
+      <p className="shape-title">{shape.title}</p>
+      <div className="shape-plot" aria-hidden>
+        {scores.map((item) => (
+          <span className="shape-col" key={item.label}>
+            <span className="shape-bar" style={{ height: `${Math.max(6, skylinePercent(item.value))}%` }} />
+          </span>
+        ))}
+        <svg className="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polygon points={area} fill="rgba(249,168,212,0.22)" />
+          <polyline points={points.join(' ')} fill="none" stroke="#fbcfe8" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <div className="shape-labels">
+        {scores.map((item) => (
+          <span key={item.label}>{item.label.replace(/^기준 |^돌봄 |^현실 |^자유 |^맞춤 /, '')}</span>
+        ))}
+      </div>
+      <p className="shape-plain">{shape.plain}</p>
+    </div>
+  );
 }
 
 function HBars({
@@ -255,6 +349,34 @@ function BlockView({ block }: { block: BookletBlock }) {
             <span>{item.status === 'normal' ? '안정' : item.status === 'caution' ? '살펴보기' : '다시 확인'}</span>
           </div>
         ))}
+      </div>
+    );
+  }
+  if (block.type === 'glance') {
+    return (
+      <div className="glance">
+        <div className="glance-values">
+          <div>
+            {block.facts.map((item) => (
+              <div className="glance-fact" key={item.label}>
+                <span>{item.label}</span>
+                <b>{item.value}</b>
+              </div>
+            ))}
+          </div>
+          <div>
+            {block.scores.map((item) => (
+              <div className="glance-score" key={item.label}>
+                <span>
+                  <i className={`glance-dot tone-${item.tone}`} aria-hidden />
+                  {item.label}
+                </span>
+                <b>{item.value}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+        <GlanceChart scores={block.scores} shape={block.shape} />
       </div>
     );
   }

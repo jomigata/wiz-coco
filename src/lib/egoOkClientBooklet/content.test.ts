@@ -10,6 +10,9 @@ describe('ego-ok client booklet', () => {
       const text = JSON.stringify(booklet.pages);
       expect(text).toContain(profile.clientName);
       expect(text).not.toContain('추후 작성');
+      expect(JSON.stringify(booklet.pages[0])).toContain('glance');
     }
+    const guarded = buildClientBooklet(GUARDED_CLIENT_PROFILE);
+    expect(JSON.stringify(guarded.pages[0])).toContain('U형');
   });
 });

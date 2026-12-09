@@ -46,6 +46,13 @@ export type ClientBookletProfile = {
 
 export type BookletMark = 'rose' | 'green' | 'sky' | 'amber' | 'violet';
 
+export type BookletGlanceShape = {
+  code: string;
+  name: string;
+  title: string;
+  plain: string;
+};
+
 export type BookletQuad = 'pp' | 'pn' | 'np' | 'nn';
 
 export type BookletBlock =
@@ -56,6 +63,12 @@ export type BookletBlock =
   | {
       type: 'vbars';
       items: { label: string; value: number; max: number; tone: BookletMark }[];
+    }
+  | {
+      type: 'glance';
+      facts: { label: string; value: string }[];
+      scores: { label: string; value: number; max: number; tone: BookletMark }[];
+      shape: BookletGlanceShape;
     }
   | {
       type: 'hbars';

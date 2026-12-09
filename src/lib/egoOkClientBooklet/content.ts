@@ -1,4 +1,5 @@
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { classifyGlanceShape } from '@/lib/egoOkClientBooklet/shape';
 import type {
   BookletMark,
   BookletPageModel,
@@ -131,6 +132,8 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
   const ok = profile.ok;
   const sorted = [...profile.scales].sort((a, b) => b.raw - a.raw);
 
+  const glanceShape = classifyGlanceShape(ORDER.map((id) => rawOf(profile, id)));
+
   const pages: BookletPageModel[] = [
     page(1, '표지', '한눈에 보는 내 마음', [
       {
@@ -138,19 +141,20 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
         text: `${profile.clientName} 님 · ${profile.reportDate}. 점수는 성적표가 아니라 요즘 목소리의 크기입니다.`,
       },
       {
-        type: 'stats',
-        items: [
+        type: 'glance',
+        facts: [
           { label: '가장 큰 목소리', value: `${SHORT[loud]} ${rawOf(profile, loud)}` },
           { label: '가장 조용한 목소리', value: `${SHORT[quiet]} ${rawOf(profile, quiet)}` },
           { label: '관계 시선', value: ok.position },
           { label: '응답 태도', value: STATUS_KO[v.overall] },
         ],
+        scores: egoBars(profile),
+        shape: glanceShape,
       },
-      { type: 'vbars', items: egoBars(profile) },
       {
         type: 'dual',
-        client: `지금 가장 큰 목소리는 ${SHORT[loud]}이고, 조용한 목소리는 ${SHORT[quiet]}입니다. 큰 막대가 더 좋은 점수는 아닙니다.`,
-        counselor: `243패턴 ${profile.scales.map((scale) => scale.level).join('')} · 243+ ${ORDER.map((id) => rawScoreToPlus243Tier(rawOf(profile, id)).label).join('')} · 인생태도 ${ok.position} · 타당도 ${STATUS_KO[v.overall]}.`,
+        client: `지금 가장 큰 목소리는 ${SHORT[loud]}이고, 조용한 목소리는 ${SHORT[quiet]}입니다. 오른쪽 막대가 모여 ${glanceShape.name}으로 읽힙니다. 큰 막대가 더 좋은 점수는 아닙니다.`,
+        counselor: `형태 ${glanceShape.name}(${glanceShape.title}) · 243패턴 ${profile.scales.map((scale) => scale.level).join('')} · 243+ ${ORDER.map((id) => rawScoreToPlus243Tier(rawOf(profile, id)).label).join('')} · 인생태도 ${ok.position} · 타당도 ${STATUS_KO[v.overall]}.`,
       },
     ]),
     page(2, '안내', '이 지도를 읽는 법', [
