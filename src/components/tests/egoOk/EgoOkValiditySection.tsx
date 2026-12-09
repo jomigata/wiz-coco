@@ -84,6 +84,9 @@ function ValidityStatusApplicationGuide() {
 
 const VALIDITY_RESULT_TITLE = '타당도 결과';
 
+/** PC: 결과 히어로 카드 폭(모형과 유사) · 좌우 여백 균등 중앙 */
+const VALIDITY_RESULT_BLOCK_SHELL = 'mx-auto w-full md:max-w-[42rem]';
+
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   const chartColumnClass =
     'mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0 sm:max-w-[17rem]';
@@ -119,14 +122,16 @@ export default function EgoOkValiditySection({
   if (embedded) {
     return (
       <div className="flex flex-col gap-3">
-        <ReportInsightBlock
-          tone="indigo"
-          title={
-            <span className="text-base font-bold tracking-tight sm:text-lg">{VALIDITY_RESULT_TITLE}</span>
-          }
-        >
-          <ValidityHero validity={validity} />
-        </ReportInsightBlock>
+        <div className={VALIDITY_RESULT_BLOCK_SHELL}>
+          <ReportInsightBlock
+            tone="indigo"
+            title={
+              <span className="text-base font-bold tracking-tight sm:text-lg">{VALIDITY_RESULT_TITLE}</span>
+            }
+          >
+            <ValidityHero validity={validity} />
+          </ReportInsightBlock>
+        </div>
         <ReportInsightBlock tone="sky" title="지표별 요약">
           <ValidityScaleList validity={validity} />
         </ReportInsightBlock>
@@ -141,7 +146,9 @@ export default function EgoOkValiditySection({
         <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">타당도</p>
         <h2 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">{VALIDITY_RESULT_TITLE}</h2>
       </header>
-      <div className="mt-4 rounded-lg border border-white/15 bg-black/25 p-4">
+      <div
+        className={`mt-4 rounded-lg border border-white/15 bg-black/25 p-4 ${VALIDITY_RESULT_BLOCK_SHELL}`}
+      >
         <ValidityHero validity={validity} />
       </div>
       <div className="mt-4">
