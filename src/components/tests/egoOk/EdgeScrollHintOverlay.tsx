@@ -99,7 +99,7 @@ function TopBottomScrollTrack({
   const track = SCROLL_TRACK_UNIVERSAL;
   return (
     <div
-      className={`relative flex h-7 w-full items-center justify-center overflow-hidden rounded-md border bg-transparent transition-[border-color,box-shadow] duration-150 ${
+      className={`pointer-events-auto relative flex h-7 w-full cursor-ns-resize items-center justify-center overflow-hidden rounded-md border bg-transparent transition-[border-color,box-shadow] duration-150 ${
         active ? `${track.borderActive} ${track.glowActive}` : `${track.border} ${track.glow}`
       }`}
       title={label}
@@ -207,7 +207,7 @@ function EdgeHint({
     return (
       <div
         ref={anchorRef}
-        className={`pointer-events-none absolute z-30 ${position}`}
+        className={`absolute z-30 ${position}`}
         aria-hidden={!visible}
       >
         <TopBottomScrollTrack side={side} active={active} label={label} />

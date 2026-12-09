@@ -5,6 +5,26 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 const EDGE_SIZE_PX = 48;
 const SCROLL_STEP_PX = 14;
 
+/** 패널 우측 상·하 스크롤 힌트 박스 (EdgeScrollHintOverlay와 동일) */
+export const PANEL_VERTICAL_SCROLL_HINT = {
+  widthPx: 80,
+  rightInsetPx: 8,
+  bandHeightPx: 34,
+} as const;
+
+export function verticalScrollDyInHintBoxes(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; right: number; bottom: number },
+): number {
+  const { widthPx, rightInsetPx, bandHeightPx } = PANEL_VERTICAL_SCROLL_HINT;
+  const xMin = rect.right - rightInsetPx - widthPx;
+  if (clientX < xMin || clientX > rect.right) return 0;
+  if (clientY >= rect.top && clientY <= rect.top + bandHeightPx) return -SCROLL_STEP_PX;
+  if (clientY >= rect.bottom - bandHeightPx && clientY <= rect.bottom) return SCROLL_STEP_PX;
+  return 0;
+}
+
 export type EdgeScrollHintSide = 'top' | 'right' | 'bottom' | 'left';
 
 export type EdgeScrollHintState = {
@@ -78,27 +98,24 @@ export function useScrollEdgeHints(
         bottom: rect.bottom,
       };
       const { dx, dy } = edgeScrollDelta(e.clientX, e.clientY, panelRect);
+      const hintDy = verticalScrollDyInHintBoxes(e.clientX, e.clientY, panelRect);
       const available = scrollEdgeAvailability(el);
 
       setHints({
         available,
         active: {
-          top: dy < 0 && available.top,
-          bottom: dy > 0 && available.bottom,
+          top: available.top && (hintDy < 0 || dy < 0),
+          bottom: available.bottom && (hintDy > 0 || dy > 0),
           left: dx < 0 && available.left,
           right: dx > 0 && available.right,
         },
       });
     };
 
-    const onLeave = () => {
-      setHints((prev) => ({ ...prev, active: EMPTY_EDGE_SCROLL_HINTS.active }));
-    };
-
     refreshAvailable();
     el.addEventListener('scroll', refreshAvailable, { passive: true });
-    el.addEventListener('mousemove', onMove, { passive: true });
-    el.addEventListener('mouseleave', onLeave);
+    /** 오버레이(우측 스크롤 박스) 위에서도 힌트·엣지 판정 — 형제 레이어가 포인터를 가로채므로 document 사용 */
+    document.addEventListener('mousemove', onMove, { passive: true });
     window.addEventListener('resize', refreshAvailable);
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refreshAvailable) : null;
@@ -109,8 +126,7 @@ export function useScrollEdgeHints(
 
     return () => {
       el.removeEventListener('scroll', refreshAvailable);
-      el.removeEventListener('mousemove', onMove);
-      el.removeEventListener('mouseleave', onLeave);
+      document.removeEventListener('mousemove', onMove);
       window.removeEventListener('resize', refreshAvailable);
       ro?.disconnect();
     };
@@ -136,7 +152,10 @@ function edgeScrollDelta(
   let dy = 0;
   if (clientX - rect.left < EDGE_SIZE_PX) dx = -SCROLL_STEP_PX;
   else if (rect.right - clientX < EDGE_SIZE_PX) dx = SCROLL_STEP_PX;
-  if (clientY - rect.top < EDGE_SIZE_PX && inViewportVerticalEdgeBand(clientX)) dy = -SCROLL_STEP_PX;
+  const hintDy = verticalScrollDyInHintBoxes(clientX, clientY, rect);
+  if (hintDy < 0) dy = hintDy;
+  else if (hintDy > 0) dy = hintDy;
+  else if (clientY - rect.top < EDGE_SIZE_PX && inViewportVerticalEdgeBand(clientX)) dy = -SCROLL_STEP_PX;
   else if (rect.bottom - clientY < EDGE_SIZE_PX && inViewportVerticalEdgeBand(clientX)) dy = SCROLL_STEP_PX;
   return { dx, dy };
 }
