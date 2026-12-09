@@ -3,16 +3,16 @@ name: 🧹 Prune Actions runs
 
 on:
   schedule:
-    # 매일 03:15 KST (전일 18:15 UTC) — 워크플로마다 최신 3건 유지
-    - cron: '15 18 * * *'
+    # 매일 04:00 KST (전일 19:00 UTC) — 저장소 Actions 목록 최신 10건만 유지
+    - cron: '0 19 * * *'
   workflow_dispatch:
     inputs:
       keep:
-        description: '보존 실행 수 (수동 기본 global 5 ≈ 목록에 5건)'
+        description: '보존 실행 수 (스케줄·수동 기본: 저장소 전체 10건)'
         required: false
-        default: '5'
+        default: '10'
       mode:
-        description: 'workflow=워크플로별, global=저장소 전체'
+        description: 'workflow=워크플로별, global=저장소 전체(목록 개수)'
         type: choice
         options:
           - workflow
@@ -41,8 +41,8 @@ jobs:
       - name: 🧹 Prune old workflow runs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          KEEP: ${{ github.event_name == 'schedule' && '3' || (github.event.inputs.keep || '5') }}
-          PRUNE_MODE: ${{ github.event_name == 'schedule' && 'workflow' || (github.event.inputs.mode || 'global') }}
+          KEEP: ${{ github.event_name == 'schedule' && '10' || (github.event.inputs.keep || '10') }}
+          PRUNE_MODE: ${{ github.event.inputs.mode || 'global' }}
           PRUNE_DELAY_MS: '250'
         run: |
           ARGS="--keep=${KEEP} --mode=${PRUNE_MODE}"
