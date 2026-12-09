@@ -84,7 +84,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   dividerCompact: 'border-r border-slate-400/70',
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
-    'mx-3 mb-4 rounded border border-sky-300 bg-sky-50/80 px-4 py-3 text-[11px] leading-relaxed text-gray-800 sm:text-xs',
+    'mx-4 mb-5 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white to-sky-50/80 px-4 py-3.5 text-[11px] leading-relaxed text-gray-800 shadow-sm sm:text-xs',
   zone: { bottom: '#d6e8f5', middle: '#ffffff', top: '#f5d6d6' },
   grid: '#cbd5e1',
   axisTick: '#64748b',
@@ -120,7 +120,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   dividerCompact: 'border-r border-slate-400/45',
   codeBadge: 'rounded border border-sky-400/55 bg-slate-950/70 font-bold',
   footer:
-    'mx-3 mb-4 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs',
+    'mx-4 mb-5 rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-950/55 via-[#12182c] to-transparent px-4 py-3.5 text-[11px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] sm:px-5 sm:text-xs',
   zone: { bottom: '#16324a', middle: '#2a3548', top: '#4a2d38' },
   grid: 'rgb(226 232 240 / 0.16)',
   axisTick: '#e2e8f0',
@@ -152,34 +152,52 @@ function CompositeChartRecommendedLegend({
   tone: KtaaChartTone;
   pattern243Plus?: Pattern243Plus;
 }) {
-  const plusLetter =
-    tone === 'dark' ? 'text-sm font-bold text-slate-100' : 'text-sm font-bold text-violet-900';
+  const dark = tone === 'dark';
+  const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
+  const dash = dark ? 'text-pink-200/80' : 'text-pink-700/80';
+  const label = dark
+    ? 'text-[11px] font-semibold tracking-[0.08em] text-slate-300'
+    : 'text-[11px] font-semibold tracking-[0.08em] text-slate-600';
+  const colon = dark ? 'text-slate-500' : 'text-slate-400';
+  const sentence = dark
+    ? 'text-[13px] font-medium leading-relaxed text-slate-100'
+    : 'text-[13px] font-medium leading-relaxed text-slate-800';
 
   return (
-    <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium leading-snug ${theme.legendMuted}`}>
-      {pattern243Plus ? (
-        <span className="inline-flex items-baseline gap-1.5">
-          <span className={tone === 'dark' ? 'font-semibold text-pink-200' : 'font-semibold text-pink-700'}>
-            243+
-          </span>
+    <div className={`space-y-2.5 ${theme.legendMuted}`}>
+      <p className={row}>
+        <span className={`w-3 shrink-0 text-center text-sm leading-none ${dash}`} aria-hidden>
+          –
+        </span>
+        <span className={label}>243+ (플러스) 패턴</span>
+        <span className={colon}>:</span>
+        {pattern243Plus ? (
           <Pattern243PlusCode
             plus={pattern243Plus}
             exponentSize="sm"
             colorLetterByStage
-            letterClassName={plusLetter}
+            letterClassName={
+              dark
+                ? 'text-base font-semibold tracking-wide text-white'
+                : 'text-base font-semibold tracking-wide text-slate-900'
+            }
           />
+        ) : (
+          <span className={colon}>—</span>
+        )}
+      </p>
+      <p className={row}>
+        <span className={`w-3 shrink-0 text-center text-sm leading-none ${dash}`} aria-hidden>
+          –
         </span>
-      ) : null}
-      <span
-        className="inline-block shrink-0"
-        style={{
-          width: '1.75rem',
-          borderBottom: `2.5px dashed ${theme.recommended}`,
-        }}
-        aria-hidden
-      />
-      <span className={theme.legendChip}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
-    </p>
+        <span
+          className="inline-block w-8 shrink-0"
+          style={{ borderBottom: `2px dashed ${theme.recommended}` }}
+          aria-hidden
+        />
+        <span className={sentence}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
+      </p>
+    </div>
   );
 }
 function isClientGenderProvided(genderInput: string | undefined): boolean {
