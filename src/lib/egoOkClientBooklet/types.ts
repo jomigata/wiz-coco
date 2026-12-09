@@ -31,11 +31,37 @@ export type ClientBookletProfile = {
   };
 };
 
+export type BookletMark = 'rose' | 'green' | 'sky' | 'amber' | 'violet';
+
+export type BookletQuad = 'pp' | 'pn' | 'np' | 'nn';
+
 export type BookletBlock =
   | { type: 'p'; text: string }
+  | { type: 'note'; text: string }
+  | { type: 'stats'; items: { label: string; value: string }[] }
+  | { type: 'lights'; items: { label: string; status: BookletValidityStatus }[] }
+  | {
+      type: 'vbars';
+      items: { label: string; value: number; max: number; tone: BookletMark }[];
+    }
+  | {
+      type: 'hbars';
+      title?: string;
+      items: { label: string; value: number; max: number; tone: BookletMark }[];
+    }
+  | {
+      type: 'versus';
+      leftLabel: string;
+      leftValue: number;
+      rightLabel: string;
+      rightValue: number;
+      max: number;
+      caption: string;
+    }
+  | { type: 'quad'; active: BookletQuad }
+  | { type: 'meter'; label: string; value: number; max: number; tone: BookletMark; caption: string }
   | { type: 'box'; title: string; lines: string[] }
   | { type: 'checks'; title: string; items: string[] }
-  | { type: 'bars'; title: string; items: { label: string; value: number; max: number }[] }
   | { type: 'write'; title: string; hint: string; rows: number };
 
 export type BookletPageModel = {
