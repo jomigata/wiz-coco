@@ -13,6 +13,13 @@ describe('ego-ok client booklet', () => {
       expect(JSON.stringify(booklet.pages[0])).toContain('glance');
     }
     const guarded = buildClientBooklet(GUARDED_CLIENT_PROFILE);
-    expect(JSON.stringify(guarded.pages[0])).toContain('U형');
+    const guardedText = JSON.stringify(guarded.pages[0]);
+    expect(guardedText).toContain('CP 주도형(A)');
+    expect(guardedText).toContain('높은 에너지 사용');
+    expect(guardedText).toContain('"value":38');
+    expect(guardedText).not.toContain('U형');
+    const steadyText = JSON.stringify(buildClientBooklet(STEADY_CLIENT_PROFILE).pages[0]);
+    expect(steadyText).toContain('AC 부족형(C)');
+    expect(steadyText).toContain('낮은 에너지 사용');
   });
 });

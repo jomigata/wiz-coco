@@ -1,5 +1,4 @@
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
-import { classifyGlanceShape } from '@/lib/egoOkClientBooklet/shape';
 import type {
   BookletMark,
   BookletPageModel,
@@ -116,6 +115,29 @@ function page(no: number, chapter: string, title: string, blocks: BookletPageMod
   return { no, chapter, title, blocks };
 }
 
+const ENERGY_KO = {
+  A: '높은 에너지 사용',
+  B: '보통 에너지 사용',
+  C: '낮은 에너지 사용',
+} as const;
+
+function energyTitle(profile: ClientBookletProfile): string {
+  const rows = ORDER.map((id) => ({
+    id,
+    raw: rawOf(profile, id),
+    letter: rawScoreToPlus243Tier(rawOf(profile, id)).letter,
+  }));
+  const leads = rows
+    .filter((row) => row.letter === 'A')
+    .sort((a, b) => b.raw - a.raw || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  if (leads.length > 0) return `${leads.map((row) => row.id).join('·')} 주도형(A)`;
+  const lacks = rows
+    .filter((row) => row.letter === 'C')
+    .sort((a, b) => a.raw - b.raw || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  if (lacks.length > 0) return `${lacks.map((row) => row.id).join('·')} 부족형(C)`;
+  return '보통 에너지 사용(B)';
+}
+
 function egoBars(profile: ClientBookletProfile) {
   return ORDER.map((id) => ({
     label: SHORT[id],
@@ -132,29 +154,44 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
   const ok = profile.ok;
   const sorted = [...profile.scales].sort((a, b) => b.raw - a.raw);
 
-  const glanceShape = classifyGlanceShape(ORDER.map((id) => rawOf(profile, id)));
+  const title = energyTitle(profile);
+  const okByScale: Record<BookletScaleId, number | null> = {
+    CP: ok.otherMinus,
+    NP: ok.otherPlus,
+    A: null,
+    FC: ok.selfPlus,
+    AC: ok.selfMinus,
+  };
 
   const pages: BookletPageModel[] = [
     page(1, '표지', '한눈에 보는 내 마음', [
       {
         type: 'note',
-        text: `${profile.clientName} 님 · ${profile.reportDate}. 점수는 성적표가 아니라 요즘 목소리의 크기입니다.`,
+        text: `${profile.clientName} 님 · ${profile.reportDate}. 점수는 성적표가 아니라 243+ 기준의 에너지 사용입니다.`,
       },
       {
         type: 'glance',
         facts: [
-          { label: '가장 큰 목소리', value: `${SHORT[loud]} ${rawOf(profile, loud)}` },
-          { label: '가장 조용한 목소리', value: `${SHORT[quiet]} ${rawOf(profile, quiet)}` },
           { label: '관계 시선', value: ok.position },
           { label: '응답 태도', value: STATUS_KO[v.overall] },
         ],
-        scores: egoBars(profile),
-        shape: glanceShape,
+        scores: ORDER.map((id) => {
+          const raw = rawOf(profile, id);
+          const band = rawScoreToPlus243Tier(raw).letter;
+          return {
+            label: SHORT[id],
+            value: raw,
+            band,
+            energy: ENERGY_KO[band],
+            okValue: okByScale[id],
+          };
+        }),
+        title,
       },
       {
         type: 'dual',
-        client: `지금 가장 큰 목소리는 ${SHORT[loud]}이고, 조용한 목소리는 ${SHORT[quiet]}입니다. 오른쪽 막대가 모여 ${glanceShape.name}으로 읽힙니다. 큰 막대가 더 좋은 점수는 아닙니다.`,
-        counselor: `형태 ${glanceShape.name}(${glanceShape.title}) · 243패턴 ${profile.scales.map((scale) => scale.level).join('')} · 243+ ${ORDER.map((id) => rawScoreToPlus243Tier(rawOf(profile, id)).label).join('')} · 인생태도 ${ok.position} · 타당도 ${STATUS_KO[v.overall]}.`,
+        client: `분홍은 높은 에너지 사용, 하늘은 보통, 회색은 낮은 에너지 사용입니다. 빨간 선은 오케이그램으로, CP–NP와 FC–AC를 잇습니다.`,
+        counselor: `${title} · 243패턴 ${profile.scales.map((scale) => scale.level).join('')} · 243+ ${ORDER.map((id) => rawScoreToPlus243Tier(rawOf(profile, id)).label).join('')} · 오케이 U− ${ok.otherMinus} / U+ ${ok.otherPlus} / I+ ${ok.selfPlus} / I− ${ok.selfMinus} · 인생태도 ${ok.position} · 타당도 ${STATUS_KO[v.overall]}.`,
       },
     ]),
     page(2, '안내', '이 지도를 읽는 법', [

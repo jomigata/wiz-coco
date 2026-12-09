@@ -46,12 +46,7 @@ export type ClientBookletProfile = {
 
 export type BookletMark = 'rose' | 'green' | 'sky' | 'amber' | 'violet';
 
-export type BookletGlanceShape = {
-  code: string;
-  name: string;
-  title: string;
-  plain: string;
-};
+export type BookletEnergyBand = 'A' | 'B' | 'C';
 
 export type BookletQuad = 'pp' | 'pn' | 'np' | 'nn';
 
@@ -67,8 +62,15 @@ export type BookletBlock =
   | {
       type: 'glance';
       facts: { label: string; value: string }[];
-      scores: { label: string; value: number; max: number; tone: BookletMark }[];
-      shape: BookletGlanceShape;
+      /** 243+ 문자 등급. A 높음 · B 보통 · C 낮음. okValue는 A열만 없음 */
+      scores: {
+        label: string;
+        value: number;
+        band: BookletEnergyBand;
+        energy: string;
+        okValue: number | null;
+      }[];
+      title: string;
     }
   | {
       type: 'hbars';
