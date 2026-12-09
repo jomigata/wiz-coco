@@ -65,8 +65,12 @@ type KtaaChartTheme = {
   okBoxFill: string;
   okBoxText: string;
   dotStroke: string;
-  segmentFill: string;
-  segmentStroke: string;
+  segNegText: string;
+  segNegStroke: string;
+  segNegBg: string;
+  segPosText: string;
+  segPosStroke: string;
+  segPosBg: string;
   recommended: string;
 };
 
@@ -85,22 +89,27 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
     'mx-4 mb-5 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white to-sky-50/80 px-4 py-3.5 text-[11px] leading-relaxed text-gray-800 shadow-sm sm:text-xs',
-  zone: { bottom: '#d6e8f5', middle: '#ffffff', top: '#f5d6d6' },
+  /** C(하)·B(중)·A(상) — B는 회색, C는 하늘, A는 붉은 톤으로 구분 */
+  zone: { bottom: '#7dd3fc', middle: '#e2e8f0', top: '#fecaca' },
   grid: '#cbd5e1',
   axisTick: '#64748b',
   axisLine: '#94a3b8',
   frame: '#64748b',
   egoNeg: EGO_NEG_COLOR,
   egoPos: EGO_POS_COLOR,
-  egoBoxStroke: EGO_TOTAL_BOX_STROKE,
-  egoBoxFill: '#ffffff',
+  egoBoxStroke: '#0284c7',
+  egoBoxFill: '#bae6fd',
   egoBoxText: '#0c4a6e',
   ok: OK_LINE_COLOR,
-  okBoxFill: '#ffffff',
-  okBoxText: OK_LINE_COLOR,
+  okBoxFill: '#fed7aa',
+  okBoxText: '#9a3412',
   dotStroke: '#ffffff',
-  segmentFill: '#ffffff',
-  segmentStroke: '#00000033',
+  segNegText: '#431407',
+  segNegStroke: '#fff7ed',
+  segNegBg: 'rgb(255 247 237 / 0.92)',
+  segPosText: '#0c4a6e',
+  segPosStroke: '#f0f9ff',
+  segPosBg: 'rgb(240 249 255 / 0.9)',
   recommended: RECOMMENDED_LINE_COLOR,
 };
 
@@ -121,7 +130,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-400/55 bg-slate-950/70 font-bold',
   footer:
     'mx-4 mb-5 rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-950/55 via-[#12182c] to-transparent px-4 py-3.5 text-[11px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] sm:px-5 sm:text-xs',
-  zone: { bottom: '#16324a', middle: '#2a3548', top: '#4a2d38' },
+  zone: { bottom: '#0c4a6e', middle: '#52525b', top: '#9f1239' },
   grid: 'rgb(226 232 240 / 0.16)',
   axisTick: '#e2e8f0',
   axisLine: '#64748b',
@@ -129,14 +138,18 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   egoNeg: '#fb923c',
   egoPos: '#7dd3fc',
   egoBoxStroke: '#38bdf8',
-  egoBoxFill: '#071018',
-  egoBoxText: '#e0f2fe',
+  egoBoxFill: '#0369a1',
+  egoBoxText: '#f0f9ff',
   ok: '#fb7185',
-  okBoxFill: '#1a0d12',
-  okBoxText: '#ffe4e6',
+  okBoxFill: '#c2410c',
+  okBoxText: '#fff7ed',
   dotStroke: '#fff1f2',
-  segmentFill: '#f8fafc',
-  segmentStroke: '#020617aa',
+  segNegText: '#fff7ed',
+  segNegStroke: '#431407',
+  segNegBg: 'rgb(120 53 15 / 0.88)',
+  segPosText: '#f0f9ff',
+  segPosStroke: '#0c4a6e',
+  segPosBg: 'rgb(3 105 161 / 0.88)',
   recommended: '#f9a8d4',
 };
 
@@ -174,12 +187,12 @@ function CompositeChartRecommendedLegend({
         {pattern243Plus ? (
           <Pattern243PlusCode
             plus={pattern243Plus}
-            exponentSize="sm"
+            exponentSize="lg"
             colorLetterByStage
             letterClassName={
               dark
-                ? 'text-base font-semibold tracking-wide text-white'
-                : 'text-base font-semibold tracking-wide text-slate-900'
+                ? 'text-2xl font-bold tracking-wide text-white sm:text-3xl'
+                : 'text-2xl font-bold tracking-wide text-slate-900 sm:text-3xl'
             }
           />
         ) : (
@@ -487,7 +500,8 @@ function nudgeEgoSumVertically(
   return ego;
 }
 
-const SEG_LABEL_TEXT_H = 14;
+const SEG_LABEL_TEXT_H = 16;
+const SEG_LABEL_PAD_X = 5;
 /** 합계 박스·점과의 여유 (층 숫자를 더 멀리 밀기) */
 const SEG_LABEL_OBSTACLE_RECT_INFLATE_Y = 8;
 const SEG_LABEL_OBSTACLE_DOT_EXTRA_R = 10;
@@ -815,7 +829,7 @@ function createKtaaEgoSegmentLabels(chartData: ChartRow[], theme: KtaaChartTheme
           const yNeg = yScale(row.egoNegative);
           const yTotal = yScale(row.egoTotal);
           const segments: { key: string; value: number; segTop: number; segBottom: number }[] = [];
-          if (row.egoNegative > 0 && y0 - yNeg >= 12) {
+          if (row.egoNegative > 0 && y0 - yNeg >= 14) {
             segments.push({
               key: 'neg',
               value: row.egoNegative,
@@ -823,7 +837,7 @@ function createKtaaEgoSegmentLabels(chartData: ChartRow[], theme: KtaaChartTheme
               segBottom: y0,
             });
           }
-          if (row.egoPositive > 0 && yNeg - yTotal >= 12) {
+          if (row.egoPositive > 0 && yNeg - yTotal >= 14) {
             segments.push({
               key: 'pos',
               value: row.egoPositive,
@@ -844,21 +858,38 @@ function createKtaaEgoSegmentLabels(chartData: ChartRow[], theme: KtaaChartTheme
                 ? findSegmentLabelY(preferred, searchMinY, searchMaxY, cx, seg.value, obstacles)
                 : preferred;
 
+            const isNeg = seg.key === 'neg';
+            const textFill = isNeg ? theme.segNegText : theme.segPosText;
+            const textStroke = isNeg ? theme.segNegStroke : theme.segPosStroke;
+            const bgFill = isNeg ? theme.segNegBg : theme.segPosBg;
+            const labelW = Math.max(22, String(seg.value).length * 8 + SEG_LABEL_PAD_X * 2);
+            const bgH = SEG_LABEL_TEXT_H + 4;
+            const bgY = labelY - bgH / 2 - 1;
+
             return (
-              <text
-                key={`${row.id}-${seg.key}`}
-                x={cx}
-                y={labelY}
-                textAnchor="middle"
-                fill={theme.segmentFill}
-                fontSize={11}
-                fontWeight={700}
-                stroke={theme.segmentStroke}
-                strokeWidth={0.4}
-                paintOrder="stroke"
-              >
-                {seg.value}
-              </text>
+              <g key={`${row.id}-${seg.key}`}>
+                <rect
+                  x={cx - labelW / 2}
+                  y={bgY}
+                  width={labelW}
+                  height={bgH}
+                  rx={4}
+                  fill={bgFill}
+                />
+                <text
+                  x={cx}
+                  y={labelY + 4}
+                  textAnchor="middle"
+                  fill={textFill}
+                  fontSize={12}
+                  fontWeight={800}
+                  stroke={textStroke}
+                  strokeWidth={0.35}
+                  paintOrder="stroke"
+                >
+                  {seg.value}
+                </text>
+              </g>
             );
           });
         })}
@@ -944,6 +975,48 @@ export default function EgoOkKtaaCompositeChart({
       {!compact ? (
         <div className={`${theme.header} mb-5`}>
           <p className={theme.title}>◈ 이고-오케이 그램 (Ego-Ok Gram) 결과 그래프</p>
+          <div className={`mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] ${theme.legendMuted}`}>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10"
+                style={{ backgroundColor: theme.egoNeg }}
+                aria-hidden
+              />
+              <span>
+                막대 <strong className="font-semibold text-inherit">부정성</strong> 합(주황)
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10"
+                style={{ backgroundColor: theme.egoPos }}
+                aria-hidden
+              />
+              <span>
+                막대 <strong className="font-semibold text-inherit">긍정성</strong> 합(하늘)
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`inline-block h-3 min-w-[1.25rem] shrink-0 rounded-sm ring-1 ${chartTone === 'dark' ? 'ring-sky-400/50' : 'ring-sky-600/40'}`}
+                style={{ backgroundColor: theme.egoBoxFill }}
+                aria-hidden
+              />
+              <span>
+                합계 <strong className="font-semibold text-inherit">이고그램</strong>(하늘 박스)
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`inline-block h-3 min-w-[1.25rem] shrink-0 rounded-sm ring-1 ${chartTone === 'dark' ? 'ring-orange-400/50' : 'ring-orange-600/40'}`}
+                style={{ backgroundColor: theme.okBoxFill }}
+                aria-hidden
+              />
+              <span>
+                합계 <strong className="font-semibold text-inherit">오케이그램</strong>(주황 박스)
+              </span>
+            </span>
+          </div>
         </div>
       ) : null}
 
