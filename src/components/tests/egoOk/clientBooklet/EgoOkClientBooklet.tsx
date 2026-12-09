@@ -203,11 +203,11 @@ const PRINT_CSS = `
 }
 .ego-client-book .glance-values {
   grid-column: 1;
-  grid-row: 1 / 4;
+  grid-row: 1 / 5;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.2rem;
 }
 .ego-client-book .glance-gap { flex: 0 0 0.85rem; }
 .ego-client-book .glance-fact,

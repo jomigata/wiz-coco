@@ -30,12 +30,9 @@ describe('ego-ok client booklet', () => {
     expect(guardedText).not.toContain('이름 :');
     expect(guardedText).not.toContain('출생년도');
     expect(guardedText).toContain('이고그램');
-    expect(guardedText).toContain('CP 높음: 비판적.지배적');
-    expect(guardedText).toContain('NP 낮음: 방임적');
-    expect(guardedText).toContain('FC 낮음: 폐쇄적');
+    expect(guardedText).toContain('CP 높음: 비판적.지배적 / NP 낮음: 방임적 / FC 낮음: 폐쇄적');
     expect(guardedText).toContain('오케이그램');
-    expect(guardedText).toContain('타인부정입니다. NP를 키우고 CP 비판은 낮춥니다.');
-    expect(guardedText).toContain('자기긍정입니다. FC의 여유를 유지합니다.');
+    expect(guardedText).toContain('타인부정 : NP를 키우고 CP 비판은 낮춥니다. / 자기긍정 : FC의 여유를 유지합니다.');
     expect(guardedText).not.toContain('내마음의 특징');
     expect(guardedText).not.toContain('내마음의 영양제');
     expect(guardedText).not.toContain('낮은 척도는 없습니다');
@@ -48,8 +45,7 @@ describe('ego-ok client booklet', () => {
     expect(steadyText).toContain('CP / U- (28 / 20)');
     expect(steadyText).not.toContain('높은 척도는 없습니다');
     expect(steadyText).toContain('AC 낮음: 독단적');
-    expect(steadyText).toContain('타인긍정입니다. 수용을 유지합니다.');
-    expect(steadyText).toContain('자기긍정입니다. FC의 여유를 유지합니다.');
+    expect(steadyText).toContain('타인긍정 : 수용을 유지합니다. / 자기긍정 : FC의 여유를 유지합니다.');
     expect(steadyText).not.toContain('상대 문장을');
     const evenScales = {
       ...STEADY_CLIENT_PROFILE,
@@ -60,7 +56,7 @@ describe('ego-ok client booklet', () => {
     expect(evenText).not.toContain('높은 척도는 없습니다');
     expect(evenText).not.toContain('낮은 척도는 없습니다');
     expect(evenText).not.toContain('낮음:');
-    expect(evenText).toContain('타인 축은 긍정에 가깝습니다.');
+    expect(evenText).toContain('타인긍정 : NP를 조금 더 둡니다. / 자기긍정 : FC를 조금 더 둡니다.');
     expect(steadyText).toContain('AC 부족형(C)');
     expect(steadyText).toContain('정상');
   });

@@ -172,10 +172,11 @@ function bandNotes<T extends string>(
 ): string {
   const high = rows.filter((row) => row.letter === 'A');
   const low = rows.filter((row) => row.letter === 'C');
-  const parts: string[] = [];
-  if (high.length) parts.push(high.map((row) => `${row.id} 높음: ${trait[row.id].high}`).join(' '));
-  if (low.length) parts.push(low.map((row) => `${row.id} 낮음: ${trait[row.id].low}`).join(' '));
-  return parts.join(' ');
+  const parts = [
+    ...high.map((row) => `${row.id} 높음: ${trait[row.id].high}`),
+    ...low.map((row) => `${row.id} 낮음: ${trait[row.id].low}`),
+  ];
+  return parts.join(' / ');
 }
 
 function okLifeApply(profile: ClientBookletProfile): string {
@@ -183,17 +184,17 @@ function okLifeApply(profile: ClientBookletProfile): string {
   const selfGap = profile.ok.selfPlus - profile.ok.selfMinus;
   const other =
     otherGap >= 5
-      ? '타인긍정입니다. 수용을 유지합니다.'
+      ? '타인긍정 : 수용을 유지합니다.'
       : otherGap >= 0
-        ? '타인 축은 긍정에 가깝습니다. NP를 조금 더 둡니다.'
-        : '타인부정입니다. NP를 키우고 CP 비판은 낮춥니다.';
+        ? '타인긍정 : NP를 조금 더 둡니다.'
+        : '타인부정 : NP를 키우고 CP 비판은 낮춥니다.';
   const self =
     selfGap >= 5
-      ? '자기긍정입니다. FC의 여유를 유지합니다.'
+      ? '자기긍정 : FC의 여유를 유지합니다.'
       : selfGap >= 0
-        ? '자기 축은 긍정에 가깝습니다. FC를 조금 더 둡니다.'
-        : '자기부정입니다. FC를 키우고 AC는 낮춥니다.';
-  return `${other} ${self}`;
+        ? '자기긍정 : FC를 조금 더 둡니다.'
+        : '자기부정 : FC를 키우고 AC는 낮춥니다.';
+  return `${other} / ${self}`;
 }
 
 function glanceMind(profile: ClientBookletProfile): { strength: string; caution: string } {
