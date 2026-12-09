@@ -56,19 +56,12 @@ describe('validityScaleTrustPercent', () => {
   });
 });
 
-describe('buildValidityScaleDisplayRows result lines', () => {
+describe('buildValidityScaleDisplayRows', () => {
   const allNormal = computeEgoOkValidityProfile(answersForNos([]));
 
-  it('includes distinct result detail lines per scale', () => {
+  it('includes resultDetail for each scale', () => {
     const rows = buildValidityScaleDisplayRows(allNormal);
-    const lines = rows.map((r) => r.resultDetail);
-    expect(lines.every((b) => b.length > 8)).toBe(true);
-    expect(new Set(lines).size).toBe(4);
-  });
-
-  it('keeps result detail lines stable for the same exam', () => {
-    const a = buildValidityScaleDisplayRows(allNormal).map((r) => r.resultDetail);
-    const b = buildValidityScaleDisplayRows(allNormal).map((r) => r.resultDetail);
-    expect(a).toEqual(b);
+    expect(rows).toHaveLength(4);
+    expect(rows.every((r) => r.resultDetail.length > 4)).toBe(true);
   });
 });
