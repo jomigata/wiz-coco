@@ -231,7 +231,7 @@ function vrinResultDetail(validity: EgoOkValidityProfile): string {
   if (status === 'caution') {
     return `반대되는 문항에서 답이 엇갈려 일관성이 흔들린 부분이 있습니다.${themeText} 컨디션·속도를 점검하며 조건부 해석합니다.`;
   }
-  return '서로 맞지 않는 질문에 모두 「그렇다」고 강하게 답한 부분이 있어, 이번 답변이 서로 잘 맞지 않습니다.';
+  return '여러 질문의 답변에 일관성이 부족합니다. 답변의 신뢰성 하락으로 재검사를 권합니다.';
 }
 
 const RESULT_DETAIL: Record<ValidityScaleId, (v: EgoOkValidityProfile) => string> = {
