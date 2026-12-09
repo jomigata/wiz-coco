@@ -127,6 +127,28 @@ const PRINT_CSS = `
 .ego-client-book .quad-cell.on { box-shadow: inset 0 0 0 2px var(--accent); }
 .ego-client-book .quad-cell b { display: block; font-size: 0.92rem; }
 .ego-client-book .meter-cap { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.85rem; }
+.ego-client-book .dual { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0 0 0.75rem; }
+.ego-client-book .dual article {
+  background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem 0.75rem; break-inside: avoid;
+}
+.ego-client-book .dual .for-client { box-shadow: inset 3px 0 0 #fb7185; }
+.ego-client-book .dual .for-counsel { box-shadow: inset 3px 0 0 #7dd3fc; }
+.ego-client-book .dual em { display: block; font-style: normal; font-size: 0.68rem; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 0.25rem; }
+.ego-client-book .for-client em { color: #fb7185; }
+.ego-client-book .for-counsel em { color: #7dd3fc; }
+.ego-client-book .dual p { margin: 0; font-size: 0.84rem; line-height: 1.5; }
+.ego-client-book .stack { margin: 0 0 0.75rem; }
+.ego-client-book .stack-row { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: 0.4rem; align-items: center; margin: 0.35rem 0; font-size: 0.78rem; }
+.ego-client-book .stack-track { display: flex; height: 0.7rem; border-radius: 999px; overflow: hidden; background: var(--track); }
+.ego-client-book .stack-pos { background: #7dd3fc; }
+.ego-client-book .stack-neg { background: #fb923c; }
+.ego-client-book .stack-key { color: var(--muted); font-size: 0.75rem; margin: 0 0 0.35rem; }
+.ego-client-book .terms { width: 100%; border-collapse: collapse; margin: 0 0 0.75rem; font-size: 0.78rem; }
+.ego-client-book .terms th, .ego-client-book .terms td { border-bottom: 1px solid var(--line); text-align: left; padding: 0.35rem 0.3rem; vertical-align: top; }
+.ego-client-book .terms th { color: var(--muted); font-weight: 650; }
+@media (max-width: 640px) {
+  .ego-client-book .dual { grid-template-columns: 1fr; }
+}
 @media print {
   .ego-client-book {
     --paper: #ffffff;
@@ -143,6 +165,10 @@ const PRINT_CSS = `
   .ego-client-book .tone-sky { --mark: #0369a1; }
   .ego-client-book .tone-amber { --mark: #b45309; }
   .ego-client-book .tone-violet { --mark: #6d28d9; }
+  .ego-client-book .for-client em { color: #be123c; }
+  .ego-client-book .for-counsel em { color: #0369a1; }
+  .ego-client-book .stack-pos { background: #0284c7; }
+  .ego-client-book .stack-neg { background: #ea580c; }
   .no-print { display: none !important; }
   body * { visibility: hidden; }
   .ego-client-book, .ego-client-book * { visibility: visible; }
@@ -278,6 +304,64 @@ function BlockView({ block }: { block: BookletBlock }) {
           </div>
         ))}
       </div>
+    );
+  }
+  if (block.type === 'dual') {
+    return (
+      <div className="dual">
+        <article className="for-client">
+          <em>내담자와 함께</em>
+          <p>{block.client}</p>
+        </article>
+        <article className="for-counsel">
+          <em>상담 설명</em>
+          <p>{block.counselor}</p>
+        </article>
+      </div>
+    );
+  }
+  if (block.type === 'stack') {
+    return (
+      <div className="stack">
+        <p className="stack-key">하늘 = 긍정 동의 · 주황 = 부정 동의 (각 5~25)</p>
+        {block.items.map((item) => {
+          const total = Math.max(item.positive + item.negative, 1);
+          return (
+            <div className="stack-row" key={item.label}>
+              <span>{item.label}</span>
+              <span className="stack-track" aria-hidden>
+                <span className="stack-neg" style={{ width: `${(item.negative / total) * 100}%` }} />
+                <span className="stack-pos" style={{ width: `${(item.positive / total) * 100}%` }} />
+              </span>
+              <span>
+                {item.negative}/{item.positive}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  if (block.type === 'terms') {
+    return (
+      <table className="terms">
+        <thead>
+          <tr>
+            <th>쉬운 말</th>
+            <th>검사 용어</th>
+            <th>이번 결과</th>
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row) => (
+            <tr key={row.easy}>
+              <td>{row.easy}</td>
+              <td>{row.pro}</td>
+              <td>{row.now}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     );
   }
   if (block.type === 'meter') {

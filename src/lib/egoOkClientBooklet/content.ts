@@ -1,3 +1,4 @@
+import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import type {
   BookletMark,
   BookletPageModel,
@@ -32,8 +33,27 @@ const STATUS_KO: Record<BookletValidityStatus, string> = {
 
 const ORDER: BookletScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
+function scaleOf(profile: ClientBookletProfile, id: BookletScaleId) {
+  const found = profile.scales.find((scale) => scale.id === id);
+  return found ?? { id, raw: 0, positive: 0, negative: 0, level: 'C' as const };
+}
+
 function rawOf(profile: ClientBookletProfile, id: BookletScaleId): number {
-  return profile.scales.find((scale) => scale.id === id)?.raw ?? 0;
+  return scaleOf(profile, id).raw;
+}
+
+function shortNow(profile: ClientBookletProfile, id: BookletScaleId): string {
+  const scale = scaleOf(profile, id);
+  const plus = rawScoreToPlus243Tier(scale.raw);
+  return `${scale.level} · ${plus.digitLabel} · ${scale.raw}점`;
+}
+
+function proLine(profile: ClientBookletProfile, id: BookletScaleId): string {
+  const scale = scaleOf(profile, id);
+  const plus = rawScoreToPlus243Tier(scale.raw);
+  const total = Math.max(scale.positive + scale.negative, 1);
+  const negPct = Math.round((scale.negative / total) * 100);
+  return `${id} 합 ${scale.raw} · 243패턴 ${scale.level} · 243+ ${plus.digitLabel}(${plus.label}) · 긍정 ${scale.positive} / 부정 ${scale.negative} · 부정 ${negPct}%`;
 }
 
 function bandWord(raw: number): '큼' | '보통' | '작음' {
@@ -127,6 +147,11 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
         ],
       },
       { type: 'vbars', items: egoBars(profile) },
+      {
+        type: 'dual',
+        client: `지금 가장 큰 목소리는 ${SHORT[loud]}이고, 조용한 목소리는 ${SHORT[quiet]}입니다. 큰 막대가 더 좋은 점수는 아닙니다.`,
+        counselor: `243패턴 ${profile.scales.map((scale) => scale.level).join('')} · 243+ ${ORDER.map((id) => rawScoreToPlus243Tier(rawOf(profile, id)).label).join('')} · 인생태도 ${ok.position} · 타당도 ${STATUS_KO[v.overall]}.`,
+      },
     ]),
     page(2, '안내', '이 지도를 읽는 법', [
       { type: 'note', text: '99문항 중 90개는 마음과 관계, 9개는 응답이 고른지를 봅니다. 높은 막대가 더 훌륭한 것은 아닙니다.' },
@@ -164,6 +189,11 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
           { label: '비전형', status: v.infreq },
           { label: '일관성', status: v.vrin },
         ],
+      },
+      {
+        type: 'dual',
+        client: '초록은 그대로 읽어도 됩니다. 노랑은 참고, 빨강은 결론을 미루고 컨디션을 먼저 봅니다.',
+        counselor: `IMC ${STATUS_KO[v.imc]} · L ${v.lieScore}/15 (${STATUS_KO[v.lie]}, 11점 이상 방어 가능) · F ${v.infreqScore}/15 (${STATUS_KO[v.infreq]}, 9점 이상 과장·무작위 가능) · VRIN 불일치 ${v.vrinMismatch}쌍 (${STATUS_KO[v.vrin]}).`,
       },
     ]),
     page(4, '1장', '검사하던 날', [
@@ -222,18 +252,28 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
         ],
       },
     ]),
-    ...ORDER.map((id, index) =>
-      page(8 + index, '3장', SHORT[id], [
+    ...ORDER.map((id, index) => {
+      const scale = scaleOf(profile, id);
+      return page(8 + index, '3장', SHORT[id], [
         {
           type: 'meter',
           label: SHORT[id],
-          value: rawOf(profile, id),
+          value: scale.raw,
           max: 50,
           tone: TONE[id],
-          caption: `${bandWord(rawOf(profile, id))} · ${coach(id, rawOf(profile, id))}`,
+          caption: `${bandWord(scale.raw)} · ${coach(id, scale.raw)}`,
         },
-      ]),
-    ),
+        {
+          type: 'stack',
+          items: [{ label: id, positive: scale.positive, negative: scale.negative }],
+        },
+        {
+          type: 'dual',
+          client: `편한 동의 ${scale.positive}, 애쓰는 동의 ${scale.negative}입니다. 주황이 길면 그 마음이 힘을 많이 쓰는 중입니다.`,
+          counselor: proLine(profile, id),
+        },
+      ]);
+    }),
     page(13, '4장', '나를 향한 시선', [
       {
         type: 'versus',
@@ -246,6 +286,11 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
           ok.selfPlus >= ok.selfMinus
             ? '나를 기본적으로 괜찮은 쪽에 둡니다. 실수 하나를 내 전부로 부르지 않습니다.'
             : '자신을 의심하는 쪽이 앞에 있습니다. 오늘 지킨 작은 일 한 줄이면 충분합니다.',
+      },
+      {
+        type: 'dual',
+        client: '왼쪽 막대가 길면 나를 편하게 두고, 오른쪽이 길면 나를 자주 의심합니다.',
+        counselor: `I+ ${ok.selfPlus} / I− ${ok.selfMinus} · 차 ${ok.selfPlus - ok.selfMinus} · 인생태도 ${ok.position}.`,
       },
     ]),
     page(14, '4장', '타인을 향한 시선', [
@@ -260,6 +305,11 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
           ok.otherPlus >= ok.otherMinus
             ? '사람을 신뢰하는 쪽이 큽니다. 경계는 차가움이 아니라 관계가 오래 가는 울타리입니다.'
             : '기대를 낮추는 쪽이 큽니다. 모두를 열 필요 없이, 안전한 한 사람에게만 문을 조금 엽니다.',
+      },
+      {
+        type: 'dual',
+        client: '신뢰가 커도 거절은 필요합니다. 경계는 관계를 끊는 일이 아닙니다.',
+        counselor: `U+ ${ok.otherPlus} / U− ${ok.otherMinus} · 차 ${ok.otherPlus - ok.otherMinus}. 이고 CP(U−)·NP(U+)와 함께 대인 태도를 설명합니다.`,
       },
     ]),
     page(15, '4장', '거리 세 칸', [
@@ -314,23 +364,27 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
       { type: 'write', title: '2주 차', hint: '유지한 것 · 줄인 것', rows: 3 },
       { type: 'write', title: '상담에서 먼저 말할 문장', hint: '한 문장', rows: 2 },
     ]),
-    page(20, '부록', '다섯 이름과 상담', [
+    page(20, '부록', '같이 보는 용어와 이번 결과', [
       {
-        type: 'stats',
-        items: [
-          { label: 'CP', value: '기준과 책임' },
-          { label: 'NP', value: '돌봄과 따뜻함' },
-          { label: 'A', value: '사실과 선택' },
-          { label: 'FC', value: '자유와 즐거움' },
-          { label: 'AC', value: '협력과 맞춤' },
-          { label: '오케이', value: '나와 타인을 두는 시선' },
+        type: 'terms',
+        rows: [
+          { easy: '기준', pro: 'CP · 비판적 부모', now: shortNow(profile, 'CP') },
+          { easy: '돌봄', pro: 'NP · 양육적 부모', now: shortNow(profile, 'NP') },
+          { easy: '현실', pro: 'A · 성인', now: shortNow(profile, 'A') },
+          { easy: '자유', pro: 'FC · 자유 아동', now: shortNow(profile, 'FC') },
+          { easy: '맞춤', pro: 'AC · 순응 아동', now: shortNow(profile, 'AC') },
+          { easy: '나와 타인', pro: '오케이그램 I± · U±', now: ok.position },
+          {
+            easy: '응답 태도',
+            pro: 'IMC · L · F · VRIN',
+            now: `L ${v.lieScore}/15 · F ${v.infreqScore}/15 · VRIN ${v.vrinMismatch}쌍`,
+          },
         ],
       },
       {
         type: 'note',
-        text: '이 지도는 진단서가 아닙니다. 의료·법적 판단을 대신하지 않습니다. 상담의 시작은 점수가 아니라 당신이 표시한 칸입니다.',
+        text: '이 지도는 진단서가 아닙니다. 상담의 시작은 점수보다, 두 분이 같은 칸을 가리키는 일입니다.',
       },
-      { type: 'write', title: '나에게 남기는 한 줄', hint: '보여 주거나, 보여 주지 않아도 됩니다.', rows: 2 },
     ]),
   ];
 

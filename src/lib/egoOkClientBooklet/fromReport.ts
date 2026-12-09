@@ -29,11 +29,21 @@ export function profileFromEgoOkReport(
       lie: toStatus(validity?.lie.status),
       infreq: toStatus(validity?.infreq.status),
       vrin: toStatus(validity?.vrin.status),
+      lieScore: validity?.lie.raw ?? 0,
+      infreqScore: validity?.infreq.raw ?? 0,
+      vrinMismatch: validity?.vrin.mismatchPairs ?? 0,
     },
-    scales: SCALE_IDS.map((id) => ({
-      id,
-      raw: report.egogram.find((scale) => scale.id === id)?.raw ?? 0,
-    })),
+    scales: SCALE_IDS.map((id) => {
+      const scale = report.egogram.find((item) => item.id === id);
+      const level = scale?.threeLevel;
+      return {
+        id,
+        raw: scale?.raw ?? 0,
+        positive: scale?.positiveRaw ?? 0,
+        negative: scale?.negativeRaw ?? 0,
+        level: level === 'A' || level === 'B' || level === 'C' ? level : 'C',
+      };
+    }),
     ok: {
       selfPlus: okById['I+'] ?? 0,
       selfMinus: okById['I-'] ?? 0,

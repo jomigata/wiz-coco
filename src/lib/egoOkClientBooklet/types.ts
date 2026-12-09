@@ -4,7 +4,14 @@ export type BookletScaleId = 'CP' | 'NP' | 'A' | 'FC' | 'AC';
 
 export type BookletScale = {
   id: BookletScaleId;
+  /** 10~50 합계 */
   raw: number;
+  /** 긍정 5문항 합 (5~25) */
+  positive: number;
+  /** 부정 5문항 합 (5~25) */
+  negative: number;
+  /** 243패턴 A/B/C */
+  level: 'A' | 'B' | 'C';
 };
 
 export type ClientBookletProfile = {
@@ -19,6 +26,12 @@ export type ClientBookletProfile = {
     lie: BookletValidityStatus;
     infreq: BookletValidityStatus;
     vrin: BookletValidityStatus;
+    /** 바람직성 원점수 / 15 */
+    lieScore: number;
+    /** 비전형 원점수 / 15 */
+    infreqScore: number;
+    /** 일관성 불일치 쌍 수 */
+    vrinMismatch: number;
   };
   scales: BookletScale[];
   ok: {
@@ -60,6 +73,12 @@ export type BookletBlock =
     }
   | { type: 'quad'; active: BookletQuad }
   | { type: 'meter'; label: string; value: number; max: number; tone: BookletMark; caption: string }
+  | { type: 'dual'; client: string; counselor: string }
+  | {
+      type: 'stack';
+      items: { label: string; positive: number; negative: number }[];
+    }
+  | { type: 'terms'; rows: { easy: string; pro: string; now: string }[] }
   | { type: 'box'; title: string; lines: string[] }
   | { type: 'checks'; title: string; items: string[] }
   | { type: 'write'; title: string; hint: string; rows: number };
