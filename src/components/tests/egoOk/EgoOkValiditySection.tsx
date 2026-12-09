@@ -53,7 +53,6 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
                 ({row.trustPercent}%){' '}
               </span>
               {row.resultDetail}
-              <span className="mt-1.5 block text-xs leading-relaxed text-slate-300">{row.supplementaryBlurb}</span>
             </p>
           </div>
         </li>

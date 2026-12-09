@@ -56,19 +56,19 @@ describe('validityScaleTrustPercent', () => {
   });
 });
 
-describe('buildValidityScaleDisplayRows supplementary blurbs', () => {
+describe('buildValidityScaleDisplayRows result lines', () => {
   const allNormal = computeEgoOkValidityProfile(answersForNos([]));
 
-  it('includes distinct supplementary blurbs per scale', () => {
+  it('includes distinct result detail lines per scale', () => {
     const rows = buildValidityScaleDisplayRows(allNormal);
-    const blurbs = rows.map((r) => r.supplementaryBlurb);
-    expect(blurbs.every((b) => b.length > 8)).toBe(true);
-    expect(new Set(blurbs).size).toBe(4);
+    const lines = rows.map((r) => r.resultDetail);
+    expect(lines.every((b) => b.length > 8)).toBe(true);
+    expect(new Set(lines).size).toBe(4);
   });
 
-  it('keeps supplementary blurbs stable for the same exam', () => {
-    const a = buildValidityScaleDisplayRows(allNormal).map((r) => r.supplementaryBlurb);
-    const b = buildValidityScaleDisplayRows(allNormal).map((r) => r.supplementaryBlurb);
+  it('keeps result detail lines stable for the same exam', () => {
+    const a = buildValidityScaleDisplayRows(allNormal).map((r) => r.resultDetail);
+    const b = buildValidityScaleDisplayRows(allNormal).map((r) => r.resultDetail);
     expect(a).toEqual(b);
   });
 });

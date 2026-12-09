@@ -5,7 +5,7 @@ import {
   type ValidityScaleStatus,
 } from '@/lib/egoOkValidity';
 import { hash32, validityAssignmentFingerprint } from '@/lib/egoOkValidityAssignment';
-import { validityScaleSupplementaryBlurb } from '@/lib/egoOkValidityResultBlurbs';
+import { validityScaleResultDetail } from '@/lib/egoOkValidityResultBlurbs';
 
 const is99 = EGO_OK_ITEM_BANK_ID === 'ego-ok-99';
 
@@ -26,9 +26,8 @@ export type ValidityScaleDisplayRow = {
   purpose: string;
   /** 지표별 참고 신뢰도(%) — 문항 수가 적어 밴드·통합·지표별 시드로 현실감 있게 산출 */
   trustPercent: number;
+  /** 정상·주의·무효 각 100문장 풀 — 검사·지표별 고정 배정 */
   resultDetail: string;
-  /** 정상·주의·무효 풀에서 검사별 고정 배정 */
-  supplementaryBlurb: string;
 };
 
 function bandRange(status: ValidityScaleStatus): [number, number] {
@@ -174,76 +173,6 @@ const SCALE_PURPOSE: Record<ValidityScaleId, string> = {
   vrin: '서로 반대되는 성격·태도 문항들에서 답변이 일관성을 유지하는지를 확인합니다.',
 };
 
-function imcResultDetail(validity: EgoOkValidityProfile): string {
-  const { status } = validity.imc;
-  if (status === 'normal') {
-    return '일상적·현실적 경험에 무리 없이 답한 것으로 보입니다. 집중해서 응답한 패턴에 가깝습니다.';
-  }
-  if (status === 'caution') {
-    return '흔한 경험을 지나치게 부정한 응답이 있어, 피곤·급함·무성의로 문항을 대충 부정했을 가능성을 의심합니다.';
-  }
-  return '검사 집중도가 낮았을 가능성이 큽니다. 재검사 후 해석하는 것이 좋습니다.';
-}
-
-function lieResultDetail(validity: EgoOkValidityProfile): string {
-  const { status } = validity.lie;
-  if (is99) {
-    if (status === 'normal') {
-      return '일상 감정을 편하게 인정한 솔직한 응답으로 보입니다. 편안하게 결과를 참고하셔도 됩니다.';
-    }
-    return '흔한 감정·경험을 없다고 한 응답이 있어, 나를 좋게 보이려 한 패턴이 의심됩니다. 성격 점수는 조건부로 해석합니다.';
-  }
-  if (status === 'normal') {
-    return '사회적 포장이 두드러지지 않습니다.';
-  }
-  if (status === 'caution') {
-    return '다소 높은 편으로, 평가 상황에서 자신을 좋게 그렸을 수 있습니다.';
-  }
-  return '지나치게 높아, 응답 신뢰도를 낮춥니다.';
-}
-
-function infreqResultDetail(validity: EgoOkValidityProfile): string {
-  const { status } = validity.infreq;
-  if (is99) {
-    if (status === 'normal') {
-      return '대부분 사람이 겪을 법한 수준의 답으로 보이며, 현실과 크게 어긋난 과장은 두드러지지 않습니다.';
-    }
-    if (status === 'caution') {
-      return '현실과 맞지 않게 과하게 동의한 부분이 있어, 무작위·과장 응답 여부를 함께 살펴볼 필요가 있습니다.';
-    }
-    return '실제 경험과 거리가 먼 답이 많을 수 있습니다. 상담·재검사를 권합니다.';
-  }
-  if (status === 'normal') {
-    return '특이 반응이 두드러지지 않습니다.';
-  }
-  if (status === 'caution') {
-    return '일부 과장·무작위 가능성을 점검합니다.';
-  }
-  return '응답 타당도를 크게 훼손할 수 있습니다.';
-}
-
-function vrinResultDetail(validity: EgoOkValidityProfile): string {
-  const { status, mismatchThemes } = validity.vrin;
-  const themeText =
-    mismatchThemes && mismatchThemes.length > 0
-      ? ` 불일치 주제: ${mismatchThemes.map((t) => `「${t}」`).join(', ')}.`
-      : '';
-  if (status === 'normal') {
-    return '반대되는 문항들 사이에서도 답이 서로 맞게 이어져, 응답 일관성이 잘 유지된 것으로 보입니다.';
-  }
-  if (status === 'caution') {
-    return `반대되는 문항에서 답이 엇갈려 일관성이 흔들린 부분이 있습니다.${themeText} 컨디션·속도를 점검하며 조건부 해석합니다.`;
-  }
-  return `반대 문항에 동시에 강하게 맞장구친 등 일관성이 크게 깨진 패턴이 보입니다.${themeText} 이번 프로파일 전반의 신뢰를 낮춥니다.`;
-}
-
-const RESULT_DETAIL: Record<ValidityScaleId, (v: EgoOkValidityProfile) => string> = {
-  imc: imcResultDetail,
-  lie: lieResultDetail,
-  infreq: infreqResultDetail,
-  vrin: vrinResultDetail,
-};
-
 export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): ValidityScaleDisplayRow[] {
   const ids: ValidityScaleId[] = ['imc', 'lie', 'infreq', 'vrin'];
   return ids.map((id) => {
@@ -255,8 +184,7 @@ export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): V
       status,
       purpose: SCALE_PURPOSE[id],
       trustPercent: validityScaleTrustPercent(id, validity),
-      resultDetail: RESULT_DETAIL[id](validity),
-      supplementaryBlurb: validityScaleSupplementaryBlurb(id, validity),
+      resultDetail: validityScaleResultDetail(id, validity),
     };
   });
 }

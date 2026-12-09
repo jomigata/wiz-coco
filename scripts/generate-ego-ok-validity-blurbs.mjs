@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 정상·주의·무효 부가 설명 각 100문장 — 간결한 결과 한 줄(접두어 없음)
+ * 지표별 요약 「이번 결과」첫 줄 본문 — 정상·주의·무효 각 100문장
  */
 import fs from 'fs';
 import path from 'path';
