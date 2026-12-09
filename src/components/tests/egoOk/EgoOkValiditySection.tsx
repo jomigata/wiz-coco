@@ -84,9 +84,14 @@ function ValidityStatusApplicationGuide() {
 
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <EgoOkValidityTabChart validity={validity} />
-      <div className="min-w-0 flex-1 space-y-2 sm:pl-2">
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+      <div className="mx-auto flex w-full max-w-[15.5rem] shrink-0 flex-col sm:mx-0 sm:max-w-[17rem]">
+        <h3 className="mb-3 text-center text-base font-bold tracking-tight text-indigo-100 sm:mb-3.5 sm:text-lg">
+          검사 반응 품질 (타당도)
+        </h3>
+        <EgoOkValidityTabChart validity={validity} />
+      </div>
+      <div className="min-w-0 flex-1 space-y-2 sm:pt-1 sm:pl-1">
         <p className="text-base font-semibold text-slate-100">
           <span className={trafficColor(validity.overall)}>
             {trafficDot(validity.overall)} {validity.overallTitle}
@@ -112,7 +117,7 @@ export default function EgoOkValiditySection({
   if (embedded) {
     return (
       <div className="flex flex-col gap-3">
-        <ReportInsightBlock tone="indigo" title="검사 반응 품질 (타당도)">
+        <ReportInsightBlock tone="indigo">
           <ValidityHero validity={validity} />
         </ReportInsightBlock>
         <ReportInsightBlock tone="sky" title="지표별 요약">

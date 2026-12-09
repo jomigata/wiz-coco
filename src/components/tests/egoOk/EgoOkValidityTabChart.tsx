@@ -54,7 +54,7 @@ export default function EgoOkValidityTabChart({ validity }: { validity: EgoOkVal
   const circumference = 2 * Math.PI * 42;
 
   return (
-    <div className="flex w-full max-w-[15.5rem] shrink-0 flex-col items-center gap-2 sm:max-w-[17rem]">
+    <div className="flex w-full max-w-[15.5rem] shrink-0 flex-col items-center gap-6 sm:max-w-[17rem] sm:gap-7">
       <div className="relative h-[4.5rem] w-[4.5rem] sm:h-20 sm:w-20">
         <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden>
           <circle cx="50" cy="50" r="42" fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="10" />
