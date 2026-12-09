@@ -1,5 +1,9 @@
-import type { BookletBlock, ClientBooklet } from '@/lib/egoOkClientBooklet/types';
+'use client';
+
+import type { BookletBlock, BookletScaleId, ClientBooklet, ClientBookletProfile } from '@/lib/egoOkClientBooklet/types';
 import { okShadowScore } from '@/lib/egoOkClientBooklet/okShadow';
+import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
+import { formatPlus243PatternLabel, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
 const PRINT_CSS = `
 .ego-client-book {
@@ -29,10 +33,36 @@ const PRINT_CSS = `
   font-weight: 700;
 }
 .ego-client-book .book-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 0.75rem;
   margin: 0.35rem 0 0.9rem;
   font-size: 1.35rem;
   line-height: 1.35;
   font-weight: 750;
+}
+.ego-client-book .book-plus {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.08rem;
+  transform: perspective(220px) rotateX(12deg);
+  transform-origin: left bottom;
+}
+.ego-client-book .book-plus-letter {
+  color: #f8fafc !important;
+  font-size: 1.28rem !important;
+  font-weight: 800;
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.45),
+    1px 1px 0 #334155,
+    2px 2px 0 #1e293b,
+    3px 4px 0 #0f172a,
+    4px 7px 8px rgba(0,0,0,.45);
+}
+.ego-client-book .book-plus sup span.rounded-full {
+  color: #e7eef8 !important;
+  border-color: #e7eef8 !important;
 }
 .ego-client-book .book-p,
 .ego-client-book .book-box,
@@ -216,6 +246,15 @@ const PRINT_CSS = `
   .ego-client-book .tone-sky { --mark: #0369a1; }
   .ego-client-book .tone-amber { --mark: #b45309; }
   .ego-client-book .tone-violet { --mark: #6d28d9; }
+  .ego-client-book .book-plus { transform: none; }
+  .ego-client-book .book-plus-letter {
+    color: #1c1917 !important;
+    text-shadow: 1px 1px 0 #e7e5e4, 2px 2px 0 #d6d3d1, 3px 4px 0 #a8a29e;
+  }
+  .ego-client-book .book-plus sup span.rounded-full {
+    color: #1c1917 !important;
+    border-color: #1c1917 !important;
+  }
   .ego-client-book .for-client em { color: #be123c; }
   .ego-client-book .for-counsel em { color: #0369a1; }
   .ego-client-book .stack-pos { background: #0284c7; }
@@ -530,6 +569,25 @@ function BlockView({ block }: { block: BookletBlock }) {
   );
 }
 
+const PLUS_ORDER: BookletScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
+
+function GlancePlusMark({ profile }: { profile: ClientBookletProfile }) {
+  const tiers = PLUS_ORDER.map((id) => rawScoreToPlus243Tier(profile.scales.find((scale) => scale.id === id)?.raw ?? 0));
+  const spoken = tiers.map((tier) => formatPlus243PatternLabel(tier)).join('');
+  return (
+    <span className="book-plus" aria-label={`243+ ${spoken}`}>
+      {tiers.map((tier, index) => (
+        <Plus243LetterStageGlyph
+          key={PLUS_ORDER[index]}
+          tier={tier}
+          letterClassName="book-plus-letter"
+          exponentSize="lg"
+        />
+      ))}
+    </span>
+  );
+}
+
 export default function EgoOkClientBooklet({ booklet }: { booklet: ClientBooklet }) {
   const { profile, pages } = booklet;
   return (
@@ -540,7 +598,10 @@ export default function EgoOkClientBooklet({ booklet }: { booklet: ClientBooklet
           <p className="book-kicker">
             {page.chapter} · {profile.clientName}
           </p>
-          <h2 className="book-title">{page.title}</h2>
+          <h2 className="book-title">
+            <span>{page.title}</span>
+            {page.no === 1 ? <GlancePlusMark profile={profile} /> : null}
+          </h2>
           {page.blocks.map((block, index) => (
             <BlockView key={`${page.no}-${index}`} block={block} />
           ))}
