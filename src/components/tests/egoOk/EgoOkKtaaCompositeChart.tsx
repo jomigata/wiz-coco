@@ -89,8 +89,8 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
     'mx-4 mb-5 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white to-sky-50/80 px-4 py-3.5 text-[11px] leading-relaxed text-gray-800 shadow-sm sm:text-xs',
-  /** C(하)·B(중)·A(상) — B는 회색, C는 하늘, A는 붉은 톤으로 구분 */
-  zone: { bottom: '#7dd3fc', middle: '#e2e8f0', top: '#fecaca' },
+  /** C(하)만 B(백색)와 구분 · B·A는 기존 톤 */
+  zone: { bottom: '#c8e3f4', middle: '#ffffff', top: '#f5d6d6' },
   grid: '#cbd5e1',
   axisTick: '#64748b',
   axisLine: '#94a3b8',
@@ -130,7 +130,8 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-400/55 bg-slate-950/70 font-bold',
   footer:
     'mx-4 mb-5 rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-950/55 via-[#12182c] to-transparent px-4 py-3.5 text-[11px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] sm:px-5 sm:text-xs',
-  zone: { bottom: '#0c4a6e', middle: '#52525b', top: '#9f1239' },
+  /** C(하)만 B와 대비 강화 · B·A는 기존 톤 */
+  zone: { bottom: '#0a2f4a', middle: '#2a3548', top: '#4a2d38' },
   grid: 'rgb(226 232 240 / 0.16)',
   axisTick: '#e2e8f0',
   axisLine: '#64748b',
@@ -168,13 +169,16 @@ function CompositeChartRecommendedLegend({
   const dark = tone === 'dark';
   const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
   const dash = dark ? 'text-pink-200/80' : 'text-pink-700/80';
-  const label = dark
-    ? 'text-[11px] font-semibold tracking-[0.08em] text-slate-300'
-    : 'text-[11px] font-semibold tracking-[0.08em] text-slate-600';
   const colon = dark ? 'text-slate-500' : 'text-slate-400';
   const sentence = dark
     ? 'text-[13px] font-medium leading-relaxed text-slate-100'
     : 'text-[13px] font-medium leading-relaxed text-slate-800';
+  const plusValueWrap = dark
+    ? 'inline-flex items-baseline rounded-md bg-white/10 px-2 py-0.5 ring-1 ring-white/15'
+    : 'inline-flex items-baseline rounded-md bg-slate-100/90 px-2 py-0.5 ring-1 ring-slate-300/80';
+  const plusLetter = dark
+    ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
+    : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
 
   return (
     <div className={`space-y-2.5 ${theme.legendMuted}`}>
@@ -182,19 +186,18 @@ function CompositeChartRecommendedLegend({
         <span className={`w-3 shrink-0 text-center text-sm leading-none ${dash}`} aria-hidden>
           –
         </span>
-        <span className={label}>243+ (플러스) 패턴</span>
+        <span className={sentence}>243+ (플러스) 패턴</span>
         <span className={colon}>:</span>
         {pattern243Plus ? (
-          <Pattern243PlusCode
-            plus={pattern243Plus}
-            exponentSize="lg"
-            colorLetterByStage
-            letterClassName={
-              dark
-                ? 'text-2xl font-bold tracking-wide text-white sm:text-3xl'
-                : 'text-2xl font-bold tracking-wide text-slate-900 sm:text-3xl'
-            }
-          />
+          <span className={plusValueWrap}>
+            <Pattern243PlusCode
+              plus={pattern243Plus}
+              exponentSize="sm"
+              gapClassName="gap-px"
+              colorLetterByStage
+              letterClassName={plusLetter}
+            />
+          </span>
         ) : (
           <span className={colon}>—</span>
         )}
