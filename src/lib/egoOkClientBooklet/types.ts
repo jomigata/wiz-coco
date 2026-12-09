@@ -65,6 +65,8 @@ export type BookletBlock =
       /** 243+ 문자 등급. A 높음 · B 보통 · C 낮음. okValue는 A열만 없음 */
       scores: {
         label: string;
+        /** 하단 축. 예: CP/U− */
+        axis: string;
         value: number;
         band: BookletEnergyBand;
         energy: string;

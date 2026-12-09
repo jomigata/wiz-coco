@@ -192,9 +192,9 @@ const PRINT_CSS = `
 .ego-client-book .shape-shadow { left: 24%; width: 68%; z-index: 1; bottom: 5px; filter: brightness(0.62); }
 .ego-client-book .band-A { background: #fb7185; }
 .ego-client-book .band-B { background: #7dd3fc; }
-.ego-client-book .band-C { background: #94a3b8; }
+.ego-client-book .band-C { background: #facc15; }
 .ego-client-book .shape-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0.28rem; }
-.ego-client-book .shape-labels span { text-align: center; color: var(--muted); font-size: 0.68rem; }
+.ego-client-book .shape-labels span { text-align: center; color: var(--muted); font-size: 0.68rem; white-space: nowrap; }
 .ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
 @media (max-width: 640px) {
   .ego-client-book .dual { grid-template-columns: 1fr; }
@@ -222,7 +222,7 @@ const PRINT_CSS = `
   .ego-client-book .stack-neg { background: #ea580c; }
   .ego-client-book .band-A { background: #e11d48; }
   .ego-client-book .band-B { background: #0284c7; }
-  .ego-client-book .band-C { background: #a8a29e; }
+  .ego-client-book .band-C { background: #ca8a04; }
   .ego-client-book .shape-shadow { filter: brightness(0.72); }
   .no-print { display: none !important; }
   body * { visibility: hidden; }
@@ -269,7 +269,7 @@ function GlanceChart({
   scores,
   title,
 }: {
-  scores: { label: string; value: number; band: 'A' | 'B' | 'C'; okValue: number | null }[];
+  scores: { label: string; axis: string; value: number; band: 'A' | 'B' | 'C'; okValue: number | null }[];
   title: string;
 }) {
   return (
@@ -290,10 +290,10 @@ function GlanceChart({
       </div>
       <div className="shape-labels">
         {scores.map((item) => (
-          <span key={item.label}>{item.label.replace(/^기준 |^돌봄 |^현실 |^자유 |^맞춤 /, '')}</span>
+          <span key={item.label}>{item.axis}</span>
         ))}
       </div>
-      <p className="shape-plain">뒤 그림자는 오케이그램입니다. U−는 CP, U+는 NP, I+는 FC, I−는 AC. 차이는 약 3배로 키웠습니다.</p>
+      <p className="shape-plain">뒤 그림자는 오케이 + (오케이 − 이고) × 2 입니다.</p>
     </div>
   );
 }

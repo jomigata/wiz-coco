@@ -19,6 +19,8 @@ describe('ego-ok client booklet', () => {
     expect(guardedText).toContain('"value":38');
     expect(guardedText).not.toContain('U형');
     const steadyText = JSON.stringify(buildClientBooklet(STEADY_CLIENT_PROFILE).pages[0]);
+    expect(guardedText).toContain('CP/U−');
+    expect(guardedText).toContain('FC/I+');
     expect(steadyText).toContain('AC 부족형(C)');
     expect(steadyText).toContain('낮은 에너지 사용');
   });
