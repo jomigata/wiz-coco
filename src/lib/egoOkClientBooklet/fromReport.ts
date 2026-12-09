@@ -14,6 +14,7 @@ export function profileFromEgoOkReport(
   report: EgoOkReport,
   clientName: string,
   reportDate: string,
+  demographics?: { birthYear?: number | null; gender?: string | null },
 ): ClientBookletProfile {
   const validity = report.validity;
   const okById = Object.fromEntries(report.okgram.map((score) => [score.id, score.raw]));
@@ -23,6 +24,8 @@ export function profileFromEgoOkReport(
     sourceLabel: '이번 검사',
     clientName: clientName.trim() || '이름 미입력',
     reportDate,
+    birthYear: demographics?.birthYear || null,
+    gender: demographics?.gender?.trim() || '',
     validity: {
       overall: toStatus(validity?.overall),
       imc: toStatus(validity?.imc.status),

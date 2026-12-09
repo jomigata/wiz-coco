@@ -6,6 +6,8 @@ export const STEADY_CLIENT_PROFILE: ClientBookletProfile = {
   sourceLabel: '샘플 · 안정',
   clientName: '김하늘',
   reportDate: '2026-12-09',
+  birthYear: 1994,
+  gender: '여성',
   validity: {
     overall: 'normal',
     imc: 'normal',
@@ -38,6 +40,8 @@ export const GUARDED_CLIENT_PROFILE: ClientBookletProfile = {
   sourceLabel: '샘플 · 주의',
   clientName: '이서준',
   reportDate: '2026-12-09',
+  birthYear: 1986,
+  gender: '남성',
   validity: {
     overall: 'caution',
     imc: 'caution',

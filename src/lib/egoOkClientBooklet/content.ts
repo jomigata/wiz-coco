@@ -1,4 +1,4 @@
-import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { plus243StageExponentGlyph, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import type {
   BookletMark,
   BookletPageModel,
@@ -123,11 +123,44 @@ const AXIS: Record<BookletScaleId, string> = {
   AC: 'AC/I−',
 };
 
-const ENERGY_KO = {
-  A: '높은 에너지 사용',
-  B: '보통 에너지 사용',
-  C: '낮은 에너지 사용',
-} as const;
+const LEVEL_KO = { A: '높음', B: '보통', C: '낮음' } as const;
+
+const VALIDITY_KO: Record<BookletValidityStatus, string> = {
+  normal: '정상',
+  caution: '주의',
+  invalid: '무효',
+};
+
+function genderKo(gender: string): string {
+  if (gender.includes('여')) return '여';
+  if (gender.includes('남')) return '남';
+  return gender || '-';
+}
+
+function plusMark(raw: number): { letter: 'A' | 'B' | 'C'; stage: number; token: string } {
+  const tier = rawScoreToPlus243Tier(raw);
+  const glyph = plus243StageExponentGlyph(tier.stage);
+  const mark = glyph === 'plus' ? '+' : glyph === 'minus' ? '−' : '';
+  return { letter: tier.letter, stage: tier.stage, token: `${tier.letter}${mark}` };
+}
+
+function glanceMind(profile: ClientBookletProfile): { strength: string; caution: string } {
+  const rows = ORDER.map((id) => ({ id, ...plusMark(rawOf(profile, id)) }));
+  const high = rows.filter((row) => row.letter === 'A').map((row) => row.id);
+  const low = rows.filter((row) => row.letter === 'C').map((row) => row.id);
+  const strength = high.length
+    ? `${high.join('·')} 에너지가 높음입니다. 지금 먼저 쓰는 힘입니다.`
+    : '에너지가 한 척도로 몰리지 않습니다. 고르게 쓰는 것이 장점입니다.';
+  const notes: string[] = [];
+  if (low.length) notes.push(`${low.join('·')} 에너지는 낮음입니다.`);
+  if (profile.validity.overall !== 'normal') notes.push(`타당도는 ${VALIDITY_KO[profile.validity.overall]}입니다.`);
+  if (profile.ok.otherMinus >= profile.ok.otherPlus + 8) notes.push('타인부정 U−가 큽니다.');
+  if (profile.ok.selfMinus >= profile.ok.selfPlus + 8) notes.push('자기부정 I−가 큽니다.');
+  return {
+    strength,
+    caution: notes.length ? notes.join(' ') : '낮음 에너지와 타당도 주의는 없습니다.',
+  };
+}
 
 function energyTitle(profile: ClientBookletProfile): string {
   const rows = ORDER.map((id) => ({
@@ -163,6 +196,7 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
   const sorted = [...profile.scales].sort((a, b) => b.raw - a.raw);
 
   const title = energyTitle(profile);
+  const mind = glanceMind(profile);
   const okByScale: Record<BookletScaleId, number | null> = {
     CP: ok.otherMinus,
     NP: ok.otherPlus,
@@ -175,23 +209,23 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
     page(1, '표지', '한눈에 보는 내 마음', [
       {
         type: 'note',
-        text: `${profile.clientName} 님 · ${profile.reportDate}. 점수는 성적표가 아니라 243+ 기준의 에너지 사용입니다.`,
+        text: `이름 : ${profile.clientName} / 출생년도 : ${profile.birthYear ? `${profile.birthYear}년` : '-'} / 성별 : ${genderKo(profile.gender)} / 검사일 : ${profile.reportDate}`,
       },
       {
         type: 'glance',
         facts: [
-          { label: '관계 시선', value: ok.position },
-          { label: '응답 태도', value: STATUS_KO[v.overall] },
+          { label: '인생 태도', value: ok.position },
+          { label: '타당도', value: VALIDITY_KO[v.overall], tone: v.overall },
         ],
         scores: ORDER.map((id) => {
           const raw = rawOf(profile, id);
-          const band = rawScoreToPlus243Tier(raw).letter;
+          const plus = plusMark(raw);
           return {
-            label: SHORT[id],
+            label: `${id} (${plus.token})`,
             axis: AXIS[id],
             value: raw,
-            band,
-            energy: ENERGY_KO[band],
+            band: plus.letter,
+            energy: `에너지 ${plus.stage}단계 - ${LEVEL_KO[plus.letter]}`,
             okValue: okByScale[id],
           };
         }),
@@ -199,8 +233,10 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
       },
       {
         type: 'dual',
-        client: `분홍은 높은 에너지 사용, 하늘은 보통, 노랑은 낮은 에너지 사용입니다. 막대 뒤 그림자는 오케이 + (오케이−이고)×2 입니다.`,
-        counselor: `${title} · 243패턴 ${profile.scales.map((scale) => scale.level).join('')} · 243+ ${ORDER.map((id) => rawScoreToPlus243Tier(rawOf(profile, id)).label).join('')} · 오케이 U− ${ok.otherMinus} / U+ ${ok.otherPlus} / I+ ${ok.selfPlus} / I− ${ok.selfMinus} · 인생태도 ${ok.position} · 타당도 ${STATUS_KO[v.overall]}.`,
+        clientTitle: '내마음의 장점',
+        counselorTitle: '내마음의 단점',
+        client: mind.strength,
+        counselor: mind.caution,
       },
     ]),
     page(2, '안내', '이 지도를 읽는 법', [

@@ -44,45 +44,35 @@ const PRINT_CSS = `
 .ego-client-book .book-plus {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
+  gap: 0.12rem;
+  padding: 0.22rem 0.42rem 0.28rem;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 0 rgba(0,0,0,.28);
 }
 .ego-client-book .book-plus-cell {
   position: relative;
   box-sizing: border-box;
-  width: 1.85rem;
-  height: 1.85rem;
+  width: 1.55rem;
+  height: 1.45rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  font-size: 1.02rem;
-  font-weight: 800;
+  background: transparent;
+  color: rgba(231,238,248,.62);
+  font-size: 1.05rem;
+  font-weight: 750;
   line-height: 1;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.55),
-    0 2px 0 rgba(15,23,42,.45),
-    0 4px 7px rgba(0,0,0,.32);
-}
-.ego-client-book .book-plus-cell.band-A {
-  background: linear-gradient(180deg, #fda4af 0%, #fb7185 52%, #e11d48 100%);
-  color: #fff;
-}
-.ego-client-book .book-plus-cell.band-B {
-  background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 55%, #0284c7 100%);
-  color: #0f172a;
-}
-.ego-client-book .book-plus-cell.band-C {
-  background: linear-gradient(180deg, #fef9c3 0%, #facc15 55%, #ca8a04 100%);
-  color: #1c1917;
 }
 .ego-client-book .book-plus-exp {
   position: absolute;
-  top: 0.01rem;
-  right: 0.05rem;
-  font-size: 0.74rem;
+  top: -0.02rem;
+  right: -0.02rem;
+  color: #fff;
+  font-size: 0.78rem;
   font-weight: 900;
   line-height: 1;
-  text-shadow: 0 1px 0 rgba(255,255,255,.4);
+  opacity: 1;
 }
 .ego-client-book .book-p,
 .ego-client-book .book-box,
@@ -216,9 +206,16 @@ const PRINT_CSS = `
 }
 .ego-client-book .glance-fact span { color: var(--muted); }
 .ego-client-book .glance-fact b { font-weight: 750; text-align: right; }
+.ego-client-book .validity-chip { display: inline-block; min-width: 2.6rem; padding: 0.12rem 0.45rem; border-radius: 7px; text-align: center; font-weight: 800; }
+.ego-client-book .validity-normal { background: #34d399; color: #052e16; }
+.ego-client-book .validity-caution { background: #fbbf24; color: #422006; }
+.ego-client-book .validity-invalid { background: #fb7185; color: #fff; }
+.ego-client-book .energy-a { color: #ef4444; }
+.ego-client-book .energy-b { color: #7dd3fc; }
+.ego-client-book .energy-c { color: #facc15; }
 .ego-client-book .glance-score {
   display: grid;
-  grid-template-columns: 5.4rem 1fr;
+  grid-template-columns: 4.8rem 1fr;
   gap: 0.35rem;
   align-items: baseline;
   padding: 0.28rem 0;
@@ -240,12 +237,12 @@ const PRINT_CSS = `
 .ego-client-book .shape-shadow { position: absolute; bottom: 0; min-height: 4px; border-radius: 2px 2px 0 0; }
 .ego-client-book .shape-bar { left: 0; width: 68%; z-index: 2; }
 .ego-client-book .shape-shadow { left: 24%; width: 68%; z-index: 1; bottom: 5px; filter: brightness(0.62); }
-.ego-client-book .band-A { background: #fb7185; }
+.ego-client-book .band-A { background: #ef4444; }
 .ego-client-book .band-B { background: #7dd3fc; }
 .ego-client-book .band-C { background: #facc15; }
 .ego-client-book .shape-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0.28rem; }
 .ego-client-book .shape-labels span { text-align: center; color: var(--muted); font-size: 0.68rem; white-space: nowrap; }
-.ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+.ego-client-book .shape-plain { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; text-align: center; }
 @media (max-width: 640px) {
   .ego-client-book .dual { grid-template-columns: 1fr; }
   .ego-client-book .glance { grid-template-columns: 1fr; }
@@ -266,12 +263,15 @@ const PRINT_CSS = `
   .ego-client-book .tone-sky { --mark: #0369a1; }
   .ego-client-book .tone-amber { --mark: #b45309; }
   .ego-client-book .tone-violet { --mark: #6d28d9; }
-  .ego-client-book .book-plus-cell {
-    box-shadow: inset 0 1px 0 #fff, 0 1px 0 #a8a29e;
-  }
-  .ego-client-book .book-plus-cell.band-A { color: #fff; }
-  .ego-client-book .book-plus-cell.band-B,
-  .ego-client-book .book-plus-cell.band-C { color: #1c1917; }
+  .ego-client-book .book-plus { background: #f5f5f4; box-shadow: inset 0 1px 0 #fff; }
+  .ego-client-book .book-plus-cell { color: rgba(28,25,23,.55); }
+  .ego-client-book .book-plus-exp { color: #1c1917; }
+  .ego-client-book .validity-normal { background: #059669; color: #fff; }
+  .ego-client-book .validity-caution { background: #d97706; color: #fff; }
+  .ego-client-book .validity-invalid { background: #e11d48; color: #fff; }
+  .ego-client-book .energy-a { color: #e11d48; }
+  .ego-client-book .energy-b { color: #0369a1; }
+  .ego-client-book .energy-c { color: #a16207; }
   .ego-client-book .for-client em { color: #be123c; }
   .ego-client-book .for-counsel em { color: #0369a1; }
   .ego-client-book .stack-pos { background: #0284c7; }
@@ -349,7 +349,7 @@ function GlanceChart({
           <span key={item.label}>{item.axis}</span>
         ))}
       </div>
-      <p className="shape-plain">뒤 그림자는 오케이 + (오케이 − 이고) × 2 입니다.</p>
+      <p className="shape-plain">(앞)막대그래프 : [이고그램]  ,  (뒤)막대그래프 : [오케이그램]</p>
     </div>
   );
 }
@@ -415,7 +415,7 @@ function BlockView({ block }: { block: BookletBlock }) {
             {block.facts.map((item) => (
               <div className="glance-fact" key={item.label}>
                 <span>{item.label}</span>
-                <b>{item.value}</b>
+                {item.tone ? <b className={`validity-chip validity-${item.tone}`}>{item.value}</b> : <b>{item.value}</b>}
               </div>
             ))}
           </div>
@@ -426,9 +426,7 @@ function BlockView({ block }: { block: BookletBlock }) {
                   <i className={`energy-dot band-${item.band}`} aria-hidden />
                   {item.label}
                 </span>
-                <b>
-                  {item.energy} ({item.value})
-                </b>
+                <b className={`energy-${item.band.toLowerCase()}`}>{item.energy}</b>
               </div>
             ))}
           </div>
@@ -489,11 +487,11 @@ function BlockView({ block }: { block: BookletBlock }) {
     return (
       <div className="dual">
         <article className="for-client">
-          <em>내담자와 함께</em>
+          <em>{block.clientTitle ?? '내담자와 함께'}</em>
           <p>{block.client}</p>
         </article>
         <article className="for-counsel">
-          <em>상담 설명</em>
+          <em>{block.counselorTitle ?? '상담 설명'}</em>
           <p>{block.counselor}</p>
         </article>
       </div>
@@ -605,7 +603,7 @@ function GlancePlusMark({ profile }: { profile: ClientBookletProfile }) {
   return (
     <span className="book-plus" aria-label={`243+ ${spoken}`}>
       {cells.map((cell) => (
-        <span className={`book-plus-cell band-${cell.letter}`} key={cell.id}>
+        <span className="book-plus-cell" key={cell.id}>
           {cell.letter}
           {cell.mark ? <sup className="book-plus-exp">{cell.mark}</sup> : null}
         </span>

@@ -20,6 +20,10 @@ export type ClientBookletProfile = {
   sourceLabel: string;
   clientName: string;
   reportDate: string;
+  /** 없으면 null */
+  birthYear: number | null;
+  /** 원문. 화면에서는 남/여로 줄입니다. */
+  gender: string;
   validity: {
     overall: BookletValidityStatus;
     imc: BookletValidityStatus;
@@ -61,7 +65,7 @@ export type BookletBlock =
     }
   | {
       type: 'glance';
-      facts: { label: string; value: string }[];
+      facts: { label: string; value: string; tone?: BookletValidityStatus }[];
       /** 243+ 문자 등급. A 높음 · B 보통 · C 낮음. okValue는 A열만 없음 */
       scores: {
         label: string;
@@ -90,7 +94,7 @@ export type BookletBlock =
     }
   | { type: 'quad'; active: BookletQuad }
   | { type: 'meter'; label: string; value: number; max: number; tone: BookletMark; caption: string }
-  | { type: 'dual'; client: string; counselor: string }
+  | { type: 'dual'; client: string; counselor: string; clientTitle?: string; counselorTitle?: string }
   | {
       type: 'stack';
       items: { label: string; positive: number; negative: number }[];

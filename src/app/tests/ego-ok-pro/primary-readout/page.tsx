@@ -49,7 +49,12 @@ function PrimaryReadoutContent() {
     }
     try {
       const report = computeEgoOkReport(draft.answers, draft.clientInfo?.gender);
-      setSessionProfile(profileFromEgoOkReport(report, draft.clientInfo?.name ?? '', formatToday()));
+      setSessionProfile(
+        profileFromEgoOkReport(report, draft.clientInfo?.name ?? '', formatToday(), {
+          birthYear: draft.clientInfo?.birthYear ?? null,
+          gender: draft.clientInfo?.gender ?? '',
+        }),
+      );
     } catch {
       setSessionProfile(null);
     }
