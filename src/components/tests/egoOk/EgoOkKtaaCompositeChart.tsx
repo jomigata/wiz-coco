@@ -168,7 +168,7 @@ function CompositeChartRecommendedLegend({
 }) {
   const dark = tone === 'dark';
   const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
-  const dash = dark ? 'text-pink-200/80' : 'text-pink-700/80';
+  const rowBullet = dark ? 'text-[11px] font-bold text-indigo-300/90' : 'text-[11px] font-bold text-sky-600/90';
   const colon = dark ? 'text-slate-500' : 'text-slate-400';
   const sentenceTitle = dark
     ? 'text-[13px] font-medium leading-relaxed text-slate-100'
@@ -186,8 +186,8 @@ function CompositeChartRecommendedLegend({
   return (
     <div className={`space-y-2.5 ${theme.legendMuted}`}>
       <p className={row}>
-        <span className={`w-3 shrink-0 text-center text-sm leading-none ${dash}`} aria-hidden>
-          –
+        <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
+          ▸
         </span>
         <span className={sentenceTitle}>243+ (플러스) 패턴</span>
         <span className={colon}>:</span>
@@ -200,7 +200,7 @@ function CompositeChartRecommendedLegend({
               letterClassName={plusLetter}
               exponentOnDarkPanel={dark}
               letterAlign="center"
-              className="translate-y-px"
+              className="translate-y-0.5"
             />
           </span>
         ) : (
@@ -208,8 +208,8 @@ function CompositeChartRecommendedLegend({
         )}
       </p>
       <p className={row}>
-        <span className={`w-3 shrink-0 text-center text-sm leading-none ${dash}`} aria-hidden>
-          –
+        <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
+          ▸
         </span>
         <span
           className="inline-block w-8 shrink-0"
