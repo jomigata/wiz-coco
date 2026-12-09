@@ -1,7 +1,6 @@
 'use client';
 
 import type { BookletBlock, BookletScaleId, ClientBooklet, ClientBookletProfile } from '@/lib/egoOkClientBooklet/types';
-import { okShadowScore } from '@/lib/egoOkClientBooklet/okShadow';
 import { plus243StageExponentGlyph, rawScoreToPlus243Tier, type Plus243Stage } from '@/lib/egogram243Plus';
 
 const PRINT_CSS = `
@@ -189,7 +188,7 @@ const PRINT_CSS = `
 .ego-client-book .terms th { color: var(--muted); font-weight: 650; }
 .ego-client-book .glance {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.85rem;
   margin: 0 0 0.75rem;
   align-items: stretch;
@@ -337,7 +336,7 @@ function GlanceChart({
             {item.okValue != null ? (
               <span
                 className="shape-shadow"
-                style={{ height: `${Math.max(4, skylinePercent(okShadowScore(item.value, item.okValue)))}%` }}
+                style={{ height: `${Math.max(4, skylinePercent(item.okValue))}%` }}
               />
             ) : null}
             <span className={`shape-bar band-${item.band}`} style={{ height: `${Math.max(6, skylinePercent(item.value))}%` }} />
