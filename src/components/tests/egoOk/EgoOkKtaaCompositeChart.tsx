@@ -170,12 +170,15 @@ function CompositeChartRecommendedLegend({
   const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
   const dash = dark ? 'text-pink-200/80' : 'text-pink-700/80';
   const colon = dark ? 'text-slate-500' : 'text-slate-400';
-  const sentence = dark
+  const sentenceTitle = dark
     ? 'text-[13px] font-medium leading-relaxed text-slate-100'
     : 'text-[13px] font-medium leading-relaxed text-slate-800';
+  const sentenceBody = dark
+    ? 'text-[13px] font-normal leading-relaxed text-slate-100'
+    : 'text-[13px] font-normal leading-relaxed text-slate-800';
   const plusValueWrap = dark
-    ? 'inline-flex items-center justify-center rounded-md bg-white/10 px-2.5 py-1 ring-1 ring-white/15'
-    : 'inline-flex items-center justify-center rounded-md bg-slate-100/90 px-2.5 py-1 ring-1 ring-slate-300/80';
+    ? 'inline-flex min-h-[1.625rem] items-center justify-center rounded-md bg-white/10 px-2.5 py-1 ring-1 ring-white/15'
+    : 'inline-flex min-h-[1.625rem] items-center justify-center rounded-md bg-slate-100/90 px-2.5 py-1 ring-1 ring-slate-300/80';
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
@@ -186,7 +189,7 @@ function CompositeChartRecommendedLegend({
         <span className={`w-3 shrink-0 text-center text-sm leading-none ${dash}`} aria-hidden>
           –
         </span>
-        <span className={sentence}>243+ (플러스) 패턴</span>
+        <span className={sentenceTitle}>243+ (플러스) 패턴</span>
         <span className={colon}>:</span>
         {pattern243Plus ? (
           <span className={plusValueWrap}>
@@ -196,6 +199,8 @@ function CompositeChartRecommendedLegend({
               colorLetterByStage
               letterClassName={plusLetter}
               exponentOnDarkPanel={dark}
+              letterAlign="center"
+              className="translate-y-px"
             />
           </span>
         ) : (
@@ -211,7 +216,7 @@ function CompositeChartRecommendedLegend({
           style={{ borderBottom: `2px dashed ${theme.recommended}` }}
           aria-hidden
         />
-        <span className={sentence}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
+        <span className={sentenceBody}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
       </p>
     </div>
   );

@@ -190,6 +190,7 @@ export function Pattern243PlusCode({
   exponentSize = 'sm',
   colorLetterByStage = false,
   exponentOnDarkPanel = false,
+  letterAlign = 'baseline',
 }: {
   plus: Pattern243Plus;
   className?: string;
@@ -198,9 +199,12 @@ export function Pattern243PlusCode({
   exponentSize?: Plus243ExponentSize;
   colorLetterByStage?: boolean;
   exponentOnDarkPanel?: boolean;
+  /** 칩·배경 블록 안 세로 중앙에 가깝게 */
+  letterAlign?: 'baseline' | 'center';
 }) {
+  const alignClass = letterAlign === 'center' ? 'items-center' : 'items-baseline';
   return (
-    <span className={`inline-flex w-max flex-nowrap items-baseline ${gapClassName} ${className ?? ''}`}>
+    <span className={`inline-flex w-max flex-nowrap ${alignClass} ${gapClassName} ${className ?? ''}`}>
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
         <Plus243ScaleEntryGlyph
           key={id}
