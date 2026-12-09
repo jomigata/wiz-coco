@@ -154,25 +154,19 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
 function ktaaChartTheme(tone: KtaaChartTone): KtaaChartTheme {
   return tone === 'dark' ? KTAA_THEME_DARK : KTAA_THEME_LIGHT;
 }
-function CompositeChartTitleRecommendedLegend({ theme }: { theme: KtaaChartTheme }) {
+function CompositeChartRecommendedLegend({ theme }: { theme: KtaaChartTheme }) {
   return (
-    <span className={`ml-2 inline-block text-xs font-normal leading-snug ${theme.legendMuted}`}>
-      (
-      <span className="inline-flex flex-wrap items-baseline gap-x-1">
-        <span
-          className="mx-0.5 inline-block align-middle"
-          style={{
-            width: '1.5rem',
-            borderBottom: `2.5px dashed ${theme.recommended}`,
-            marginBottom: '0.2em',
-          }}
-          aria-hidden
-        />
-        <span className={theme.legendChip}>분홍 점선은 243+ 패턴의 권장구간 B+-</span>
-        <span className={theme.legendMuted}>상·하한선</span>
-      </span>
-      )
-    </span>
+    <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium leading-snug ${theme.legendMuted}`}>
+      <span
+        className="inline-block shrink-0"
+        style={{
+          width: '1.75rem',
+          borderBottom: `2.5px dashed ${theme.recommended}`,
+        }}
+        aria-hidden
+      />
+      <span className={theme.legendChip}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선</span>
+    </p>
   );
 }
 function isClientGenderProvided(genderInput: string | undefined): boolean {
@@ -915,10 +909,7 @@ export default function EgoOkKtaaCompositeChart({
     <div className={compact ? 'overflow-hidden rounded-lg bg-white text-gray-900 ring-1 ring-slate-200/80' : theme.shell}>
       {!compact ? (
         <div className={theme.header}>
-          <p className={theme.title}>
-            ◈ 이고-오케이 그램 (Ego-Ok Gram) 전체 결과
-            <CompositeChartTitleRecommendedLegend theme={theme} />
-          </p>
+          <p className={theme.title}>◈ 이고-오케이 그램 (Ego-Ok Gram) 전체 결과</p>
         </div>
       ) : null}
 
@@ -1030,6 +1021,11 @@ export default function EgoOkKtaaCompositeChart({
 
       {!compact ? (
       <div className={theme.footer}>
+        <div
+          className={`mb-3 border-b pb-3 ${chartTone === 'dark' ? 'border-white/10' : 'border-sky-200'}`}
+        >
+          <CompositeChartRecommendedLegend theme={theme} />
+        </div>
         <p className={theme.footerTitle}>점수가 그래프에 표시되는 방식</p>
         <ol className={`list-decimal space-y-2 pl-4 ${theme.footerBody}`}>
           <li>
