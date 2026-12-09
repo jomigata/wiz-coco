@@ -28,6 +28,8 @@ export type EgoOkValidityProfile = {
     detail: string;
     /** 정상 외 — 요약 (보고서 UI에는 미표시) */
     issueBrief?: string;
+    /** 채점 기준에 걸린 문항 번호 */
+    flaggedItemNos: number[];
   };
   lie: {
     itemNos: number[];
@@ -36,6 +38,7 @@ export type EgoOkValidityProfile = {
     status: ValidityScaleStatus;
     detail: string;
     issueBrief?: string;
+    flaggedItemNos: number[];
   };
   infreq: {
     itemNos: number[];
@@ -44,6 +47,7 @@ export type EgoOkValidityProfile = {
     status: ValidityScaleStatus;
     detail: string;
     issueBrief?: string;
+    flaggedItemNos: number[];
   };
   vrin: {
     pairCount: number;
@@ -54,6 +58,7 @@ export type EgoOkValidityProfile = {
     issueBrief?: string;
     /** 불일치한 대립 주제 요지 (문항 번호 없음) */
     mismatchThemes?: string[];
+    pairItems: { a: number; b: number; theme: string; mismatch: boolean }[];
   };
   counselorNotes: ValidityCounselorNote[];
   /** 검사 응답 지문 — 부가 설명 문장 시드(동일 응답이면 동일 문장) */
@@ -150,11 +155,15 @@ function sumLikertPoints(answers: Record<string, number>, itemNos: readonly numb
 function computeImcFor100(answers: Record<string, number>) {
   let imcFails = 0;
   let imcAnswered = 0;
+  const flaggedItemNos: number[] = [];
   for (const { no, expected } of IMC_CHECKS_100) {
     const a = answerByNo(answers, no);
     if (a === undefined) continue;
     imcAnswered += 1;
-    if (a !== expected) imcFails += 1;
+    if (a !== expected) {
+      imcFails += 1;
+      flaggedItemNos.push(no);
+    }
   }
   const status: ValidityScaleStatus =
     imcFails >= 2 ? 'invalid' : imcFails >= 1 ? 'caution' : imcAnswered === 0 ? 'caution' : 'normal';
@@ -164,6 +173,7 @@ function computeImcFor100(answers: Record<string, number>) {
     status,
     detail: '지시 응답 실패 2개 이상 무효 · 1개 주의',
     issueBrief: undefined,
+    flaggedItemNos,
   };
 }
 
@@ -193,6 +203,7 @@ function computeImcFor99(answers: Record<string, number>) {
     status,
     detail: `3점 이하 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 무효 · 1개 주의`,
     issueBrief,
+    flaggedItemNos: flagged,
   };
 }
 
@@ -217,6 +228,7 @@ function computeInfreqFor99(answers: Record<string, number>) {
     status,
     detail: `3점 이상 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 무효 · 1개 주의`,
     issueBrief,
+    flaggedItemNos: flagged,
   };
 }
 
@@ -241,6 +253,7 @@ function computeLieFor99(answers: Record<string, number>) {
     status,
     detail: `2점 이하 ${VALIDITY_HIT_INVALID_MIN_99}개 이상 도덕적 포장 주의`,
     issueBrief,
+    flaggedItemNos: flagged,
   };
 }
 
@@ -275,6 +288,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
           status,
           detail: '원점수 비율 60% 이상 주의 · 80% 이상 무효',
           issueBrief: undefined,
+          flaggedItemNos: [],
         };
       })();
 
@@ -293,6 +307,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
           status,
           detail: '원점수 비율 40% 이상 주의 · 60% 이상 무효',
           issueBrief: undefined,
+          flaggedItemNos: [],
         };
       })();
 
@@ -395,6 +410,13 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
   ];
 
   const vrinDetail = '불일치 쌍 2개 이상 무효 · 1개 주의';
+  const vrinPairItems = vrinPairs.map(([a, b], idx) => {
+    const theme = is99
+      ? (EGO_OK_VRIN_PAIR_RATIONALE_99[idx] ?? '대립 진술')
+      : '서로 반대되는 성격 진술';
+    const mismatch = mismatchedPairs.some(([x, y]) => x === a && y === b);
+    return { a, b, theme, mismatch };
+  });
 
   return {
     overall,
@@ -408,6 +430,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
       status: lieBlock.status,
       detail: lieBlock.detail,
       issueBrief: lieBlock.issueBrief,
+      flaggedItemNos: lieBlock.flaggedItemNos,
     },
     infreq: {
       itemNos: infreqBlock.itemNos,
@@ -416,6 +439,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
       status: infreqBlock.status,
       detail: infreqBlock.detail,
       issueBrief: infreqBlock.issueBrief,
+      flaggedItemNos: infreqBlock.flaggedItemNos,
     },
     vrin: {
       pairCount: vrinPairs.length,
@@ -425,6 +449,7 @@ export function computeEgoOkValidityProfile(answers: Record<string, number>): Eg
       detail: vrinDetail,
       issueBrief: vrinIssueBrief,
       mismatchThemes: vrinMismatchThemes.length > 0 ? vrinMismatchThemes : undefined,
+      pairItems: vrinPairItems,
     },
     counselorNotes,
     responseFingerprint: buildResponseFingerprint(answers),

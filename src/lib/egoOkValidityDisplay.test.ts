@@ -67,12 +67,13 @@ describe('buildValidityScaleDisplayRows', () => {
     expect(vrin?.resultDetail).toContain('일관성');
   });
 
-  it('includes numeric evidence lines for detail expand', () => {
+  it('includes item and criteria evidence for detail expand', () => {
     const rows = buildValidityScaleDisplayRows(allNormal);
     const vrin = rows.find((row) => row.id === 'vrin');
-    expect(vrin?.evidenceLines.some((line) => line.includes('참고 신뢰도'))).toBe(true);
-    expect(vrin?.evidenceLines.some((line) => line.includes('대립 문항 쌍'))).toBe(true);
+    expect(vrin?.evidence.some((line) => line.label === '채점 기준')).toBe(true);
+    expect(vrin?.evidence.some((line) => line.label.includes('번 ↔'))).toBe(true);
     const lie = rows.find((row) => row.id === 'lie');
-    expect(lie?.evidenceLines.some((line) => line.includes('원점수 합'))).toBe(true);
+    expect(lie?.evidence.some((line) => line.label === '바람직성(L) 문항')).toBe(true);
+    expect(JSON.stringify(rows)).not.toContain('참고 신뢰도');
   });
 });

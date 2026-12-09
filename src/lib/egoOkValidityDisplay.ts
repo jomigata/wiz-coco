@@ -23,11 +23,19 @@ export type ValidityScaleDisplayRow = {
   shortLabel: string;
   status: ValidityScaleStatus;
   purpose: string;
-  /** 지표별 참고 신뢰도(%) — 문항 수가 적어 밴드·통합·지표별 시드로 현실감 있게 산출 */
+  /** 지표별 참고 신뢰도(%) — 차트·레거시용, 타당도 문구에는 미표시 */
   trustPercent: number;
   resultDetail: string;
-  /** 상세보기 — 근거 수치·기준 설명 */
-  evidenceLines: string[];
+  /** 상세보기 — 문항·기준 대비 */
+  evidence: ValidityScaleEvidence[];
+};
+
+export type ValidityEvidenceTone = 'criteria' | 'items' | 'ok' | 'warn' | 'bad' | 'neutral';
+
+export type ValidityScaleEvidence = {
+  label: string;
+  value: string;
+  tone: ValidityEvidenceTone;
 };
 
 function bandRange(status: ValidityScaleStatus): [number, number] {
@@ -249,59 +257,84 @@ function validityStatusKo(status: ValidityScaleStatus): string {
   return '무효';
 }
 
-function imcEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+function formatItemNos(nos: number[]): string {
+  return nos.length > 0 ? nos.map((no) => `${no}번`).join(', ') : '없음';
+}
+
+function resultTone(status: ValidityScaleStatus): ValidityEvidenceTone {
+  if (status === 'normal') return 'ok';
+  if (status === 'caution') return 'warn';
+  return 'bad';
+}
+
+function imcEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
   const { imc } = validity;
-  const lines = [
-    `판정: ${validityStatusKo(imc.status)}`,
-    `참고 신뢰도: ${trustPercent}%`,
-    `성실·지시 문항 ${imc.itemNos.length}개 중 실패 ${imc.failCount}개`,
-    `채점 기준: ${imc.detail}`,
+  const rows: ValidityScaleEvidence[] = [
+    { label: '채점 기준', value: imc.detail, tone: 'criteria' },
+    {
+      label: '이번 결과',
+      value: `실패 ${imc.failCount}개 · 판정 ${validityStatusKo(imc.status)}`,
+      tone: resultTone(imc.status),
+    },
+    { label: '성실도(IMC) 문항', value: formatItemNos(imc.itemNos), tone: 'items' },
+    { label: '기준에 걸린 문항', value: formatItemNos(imc.flaggedItemNos), tone: imc.flaggedItemNos.length ? 'warn' : 'ok' },
   ];
-  if (imc.issueBrief) lines.push(`근거 요약: ${imc.issueBrief}`);
-  return lines;
+  if (imc.issueBrief) rows.push({ label: '해석', value: imc.issueBrief, tone: 'neutral' });
+  return rows;
 }
 
-function lieEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+function lieEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
   const { lie } = validity;
-  const lines = [
-    `판정: ${validityStatusKo(lie.status)}`,
-    `참고 신뢰도: ${trustPercent}%`,
-    `원점수 합: ${lie.raw} / ${lie.max}`,
-    `채점 기준: ${lie.detail}`,
+  const isHitScale = lie.max <= 3;
+  const outcome = isHitScale
+    ? `기준 이하 응답 ${lie.raw}개 · 판정 ${validityStatusKo(lie.status)}`
+    : `원점수 합 ${lie.raw} / ${lie.max} · 판정 ${validityStatusKo(lie.status)}`;
+  const rows: ValidityScaleEvidence[] = [
+    { label: '채점 기준', value: lie.detail, tone: 'criteria' },
+    { label: '이번 결과', value: outcome, tone: resultTone(lie.status) },
+    { label: '바람직성(L) 문항', value: formatItemNos(lie.itemNos), tone: 'items' },
+    { label: '기준에 걸린 문항', value: formatItemNos(lie.flaggedItemNos), tone: lie.flaggedItemNos.length ? 'warn' : 'ok' },
   ];
-  if (lie.issueBrief) lines.push(`근거 요약: ${lie.issueBrief}`);
-  return lines;
+  if (lie.issueBrief) rows.push({ label: '해석', value: lie.issueBrief, tone: 'neutral' });
+  return rows;
 }
 
-function infreqEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+function infreqEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
   const { infreq } = validity;
-  const ratioPct = infreq.max > 0 ? Math.round((infreq.raw / infreq.max) * 100) : 0;
-  const lines = [
-    `판정: ${validityStatusKo(infreq.status)}`,
-    `참고 신뢰도: ${trustPercent}%`,
-    `원점수 합: ${infreq.raw} / ${infreq.max} (비율 약 ${ratioPct}%)`,
-    `채점 기준: ${infreq.detail}`,
+  const isHitScale = infreq.max <= 3;
+  const outcome = isHitScale
+    ? `기준 이상 응답 ${infreq.raw}개 · 판정 ${validityStatusKo(infreq.status)}`
+    : `원점수 합 ${infreq.raw} / ${infreq.max} · 판정 ${validityStatusKo(infreq.status)}`;
+  const rows: ValidityScaleEvidence[] = [
+    { label: '채점 기준', value: infreq.detail, tone: 'criteria' },
+    { label: '이번 결과', value: outcome, tone: resultTone(infreq.status) },
+    { label: '현실감(F) 문항', value: formatItemNos(infreq.itemNos), tone: 'items' },
+    { label: '기준에 걸린 문항', value: formatItemNos(infreq.flaggedItemNos), tone: infreq.flaggedItemNos.length ? 'warn' : 'ok' },
   ];
-  if (infreq.issueBrief) lines.push(`근거 요약: ${infreq.issueBrief}`);
-  return lines;
+  if (infreq.issueBrief) rows.push({ label: '해석', value: infreq.issueBrief, tone: 'neutral' });
+  return rows;
 }
 
-function vrinEvidence(validity: EgoOkValidityProfile, trustPercent: number): string[] {
+function vrinEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidence[] {
   const { vrin } = validity;
-  const lines = [
-    `판정: ${validityStatusKo(vrin.status)}`,
-    `참고 신뢰도: ${trustPercent}%`,
-    `대립 문항 쌍: 불일치 ${vrin.mismatchPairs} / 검사 ${vrin.maxPairs}쌍`,
-    `채점 기준: ${vrin.detail}`,
+  const rows: ValidityScaleEvidence[] = [
+    { label: '채점 기준', value: vrin.detail, tone: 'criteria' },
+    {
+      label: '이번 결과',
+      value: `불일치 ${vrin.mismatchPairs}쌍 / 검사 ${vrin.maxPairs}쌍 · 판정 ${validityStatusKo(vrin.status)}`,
+      tone: resultTone(vrin.status),
+    },
+    ...vrin.pairItems.map((pair) => ({
+      label: `${pair.a}번 ↔ ${pair.b}번`,
+      value: `${pair.theme} · ${pair.mismatch ? '불일치(양쪽 4점 이상)' : '일치'}`,
+      tone: (pair.mismatch ? 'warn' : 'ok') as ValidityEvidenceTone,
+    })),
   ];
-  if (vrin.issueBrief) lines.push(`근거 요약: ${vrin.issueBrief}`);
-  if (vrin.mismatchThemes?.length) {
-    lines.push(`불일치 주제: ${vrin.mismatchThemes.join(' · ')}`);
-  }
-  return lines;
+  if (vrin.issueBrief) rows.push({ label: '해석', value: vrin.issueBrief, tone: 'neutral' });
+  return rows;
 }
 
-const EVIDENCE_LINES: Record<ValidityScaleId, (v: EgoOkValidityProfile, trust: number) => string[]> = {
+const EVIDENCE_BUILDERS: Record<ValidityScaleId, (v: EgoOkValidityProfile) => ValidityScaleEvidence[]> = {
   imc: imcEvidence,
   lie: lieEvidence,
   infreq: infreqEvidence,
@@ -321,7 +354,7 @@ export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): V
       purpose: SCALE_PURPOSE[id],
       trustPercent,
       resultDetail: RESULT_DETAIL[id](validity),
-      evidenceLines: EVIDENCE_LINES[id](validity, trustPercent),
+      evidence: EVIDENCE_BUILDERS[id](validity),
     };
   });
 }

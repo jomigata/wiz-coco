@@ -7,6 +7,8 @@ import {
   buildValidityScaleDisplayRows,
   VALIDITY_STATUS_APPLICATION_ITEMS,
   validityOverallBlurb,
+  type ValidityEvidenceTone,
+  type ValidityScaleEvidence,
   type ValidityScaleId,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
@@ -31,6 +33,46 @@ function statusKo(status: ValidityScaleStatus): string {
   return '무효';
 }
 
+function evidenceLabelClass(): string {
+  return 'shrink-0 text-[11px] font-semibold text-violet-300/90';
+}
+
+function evidenceValueClass(tone: ValidityEvidenceTone): string {
+  switch (tone) {
+    case 'criteria':
+      return 'text-amber-200';
+    case 'items':
+      return 'text-sky-200';
+    case 'ok':
+      return 'font-semibold text-emerald-300';
+    case 'warn':
+      return 'font-semibold text-amber-300';
+    case 'bad':
+      return 'font-semibold text-rose-300';
+    default:
+      return 'text-slate-300';
+  }
+}
+
+function ValidityEvidencePanel({ rows, 'aria-label': ariaLabel }: { rows: ValidityScaleEvidence[]; 'aria-label'?: string }) {
+  return (
+    <div
+      className="rounded-lg border border-violet-400/25 bg-violet-950/30 px-3 py-2.5 text-xs leading-relaxed ring-1 ring-violet-400/15"
+      role="region"
+      aria-label={ariaLabel}
+    >
+      <p className="mb-2 font-semibold text-violet-200">상세보기</p>
+      <dl className="space-y-1.5">
+        {rows.map((row) => (
+          <div key={`${row.label}-${row.value}`} className="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-0.5">
+            <dt className={evidenceLabelClass()}>{row.label}</dt>
+            <dd className={`min-w-0 ${evidenceValueClass(row.tone)}`}>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
@@ -55,10 +97,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
               <div className="relative rounded-lg bg-white/[0.12] px-2.5 pb-7 pt-2.5 text-slate-200 ring-1 ring-white/15">
                 <p className="pr-16">
                   <span className="font-semibold text-slate-200">이번 결과 · </span>
-                  <span className={`font-semibold ${egoOkValidityJudgmentAccentClass(row.status)}`}>
-                    ({row.trustPercent}%){' '}
-                  </span>
-                  {row.resultDetail}
+                  <span className={egoOkValidityJudgmentAccentClass(row.status)}>{row.resultDetail}</span>
                 </p>
                 <button
                   type="button"
@@ -70,18 +109,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
                 </button>
               </div>
               {open ? (
-                <div
-                  className="rounded-lg border border-sky-400/25 bg-sky-950/35 px-3 py-2.5 text-xs leading-relaxed text-slate-200 ring-1 ring-sky-400/20"
-                  role="region"
-                  aria-label={`${row.shortLabel} 상세보기`}
-                >
-                  <p className="mb-1.5 font-semibold text-sky-200">상세보기</p>
-                  <ul className="space-y-1 text-slate-300">
-                    {row.evidenceLines.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
+                <ValidityEvidencePanel rows={row.evidence} aria-label={`${row.shortLabel} 상세보기`} />
               ) : null}
             </div>
           </li>

@@ -341,7 +341,7 @@ export default function EgoOkReportExecutiveSummary({
           ) : null}
           {report.validity ? (
             <div className="mt-2 rounded-lg bg-slate-50/90 px-2 py-2 ring-1 ring-slate-200">
-              <EgoOkValidityOverviewChart validity={report.validity} variant="light" showPercents />
+              <EgoOkValidityOverviewChart validity={report.validity} variant="light" />
             </div>
           ) : null}
         </SummaryShell>

@@ -14,7 +14,6 @@ import {
   validityStatusChartValue,
   type ValidityScaleId,
 } from '@/lib/egoOkValidityDisplay';
-import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 import type { EgoOkValidityProfile, ValidityTraffic } from '@/lib/egoOkValidity';
 
 function statusFill(status: 'normal' | 'caution' | 'invalid'): string {
@@ -45,14 +44,12 @@ export type EgoOkValidityOverviewChartProps = {
   validity: EgoOkValidityProfile;
   /** 종합 요약(밝은 카드) vs 타당도 탭(다크) */
   variant?: 'dark' | 'light';
-  showPercents?: boolean;
   className?: string;
 };
 
 export default function EgoOkValidityOverviewChart({
   validity,
   variant = 'dark',
-  showPercents = true,
   className = '',
 }: EgoOkValidityOverviewChartProps) {
   const rows = buildValidityScaleDisplayRows(validity);
@@ -61,7 +58,6 @@ export default function EgoOkValidityOverviewChart({
     name: row.shortLabel,
     value: validityStatusChartValue(row.status),
     status: row.status,
-    trustPercent: row.trustPercent,
     fill: statusFill(row.status),
   }));
 
@@ -124,18 +120,6 @@ export default function EgoOkValidityOverviewChart({
         </ResponsiveContainer>
       </div>
 
-      {showPercents ? (
-        <div className="grid w-full grid-cols-4 gap-0.5 px-0.5 text-center">
-          {chartData.map((entry) => (
-            <span
-              key={`${entry.id}-pct`}
-              className={`text-[9px] font-bold tabular-nums sm:text-[10px] ${egoOkValidityJudgmentAccentClass(entry.status)}`}
-            >
-              {entry.trustPercent}%
-            </span>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }
