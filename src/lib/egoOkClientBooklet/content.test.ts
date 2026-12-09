@@ -27,23 +27,36 @@ describe('ego-ok client booklet', () => {
     expect(guardedText).toContain('타당도');
     expect(guardedText).toContain('주의');
     expect(guardedText).toContain('이름 : 이서준');
-    expect(guardedText).toContain('내마음의 특징');
-    expect(guardedText).toContain('CP 높음: 기준이 선명합니다.');
-    expect(guardedText).toContain('NP 낮음: 거리가 먼저입니다.');
-    expect(guardedText).toContain('FC 낮음: 신중합니다.');
-    expect(guardedText).toContain('내마음의 영양제');
-    expect(guardedText).toContain('CP: 지킬 규칙 하나만 남깁니다.');
-    expect(guardedText).toContain('NP: 인정 한 문장을 보탭니다.');
-    expect(guardedText).not.toContain('타인긍정');
-    expect(guardedText).not.toContain('자기긍정 I+');
+    expect(guardedText).toContain('이고그램');
+    expect(guardedText).toContain('CP 높음: 비판적.지배적');
+    expect(guardedText).toContain('NP 낮음: 방임적');
+    expect(guardedText).toContain('FC 낮음: 폐쇄적');
+    expect(guardedText).toContain('오케이그램');
+    expect(guardedText).toContain('I+ 높음: 긍정.수용');
+    expect(guardedText).toContain('U+ 낮음: 거리.불신');
+    expect(guardedText).toContain('I- 낮음: 존중.당당');
+    expect(guardedText).not.toContain('내마음의 특징');
+    expect(guardedText).not.toContain('내마음의 영양제');
+    expect(guardedText).not.toContain('낮은 척도는 없습니다');
+    expect(guardedText).not.toContain('지킬 규칙');
     expect(guardedText).not.toContain('U형');
     const steadyText = JSON.stringify(buildClientBooklet(STEADY_CLIENT_PROFILE).pages[0]);
     expect(guardedText).toContain('CP/U−');
     expect(guardedText).toContain('FC/I+');
     expect(steadyText).toContain('CP / U- (28 / 20)');
     expect(steadyText).toContain('높은 척도는 없습니다.');
-    expect(steadyText).toContain('AC 낮음: 자기 속도를 지킵니다.');
-    expect(steadyText).toContain('AC: 상대 문장을 한 번 되풀이합니다.');
+    expect(steadyText).toContain('AC 낮음: 독단적');
+    expect(steadyText).toContain('U- 낮음: 온화.수용');
+    expect(steadyText).not.toContain('상대 문장을');
+    const evenScales = {
+      ...STEADY_CLIENT_PROFILE,
+      scales: STEADY_CLIENT_PROFILE.scales.map((scale) => ({ ...scale, raw: 30 })),
+      ok: { ...STEADY_CLIENT_PROFILE.ok, selfPlus: 30, selfMinus: 30, otherPlus: 30, otherMinus: 30 },
+    };
+    const evenText = JSON.stringify(buildClientBooklet(evenScales).pages[0]);
+    expect(evenText).toContain('높은 척도는 없습니다.');
+    expect(evenText).not.toContain('낮은 척도는 없습니다');
+    expect(evenText).not.toContain('낮음:');
     expect(steadyText).toContain('AC 부족형(C)');
     expect(steadyText).toContain('정상');
   });

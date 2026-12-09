@@ -132,20 +132,21 @@ const OK_MARK: Record<BookletScaleId, string | null> = {
 };
 
 const TRAIT: Record<BookletScaleId, { high: string; low: string }> = {
-  CP: { high: '기준이 선명합니다.', low: '여유가 있습니다.' },
-  NP: { high: '돌봄이 큽니다.', low: '거리가 먼저입니다.' },
-  A: { high: '사실 정리가 빠릅니다.', low: '즉흥이 가볍습니다.' },
-  FC: { high: '즐거움이 밝습니다.', low: '신중합니다.' },
-  AC: { high: '맞추는 힘이 큽니다.', low: '자기 속도를 지킵니다.' },
+  CP: { high: '비판적.지배적', low: '느슨함' },
+  NP: { high: '과보호.헌신적', low: '방임적' },
+  A: { high: '기계적.현실적', low: '즉흥적' },
+  FC: { high: '개구쟁이.개방적', low: '폐쇄적' },
+  AC: { high: '자기비하.의존적', low: '독단적' },
 };
 
-const HEAL: Record<BookletScaleId, { high: string; low: string }> = {
-  CP: { high: '지킬 규칙 하나만 남깁니다.', low: '약속 하나를 시각까지 적습니다.' },
-  NP: { high: '돕기 전에 내 컨디션을 묻습니다.', low: '인정 한 문장을 보탭니다.' },
-  A: { high: '결론 전에 원하는 것 한 줄을 적습니다.', low: '중요한 약속만 한 줄로 남깁니다.' },
-  FC: { high: '농담 전에 상대 표정을 봅니다.', low: '10분짜리 좋아하는 일을 넣습니다.' },
-  AC: { high: '“지금은 어렵다”를 연습합니다.', low: '상대 문장을 한 번 되풀이합니다.' },
-};
+const OK_TRAIT = {
+  'U-': { high: '비판.통제', low: '온화.수용' },
+  'U+': { high: '수용.신뢰', low: '거리.불신' },
+  'I+': { high: '긍정.수용', low: '위축.회의' },
+  'I-': { high: '부정.억압', low: '존중.당당' },
+} as const;
+
+type OkTraitId = keyof typeof OK_TRAIT;
 
 const LEVEL_KO = { A: '높음', B: '보통', C: '낮음' } as const;
 
@@ -174,22 +175,32 @@ function glanceLabel(id: BookletScaleId, raw: number, okValue: number | null): s
   return `${id} / ${mark} (${raw} / ${okValue})`;
 }
 
-function glanceMind(profile: ClientBookletProfile): { strength: string; caution: string } {
-  const rows = ORDER.map((id) => ({ id, ...plusMark(rawOf(profile, id)) }));
+function bandNotes<T extends string>(
+  rows: { id: T; letter: 'A' | 'B' | 'C' }[],
+  trait: Record<T, { high: string; low: string }>,
+): string {
   const high = rows.filter((row) => row.letter === 'A');
   const low = rows.filter((row) => row.letter === 'C');
-  const highLine = high.length
-    ? high.map((row) => `${row.id} 높음: ${TRAIT[row.id].high}`).join(' ')
-    : '높은 척도는 없습니다.';
-  const lowLine = low.length
-    ? low.map((row) => `${row.id} 낮음: ${TRAIT[row.id].low}`).join(' ')
-    : '낮은 척도는 없습니다.';
-  const adjust = rows.filter((row) => row.letter === 'A' || row.letter === 'C');
+  const parts: string[] = [];
+  if (high.length) parts.push(high.map((row) => `${row.id} 높음: ${trait[row.id].high}`).join(' '));
+  else parts.push('높은 척도는 없습니다.');
+  if (low.length) parts.push(low.map((row) => `${row.id} 낮음: ${trait[row.id].low}`).join(' '));
+  return parts.join(' ');
+}
+
+function glanceMind(profile: ClientBookletProfile): { strength: string; caution: string } {
+  const rows = ORDER.map((id) => ({ id, ...plusMark(rawOf(profile, id)) }));
+  const okRows: { id: OkTraitId; letter: 'A' | 'B' | 'C' }[] = (
+    [
+      ['U-', profile.ok.otherMinus],
+      ['U+', profile.ok.otherPlus],
+      ['I+', profile.ok.selfPlus],
+      ['I-', profile.ok.selfMinus],
+    ] as const
+  ).map(([id, raw]) => ({ id, letter: plusMark(raw).letter }));
   return {
-    strength: `${highLine} ${lowLine}`,
-    caution: adjust.length
-      ? adjust.map((row) => `${row.id}: ${row.letter === 'A' ? HEAL[row.id].high : HEAL[row.id].low}`).join(' ')
-      : '조정할 이고그램은 없습니다.',
+    strength: bandNotes(rows, TRAIT),
+    caution: bandNotes(okRows, OK_TRAIT),
   };
 }
 
@@ -264,8 +275,8 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
       },
       {
         type: 'dual',
-        clientTitle: '내마음의 특징',
-        counselorTitle: '내마음의 영양제',
+        clientTitle: '이고그램',
+        counselorTitle: '오케이그램',
         client: mind.strength,
         counselor: mind.caution,
       },

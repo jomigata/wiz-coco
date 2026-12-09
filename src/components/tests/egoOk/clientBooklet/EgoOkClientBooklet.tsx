@@ -176,7 +176,7 @@ const PRINT_CSS = `
 .ego-client-book .dual em { display: block; font-style: normal; font-size: 0.68rem; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 0.25rem; }
 .ego-client-book .for-client em { color: #fb7185; }
 .ego-client-book .for-counsel em { color: #7dd3fc; }
-.ego-client-book .dual p { margin: 0; font-size: 0.84rem; line-height: 1.5; }
+.ego-client-book .dual p { margin: 0; font-size: 0.84rem; line-height: 1.5; word-break: keep-all; }
 .ego-client-book .stack { margin: 0 0 0.75rem; }
 .ego-client-book .stack-row { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: 0.4rem; align-items: center; margin: 0.35rem 0; font-size: 0.78rem; }
 .ego-client-book .stack-track { display: flex; height: 0.7rem; border-radius: 999px; overflow: hidden; background: var(--track); }
