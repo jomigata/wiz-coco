@@ -50,6 +50,10 @@ function bandRange(status: ValidityScaleStatus): [number, number] {
 
 export type ValidityApplicationGuideKind = 'normal' | 'caution' | 'invalid' | 'retest';
 
+/** 타당도 상단·판정 안내 공통 — 네 지표 중 무효 시 재검사 */
+export const VALIDITY_ANY_INVALID_RETEST_NOTICE =
+  '성실도·바람직성·현실감·일관성 네 지표 중 하나라도 무효이면, 종합 판정과 관계없이 재검사를 권합니다.';
+
 /** 최상단 — 정상·주의·무효 검사 적용 요약 */
 export const VALIDITY_STATUS_APPLICATION_ITEMS: readonly {
   kind: ValidityApplicationGuideKind;
@@ -77,7 +81,7 @@ export const VALIDITY_STATUS_APPLICATION_ITEMS: readonly {
   },
   {
     kind: 'retest',
-    body: '성실도·바람직성·현실감·일관성 네 지표 중 하나라도 무효이면, 종합 판정과 관계없이 재검사를 권합니다.',
+    body: VALIDITY_ANY_INVALID_RETEST_NOTICE,
   },
 ] as const;
 

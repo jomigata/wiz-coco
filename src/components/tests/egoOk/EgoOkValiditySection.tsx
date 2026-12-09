@@ -7,6 +7,7 @@ import {
   buildValidityScaleDisplayRows,
   VALIDITY_STATUS_APPLICATION_ITEMS,
   validityOverallBlurb,
+  VALIDITY_ANY_INVALID_RETEST_NOTICE,
   type ValidityEvidencePart,
   type ValidityEvidenceTone,
   type ValidityScaleEvidenceBlock,
@@ -176,6 +177,9 @@ function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
           </span>
         </p>
         <p className="text-sm leading-relaxed text-slate-300">{validityOverallBlurb(validity)}</p>
+        <p className="text-sm leading-relaxed text-slate-400 [word-break:keep-all]">
+          - {VALIDITY_ANY_INVALID_RETEST_NOTICE}
+        </p>
       </div>
     </div>
   );
