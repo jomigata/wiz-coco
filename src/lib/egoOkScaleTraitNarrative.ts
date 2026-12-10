@@ -134,38 +134,137 @@ export function scaleDisplayMiddle(scaleId: EgoScaleId): string {
   return `${scaleId} · ${name}`;
 }
 
-/** 척도별 특징 카드 · 개요 — 척도 고유 특성(고정) */
-const EGO_SCALE_CHARACTERISTICS: Record<EgoScaleId, readonly string[]> = {
+type EgoScaleOverviewStaticBlock = { title: string; lines: readonly string[] };
+
+/** 상담사 관심 축 — 척도별 고정 달락(3~4개) */
+const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewStaticBlock[]> = {
   CP: [
-    '교류분석 이고그램의 「비판적 부모」— 가치·규범·책임·원칙을 담당합니다.',
-    '스스로와 타인에게 기준을 세우고 질서·통제·도덕적 판단을 하려는 에너지입니다.',
-    '긍정(CP+)은 성취·책임·규범, 부정(CP−)은 비판·통제·경직 쪽으로 읽습니다.',
+    {
+      title: '척도 의미 · 상담 초점',
+      lines: [
+        '비판적 부모(CP)는 가치·규범·책임·도덕을 대표하는 부모 자아입니다.',
+        '내담자가 스스로와 타인에게 어떤 「기준」을 요구하는지, 비판·통제가 관계·일상에 어떻게 스며드는지 봅니다.',
+        '「옳고 그름」「해야 한다」는 메시지가 자기에게만인지, 타인에게도 강하게 전달되는지 구분합니다.',
+      ],
+    },
+    {
+      title: '긍정(CP+) · 부정(CP−) 읽기',
+      lines: [
+        'CP+: 목표·책임·원칙·규범·완결성 — 건설적 자기관리·신뢰·시민의식 쪽입니다.',
+        'CP−: 비판·통제·경직·방어·분노 — 권위·간섭·수용 거부·좌절 시 폭발 쪽입니다.',
+        '합산 CP는 두 극의 조합이며, 한 극이 뚜렷하면 그쪽 문항·경험을 먼저 탐색합니다.',
+      ],
+    },
+    {
+      title: '연계 척도 · 관계 단서',
+      lines: [
+        'CP↑·NP↓: 엄격·여유 부족, 돌봄·인정이 약해 보일 수 있습니다.',
+        'CP↑·FC↑: 규범과 충동·자유 사이 긴장 — 감정 폭발·무책임 행동과 함께 볼 수 있습니다.',
+        'CP↑·AC↑: 순응 뒤 억누른 반동·폭발, 또는 과도한 자기비판으로 이어질 수 있습니다.',
+      ],
+    },
   ],
   NP: [
-    '「양육적 부모」— 돌봄·공감·격려·보호·헌신을 담당합니다.',
-    '타인을 인정하고 감정적으로 지지하려는 따뜻한 부모 자아입니다.',
-    '긍정(NP+)은 배려·원조, 부정(NP−)은 방임·냉정·인정 부족 쪽으로 해석합니다.',
+    {
+      title: '척도 의미 · 상담 초점',
+      lines: [
+        '양육적 부모(NP)는 돌봄·공감·격려·보호·헌신을 담당합니다.',
+        '타인을 인정하고 정서적으로 지지하는 능력, 거절·경계 설정의 어려움을 함께 봅니다.',
+      ],
+    },
+    {
+      title: '긍정(NP+) · 부정(NP−) 읽기',
+      lines: [
+        'NP+: 배려·원조·온화·헌신 — 관계를 따뜻하게 유지하려는 면입니다.',
+        'NP−: 방임·냉정·인정 부족 — 감정 거리두기·돌봄 회피로 읽힐 수 있습니다.',
+      ],
+    },
+    {
+      title: '연계 척도 · 관계 단서',
+      lines: [
+        'NP↑·CP↑: 「잔소리+과보호」처럼 보이거나, 기준이 높은데 돌봄도 과할 수 있습니다.',
+        'NP↑·AC↑: 타인 눈치·순응과 헌신이 겹쳐 소진·공허감을 만드는 패턴을 의심합니다.',
+      ],
+    },
   ],
   A: [
-    '「성인 자아」— 이성·합리·판단·계획·사실 수집을 담당합니다.',
-    '감정과 충동 사이에서 균형 잡힌 문제 해결을 시도하는 면입니다.',
-    '긍정(A+)은 결단·경청·합리, 부정(A−)은 일관성 부족·즉흥 쪽으로 읽습니다.',
+    {
+      title: '척도 의미 · 상담 초점',
+      lines: [
+        '성인 자아(A)는 이성·합리·판단·계획·사실 수집을 담당합니다.',
+        '감정·충동과 얼마나 분리해 문제를 풀려 하는지, 판단의 일관성·신뢰를 봅니다.',
+      ],
+    },
+    {
+      title: '긍정(A+) · 부정(A−) 읽기',
+      lines: [
+        'A+: 경청·합리·결단·계획 — 사실 기반 문제 해결 쪽입니다.',
+        'A−: 일관성 부족·즉흥·주관 — 그때그때 반응·신뢰 저하로 연결될 수 있습니다.',
+      ],
+    },
+    {
+      title: '연계 척도 · 관계 단서',
+      lines: [
+        'A↑·FC↓: 일·논리 쪽으로만 치우쳐 관계·놀이·감정이 메말라 보일 수 있습니다.',
+        'A↓·FC↑: 충동·감정 주도에 판단이 휘둘릴 수 있습니다.',
+      ],
+    },
   ],
   FC: [
-    '「자유로운 아이」— 창의·직감·놀이·자발·감정 표현을 담당합니다.',
-    '새로움·즐거움·희노애락을 드러내는 개방적 에너지입니다.',
-    '긍정(FC+)은 개방·창조, 부정(FC−)은 억압·폐쇄·충동·무책임 쪽으로 해석합니다.',
+    {
+      title: '척도 의미 · 상담 초점',
+      lines: [
+        '자유로운 아이(FC)는 창의·직감·놀이·자발·감정 표현을 담당합니다.',
+        '즐거움·새로움에 대한 개방성, 충동·자기중심과의 경계를 봅니다.',
+      ],
+    },
+    {
+      title: '긍정(FC+) · 부정(FC−) 읽기',
+      lines: [
+        'FC+: 개방·창조·적극·직감 — 활력·유머·창의 쪽입니다.',
+        'FC−: 억압·폐쇄·무책임 충동 — 스트레스 누적·반동 행동과 연결해 볼 수 있습니다.',
+      ],
+    },
+    {
+      title: '연계 척도 · 관계 단서',
+      lines: [
+        'FC↑·CP↑: 통제와 자유의 충돌, 규칙 위반·감정 폭발을 점검합니다.',
+        'FC↓·AC↑: 순응·억압 뒤 우울·신체화·은근한 반항이 있을 수 있습니다.',
+      ],
+    },
   ],
   AC: [
-    '「순응하는 아이」— 협조·타협·규칙 준수·타인 기대에 맞춤을 담당합니다.',
-    '관계를 유지하려 감정을 억누르거나 맞추려는 「착한 아이」 면입니다.',
-    '긍정(AC+)은 협력·경청, 부정(AC−)은 죄책감·자기비하·불안 쪽으로 읽습니다.',
+    {
+      title: '척도 의미 · 상담 초점',
+      lines: [
+        '순응하는 아이(AC)는 협조·타협·규칙 준수·타인 기대 부응을 담당합니다.',
+        '「착한 아이」 역할, 죄책감·자기비하, 말하지 못한 욕구불만·불안을 봅니다.',
+      ],
+    },
+    {
+      title: '긍정(AC+) · 부정(AC−) 읽기',
+      lines: [
+        'AC+: 협력·경청·규칙 준수 — 관계 조율·팀워크 쪽입니다.',
+        'AC−: 죄책감·자기속박·열등감·적대 — 내적 압박·과민으로 읽힐 수 있습니다.',
+      ],
+    },
+    {
+      title: '연계 척도 · 관계 단서',
+      lines: [
+        'AC↑·CP↑: 억누른 순응 + 엄격한 초자아 — 참다 터지는 패턴을 의심합니다.',
+        'AC↓·FC↑: 자기중심·규칙 경시와 함께 사회성·협조 이슈를 봅니다.',
+      ],
+    },
   ],
 };
 
+export type EgoScaleOverviewBlock = {
+  title: string;
+  lines: string[];
+};
+
 export type EgoScaleOverviewContent = {
-  characteristics: string[];
-  watchPoints: string[];
+  blocks: EgoScaleOverviewBlock[];
 };
 
 /** 척도별 특징 탭 · 개요(척도 특성 + 이번 검사 눈여겨볼 포인트) */
@@ -176,19 +275,25 @@ export function buildEgoScaleOverviewContent(
   posItemNos: readonly number[],
   negItemNos: readonly number[],
 ): EgoScaleOverviewContent {
-  const characteristics = [...EGO_SCALE_CHARACTERISTICS[scaleId]];
-  const watchPoints: string[] = [];
+  const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => ({
+    title: b.title,
+    lines: [...b.lines],
+  }));
+
+  const sessionLines: string[] = [];
   const seen = new Set<string>();
 
   const band = plus243StageBand(entry.tier.stage);
   const manualRole = band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak';
   const manual = buildManualNineStageInsight(scaleId, scale.raw, manualRole);
+  const posTier = egoSubscaleRawToPlus243Tier(scale.positiveRaw);
+  const negTier = egoSubscaleRawToPlus243Tier(scale.negativeRaw);
 
-  pushUnique(watchPoints, seen, formatCurrentStageLeadIn(entry.tier));
+  pushUnique(sessionLines, seen, formatCurrentStageLeadIn(entry.tier));
   pushUnique(
-    watchPoints,
+    sessionLines,
     seen,
-    `척도 합 ${scale.raw}점 · 243+ ${entry.tier.label}(${entry.tier.stage}단계) · 에너지 ${plus243StageBandLabel(band)}.`,
+    `합 ${scale.raw}점 · 243+ ${entry.tier.label}(${entry.tier.stage}단계) · ${plus243StageBandLabel(band)} · 긍 ${plus243TierToAscii(posTier)} / 부 ${plus243TierToAscii(negTier)}.`,
   );
 
   const pos = scale.positiveRaw;
@@ -196,27 +301,32 @@ export function buildEgoScaleOverviewContent(
   const posPct = Math.round((pos / 25) * 100);
   const negPct = Math.round((neg / 25) * 100);
   if (posPct > negPct + 8) {
-    pushUnique(watchPoints, seen, `긍정 응답(${posPct}%)이 부정(${negPct}%)보다 두드러져 건설적·밝은 면을 먼저 살펴보세요.`);
+    pushUnique(sessionLines, seen, `긍정(${posPct}%)이 부정(${negPct}%)보다 큼 — 건설적·밝은 극성을 먼저 탐색합니다.`);
   } else if (negPct > posPct + 8) {
-    pushUnique(watchPoints, seen, `부정 응답(${negPct}%)이 긍정(${posPct}%)보다 높아 주의·비판·제약 쪽 자아상을 점검해 보세요.`);
+    pushUnique(sessionLines, seen, `부정(${negPct}%)이 긍정(${posPct}%)보다 큼 — 주의·비판·제약 극성을 먼저 탐색합니다.`);
   } else {
-    pushUnique(watchPoints, seen, `긍정·부정이 비슷해(${posPct}% / ${negPct}%) 양면을 함께 다루는 것이 좋습니다.`);
+    pushUnique(sessionLines, seen, `긍·부 비율이 비슷함(${posPct}% / ${negPct}%) — 양 극성을 함께 다룹니다.`);
   }
 
-  pushUnique(watchPoints, seen, manual.trait);
-  if (manual.strengths[0]) pushUnique(watchPoints, seen, `강점: ${manual.strengths[0]}`);
-  if (manual.cautions[0]) pushUnique(watchPoints, seen, `주의: ${manual.cautions[0]}`);
+  pushUnique(sessionLines, seen, manual.trait);
+  if (manual.strengths[0]) pushUnique(sessionLines, seen, `강점 활용: ${manual.strengths[0]}`);
+  if (manual.cautions[0]) pushUnique(sessionLines, seen, `주의·개입: ${manual.cautions[0]}`);
 
   for (const hint of buildPlus243StageGuidance(scaleId, entry.tier.stage).slice(0, 1)) {
-    pushUnique(watchPoints, seen, hint);
+    pushUnique(sessionLines, seen, hint);
   }
 
   const posCrit = aggregateScaleCriteria(posItemNos);
   const negCrit = aggregateScaleCriteria(negItemNos);
   const tip = posCrit.tipLines[0] ?? negCrit.tipLines[0];
-  if (tip) pushUnique(watchPoints, seen, `활용: ${tip}`);
+  if (tip) pushUnique(sessionLines, seen, `문항 기준 활용: ${tip}`);
 
-  return { characteristics, watchPoints: watchPoints.slice(0, 6) };
+  blocks.push({
+    title: '이번 검사 · 눈여겨볼 포인트',
+    lines: sessionLines.slice(0, 7),
+  });
+
+  return { blocks };
 }
 
 export { EGO_SCALE_PATTERN_ORDER };

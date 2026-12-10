@@ -344,17 +344,24 @@ function EgoScalePoster({
         <div className="space-y-5">
           <section>
             <PosterSectionTitle no="01" ko="개요" en="Abstract" />
-            <ul className="list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
-              {overview.characteristics.map((line) => (
-                <li key={line}>{line}</li>
+            <div className="space-y-4">
+              {overview.blocks.map((block) => (
+                <div key={block.title}>
+                  <p
+                    className={`text-[12px] font-bold tracking-wide ${
+                      block.title.includes('이번 검사') ? 'text-amber-300/95' : 'text-sky-300/95'
+                    }`}
+                  >
+                    {block.title}
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
+                    {block.lines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
-            <p className="mt-4 text-[12px] font-bold tracking-wide text-amber-300/95">눈여겨볼 포인트</p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-200">
-              {overview.watchPoints.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
+            </div>
           </section>
 
           <section>
