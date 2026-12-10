@@ -19,7 +19,6 @@ import {
 } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
-  Bar,
   Line,
   XAxis,
   YAxis,
@@ -76,6 +75,11 @@ type KtaaChartTheme = {
   frame: string;
   egoNeg: string;
   egoPos: string;
+  /** 이고 막대 세로 그라데이션 (하단 부정 → 상단 긍정) */
+  egoGrad: { bottom: string; warm: string; cool: string; top: string };
+  egoBarTrack: string;
+  /** 부정·긍정 경계 희미한 구분선 */
+  egoSplitLine: string;
   egoBoxStroke: string;
   egoBoxFill: string;
   egoBoxText: string;
@@ -118,6 +122,14 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   frame: '#64748b',
   egoNeg: EGO_NEG_COLOR,
   egoPos: EGO_POS_COLOR,
+  egoGrad: {
+    bottom: '#f5e8d6',
+    warm: '#ecc89a',
+    cool: '#9fd0e8',
+    top: '#b8e2f4',
+  },
+  egoBarTrack: 'rgb(45 50 59 / 0.12)',
+  egoSplitLine: 'rgb(120 113 108 / 0.55)',
   egoBoxStroke: KTAA_INFographic.skyDeep,
   egoBoxFill: KTAA_INFographic.indigo,
   egoBoxText: '#ffffff',
@@ -128,10 +140,10 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   dotStroke: KTAA_INFographic.mintDeep,
   segNegText: '#78350f',
   segNegStroke: '#fffbeb',
-  segNegBg: 'rgb(249 180 62 / 0.28)',
+  segNegBg: 'rgb(249 180 62 / 0.2)',
   segPosText: '#0c4a6e',
   segPosStroke: '#f0f9ff',
-  segPosBg: 'rgb(92 201 245 / 0.28)',
+  segPosBg: 'rgb(92 201 245 / 0.2)',
   recommended: RECOMMENDED_LINE_COLOR,
 };
 
@@ -166,6 +178,14 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   frame: 'rgb(203 213 225 / 0.45)',
   egoNeg: KTAA_INFographic.goldenrod,
   egoPos: KTAA_INFographic.sky,
+  egoGrad: {
+    bottom: '#6d5644',
+    warm: '#9a7d5e',
+    cool: '#5f849c',
+    top: '#8ebfd6',
+  },
+  egoBarTrack: 'rgb(15 23 42 / 0.35)',
+  egoSplitLine: 'rgb(168 162 158 / 0.45)',
   egoBoxStroke: KTAA_INFographic.sky,
   egoBoxFill: KTAA_INFographic.indigo,
   egoBoxText: '#ffffff',
@@ -176,10 +196,10 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   dotStroke: KTAA_INFographic.mint,
   segNegText: '#fffbeb',
   segNegStroke: '#92400e',
-  segNegBg: 'rgb(249 180 62 / 0.35)',
+  segNegBg: 'rgb(0 0 0 / 0.22)',
   segPosText: '#ecfeff',
   segPosStroke: '#0e7490',
-  segPosBg: 'rgb(92 201 245 / 0.32)',
+  segPosBg: 'rgb(0 0 0 / 0.22)',
   recommended: KTAA_INFographic.indigoSoft,
 };
 
@@ -834,6 +854,97 @@ function createKtaaOkEgoSumLabels(chartData: ChartRow[], theme: KtaaChartTheme) 
   };
 }
 
+function egoBarGradientId(rowId: string) {
+  return `ktaa-ego-grad-${rowId}`;
+}
+
+function createKtaaEgoGradientBars(chartData: ChartRow[], theme: KtaaChartTheme, barSize: number) {
+  const barRx = 5;
+  const blendSpan = 0.14;
+
+  return function KtaaEgoGradientBars(props: PlotBackgroundProps) {
+    const { offset, yAxisMap } = props;
+    if (!offset?.width || !yAxisMap) return null;
+    const yScale = Object.values(yAxisMap)[0]?.scale;
+    if (!yScale) return null;
+
+    const { left, width } = offset;
+    const colW = width / COLUMN_ORDER.length;
+    const yBase = yScale(0);
+
+    return (
+      <g>
+        <defs>
+          {chartData.map((row) => {
+            const total = row.egoTotal;
+            const ratio = total > 0 ? row.egoNegative / total : 0;
+            const mid = ratio * 100;
+            const { bottom, warm, cool, top } = theme.egoGrad;
+            const gradId = egoBarGradientId(row.id);
+            return (
+              <linearGradient key={gradId} id={gradId} x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor={bottom} />
+                <stop offset={`${Math.max(0, mid - blendSpan * 100)}%`} stopColor={warm} />
+                <stop offset={`${Math.min(100, mid + blendSpan * 100)}%`} stopColor={cool} />
+                <stop offset="100%" stopColor={top} />
+              </linearGradient>
+            );
+          })}
+        </defs>
+        {chartData.map((row) => {
+          if (row.egoTotal <= 0) return null;
+          const colIndex = COLUMN_ORDER.indexOf(row.id);
+          if (colIndex < 0) return null;
+          const cx = left + colIndex * colW + colW / 2;
+          const barW = Math.min(barSize, colW * 0.78);
+          const x = cx - barW / 2;
+          const yTop = yScale(row.egoTotal);
+          const h = Math.max(0, yBase - yTop);
+          if (h < 1) return null;
+          const gradId = egoBarGradientId(row.id);
+          const ySplit = yScale(row.egoNegative);
+          const showSplit = row.egoNegative > 0 && row.egoPositive > 0;
+
+          return (
+            <g key={`ego-bar-${row.id}`}>
+              <rect
+                x={x}
+                y={yTop}
+                width={barW}
+                height={h}
+                rx={barRx}
+                fill={theme.egoBarTrack}
+                opacity={0.55}
+              />
+              <rect
+                x={x}
+                y={yTop}
+                width={barW}
+                height={h}
+                rx={barRx}
+                fill={`url(#${gradId})`}
+                opacity={0.94}
+              />
+              {showSplit ? (
+                <line
+                  x1={x + 3}
+                  x2={x + barW - 3}
+                  y1={ySplit}
+                  y2={ySplit}
+                  stroke={theme.egoSplitLine}
+                  strokeWidth={1}
+                  strokeDasharray="3 4"
+                  strokeLinecap="round"
+                />
+              ) : null}
+            </g>
+          );
+        })}
+      </g>
+    );
+  };
+}
+
 function createOkLineDot(theme: KtaaChartTheme) {
   return function OkLineDot(props: { cx?: number; cy?: number; payload?: ChartRow }) {
     const { cx, cy, payload } = props;
@@ -1000,6 +1111,10 @@ export default function EgoOkKtaaCompositeChart({
     okLineFcAc: col.id === 'FC' || col.id === 'AC' ? col.okLine : null,
   }));
 
+  const EgoGradientBarsLayer = useMemo(
+    () => createKtaaEgoGradientBars(data, theme, barSize),
+    [data, theme, barSize],
+  );
   const OkEgoSumLabelsLayer = useMemo(() => createKtaaOkEgoSumLabels(data, theme), [data, theme]);
   const EgoSegmentLabelsLayer = useMemo(() => createKtaaEgoSegmentLabels(data, theme), [data, theme]);
 
@@ -1057,8 +1172,7 @@ export default function EgoOkKtaaCompositeChart({
               height={0}
               padding={{ left: 0, right: 0 }}
             />
-            <Bar dataKey="egoNegative" stackId="ego" fill={theme.egoNeg} barSize={barSize} radius={[0, 0, 4, 4]} />
-            <Bar dataKey="egoPositive" stackId="ego" fill={theme.egoPos} barSize={barSize} radius={[5, 5, 0, 0]} />
+            <Customized component={EgoGradientBarsLayer} />
             <Line
               type="linear"
               dataKey="okLineCpNp"
