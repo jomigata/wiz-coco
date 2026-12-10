@@ -29,14 +29,31 @@ import {
   Customized,
 } from 'recharts';
 
-/** 이고 막대 — 배경 구역보다 살짝만 밝은 채도 낮은 톤 */
-const EGO_NEG_COLOR = '#c4895a';
-const EGO_POS_COLOR = '#7da3bc';
-const EGO_TOTAL_BOX_STROKE = '#0284c7';
-const OK_LINE_COLOR = '#d32f2f';
+/**
+ * 이고-오케이 그램 · 다크 인포그래픽 팔레트 (Statistics Graph Finance Chart 톤)
+ * charcoal + goldenrod / sky / mint / indigo
+ */
+const KTAA_INFographic = {
+  charcoal: '#2D323B',
+  charcoalMid: '#363d48',
+  charcoalBlue: '#2c3f52',
+  charcoalWarm: '#403845',
+  goldenrod: '#F9B43E',
+  goldenrodDeep: '#c98528',
+  mint: '#52C48E',
+  mintDeep: '#3a9d6a',
+  sky: '#5CC9F5',
+  skyDeep: '#2e9fc9',
+  indigo: '#4B59D4',
+  indigoSoft: '#8b96ee',
+} as const;
+
+const EGO_NEG_COLOR = KTAA_INFographic.goldenrod;
+const EGO_POS_COLOR = KTAA_INFographic.sky;
+const OK_LINE_COLOR = KTAA_INFographic.mint;
 /** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
 const PLUS243_RECOMMENDED_Y = plus243RecommendedRawRange();
-const RECOMMENDED_LINE_COLOR = '#f472b6';
+const RECOMMENDED_LINE_COLOR = KTAA_INFographic.indigoSoft;
 
 type KtaaChartTone = 'light' | 'dark';
 
@@ -65,6 +82,8 @@ type KtaaChartTheme = {
   ok: string;
   okBoxFill: string;
   okBoxText: string;
+  /** 오케이 라인 점 속 채움(속 빈 원) */
+  dotFill: string;
   dotStroke: string;
   segNegText: string;
   segNegStroke: string;
@@ -76,11 +95,13 @@ type KtaaChartTheme = {
 };
 
 const KTAA_THEME_LIGHT: KtaaChartTheme = {
-  shell: 'overflow-hidden rounded-xl border border-sky-200 bg-white text-gray-900 shadow-inner',
-  header: 'border-b border-sky-100 bg-gradient-to-r from-sky-50 to-white px-4 py-3',
-  title: 'text-sm font-bold text-sky-900',
-  legendMuted: 'text-gray-600',
-  legendChip: 'rounded-sm bg-gray-200/90 px-1.5 py-0.5 font-medium text-gray-700',
+  shell:
+    'overflow-hidden rounded-xl border border-slate-200/90 bg-white text-gray-900 shadow-[0_8px_30px_rgb(45_50_59_/_0.08)]',
+  header:
+    'border-b border-slate-100 bg-gradient-to-r from-[#eef9fe] via-white to-[#fff9ed] px-4 py-3',
+  title: 'text-sm font-bold text-[#c98528] sm:text-base',
+  legendMuted: 'text-slate-600',
+  legendChip: 'rounded-md bg-slate-100/90 px-1.5 py-0.5 font-medium text-slate-700 ring-1 ring-slate-200/80',
   trait:
     'flex items-center justify-center px-0.5 text-center text-[10px] font-semibold leading-tight text-gray-700 sm:text-xs',
   traitCompact:
@@ -89,71 +110,77 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   dividerCompact: 'border-r border-slate-400/70',
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
-    'mx-4 mb-5 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white to-sky-50/80 px-4 py-3.5 text-[11px] leading-relaxed text-gray-800 shadow-sm sm:text-xs',
-  /** C(하)만 B(백색)와 구분 · B·A는 기존 톤 */
-  zone: { bottom: '#c8e3f4', middle: '#ffffff', top: '#f5d6d6' },
-  grid: '#cbd5e1',
-  axisTick: '#64748b',
+    'mx-4 mb-5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-[#f4fbff] via-white to-[#fffbf3] px-4 py-3.5 text-[11px] leading-relaxed text-slate-800 shadow-sm sm:text-xs',
+  zone: { bottom: '#d8f1fc', middle: '#f8fafc', top: '#fcefd8' },
+  grid: '#e2e8f0',
+  axisTick: '#475569',
   axisLine: '#94a3b8',
   frame: '#64748b',
   egoNeg: EGO_NEG_COLOR,
   egoPos: EGO_POS_COLOR,
-  egoBoxStroke: '#0284c7',
-  egoBoxFill: '#bae6fd',
-  egoBoxText: '#0c4a6e',
+  egoBoxStroke: KTAA_INFographic.skyDeep,
+  egoBoxFill: KTAA_INFographic.indigo,
+  egoBoxText: '#ffffff',
   ok: OK_LINE_COLOR,
-  okBoxFill: '#fed7aa',
-  okBoxText: '#9a3412',
-  dotStroke: '#ffffff',
-  segNegText: '#431407',
-  segNegStroke: '#fff7ed',
-  segNegBg: 'rgb(255 247 237 / 0.92)',
+  okBoxFill: KTAA_INFographic.goldenrodDeep,
+  okBoxText: '#ffffff',
+  dotFill: '#ffffff',
+  dotStroke: KTAA_INFographic.mintDeep,
+  segNegText: '#78350f',
+  segNegStroke: '#fffbeb',
+  segNegBg: 'rgb(249 180 62 / 0.28)',
   segPosText: '#0c4a6e',
   segPosStroke: '#f0f9ff',
-  segPosBg: 'rgb(240 249 255 / 0.9)',
+  segPosBg: 'rgb(92 201 245 / 0.28)',
   recommended: RECOMMENDED_LINE_COLOR,
 };
 
-/** 상담사 리포트 — 다크 베이스 + 전체 톤 살짝 끌어올림 (C·B·A 구간 포함) */
+/** 상담사 리포트 — charcoal 베이스 + 인포그래픽 액센트 */
 const KTAA_THEME_DARK: KtaaChartTheme = {
   shell:
-    'overflow-hidden rounded-xl border border-indigo-200/22 bg-[#141c2e] text-slate-100 shadow-lg shadow-black/30 ring-1 ring-white/[0.06]',
+    'overflow-hidden rounded-xl border border-white/[0.1] bg-[#2D323B] text-slate-50 shadow-[0_12px_40px_rgb(0_0_0_/_0.35)] ring-1 ring-white/[0.05]',
   header:
-    'border-b border-white/[0.12] bg-gradient-to-r from-indigo-900/75 via-slate-800/90 to-[#141c2e] px-4 py-3',
-  title: 'text-sm font-bold text-indigo-50 sm:text-base',
-  legendMuted: 'text-slate-300',
+    'border-b border-white/[0.1] bg-gradient-to-r from-[#4B59D4]/30 via-[#363d48] to-[#2D323B] px-4 py-3',
+  title: 'text-sm font-bold text-[#F9B43E] sm:text-base tracking-tight',
+  legendMuted: 'text-slate-200',
   legendChip:
-    'rounded-sm bg-white/[0.12] px-1.5 py-0.5 font-medium text-slate-100 ring-1 ring-white/20',
+    'rounded-md bg-white/[0.08] px-1.5 py-0.5 font-medium text-slate-100 ring-1 ring-white/15',
   trait:
     'flex items-center justify-center px-0.5 text-center text-[10px] font-semibold leading-tight text-slate-100 sm:text-xs',
   traitCompact:
     'flex items-center justify-center px-px text-center text-[7px] font-semibold leading-[1.15] text-slate-100 sm:text-[8px]',
   divider: 'border-r-2 border-slate-400/50',
   dividerCompact: 'border-r border-slate-400/40',
-  codeBadge: 'rounded border border-sky-300/45 bg-slate-800/75 font-bold',
+  codeBadge:
+    'rounded-md border border-[#5CC9F5]/50 bg-white/[0.06] font-bold text-[#5CC9F5]',
   footer:
-    'mx-4 mb-5 rounded-2xl border border-white/[0.12] bg-gradient-to-br from-indigo-900/40 via-[#1c2640] to-[#141c2e]/30 px-4 py-3.5 text-[11px] leading-relaxed text-slate-200 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)] sm:px-5 sm:text-xs',
-  zone: { bottom: '#13425f', middle: '#354153', top: '#55404a' },
-  grid: 'rgb(226 232 240 / 0.22)',
-  axisTick: '#e8eef5',
-  axisLine: '#7c8a9e',
-  frame: '#a8b4c4',
-  egoNeg: '#a07858',
-  egoPos: '#5f7a8e',
-  egoBoxStroke: '#5eb8e8',
-  egoBoxFill: '#0f6d9c',
-  egoBoxText: '#f8fafc',
-  ok: '#f48aa0',
-  okBoxFill: '#d4622e',
-  okBoxText: '#fff7ed',
-  dotStroke: '#fff1f2',
-  segNegText: '#fff7ed',
-  segNegStroke: '#57321a',
-  segNegBg: 'rgb(130 72 38 / 0.82)',
-  segPosText: '#f0f9ff',
-  segPosStroke: '#134e6f',
-  segPosBg: 'rgb(15 109 156 / 0.82)',
-  recommended: '#f9b4d4',
+    'mx-4 mb-5 rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#4B59D4]/20 via-[#363d48] to-[#2D323B] px-4 py-3.5 text-[11px] leading-relaxed text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.07)] sm:px-5 sm:text-xs',
+  zone: {
+    bottom: KTAA_INFographic.charcoalBlue,
+    middle: KTAA_INFographic.charcoalMid,
+    top: KTAA_INFographic.charcoalWarm,
+  },
+  grid: 'rgb(255 255 255 / 0.1)',
+  axisTick: '#f1f5f9',
+  axisLine: 'rgb(148 163 184 / 0.55)',
+  frame: 'rgb(203 213 225 / 0.45)',
+  egoNeg: KTAA_INFographic.goldenrod,
+  egoPos: KTAA_INFographic.sky,
+  egoBoxStroke: KTAA_INFographic.sky,
+  egoBoxFill: KTAA_INFographic.indigo,
+  egoBoxText: '#ffffff',
+  ok: KTAA_INFographic.mint,
+  okBoxFill: KTAA_INFographic.goldenrodDeep,
+  okBoxText: '#ffffff',
+  dotFill: KTAA_INFographic.charcoal,
+  dotStroke: KTAA_INFographic.mint,
+  segNegText: '#fffbeb',
+  segNegStroke: '#92400e',
+  segNegBg: 'rgb(249 180 62 / 0.35)',
+  segPosText: '#ecfeff',
+  segPosStroke: '#0e7490',
+  segPosBg: 'rgb(92 201 245 / 0.32)',
+  recommended: KTAA_INFographic.indigoSoft,
 };
 
 function ktaaChartTheme(tone: KtaaChartTone): KtaaChartTheme {
@@ -170,7 +197,9 @@ function CompositeChartRecommendedLegend({
 }) {
   const dark = tone === 'dark';
   const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
-  const rowBullet = dark ? 'text-[11px] font-bold text-indigo-200/95' : 'text-[11px] font-bold text-sky-600/90';
+  const rowBullet = dark
+    ? 'text-[11px] font-bold text-[#52C48E]'
+    : 'text-[11px] font-bold text-[#4B59D4]';
   const colon = dark ? 'text-slate-400' : 'text-slate-400';
   const sentenceTitle = dark
     ? 'text-[13px] font-medium leading-relaxed text-slate-100'
@@ -218,7 +247,7 @@ function CompositeChartRecommendedLegend({
           style={{ borderBottom: `2px dashed ${theme.recommended}` }}
           aria-hidden
         />
-        <span className={sentenceBody}>분홍 점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
+        <span className={sentenceBody}>점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
       </p>
     </div>
   );
@@ -727,7 +756,7 @@ function SumLabelBox({
         y={rect.y}
         width={rect.w}
         height={SUM_LABEL_BOX_H}
-        rx={2}
+        rx={5}
         fill={boxFill}
         stroke={stroke}
         strokeWidth={strokeWidth}
@@ -811,7 +840,14 @@ function createOkLineDot(theme: KtaaChartTheme) {
     const hasOk = payload?.okLineCpNp != null || payload?.okLineFcAc != null;
     if (cx == null || cy == null || !hasOk) return null;
     return (
-      <circle cx={cx} cy={cy} r={OK_DOT_R} fill={theme.ok} stroke={theme.dotStroke} strokeWidth={2} />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={OK_DOT_R}
+        fill={theme.dotFill}
+        stroke={theme.ok}
+        strokeWidth={2.5}
+      />
     );
   };
 }
@@ -1021,8 +1057,8 @@ export default function EgoOkKtaaCompositeChart({
               height={0}
               padding={{ left: 0, right: 0 }}
             />
-            <Bar dataKey="egoNegative" stackId="ego" fill={theme.egoNeg} barSize={barSize} radius={[0, 0, 0, 0]} />
-            <Bar dataKey="egoPositive" stackId="ego" fill={theme.egoPos} barSize={barSize} radius={[2, 2, 0, 0]} />
+            <Bar dataKey="egoNegative" stackId="ego" fill={theme.egoNeg} barSize={barSize} radius={[0, 0, 4, 4]} />
+            <Bar dataKey="egoPositive" stackId="ego" fill={theme.egoPos} barSize={barSize} radius={[5, 5, 0, 0]} />
             <Line
               type="linear"
               dataKey="okLineCpNp"

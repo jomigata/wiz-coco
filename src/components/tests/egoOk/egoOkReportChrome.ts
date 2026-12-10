@@ -18,7 +18,7 @@ export const EGO_OK_REPORT_TAB_PREVIEW =
 
 /** 바깥 사각 테두리 없음 */
 export const EGO_OK_REPORT_PANEL_OUTER =
-  'overflow-hidden rounded-xl bg-gradient-to-b from-[#1a2438]/96 via-[#121a2a] to-[#0d121c] shadow-[0_8px_32px_rgba(0,0,0,0.38)] ring-1 ring-white/[0.06]';
+  'overflow-hidden rounded-xl bg-gradient-to-b from-[#363d48]/98 via-[#2D323B] to-[#252a32] shadow-[0_8px_32px_rgba(0,0,0,0.38)] ring-1 ring-white/[0.06]';
 
 export const EGO_OK_REPORT_PANEL_SCROLL =
   'ego-ok-report-panel-scroll bg-[radial-gradient(ellipse_120%_80%_at_50%_0%,rgba(255,255,255,0.055),transparent_55%)]';
