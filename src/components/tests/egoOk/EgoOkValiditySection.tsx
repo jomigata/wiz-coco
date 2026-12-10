@@ -123,7 +123,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
                   aria-expanded={open}
                   onClick={() => setDetailId(open ? null : row.id)}
                 >
-                  상세보기→
+                  상세보기 {open ? '▲' : '▼'}
                 </button>
               </div>
               {open ? (
