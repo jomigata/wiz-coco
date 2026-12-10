@@ -114,45 +114,46 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   recommended: RECOMMENDED_LINE_COLOR,
 };
 
-/** 상담사 리포트 기본 — 어두운 패널 위의 C(하)·B(중)·A(상) 구간 */
+/** 상담사 리포트 — 다크 베이스 + 전체 톤 살짝 끌어올림 (C·B·A 구간 포함) */
 const KTAA_THEME_DARK: KtaaChartTheme = {
   shell:
-    'overflow-hidden rounded-xl border border-indigo-300/25 bg-[#0c1222] text-slate-100 shadow-lg shadow-black/40',
-  header: 'border-b border-white/10 bg-gradient-to-r from-indigo-950/90 via-slate-900 to-[#0c1222] px-4 py-3',
-  title: 'text-sm font-bold text-indigo-100 sm:text-base',
-  legendMuted: 'text-slate-400',
-  legendChip: 'rounded-sm bg-white/10 px-1.5 py-0.5 font-medium text-slate-100 ring-1 ring-white/15',
+    'overflow-hidden rounded-xl border border-indigo-200/22 bg-[#141c2e] text-slate-100 shadow-lg shadow-black/30 ring-1 ring-white/[0.06]',
+  header:
+    'border-b border-white/[0.12] bg-gradient-to-r from-indigo-900/75 via-slate-800/90 to-[#141c2e] px-4 py-3',
+  title: 'text-sm font-bold text-indigo-50 sm:text-base',
+  legendMuted: 'text-slate-300',
+  legendChip:
+    'rounded-sm bg-white/[0.12] px-1.5 py-0.5 font-medium text-slate-100 ring-1 ring-white/20',
   trait:
     'flex items-center justify-center px-0.5 text-center text-[10px] font-semibold leading-tight text-slate-100 sm:text-xs',
   traitCompact:
     'flex items-center justify-center px-px text-center text-[7px] font-semibold leading-[1.15] text-slate-100 sm:text-[8px]',
-  divider: 'border-r-2 border-slate-400/55',
-  dividerCompact: 'border-r border-slate-400/45',
-  codeBadge: 'rounded border border-sky-400/55 bg-slate-950/70 font-bold',
+  divider: 'border-r-2 border-slate-400/50',
+  dividerCompact: 'border-r border-slate-400/40',
+  codeBadge: 'rounded border border-sky-300/45 bg-slate-800/75 font-bold',
   footer:
-    'mx-4 mb-5 rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-950/55 via-[#12182c] to-transparent px-4 py-3.5 text-[11px] leading-relaxed text-slate-300 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] sm:px-5 sm:text-xs',
-  /** C(하)만 B와 대비 강화 · B·A는 기존 톤 */
-  zone: { bottom: '#0a2f4a', middle: '#2a3548', top: '#4a2d38' },
-  grid: 'rgb(226 232 240 / 0.16)',
-  axisTick: '#e2e8f0',
-  axisLine: '#64748b',
-  frame: '#94a3b8',
-  egoNeg: '#8f6349',
-  egoPos: '#4a6578',
-  egoBoxStroke: '#38bdf8',
-  egoBoxFill: '#0369a1',
-  egoBoxText: '#f0f9ff',
-  ok: '#fb7185',
-  okBoxFill: '#c2410c',
+    'mx-4 mb-5 rounded-2xl border border-white/[0.12] bg-gradient-to-br from-indigo-900/40 via-[#1c2640] to-[#141c2e]/30 px-4 py-3.5 text-[11px] leading-relaxed text-slate-200 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)] sm:px-5 sm:text-xs',
+  zone: { bottom: '#13425f', middle: '#354153', top: '#55404a' },
+  grid: 'rgb(226 232 240 / 0.22)',
+  axisTick: '#e8eef5',
+  axisLine: '#7c8a9e',
+  frame: '#a8b4c4',
+  egoNeg: '#a07858',
+  egoPos: '#5f7a8e',
+  egoBoxStroke: '#5eb8e8',
+  egoBoxFill: '#0f6d9c',
+  egoBoxText: '#f8fafc',
+  ok: '#f48aa0',
+  okBoxFill: '#d4622e',
   okBoxText: '#fff7ed',
   dotStroke: '#fff1f2',
   segNegText: '#fff7ed',
-  segNegStroke: '#431407',
-  segNegBg: 'rgb(120 53 15 / 0.88)',
+  segNegStroke: '#57321a',
+  segNegBg: 'rgb(130 72 38 / 0.82)',
   segPosText: '#f0f9ff',
-  segPosStroke: '#0c4a6e',
-  segPosBg: 'rgb(3 105 161 / 0.88)',
-  recommended: '#f9a8d4',
+  segPosStroke: '#134e6f',
+  segPosBg: 'rgb(15 109 156 / 0.82)',
+  recommended: '#f9b4d4',
 };
 
 function ktaaChartTheme(tone: KtaaChartTone): KtaaChartTheme {
@@ -169,8 +170,8 @@ function CompositeChartRecommendedLegend({
 }) {
   const dark = tone === 'dark';
   const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
-  const rowBullet = dark ? 'text-[11px] font-bold text-indigo-300/90' : 'text-[11px] font-bold text-sky-600/90';
-  const colon = dark ? 'text-slate-500' : 'text-slate-400';
+  const rowBullet = dark ? 'text-[11px] font-bold text-indigo-200/95' : 'text-[11px] font-bold text-sky-600/90';
+  const colon = dark ? 'text-slate-400' : 'text-slate-400';
   const sentenceTitle = dark
     ? 'text-[13px] font-medium leading-relaxed text-slate-100'
     : 'text-[13px] font-medium leading-relaxed text-slate-800';

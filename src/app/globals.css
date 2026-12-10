@@ -327,6 +327,30 @@ html.hide-global-scroll-button .global-scroll-button {
   background: rgb(37 99 235);
 }
 
+/* 이고-오케이 상담 리포트 스크롤 패널 — 다크 트랙 + 살짝 밝은 thumb */
+.ego-ok-report-panel-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(100 116 139 / 0.55) rgb(30 41 59 / 0.72);
+}
+
+.ego-ok-report-panel-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.ego-ok-report-panel-scroll::-webkit-scrollbar-track {
+  background: rgb(30 41 59 / 0.72);
+  border-radius: 4px;
+}
+
+.ego-ok-report-panel-scroll::-webkit-scrollbar-thumb {
+  background: rgb(100 116 139 / 0.55);
+  border-radius: 4px;
+}
+
+.ego-ok-report-panel-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(148 163 184 / 0.65);
+}
+
 /* Auto-scroll dropdown with hidden scrollbar */
 .auto-scroll-dropdown {
   scrollbar-width: none; /* Firefox */

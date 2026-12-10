@@ -2,7 +2,7 @@
 
 /** 상·하 얇은 구분선 · 다크 네이비 바 */
 export const EGO_OK_REPORT_TAB_BAR =
-  'border-y border-white/[0.12] bg-[#070b12]/95 shadow-[0_8px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl';
+  'border-y border-white/[0.14] bg-[#0c111c]/92 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl';
 
 /** 선택 탭 — 좌→우 은은한 하이라이트 그라데이션 */
 export const EGO_OK_REPORT_TAB_ACTIVE =
@@ -18,7 +18,7 @@ export const EGO_OK_REPORT_TAB_PREVIEW =
 
 /** 바깥 사각 테두리 없음 */
 export const EGO_OK_REPORT_PANEL_OUTER =
-  'overflow-hidden rounded-xl bg-gradient-to-b from-[#141c2e]/95 via-[#0a0f18] to-[#060910] shadow-[0_8px_32px_rgba(0,0,0,0.45)]';
+  'overflow-hidden rounded-xl bg-gradient-to-b from-[#1a2438]/96 via-[#121a2a] to-[#0d121c] shadow-[0_8px_32px_rgba(0,0,0,0.38)] ring-1 ring-white/[0.06]';
 
 export const EGO_OK_REPORT_PANEL_SCROLL =
-  'bg-[radial-gradient(ellipse_120%_80%_at_50%_0%,rgba(255,255,255,0.035),transparent_55%)]';
+  'ego-ok-report-panel-scroll bg-[radial-gradient(ellipse_120%_80%_at_50%_0%,rgba(255,255,255,0.055),transparent_55%)]';
