@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   Pattern243PlusCode,
+  PLUS243_CODE_LETTER_GAP_CLASS,
   Plus243LetterStageGlyph,
 } from '@/components/tests/egoOk/Plus243Display';
 import {
@@ -263,10 +264,6 @@ function CompositeChartRecommendedLegend({
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
-  const tierLetterClass = dark
-    ? 'text-[13px] font-semibold leading-none text-slate-100'
-    : 'text-[13px] font-semibold leading-none text-slate-800';
-
   return (
     <div className={`space-y-2.5 ${theme.legendMuted}`}>
       <p className={row}>
@@ -300,22 +297,29 @@ function CompositeChartRecommendedLegend({
           style={{ borderBottom: `2px dashed ${theme.recommended}` }}
           aria-hidden
         />
-        <span className={`inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5 ${sentenceBody}`}>
+        <span className={`inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 ${sentenceBody}`}>
           <span>점선은 243+ 패턴의 권장구간</span>
-          <Plus243LetterStageGlyph
-            tier={PLUS243_RECOMMENDED_TIER_UPPER}
-            exponentSize="sm"
-            letterClassName={tierLetterClass}
-            exponentOnDarkPanel={dark}
-          />
-          <span aria-hidden>·</span>
-          <Plus243LetterStageGlyph
-            tier={PLUS243_RECOMMENDED_TIER_LOWER}
-            exponentSize="sm"
-            letterClassName={tierLetterClass}
-            exponentOnDarkPanel={dark}
-          />
-          <span>상·하한선 입니다</span>
+          <span className={plusValueWrap} aria-label="B 플러스, B 마이너스">
+            <span
+              className={`inline-flex w-max flex-nowrap items-center ${PLUS243_CODE_LETTER_GAP_CLASS} translate-y-0.5`}
+            >
+              <Plus243LetterStageGlyph
+                tier={PLUS243_RECOMMENDED_TIER_UPPER}
+                exponentSize="sm"
+                colorLetterByStage
+                letterClassName={plusLetter}
+                exponentOnDarkPanel={dark}
+              />
+              <Plus243LetterStageGlyph
+                tier={PLUS243_RECOMMENDED_TIER_LOWER}
+                exponentSize="sm"
+                colorLetterByStage
+                letterClassName={plusLetter}
+                exponentOnDarkPanel={dark}
+              />
+            </span>
+          </span>
+          <span>상·하한선입니다</span>
         </span>
       </p>
     </div>
