@@ -309,7 +309,7 @@ export function buildEgoScaleOverviewContent(
   pushUnique(
     sessionLines,
     seen,
-    `현재 ${entry.tier.stage}단계 - ${letter} · 합 ${scale.raw}점 - ${letter}`,
+    `현재 ${entry.tier.stage}단계 - ${letter} · 합 ${scale.raw}점`,
   );
 
   const pos = scale.positiveRaw;
