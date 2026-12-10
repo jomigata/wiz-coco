@@ -19,7 +19,6 @@ import {
 } from '@/lib/egoOkScoring';
 import {
   ComposedChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -129,7 +128,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
     top: '#b8e2f4',
   },
   egoBarTrack: 'rgb(45 50 59 / 0.12)',
-  egoSplitLine: 'rgb(120 113 108 / 0.55)',
+  egoSplitLine: 'rgb(87 80 72 / 0.88)',
   egoBoxStroke: KTAA_INFographic.skyDeep,
   egoBoxFill: KTAA_INFographic.indigo,
   egoBoxText: '#ffffff',
@@ -185,7 +184,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
     top: '#8ebfd6',
   },
   egoBarTrack: 'rgb(15 23 42 / 0.35)',
-  egoSplitLine: 'rgb(168 162 158 / 0.45)',
+  egoSplitLine: 'rgb(186 176 164 / 0.82)',
   egoBoxStroke: KTAA_INFographic.sky,
   egoBoxFill: KTAA_INFographic.indigo,
   egoBoxText: '#ffffff',
@@ -858,6 +857,84 @@ function egoBarGradientId(rowId: string) {
   return `ktaa-ego-grad-${rowId}`;
 }
 
+/** 막대·오케이 점 동일 열 중심 (Recharts Line X와 어긋나는 문제 방지) */
+function ktaaColumnLayout(
+  plotLeft: number,
+  plotWidth: number,
+  colIndex: number,
+  barSize: number,
+): { cx: number; barW: number; x: number } {
+  const colW = plotWidth / COLUMN_ORDER.length;
+  const cx = plotLeft + colIndex * colW + colW / 2;
+  const barW = Math.min(barSize, colW * 0.78);
+  return { cx, barW, x: cx - barW / 2 };
+}
+
+function createKtaaOkGramOverlay(chartData: ChartRow[], theme: KtaaChartTheme, barSize: number, compact: boolean) {
+  const strokeW = compact ? 2 : 3;
+
+  return function KtaaOkGramOverlay(props: PlotBackgroundProps) {
+    const { offset, yAxisMap } = props;
+    if (!offset?.width || !yAxisMap) return null;
+    const yScale = Object.values(yAxisMap)[0]?.scale;
+    if (!yScale) return null;
+
+    const { left, width } = offset;
+
+    const segment = (ids: readonly ('CP' | 'NP' | 'A' | 'FC' | 'AC')[], valueKey: 'okLineCpNp' | 'okLineFcAc') => {
+      const pts: { cx: number; cy: number }[] = [];
+      for (const id of ids) {
+        const row = chartData.find((r) => r.id === id);
+        const v = row?.[valueKey];
+        if (row == null || v == null) continue;
+        const colIndex = COLUMN_ORDER.indexOf(id);
+        if (colIndex < 0) continue;
+        const { cx } = ktaaColumnLayout(left, width, colIndex, barSize);
+        pts.push({ cx, cy: yScale(v) });
+      }
+      return pts;
+    };
+
+    const cpNp = segment(['CP', 'NP'], 'okLineCpNp');
+    const fcAc = segment(['FC', 'AC'], 'okLineFcAc');
+
+    const polyline = (pts: { cx: number; cy: number }[], key: string) =>
+      pts.length >= 2 ? (
+        <polyline
+          key={key}
+          points={pts.map((p) => `${p.cx},${p.cy}`).join(' ')}
+          fill="none"
+          stroke={theme.ok}
+          strokeWidth={strokeW}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      ) : null;
+
+    const dots = (pts: { cx: number; cy: number }[], keyPrefix: string) =>
+      pts.map((p, i) => (
+        <circle
+          key={`${keyPrefix}-dot-${i}`}
+          cx={p.cx}
+          cy={p.cy}
+          r={OK_DOT_R}
+          fill={theme.dotFill}
+          stroke={theme.ok}
+          strokeWidth={2.5}
+        />
+      ));
+
+    return (
+      <g>
+        {polyline(cpNp, 'ok-cp-np')}
+        {polyline(fcAc, 'ok-fc-ac')}
+        {dots(cpNp, 'ok-cp-np')}
+        {dots(fcAc, 'ok-fc-ac')}
+      </g>
+    );
+  };
+}
+
 function createKtaaEgoGradientBars(chartData: ChartRow[], theme: KtaaChartTheme, barSize: number) {
   const barRx = 5;
   const blendSpan = 0.14;
@@ -869,7 +946,6 @@ function createKtaaEgoGradientBars(chartData: ChartRow[], theme: KtaaChartTheme,
     if (!yScale) return null;
 
     const { left, width } = offset;
-    const colW = width / COLUMN_ORDER.length;
     const yBase = yScale(0);
 
     return (
@@ -895,9 +971,7 @@ function createKtaaEgoGradientBars(chartData: ChartRow[], theme: KtaaChartTheme,
           if (row.egoTotal <= 0) return null;
           const colIndex = COLUMN_ORDER.indexOf(row.id);
           if (colIndex < 0) return null;
-          const cx = left + colIndex * colW + colW / 2;
-          const barW = Math.min(barSize, colW * 0.78);
-          const x = cx - barW / 2;
+          const { cx, barW, x } = ktaaColumnLayout(left, width, colIndex, barSize);
           const yTop = yScale(row.egoTotal);
           const h = Math.max(0, yBase - yTop);
           if (h < 1) return null;
@@ -932,8 +1006,8 @@ function createKtaaEgoGradientBars(chartData: ChartRow[], theme: KtaaChartTheme,
                   y1={ySplit}
                   y2={ySplit}
                   stroke={theme.egoSplitLine}
-                  strokeWidth={1}
-                  strokeDasharray="3 4"
+                  strokeWidth={1.35}
+                  strokeDasharray="5 3"
                   strokeLinecap="round"
                 />
               ) : null}
@@ -941,24 +1015,6 @@ function createKtaaEgoGradientBars(chartData: ChartRow[], theme: KtaaChartTheme,
           );
         })}
       </g>
-    );
-  };
-}
-
-function createOkLineDot(theme: KtaaChartTheme) {
-  return function OkLineDot(props: { cx?: number; cy?: number; payload?: ChartRow }) {
-    const { cx, cy, payload } = props;
-    const hasOk = payload?.okLineCpNp != null || payload?.okLineFcAc != null;
-    if (cx == null || cy == null || !hasOk) return null;
-    return (
-      <circle
-        cx={cx}
-        cy={cy}
-        r={OK_DOT_R}
-        fill={theme.dotFill}
-        stroke={theme.ok}
-        strokeWidth={2.5}
-      />
     );
   };
 }
@@ -1095,7 +1151,6 @@ export default function EgoOkKtaaCompositeChart({
     [backgroundGender, theme],
   );
   const PlotFrameLayer = useMemo(() => createKtaaPlotFrameBorder(theme), [theme]);
-  const OkDot = useMemo(() => createOkLineDot(theme), [theme]);
   const recommendedLine = {
     stroke: theme.recommended,
     strokeDasharray: '7 5',
@@ -1114,6 +1169,10 @@ export default function EgoOkKtaaCompositeChart({
   const EgoGradientBarsLayer = useMemo(
     () => createKtaaEgoGradientBars(data, theme, barSize),
     [data, theme, barSize],
+  );
+  const OkGramOverlayLayer = useMemo(
+    () => createKtaaOkGramOverlay(data, theme, barSize, compact),
+    [data, theme, barSize, compact],
   );
   const OkEgoSumLabelsLayer = useMemo(() => createKtaaOkEgoSumLabels(data, theme), [data, theme]);
   const EgoSegmentLabelsLayer = useMemo(() => createKtaaEgoSegmentLabels(data, theme), [data, theme]);
@@ -1173,26 +1232,7 @@ export default function EgoOkKtaaCompositeChart({
               padding={{ left: 0, right: 0 }}
             />
             <Customized component={EgoGradientBarsLayer} />
-            <Line
-              type="linear"
-              dataKey="okLineCpNp"
-              stroke={theme.ok}
-              strokeWidth={compact ? 2 : 3}
-              dot={<OkDot />}
-              activeDot={false}
-              connectNulls={false}
-              isAnimationActive={false}
-            />
-            <Line
-              type="linear"
-              dataKey="okLineFcAc"
-              stroke={theme.ok}
-              strokeWidth={compact ? 2 : 3}
-              dot={<OkDot />}
-              activeDot={false}
-              connectNulls={false}
-              isAnimationActive={false}
-            />
+            <Customized component={OkGramOverlayLayer} />
             <Customized component={PlotFrameLayer} />
             <Customized component={OkEgoSumLabelsLayer} />
             <Customized component={EgoSegmentLabelsLayer} />
