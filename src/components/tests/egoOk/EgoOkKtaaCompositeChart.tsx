@@ -29,8 +29,9 @@ import {
   Customized,
 } from 'recharts';
 
-const EGO_NEG_COLOR = '#e8954a';
-const EGO_POS_COLOR = '#9cc9e8';
+/** 이고 막대 — 배경 구역보다 살짝만 밝은 채도 낮은 톤 */
+const EGO_NEG_COLOR = '#c4895a';
+const EGO_POS_COLOR = '#7da3bc';
 const EGO_TOTAL_BOX_STROKE = '#0284c7';
 const OK_LINE_COLOR = '#d32f2f';
 /** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
@@ -136,8 +137,8 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   axisTick: '#e2e8f0',
   axisLine: '#64748b',
   frame: '#94a3b8',
-  egoNeg: '#fb923c',
-  egoPos: '#7dd3fc',
+  egoNeg: '#8f6349',
+  egoPos: '#4a6578',
   egoBoxStroke: '#38bdf8',
   egoBoxFill: '#0369a1',
   egoBoxText: '#f0f9ff',
