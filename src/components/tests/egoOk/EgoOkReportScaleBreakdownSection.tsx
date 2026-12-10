@@ -1,8 +1,7 @@
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
-import type { EgoOkReport } from '@/lib/egoOkScoring';
-import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
+import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
 import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
@@ -10,10 +9,14 @@ import {
   plus243StageBand,
   plus243StageBandLabel,
   type Plus243Letter,
+  type Plus243ScaleEntry,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
-import { buildManualNineStageInsight } from '@/lib/egogramManualNineStage';
+import {
+  buildManualNineStageInsight,
+  type ManualNineStageInsight,
+} from '@/lib/egogramManualNineStage';
 import {
   buildEgoScaleOverviewContent,
   buildOkPairTraitBullets,
@@ -312,35 +315,56 @@ function StageMarkerChart({ stage }: { stage: number }) {
   );
 }
 
-function CompositionDonut({ pos, neg }: { pos: number; neg: number }) {
-  const total = Math.max(1, pos + neg);
-  const posShare = (pos / total) * 100;
+function ScaleOutcomeNarrative({
+  scaleId,
+  name,
+  scale,
+  entry,
+  manual,
+}: {
+  scaleId: EgoScaleId;
+  name: string;
+  scale: EgoOkScaleScore;
+  entry: Plus243ScaleEntry;
+  manual: ManualNineStageInsight;
+}) {
+  const summaryLead =
+    manual.strengths[0] ?? `${name} 합 ${scale.raw}점 · 243+ ${entry.tier.label} (${entry.tier.stage}단계).`;
+  const cautionLead =
+    manual.cautions[0] ?? `${name}의 긍정·부정 균형을 상담에서 함께 확인합니다.`;
+  const extraStrengths = manual.strengths.slice(1, 3);
+  const extraCautions = manual.cautions.slice(1, 3);
+
   return (
-    <div className="flex items-center gap-4">
-      <div
-        className="relative h-28 w-28 shrink-0 rounded-full"
-        style={{ background: `conic-gradient(#38bdf8 0 ${posShare}%, #818cf8 ${posShare}% 100%)` }}
-        role="img"
-        aria-label={`긍정 ${Math.round(posShare)}%, 부정 ${Math.round(100 - posShare)}%`}
-      >
-        <div className="absolute inset-[22%] flex items-center justify-center rounded-full bg-[#070d18] text-center">
-          <span className="text-[11px] font-bold leading-tight text-slate-300">
-            합
-            <br />
-            {pos + neg}
-          </span>
-        </div>
+    <div className="space-y-4 px-1">
+      <p className="text-[12px] leading-relaxed text-slate-400">
+        {scaleId} · 243+ {entry.tier.label} · {entry.tier.stage}단계 · 척도 합 {scale.raw}점
+      </p>
+      <div>
+        <p className="text-[11px] font-bold tracking-wide text-sky-300">결과 요약</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{summaryLead}</p>
+        {extraStrengths.length > 0 ? (
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-slate-400">
+            {extraStrengths.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
-      <ul className="space-y-1.5 text-xs text-slate-300">
-        <li className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
-          긍정 {Math.round(posShare)}%
-        </li>
-        <li className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" />
-          부정 {Math.round(100 - posShare)}%
-        </li>
-      </ul>
+      <div>
+        <p className="text-[11px] font-bold tracking-wide text-sky-300">시사점</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{cautionLead}</p>
+        {extraCautions.length > 0 ? (
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-slate-400">
+            {extraCautions.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      {manual.trait ? (
+        <p className="border-t border-white/10 pt-3 text-[12px] leading-relaxed text-slate-400">{manual.trait}</p>
+      ) : null}
     </div>
   );
 }
@@ -354,10 +378,8 @@ function EgoScalePoster({
   scaleId: EgoScaleId;
   report: EgoOkReport;
 }) {
-  const nav = useEgoOkReportTabNav();
   const scale = report.egogram.find((s) => s.id === scaleId)!;
   const entry = report.pattern243Plus.byScale[scaleId];
-  const tabNo = egoOkReportSectionNumber('egogram');
   const name = EGO_ENERGY_DISPLAY_NAMES[scaleId];
   const band = plus243StageBand(entry.tier.stage);
   const manual = buildManualNineStageInsight(
@@ -454,35 +476,16 @@ function EgoScalePoster({
             <ResultsVisCard title="그림 1. 긍정·부정 원점수 (만점 25)">
               <PosNegBarChartPlot pos={scale.positiveRaw} neg={scale.negativeRaw} />
             </ResultsVisCard>
-            <ResultsVisCard title="그림 3. 합계 구성 (%)">
-              <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
+            <ResultsVisCard title="04 · 결과 요약 · 시사점">
+              <ScaleOutcomeNarrative
+                scaleId={scaleId}
+                name={name}
+                scale={scale}
+                entry={entry}
+                manual={manual}
+              />
             </ResultsVisCard>
           </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-lg bg-white/[0.03] px-3 py-3 ring-1 ring-white/10">
-              <p className="text-xs font-bold text-sky-300">결과 요약</p>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
-                {manual.strengths[0] ?? `${name} 합 ${scale.raw}점, 243+ ${entry.tier.label}.`}
-              </p>
-            </div>
-            <div className="rounded-lg bg-white/[0.03] px-3 py-3 ring-1 ring-white/10">
-              <p className="text-xs font-bold text-sky-300">시사점</p>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
-                {manual.cautions[0] ?? `${name}의 긍정·부정 균형을 상담에서 함께 확인합니다.`}
-              </p>
-            </div>
-          </div>
-
-          {nav && tabNo != null ? (
-            <button
-              type="button"
-              onClick={() => nav.selectTab('egogram')}
-              className="mt-3 text-xs font-semibold text-sky-300 hover:text-sky-200"
-            >
-              → {formatEgoOkSectionTitle(tabNo, '이고그램')} 상세
-            </button>
-          ) : null}
         </div>
       </div>
     </article>
