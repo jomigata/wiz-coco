@@ -476,10 +476,7 @@ function EgoScalePoster({
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
-            <ResultsVisCard title="그림 1. 긍정·부정 구성 (%)" balance>
-              <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
-            </ResultsVisCard>
-            <ResultsVisCard title="04 · 결과 요약 · 시사점">
+            <ResultsVisCard title="04 · 결과 요약 · 시사점" balance>
               <ScaleOutcomeNarrative
                 scaleId={scaleId}
                 name={name}
@@ -487,6 +484,9 @@ function EgoScalePoster({
                 entry={entry}
                 manual={manual}
               />
+            </ResultsVisCard>
+            <ResultsVisCard title="그림 1. 긍정·부정 구성 (%)" balance>
+              <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
             </ResultsVisCard>
           </div>
         </div>
