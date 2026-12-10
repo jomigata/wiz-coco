@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
@@ -169,8 +169,32 @@ function KpiTile({ label, value, unit }: { label: string; value: string; unit?: 
 const RESULTS_VIS_TITLE =
   'bg-white/[0.03] px-3 py-2 text-xs font-bold leading-snug text-slate-200';
 const RESULTS_VIS_RULE = 'mx-3 border-b border-white/15';
-/** 그림 1 축(하단 border)과 표 1 헤더 행 중심을 맞추는 플롯 높이 */
-const POS_NEG_PLOT_H = 'h-36';
+
+function ResultsVisCard({
+  title,
+  children,
+  balance = false,
+}: {
+  title: string;
+  children: ReactNode;
+  balance?: boolean;
+}) {
+  return (
+    <div className="overflow-hidden rounded-lg ring-1 ring-white/10">
+      <p className={RESULTS_VIS_TITLE}>{title}</p>
+      <div className={RESULTS_VIS_RULE} />
+      <div
+        className={
+          balance
+            ? 'flex min-h-[11rem] flex-col justify-center pt-2 pb-3'
+            : 'pt-2 pb-3'
+        }
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function PosNegBarChartPlot({ pos, neg }: { pos: number; neg: number }) {
   const max = 25;
@@ -180,9 +204,7 @@ function PosNegBarChartPlot({ pos, neg }: { pos: number; neg: number }) {
   ];
   return (
     <>
-      <div
-        className={`flex ${POS_NEG_PLOT_H} items-end gap-6 border-b border-l border-white/15 px-4 pb-3.5 pt-2`}
-      >
+      <div className="flex h-36 items-end gap-6 border-b border-l border-white/15 px-4 pb-2 pt-2">
         {bars.map((bar) => (
           <div key={bar.label} className="flex flex-1 flex-col items-center justify-end gap-1">
             <span className="text-xs font-bold tabular-nums text-slate-200">{bar.value}</span>
@@ -226,88 +248,39 @@ function PosNegCompareTable({
   posPct: number;
   negPct: number;
 }) {
-  const head = (
-    <thead className="bg-indigo-600/80 text-[11px] text-white">
-      <tr>
-        <th className="px-2 py-1.5 font-semibold">구분</th>
-        <th className="px-2 py-1.5 font-semibold">긍정</th>
-        <th className="px-2 py-1.5 font-semibold">부정</th>
-        <th className="px-2 py-1.5 font-semibold">차이</th>
-      </tr>
-    </thead>
-  );
   return (
-    <>
-      <div className={`flex ${POS_NEG_PLOT_H} flex-col justify-end`}>
-        <table className="w-full table-fixed text-left text-[12px] text-slate-200">
-          {POS_NEG_TABLE_COLS}
-          {head}
-        </table>
-      </div>
-      <table className="w-full table-fixed text-left text-[12px] text-slate-200">
-        {POS_NEG_TABLE_COLS}
-        <tbody>
-          <tr className="border-t border-white/10">
-            <td className="px-2 py-1.5 text-slate-400">원점수</td>
-            <td className="px-2 py-1.5 tabular-nums">{positiveRaw}</td>
-            <td className="px-2 py-1.5 tabular-nums">{negativeRaw}</td>
-            <td className="px-2 py-1.5 tabular-nums">{diff > 0 ? `+${diff}` : diff}</td>
-          </tr>
-          <tr className="border-t border-white/10">
-            <td className="px-2 py-1.5 text-slate-400">비율</td>
-            <td className="px-2 py-1.5 tabular-nums">{pctLabel(posPct)}</td>
-            <td className="px-2 py-1.5 tabular-nums">{pctLabel(negPct)}</td>
-            <td className="px-2 py-1.5 tabular-nums">{pctLabel(posPct - negPct)}</td>
-          </tr>
-        </tbody>
-      </table>
-    </>
-  );
-}
-
-function PosNegChartTablePair({
-  positiveRaw,
-  negativeRaw,
-  diff,
-  posPct,
-  negPct,
-}: {
-  positiveRaw: number;
-  negativeRaw: number;
-  diff: number;
-  posPct: number;
-  negPct: number;
-}) {
-  return (
-    <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-start">
-      <div className="overflow-hidden rounded-lg ring-1 ring-white/10">
-        <p className={RESULTS_VIS_TITLE}>그림 1. 긍정·부정 원점수 (만점 25)</p>
-        <div className={RESULTS_VIS_RULE} />
-        <div className="pt-2">
-          <PosNegBarChartPlot pos={positiveRaw} neg={negativeRaw} />
-        </div>
-      </div>
-      <div className="overflow-hidden rounded-lg ring-1 ring-white/10">
-        <p className={RESULTS_VIS_TITLE}>표 1. 긍정·부정 비교</p>
-        <div className={RESULTS_VIS_RULE} />
-        <div className="pt-2">
-          <PosNegCompareTable
-            positiveRaw={positiveRaw}
-            negativeRaw={negativeRaw}
-            diff={diff}
-            posPct={posPct}
-            negPct={negPct}
-          />
-        </div>
-      </div>
-    </div>
+    <table className="w-full table-fixed text-left text-[12px] text-slate-200">
+      {POS_NEG_TABLE_COLS}
+      <thead className="bg-indigo-600/80 text-[11px] text-white">
+        <tr>
+          <th className="px-2 py-1.5 font-semibold">구분</th>
+          <th className="px-2 py-1.5 font-semibold">긍정</th>
+          <th className="px-2 py-1.5 font-semibold">부정</th>
+          <th className="px-2 py-1.5 font-semibold">차이</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr className="border-t border-white/10">
+          <td className="px-2 py-1.5 text-slate-400">원점수</td>
+          <td className="px-2 py-1.5 tabular-nums">{positiveRaw}</td>
+          <td className="px-2 py-1.5 tabular-nums">{negativeRaw}</td>
+          <td className="px-2 py-1.5 tabular-nums">{diff > 0 ? `+${diff}` : diff}</td>
+        </tr>
+        <tr className="border-t border-white/10">
+          <td className="px-2 py-1.5 text-slate-400">비율</td>
+          <td className="px-2 py-1.5 tabular-nums">{pctLabel(posPct)}</td>
+          <td className="px-2 py-1.5 tabular-nums">{pctLabel(negPct)}</td>
+          <td className="px-2 py-1.5 tabular-nums">{pctLabel(posPct - negPct)}</td>
+        </tr>
+      </tbody>
+    </table>
   );
 }
 
 function StageMarkerChart({ stage }: { stage: number }) {
   return (
-    <div>
-      <div className="relative mx-2 mt-6 h-24">
+    <div className="px-1">
+      <div className="relative mx-2 h-24">
         <div className="absolute left-0 right-0 top-8 h-px bg-white/20" />
         <div className="absolute left-[33%] right-[33%] top-8 h-px bg-sky-400/70" />
         <div className="relative flex h-full items-start justify-between">
@@ -335,7 +308,6 @@ function StageMarkerChart({ stage }: { stage: number }) {
           })}
         </div>
       </div>
-      <p className="mt-1 text-center text-[11px] text-slate-500">그림 2. 243+ 단계 (4~6 권장)</p>
     </div>
   );
 }
@@ -463,22 +435,28 @@ function EgoScalePoster({
             <KpiTile label="부정 비율" value={pctLabel(negPct)} />
           </div>
 
-          <PosNegChartTablePair
-            positiveRaw={scale.positiveRaw}
-            negativeRaw={scale.negativeRaw}
-            diff={diff}
-            posPct={posPct}
-            negPct={negPct}
-          />
-
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
+          <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
+            <ResultsVisCard title="그림 2. 243+ 단계 (4~6 권장)" balance>
               <StageMarkerChart stage={entry.tier.stage} />
-            </div>
-            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
-              <p className="mb-3 text-xs font-bold text-slate-200">그림 3. 합계 구성 (%)</p>
+            </ResultsVisCard>
+            <ResultsVisCard title="표 1. 긍정·부정 비교" balance>
+              <PosNegCompareTable
+                positiveRaw={scale.positiveRaw}
+                negativeRaw={scale.negativeRaw}
+                diff={diff}
+                posPct={posPct}
+                negPct={negPct}
+              />
+            </ResultsVisCard>
+          </div>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
+            <ResultsVisCard title="그림 1. 긍정·부정 원점수 (만점 25)">
+              <PosNegBarChartPlot pos={scale.positiveRaw} neg={scale.negativeRaw} />
+            </ResultsVisCard>
+            <ResultsVisCard title="그림 3. 합계 구성 (%)">
               <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
-            </div>
+            </ResultsVisCard>
           </div>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
