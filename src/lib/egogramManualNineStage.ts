@@ -6,6 +6,7 @@ import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import type { Plus243Stage, Plus243Tier } from '@/lib/egogram243Plus';
 import {
   formatCurrentStageLeadIn,
+  formatTraitStageLead,
   isPlus243RecommendedStage,
   plus243StageBand,
   rawScoreToPlus243Tier,
@@ -535,13 +536,11 @@ export function buildManualNineStageInsight(
 ): ManualNineStageInsight {
   const tier = rawScoreToPlus243Tier(raw);
   const block = getManualNineStageBlock(scaleId, tier.stage);
-  const leadIn = stageIntensityNote(tier);
+  const stageLead = formatTraitStageLead(tier);
 
-  let trait = `${leadIn}. ${block.trait}`;
+  let trait = `${stageLead} ${block.trait}`;
   if (role === 'offRange') {
-    trait = `${leadIn}. 권장 구간(4~6단계) 밖입니다. ${block.trait}`;
-  } else if (role === 'inRange') {
-    trait = `${leadIn}. ${block.trait}`;
+    trait = `${stageLead} 권장 구간(4~6단계) 밖입니다. ${block.trait}`;
   }
 
   const measures =

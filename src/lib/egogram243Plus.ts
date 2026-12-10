@@ -235,6 +235,11 @@ export function isPlus243RecommendedRaw(raw: number): boolean {
   return isPlus243RecommendedStage(rawScoreToPlus243Tier(raw).stage);
 }
 
+/** trait·해석 문장 접두 — 예: B-5단계 */
+export function formatTraitStageLead(tier: Plus243Tier): string {
+  return `${tier.letter}-${tier.stage}단계`;
+}
+
 /** 최초 단계 언급(점수 없음) — 권장이면 (권장구간 4~6단계) */
 export function formatCurrentStageLeadIn(tier: Plus243Tier): string {
   const tag = ` · ${tier.label}`;

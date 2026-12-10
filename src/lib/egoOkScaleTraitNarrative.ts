@@ -2,6 +2,7 @@ import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   EGO_SCALE_PATTERN_ORDER,
   formatCurrentStageLeadIn,
+  formatTraitStageLead,
   plus243StageBand,
   plus243StageBandLabel,
   plus243TierToAscii,
@@ -33,7 +34,11 @@ function pushUnique(lines: string[], seen: Set<string>, line: string) {
 /** 요약 첫 줄(현재 N단계 - B) 다음 — 단계 lead-in·척도 접두 중복 제거 */
 function manualTraitLineForOverview(scaleId: EgoScaleId, manual: ManualNineStageInsight): string {
   const lead = formatCurrentStageLeadIn(manual.tier);
+  const stageLead = formatTraitStageLead(manual.tier);
   let text = manual.trait.trim();
+  if (text.startsWith(`${stageLead} `)) {
+    return text;
+  }
   if (text.startsWith(`${lead}. `)) {
     text = text.slice(lead.length + 2);
   } else if (text.startsWith(`${lead}.`)) {
