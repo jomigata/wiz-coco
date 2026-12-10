@@ -48,11 +48,10 @@ const KTAA_INFographic = {
 
 const EGO_NEG_COLOR = KTAA_INFographic.goldenrod;
 const EGO_POS_COLOR = KTAA_INFographic.sky;
-/** 오케이 그램 연결선·점 링 */
-const OK_LINE_COLOR = '#dc2626';
-/** 다크 차트 배경·막대 톤과 맞는 점 내부 */
-const OK_DOT_FILL_DARK = '#544a4f';
-const OK_DOT_FILL_LIGHT = '#fecaca';
+/** 오케이 그램 연결선·점 링 (분홍 → 붉은 톤) */
+const OK_LINE_COLOR = '#e53935';
+/** 점 안쪽 — 순백 유지 */
+const OK_DOT_INNER_FILL = '#ffffff';
 /** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
 const PLUS243_RECOMMENDED_Y = plus243RecommendedRawRange();
 const RECOMMENDED_LINE_COLOR = KTAA_INFographic.indigoSoft;
@@ -139,7 +138,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   ok: OK_LINE_COLOR,
   okBoxFill: KTAA_INFographic.goldenrodDeep,
   okBoxText: '#ffffff',
-  dotFill: OK_DOT_FILL_LIGHT,
+  dotFill: OK_DOT_INNER_FILL,
   dotStroke: OK_LINE_COLOR,
   segNegText: '#78350f',
   segNegStroke: '#fffbeb',
@@ -195,7 +194,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   ok: OK_LINE_COLOR,
   okBoxFill: KTAA_INFographic.goldenrodDeep,
   okBoxText: '#ffffff',
-  dotFill: OK_DOT_FILL_DARK,
+  dotFill: '#ffffff',
   dotStroke: OK_LINE_COLOR,
   segNegText: '#fffbeb',
   segNegStroke: '#92400e',
