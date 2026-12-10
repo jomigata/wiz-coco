@@ -286,14 +286,12 @@ export function buildEgoScaleOverviewContent(
   const band = plus243StageBand(entry.tier.stage);
   const manualRole = band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak';
   const manual = buildManualNineStageInsight(scaleId, scale.raw, manualRole);
-  const posTier = egoSubscaleRawToPlus243Tier(scale.positiveRaw);
-  const negTier = egoSubscaleRawToPlus243Tier(scale.negativeRaw);
+  const letter = entry.tier.letter;
 
-  pushUnique(sessionLines, seen, formatCurrentStageLeadIn(entry.tier));
   pushUnique(
     sessionLines,
     seen,
-    `합 ${scale.raw}점 · 243+ ${entry.tier.label}(${entry.tier.stage}단계) · ${plus243StageBandLabel(band)} · 긍 ${plus243TierToAscii(posTier)} / 부 ${plus243TierToAscii(negTier)}.`,
+    `현재 ${entry.tier.stage}단계 - ${letter} · 합 ${scale.raw}점 - ${letter}`,
   );
 
   const pos = scale.positiveRaw;
@@ -301,11 +299,23 @@ export function buildEgoScaleOverviewContent(
   const posPct = Math.round((pos / 25) * 100);
   const negPct = Math.round((neg / 25) * 100);
   if (posPct > negPct + 8) {
-    pushUnique(sessionLines, seen, `긍정(${posPct}%)이 부정(${negPct}%)보다 큼 — 건설적·밝은 극성을 먼저 탐색합니다.`);
+    pushUnique(
+      sessionLines,
+      seen,
+      `${scaleId}-긍정(${posPct}%)이 ${scaleId}-부정(${negPct}%)보다 큼 — 건설적·밝은 특성을 먼저 탐색합니다.`,
+    );
   } else if (negPct > posPct + 8) {
-    pushUnique(sessionLines, seen, `부정(${negPct}%)이 긍정(${posPct}%)보다 큼 — 주의·비판·제약 극성을 먼저 탐색합니다.`);
+    pushUnique(
+      sessionLines,
+      seen,
+      `${scaleId}-부정(${negPct}%)이 ${scaleId}-긍정(${posPct}%)보다 큼 — 주의·비판·제약 쪽 특성을 먼저 탐색합니다.`,
+    );
   } else {
-    pushUnique(sessionLines, seen, `긍·부 비율이 비슷함(${posPct}% / ${negPct}%) — 양 극성을 함께 다룹니다.`);
+    pushUnique(
+      sessionLines,
+      seen,
+      `${scaleId}-긍정(${posPct}%) / ${scaleId}-부정(${negPct}%) 비율이 비슷함 — 양 특성을 함께 다룹니다.`,
+    );
   }
 
   pushUnique(sessionLines, seen, manual.trait);
