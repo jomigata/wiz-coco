@@ -9,7 +9,6 @@ import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead'
 import {
   plus243StageBand,
   plus243StageBandLabel,
-  plus243TierToAscii,
   type Plus243Letter,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
@@ -18,7 +17,6 @@ import { buildManualNineStageInsight } from '@/lib/egogramManualNineStage';
 import {
   buildEgoScaleOverviewContent,
   buildOkPairTraitBullets,
-  egoSubscaleRawToPlus243Tier,
   EGO_SCALE_PATTERN_ORDER,
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
@@ -283,8 +281,6 @@ function EgoScalePoster({
   const tabNo = egoOkReportSectionNumber('egogram');
   const name = EGO_ENERGY_DISPLAY_NAMES[scaleId];
   const band = plus243StageBand(entry.tier.stage);
-  const posTier = egoSubscaleRawToPlus243Tier(scale.positiveRaw);
-  const negTier = egoSubscaleRawToPlus243Tier(scale.negativeRaw);
   const manual = buildManualNineStageInsight(
     scaleId,
     scale.raw,
@@ -350,10 +346,14 @@ function EgoScalePoster({
         <div>
           <PosterSectionTitle no="04" ko={`${scaleId} 자아 - 결과`} en="Results" />
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <KpiTile
+              label="243+ 단계"
+              value={`${entry.tier.letter} - ${entry.tier.stage}`}
+              unit="단계"
+            />
+            <KpiTile label="척도 합" value={String(scale.raw)} unit="점" />
             <KpiTile label="긍정 비율" value={pctLabel(posPct)} />
             <KpiTile label="부정 비율" value={pctLabel(negPct)} />
-            <KpiTile label="척도 합" value={String(scale.raw)} unit="점" />
-            <KpiTile label="243+ 단계" value={String(entry.tier.stage)} unit="단계" />
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -393,12 +393,6 @@ function EgoScalePoster({
                     <td className="px-2 py-1.5 tabular-nums">{pctLabel(posPct)}</td>
                     <td className="px-2 py-1.5 tabular-nums">{pctLabel(negPct)}</td>
                     <td className="px-2 py-1.5 tabular-nums">{pctLabel(posPct - negPct)}</td>
-                  </tr>
-                  <tr className="border-t border-white/10">
-                    <td className="px-2 py-1.5 text-slate-400">243+</td>
-                    <td className="px-2 py-1.5 font-mono">{plus243TierToAscii(posTier)}</td>
-                    <td className="px-2 py-1.5 font-mono">{plus243TierToAscii(negTier)}</td>
-                    <td className="px-2 py-1.5 font-mono text-sky-300">{entry.tier.label}</td>
                   </tr>
                 </tbody>
               </table>
