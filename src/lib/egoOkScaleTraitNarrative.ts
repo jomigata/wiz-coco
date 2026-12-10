@@ -292,8 +292,6 @@ export function buildEgoScaleOverviewContent(
   scaleId: EgoScaleId,
   scale: EgoOkScaleScore,
   entry: Plus243ScaleEntry,
-  posItemNos: readonly number[],
-  negItemNos: readonly number[],
 ): EgoScaleOverviewContent {
   const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => ({
     title: b.title,
@@ -345,11 +343,6 @@ export function buildEgoScaleOverviewContent(
   for (const hint of buildPlus243StageGuidance(scaleId, entry.tier.stage).slice(0, 1)) {
     pushUnique(sessionLines, seen, hint);
   }
-
-  const posCrit = aggregateScaleCriteria(posItemNos);
-  const negCrit = aggregateScaleCriteria(negItemNos);
-  const tip = posCrit.tipLines[0] ?? negCrit.tipLines[0];
-  if (tip) pushUnique(sessionLines, seen, `문항 기준 활용: ${tip}`);
 
   blocks.push({
     title: '이번 검사 · 눈여겨볼 포인트',

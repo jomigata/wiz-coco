@@ -49,11 +49,6 @@ function pctLabel(pct: number): string {
   return `${rounded}%`.replace(/\.0%$/, '%');
 }
 
-function rowsForScale(rows: PersonalityScaleBreakdownRow[], scaleId: EgoScaleId, pole: 'positive' | 'negative') {
-  const type = `${scaleId.toLowerCase()}_${pole}` as PersonalityScaleBreakdownRow['scaleType'];
-  return rows.find((r) => r.scaleType === type);
-}
-
 function TraitPatternGlyph({ tier }: { tier: Plus243Tier }) {
   const letterClass = PATTERN_LETTER_CLASS[tier.letter];
   return (
@@ -277,18 +272,14 @@ function EgoScalePoster({
   index,
   scaleId,
   report,
-  rows,
 }: {
   index: number;
   scaleId: EgoScaleId;
   report: EgoOkReport;
-  rows: PersonalityScaleBreakdownRow[];
 }) {
   const nav = useEgoOkReportTabNav();
   const scale = report.egogram.find((s) => s.id === scaleId)!;
   const entry = report.pattern243Plus.byScale[scaleId];
-  const posRow = rowsForScale(rows, scaleId, 'positive');
-  const negRow = rowsForScale(rows, scaleId, 'negative');
   const tabNo = egoOkReportSectionNumber('egogram');
   const name = EGO_ENERGY_DISPLAY_NAMES[scaleId];
   const band = plus243StageBand(entry.tier.stage);
@@ -299,19 +290,10 @@ function EgoScalePoster({
     scale.raw,
     band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak',
   );
-  const overview = buildEgoScaleOverviewContent(
-    scaleId,
-    scale,
-    entry,
-    posRow?.itemNos ?? [],
-    negRow?.itemNos ?? [],
-  );
+  const overview = buildEgoScaleOverviewContent(scaleId, scale, entry);
   const posPct = pctOf(scale.positiveRaw, 25);
   const negPct = pctOf(scale.negativeRaw, 25);
   const diff = scale.positiveRaw - scale.negativeRaw;
-  const posItems = posRow?.itemNos.length ?? 0;
-  const negItems = negRow?.itemNos.length ?? 0;
-
   return (
     <article className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10">
       <header className="relative overflow-hidden bg-gradient-to-r from-black via-indigo-950 to-violet-700 px-5 py-5 sm:px-6 sm:py-6">
@@ -363,46 +345,10 @@ function EgoScalePoster({
               ))}
             </div>
           </section>
-
-          <section>
-            <PosterSectionTitle no="02" ko="구성" en="Composition" />
-            <div className="space-y-2">
-              {(
-                [
-                  { k: '긍정', v: `${scale.positiveRaw}/25 · ${plus243TierToAscii(posTier)}` },
-                  { k: '부정', v: `${scale.negativeRaw}/25 · ${plus243TierToAscii(negTier)}` },
-                  { k: '5단계', v: `${scale.fiveLevel} · ${plus243StageBandLabel(band)} 에너지` },
-                ] as const
-              ).map((row) => (
-                <div key={row.k} className="rounded-lg bg-white/[0.04] px-3 py-2 ring-1 ring-white/10">
-                  <p className="text-[11px] font-bold text-sky-300">{row.k}</p>
-                  <p className="mt-0.5 text-[13px] leading-snug text-slate-200">{row.v}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <PosterSectionTitle no="03" ko="근거" en="Basis" />
-            <dl className="space-y-2 text-[13px] text-slate-300">
-              <div>
-                <dt className="font-bold text-white">문항</dt>
-                <dd>긍정 {posItems}문항 · 부정 {negItems}문항</dd>
-              </div>
-              <div>
-                <dt className="font-bold text-white">강점</dt>
-                <dd>{manual.strengths[0] ?? '—'}</dd>
-              </div>
-              <div>
-                <dt className="font-bold text-white">주의</dt>
-                <dd>{manual.cautions[0] ?? '—'}</dd>
-              </div>
-            </dl>
-          </section>
         </div>
 
         <div>
-          <PosterSectionTitle no="04" ko="척도 결과" en="Results" />
+          <PosterSectionTitle no="04" ko={`${scaleId} 자아 - 결과`} en="Results" />
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <KpiTile label="긍정 비율" value={pctLabel(posPct)} />
             <KpiTile label="부정 비율" value={pctLabel(negPct)} />
@@ -592,7 +538,7 @@ export default function EgoOkReportScaleBreakdownSection({
         <SectionHeading pill="이고그램" title="CP · NP · A · FC · AC" />
         <div className="space-y-6">
           {EGO_SCALE_PATTERN_ORDER.map((id, index) => (
-            <EgoScalePoster key={id} index={index} scaleId={id} report={report} rows={rows} />
+            <EgoScalePoster key={id} index={index} scaleId={id} report={report} />
           ))}
         </div>
       </section>
