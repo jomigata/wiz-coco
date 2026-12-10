@@ -4,17 +4,19 @@ import { useMemo } from 'react';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import type { EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
-import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
+import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   plus243StageBand,
   plus243StageBandLabel,
   plus243TierToAscii,
+  type Plus243Letter,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import { buildManualNineStageInsight } from '@/lib/egogramManualNineStage';
 import {
+  buildEgoScaleOverviewContent,
   buildOkPairTraitBullets,
   egoSubscaleRawToPlus243Tier,
   EGO_SCALE_PATTERN_ORDER,
@@ -27,6 +29,12 @@ import {
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
+
+const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
+  A: 'text-pink-400',
+  B: 'text-emerald-400',
+  C: 'text-sky-400',
+};
 
 const REPORT_CARD = 'rounded-2xl bg-white/[0.06] ring-1 ring-white/10';
 const ACCENT_PILL =
@@ -47,13 +55,12 @@ function rowsForScale(rows: PersonalityScaleBreakdownRow[], scaleId: EgoScaleId,
 }
 
 function TraitPatternGlyph({ tier }: { tier: Plus243Tier }) {
+  const letterClass = PATTERN_LETTER_CLASS[tier.letter];
   return (
-    <Plus243LetterStageGlyph
-      tier={tier}
-      exponentSize="lg"
-      colorLetterByStage
-      letterClassName="text-4xl font-black sm:text-5xl"
-    />
+    <span className="inline-flex items-baseline font-mono text-4xl font-black leading-none sm:text-5xl">
+      <span className={letterClass}>{tier.letter}</span>
+      <Plus243StageExponentMark stage={tier.stage} size="lg" />
+    </span>
   );
 }
 
@@ -292,6 +299,13 @@ function EgoScalePoster({
     scale.raw,
     band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak',
   );
+  const overview = buildEgoScaleOverviewContent(
+    scaleId,
+    scale,
+    entry,
+    posRow?.itemNos ?? [],
+    negRow?.itemNos ?? [],
+  );
   const posPct = pctOf(scale.positiveRaw, 25);
   const negPct = pctOf(scale.negativeRaw, 25);
   const diff = scale.positiveRaw - scale.negativeRaw;
@@ -330,7 +344,17 @@ function EgoScalePoster({
         <div className="space-y-5">
           <section>
             <PosterSectionTitle no="01" ko="개요" en="Abstract" />
-            <p className="text-[13px] leading-relaxed text-slate-300">{manual.trait}</p>
+            <ul className="list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
+              {overview.characteristics.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-[12px] font-bold tracking-wide text-amber-300/95">눈여겨볼 포인트</p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-200">
+              {overview.watchPoints.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
           </section>
 
           <section>
