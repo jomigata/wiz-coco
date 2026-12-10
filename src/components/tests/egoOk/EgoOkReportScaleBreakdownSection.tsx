@@ -343,7 +343,7 @@ function EgoScalePoster({
       <div className="grid gap-6 p-4 sm:p-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.35fr)] lg:gap-8">
         <div className="space-y-5">
           <section>
-            <PosterSectionTitle no="01" ko="개요" en="Abstract" />
+            <PosterSectionTitle no="01" ko="요약" en="Summary" />
             <div className="space-y-4">
               {overview.blocks.map((block) => (
                 <div key={block.title}>
