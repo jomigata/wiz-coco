@@ -199,33 +199,36 @@ function ResultsVisCard({
   );
 }
 
-function PosNegBarChartPlot({ pos, neg }: { pos: number; neg: number }) {
-  const max = 25;
-  const bars = [
-    { label: '긍정', value: pos, color: '#38bdf8' },
-    { label: '부정', value: neg, color: '#818cf8' },
-  ];
+function CompositionDonut({ pos, neg }: { pos: number; neg: number }) {
+  const total = Math.max(1, pos + neg);
+  const posShare = (pos / total) * 100;
   return (
-    <>
-      <div className="flex h-36 items-end gap-6 border-b border-l border-white/15 px-4 pb-2 pt-2">
-        {bars.map((bar) => (
-          <div key={bar.label} className="flex flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-xs font-bold tabular-nums text-slate-200">{bar.value}</span>
-            <div
-              className="w-full max-w-[3.25rem] rounded-t-sm"
-              style={{ height: `${Math.max(6, (bar.value / max) * 112)}px`, background: bar.color }}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="mt-1.5 flex gap-6 px-4 pb-3">
-        {bars.map((bar) => (
-          <span key={bar.label} className="flex-1 text-center text-[11px] font-semibold text-slate-400">
-            {bar.label}
+    <div className="flex items-center justify-center gap-4 px-2 sm:justify-start">
+      <div
+        className="relative h-28 w-28 shrink-0 rounded-full"
+        style={{ background: `conic-gradient(#38bdf8 0 ${posShare}%, #818cf8 ${posShare}% 100%)` }}
+        role="img"
+        aria-label={`긍정 ${Math.round(posShare)}%, 부정 ${Math.round(100 - posShare)}%`}
+      >
+        <div className="absolute inset-[22%] flex items-center justify-center rounded-full bg-[#070d18] text-center">
+          <span className="text-[11px] font-bold leading-tight text-slate-300">
+            합
+            <br />
+            {pos + neg}
           </span>
-        ))}
+        </div>
       </div>
-    </>
+      <ul className="space-y-1.5 text-xs text-slate-300">
+        <li className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
+          긍정 {pos}점 · {Math.round(posShare)}%
+        </li>
+        <li className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" />
+          부정 {neg}점 · {Math.round(100 - posShare)}%
+        </li>
+      </ul>
+    </div>
   );
 }
 
@@ -473,8 +476,8 @@ function EgoScalePoster({
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
-            <ResultsVisCard title="그림 1. 긍정·부정 원점수 (만점 25)">
-              <PosNegBarChartPlot pos={scale.positiveRaw} neg={scale.negativeRaw} />
+            <ResultsVisCard title="그림 1. 긍정·부정 구성 (%)" balance>
+              <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
             </ResultsVisCard>
             <ResultsVisCard title="04 · 결과 요약 · 시사점">
               <ScaleOutcomeNarrative
