@@ -9,7 +9,11 @@ import {
   type Plus243ScaleEntry,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
-import { buildManualNineStageInsight, buildPlus243StageGuidance } from '@/lib/egogramManualNineStage';
+import {
+  buildManualNineStageInsight,
+  buildPlus243StageGuidance,
+  type ManualNineStageInsight,
+} from '@/lib/egogramManualNineStage';
 import { aggregateScaleCriteria } from '@/lib/egoOkItemScaleCriteria';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
@@ -24,6 +28,22 @@ function pushUnique(lines: string[], seen: Set<string>, line: string) {
   if (!t || seen.has(t)) return;
   seen.add(t);
   lines.push(t);
+}
+
+/** 요약 첫 줄(현재 N단계 - B) 다음 — 단계 lead-in·척도 접두 중복 제거 */
+function manualTraitLineForOverview(scaleId: EgoScaleId, manual: ManualNineStageInsight): string {
+  const lead = formatCurrentStageLeadIn(manual.tier);
+  let text = manual.trait.trim();
+  if (text.startsWith(`${lead}. `)) {
+    text = text.slice(lead.length + 2);
+  } else if (text.startsWith(`${lead}.`)) {
+    text = text.slice(lead.length + 1).trim();
+  }
+  const scalePrefix = `${scaleId}가 `;
+  if (text.startsWith(scalePrefix)) {
+    text = text.slice(scalePrefix.length);
+  }
+  return text;
 }
 
 export function buildEgoScaleTraitBullets(
@@ -318,7 +338,7 @@ export function buildEgoScaleOverviewContent(
     );
   }
 
-  pushUnique(sessionLines, seen, manual.trait);
+  pushUnique(sessionLines, seen, manualTraitLineForOverview(scaleId, manual));
   if (manual.strengths[0]) pushUnique(sessionLines, seen, `강점 활용: ${manual.strengths[0]}`);
   if (manual.cautions[0]) pushUnique(sessionLines, seen, `주의·개입: ${manual.cautions[0]}`);
 
