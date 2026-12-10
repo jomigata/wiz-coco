@@ -357,19 +357,6 @@ function EgoScalePoster({
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
-              <PosNegBarChart pos={scale.positiveRaw} neg={scale.negativeRaw} />
-            </div>
-            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
-              <StageMarkerChart stage={entry.tier.stage} />
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
-              <p className="mb-3 text-xs font-bold text-slate-200">그림 3. 합계 구성 (%)</p>
-              <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
-            </div>
             <div className="overflow-hidden rounded-lg ring-1 ring-white/10">
               <p className="bg-white/[0.03] px-3 py-2 text-xs font-bold text-slate-200">표 1. 긍정·부정 비교</p>
               <table className="w-full text-left text-[12px] text-slate-200">
@@ -396,6 +383,19 @@ function EgoScalePoster({
                   </tr>
                 </tbody>
               </table>
+            </div>
+            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
+              <StageMarkerChart stage={entry.tier.stage} />
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
+              <p className="mb-3 text-xs font-bold text-slate-200">그림 3. 합계 구성 (%)</p>
+              <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
+            </div>
+            <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/10">
+              <PosNegBarChart pos={scale.positiveRaw} neg={scale.negativeRaw} />
             </div>
           </div>
 
