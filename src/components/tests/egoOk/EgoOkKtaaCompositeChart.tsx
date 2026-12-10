@@ -297,29 +297,31 @@ function CompositeChartRecommendedLegend({
           style={{ borderBottom: `2px dashed ${theme.recommended}` }}
           aria-hidden
         />
-        <span className={`inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 ${sentenceBody}`}>
+        <span className={`inline-flex flex-wrap items-baseline gap-x-1 gap-y-1 ${sentenceBody}`}>
           <span>점선은 243+ 패턴의 권장구간</span>
-          <span className={plusValueWrap} aria-label="B 플러스, B 마이너스">
-            <span
-              className={`inline-flex w-max flex-nowrap items-center ${PLUS243_CODE_LETTER_GAP_CLASS} translate-y-0.5`}
-            >
-              <Plus243LetterStageGlyph
-                tier={PLUS243_RECOMMENDED_TIER_UPPER}
-                exponentSize="sm"
-                colorLetterByStage
-                letterClassName={plusLetter}
-                exponentOnDarkPanel={dark}
-              />
-              <Plus243LetterStageGlyph
-                tier={PLUS243_RECOMMENDED_TIER_LOWER}
-                exponentSize="sm"
-                colorLetterByStage
-                letterClassName={plusLetter}
-                exponentOnDarkPanel={dark}
-              />
-            </span>
+          <span
+            className={`inline-flex items-baseline gap-x-0.5 ${PLUS243_CODE_LETTER_GAP_CLASS}`}
+            aria-label={`B 마이너스부터 B 플러스까지 ${PLUS243_RECOMMENDED_Y.min}에서 ${PLUS243_RECOMMENDED_Y.max}`}
+          >
+            <Plus243LetterStageGlyph
+              tier={PLUS243_RECOMMENDED_TIER_LOWER}
+              exponentSize="sm"
+              colorLetterByStage
+              letterClassName={plusLetter}
+              exponentOnDarkPanel={dark}
+            />
+            <span className="px-0.5 font-medium text-slate-400">~</span>
+            <Plus243LetterStageGlyph
+              tier={PLUS243_RECOMMENDED_TIER_UPPER}
+              exponentSize="sm"
+              colorLetterByStage
+              letterClassName={plusLetter}
+              exponentOnDarkPanel={dark}
+            />
           </span>
-          <span>상·하한선입니다</span>
+          <span>
+            ({PLUS243_RECOMMENDED_Y.min} ~ {PLUS243_RECOMMENDED_Y.max}) 입니다.
+          </span>
         </span>
       </p>
     </div>
