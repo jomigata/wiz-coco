@@ -117,7 +117,8 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
     'mx-4 mb-5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-[#f4fbff] via-white to-[#fffbf3] px-4 py-3.5 text-[11px] leading-relaxed text-slate-800 shadow-sm sm:text-xs',
-  zone: { bottom: '#d8f1fc', middle: '#f8fafc', top: '#fcefd8' },
+  /** C(하)·B(중)·A(상) — 구간 대비 소폭 강화 */
+  zone: { bottom: '#b8dff5', middle: '#e9eef5', top: '#fde5c4' },
   grid: '#e2e8f0',
   axisTick: '#475569',
   axisLine: '#94a3b8',
@@ -170,9 +171,9 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   footer:
     'mx-4 mb-5 rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#4B59D4]/20 via-[#363d48] to-[#2D323B] px-4 py-3.5 text-[11px] leading-relaxed text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.07)] sm:px-5 sm:text-xs',
   zone: {
-    bottom: KTAA_INFographic.charcoalBlue,
-    middle: KTAA_INFographic.charcoalMid,
-    top: KTAA_INFographic.charcoalWarm,
+    bottom: '#3a5168',
+    middle: '#475468',
+    top: '#5a4e5c',
   },
   grid: 'rgb(255 255 255 / 0.1)',
   axisTick: '#f1f5f9',
@@ -194,7 +195,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   ok: OK_LINE_COLOR,
   okBoxFill: KTAA_INFographic.goldenrodDeep,
   okBoxText: '#ffffff',
-  dotFill: '#ffffff',
+  dotFill: OK_DOT_INNER_FILL,
   dotStroke: OK_LINE_COLOR,
   segNegText: '#fffbeb',
   segNegStroke: '#92400e',
