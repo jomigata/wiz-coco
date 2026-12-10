@@ -8,8 +8,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
-import { plus243RecommendedRawRange, type Pattern243Plus } from '@/lib/egogram243Plus';
+import {
+  Pattern243PlusCode,
+  Plus243LetterStageGlyph,
+} from '@/components/tests/egoOk/Plus243Display';
+import {
+  plus243RecommendedRawRange,
+  type Pattern243Plus,
+  type Plus243Tier,
+} from '@/lib/egogram243Plus';
 import {
   KTAA_GRAPH_ZONES,
   normalizeEgoOkGender,
@@ -55,6 +62,26 @@ const OK_DOT_INNER_FILL = '#ffffff';
 /** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
 const PLUS243_RECOMMENDED_Y = plus243RecommendedRawRange();
 const RECOMMENDED_LINE_COLOR = KTAA_INFographic.indigoSoft;
+
+/** 243+ 권장구간 점선 — B4(−)·B6(+) 상·하한 */
+const PLUS243_RECOMMENDED_TIER_LOWER: Plus243Tier = {
+  letter: 'B',
+  stage: 4,
+  degree: 1,
+  label: 'B−',
+  digitLabel: 'B4',
+  min: 24,
+  max: 27,
+};
+const PLUS243_RECOMMENDED_TIER_UPPER: Plus243Tier = {
+  letter: 'B',
+  stage: 6,
+  degree: 3,
+  label: 'B+',
+  digitLabel: 'B6',
+  min: 33,
+  max: 36,
+};
 
 type KtaaChartTone = 'light' | 'dark';
 
@@ -236,6 +263,9 @@ function CompositeChartRecommendedLegend({
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
+  const tierLetterClass = dark
+    ? 'text-[13px] font-semibold leading-none text-slate-100'
+    : 'text-[13px] font-semibold leading-none text-slate-800';
 
   return (
     <div className={`space-y-2.5 ${theme.legendMuted}`}>
@@ -270,7 +300,23 @@ function CompositeChartRecommendedLegend({
           style={{ borderBottom: `2px dashed ${theme.recommended}` }}
           aria-hidden
         />
-        <span className={sentenceBody}>점선은 243+ 패턴의 권장구간 B+- 상·하한선 입니다</span>
+        <span className={`inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5 ${sentenceBody}`}>
+          <span>점선은 243+ 패턴의 권장구간</span>
+          <Plus243LetterStageGlyph
+            tier={PLUS243_RECOMMENDED_TIER_UPPER}
+            exponentSize="sm"
+            letterClassName={tierLetterClass}
+            exponentOnDarkPanel={dark}
+          />
+          <span aria-hidden>·</span>
+          <Plus243LetterStageGlyph
+            tier={PLUS243_RECOMMENDED_TIER_LOWER}
+            exponentSize="sm"
+            letterClassName={tierLetterClass}
+            exponentOnDarkPanel={dark}
+          />
+          <span>상·하한선 입니다</span>
+        </span>
       </p>
     </div>
   );
