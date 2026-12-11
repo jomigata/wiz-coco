@@ -127,6 +127,15 @@ function VerticalComparePair({
   );
 }
 
+function LinkageStageLabel({ id, stage }: { id: EgoScaleId; stage: number }) {
+  return (
+    <>
+      {id}({stage}
+      <span className="font-bold text-sky-400/95">단계</span>)
+    </>
+  );
+}
+
 function EgogramLinkageTable({
   selfId,
   rows,
@@ -141,13 +150,13 @@ function EgogramLinkageTable({
     <div className="mt-2 overflow-x-auto rounded-lg ring-1 ring-white/10">
       <table className="w-full min-w-[32rem] table-fixed border-collapse text-left text-[12px] leading-relaxed text-slate-300">
         <colgroup>
-          <col className="w-[38%] sm:w-[36%]" />
-          <col className="w-[31%]" />
-          <col className="w-[31%]" />
+          <col className="w-[42%] sm:w-[40%]" />
+          <col className="w-[29%]" />
+          <col className="w-[29%]" />
         </colgroup>
         <thead>
           <tr className="border-b border-white/15 bg-white/[0.04]">
-            <th className="px-0 py-2 text-center font-bold text-sky-300/95">연계</th>
+            <th className="px-1 py-2 text-center font-bold text-sky-300/95 sm:px-1.5">연계</th>
             <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 상향</th>
             <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 하향</th>
           </tr>
@@ -155,8 +164,11 @@ function EgogramLinkageTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
-              <td className="whitespace-nowrap px-0 py-2 text-center align-top font-semibold tabular-nums text-slate-200">
-                {row.peerId} ({row.peerStage}단계) + {selfId} ({row.selfStage}단계)
+              <td className="w-full whitespace-nowrap px-1 py-2 align-middle sm:px-1.5">
+                <span className="block w-full text-center font-semibold tabular-nums leading-tight text-slate-200">
+                  <LinkageStageLabel id={row.peerId} stage={row.peerStage} /> +{' '}
+                  <LinkageStageLabel id={selfId} stage={row.selfStage} />
+                </span>
               </td>
               <td className="px-2.5 py-2 align-top">
                 <RichEgogramText text={row.ifSelfRises} />
