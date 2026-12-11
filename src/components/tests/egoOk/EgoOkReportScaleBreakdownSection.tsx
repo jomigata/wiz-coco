@@ -21,6 +21,7 @@ import {
   buildEgoScaleOverviewContent,
   buildOkPairTraitBullets,
   egoPolaritySharePercents,
+  type EgogramLinkageRow,
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
   egoOkReportSectionNumber,
@@ -122,6 +123,46 @@ function VerticalComparePair({
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function EgogramLinkageTable({
+  selfId,
+  rows,
+}: {
+  selfId: EgoScaleId;
+  rows: EgogramLinkageRow[];
+}) {
+  if (rows.length === 0) {
+    return <p className="mt-1.5 text-[13px] text-slate-500">연계 단서를 표시할 데이터가 없습니다.</p>;
+  }
+  return (
+    <div className="mt-2 overflow-x-auto rounded-lg ring-1 ring-white/10">
+      <table className="w-full min-w-[30rem] border-collapse text-left text-[12px] leading-relaxed text-slate-300">
+        <thead>
+          <tr className="border-b border-white/15 bg-white/[0.04]">
+            <th className="px-2.5 py-2 font-bold text-sky-300/95">연계</th>
+            <th className="px-2.5 py-2 font-bold text-sky-300/95">{selfId} 상향</th>
+            <th className="px-2.5 py-2 font-bold text-sky-300/95">{selfId} 하향</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.peerId} className="border-b border-white/10 last:border-0">
+              <td className="px-2.5 py-2 align-top font-semibold tabular-nums text-slate-200">
+                {row.peerId}({row.peerStage}단계) : {selfId}({row.selfStage}단계)
+              </td>
+              <td className="px-2.5 py-2 align-top">
+                <RichEgogramText text={row.ifSelfRises} />
+              </td>
+              <td className="px-2.5 py-2 align-top">
+                <RichEgogramText text={row.ifSelfFalls} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -556,13 +597,17 @@ function EgoScalePoster({
                   >
                     <RichEgogramText text={block.title} />
                   </p>
-                  <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
-                    {block.lines.map((line) => (
-                      <li key={line}>
-                        <RichEgogramText text={line} />
-                      </li>
-                    ))}
-                  </ul>
+                  {block.linkage ? (
+                    <EgogramLinkageTable selfId={block.linkage.selfId} rows={block.linkage.rows} />
+                  ) : (
+                    <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
+                      {block.lines.map((line) => (
+                        <li key={line}>
+                          <RichEgogramText text={line} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
               </div>
             ))}
           </div>

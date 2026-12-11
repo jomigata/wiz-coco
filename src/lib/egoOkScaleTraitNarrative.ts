@@ -267,22 +267,26 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
   ],
 };
 
+export type EgogramLinkageRow = {
+  peerId: EgoScaleId;
+  peerStage: Plus243Stage;
+  selfStage: Plus243Stage;
+  ifSelfRises: string;
+  ifSelfFalls: string;
+};
+
 export type EgoScaleOverviewBlock = {
   title: string;
   lines: string[];
+  linkage?: {
+    selfId: EgoScaleId;
+    rows: EgogramLinkageRow[];
+  };
 };
 
 export type EgoScaleOverviewContent = {
   blocks: EgoScaleOverviewBlock[];
 };
-
-type EnergyBand = 'high' | 'mid' | 'low';
-
-function energyBand(stage: number): EnergyBand {
-  if (stage >= 7) return 'high';
-  if (stage <= 3) return 'low';
-  return 'mid';
-}
 
 /** 연계 이고그램에 미칠 수 있는 부정적 영향 — self가 치우칠 때만 간략 안내 */
 type LinkageShiftRisk = { ifSelfRises: string; ifSelfFalls: string };
@@ -380,24 +384,24 @@ const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageSh
   },
 };
 
-/** 연계 단서 — 현재 카드의 이고그램이 치우칠 때 연관 이고그램에 줄 수 있는 부정적 영향만 */
-export function describeEgogramLinkageLine(
+function buildEgogramLinkageRows(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
-  otherId: EgoScaleId,
-): string {
-  const risk = EGO_LINKAGE_SHIFT[selfId]?.[otherId];
-  if (!risk) return `${otherId} : (안내 없음)`;
-  const band = energyBand(selfStage);
-  const tag = `${selfId}(${selfStage}단계)`;
-
-  if (band === 'high') {
-    return `${otherId} : ${tag} 높은 편 — ${risk.ifSelfRises}`;
+  peers: readonly EgoScalePeerStage[],
+): EgogramLinkageRow[] {
+  const rows: EgogramLinkageRow[] = [];
+  for (const peer of peers) {
+    const risk = EGO_LINKAGE_SHIFT[selfId]?.[peer.id];
+    if (!risk) continue;
+    rows.push({
+      peerId: peer.id,
+      peerStage: peer.stage,
+      selfStage,
+      ifSelfRises: risk.ifSelfRises,
+      ifSelfFalls: risk.ifSelfFalls,
+    });
   }
-  if (band === 'low') {
-    return `${otherId} : ${tag} 낮은 편 — ${risk.ifSelfFalls}`;
-  }
-  return `${otherId} : ${tag} 근처에서 상향 시 ${risk.ifSelfRises} 하향 시 ${risk.ifSelfFalls}`;
+  return rows;
 }
 
 type PoleWatch = { high: string; low: string; even: string };
@@ -537,7 +541,11 @@ export function buildEgoScaleOverviewContent(
     if (b.title.startsWith('연계 이고그램')) {
       return {
         title: b.title,
-        lines: peers.map((peer) => describeEgogramLinkageLine(scaleId, entry.tier.stage, peer.id)),
+        lines: [],
+        linkage: {
+          selfId: scaleId,
+          rows: buildEgogramLinkageRows(scaleId, entry.tier.stage, peers),
+        },
       };
     }
     const lines = [...b.lines];
