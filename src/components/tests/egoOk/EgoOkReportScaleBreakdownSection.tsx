@@ -295,14 +295,25 @@ function ResultsVisCard({
   title,
   children,
   balance = false,
+  marker = '◈',
 }: {
   title: string;
   children: ReactNode;
   balance?: boolean;
+  /** 「그림 N」 대신 타이틀 앞 장식 기호 */
+  marker?: string;
 }) {
   return (
     <div className="overflow-hidden rounded-lg ring-1 ring-white/10">
-      <p className={RESULTS_VIS_TITLE}>{title}</p>
+      <p className={`${RESULTS_VIS_TITLE} flex items-center gap-2`}>
+        <span
+          className="inline-flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-sm bg-sky-500/20 text-[10px] font-black leading-none text-sky-300"
+          aria-hidden
+        >
+          {marker}
+        </span>
+        <span>{title}</span>
+      </p>
       <div className={RESULTS_VIS_RULE} />
       <div
         className={
@@ -519,10 +530,10 @@ function EgoScalePoster({
             raw={scale.raw}
           />
           <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
-            <ResultsVisCard title="그림 1) 243+플러스 총 9단계" balance>
+            <ResultsVisCard title="243+플러스 총 9단계" balance>
               <StageMarkerChart stage={entry.tier.stage} />
             </ResultsVisCard>
-            <ResultsVisCard title="그림 2) 긍정·부정 비교" balance>
+            <ResultsVisCard title="긍정·부정 비교" balance>
               <CompositionDonut
                 pos={scale.positiveRaw}
                 neg={scale.negativeRaw}
