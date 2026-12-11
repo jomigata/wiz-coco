@@ -295,7 +295,7 @@ const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageSh
   CP: {
     NP: {
       ifSelfRises: '비판·통제가 돌봄·격려를 가려 위축·반발이 날 수 있음.',
-      ifSelfFalls: '책임·기준이 약해 과보호·경계 흐림만 두드러질 수 있음.',
+      ifSelfFalls: '책임·기준이 약해 과보호·거절 어려움만 두드러질 수 있음.',
     },
     A: {
       ifSelfRises: '정답·비판 압박으로 경청·합리 판단이 막힐 수 있음.',
