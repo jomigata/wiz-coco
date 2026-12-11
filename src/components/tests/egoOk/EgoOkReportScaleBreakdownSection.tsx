@@ -570,7 +570,7 @@ function EgoScalePoster({
   return (
     <article
       id={`ego-ok-scale-${scaleId}`}
-      className="scroll-mt-24 overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10"
+      className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10"
     >
       <header className="relative overflow-hidden bg-gradient-to-r from-black via-indigo-950 to-violet-700 px-5 py-5 sm:px-6 sm:py-6">
         <div
@@ -736,9 +736,34 @@ const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
   AC: 'ring-violet-400/50 hover:bg-violet-500/20 text-violet-100',
 };
 
+function findVerticalScrollParent(el: HTMLElement): HTMLElement | null {
+  let parent = el.parentElement;
+  while (parent) {
+    const { overflowY } = getComputedStyle(parent);
+    if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+      return parent;
+    }
+    parent = parent.parentElement;
+  }
+  return null;
+}
+
+/** 탭 패널(또는 문서) 안에서 대상 블록이 보이는 영역 최상단에 오도록 */
+function scrollBlockToViewportTop(el: HTMLElement, pad = 0) {
+  const scrollParent = findVerticalScrollParent(el);
+  if (scrollParent) {
+    const top = scrollParent.scrollTop + (el.getBoundingClientRect().top - scrollParent.getBoundingClientRect().top) - pad;
+    scrollParent.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    return;
+  }
+  const top = el.getBoundingClientRect().top + window.scrollY - pad;
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+}
+
 function EgogramScaleQuickNav() {
   const jump = (id: EgoScaleId) => {
-    document.getElementById(`ego-ok-scale-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = document.getElementById(`ego-ok-scale-${id}`);
+    if (el) scrollBlockToViewportTop(el, 0);
   };
   return (
     <nav
