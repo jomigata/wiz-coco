@@ -576,7 +576,9 @@ function EgoScalePoster({
       id={`ego-ok-scale-${scaleId}`}
       className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10"
     >
-      <header className="relative overflow-hidden bg-gradient-to-r from-black via-indigo-950 to-violet-700 px-5 py-5 sm:px-6 sm:py-6">
+      <header
+        className={`relative overflow-hidden px-5 py-5 sm:px-6 sm:py-6 ${EGO_HEADER_GRADIENT[scaleId]}`}
+      >
         <div
           className="pointer-events-none absolute inset-y-0 right-0 w-[46%] opacity-50"
           style={{
@@ -731,6 +733,14 @@ function OkAxisTraitBlock({
     </article>
   );
 }
+
+const EGO_HEADER_GRADIENT: Record<EgoScaleId, string> = {
+  CP: 'bg-gradient-to-r from-black via-orange-950 to-orange-600',
+  NP: 'bg-gradient-to-r from-black via-emerald-950 to-emerald-600',
+  A: 'bg-gradient-to-r from-black via-sky-950 to-sky-600',
+  FC: 'bg-gradient-to-r from-black via-fuchsia-950 to-fuchsia-600',
+  AC: 'bg-gradient-to-r from-black via-violet-950 to-violet-600',
+};
 
 const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
   CP: 'ring-orange-400/50 hover:bg-orange-500/20 text-orange-100',
