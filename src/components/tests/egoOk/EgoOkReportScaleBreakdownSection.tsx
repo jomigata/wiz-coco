@@ -150,20 +150,44 @@ function KpiTile({ label, value, unit }: { label: string; value: string; unit?: 
 
 /** 부정 표기 — 차분한 붉은 계열 */
 const EGO_NEG_COLOR = '#c4847a';
+/** 설명 강조용 — 본문보다 한 톤만 다르게 */
+const EGO_SOFT = {
+  pos: '#9ebfc4',
+  stage: '#cbb892',
+  scale: '#c5ced8',
+  high: '#d4b59a',
+  low: '#a9bdd0',
+  mid: '#a9c4b4',
+} as const;
+
+const EGO_SOFT_TOKEN =
+  /((?:CP|NP|FC|AC|A)\((?:긍정|부정)\)|예:|\d+~\d+단계|\d+단계(?:\s*이하)?|중간상태|높은|높고|낮은|낮고|낮춤|보완|유지|(?<![A-Za-z])(?:CP|NP|FC|AC|A)(?![A-Za-z(]))/g;
+
+function softTone(token: string): string | undefined {
+  if (/\(부정\)$/.test(token)) return EGO_NEG_COLOR;
+  if (/\(긍정\)$/.test(token) || token === '예:') return EGO_SOFT.pos;
+  if (token.includes('단계')) return EGO_SOFT.stage;
+  if (token === '높은' || token === '높고' || token === '낮춤') return EGO_SOFT.high;
+  if (token === '낮은' || token === '낮고') return EGO_SOFT.low;
+  if (token === '중간상태' || token === '보완' || token === '유지') return EGO_SOFT.mid;
+  if (/^(CP|NP|FC|AC|A)$/.test(token)) return EGO_SOFT.scale;
+  return undefined;
+}
 
 function RichEgogramText({ text, className }: { text: string; className?: string }) {
-  const parts = text.split(/((?:CP|NP|A|FC|AC)\(부정\))/g);
+  const parts = text.split(EGO_SOFT_TOKEN);
   return (
     <span className={className}>
-      {parts.map((part, index) =>
-        /\(부정\)$/.test(part) ? (
-          <span key={`${index}-${part}`} style={{ color: EGO_NEG_COLOR }}>
+      {parts.map((part, index) => {
+        const color = softTone(part);
+        return color ? (
+          <span key={`${index}-${part}`} style={{ color }}>
             {part}
           </span>
         ) : (
           <span key={`${index}-${part}`}>{part}</span>
-        ),
-      )}
+        );
+      })}
     </span>
   );
 }
@@ -306,22 +330,30 @@ function ScaleOutcomeNarrative({
       </p>
       <div>
         <p className="text-[11px] font-bold tracking-wide text-sky-300">결과 요약</p>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{summaryLead}</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
+          <RichEgogramText text={summaryLead} />
+        </p>
         {extraStrengths.length > 0 ? (
           <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-slate-400">
             {extraStrengths.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>
+                <RichEgogramText text={line} />
+              </li>
             ))}
           </ul>
         ) : null}
       </div>
       <div>
         <p className="text-[11px] font-bold tracking-wide text-sky-300">주의 및 시사점</p>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{cautionLead}</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
+          <RichEgogramText text={cautionLead} />
+        </p>
         {extraCautions.length > 0 ? (
           <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-slate-400">
             {extraCautions.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>
+                <RichEgogramText text={line} />
+              </li>
             ))}
           </ul>
         ) : null}
