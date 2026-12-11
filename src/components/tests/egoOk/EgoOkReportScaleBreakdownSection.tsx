@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
 import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
@@ -27,7 +27,6 @@ import {
   egoOkReportSectionNumber,
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
-  type EgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 
 const BAR_OK_POS = '#fdba74';
@@ -544,10 +543,12 @@ function EgoScalePoster({
   index,
   scaleId,
   report,
+  anchorRef,
 }: {
   index: number;
   scaleId: EgoScaleId;
   report: EgoOkReport;
+  anchorRef?: (el: HTMLElement | null) => void;
 }) {
   const scale = report.egogram.find((s) => s.id === scaleId)!;
   const entry = report.pattern243Plus.byScale[scaleId];
@@ -570,6 +571,7 @@ function EgoScalePoster({
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   return (
     <article
+      ref={anchorRef}
       id={`ego-ok-scale-${scaleId}`}
       className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10"
     >
@@ -737,44 +739,9 @@ const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
   AC: 'ring-violet-400/50 hover:bg-violet-500/20 text-violet-100',
 };
 
-function findVerticalScrollParent(el: HTMLElement): HTMLElement | null {
-  let parent = el.parentElement;
-  while (parent) {
-    const { overflowY } = getComputedStyle(parent);
-    if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
-      return parent;
-    }
-    parent = parent.parentElement;
-  }
-  return null;
-}
-
-/** 리포트 탭 패널 안에서 이고그램 카드가 스크롤 영역 최상단에 오도록 */
-function scrollEgogramBlockToPanelTop(target: HTMLElement, tabNav: EgoOkReportTabNav | null) {
-  const scroller =
-    tabNav?.getPanelScrollElement() ??
-    target.closest<HTMLElement>('[data-ego-ok-report-panel-scroll]') ??
-    findVerticalScrollParent(target);
-
-  if (scroller) {
-    const top =
-      target.getBoundingClientRect().top -
-      scroller.getBoundingClientRect().top +
-      scroller.scrollTop;
-    scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-    return;
-  }
-
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function EgogramScaleQuickNav() {
-  const tabNav = useEgoOkReportTabNav();
+function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) {
   const jump = (id: EgoScaleId) => {
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`ego-ok-scale-${id}`);
-      if (el) scrollEgogramBlockToPanelTop(el, tabNav);
-    });
+    onJump(id);
   };
   return (
     <nav
@@ -785,7 +752,10 @@ function EgogramScaleQuickNav() {
         <button
           key={id}
           type="button"
-          onClick={() => jump(id)}
+          onClick={(e) => {
+            e.preventDefault();
+            jump(id);
+          }}
           className={`pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#070d18]/90 text-[10px] font-black tabular-nums shadow-lg ring-1 backdrop-blur-sm transition sm:h-10 sm:w-10 sm:text-[11px] ${EGO_QUICK_NAV_RING[id]}`}
           title={`${id} — ${EGO_ENERGY_DISPLAY_NAMES[id]}`}
         >
@@ -813,6 +783,17 @@ export default function EgoOkReportScaleBreakdownSection({
   embedded?: boolean;
 }) {
   const rows = useMemo(() => buildPersonalityScaleBreakdown(report), [report]);
+  const tabNav = useEgoOkReportTabNav();
+  const scaleAnchors = useRef<Partial<Record<EgoScaleId, HTMLElement>>>({});
+
+  const jumpToScale = useCallback(
+    (id: EgoScaleId) => {
+      const target = scaleAnchors.current[id];
+      if (!target || !tabNav) return;
+      tabNav.scrollPanelElementToTop(target);
+    },
+    [tabNav],
+  );
 
   return (
     <section
@@ -822,7 +803,7 @@ export default function EgoOkReportScaleBreakdownSection({
           : 'rounded-2xl border-2 border-white bg-slate-900/50 p-4 shadow-xl sm:p-6'
       }`}
     >
-      <EgogramScaleQuickNav />
+      <EgogramScaleQuickNav onJump={jumpToScale} />
       {!embedded ? (
         <header className="border-b border-white/10 pb-3">
           <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">이고그램 특징</h2>
@@ -835,7 +816,16 @@ export default function EgoOkReportScaleBreakdownSection({
         <SectionHeading pill="이고그램" title="CP · NP · A · FC · AC" />
         <div className="space-y-6">
           {EGO_SCALE_PATTERN_ORDER.map((id, index) => (
-            <EgoScalePoster key={id} index={index} scaleId={id} report={report} />
+            <EgoScalePoster
+              key={id}
+              index={index}
+              scaleId={id}
+              report={report}
+              anchorRef={(el) => {
+                if (el) scaleAnchors.current[id] = el;
+                else delete scaleAnchors.current[id];
+              }}
+            />
           ))}
         </div>
       </section>

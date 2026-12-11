@@ -93,12 +93,19 @@ export default function EgoOkCounselorReportTabShell({
 
   const panelHeight = `calc(100dvh - ${navBottomPx}px - 0.5rem)`;
 
+  const scrollPanelElementToTop = useCallback((element: HTMLElement) => {
+    const scroller = scrollRef.current;
+    if (!scroller || !scroller.contains(element)) return;
+    const delta = element.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollBy({ top: delta, behavior: 'smooth' });
+  }, []);
+
   const tabNav = useMemo(
     () => ({
       selectTab,
-      getPanelScrollElement: () => scrollRef.current,
+      scrollPanelElementToTop,
     }),
-    [selectTab],
+    [selectTab, scrollPanelElementToTop],
   );
 
   return (

@@ -4,7 +4,8 @@ import { createContext, useContext } from 'react';
 
 export type EgoOkReportTabNav = {
   selectTab: (id: string) => void;
-  getPanelScrollElement: () => HTMLDivElement | null;
+  /** 탭 패널 스크롤 영역 — 고정 패널 안에서만 이동 (document scroll 금지) */
+  scrollPanelElementToTop: (element: HTMLElement) => void;
 };
 
 export const EgoOkReportTabNavContext = createContext<EgoOkReportTabNav | null>(null);
