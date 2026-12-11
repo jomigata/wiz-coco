@@ -161,7 +161,7 @@ function EgogramLinkageTable({
   rows: EgogramLinkageRow[];
 }) {
   if (rows.length === 0) {
-    return <p className="mt-1.5 text-[13px] text-slate-500">연계 단서를 표시할 데이터가 없습니다.</p>;
+    return <p className="mt-1.5 text-[13px] text-slate-500">이고그램 연계를 표시할 데이터가 없습니다.</p>;
   }
   return (
     <div className="mt-2 overflow-x-auto rounded-lg ring-1 ring-white/10">

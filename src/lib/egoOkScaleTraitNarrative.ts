@@ -186,7 +186,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및 단서',
+      title: '연계 이고그램간의 관계',
       lines: [],
     },
   ],
@@ -206,7 +206,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및 단서',
+      title: '연계 이고그램간의 관계',
       lines: [],
     },
   ],
@@ -226,7 +226,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및 단서',
+      title: '연계 이고그램간의 관계',
       lines: [],
     },
   ],
@@ -246,7 +246,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및 단서',
+      title: '연계 이고그램간의 관계',
       lines: [],
     },
   ],
@@ -266,7 +266,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및 단서',
+      title: '연계 이고그램간의 관계',
       lines: [],
     },
   ],
