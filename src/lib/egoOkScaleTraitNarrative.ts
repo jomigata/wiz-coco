@@ -169,8 +169,8 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '특성 및 상담 포인트',
       lines: [
         '비판적 부모(CP) — 가치·규범·책임·도덕을 대표하는 부모 자아.',
-        '내담자의 「기준」이 자기에게만인지, 타인에게도 전달되는지 구분해 주십시오.',
-        '비판·통제가 관계·일상에 스며든 장면을 먼저 확인해 주십시오.',
+        '내담자의 「기준」이 자기에게만인지, 타인에게도 전달되는지 구분해 주십시오. 예: 자신만 「지각은 안 된다」고 하면서, 팀원 지각은 공개적으로 지적하는 경우.',
+        '비판·통제가 관계·일상에 스며든 장면을 먼저 확인해 주십시오. 예: 회의에서 실수 지적, 가정에서 「해야 한다」 반복.',
       ],
     },
     {
@@ -178,11 +178,11 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       lines: [
         'CP(긍정): 목표·책임·원칙·규범·완결성 — 건설적 자기관리·신뢰·시민의식.',
         'CP(부정): 비판·통제·경직·방어·분노 — 권위·간섭·수용 거부·좌절 시 폭발.',
-        '합산 CP = 긍정+부정. 한 쪽이 뚜렷하면 그쪽 특성과 경험을 먼저 탐색해 주십시오.',
+        '합산 CP = 긍정+부정. 한 쪽이 뚜렷하면 그쪽 특성과 경험을 먼저 탐색해 주십시오. 예: 긍정 70%이면 책임·원칙 장면, CP(부정) 70%이면 비판·분노 장면을 먼저 묻습니다.',
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및단서',
+      title: '연계 이고그램간의 관계 및 단서',
       lines: [],
     },
   ],
@@ -191,18 +191,18 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '특성 및 상담 포인트',
       lines: [
         '양육적 부모(NP) — 돌봄·공감·격려·보호·헌신.',
-        '인정·정서 지지와 거절·경계의 어려움을 함께 살펴 주십시오.',
+        '인정·정서 지지와 거절·경계의 어려움을 함께 살펴 주십시오. 예: 도와달라는 말에 거절하지 못해 자기 일정이 밀리는 경우.',
       ],
     },
     {
       title: 'NP(긍정) · NP(부정) 읽기',
       lines: [
         'NP(긍정): 배려·원조·온화·헌신 — 관계를 따뜻하게 유지하려는 면.',
-        'NP(부정): 방임·냉정·인정 부족 — 감정 거리두기·돌봄 회피.',
+        'NP(부정): 방임·냉정·인정 부족 — 감정 거리두기·돌봄 회피. 예: 상대 감정에 「그건 네 문제」로 거리를 두는 말.',
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및단서',
+      title: '연계 이고그램간의 관계 및 단서',
       lines: [],
     },
   ],
@@ -211,18 +211,18 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '특성 및 상담 포인트',
       lines: [
         '성인 자아(A) — 이성·합리·판단·계획·사실 수집.',
-        '감정·충동과 분리된 문제 해결, 판단의 일관성·신뢰를 확인해 주십시오.',
+        '감정·충동과 분리된 문제 해결, 판단의 일관성·신뢰를 확인해 주십시오. 예: 같은 사안을 어제와 오늘 다르게 결정하는 경우.',
       ],
     },
     {
       title: 'A(긍정) · A(부정) 읽기',
       lines: [
         'A(긍정): 경청·합리·결단·계획 — 사실 기반 문제 해결.',
-        'A(부정): 일관성 부족·즉흥·주관 — 그때그때 반응·신뢰 저하.',
+        'A(부정): 일관성 부족·즉흥·주관 — 그때그때 반응·신뢰 저하. 예: 근거 없이 「그냥 느낌이 그래서」로 결론을 바꾸는 경우.',
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및단서',
+      title: '연계 이고그램간의 관계 및 단서',
       lines: [],
     },
   ],
@@ -231,18 +231,18 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '특성 및 상담 포인트',
       lines: [
         '자유로운 아이(FC) — 창의·직감·놀이·자발·감정 표현.',
-        '즐거움·새로움에 대한 개방과, 충동·자기중심의 경계를 살펴 주십시오.',
+        '즐거움·새로움에 대한 개방과, 충동·자기중심의 경계를 살펴 주십시오. 예: 재미있어 바로 결정했다가 약속을 미루는 경우.',
       ],
     },
     {
       title: 'FC(긍정) · FC(부정) 읽기',
       lines: [
         'FC(긍정): 개방·창조·적극·직감 — 활력·유머·창의.',
-        'FC(부정): 억압·폐쇄·무책임 충동 — 스트레스 누적·반동 행동.',
+        'FC(부정): 억압·폐쇄·무책임 충동 — 스트레스 누적·반동 행동. 예: 평소 참다가 술·충동 구매·갑작스런 화로 새는 경우.',
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및단서',
+      title: '연계 이고그램간의 관계 및 단서',
       lines: [],
     },
   ],
@@ -251,18 +251,18 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '특성 및 상담 포인트',
       lines: [
         '순응하는 아이(AC) — 협조·타협·규칙 준수·타인 기대 부응.',
-        '「착한 아이」 역할, 죄책감·자기비하, 말하지 못한 욕구불만·불안을 확인해 주십시오.',
+        '「착한 아이」 역할, 죄책감·자기비하, 말하지 못한 욕구불만·불안을 확인해 주십시오. 예: 거절 뒤 「내가 나쁘다」며 오래 자책하는 경우.',
       ],
     },
     {
       title: 'AC(긍정) · AC(부정) 읽기',
       lines: [
         'AC(긍정): 협력·경청·규칙 준수 — 관계 조율·팀워크.',
-        'AC(부정): 죄책감·자기속박·열등감·적대 — 내적 압박·과민.',
+        'AC(부정): 죄책감·자기속박·열등감·적대 — 내적 압박·과민. 예: 작은 지적에도 「나는 부족하다」로 받아들이는 경우.',
       ],
     },
     {
-      title: '연계 이고그램간의 관계 및단서',
+      title: '연계 이고그램간의 관계 및 단서',
       lines: [],
     },
   ],
@@ -285,69 +285,31 @@ function energyBand(stage: number): EnergyBand {
   return 'mid';
 }
 
-function bandMark(band: EnergyBand): string {
-  if (band === 'high') return '↑';
-  if (band === 'low') return '↓';
-  return '·';
-}
-
-const EGO_PAIR_FACE: Record<EgoScaleId, Record<EnergyBand, string>> = {
-  CP: {
-    high: '규범·책임·권위 강함',
-    mid: '규범·책임 — 권장 구간',
-    low: '기준·완결·책임 약함',
-  },
-  NP: {
-    high: '돌봄·공감·헌신 큼',
-    mid: '돌봄·경계 — 권장 구간',
-    low: '인정·격려·온기 부족',
-  },
-  A: {
-    high: '이성·계획·사실 판단이 앞섬',
-    mid: '판단·감정 — 권장 구간',
-    low: '사실 수집·일관된 판단 약함',
-  },
-  FC: {
-    high: '자발·놀이·감정 표현 큼',
-    mid: '창의·충동 — 권장 구간',
-    low: '즐거움·자발 표현 억압',
-  },
-  AC: {
-    high: '순응·눈치·규칙 준수 큼',
-    mid: '협조·자기주장 — 권장 구간',
-    low: '협력 약함 · 자기중심 가능',
-  },
+const ENERGY_NOUN: Record<EgoScaleId, string> = {
+  CP: '규범·책임·권위',
+  NP: '배려·돌봄·격려',
+  A: '이성·계획·사실 판단',
+  FC: '자발·놀이·감정 표현',
+  AC: '순응·협조·규칙 준수',
 };
 
-const EGO_PAIR_CAUTION: Record<EgoScaleId, Record<EnergyBand, string>> = {
-  CP: {
-    high: '비판·통제로 상대가 위축·반발하지 않도록 강도를 낮춰 주십시오',
-    mid: '원칙이 잔소리가 되지 않는지 말투를 점검해 주십시오',
-    low: '흐린 기준이 신뢰·완결을 흔들지 않도록 작은 약속부터 지켜 주십시오',
-  },
-  NP: {
-    high: '과보호·거절 불가가 자율과 소진으로 번지지 않는지 살펴 주십시오',
-    mid: '돌봄이 경계를 흐리지 않는지 확인해 주십시오',
-    low: '차가운 거리두기가 관계의 온기를 빼앗지 않는지 살펴 주십시오',
-  },
-  A: {
-    high: '논리만 앞서 감정·관계가 메마르지 않도록 속도를 늦춰 주십시오',
-    mid: '사실 판단이 공감을 밀어내지 않는지 확인해 주십시오',
-    low: '즉흥·주관이 신뢰를 떨어뜨리지 않도록 사실과 계획을 하나씩 붙여 주십시오',
-  },
-  FC: {
-    high: '충동·자기중심이 약속과 관계를 해치지 않도록 멈춤을 두어 주십시오',
-    mid: '놀이·자유가 무책임으로 번지지 않는지 살펴 주십시오',
-    low: '억압된 감정이 신체화·갑작스런 반동으로 나오지 않도록 표현 통로를 열어 주십시오',
-  },
-  AC: {
-    high: '참다 터지거나 죄책·자기비하가 쌓이지 않도록 욕구를 말로 꺼내 주십시오',
-    mid: '협조가 자기 포기로 기울지 않는지 확인해 주십시오',
-    low: '규칙 경시·반발이 협조와 신뢰를 깨지 않도록 경계를 다시 정해 주십시오',
-  },
+const HIGH_RISK: Record<EgoScaleId, string> = {
+  CP: '비판이나 통제로 상대가 위축·반발하지 않도록',
+  NP: '과보호나 거절 불가로 상대의 자율이 줄지 않도록',
+  A: '논리만 앞서 감정과 관계가 메마르지 않도록',
+  FC: '충동이나 자기중심으로 약속과 관계가 해치지 않도록',
+  AC: '참기만 하다 터지거나 죄책·자기비하가 쌓이지 않도록',
 };
 
-/** 현재 이고그램 단계로, 나머지 4개와 짝을 지어 복합 특징·주의 */
+const LOW_NEED: Record<EgoScaleId, string> = {
+  CP: '기준과 책임이 흐려지지 않도록',
+  NP: '돌봄과 격려가 메마르지 않도록',
+  A: '사실과 계획의 일관성이 흔들리지 않도록',
+  FC: '즐거움과 표현이 막히지 않도록',
+  AC: '협조와 자기 욕구가 함께 서지 않도록',
+};
+
+/** 현재 단계 짝 — CP (7단계) 와 NP (5단계) : … 형태 */
 export function describeEgogramPairLine(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
@@ -356,9 +318,39 @@ export function describeEgogramPairLine(
 ): string {
   const selfBand = energyBand(selfStage);
   const otherBand = energyBand(otherStage);
-  const caution =
-    selfBand !== 'mid' ? EGO_PAIR_CAUTION[selfId][selfBand] : EGO_PAIR_CAUTION[otherId][otherBand];
-  return `${selfId}${bandMark(selfBand)}·${otherId}${bandMark(otherBand)}: ${EGO_PAIR_FACE[selfId][selfBand]} · ${EGO_PAIR_FACE[otherId][otherBand]}. 주의 — ${caution}.`;
+  const head = `${selfId} (${selfStage}단계) 와 ${otherId} (${otherStage}단계)`;
+  const selfNoun = ENERGY_NOUN[selfId];
+  const otherNoun = ENERGY_NOUN[otherId];
+
+  if (selfBand === 'high' && otherBand === 'high') {
+    return `${head} : ${selfNoun}의 ${selfId} 에너지와 ${otherNoun}의 ${otherId} 에너지가 모두 높은 상태로, ${HIGH_RISK[selfId]} 강도를 모두 낮춤(6단계 이하 방향)이 필요합니다.`;
+  }
+  if (selfBand === 'high' && otherBand === 'mid') {
+    const bridge =
+      selfId === 'CP' && otherId === 'NP'
+        ? '돌봄이나 격려가 통제나 비판으로 상대가 반발이나 위축되지 않도록'
+        : HIGH_RISK[selfId];
+    return `${head} : ${selfNoun}의 ${selfId} 에너지가 높고, ${otherNoun}의 ${otherId} 에너지는 중간상태로, ${bridge} ${selfId} 에너지를 다소 낮춤이 필요합니다.`;
+  }
+  if (selfBand === 'mid' && otherBand === 'high') {
+    return `${head} : ${selfNoun}의 ${selfId} 에너지는 중간상태이고, ${otherNoun}의 ${otherId} 에너지가 높은 상태로, ${HIGH_RISK[otherId]} ${otherId} 에너지를 다소 낮춤이 필요합니다.`;
+  }
+  if (selfBand === 'high' && otherBand === 'low') {
+    return `${head} : ${selfNoun}의 ${selfId} 에너지가 높고, ${otherNoun}의 ${otherId} 에너지가 낮은 상태로, ${HIGH_RISK[selfId]} ${selfId} 에너지를 낮추고 ${LOW_NEED[otherId]} ${otherId}는 4~6단계 방향으로 보완이 필요합니다.`;
+  }
+  if (selfBand === 'low' && otherBand === 'high') {
+    return `${head} : ${selfNoun}의 ${selfId} 에너지가 낮고, ${otherNoun}의 ${otherId} 에너지가 높은 상태로, ${HIGH_RISK[otherId]} ${otherId} 에너지를 낮추고 ${LOW_NEED[selfId]} ${selfId}는 4~6단계 방향으로 보완이 필요합니다.`;
+  }
+  if (selfBand === 'low' && otherBand === 'low') {
+    return `${head} : ${selfNoun}의 ${selfId} 에너지와 ${otherNoun}의 ${otherId} 에너지가 모두 낮은 상태로, 각각 4~6단계 방향으로 보완이 필요합니다.`;
+  }
+  if (selfBand === 'low' && otherBand === 'mid') {
+    return `${head} : ${selfNoun}의 ${selfId} 에너지가 낮고, ${otherNoun}의 ${otherId} 에너지는 중간상태로, ${LOW_NEED[selfId]} ${selfId}는 4~6단계 방향으로 보완이 필요합니다.`;
+  }
+  if (selfBand === 'mid' && otherBand === 'low') {
+    return `${head} : ${selfNoun}의 ${selfId} 에너지는 중간상태이고, ${otherNoun}의 ${otherId} 에너지가 낮은 상태로, ${LOW_NEED[otherId]} ${otherId}는 4~6단계 방향으로 보완이 필요합니다.`;
+  }
+  return `${head} : ${selfNoun}의 ${selfId} 에너지와 ${otherNoun}의 ${otherId} 에너지가 권장 구간 근처이므로, 현재 균형을 유지하는 방향이 필요합니다.`;
 }
 
 type PoleWatch = { high: string; low: string; even: string };
@@ -479,12 +471,6 @@ export function buildEgoScaleOverviewContent(
   pushUnique(sessionLines, seen, poleWatchLine(scaleId, 'neg', negPct, posPct));
 
   pushUnique(sessionLines, seen, manualTraitLineForOverview(scaleId, manual));
-  if (manual.strengths[0]) pushUnique(sessionLines, seen, `강점 활용 — ${manual.strengths[0]}`);
-  if (manual.cautions[0]) pushUnique(sessionLines, seen, `주의·개입 — ${manual.cautions[0]} 상담에서 다뤄 주십시오.`);
-
-  for (const hint of buildPlus243StageGuidance(scaleId, entry.tier.stage).slice(0, 1)) {
-    pushUnique(sessionLines, seen, hint);
-  }
 
   blocks.push({
     title: '이번 검사 · 눈여겨볼 포인트',

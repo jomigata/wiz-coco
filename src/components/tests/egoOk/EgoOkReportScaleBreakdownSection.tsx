@@ -148,6 +148,26 @@ function KpiTile({ label, value, unit }: { label: string; value: string; unit?: 
   );
 }
 
+/** 부정 표기 — 차분한 붉은 계열 */
+const EGO_NEG_COLOR = '#c4847a';
+
+function RichEgogramText({ text, className }: { text: string; className?: string }) {
+  const parts = text.split(/((?:CP|NP|A|FC|AC)\(부정\))/g);
+  return (
+    <span className={className}>
+      {parts.map((part, index) =>
+        /\(부정\)$/.test(part) ? (
+          <span key={`${index}-${part}`} style={{ color: EGO_NEG_COLOR }}>
+            {part}
+          </span>
+        ) : (
+          <span key={`${index}-${part}`}>{part}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
 const RESULTS_VIS_TITLE =
   'bg-white/[0.03] px-3 py-2 text-xs font-bold leading-snug text-slate-200';
 const RESULTS_VIS_RULE = 'mx-3 border-b border-white/15';
@@ -195,13 +215,15 @@ function CompositionDonut({
     <div className="flex items-center justify-center gap-4 px-2 sm:justify-start">
       <div
         className="relative h-28 w-28 shrink-0 rounded-full"
-        style={{ background: `conic-gradient(#38bdf8 0 ${posPct}%, #818cf8 ${posPct}% 100%)` }}
+        style={{ background: `conic-gradient(#38bdf8 0 ${posPct}%, ${EGO_NEG_COLOR} ${posPct}% 100%)` }}
         role="img"
         aria-label={`긍정 ${posPct}%, 부정 ${negPct}%, 차이 ${diffLabel}`}
       >
         <div className="absolute inset-[18%] flex flex-col items-center justify-center rounded-full bg-[#070d18] text-center leading-tight">
           <span className="text-[10px] font-bold text-sky-300">긍정 {pos}</span>
-          <span className="mt-0.5 text-[10px] font-bold text-indigo-300">부정 {neg}</span>
+          <span className="mt-0.5 text-[10px] font-bold" style={{ color: EGO_NEG_COLOR }}>
+            부정 {neg}
+          </span>
         </div>
       </div>
       <ul className="space-y-1.5 text-xs text-slate-300">
@@ -209,8 +231,8 @@ function CompositionDonut({
           <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
           긍정 {pos}점 · {posPct}%
         </li>
-        <li className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" />
+        <li className="flex items-center gap-2" style={{ color: EGO_NEG_COLOR }}>
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: EGO_NEG_COLOR }} />
           부정 {neg}점 · {negPct}%
         </li>
         <li className="flex items-center gap-2 font-semibold text-rose-300">
@@ -304,9 +326,6 @@ function ScaleOutcomeNarrative({
           </ul>
         ) : null}
       </div>
-      {manual.trait ? (
-        <p className="border-t border-white/10 pt-3 text-[12px] leading-relaxed text-slate-400">{manual.trait}</p>
-      ) : null}
     </div>
   );
 }
@@ -369,7 +388,7 @@ function EgoScalePoster({
 
       <div className="grid gap-6 p-4 sm:p-5">
         <section>
-          <PosterSectionTitle no="01" ko={`${scaleId} 자아 - 결과`} en="Results" />
+          <PosterSectionTitle no="01" ko="검사 결과" en="Results" />
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <KpiTile label="243+ 단계" value={`${entry.tier.label} (${entry.tier.stage}단계)`} />
             <KpiTile label="이고그램 합" value={String(scale.raw)} unit="점" />
@@ -378,10 +397,10 @@ function EgoScalePoster({
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
-            <ResultsVisCard title="그림 2. 243+ 단계 (4~6 권장)" balance>
+            <ResultsVisCard title="그림 1) 243+플러스 총 9단계" balance>
               <StageMarkerChart stage={entry.tier.stage} />
             </ResultsVisCard>
-            <ResultsVisCard title="표 1. 긍정·부정 비교" balance>
+            <ResultsVisCard title="그림 2) 긍정·부정 비교" balance>
               <CompositionDonut
                 pos={scale.positiveRaw}
                 neg={scale.negativeRaw}
@@ -397,18 +416,20 @@ function EgoScalePoster({
           <div className="space-y-4">
             {overview.blocks.map((block) => (
               <div key={block.title}>
-                <p
-                  className={`text-[12px] font-bold tracking-wide ${
-                    block.title.includes('이번 검사') ? 'text-amber-300/95' : 'text-sky-300/95'
-                  }`}
-                >
-                  {block.title}
-                </p>
-                <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
-                  {block.lines.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
+                  <p
+                    className={`text-[12px] font-bold tracking-wide ${
+                      block.title.includes('이번 검사') ? 'text-amber-300/95' : 'text-sky-300/95'
+                    }`}
+                  >
+                    <RichEgogramText text={block.title} />
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
+                    {block.lines.map((line) => (
+                      <li key={line}>
+                        <RichEgogramText text={line} />
+                      </li>
+                    ))}
+                  </ul>
               </div>
             ))}
           </div>

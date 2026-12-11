@@ -51,7 +51,7 @@ const CP: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     ],
   },
   excess: {
-    trait: 'CP가 지나치면 자기·타인에게 엄격한 주장을 강요하고 비판적이며, 상대의 말을 잘 듣지 않습니다.',
+    trait: 'CP가 지나치면 자기·타인에게 엄격한 주장을 강요하고 비판적이며, 상대의 말을 잘 듣지 않으므로 6단계 방향으로 강도를 낮춤이 필요합니다.',
     strengths: [
       '사명감·책임감 있는 일에 몰입해 나태함을 줄이는 힘이 있습니다.',
       '정해진 규칙과 약속을 지키려는 면이 뚜렷합니다.',
@@ -81,7 +81,7 @@ const NP: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     cautions: ['과보호·과잉개입으로 넘어가지 않도록 선을 두는 연습이 필요합니다.'],
   },
   excess: {
-    trait: 'NP가 지나치면 과보호·과잉개입이 되어 상대의 자주성·자립성을 빼앗기 쉽습니다.',
+    trait: 'NP가 지나치면 과보호·과잉개입이 되어 상대의 자주성·자립성을 빼앗기 쉬우므로 6단계 방향으로 강도를 낮춤이 필요합니다.',
     strengths: ['적을 만들지 않고 헌신적으로 돕는다는 평가를 받기 쉽습니다.'],
     cautions: [
       '상대는 의존하게 되거나, 반항·거리두기로 이어질 수 있습니다.',
@@ -108,7 +108,7 @@ const A: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMeas
     cautions: ['7단계 이상이면 감정·관계 쪽 배려가 줄어들 수 있으니 균형을 봅니다.'],
   },
   excess: {
-    trait: 'A가 지나치면 무감정·기계적으로 보여 상대에게 차갑게 느껴질 수 있습니다.',
+    trait: 'A가 지나치면 무감정·기계적으로 보여 상대에게 차갑게 느껴지므로 6단계 방향으로 강도를 낮춤이 필요합니다.',
     strengths: ['업무·의사결정에서 논리와 효율을 중시합니다.'],
     cautions: [
       'FC가 낮으면 일 중독·회사인간처럼 보일 수 있습니다.',
@@ -135,7 +135,7 @@ const FC: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     cautions: ['7단계 이상으로 가면 충동·자기중심 쪽을 의식적으로 조절합니다.'],
   },
   excess: {
-    trait: 'FC가 지나치면 충동·자기중심·무책임·제멋대로로 보일 수 있습니다.',
+    trait: 'FC가 지나치면 충동·자기중심·무책임·제멋대로로 보이므로 6단계 방향으로 강도를 낮춤이 필요합니다.',
     strengths: ['호기심·놀이 근성·창조적 일에 대한 희망이 큽니다.'],
     cautions: [
       '일상에서 풍파가 잦을 수 있고, 약속·규칙 경시로 신뢰가 떨어질 수 있습니다.',
@@ -162,7 +162,7 @@ const AC: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     cautions: ['욕구불만·불안이 쌓이지 않도록 표현 통로를 마련합니다.'],
   },
   excess: {
-    trait: 'AC가 지나치면 죄책감·자기속박·자기비하·열등감·적개심을 삼키기 쉽습니다.',
+    trait: 'AC가 지나치면 죄책감·자기속박·자기비하·열등감·적개심을 삼키기 쉬우므로 6단계 방향으로 강도를 낮춤이 필요합니다.',
     strengths: ['갈등을 피하고 ‘착한 아이’ 역할로 관계를 유지하려 합니다.'],
     cautions: [
       '과민·불평·스트레스 누적, 때로는 급격한 반응으로 이어질 수 있습니다.',
