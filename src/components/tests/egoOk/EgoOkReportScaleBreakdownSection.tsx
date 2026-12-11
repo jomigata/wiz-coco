@@ -136,34 +136,6 @@ function PosterSectionTitle({ no, ko, en }: { no: string; ko: string; en: string
   );
 }
 
-function KpiTile({
-  label,
-  value,
-  unit,
-  wide = false,
-}: {
-  label: string;
-  value: string;
-  unit?: string;
-  wide?: boolean;
-}) {
-  return (
-    <div
-      className={
-        wide
-          ? 'min-h-[4.25rem] rounded-lg bg-white/[0.04] px-4 py-3.5 ring-1 ring-white/10 sm:min-h-[4.75rem] sm:px-5 sm:py-4'
-          : 'rounded-lg bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/10'
-      }
-    >
-      <p className={`font-medium text-slate-400 ${wide ? 'text-xs sm:text-[13px]' : 'text-[11px]'}`}>{label}</p>
-      <p className="mt-1.5 font-black tabular-nums leading-snug text-sky-300">
-        <span className={wide ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'}>{value}</span>
-        {unit ? <span className="ml-0.5 text-xs font-bold text-sky-200/80 sm:text-sm">{unit}</span> : null}
-      </p>
-    </div>
-  );
-}
-
 /** 부정 표기 — 붉은 계열 (가독용으로 선명도 상향) */
 const EGO_NEG_COLOR = '#e07d72';
 /** 그림 2 범례·라벨 — 도넛 슬라이스보다 한 톤 더 선명 */
@@ -512,8 +484,13 @@ function EgoScalePoster({
             <h3 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">
               {scaleId} · {name}
             </h3>
-            <p className="mt-1.5 text-sm text-slate-200/90">
-              243+패턴 : {entry.tier.label} ({entry.tier.stage}단계) - 합 {scale.raw}점
+            <p className="mt-2 text-base font-semibold leading-snug text-slate-100 sm:mt-2.5 sm:text-lg">
+              243+ 패턴{' '}
+              <span className="font-black text-sky-200">{entry.tier.label}</span>
+              <span className="text-slate-200/90"> · </span>
+              <span className="font-black tabular-nums text-sky-200">{entry.tier.stage}단계</span>
+              <span className="text-slate-200/90"> · 합 </span>
+              <span className="font-black tabular-nums text-sky-200">{scale.raw}점</span>
             </p>
           </div>
           <TraitPatternGlyph tier={entry.tier} />
@@ -523,16 +500,7 @@ function EgoScalePoster({
       <div className="grid gap-6 p-4 sm:p-5">
         <section>
           <PosterSectionTitle no="01" ko="검사 결과" en="Results" />
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
-            <KpiTile
-              wide
-              label="243+ 패턴"
-              value={`${entry.tier.label} (${entry.tier.stage}단계)`}
-            />
-            <KpiTile wide label="이고그램 합" value={String(scale.raw)} unit="점" />
-          </div>
-
-          <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
+          <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
             <ResultsVisCard title="그림 1) 243+플러스 총 9단계" balance>
               <StageMarkerChart stage={entry.tier.stage} />
             </ResultsVisCard>
