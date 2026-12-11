@@ -67,12 +67,8 @@ function ScaleTraitsPatternHero({ report }: { report: EgoOkReport }) {
     <article className={`${REPORT_CARD} overflow-hidden`}>
       <div className="border-b border-white/10 p-5">
         <span className={ACCENT_PILL}>243+ 종합 유형</span>
-        <h3 className="mt-3 text-lg font-bold tracking-tight text-white sm:text-xl">검사 243+ 프로파일</h3>
         <p className="mt-3">
           <Pattern243PlusLead plus={pattern243Plus} patternCode={patternCode} theme="dark" exponentSize="lg" />
-        </p>
-        <p className="mt-4 text-sm leading-relaxed text-slate-400">
-          아래 카드 — 이고그램별 긍·부 비율(합 100%)과 243+ 단계 해석. 상담 시 우선순위를 정해 주십시오.
         </p>
       </div>
     </article>
@@ -572,7 +568,10 @@ function EgoScalePoster({
   );
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   return (
-    <article className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10">
+    <article
+      id={`ego-ok-scale-${scaleId}`}
+      className="scroll-mt-24 overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10"
+    >
       <header className="relative overflow-hidden bg-gradient-to-r from-black via-indigo-950 to-violet-700 px-5 py-5 sm:px-6 sm:py-6">
         <div
           className="pointer-events-none absolute inset-y-0 right-0 w-[46%] opacity-50"
@@ -729,6 +728,38 @@ function OkAxisTraitBlock({
   );
 }
 
+const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
+  CP: 'ring-orange-400/50 hover:bg-orange-500/20 text-orange-100',
+  NP: 'ring-emerald-400/50 hover:bg-emerald-500/20 text-emerald-100',
+  A: 'ring-sky-400/50 hover:bg-sky-500/20 text-sky-100',
+  FC: 'ring-fuchsia-400/50 hover:bg-fuchsia-500/20 text-fuchsia-100',
+  AC: 'ring-violet-400/50 hover:bg-violet-500/20 text-violet-100',
+};
+
+function EgogramScaleQuickNav() {
+  const jump = (id: EgoScaleId) => {
+    document.getElementById(`ego-ok-scale-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <nav
+      className="pointer-events-none fixed right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-1.5 sm:right-4 sm:gap-2"
+      aria-label="이고그램 바로가기"
+    >
+      {EGO_SCALE_PATTERN_ORDER.map((id) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => jump(id)}
+          className={`pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#070d18]/90 text-[10px] font-black tabular-nums shadow-lg ring-1 backdrop-blur-sm transition sm:h-10 sm:w-10 sm:text-[11px] ${EGO_QUICK_NAV_RING[id]}`}
+          title={`${id} — ${EGO_ENERGY_DISPLAY_NAMES[id]}`}
+        >
+          {id}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 function SectionHeading({ pill, title }: { pill: string; title: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -749,12 +780,13 @@ export default function EgoOkReportScaleBreakdownSection({
 
   return (
     <section
-      className={`mx-auto w-full space-y-5 md:max-w-[42rem] ${
+      className={`relative mx-auto w-full space-y-5 pr-11 sm:pr-0 md:max-w-[42rem] ${
         embedded
           ? ''
           : 'rounded-2xl border-2 border-white bg-slate-900/50 p-4 shadow-xl sm:p-6'
       }`}
     >
+      <EgogramScaleQuickNav />
       {!embedded ? (
         <header className="border-b border-white/10 pb-3">
           <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">이고그램 특징</h2>
