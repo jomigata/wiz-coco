@@ -284,14 +284,6 @@ function energyBand(stage: number): EnergyBand {
   return 'mid';
 }
 
-const ENERGY_NOUN: Record<EgoScaleId, string> = {
-  CP: '규범·책임·권위',
-  NP: '배려·돌봄·격려',
-  A: '이성·계획·사실 판단',
-  FC: '자발·놀이·감정 표현',
-  AC: '순응·협조·규칙 준수',
-};
-
 const HIGH_RISK: Record<EgoScaleId, string> = {
   CP: '비판이나 통제로 상대가 위축·반발하지 않도록',
   NP: '과보호나 거절 불가로 상대의 자율이 줄지 않도록',
@@ -308,7 +300,66 @@ const LOW_NEED: Record<EgoScaleId, string> = {
   AC: '협조와 자기 욕구가 함께 서지 않도록',
 };
 
-/** 현재 단계 짝 — CP (7단계) 와 NP (5단계) : … 형태 */
+/** 연계 타 이고그램 — ${selfId}가 ${otherId}를 누를 때 */
+const SELF_UP_AFFECTS_OTHER: Record<EgoScaleId, Partial<Record<EgoScaleId, string>>> = {
+  CP: {
+    NP: '돌봄·격려가 비판·통제에 가려질',
+    A: '유연한 판단이 원칙·비판에 눌릴',
+    FC: '즐거움·자유·감정 표현이 더 약해질',
+    AC: '순응·죄책만 강해지고 스스로 말하기가 더 어려워질',
+  },
+  NP: {
+    CP: '기준·경계가 흐려져 책임이 약해 보일',
+    A: '감정·배려가 사실·계획 정리를 덮을',
+    FC: '과보호·헌신이 자유·놀이를 누를',
+    AC: '거절 못함·맞추기만 늘어날',
+  },
+  A: {
+    CP: '논리만 앞서 비판·통제가 날카로워 보일',
+    NP: '판단 중심이 돌봄·인정을 가볍게 만들',
+    FC: '계획·이성이 즉흥·표현을 막을',
+    AC: '합리화가 순응·참기로만 이어질',
+  },
+  FC: {
+    CP: '자유·즉흥이 기준·책임을 흐리게 보이게 할',
+    NP: '자기중심·충동이 배려·돌봄을 가볍게 할',
+    A: '즉흥이 사실·계획 일관성을 흔들',
+    AC: '충동·표현이 순응·규칙 준수를 밀어낼',
+  },
+  AC: {
+    CP: '죄책·순응이 기준과 충돌하며 반발·경직을 키울',
+    NP: '참기만 해 거절·경계가 더 어려워질',
+    A: '억누른 불만이 판단·합의를 흐릴',
+    FC: '맞추기에 급해 자기 표현·즐거움이 더 줄어들',
+  },
+};
+
+const OTHER_LOW_STATE: Record<EgoScaleId, string> = {
+  CP: '기준·책임이 약해 보이기 쉬운',
+  NP: '돌봄·격려가 메마르기 쉬운',
+  A: '사실·계획 정리가 흔들리기 쉬운',
+  FC: '즐거움·표현이 막히기 쉬운',
+  AC: '협조는 하되 스스로 말하기가 위축되기 쉬운',
+};
+
+const OTHER_HIGH_STATE: Record<EgoScaleId, string> = {
+  CP: '비판·통제가 도드라지기 쉬운',
+  NP: '과보호·거절 불가가 도드라지기 쉬운',
+  A: '논리·판단이 경직되기 쉬운',
+  FC: '충동·자기중심이 도드라지기 쉬운',
+  AC: '죄책·자기속박·과순응이 도드라지기 쉬운',
+};
+
+function selfBandPhrase(id: EgoScaleId, stage: Plus243Stage, band: EnergyBand): string {
+  if (band === 'mid') return `${id}는 ${stage}단계(권장 구간 4~6 근처)`;
+  if (band === 'low') return `${id}는 ${stage}단계로 낮은 편`;
+  return `${id}는 ${stage}단계로 높은 편(7단계 이상)`;
+}
+
+/**
+ * 연계 블록 — 현재 카드 척도(self) 움직임이 타 척도(other)에 미치는 상담 단서.
+ * 예: CP 5단계 · FC 3단계 → FC 보완 우선, CP 추가 상승 신중.
+ */
 export function describeEgogramPairLine(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
@@ -317,39 +368,57 @@ export function describeEgogramPairLine(
 ): string {
   const selfBand = energyBand(selfStage);
   const otherBand = energyBand(otherStage);
-  const head = `${selfId} (${selfStage}단계) 와 ${otherId} (${otherStage}단계)`;
-  const selfNoun = ENERGY_NOUN[selfId];
-  const otherNoun = ENERGY_NOUN[otherId];
+  const head = `${selfId} (${selfStage}단계) · ${otherId} (${otherStage}단계)`;
+  const riseHit = SELF_UP_AFFECTS_OTHER[selfId][otherId] ?? '';
+  const sentences: string[] = [];
 
-  if (selfBand === 'high' && otherBand === 'high') {
-    return `${head} : ${selfNoun}의 ${selfId} 에너지와 ${otherNoun}의 ${otherId} 에너지가 모두 높은 상태로, ${HIGH_RISK[selfId]} 강도를 모두 낮춤(6단계 이하 방향)이 필요합니다.`;
+  sentences.push(
+    `상담 초점: ${selfBandPhrase(selfId, selfStage, selfBand)}이고, ${selfId} 조절이 ${otherId}에 미치는 영향을 봅니다.`,
+  );
+
+  if (otherBand === 'low') {
+    sentences.push(`현재 ${otherId}(${otherStage}단계)는 ${OTHER_LOW_STATE[otherId]} 상태입니다`);
+  } else if (otherBand === 'high') {
+    sentences.push(`현재 ${otherId}(${otherStage}단계)는 ${OTHER_HIGH_STATE[otherId]} 상태입니다`);
+  } else {
+    sentences.push(`${otherId}는 ${otherStage}단계로 권장 구간에 있습니다`);
   }
-  if (selfBand === 'high' && otherBand === 'mid') {
-    const bridge =
-      selfId === 'CP' && otherId === 'NP'
-        ? '돌봄이나 격려가 통제나 비판으로 상대가 반발이나 위축되지 않도록'
-        : HIGH_RISK[selfId];
-    return `${head} : ${selfNoun}의 ${selfId} 에너지가 높고, ${otherNoun}의 ${otherId} 에너지는 중간상태로, ${bridge} ${selfId} 에너지를 다소 낮춤이 필요합니다.`;
+
+  if (riseHit.length > 0) {
+    if (selfBand === 'high') {
+      sentences.push(
+        `${selfId}가 이미 높아 ${otherId} 쪽에서 ${riseHit} 수 있으므로, ${selfId}를 6단계 이하로 낮추는 방향을 먼저 검토해 주십시오`,
+      );
+    } else if (selfBand !== 'low') {
+      sentences.push(
+        `${selfId}를 더 올리면 ${otherId} 기능이 ${riseHit} 수 있으니 ${selfId} 강화는 신중히 하십시오`,
+      );
+    } else {
+      sentences.push(
+        `${selfId}가 낮아 ${otherId}와 균형이 맞지 않을 수 있으니, ${selfId}를 4~6단계로 올릴 때 ${otherId} 반응을 함께 관찰해 주십시오`,
+      );
+    }
   }
-  if (selfBand === 'mid' && otherBand === 'high') {
-    return `${head} : ${selfNoun}의 ${selfId} 에너지는 중간상태이고, ${otherNoun}의 ${otherId} 에너지가 높은 상태로, ${HIGH_RISK[otherId]} ${otherId} 에너지를 다소 낮춤이 필요합니다.`;
+
+  if (otherBand === 'low') {
+    sentences.push(`궁극적으로 ${otherId}를 4~6단계 권장 구간으로 보완하는 것이 필요합니다`);
+  } else if (otherBand === 'high') {
+    sentences.push(
+      `${HIGH_RISK[otherId]} ${otherId} 강도를 6단계 이하 방향으로 낮추는 안내를 병행해 주십시오`,
+    );
+  } else if (selfBand === 'low') {
+    sentences.push(`${LOW_NEED[selfId]} ${selfId}를 4~6단계 방향으로 보완해 주십시오`);
+  } else if (selfBand === 'high' && otherBand === 'mid') {
+    sentences.push(
+      `${selfId} 강도를 낮추는 것과 ${otherId} 균형 유지를 같이 계획해 주십시오`,
+    );
+  } else {
+    sentences.push(
+      `${selfId}만 단독으로 크게 올리면 ${otherId}가 상대적으로 줄 수 있음을 미리 안내해 주십시오`,
+    );
   }
-  if (selfBand === 'high' && otherBand === 'low') {
-    return `${head} : ${selfNoun}의 ${selfId} 에너지가 높고, ${otherNoun}의 ${otherId} 에너지가 낮은 상태로, ${HIGH_RISK[selfId]} ${selfId} 에너지를 낮추고 ${LOW_NEED[otherId]} ${otherId}는 4~6단계 방향으로 보완이 필요합니다.`;
-  }
-  if (selfBand === 'low' && otherBand === 'high') {
-    return `${head} : ${selfNoun}의 ${selfId} 에너지가 낮고, ${otherNoun}의 ${otherId} 에너지가 높은 상태로, ${HIGH_RISK[otherId]} ${otherId} 에너지를 낮추고 ${LOW_NEED[selfId]} ${selfId}는 4~6단계 방향으로 보완이 필요합니다.`;
-  }
-  if (selfBand === 'low' && otherBand === 'low') {
-    return `${head} : ${selfNoun}의 ${selfId} 에너지와 ${otherNoun}의 ${otherId} 에너지가 모두 낮은 상태로, 각각 4~6단계 방향으로 보완이 필요합니다.`;
-  }
-  if (selfBand === 'low' && otherBand === 'mid') {
-    return `${head} : ${selfNoun}의 ${selfId} 에너지가 낮고, ${otherNoun}의 ${otherId} 에너지는 중간상태로, ${LOW_NEED[selfId]} ${selfId}는 4~6단계 방향으로 보완이 필요합니다.`;
-  }
-  if (selfBand === 'mid' && otherBand === 'low') {
-    return `${head} : ${selfNoun}의 ${selfId} 에너지는 중간상태이고, ${otherNoun}의 ${otherId} 에너지가 낮은 상태로, ${LOW_NEED[otherId]} ${otherId}는 4~6단계 방향으로 보완이 필요합니다.`;
-  }
-  return `${head} : ${selfNoun}의 ${selfId} 에너지와 ${otherNoun}의 ${otherId} 에너지가 권장 구간 근처이므로, 현재 균형을 유지하는 방향이 필요합니다.`;
+
+  return `${head} : ${sentences.join('. ')}.`;
 }
 
 type PoleWatch = { high: string; low: string; even: string };
