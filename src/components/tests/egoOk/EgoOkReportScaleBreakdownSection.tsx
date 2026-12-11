@@ -150,6 +150,8 @@ function KpiTile({ label, value, unit }: { label: string; value: string; unit?: 
 
 /** 부정 표기 — 붉은 계열 (가독용으로 선명도 상향) */
 const EGO_NEG_COLOR = '#e07d72';
+/** 그림 2 범례·라벨 — 도넛 슬라이스보다 한 톤 더 선명 */
+const EGO_NEG_LEGEND_COLOR = '#ff6b7a';
 /** 설명 강조 — 본문(slate-300) 대비 한 단계 더 뚜렷하게 */
 const EGO_SOFT = {
   pos: '#5ec8e8',
@@ -329,7 +331,7 @@ function CompositionDonut({
       >
         <div className="absolute inset-[18%] flex flex-col items-center justify-center rounded-full bg-[#070d18] text-center leading-tight">
           <span className="text-[10px] font-bold text-sky-300">긍정 {pos}</span>
-          <span className="mt-0.5 text-[10px] font-bold" style={{ color: EGO_NEG_COLOR }}>
+          <span className="mt-0.5 text-[10px] font-bold" style={{ color: EGO_NEG_LEGEND_COLOR }}>
             부정 {neg}
           </span>
         </div>
@@ -339,8 +341,8 @@ function CompositionDonut({
           <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
           긍정 {pos}점 · {posPct}%
         </li>
-        <li className="flex items-center gap-2" style={{ color: EGO_NEG_COLOR }}>
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: EGO_NEG_COLOR }} />
+        <li className="flex items-center gap-2 font-semibold" style={{ color: EGO_NEG_LEGEND_COLOR }}>
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: EGO_NEG_LEGEND_COLOR }} />
           부정 {neg}점 · {negPct}%
         </li>
         <li className="flex items-center gap-2 font-semibold text-rose-300">

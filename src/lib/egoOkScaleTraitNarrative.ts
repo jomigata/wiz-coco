@@ -178,7 +178,6 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       lines: [
         'CP(긍정): 목표·책임·원칙·규범·완결성 — 건설적 자기관리·신뢰·시민의식.',
         'CP(부정): 비판·통제·경직·방어·분노 — 권위·간섭·수용 거부·좌절 시 폭발.',
-        '합산 CP = 긍정+부정. 한 쪽이 뚜렷하면 그쪽 특성과 경험을 먼저 탐색해 주십시오. 예: 긍정 70%이면 책임·원칙 장면, CP(부정) 70%이면 비판·분노 장면을 먼저 묻습니다.',
       ],
     },
     {
@@ -436,6 +435,46 @@ function poleWatchLine(scaleId: EgoScaleId, pole: 'pos' | 'neg', pct: number, ot
   return `${scaleId}(${label})(${pct}%): ${tone}`;
 }
 
+const POLARITY_BALANCED_COUNSEL: Record<EgoScaleId, string> = {
+  CP: '원칙·책임 장면과 비판·통제 장면을 같은 무게로 살펴 주십시오.',
+  NP: '온기·헌신과 감정 거리두기가 함께 나타날 수 있으니, 배려와 경계를 한 세션에서 번갈아 확인해 주십시오.',
+  A: '합리·계획 반응과 즉흥·주관 반응을 같은 무게로 점검해 주십시오.',
+  FC: '활력·개방과 억압·충동이 번갈아 나오지 않는지 함께 봐 주십시오.',
+  AC: '협조·맞춤과 죄책·속박이 동시에 작동하지 않는지 확인해 주십시오.',
+};
+
+/** 「CP(긍정) · CP(부정) 읽기」 등 블록 마지막 줄 — 이번 검사 긍·부 차이 + 상담 조언 */
+export function describePolarityReadingClosingLine(
+  scaleId: EgoScaleId,
+  scale: EgoOkScaleScore,
+): string {
+  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+  const pos = scale.positiveRaw;
+  const neg = scale.negativeRaw;
+  const gap = Math.abs(posPct - negPct);
+  const watch = EGO_POLE_WATCH[scaleId];
+
+  let diffPart: string;
+  if (gap <= 8) {
+    diffPart = `이번 검사 ${scaleId}는 긍정 ${pos}점(${posPct}%)·부정 ${neg}점(${negPct}%)으로 극성 차이가 크지 않습니다`;
+  } else if (posPct > negPct) {
+    diffPart = `이번 검사 ${scaleId}는 긍정 ${pos}점(${posPct}%)이 부정 ${neg}점(${negPct}%)보다 ${gap}%p 높아 건설적·밝은 면이 상대적으로 두드러집니다`;
+  } else {
+    diffPart = `이번 검사 ${scaleId}는 부정 ${neg}점(${negPct}%)이 긍정 ${pos}점(${posPct}%)보다 ${gap}%p 높아 주의·제약·비판 쪽 자아상이 상대적으로 강합니다`;
+  }
+
+  let counsel: string;
+  if (posPct > negPct + 8) {
+    counsel = `${watch.pos.high} 한편 ${watch.neg.low}`;
+  } else if (negPct > posPct + 8) {
+    counsel = `${watch.neg.high} 한편 ${watch.pos.low}`;
+  } else {
+    counsel = POLARITY_BALANCED_COUNSEL[scaleId];
+  }
+
+  return `${diffPart}. 상담에서는 ${counsel}`;
+}
+
 export type EgoScalePeerStage = { id: EgoScaleId; stage: Plus243Stage };
 
 /** 이고그램 특징 탭 · 개요(특성 + 이번 검사 눈여겨볼 포인트) */
@@ -445,12 +484,22 @@ export function buildEgoScaleOverviewContent(
   entry: Plus243ScaleEntry,
   peers: readonly EgoScalePeerStage[] = [],
 ): EgoScaleOverviewContent {
-  const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => ({
-    title: b.title,
-    lines: b.title.startsWith('연계 이고그램')
-      ? peers.map((peer) => describeEgogramPairLine(scaleId, entry.tier.stage, peer.id, peer.stage))
-      : [...b.lines],
-  }));
+  const polarityReadingTitle = `${scaleId}(긍정) · ${scaleId}(부정) 읽기`;
+  const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => {
+    if (b.title.startsWith('연계 이고그램')) {
+      return {
+        title: b.title,
+        lines: peers.map((peer) =>
+          describeEgogramPairLine(scaleId, entry.tier.stage, peer.id, peer.stage),
+        ),
+      };
+    }
+    const lines = [...b.lines];
+    if (b.title === polarityReadingTitle) {
+      lines.push(describePolarityReadingClosingLine(scaleId, scale));
+    }
+    return { title: b.title, lines };
+  });
 
   const sessionLines: string[] = [];
   const seen = new Set<string>();
