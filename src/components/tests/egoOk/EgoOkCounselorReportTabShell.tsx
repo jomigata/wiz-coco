@@ -93,7 +93,13 @@ export default function EgoOkCounselorReportTabShell({
 
   const panelHeight = `calc(100dvh - ${navBottomPx}px - 0.5rem)`;
 
-  const tabNav = useMemo(() => ({ selectTab }), [selectTab]);
+  const tabNav = useMemo(
+    () => ({
+      selectTab,
+      getPanelScrollElement: () => scrollRef.current,
+    }),
+    [selectTab],
+  );
 
   return (
     <EgoOkReportTabNavContext.Provider value={tabNav}>
@@ -156,6 +162,7 @@ export default function EgoOkCounselorReportTabShell({
         <div className="relative h-full min-h-0">
           <div
             ref={scrollRef}
+            data-ego-ok-report-panel-scroll
             className={`h-full overflow-auto overscroll-contain p-2 [scrollbar-width:thin] ${EGO_OK_REPORT_PANEL_SCROLL}`}
           >
             <div key={displayId} className="flex min-h-min flex-col gap-2">

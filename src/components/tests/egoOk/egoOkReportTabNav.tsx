@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react';
 
 export type EgoOkReportTabNav = {
   selectTab: (id: string) => void;
+  getPanelScrollElement: () => HTMLDivElement | null;
 };
 
 export const EgoOkReportTabNavContext = createContext<EgoOkReportTabNav | null>(null);

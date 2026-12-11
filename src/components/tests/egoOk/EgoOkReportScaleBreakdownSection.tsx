@@ -27,6 +27,7 @@ import {
   egoOkReportSectionNumber,
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
+  type EgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 
 const BAR_OK_POS = '#fdba74';
@@ -748,26 +749,36 @@ function findVerticalScrollParent(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-/** 탭 패널(또는 문서) 안에서 대상 블록이 보이는 영역 최상단에 오도록 */
-function scrollBlockToViewportTop(el: HTMLElement, pad = 0) {
-  const scrollParent = findVerticalScrollParent(el);
-  if (scrollParent) {
-    const top = scrollParent.scrollTop + (el.getBoundingClientRect().top - scrollParent.getBoundingClientRect().top) - pad;
-    scrollParent.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+/** 리포트 탭 패널 안에서 이고그램 카드가 스크롤 영역 최상단에 오도록 */
+function scrollEgogramBlockToPanelTop(target: HTMLElement, tabNav: EgoOkReportTabNav | null) {
+  const scroller =
+    tabNav?.getPanelScrollElement() ??
+    target.closest<HTMLElement>('[data-ego-ok-report-panel-scroll]') ??
+    findVerticalScrollParent(target);
+
+  if (scroller) {
+    const top =
+      target.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top +
+      scroller.scrollTop;
+    scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     return;
   }
-  const top = el.getBoundingClientRect().top + window.scrollY - pad;
-  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function EgogramScaleQuickNav() {
+  const tabNav = useEgoOkReportTabNav();
   const jump = (id: EgoScaleId) => {
-    const el = document.getElementById(`ego-ok-scale-${id}`);
-    if (el) scrollBlockToViewportTop(el, 0);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`ego-ok-scale-${id}`);
+      if (el) scrollEgogramBlockToPanelTop(el, tabNav);
+    });
   };
   return (
     <nav
-      className="pointer-events-none fixed right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-1.5 sm:right-4 sm:gap-2"
+      className="pointer-events-none fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col gap-1.5 sm:right-4 sm:gap-2"
       aria-label="이고그램 바로가기"
     >
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
