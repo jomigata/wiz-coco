@@ -11,6 +11,7 @@ import {
 } from '@/components/tests/egoOk/egoOkReportChrome';
 import EdgeScrollHintOverlay from '@/components/tests/egoOk/EdgeScrollHintOverlay';
 import {
+  alignElementToScrollContainerTop,
   EgoOkReportTabNavContext,
   formatEgoOkSectionTitle,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -96,8 +97,7 @@ export default function EgoOkCounselorReportTabShell({
   const scrollPanelElementToTop = useCallback((element: HTMLElement) => {
     const scroller = scrollRef.current;
     if (!scroller || !scroller.contains(element)) return;
-    const delta = element.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    scroller.scrollBy({ top: delta, behavior: 'smooth' });
+    alignElementToScrollContainerTop(scroller, element);
   }, []);
 
   const tabNav = useMemo(

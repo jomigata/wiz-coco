@@ -752,6 +752,7 @@ function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) 
         <button
           key={id}
           type="button"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             e.preventDefault();
             jump(id);
@@ -788,9 +789,12 @@ export default function EgoOkReportScaleBreakdownSection({
 
   const jumpToScale = useCallback(
     (id: EgoScaleId) => {
-      const target = scaleAnchors.current[id];
-      if (!target || !tabNav) return;
-      tabNav.scrollPanelElementToTop(target);
+      requestAnimationFrame(() => {
+        const target =
+          scaleAnchors.current[id] ?? document.getElementById(`ego-ok-scale-${id}`);
+        if (!target || !tabNav) return;
+        tabNav.scrollPanelElementToTop(target);
+      });
     },
     [tabNav],
   );

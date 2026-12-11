@@ -8,6 +8,15 @@ export type EgoOkReportTabNav = {
   scrollPanelElementToTop: (element: HTMLElement) => void;
 };
 
+/** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */
+export function alignElementToScrollContainerTop(scroller: HTMLElement, element: HTMLElement) {
+  const nextTop =
+    scroller.scrollTop +
+    (element.getBoundingClientRect().top - scroller.getBoundingClientRect().top) -
+    scroller.clientTop;
+  scroller.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
+}
+
 export const EgoOkReportTabNavContext = createContext<EgoOkReportTabNav | null>(null);
 
 export function useEgoOkReportTabNav(): EgoOkReportTabNav | null {
