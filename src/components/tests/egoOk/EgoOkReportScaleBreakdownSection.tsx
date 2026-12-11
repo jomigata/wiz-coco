@@ -148,28 +148,112 @@ function KpiTile({ label, value, unit }: { label: string; value: string; unit?: 
   );
 }
 
-/** 부정 표기 — 차분한 붉은 계열 */
-const EGO_NEG_COLOR = '#c4847a';
-/** 설명 강조용 — 본문보다 한 톤만 다르게 */
+/** 부정 표기 — 붉은 계열 (가독용으로 선명도 상향) */
+const EGO_NEG_COLOR = '#e07d72';
+/** 설명 강조 — 본문(slate-300) 대비 한 단계 더 뚜렷하게 */
 const EGO_SOFT = {
-  pos: '#9ebfc4',
-  stage: '#cbb892',
-  scale: '#c5ced8',
-  high: '#d4b59a',
-  low: '#a9bdd0',
-  mid: '#a9c4b4',
+  pos: '#5ec8e8',
+  stage: '#e8bc55',
+  scale: '#8ec5ff',
+  high: '#f0a04a',
+  low: '#6aaee8',
+  mid: '#6ecf9a',
+  warn: '#f09588',
+  action: '#c4a8f0',
+  keyword: '#9ec4dd',
 } as const;
 
+/** 긴 패턴을 앞에 두어 분할이 안정적으로 되도록 함 */
 const EGO_SOFT_TOKEN =
-  /((?:CP|NP|FC|AC|A)\((?:긍정|부정)\)|예:|\d+~\d+단계|\d+단계(?:\s*이하)?|중간상태|높은|높고|낮은|낮고|낮춤|보완|유지|(?<![A-Za-z])(?:CP|NP|FC|AC|A)(?![A-Za-z(]))/g;
+  /((?:CP|NP|FC|AC|A)\((?:긍정|부정)\)|주의·개입|주의·비판|함께 살펴|권장 구간|6단계 이하|6단계 방향|4~6단계|\d+~\d+단계|\d+단계|\d+점|긍정·부정|비판·통제|비판·제약|돌봄·격려|위축·반발|배려·돌봄|강점 활용|다소 낮춤|모두 높|중간상태|높은 상태|낮은 상태|필요합니다|상담에서|상태로| 두드러져 | 상대적으로 | — | · |에너지|비판|통제|돌봄|격려|위축|반발|규범|책임|권위|이성|판단|협조|순응|창의|경직|분노|소진|과보호|양면|예:|낮춤|보완|유지|높은|높고|낮은|낮고|함께|(?<![가-힣])주의(?![가-힣·])|(?<![가-힣])강점(?![가-힣])|(?<![가-힣])활용(?![가-힣])|(?<![가-힣])현재(?![가-힣])|(?<![가-힣])먼저(?![가-힣])|(?<![가-힣])살펴(?![가-힣])|(?<![가-힣])확인(?![가-힣])|(?<![가-힣])탐색(?![가-힣])|(?<![A-Za-z])(?:CP|NP|FC|AC|A)(?![A-Za-z(]))/g;
 
 function softTone(token: string): string | undefined {
+  if (token === ' — ' || token === ' · ') return 'rgba(148, 163, 184, 0.55)';
+  if (token === ' 두드러져 ' || token === ' 상대적으로 ') return EGO_SOFT.keyword;
   if (/\(부정\)$/.test(token)) return EGO_NEG_COLOR;
   if (/\(긍정\)$/.test(token) || token === '예:') return EGO_SOFT.pos;
-  if (token.includes('단계')) return EGO_SOFT.stage;
-  if (token === '높은' || token === '높고' || token === '낮춤') return EGO_SOFT.high;
-  if (token === '낮은' || token === '낮고') return EGO_SOFT.low;
-  if (token === '중간상태' || token === '보완' || token === '유지') return EGO_SOFT.mid;
+  if (
+    token.includes('단계') ||
+    token === '권장 구간' ||
+    token === '6단계 이하' ||
+    token === '6단계 방향' ||
+    token === '4~6단계'
+  ) {
+    return EGO_SOFT.stage;
+  }
+  if (
+    token === '높은' ||
+    token === '높고' ||
+    token === '낮춤' ||
+    token === '다소 낮춤' ||
+    token === '모두 높' ||
+    token === '높은 상태'
+  ) {
+    return EGO_SOFT.high;
+  }
+  if (token === '낮은' || token === '낮고' || token === '낮은 상태') return EGO_SOFT.low;
+  if (
+    token === '중간상태' ||
+    token === '보완' ||
+    token === '유지' ||
+    token === '함께' ||
+    token === '상태로'
+  ) {
+    return EGO_SOFT.mid;
+  }
+  if (
+    token === '주의' ||
+    token === '주의·개입' ||
+    token === '위축' ||
+    token === '반발' ||
+    token === '위축·반발' ||
+    token === '경직' ||
+    token === '분노' ||
+    token === '비판' ||
+    token === '통제' ||
+    token === '비판·통제' ||
+    token === '주의·비판' ||
+    token === '비판·제약'
+  ) {
+    return EGO_SOFT.warn;
+  }
+  if (
+    token === '필요합니다' ||
+    token === '상담에서' ||
+    token === '확인' ||
+    token === '살펴' ||
+    token === '탐색' ||
+    token === '먼저' ||
+    token === '강점 활용' ||
+    token === '강점' ||
+    token === '활용' ||
+    token === '함께 살펴'
+  ) {
+    return EGO_SOFT.action;
+  }
+  if (
+    token === '에너지' ||
+    token === '양면' ||
+    token === '돌봄' ||
+    token === '격려' ||
+    token === '돌봄·격려' ||
+    token === '배려·돌봄' ||
+    token === '규범' ||
+    token === '책임' ||
+    token === '권위' ||
+    token === '이성' ||
+    token === '판단' ||
+    token === '협조' ||
+    token === '순응' ||
+    token === '창의' ||
+    token === '소진' ||
+    token === '과보호' ||
+    token === '긍정·부정' ||
+    token === '현재' ||
+    token.endsWith('점')
+  ) {
+    return EGO_SOFT.keyword;
+  }
   if (/^(CP|NP|FC|AC|A)$/.test(token)) return EGO_SOFT.scale;
   return undefined;
 }
