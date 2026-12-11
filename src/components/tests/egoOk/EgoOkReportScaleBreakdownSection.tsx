@@ -136,13 +136,29 @@ function PosterSectionTitle({ no, ko, en }: { no: string; ko: string; en: string
   );
 }
 
-function KpiTile({ label, value, unit }: { label: string; value: string; unit?: string }) {
+function KpiTile({
+  label,
+  value,
+  unit,
+  wide = false,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  wide?: boolean;
+}) {
   return (
-    <div className="rounded-lg bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/10">
-      <p className="text-[11px] font-medium text-slate-400">{label}</p>
-      <p className="mt-1 font-black tabular-nums leading-none text-sky-300">
-        <span className="text-lg sm:text-xl">{value}</span>
-        {unit ? <span className="ml-0.5 text-xs font-bold text-sky-200/80">{unit}</span> : null}
+    <div
+      className={
+        wide
+          ? 'min-h-[4.25rem] rounded-lg bg-white/[0.04] px-4 py-3.5 ring-1 ring-white/10 sm:min-h-[4.75rem] sm:px-5 sm:py-4'
+          : 'rounded-lg bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/10'
+      }
+    >
+      <p className={`font-medium text-slate-400 ${wide ? 'text-xs sm:text-[13px]' : 'text-[11px]'}`}>{label}</p>
+      <p className="mt-1.5 font-black tabular-nums leading-snug text-sky-300">
+        <span className={wide ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'}>{value}</span>
+        {unit ? <span className="ml-0.5 text-xs font-bold text-sky-200/80 sm:text-sm">{unit}</span> : null}
       </p>
     </div>
   );
@@ -507,11 +523,13 @@ function EgoScalePoster({
       <div className="grid gap-6 p-4 sm:p-5">
         <section>
           <PosterSectionTitle no="01" ko="검사 결과" en="Results" />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <KpiTile label="243+ 단계" value={`${entry.tier.label} (${entry.tier.stage}단계)`} />
-            <KpiTile label="이고그램 합" value={String(scale.raw)} unit="점" />
-            <KpiTile label="긍정 비율" value={pctLabel(posPct)} />
-            <KpiTile label="부정 비율" value={pctLabel(negPct)} />
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <KpiTile
+              wide
+              label="243+ 패턴"
+              value={`${entry.tier.label} (${entry.tier.stage}단계)`}
+            />
+            <KpiTile wide label="이고그램 합" value={String(scale.raw)} unit="점" />
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
