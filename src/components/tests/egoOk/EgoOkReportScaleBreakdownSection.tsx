@@ -20,6 +20,7 @@ import {
 import {
   buildEgoScaleOverviewContent,
   buildOkPairTraitBullets,
+  egoPolaritySharePercents,
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
   egoOkReportSectionNumber,
@@ -70,7 +71,7 @@ function ScaleTraitsPatternHero({ report }: { report: EgoOkReport }) {
           <Pattern243PlusLead plus={pattern243Plus} patternCode={patternCode} theme="dark" exponentSize="lg" />
         </p>
         <p className="mt-4 text-sm leading-relaxed text-slate-400">
-          아래 카드는 이고그램별 긍·부 비율과 243+ 단계에 따른 해석입니다.
+          아래 카드 — 이고그램별 긍·부 비율(합 100%)과 243+ 단계 해석. 상담 시 우선순위를 정해 주십시오.
         </p>
       </div>
     </article>
@@ -137,11 +138,11 @@ function PosterSectionTitle({ no, ko, en }: { no: string; ko: string; en: string
 
 function KpiTile({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
-    <div className="rounded-lg bg-white/[0.04] px-3 py-3 ring-1 ring-white/10">
+    <div className="rounded-lg bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/10">
       <p className="text-[11px] font-medium text-slate-400">{label}</p>
       <p className="mt-1 font-black tabular-nums leading-none text-sky-300">
-        <span className="text-2xl sm:text-3xl">{value}</span>
-        {unit ? <span className="ml-0.5 text-sm font-bold text-sky-200/80">{unit}</span> : null}
+        <span className="text-lg sm:text-xl">{value}</span>
+        {unit ? <span className="ml-0.5 text-xs font-bold text-sky-200/80">{unit}</span> : null}
       </p>
     </div>
   );
@@ -177,16 +178,26 @@ function ResultsVisCard({
   );
 }
 
-function CompositionDonut({ pos, neg }: { pos: number; neg: number }) {
-  const total = Math.max(1, pos + neg);
-  const posShare = (pos / total) * 100;
+function CompositionDonut({
+  pos,
+  neg,
+  posPct,
+  negPct,
+}: {
+  pos: number;
+  neg: number;
+  posPct: number;
+  negPct: number;
+}) {
+  const diffPct = posPct - negPct;
+  const diffLabel = `${diffPct > 0 ? '+' : ''}${diffPct}%`;
   return (
     <div className="flex items-center justify-center gap-4 px-2 sm:justify-start">
       <div
         className="relative h-28 w-28 shrink-0 rounded-full"
-        style={{ background: `conic-gradient(#38bdf8 0 ${posShare}%, #818cf8 ${posShare}% 100%)` }}
+        style={{ background: `conic-gradient(#38bdf8 0 ${posPct}%, #818cf8 ${posPct}% 100%)` }}
         role="img"
-        aria-label={`긍정 ${Math.round(posShare)}%, 부정 ${Math.round(100 - posShare)}%`}
+        aria-label={`긍정 ${posPct}%, 부정 ${negPct}%, 차이 ${diffLabel}`}
       >
         <div className="absolute inset-[18%] flex flex-col items-center justify-center rounded-full bg-[#070d18] text-center leading-tight">
           <span className="text-[10px] font-bold text-sky-300">긍정 {pos}</span>
@@ -196,65 +207,18 @@ function CompositionDonut({ pos, neg }: { pos: number; neg: number }) {
       <ul className="space-y-1.5 text-xs text-slate-300">
         <li className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
-          긍정 {pos}점 · {Math.round(posShare)}%
+          긍정 {pos}점 · {posPct}%
         </li>
         <li className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" />
-          부정 {neg}점 · {Math.round(100 - posShare)}%
+          부정 {neg}점 · {negPct}%
+        </li>
+        <li className="flex items-center gap-2 font-semibold text-rose-300">
+          <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
+          차이 {diffLabel}
         </li>
       </ul>
     </div>
-  );
-}
-
-const POS_NEG_TABLE_COLS = (
-  <colgroup>
-    <col className="w-[26%]" />
-    <col className="w-[24%]" />
-    <col className="w-[24%]" />
-    <col className="w-[26%]" />
-  </colgroup>
-);
-
-function PosNegCompareTable({
-  positiveRaw,
-  negativeRaw,
-  diff,
-  posPct,
-  negPct,
-}: {
-  positiveRaw: number;
-  negativeRaw: number;
-  diff: number;
-  posPct: number;
-  negPct: number;
-}) {
-  return (
-    <table className="w-full table-fixed text-left text-[12px] text-slate-200">
-      {POS_NEG_TABLE_COLS}
-      <thead className="bg-indigo-600/80 text-[11px] text-white">
-        <tr>
-          <th className="px-2 py-1.5 font-semibold">구분</th>
-          <th className="px-2 py-1.5 font-semibold">긍정</th>
-          <th className="px-2 py-1.5 font-semibold">부정</th>
-          <th className="px-2 py-1.5 font-semibold">차이</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr className="border-t border-white/10">
-          <td className="px-2 py-1.5 text-slate-400">원점수</td>
-          <td className="px-2 py-1.5 tabular-nums">{positiveRaw}</td>
-          <td className="px-2 py-1.5 tabular-nums">{negativeRaw}</td>
-          <td className="px-2 py-1.5 font-semibold tabular-nums text-rose-300">{diff > 0 ? `+${diff}` : diff}</td>
-        </tr>
-        <tr className="border-t border-white/10">
-          <td className="px-2 py-1.5 text-slate-400">비율</td>
-          <td className="px-2 py-1.5 tabular-nums">{pctLabel(posPct)}</td>
-          <td className="px-2 py-1.5 tabular-nums">{pctLabel(negPct)}</td>
-          <td className="px-2 py-1.5 font-semibold tabular-nums text-rose-300">{pctLabel(posPct - negPct)}</td>
-        </tr>
-      </tbody>
-    </table>
   );
 }
 
@@ -307,9 +271,9 @@ function ScaleOutcomeNarrative({
   manual: ManualNineStageInsight;
 }) {
   const summaryLead =
-    manual.strengths[0] ?? `${name} 합 ${scale.raw}점 · 243+ ${entry.tier.label} (${entry.tier.stage}단계).`;
+    manual.strengths[0] ?? `${name} 합 ${scale.raw}점 · 243+ ${entry.tier.label} (${entry.tier.stage}단계)`;
   const cautionLead =
-    manual.cautions[0] ?? `${name}의 긍정·부정 균형을 상담에서 함께 확인합니다.`;
+    manual.cautions[0] ?? '긍정·부정 균형을 상담에서 함께 확인해 주십시오.';
   const extraStrengths = manual.strengths.slice(1, 3);
   const extraCautions = manual.cautions.slice(1, 3);
 
@@ -374,9 +338,7 @@ function EgoScalePoster({
       stage: report.pattern243Plus.byScale[id].tier.stage,
     })),
   );
-  const posPct = pctOf(scale.positiveRaw, 25);
-  const negPct = pctOf(scale.negativeRaw, 25);
-  const diff = scale.positiveRaw - scale.negativeRaw;
+  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   return (
     <article className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10">
       <header className="relative overflow-hidden bg-gradient-to-r from-black via-indigo-950 to-violet-700 px-5 py-5 sm:px-6 sm:py-6">
@@ -406,32 +368,8 @@ function EgoScalePoster({
       </header>
 
       <div className="grid gap-6 p-4 sm:p-5">
-        <div className="space-y-5">
-          <section>
-            <PosterSectionTitle no="01" ko="요약" en="Summary" />
-            <div className="space-y-4">
-              {overview.blocks.map((block) => (
-                <div key={block.title}>
-                  <p
-                    className={`text-[12px] font-bold tracking-wide ${
-                      block.title.includes('이번 검사') ? 'text-amber-300/95' : 'text-sky-300/95'
-                    }`}
-                  >
-                    {block.title}
-                  </p>
-                  <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
-                    {block.lines.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <div>
-          <PosterSectionTitle no="04" ko={`${scaleId} 자아 - 결과`} en="Results" />
+        <section>
+          <PosterSectionTitle no="01" ko={`${scaleId} 자아 - 결과`} en="Results" />
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <KpiTile label="243+ 단계" value={`${entry.tier.label} (${entry.tier.stage}단계)`} />
             <KpiTile label="이고그램 합" value={String(scale.raw)} unit="점" />
@@ -443,34 +381,45 @@ function EgoScalePoster({
             <ResultsVisCard title="그림 2. 243+ 단계 (4~6 권장)" balance>
               <StageMarkerChart stage={entry.tier.stage} />
             </ResultsVisCard>
-            <ResultsVisCard title="표 1. 긍정·부정 비교">
-              <div className="flex flex-col items-center gap-3 px-2 sm:flex-row sm:items-center">
-                <CompositionDonut pos={scale.positiveRaw} neg={scale.negativeRaw} />
-                <div className="min-w-0 w-full flex-1">
-                  <PosNegCompareTable
-                    positiveRaw={scale.positiveRaw}
-                    negativeRaw={scale.negativeRaw}
-                    diff={diff}
-                    posPct={posPct}
-                    negPct={negPct}
-                  />
-                </div>
-              </div>
-            </ResultsVisCard>
-          </div>
-
-          <div className="mt-4">
-            <ResultsVisCard title="04 · 결과 요약 · 주의 및 시사점">
-              <ScaleOutcomeNarrative
-                scaleId={scaleId}
-                name={name}
-                scale={scale}
-                entry={entry}
-                manual={manual}
+            <ResultsVisCard title="표 1. 긍정·부정 비교" balance>
+              <CompositionDonut
+                pos={scale.positiveRaw}
+                neg={scale.negativeRaw}
+                posPct={posPct}
+                negPct={negPct}
               />
             </ResultsVisCard>
           </div>
-        </div>
+        </section>
+
+        <section className="space-y-5">
+          <PosterSectionTitle no="02" ko="요약" en="Summary" />
+          <div className="space-y-4">
+            {overview.blocks.map((block) => (
+              <div key={block.title}>
+                <p
+                  className={`text-[12px] font-bold tracking-wide ${
+                    block.title.includes('이번 검사') ? 'text-amber-300/95' : 'text-sky-300/95'
+                  }`}
+                >
+                  {block.title}
+                </p>
+                <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
+                  {block.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <ScaleOutcomeNarrative
+            scaleId={scaleId}
+            name={name}
+            scale={scale}
+            entry={entry}
+            manual={manual}
+          />
+        </section>
       </div>
     </article>
   );
@@ -599,7 +548,7 @@ export default function EgoOkReportScaleBreakdownSection({
       </section>
 
       <footer className="rounded-xl bg-slate-950/70 px-4 py-3 text-sm leading-relaxed text-slate-400 ring-1 ring-white/[0.06]">
-        243+ 4~6단계(권장 에너지)와 비교해 긍·부 비율이 높은 이고그램을 상담 시 우선 연결하세요.
+        243+ 4~6단계(권장) 대비, 긍·부 비율이 높은 이고그램을 상담에서 우선 연결해 주십시오.
       </footer>
     </section>
   );
