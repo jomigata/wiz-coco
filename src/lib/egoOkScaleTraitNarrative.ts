@@ -8,6 +8,7 @@ import {
   plus243TierToAscii,
   rawScoreToPlus243Tier,
   type Plus243ScaleEntry,
+  type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
 import {
@@ -175,18 +176,14 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
     {
       title: 'CP(긍정) · CP(부정) 읽기',
       lines: [
-        'CP(긍정): 목표·책임·원칙·규범·완결성 — 건설적 자기관리·신뢰·시민의식 쪽입니다.',
-        'CP(부정): 비판·통제·경직·방어·분노 — 권위·간섭·수용 거부·좌절 시 폭발 쪽입니다.',
-        '합산 CP는 두 극의 조합이며, 한 극이 뚜렷하면 그쪽 문항·경험을 먼저 탐색합니다.',
+        'CP(긍정): 목표·책임·원칙·규범·완결성 — 건설적 자기관리·신뢰·시민의식을 나타냅니다.',
+        'CP(부정): 비판·통제·경직·방어·분노 — 권위·간섭·수용 거부·좌절 시 폭발을 나타냅니다.',
+        '합산 CP는 긍정+부정의 합이며, 한 쪽이 뚜렷하면 그쪽의 특성 및 경험을 먼저 탐색합니다.',
       ],
     },
     {
-      title: '연계 이고그램 · 관계 단서',
-      lines: [
-        'CP↑·NP↓: 엄격·여유 부족, 돌봄·인정이 약해 보일 수 있습니다.',
-        'CP↑·FC↑: 규범과 충동·자유 사이 긴장 — 감정 폭발·무책임 행동과 함께 볼 수 있습니다.',
-        'CP↑·AC↑: 순응 뒤 억누른 반동·폭발, 또는 과도한 자기비판으로 이어질 수 있습니다.',
-      ],
+      title: '연계 이고그램간의 관계 및단서',
+      lines: [],
     },
   ],
   NP: [
@@ -205,11 +202,8 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: '연계 이고그램 · 관계 단서',
-      lines: [
-        'NP↑·CP↑: 「잔소리+과보호」처럼 보이거나, 기준이 높은데 돌봄도 과할 수 있습니다.',
-        'NP↑·AC↑: 타인 눈치·순응과 헌신이 겹쳐 소진·공허감을 만드는 패턴을 의심합니다.',
-      ],
+      title: '연계 이고그램간의 관계 및단서',
+      lines: [],
     },
   ],
   A: [
@@ -223,16 +217,13 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
     {
       title: 'A(긍정) · A(부정) 읽기',
       lines: [
-        'A(긍정): 경청·합리·결단·계획 — 사실 기반 문제 해결 쪽입니다.',
+        'A(긍정): 경청·합리·결단·계획 — 사실 기반 문제 해결을 나타냅니다.',
         'A(부정): 일관성 부족·즉흥·주관 — 그때그때 반응·신뢰 저하로 연결될 수 있습니다.',
       ],
     },
     {
-      title: '연계 이고그램 · 관계 단서',
-      lines: [
-        'A↑·FC↓: 일·논리 쪽으로만 치우쳐 관계·놀이·감정이 메말라 보일 수 있습니다.',
-        'A↓·FC↑: 충동·감정 주도에 판단이 휘둘릴 수 있습니다.',
-      ],
+      title: '연계 이고그램간의 관계 및단서',
+      lines: [],
     },
   ],
   FC: [
@@ -246,16 +237,13 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
     {
       title: 'FC(긍정) · FC(부정) 읽기',
       lines: [
-        'FC(긍정): 개방·창조·적극·직감 — 활력·유머·창의 쪽입니다.',
+        'FC(긍정): 개방·창조·적극·직감 — 활력·유머·창의를 나타냅니다.',
         'FC(부정): 억압·폐쇄·무책임 충동 — 스트레스 누적·반동 행동과 연결해 볼 수 있습니다.',
       ],
     },
     {
-      title: '연계 이고그램 · 관계 단서',
-      lines: [
-        'FC↑·CP↑: 통제와 자유의 충돌, 규칙 위반·감정 폭발을 점검합니다.',
-        'FC↓·AC↑: 순응·억압 뒤 우울·신체화·은근한 반항이 있을 수 있습니다.',
-      ],
+      title: '연계 이고그램간의 관계 및단서',
+      lines: [],
     },
   ],
   AC: [
@@ -269,16 +257,13 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
     {
       title: 'AC(긍정) · AC(부정) 읽기',
       lines: [
-        'AC(긍정): 협력·경청·규칙 준수 — 관계 조율·팀워크 쪽입니다.',
+        'AC(긍정): 협력·경청·규칙 준수 — 관계 조율·팀워크를 나타냅니다.',
         'AC(부정): 죄책감·자기속박·열등감·적대 — 내적 압박·과민으로 읽힐 수 있습니다.',
       ],
     },
     {
-      title: '연계 이고그램 · 관계 단서',
-      lines: [
-        'AC↑·CP↑: 억누른 순응 + 엄격한 초자아 — 참다 터지는 패턴을 의심합니다.',
-        'AC↓·FC↑: 자기중심·규칙 경시와 함께 사회성·협조 이슈를 봅니다.',
-      ],
+      title: '연계 이고그램간의 관계 및단서',
+      lines: [],
     },
   ],
 };
@@ -292,15 +277,176 @@ export type EgoScaleOverviewContent = {
   blocks: EgoScaleOverviewBlock[];
 };
 
-/** 척도별 특징 탭 · 개요(척도 특성 + 이번 검사 눈여겨볼 포인트) */
+type EnergyBand = 'high' | 'mid' | 'low';
+
+function energyBand(stage: number): EnergyBand {
+  if (stage >= 7) return 'high';
+  if (stage <= 3) return 'low';
+  return 'mid';
+}
+
+function bandMark(band: EnergyBand): string {
+  if (band === 'high') return '↑';
+  if (band === 'low') return '↓';
+  return '·';
+}
+
+const EGO_PAIR_FACE: Record<EgoScaleId, Record<EnergyBand, string>> = {
+  CP: {
+    high: '규범·책임·권위가 강합니다',
+    mid: '규범과 책임이 권장 구간에 있습니다',
+    low: '기준·완결·책임감이 약합니다',
+  },
+  NP: {
+    high: '돌봄·공감·헌신이 큽니다',
+    mid: '돌봄과 경계가 권장 구간에 있습니다',
+    low: '인정·격려·온기가 부족합니다',
+  },
+  A: {
+    high: '이성·계획·사실 판단이 앞섭니다',
+    mid: '판단과 감정이 권장 구간에서 함께 있습니다',
+    low: '사실 수집·일관된 판단이 약합니다',
+  },
+  FC: {
+    high: '자발·놀이·감정 표현이 큽니다',
+    mid: '창의와 충동이 권장 구간에 있습니다',
+    low: '즐거움·자발 표현이 억압되어 있습니다',
+  },
+  AC: {
+    high: '순응·눈치·규칙 준수가 큽니다',
+    mid: '협조와 자기주장이 권장 구간에 있습니다',
+    low: '협력은 약하고 자기중심이 두드러질 수 있습니다',
+  },
+};
+
+const EGO_PAIR_CAUTION: Record<EgoScaleId, Record<EnergyBand, string>> = {
+  CP: {
+    high: '비판·통제로 상대가 위축·반발하지 않도록 강도를 낮춥니다',
+    mid: '원칙이 잔소리로 번지지 않는지 말투를 점검합니다',
+    low: '흐린 기준 때문에 신뢰와 완결이 흔들리지 않도록 작은 약속부터 지킵니다',
+  },
+  NP: {
+    high: '과보호·거절 불가가 상대의 자율과 자신의 소진을 만들지 않는지 봅니다',
+    mid: '돌봄이 경계를 흐리지 않는지 확인합니다',
+    low: '차가운 거리두기가 관계의 온기를 빼앗지 않는지 살핍니다',
+  },
+  A: {
+    high: '논리만 앞서 감정·관계가 메마르지 않도록 속도를 늦춥니다',
+    mid: '사실 판단이 공감을 밀어내지 않는지 봅니다',
+    low: '즉흥·주관이 신뢰를 떨어뜨리지 않도록 사실과 계획을 한 가지씩 붙입니다',
+  },
+  FC: {
+    high: '충동·자기중심이 약속과 관계를 해치지 않는지 멈춤을 둡니다',
+    mid: '놀이·자유가 무책임으로 번지지 않는지 봅니다',
+    low: '억압된 감정이 신체화·갑작스런 반동으로 나오지 않는지 표현 통로를 엽니다',
+  },
+  AC: {
+    high: '참기만 하다 터지거나, 죄책·자기비하가 쌓이지 않는지 욕구를 말로 꺼냅니다',
+    mid: '협조가 자기 포기로 기울지 않는지 봅니다',
+    low: '규칙 경시·반발이 협조와 신뢰를 깨지 않는지 경계를 다시 정합니다',
+  },
+};
+
+/** 현재 이고그램 단계로, 나머지 4개와 짝을 지어 복합 특징·주의 */
+export function describeEgogramPairLine(
+  selfId: EgoScaleId,
+  selfStage: Plus243Stage,
+  otherId: EgoScaleId,
+  otherStage: Plus243Stage,
+): string {
+  const selfBand = energyBand(selfStage);
+  const otherBand = energyBand(otherStage);
+  const caution =
+    selfBand !== 'mid' ? EGO_PAIR_CAUTION[selfId][selfBand] : EGO_PAIR_CAUTION[otherId][otherBand];
+  return `${selfId}${bandMark(selfBand)}·${otherId}${bandMark(otherBand)}: ${EGO_PAIR_FACE[selfId][selfBand]}. ${EGO_PAIR_FACE[otherId][otherBand]}. 주의 — ${caution}.`;
+}
+
+type PoleWatch = { high: string; low: string; even: string };
+
+const EGO_POLE_WATCH: Record<EgoScaleId, { pos: PoleWatch; neg: PoleWatch }> = {
+  CP: {
+    pos: {
+      high: '목표·책임·원칙이 뚜렷합니다. 긍정 쪽이 커도 기준이 경직되면 자기·타인에게 과한 요구가 될 수 있으니 강도를 살핍니다.',
+      low: '건설적 자기관리·신뢰가 약합니다. 책임과 완결이 흐려지지 않도록 작은 기준부터 회복하는 편이 안전합니다.',
+      even: '긍정 특성이 부정과 비슷합니다. 원칙은 지키되 비판으로 번지지 않게 양쪽을 함께 봅니다.',
+    },
+    neg: {
+      high: '비판·통제·경직이 커지면 관계 위축·반발·분노 폭발로 이어질 수 있어 조심합니다.',
+      low: '부정 특성이 낮아 보여도, 억누른 비판이 나중에 터지지 않는지 표현 방식을 점검합니다.',
+      even: '부정 비율이 긍정과 비슷합니다. 통제·방어가 은근히 쌓이지 않는지 주의합니다.',
+    },
+  },
+  NP: {
+    pos: {
+      high: '배려·헌신이 따뜻합니다. 다만 거절을 못하면 과보호와 소진으로 기울 수 있으니 경계를 함께 봅니다.',
+      low: '돌봄·격려가 약합니다. 관계가 메마르지 않도록 인정 한 가지를 의식적으로 표현합니다.',
+      even: '긍정 돌봄과 부정 거리두기가 비슷합니다. 온기와 경계가 한쪽으로 치우치지 않는지 살핍니다.',
+    },
+    neg: {
+      high: '방임·냉정·인정 부족이 커지면 상대가 방치·거절로 느낄 수 있어 조심합니다.',
+      low: '부정 쪽이 작아도, 도와주려는 마음이 거절 불능으로 번지지 않는지 봅니다.',
+      even: '부정 비율이 긍정과 비슷합니다. 감정 거리두기가 습관이 되지 않는지 주의합니다.',
+    },
+  },
+  A: {
+    pos: {
+      high: '경청·계획·사실 판단이 강점입니다. 논리만 앞서 감정 신호를 놓치지 않도록 속도를 조절합니다.',
+      low: '합리·결단이 약합니다. 즉흥 결정이 신뢰를 떨어뜨리지 않게 사실 하나를 먼저 확인합니다.',
+      even: '긍정 판단과 부정 즉흥이 비슷합니다. 계획과 감정 반응을 같은 무게로 점검합니다.',
+    },
+    neg: {
+      high: '일관성 부족·주관적 반응이 커지면 약속과 판단 신뢰가 흔들릴 수 있어 조심합니다.',
+      low: '부정 쪽이 작아도, 사실만 모아 공감이 비지 않는지 관계 장면을 함께 봅니다.',
+      even: '부정 비율이 긍정과 비슷합니다. 그때그때 반응이 계획을 밀어내지 않는지 주의합니다.',
+    },
+  },
+  FC: {
+    pos: {
+      high: '개방·창의·활력이 드러납니다. 자발이 충동·무책임으로 번지지 않도록 멈춤을 둡니다.',
+      low: '즐거움·표현이 약합니다. 억압이 길어지면 무기력으로 이어질 수 있으니 작은 놀이·선택을 엽니다.',
+      even: '긍정 활력과 부정 억압이 비슷합니다. 자유와 책임을 함께 봅니다.',
+    },
+    neg: {
+      high: '억압·폐쇄 또는 무책임 충동이 커지면 스트레스 반동·관계 파열이 날 수 있어 조심합니다.',
+      low: '부정 쪽이 작아도, 참은 감정이 한 번에 터지지 않는지 표현 주기를 살핍니다.',
+      even: '부정 비율이 긍정과 비슷합니다. 닫힘과 충동이 번갈아 나오지 않는지 주의합니다.',
+    },
+  },
+  AC: {
+    pos: {
+      high: '협력·경청·규칙 준수가 관계 조율에 도움이 됩니다. 착한 역할만 유지하다 욕구를 잃지 않는지 봅니다.',
+      low: '협조·조율이 약합니다. 규칙 경시가 신뢰와 팀워크를 해치지 않도록 경계를 다시 정합니다.',
+      even: '긍정 협조와 부정 속박이 비슷합니다. 맞추기와 자기 욕구를 함께 확인합니다.',
+    },
+    neg: {
+      high: '죄책·자기속박·열등·적대가 커지면 참다 폭발하거나 위축될 수 있어 조심합니다.',
+      low: '부정 쪽이 작아도, 눈치와 순응 뒤에 말하지 못한 불만이 쌓이지 않는지 점검합니다.',
+      even: '부정 비율이 긍정과 비슷합니다. 내적 압박이 몸과 관계로 새지 않는지 주의합니다.',
+    },
+  },
+};
+
+function poleWatchLine(scaleId: EgoScaleId, pole: 'pos' | 'neg', pct: number, otherPct: number): string {
+  const label = pole === 'pos' ? '긍정' : '부정';
+  const copy = EGO_POLE_WATCH[scaleId][pole];
+  const tone = pct > otherPct + 8 ? copy.high : otherPct > pct + 8 ? copy.low : copy.even;
+  return `${scaleId}(${label})(${pct}%): ${tone}`;
+}
+
+export type EgoScalePeerStage = { id: EgoScaleId; stage: Plus243Stage };
+
+/** 이고그램 특징 탭 · 개요(특성 + 이번 검사 눈여겨볼 포인트) */
 export function buildEgoScaleOverviewContent(
   scaleId: EgoScaleId,
   scale: EgoOkScaleScore,
   entry: Plus243ScaleEntry,
+  peers: readonly EgoScalePeerStage[] = [],
 ): EgoScaleOverviewContent {
   const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => ({
     title: b.title,
-    lines: [...b.lines],
+    lines: b.title.startsWith('연계 이고그램')
+      ? peers.map((peer) => describeEgogramPairLine(scaleId, entry.tier.stage, peer.id, peer.stage))
+      : [...b.lines],
   }));
 
   const sessionLines: string[] = [];
@@ -321,25 +467,8 @@ export function buildEgoScaleOverviewContent(
   const neg = scale.negativeRaw;
   const posPct = Math.round((pos / 25) * 100);
   const negPct = Math.round((neg / 25) * 100);
-  if (posPct > negPct + 8) {
-    pushUnique(
-      sessionLines,
-      seen,
-      `${scaleId}-긍정(${posPct}%)이 ${scaleId}-부정(${negPct}%)보다 큼 — 건설적·밝은 특성을 먼저 탐색합니다.`,
-    );
-  } else if (negPct > posPct + 8) {
-    pushUnique(
-      sessionLines,
-      seen,
-      `${scaleId}-부정(${negPct}%)이 ${scaleId}-긍정(${posPct}%)보다 큼 — 주의·비판·제약 쪽 특성을 먼저 탐색합니다.`,
-    );
-  } else {
-    pushUnique(
-      sessionLines,
-      seen,
-      `${scaleId}-긍정(${posPct}%) / ${scaleId}-부정(${negPct}%) 비율이 비슷함 — 양 특성을 함께 다룹니다.`,
-    );
-  }
+  pushUnique(sessionLines, seen, poleWatchLine(scaleId, 'pos', posPct, negPct));
+  pushUnique(sessionLines, seen, poleWatchLine(scaleId, 'neg', negPct, posPct));
 
   pushUnique(sessionLines, seen, manualTraitLineForOverview(scaleId, manual));
   if (manual.strengths[0]) pushUnique(sessionLines, seen, `강점 활용: ${manual.strengths[0]}`);
@@ -351,7 +480,7 @@ export function buildEgoScaleOverviewContent(
 
   blocks.push({
     title: '이번 검사 · 눈여겨볼 포인트',
-    lines: sessionLines.slice(0, 7),
+    lines: sessionLines.slice(0, 8),
   });
 
   return { blocks };

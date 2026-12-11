@@ -1170,14 +1170,14 @@ export default function EgoOkCounselorReport({
       },
       {
         id: 'scale-90',
-        label: '척도별 특징',
-        short: '척도',
-        description: '이고·오케이 소척도 점수 · 척도기준 · 활용 요약',
+        label: '이고그램 특징',
+        short: '이고',
+        description: '이고그램·오케이그램 점수와 해석 요약',
         panel: (
           <SectionCard
             compact
-            title="척도별 특징"
-            subtitle="243·243+ 패턴과 긍·부 비교, 이번 검사 점수에 맞춘 척도별 해석"
+            title="이고그램 특징"
+            subtitle="243·243+ 패턴과 긍·부 비교, 이번 검사 점수에 맞춘 이고그램별 해석"
           >
             <EgoOkReportScaleBreakdownSection report={report} embedded />
           </SectionCard>
