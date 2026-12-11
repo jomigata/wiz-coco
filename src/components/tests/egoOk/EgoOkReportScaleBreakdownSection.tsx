@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
 import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
@@ -740,10 +741,10 @@ const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
 };
 
 function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) {
-  const jump = (id: EgoScaleId) => {
-    onJump(id);
-  };
-  return (
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  return createPortal(
     <nav
       className="pointer-events-none fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col gap-1.5 sm:right-4 sm:gap-2"
       aria-label="이고그램 바로가기"
@@ -755,7 +756,8 @@ function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) 
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             e.preventDefault();
-            jump(id);
+            e.stopPropagation();
+            onJump(id);
           }}
           className={`pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#070d18]/90 text-[10px] font-black tabular-nums shadow-lg ring-1 backdrop-blur-sm transition sm:h-10 sm:w-10 sm:text-[11px] ${EGO_QUICK_NAV_RING[id]}`}
           title={`${id} — ${EGO_ENERGY_DISPLAY_NAMES[id]}`}
@@ -763,7 +765,8 @@ function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) 
           {id}
         </button>
       ))}
-    </nav>
+    </nav>,
+    document.body,
   );
 }
 
@@ -789,12 +792,13 @@ export default function EgoOkReportScaleBreakdownSection({
 
   const jumpToScale = useCallback(
     (id: EgoScaleId) => {
-      requestAnimationFrame(() => {
-        const target =
-          scaleAnchors.current[id] ?? document.getElementById(`ego-ok-scale-${id}`);
+      const run = () => {
+        const target = scaleAnchors.current[id];
         if (!target || !tabNav) return;
         tabNav.scrollPanelElementToTop(target);
-      });
+      };
+      run();
+      requestAnimationFrame(run);
     },
     [tabNav],
   );
