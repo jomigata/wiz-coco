@@ -124,7 +124,6 @@ function InterpretationArticles({
   sectionOrder: readonly string[];
   sections: Record<string, string>;
   sectionLabels: Record<string, string>;
-  variant?: 'default' | 'pattern-cross';
 }) {
   return (
     <div className="grid gap-3 xl:grid-cols-2">

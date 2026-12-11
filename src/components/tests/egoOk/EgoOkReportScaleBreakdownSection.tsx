@@ -507,11 +507,9 @@ function EgoScalePoster({
       <div className="grid gap-6 p-4 sm:p-5">
         <section>
           <PosterSectionTitle no="01" ko="검사 결과" en="Results" />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2">
             <KpiTile label="243+ 단계" value={`${entry.tier.label} (${entry.tier.stage}단계)`} />
             <KpiTile label="이고그램 합" value={String(scale.raw)} unit="점" />
-            <KpiTile label="긍정 비율" value={pctLabel(posPct)} />
-            <KpiTile label="부정 비율" value={pctLabel(negPct)} />
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-stretch">
