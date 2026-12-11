@@ -127,12 +127,29 @@ function VerticalComparePair({
   );
 }
 
-function LinkageStageLabel({ id, stage }: { id: EgoScaleId; stage: number }) {
+const LINKAGE_PEER_ID_COLOR = '#8ec5ff';
+const LINKAGE_PEER_PAREN_COLOR = '#e8bc55';
+const LINKAGE_SELF_ID_COLOR = '#c4b5fd';
+const LINKAGE_SELF_PAREN_COLOR = '#6ecf9a';
+
+function LinkageStageLabel({
+  id,
+  stage,
+  role,
+}: {
+  id: EgoScaleId;
+  stage: number;
+  role: 'peer' | 'self';
+}) {
+  const idColor = role === 'peer' ? LINKAGE_PEER_ID_COLOR : LINKAGE_SELF_ID_COLOR;
+  const parenColor = role === 'peer' ? LINKAGE_PEER_PAREN_COLOR : LINKAGE_SELF_PAREN_COLOR;
   return (
-    <>
-      {id}({stage}
-      <span className="font-bold text-sky-400/95">단계</span>)
-    </>
+    <span className="inline-block">
+      <span style={{ color: idColor }}>{id}</span>
+      <span className="font-bold tabular-nums" style={{ color: parenColor }}>
+        ({stage}단계)
+      </span>
+    </span>
   );
 }
 
@@ -150,13 +167,13 @@ function EgogramLinkageTable({
     <div className="mt-2 overflow-x-auto rounded-lg ring-1 ring-white/10">
       <table className="w-full min-w-[32rem] table-fixed border-collapse text-left text-[12px] leading-relaxed text-slate-300">
         <colgroup>
-          <col className="w-[42%] sm:w-[40%]" />
-          <col className="w-[29%]" />
-          <col className="w-[29%]" />
+          <col className="w-[34%] sm:w-[32%]" />
+          <col className="w-[33%]" />
+          <col className="w-[33%]" />
         </colgroup>
         <thead>
           <tr className="border-b border-white/15 bg-white/[0.04]">
-            <th className="px-1 py-2 text-center font-bold text-sky-300/95 sm:px-1.5">연계</th>
+            <th className="px-1 py-2 text-center font-bold text-sky-300/95 sm:px-1.5">이고그램 연계</th>
             <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 상향</th>
             <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 하향</th>
           </tr>
@@ -166,8 +183,8 @@ function EgogramLinkageTable({
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
               <td className="w-full whitespace-nowrap px-1 py-2 align-middle sm:px-1.5">
                 <span className="block w-full text-center font-semibold tabular-nums leading-tight text-slate-200">
-                  <LinkageStageLabel id={row.peerId} stage={row.peerStage} /> +{' '}
-                  <LinkageStageLabel id={selfId} stage={row.selfStage} />
+                  <LinkageStageLabel id={row.peerId} stage={row.peerStage} role="peer" /> +{' '}
+                  <LinkageStageLabel id={selfId} stage={row.selfStage} role="self" />
                 </span>
               </td>
               <td className="px-2.5 py-2 align-top">
