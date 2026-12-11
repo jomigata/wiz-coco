@@ -190,7 +190,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '특성 및 상담 포인트',
       lines: [
         '양육적 부모(NP) — 돌봄·공감·격려·보호·헌신.',
-        '인정·정서 지지와 거절·경계의 어려움을 함께 살펴 주십시오. 예: 도와달라는 말에 거절하지 못해 자기 일정이 밀리는 경우.',
+        '인정·정서 지지와 거절·맡기기 부담을 함께 살펴 주십시오. 예: 도와달라는 말에 거절하지 못해 자기 일정이 밀리는 경우.',
       ],
     },
     {
@@ -295,7 +295,7 @@ const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageSh
   CP: {
     NP: {
       ifSelfRises: '비판·통제가 돌봄·격려를 가려 위축·반발이 날 수 있음.',
-      ifSelfFalls: '책임·기준이 약해 과보호·거절 어려움만 두드러질 수 있음.',
+      ifSelfFalls: '책임·기준이 약해 과보호·거절 불가만 두드러질 수 있음.',
     },
     A: {
       ifSelfRises: '정답·비판 압박으로 경청·합리 판단이 막힐 수 있음.',
