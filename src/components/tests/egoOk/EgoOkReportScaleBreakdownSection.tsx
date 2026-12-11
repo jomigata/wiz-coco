@@ -126,6 +126,27 @@ function VerticalComparePair({
   );
 }
 
+function ScalePatternSummaryLine({
+  tierLabel,
+  stage,
+  raw,
+}: {
+  tierLabel: string;
+  stage: number;
+  raw: number;
+}) {
+  return (
+    <p className="-mt-0.5 mb-3 text-[13px] font-medium leading-snug text-slate-300 sm:text-sm">
+      243+ 패턴{' '}
+      <span className="font-bold text-sky-300/95">{tierLabel}</span>
+      <span className="text-slate-500"> · </span>
+      <span className="font-bold tabular-nums text-sky-300/95">{stage}단계</span>
+      <span className="text-slate-500"> · 합 </span>
+      <span className="font-bold tabular-nums text-sky-300/95">{raw}점</span>
+    </p>
+  );
+}
+
 function PosterSectionTitle({ no, ko, en }: { no: string; ko: string; en: string }) {
   return (
     <div className="mb-2.5 flex items-baseline gap-2 border-b border-sky-400/25 pb-1.5">
@@ -484,14 +505,6 @@ function EgoScalePoster({
             <h3 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">
               {scaleId} · {name}
             </h3>
-            <p className="mt-2 text-base font-semibold leading-snug text-slate-100 sm:mt-2.5 sm:text-lg">
-              243+ 패턴{' '}
-              <span className="font-black text-sky-200">{entry.tier.label}</span>
-              <span className="text-slate-200/90"> · </span>
-              <span className="font-black tabular-nums text-sky-200">{entry.tier.stage}단계</span>
-              <span className="text-slate-200/90"> · 합 </span>
-              <span className="font-black tabular-nums text-sky-200">{scale.raw}점</span>
-            </p>
           </div>
           <TraitPatternGlyph tier={entry.tier} />
         </div>
@@ -500,6 +513,11 @@ function EgoScalePoster({
       <div className="grid gap-6 p-4 sm:p-5">
         <section>
           <PosterSectionTitle no="01" ko="검사 결과" en="Results" />
+          <ScalePatternSummaryLine
+            tierLabel={entry.tier.label}
+            stage={entry.tier.stage}
+            raw={scale.raw}
+          />
           <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
             <ResultsVisCard title="그림 1) 243+플러스 총 9단계" balance>
               <StageMarkerChart stage={entry.tier.stage} />
