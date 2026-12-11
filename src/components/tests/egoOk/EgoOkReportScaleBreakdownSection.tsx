@@ -136,7 +136,7 @@ function ScalePatternSummaryLine({
   raw: number;
 }) {
   return (
-    <p className="-mt-0.5 mb-3 text-[13px] font-medium leading-snug text-slate-300 sm:text-sm">
+    <p className="mt-3 mb-5 text-[13px] font-medium leading-snug text-slate-300 sm:mt-4 sm:mb-6 sm:text-sm">
       243+ 패턴{' '}
       <span className="font-bold text-sky-300/95">{tierLabel}</span>
       <span className="text-slate-500"> · </span>
