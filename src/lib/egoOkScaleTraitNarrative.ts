@@ -19,6 +19,11 @@ import {
 import { aggregateScaleCriteria } from '@/lib/egoOkItemScaleCriteria';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
+/**
+ * 상담 문안: 「경계」 대신 선 긋기·거절·거리두기·자기 보호·과하지 않은지 등 사용.
+ * @see docs/internal-materials/ego-ok/counselor-copy-wording-ko.md
+ */
+
 /** 이고 긍·부 5~25 → 243+ 9단계 환산(10~50 척도에 선형 대응) */
 export function egoSubscaleRawToPlus243Tier(subRaw: number) {
   const mapped = Math.max(10, Math.min(50, Math.round(subRaw) * 2));
@@ -230,7 +235,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '특성 및 상담 포인트',
       lines: [
         '자유로운 아이(FC) — 창의·직감·놀이·자발·감정 표현.',
-        '즐거움·새로움에 대한 개방과, 충동·자기중심의 경계를 살펴 주십시오. 예: 재미있어 바로 결정했다가 약속을 미루는 경우.',
+        '즐거움·새로움에 대한 개방과, 충동·자기중심이 과하지 않은지 살펴 주십시오. 예: 재미있어 바로 결정했다가 약속을 미루는 경우.',
       ],
     },
     {
@@ -421,9 +426,9 @@ const EGO_POLE_WATCH: Record<EgoScaleId, { pos: PoleWatch; neg: PoleWatch }> = {
   },
   NP: {
     pos: {
-      high: '배려·헌신이 따뜻함. 거절 불가·과보호·소진 경계를 함께 봐 주십시오.',
+      high: '배려·헌신이 따뜻함. 거절 불가·과보호·소진 징후를 함께 봐 주십시오.',
       low: '돌봄·격려가 약함. 인정 한 가지를 의식적으로 표현해 주십시오.',
-      even: '긍정 돌봄과 거리두기가 비슷함. 온기와 경계를 함께 살펴 주십시오.',
+      even: '긍정 돌봄과 거리두기가 비슷함. 온기와 선 긋기를 함께 살펴 주십시오.',
     },
     neg: {
       high: '방임·냉정·인정 부족 ↑ — 방치·거절로 느껴지지 않도록 주의해 주십시오.',
@@ -458,7 +463,7 @@ const EGO_POLE_WATCH: Record<EgoScaleId, { pos: PoleWatch; neg: PoleWatch }> = {
   AC: {
     pos: {
       high: '협력·경청·규칙 준수 — 관계 조율에 유용. 착한 역할만 유지하며 욕구를 잃지 않는지 봐 주십시오.',
-      low: '협조·조율이 약함. 규칙 경시가 신뢰를 해치지 않도록 경계를 다시 정해 주십시오.',
+      low: '협조·조율이 약함. 규칙 경시가 신뢰를 해치지 않도록 역할과 규칙을 다시 정해 주십시오.',
       even: '협조와 속박이 비슷함. 맞추기와 자기 욕구를 함께 확인해 주십시오.',
     },
     neg: {
@@ -489,7 +494,7 @@ function poleWatchLine(scaleId: EgoScaleId, pole: 'pos' | 'neg', pct: number, ot
 
 const POLARITY_BALANCED_COUNSEL: Record<EgoScaleId, string> = {
   CP: '원칙·책임 장면과 비판·통제 장면을 같은 무게로 살펴 주십시오.',
-  NP: '온기·헌신과 감정 거리두기가 함께 나타날 수 있으니, 배려와 경계를 한 세션에서 번갈아 확인해 주십시오.',
+  NP: '온기·헌신과 감정 거리두기가 함께 나타날 수 있으니, 배려와 선 긋기를 한 세션에서 번갈아 확인해 주십시오.',
   A: '합리·계획 반응과 즉흥·주관 반응을 같은 무게로 점검해 주십시오.',
   FC: '활력·개방과 억압·충동이 번갈아 나오지 않는지 함께 봐 주십시오.',
   AC: '협조·맞춤과 죄책·속박이 동시에 작동하지 않는지 확인해 주십시오.',

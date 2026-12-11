@@ -172,7 +172,7 @@ function findings(profile: ClientBookletProfile, rows: PrimaryEgoRow[]): Primary
     cp.raw - np.raw >= 8
       ? 'CP가 NP보다 분명히 높아 통제·기준이 돌봄보다 앞섭니다. 비판이 보호를 대체하는 부모 자아 역동입니다.'
       : np.raw - cp.raw >= 8
-        ? 'NP가 CP보다 분명히 높아 돌봄이 기준보다 앞섭니다. 경계보다 수용이 먼저 나오는 부모 자아 역동입니다.'
+        ? 'NP가 CP보다 분명히 높아 돌봄이 기준보다 앞섭니다. 선 긋기보다 수용이 먼저 나오는 부모 자아 역동입니다.'
         : 'CP와 NP 차이가 크지 않아 부모 자아 안에서 기준과 돌봄이 함께 있습니다.';
 
   return [
@@ -231,11 +231,11 @@ function findings(profile: ClientBookletProfile, rows: PrimaryEgoRow[]): Primary
       result: `I+ ${ok.selfPlus} / I− ${ok.selfMinus} (차 ${selfGap}) · U+ ${ok.otherPlus} / U− ${ok.otherMinus} (차 ${otherGap}) · ${ok.position}.`,
       cause:
         selfGap >= 0 && otherGap < 0
-          ? '자기는 유지하고 타인은 경계하는 좌표입니다. 비판이 자기보호로 기능할 수 있습니다.'
+          ? '자기는 유지하고 타인에게는 선을 긋는 좌표입니다. 비판이 자기보호로 기능할 수 있습니다.'
           : selfGap < 0 && otherGap >= 0
             ? '타인은 괜찮게 두고 자신은 낮추는 좌표입니다. 맞추기와 자기검열이 같이 있기 쉽습니다.'
             : selfGap >= 0 && otherGap >= 0
-              ? '자기·타인 모두 긍정 축이 앞섭니다. 갈등 회피나 경계 지연이 숨은 비용일 수 있습니다.'
+              ? '자기·타인 모두 긍정 축이 앞섭니다. 갈등 회피나 거절·선 긋기 지연이 숨은 비용일 수 있습니다.'
               : '자기·타인 부정 축이 앞섭니다. 위축과 불신이 서로를 강화하는 좌표입니다.',
       brief: '좌표를 고치라고 하지 말고, 이번 주 거리 한 칸(가까이/나란히/한 걸음)만 실험으로 제안합니다.',
     },

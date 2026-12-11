@@ -96,7 +96,7 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
       },
       '46-50': {
         cautions: ['거절 guilt·people-pleasing이 커질 수 있습니다.'],
-        remedies: ['“아니오” 대신 “이때는 가능/불가” 형태로 경계를 연습하세요.'],
+        remedies: ['“아니오” 대신 “이때는 가능/불가” 형태로 선 긋기를 연습하세요.'],
       },
       '51-55': {
         cautions: ['타인 문제를 떠안아 번아웃·resentment로 이어지기 쉽습니다.'],
@@ -195,7 +195,7 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
       },
       over60: {
         cautions: ['자기 부정·공포 기반 순응이 관계·진로 선택을 크게 제한할 수 있습니다.'],
-        remedies: ['즉시 자기주장·경계 설정 집중 상담과 243+·속마음 탭을 함께 참고하세요.'],
+        remedies: ['즉시 자기주장·선 긋기 집중 상담과 243+·속마음 탭을 함께 참고하세요.'],
       },
     },
   },
@@ -223,7 +223,7 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
       cautions = [
         `부정 ${negativePct}% — 5지선다 기준 부정 진술 동의 비중이 40% 이하입니다. 긍정 ${positivePct}%와 함께 건설적 ${s.id} 사용이 상대적으로 많습니다.`,
       ];
-      remedies = ['강점을 구체적 행동으로 유지(칭찬, 경계, 휴식, 계획)하세요.'];
+      remedies = ['강점을 구체적 행동으로 유지(칭찬, 선 긋기, 휴식, 계획)하세요.'];
     } else {
       const tier = copy.byBand[band];
       cautions = [

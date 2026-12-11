@@ -51,7 +51,7 @@ export const EGO_OK_INTEGRATED_EXTRA_MAJORS: CstMajorDef[] = [
     sm('10.C4', '사회적 억제', 'Social Inhibition', ['ac_positive', 'ac_negative'], 6, 0.72, ['불안', '위축', '회피']),
     sm('10.C5', '비주장성', 'Non-assertive', ['ac_positive', 'np_negative'], 6, 0.65, ['의견 표현', '수동성', '억압']),
     sm('10.C6', '과순응', 'Over-compliant', ['ac_positive', 'np_positive'], 6, 0.74, ['환심', '과잉 맞춤', '자기희생']),
-    sm('10.C7', '자기희생', 'Self-sacrifice', ['np_positive', 'ac_positive'], 6, 0.78, ['거절 어려움', '과로', '경계']),
+    sm('10.C7', '자기희생', 'Self-sacrifice', ['np_positive', 'ac_positive'], 6, 0.78, ['거절 어려움', '과로', '선긋기']),
     sm('10.C8', '과관여', 'Over-involvement', ['np_positive', 'u_plus'], 6, 0.66, ['간섭', '조언 과다', '역할 침범']),
     sm('10.PD1', '대인적 과민', 'Hypersensitivity', ['i_minus', 'ac_negative'], 5, 0.64, ['예민', '의심', '상처']),
     sm('10.PD2', '대인적 비수용', 'Non-acceptance', ['u_minus', 'ac_negative'], 5, 0.63, ['거리두기', '고립', '불신']),

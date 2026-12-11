@@ -433,12 +433,12 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
         max: 50,
         caption:
           ok.otherPlus >= ok.otherMinus
-            ? '사람을 신뢰하는 쪽이 큽니다. 경계는 차가움이 아니라 관계가 오래 가는 울타리입니다.'
+            ? '사람을 신뢰하는 쪽이 큽니다. 선 긋기는 차가움이 아니라 관계가 오래 가는 울타리입니다.'
             : '기대를 낮추는 쪽이 큽니다. 모두를 열 필요 없이, 안전한 한 사람에게만 문을 조금 엽니다.',
       },
       {
         type: 'dual',
-        client: '신뢰가 커도 거절은 필요합니다. 경계는 관계를 끊는 일이 아닙니다.',
+        client: '신뢰가 커도 거절은 필요합니다. 선 긋기는 관계를 끊는 일이 아닙니다.',
         counselor: `U+ ${ok.otherPlus} / U− ${ok.otherMinus} · 차 ${ok.otherPlus - ok.otherMinus}. 이고 CP(U−)·NP(U+)와 함께 대인 태도를 설명합니다.`,
       },
     ]),

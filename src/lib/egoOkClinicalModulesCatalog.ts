@@ -154,7 +154,7 @@ export const CLINICAL_MODULES_30: ClinicalModuleDef[] = [
     accuracyPct: 82,
     feature: '타인을 협력적·안전 vs 위협으로 보는 경향',
     pros: '치료적 동맹(Rapport) 형성 난이도 예측',
-    cons: '트라우마 경계를 병리로 오판 위험',
+    cons: '트라우마 반응을 병리로 오판 위험',
     itemNote: '20문항 (U+·U-)',
     weights: { 'U+': 0.6, 'U-': 0.4 },
     invert: ['U-'],
@@ -263,7 +263,7 @@ export const CLINICAL_MODULES_30: ClinicalModuleDef[] = [
   {
     id: 16,
     part: 3,
-    titleKo: '경계·거절 역량',
+    titleKo: '선 긋기·거절 역량',
     titleEn: 'Boundary Setting & Refusal Capacity',
     accuracyPct: 82,
     feature: '무리한 부탁에 건강하게 No',
