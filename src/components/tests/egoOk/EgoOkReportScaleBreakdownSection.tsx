@@ -147,7 +147,7 @@ function EgogramLinkageTable({
         </colgroup>
         <thead>
           <tr className="border-b border-white/15 bg-white/[0.04]">
-            <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">연계</th>
+            <th className="px-0 py-2 text-center font-bold text-sky-300/95">연계</th>
             <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 상향</th>
             <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 하향</th>
           </tr>
@@ -155,8 +155,8 @@ function EgogramLinkageTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
-              <td className="whitespace-nowrap px-2.5 py-2 text-center align-top font-semibold tabular-nums text-slate-200">
-                {row.peerId}({row.peerStage}단계) + {selfId}({row.selfStage})
+              <td className="whitespace-nowrap px-0 py-2 text-center align-top font-semibold tabular-nums text-slate-200">
+                {row.peerId} ({row.peerStage}단계) + {selfId} ({row.selfStage}단계)
               </td>
               <td className="px-2.5 py-2 align-top">
                 <RichEgogramText text={row.ifSelfRises} />
