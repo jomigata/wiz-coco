@@ -594,7 +594,7 @@ function EgoScalePoster({
         </div>
         <TraitPatternGlyph tier={entry.tier} />
       </div>
-      <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
+      <div className="grid gap-5">
         <section>
           <PosterSectionTitle no="01" ko="검사 결과" />
           <ScalePatternSummaryLine
