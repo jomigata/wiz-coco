@@ -8,6 +8,7 @@ import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Displa
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   plus243StageBand,
+  plus243StageDigitColor,
   EGO_SCALE_PATTERN_ORDER,
   type Plus243Letter,
   type Plus243ScaleEntry,
@@ -150,11 +151,44 @@ function LinkageStageLabel({
   const idColor = role === 'peer' ? LINKAGE_PEER_ID_COLOR : LINKAGE_SELF_ID_COLOR;
   const parenColor = role === 'peer' ? LINKAGE_PEER_PAREN_COLOR : LINKAGE_SELF_PAREN_COLOR;
   return (
-    <span className="inline-block">
+    <span className="inline-block whitespace-nowrap">
       <span style={{ color: idColor }}>{id}</span>
       <span className="font-bold tabular-nums" style={{ color: parenColor }}>
         ({stage}단계)
       </span>
+    </span>
+  );
+}
+
+/** 1~9단계를 아래부터 채운 작은 막대. 한 칸이 한 단계라 높이 차이가 보이게 한다. */
+function LinkageStageMeter({ stage }: { stage: number }) {
+  const fill = plus243StageDigitColor(Math.min(9, Math.max(1, stage)) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9);
+  return (
+    <span className="flex w-5 flex-col-reverse gap-0.5" aria-hidden>
+      {Array.from({ length: 9 }, (_, index) => (
+        <span
+          key={index}
+          className="block h-1.5 w-full rounded-[2px]"
+          style={{ background: index < stage ? fill : 'rgba(255,255,255,0.16)' }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function LinkageStageWithMeter({
+  id,
+  stage,
+  role,
+}: {
+  id: EgoScaleId;
+  stage: number;
+  role: 'peer' | 'self';
+}) {
+  return (
+    <span className="inline-flex flex-col items-center gap-1">
+      <LinkageStageLabel id={id} stage={stage} role={role} />
+      <LinkageStageMeter stage={stage} />
     </span>
   );
 }
@@ -173,7 +207,7 @@ function EgogramLinkageTable({
     <div className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
       <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-snug text-slate-200 sm:text-base">
         <colgroup>
-          <col className="w-[11rem]" />
+          <col className="w-[13rem]" />
           <col />
           <col />
         </colgroup>
@@ -187,10 +221,13 @@ function EgogramLinkageTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
-              <td className="whitespace-nowrap px-2.5 py-1.5 align-middle">
-                <span className="text-sm font-semibold tabular-nums leading-tight text-slate-200">
-                  <LinkageStageLabel id={row.peerId} stage={row.peerStage} role="peer" /> +{' '}
-                  <LinkageStageLabel id={selfId} stage={row.selfStage} role="self" />
+              <td className="px-2 py-1.5 text-center align-middle">
+                <span className="inline-flex items-start justify-center gap-2">
+                  <LinkageStageWithMeter id={row.peerId} stage={row.peerStage} role="peer" />
+                  <span className="pt-0.5 text-xs font-bold text-slate-400" aria-hidden>
+                    +
+                  </span>
+                  <LinkageStageWithMeter id={selfId} stage={row.selfStage} role="self" />
                 </span>
               </td>
               <td className="px-2.5 py-1.5 align-top text-sm leading-snug sm:text-base">
