@@ -171,7 +171,7 @@ function EgogramLinkageTable({
   }
   return (
     <div className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
-      <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
+      <table className="w-full min-w-[22rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
         <colgroup>
           <col className="w-[34%] sm:w-[32%]" />
           <col className="w-[33%]" />
@@ -594,7 +594,7 @@ function EgoScalePoster({
         </div>
         <TraitPatternGlyph tier={entry.tier} />
       </div>
-      <div className="grid gap-5">
+      <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
         <section>
           <PosterSectionTitle no="01" ko="검사 결과" />
           <ScalePatternSummaryLine
@@ -806,7 +806,7 @@ export default function EgoOkReportScaleBreakdownSection({
 
   return (
     <section
-      className={`relative mx-auto flex w-full flex-col gap-3 pr-[5.75rem] sm:pr-24 lg:pr-2 md:max-w-[42rem] ${
+      className={`relative flex w-full max-w-none flex-col gap-3 pr-28 ${
         embedded
           ? ''
           : 'rounded-2xl border-2 border-white bg-slate-900/50 p-4 shadow-xl sm:p-6'
@@ -836,8 +836,10 @@ export default function EgoOkReportScaleBreakdownSection({
           ))}
       </div>
 
-      <OkAxisTraitBlock axisLabel="타인 (U)" plusId="U+" minusId="U-" report={report} rows={rows} />
-      <OkAxisTraitBlock axisLabel="자기 (I)" plusId="I+" minusId="I-" report={report} rows={rows} />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <OkAxisTraitBlock axisLabel="타인 (U)" plusId="U+" minusId="U-" report={report} rows={rows} />
+        <OkAxisTraitBlock axisLabel="자기 (I)" plusId="I+" minusId="I-" report={report} rows={rows} />
+      </div>
 
       <div className="rounded-lg bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-slate-300 ring-1 ring-white/10 sm:text-base">
         <p className="font-semibold text-slate-200">상담 적용</p>
