@@ -29,6 +29,7 @@ import {
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { ReportInsightBlock, type ReportInsightTone } from '@/components/tests/egoOk/egoOkReportInsight';
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
@@ -39,9 +40,14 @@ const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
   C: 'text-sky-400',
 };
 
-const REPORT_CARD = 'rounded-2xl bg-white/[0.06] ring-1 ring-white/10';
-const ACCENT_PILL =
-  'inline-flex shrink-0 rounded-full bg-orange-500/20 px-3 py-1 text-xs font-bold tracking-wide text-orange-300 ring-1 ring-orange-400/35';
+/** 타당도 「지표별 요약」과 같은 하늘색 카드 */
+const EGO_INSIGHT_TONE: Record<EgoScaleId, ReportInsightTone> = {
+  CP: 'sky',
+  NP: 'sky',
+  A: 'sky',
+  FC: 'sky',
+  AC: 'sky',
+};
 
 function pctOf(raw: number, max: number): number {
   return Math.min(100, Math.max(0, (raw / max) * 100));
@@ -65,14 +71,12 @@ function TraitPatternGlyph({ tier }: { tier: Plus243Tier }) {
 function ScaleTraitsPatternHero({ report }: { report: EgoOkReport }) {
   const { patternCode, pattern243Plus } = report;
   return (
-    <article className={`${REPORT_CARD} overflow-hidden`}>
-      <div className="border-b border-white/10 p-5">
-        <span className={ACCENT_PILL}>243+ 종합 유형</span>
-        <p className="mt-3">
-          <Pattern243PlusLead plus={pattern243Plus} patternCode={patternCode} theme="dark" exponentSize="lg" />
-        </p>
-      </div>
-    </article>
+    <ReportInsightBlock
+      tone="indigo"
+      title={<span className="text-base font-bold tracking-tight sm:text-lg">243+ 종합 유형</span>}
+    >
+      <Pattern243PlusLead plus={pattern243Plus} patternCode={patternCode} theme="dark" exponentSize="lg" />
+    </ReportInsightBlock>
   );
 }
 
@@ -98,7 +102,7 @@ function VerticalComparePair({
   const chartH = 'h-[6.5rem]';
 
   return (
-    <div className="rounded-xl bg-black/25 px-4 py-4 ring-1 ring-white/[0.06]">
+    <div className="rounded-xl border border-white/10 bg-black/15 px-4 py-4">
       <div className="flex items-end justify-center gap-8 sm:gap-12">
         {(
           [
@@ -161,7 +165,7 @@ function EgogramLinkageTable({
     return <p className="mt-1.5 text-sm leading-relaxed text-slate-400 sm:text-base">이고그램 연계를 표시할 데이터가 없습니다.</p>;
   }
   return (
-    <div className="mt-2 overflow-x-auto rounded-lg ring-1 ring-white/10">
+    <div className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
       <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
         <colgroup>
           <col className="w-[34%] sm:w-[32%]" />
@@ -219,13 +223,12 @@ function ScalePatternSummaryLine({
   );
 }
 
-function PosterSectionTitle({ no, ko, en }: { no: string; ko: string; en: string }) {
+function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   return (
-    <div className="mb-2.5 flex items-baseline gap-2 border-b border-sky-400/25 pb-1.5">
-      <span className="text-base font-black tabular-nums text-sky-400 sm:text-lg">{no}</span>
-      <span className="text-base font-bold text-white sm:text-lg">{ko}</span>
-      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{en}</span>
-    </div>
+    <p className="mb-2 text-sm font-semibold text-slate-100 sm:text-base">
+      <span className="mr-2 tabular-nums text-sky-300">{no}</span>
+      {ko}
+    </p>
   );
 }
 
@@ -376,7 +379,7 @@ function ResultsVisCard({
   marker?: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-lg ring-1 ring-white/10">
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-black/15">
       <p className={`${RESULTS_VIS_TITLE} flex items-center gap-2`}>
         <span
           className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-sky-500/20 text-xs font-black leading-none text-sky-300"
@@ -421,7 +424,7 @@ function CompositionDonut({
         role="img"
         aria-label={`긍정 ${posPct}%, 부정 ${negPct}%, 차이 ${diffLabel}`}
       >
-        <div className="absolute inset-[18%] flex flex-col items-center justify-center rounded-full bg-[#070d18] text-center leading-tight">
+        <div className="absolute inset-[18%] flex flex-col items-center justify-center rounded-full bg-[#12182e] text-center leading-tight">
           <span className="text-xs font-bold text-sky-300">긍정 {pos}</span>
           <span className="mt-0.5 text-xs font-bold" style={{ color: EGO_NEG_LEGEND_COLOR }}>
             부정 {neg}
@@ -502,7 +505,7 @@ function ScaleOutcomeNarrative({
   const extraCautions = manual.cautions.slice(1, 3);
 
   return (
-    <div className="space-y-4 px-1">
+    <div className="space-y-4 rounded-lg bg-white/[0.12] px-3 py-3 text-slate-200 ring-1 ring-white/15">
       <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
         {scaleId} · 243+ {entry.tier.label} · {entry.tier.stage}단계 · 이고그램 합 {scale.raw}점
       </p>
@@ -571,39 +574,26 @@ function EgoScalePoster({
   );
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   return (
-    <article
-      ref={anchorRef}
-      id={`ego-ok-scale-${scaleId}`}
-      className="overflow-hidden rounded-2xl bg-[#070d18] ring-1 ring-white/10"
-    >
-      <header
-        className={`relative overflow-hidden px-5 py-5 sm:px-6 sm:py-6 ${EGO_HEADER_GRADIENT[scaleId]}`}
+    <div ref={anchorRef} id={`ego-ok-scale-${scaleId}`}>
+      <ReportInsightBlock
+        tone={EGO_INSIGHT_TONE[scaleId]}
+        title={
+          <span className="flex w-full items-start justify-between gap-3">
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold tracking-wide opacity-80">
+                SCALE {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="mt-0.5 block text-base font-bold tracking-tight sm:text-lg">
+                {scaleId} · {name}
+              </span>
+            </span>
+            <TraitPatternGlyph tier={entry.tier} />
+          </span>
+        }
       >
-        <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-[46%] opacity-50"
-          style={{
-            backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.55) 1.1px, transparent 1.2px)',
-            backgroundSize: '7px 7px',
-            maskImage: 'linear-gradient(90deg, transparent, black 28%)',
-          }}
-          aria-hidden
-        />
-        <div className="relative flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-[0.22em] text-sky-200/80">
-              SCALE {String(index + 1).padStart(2, '0')}
-            </p>
-            <h3 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">
-              {scaleId} · {name}
-            </h3>
-          </div>
-          <TraitPatternGlyph tier={entry.tier} />
-        </div>
-      </header>
-
-      <div className="grid gap-6 p-4 sm:p-5">
+      <div className="grid gap-5">
         <section>
-          <PosterSectionTitle no="01" ko="검사 결과" en="Results" />
+          <PosterSectionTitle no="01" ko="검사 결과" />
           <ScalePatternSummaryLine
             tierLabel={entry.tier.label}
             stage={entry.tier.stage}
@@ -624,11 +614,11 @@ function EgoScalePoster({
           </div>
         </section>
 
-        <section className="space-y-5">
-          <PosterSectionTitle no="02" ko="요약" en="Summary" />
-          <div className="space-y-4">
+        <section className="space-y-4">
+          <PosterSectionTitle no="02" ko="요약" />
+          <div className="space-y-3">
             {overview.blocks.map((block) => (
-              <div key={block.title}>
+              <div key={block.title} className="rounded-lg bg-white/[0.12] px-3 py-3 ring-1 ring-white/15">
                   <p
                     className={`text-base font-bold tracking-wide ${
                       block.title.includes('이번 검사') ? 'text-amber-300' : 'text-sky-300'
@@ -659,7 +649,8 @@ function EgoScalePoster({
           />
         </section>
       </div>
-    </article>
+      </ReportInsightBlock>
+    </div>
   );
 }
 
@@ -697,13 +688,12 @@ function OkAxisTraitBlock({
   const tabNo = egoOkReportSectionNumber('ok-life');
 
   return (
-    <article className={`${REPORT_CARD} p-4 sm:p-5`}>
-      <div className="border-b border-white/10 pb-4">
-        <span className={ACCENT_PILL}>오케이그램</span>
-        <h3 className="mt-2 text-base font-bold text-white sm:text-lg">{axisLabel}</h3>
-      </div>
-      <div className="mt-4">
-        <p className="mb-2 text-sm font-bold tracking-wide text-slate-300">양극 비율</p>
+    <ReportInsightBlock
+      tone="sky"
+      title={<span className="text-base font-bold tracking-tight sm:text-lg">오케이그램 · {axisLabel}</span>}
+    >
+      <div>
+        <p className="mb-2 text-sm font-semibold text-slate-100">양극 비율</p>
         <VerticalComparePair
           leftLabel={plus.label}
           leftRaw={plus.raw}
@@ -714,9 +704,9 @@ function OkAxisTraitBlock({
           rightColor={BAR_OK_NEG}
         />
       </div>
-      <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-4 text-base leading-relaxed text-slate-200 sm:text-[17px]">
+      <ul className="mt-3 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-black/15 text-base leading-relaxed text-slate-200 sm:text-[17px]">
         {bullets.map((line) => (
-          <li key={line} className="border-l-2 border-orange-500/70 pl-3">
+          <li key={line} className="px-3 py-2.5">
             {line}
           </li>
         ))}
@@ -725,22 +715,14 @@ function OkAxisTraitBlock({
         <button
           type="button"
           onClick={() => nav.selectTab('ok-life')}
-          className="mt-4 text-sm font-semibold text-orange-300/90 hover:text-orange-200"
+          className="mt-3 text-sm font-semibold text-sky-300 hover:text-sky-200"
         >
           → {formatEgoOkSectionTitle(tabNo, '오케이그램')} 상세
         </button>
       ) : null}
-    </article>
+    </ReportInsightBlock>
   );
 }
-
-const EGO_HEADER_GRADIENT: Record<EgoScaleId, string> = {
-  CP: 'bg-gradient-to-r from-black via-orange-950 to-orange-600',
-  NP: 'bg-gradient-to-r from-black via-emerald-950 to-emerald-600',
-  A: 'bg-gradient-to-r from-black via-sky-950 to-sky-600',
-  FC: 'bg-gradient-to-r from-black via-fuchsia-950 to-fuchsia-600',
-  AC: 'bg-gradient-to-r from-black via-violet-950 to-violet-600',
-};
 
 const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
   CP: 'ring-orange-400/50 hover:bg-orange-500/20 text-orange-100',
@@ -769,7 +751,7 @@ function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) 
             e.stopPropagation();
             onJump(id);
           }}
-          className={`pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#070d18]/90 text-[10px] font-black tabular-nums shadow-lg ring-1 backdrop-blur-sm transition sm:h-10 sm:w-10 sm:text-[11px] ${EGO_QUICK_NAV_RING[id]}`}
+          className={`pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#12182e]/90 text-[10px] font-black tabular-nums shadow-lg ring-1 backdrop-blur-sm transition sm:h-10 sm:w-10 sm:text-[11px] ${EGO_QUICK_NAV_RING[id]}`}
           title={`${id} — ${EGO_ENERGY_DISPLAY_NAMES[id]}`}
         >
           {id}
@@ -777,15 +759,6 @@ function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) 
       ))}
     </nav>,
     document.body,
-  );
-}
-
-function SectionHeading({ pill, title }: { pill: string; title: string }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className={ACCENT_PILL}>{pill}</span>
-      <h4 className="text-base font-bold text-white sm:text-lg">{title}</h4>
-    </div>
   );
 }
 
@@ -815,7 +788,7 @@ export default function EgoOkReportScaleBreakdownSection({
 
   return (
     <section
-      className={`relative mx-auto w-full space-y-5 pr-11 sm:pr-0 md:max-w-[42rem] ${
+      className={`relative mx-auto flex w-full flex-col gap-3 pr-11 sm:pr-0 md:max-w-[42rem] ${
         embedded
           ? ''
           : 'rounded-2xl border-2 border-white bg-slate-900/50 p-4 shadow-xl sm:p-6'
@@ -830,9 +803,7 @@ export default function EgoOkReportScaleBreakdownSection({
 
       <ScaleTraitsPatternHero report={report} />
 
-      <section className="space-y-5">
-        <SectionHeading pill="이고그램" title="CP · NP · A · FC · AC" />
-        <div className="space-y-6">
+      <div className="flex flex-col gap-3">
           {EGO_SCALE_PATTERN_ORDER.map((id, index) => (
             <EgoScalePoster
               key={id}
@@ -845,20 +816,17 @@ export default function EgoOkReportScaleBreakdownSection({
               }}
             />
           ))}
-        </div>
-      </section>
+      </div>
 
-      <section className="space-y-4 border-t border-white/10 pt-5">
-        <SectionHeading pill="오케이그램" title="타인(U) · 자기(I)" />
-        <div className="grid gap-4">
-          <OkAxisTraitBlock axisLabel="타인 (U)" plusId="U+" minusId="U-" report={report} rows={rows} />
-          <OkAxisTraitBlock axisLabel="자기 (I)" plusId="I+" minusId="I-" report={report} rows={rows} />
-        </div>
-      </section>
+      <OkAxisTraitBlock axisLabel="타인 (U)" plusId="U+" minusId="U-" report={report} rows={rows} />
+      <OkAxisTraitBlock axisLabel="자기 (I)" plusId="I+" minusId="I-" report={report} rows={rows} />
 
-      <footer className="rounded-xl bg-slate-950/70 px-4 py-3 text-sm leading-relaxed text-slate-300 ring-1 ring-white/[0.06] sm:text-base">
-        243+ 4~6단계(권장) 대비, 긍·부 비율이 높은 이고그램을 상담에서 우선 연결해 주십시오.
-      </footer>
+      <div className="rounded-lg bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-slate-300 ring-1 ring-white/10 sm:text-base">
+        <p className="font-semibold text-slate-200">상담 적용</p>
+        <p className="mt-1 text-slate-400">
+          243+ 4~6단계(권장) 대비, 긍·부 비율이 높은 이고그램을 상담에서 우선 연결해 주십시오.
+        </p>
+      </div>
     </section>
   );
 }
