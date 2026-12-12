@@ -29,7 +29,7 @@ import {
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
-import { ReportInsightBlock, type ReportInsightTone } from '@/components/tests/egoOk/egoOkReportInsight';
+import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
@@ -40,13 +40,13 @@ const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
   C: 'text-sky-400',
 };
 
-/** 타당도 「지표별 요약」과 같은 하늘색 카드 */
-const EGO_INSIGHT_TONE: Record<EgoScaleId, ReportInsightTone> = {
-  CP: 'sky',
-  NP: 'sky',
-  A: 'sky',
-  FC: 'sky',
-  AC: 'sky',
+/** 다섯 이고그램 타이틀 띠 — 본문과 구분되도록 척도마다 다른 배경 */
+const EGO_TITLE_BAND: Record<EgoScaleId, string> = {
+  CP: 'bg-gradient-to-r from-orange-950 via-orange-900 to-orange-700',
+  NP: 'bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-700',
+  A: 'bg-gradient-to-r from-sky-950 via-sky-900 to-sky-700',
+  FC: 'bg-gradient-to-r from-fuchsia-950 via-fuchsia-900 to-fuchsia-700',
+  AC: 'bg-gradient-to-r from-violet-950 via-violet-900 to-violet-700',
 };
 
 function pctOf(raw: number, max: number): number {
@@ -575,22 +575,20 @@ function EgoScalePoster({
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   return (
     <div ref={anchorRef} id={`ego-ok-scale-${scaleId}`}>
-      <ReportInsightBlock
-        tone={EGO_INSIGHT_TONE[scaleId]}
-        title={
-          <span className="flex w-full items-start justify-between gap-3">
-            <span className="min-w-0">
-              <span className="block text-xs font-semibold tracking-wide opacity-80">
-                SCALE {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="mt-0.5 block text-base font-bold tracking-tight sm:text-lg">
-                {scaleId} · {name}
-              </span>
-            </span>
-            <TraitPatternGlyph tier={entry.tier} />
-          </span>
-        }
+      <ReportInsightBlock tone="sky" className="overflow-hidden">
+      <div
+        className={`-mx-4 -mt-4 mb-5 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${EGO_TITLE_BAND[scaleId]}`}
       >
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-white/75">
+            이고그램 {String(index + 1).padStart(2, '0')}
+          </p>
+          <p className="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">
+            {scaleId} · {name}
+          </p>
+        </div>
+        <TraitPatternGlyph tier={entry.tier} />
+      </div>
       <div className="grid gap-5">
         <section>
           <PosterSectionTitle no="01" ko="검사 결과" />
