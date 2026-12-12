@@ -299,131 +299,141 @@ type LinkageShiftRisk = { ifSelfRises: string; ifSelfFalls: string };
 const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageShiftRisk>>> = {
   CP: {
     NP: {
-      ifSelfRises: '비판·통제가 돌봄·격려를 가려 위축·반발이 날 수 있음.',
-      ifSelfFalls: '책임·기준이 약해 과보호·거절 불가만 두드러질 수 있음.',
+      ifSelfRises: '비판과 통제가 앞에 서면, 돌봄과 격려가 가려져 상대가 위축되거나 반발할 수 있습니다.',
+      ifSelfFalls: '책임과 기준이 느슨해지면, 챙겨 주기만 하고 거절은 못하는 면이 앞에 나설 수 있습니다.',
     },
     A: {
-      ifSelfRises: '정답·비판 압박으로 경청·합리 판단이 막힐 수 있음.',
-      ifSelfFalls: '원칙 점검이 느슨해져 즉흥·일관성 부족과 섞일 수 있음.',
+      ifSelfRises: '정답과 비판이 앞서면, 듣고 사실대로 판단하는 흐름이 막힐 수 있습니다.',
+      ifSelfFalls: '원칙을 살피는 힘이 약해지면, 즉흥적인 판단과 들쭉날쭉한 일관성이 섞일 수 있습니다.',
     },
     FC: {
-      ifSelfRises: '자발·놀이를 틀리다 지적해 활력·표현이 줄 수 있음.',
-      ifSelfFalls: '규범이 약해 충동·자기중심만 부각될 수 있음.',
+      ifSelfRises: '자발적인 놀이를 틀리다고 지적하면, 활력과 표현이 줄어들 수 있습니다.',
+      ifSelfFalls: '규범이 약해지면, 충동과 자기중심이 더 또렷해질 수 있습니다.',
     },
     AC: {
-      ifSelfRises: '「해야 한다」가 순응·죄책을 키워 위축·뒤늦은 폭발이 날 수 있음.',
-      ifSelfFalls: '기준이 흐려 맞추기만 하다 자기 욕구를 잃기 쉬움.',
+      ifSelfRises: '「해야 한다」가 커지면, 순응과 죄책이 함께 커져 위축되거나 나중에 터질 수 있습니다.',
+      ifSelfFalls: '기준이 흐리면, 맞추기만 하다가 자기 욕구를 놓치기 쉽습니다.',
     },
   },
   NP: {
     CP: {
-      ifSelfRises: '과보호·거절 불가가 책임·기준을 흐리게 할 수 있음.',
-      ifSelfFalls: '돌봄 부족이 냉정·비판적 톤을 키울 수 있음.',
+      ifSelfRises: '과보호와 거절하지 못함이 커지면, 책임과 기준이 흐려질 수 있습니다.',
+      ifSelfFalls: '돌봄이 줄면, 말투가 냉정하고 비판적으로 들릴 수 있습니다.',
     },
     A: {
-      ifSelfRises: '감정 돌봄이 사실·계획 판단을 흐릴 수 있음.',
-      ifSelfFalls: '공감 부족이 관계 신뢰를 깎을 수 있음.',
+      ifSelfRises: '감정으로 돌보는 면이 커지면, 사실과 계획을 보는 판단이 흐려질 수 있습니다.',
+      ifSelfFalls: '공감이 줄면, 관계에서 느끼는 신뢰가 약해질 수 있습니다.',
     },
     FC: {
-      ifSelfRises: '과보호가 자발·놀이를 막을 수 있음.',
-      ifSelfFalls: '인정 부족이 표현·활력을 닫을 수 있음.',
+      ifSelfRises: '과보호가 커지면, 스스로 놀고 표현하는 힘이 막힐 수 있습니다.',
+      ifSelfFalls: '인정이 줄면, 표현과 활력이 닫힐 수 있습니다.',
     },
     AC: {
-      ifSelfRises: '거절 못 함이 순응·죄책만 키울 수 있음.',
-      ifSelfFalls: '배려 약화가 거리두기·불안으로 이어질 수 있음.',
+      ifSelfRises: '거절을 못하면, 순응과 죄책만 커질 수 있습니다.',
+      ifSelfFalls: '배려가 약해지면, 거리두기와 불안으로 이어질 수 있습니다.',
     },
   },
   A: {
     CP: {
-      ifSelfRises: '논리·사실만 앞세워 규범이 차갑게 느껴질 수 있음.',
-      ifSelfFalls: '판단 흔들림이 책임·기준을 약화할 수 있음.',
+      ifSelfRises: '논리와 사실만 앞세우면, 규범이 차갑게 느껴질 수 있습니다.',
+      ifSelfFalls: '판단이 흔들리면, 책임과 기준도 함께 약해질 수 있습니다.',
     },
     NP: {
-      ifSelfRises: '분석 위주로 감정·돌봄이 메마를 수 있음.',
-      ifSelfFalls: '계획 부족이 관계 지지를 불안하게 할 수 있음.',
+      ifSelfRises: '분석이 앞서면, 감정과 돌봄이 마를 수 있습니다.',
+      ifSelfFalls: '계획이 부족하면, 관계를 받치는 힘이 불안해질 수 있습니다.',
     },
     FC: {
-      ifSelfRises: '합리만으로 즐거움·직감을 누를 수 있음.',
-      ifSelfFalls: '즉흥 대응이 충동과 섞일 수 있음.',
+      ifSelfRises: '합리만 내세우면, 즐거움과 직감이 눌릴 수 있습니다.',
+      ifSelfFalls: '즉흥으로만 대응하면, 충동과 섞여 보일 수 있습니다.',
     },
     AC: {
-      ifSelfRises: '효율·사실 위주로 협조가 기계적으로 보일 수 있음.',
-      ifSelfFalls: '일관성 부족이 순응 불안을 키울 수 있음.',
+      ifSelfRises: '효율과 사실만 보면, 협조가 기계적으로 보일 수 있습니다.',
+      ifSelfFalls: '일관성이 없으면, 맞추려는 불안이 커질 수 있습니다.',
     },
   },
   FC: {
     CP: {
-      ifSelfRises: '즉흥·자기중심이 책임·규범을 깎을 수 있음.',
-      ifSelfFalls: '억압·폐쇄가 비판적 방어를 키울 수 있음.',
+      ifSelfRises: '즉흥과 자기중심이 커지면, 책임과 규범이 흐려 보일 수 있습니다.',
+      ifSelfFalls: '억누르고 닫히면, 비판으로 자신을 지키는 반응이 커질 수 있습니다.',
     },
     NP: {
-      ifSelfRises: '충동이 돌봄·배려를 소홀히 할 수 있음.',
-      ifSelfFalls: '표현 억제가 냉정·방임으로 읽힐 수 있음.',
+      ifSelfRises: '충동이 앞이면, 돌봄과 배려가 소홀해질 수 있습니다.',
+      ifSelfFalls: '표현을 억누르면, 냉정하거나 내버려 둔 것처럼 읽힐 수 있습니다.',
     },
     A: {
-      ifSelfRises: '충동·즉흥이 계획·사실 점검을 흔들 수 있음.',
-      ifSelfFalls: '닫힘이 판단 회피처럼 보일 수 있음.',
+      ifSelfRises: '충동과 즉흥이 커지면, 계획과 사실 점검이 흔들릴 수 있습니다.',
+      ifSelfFalls: '마음이 닫히면, 판단을 미루는 것처럼 보일 수 있습니다.',
     },
     AC: {
-      ifSelfRises: '자기 욕구 우선이 맞춤·협조를 깨뜨릴 수 있음.',
-      ifSelfFalls: '억압이 죄책·순응만 남길 수 있음.',
+      ifSelfRises: '자기 욕구를 먼저 두면, 맞추기와 협조가 깨질 수 있습니다.',
+      ifSelfFalls: '억누르면, 죄책과 순응만 남을 수 있습니다.',
     },
   },
   AC: {
     CP: {
-      ifSelfRises: '순응·죄책이 자기비내만 키워 통제·비판에 더 맞설 수 있음.',
-      ifSelfFalls: '거절·자기주장 부족이 기준·협상 실패로 이어질 수 있음.',
+      ifSelfRises: '순응과 죄책이 커지면, 통제와 비판에 더 맞서게 될 수 있습니다.',
+      ifSelfFalls: '거절과 자기주장이 약하면, 기준을 맞추고 협상하는 일이 잘 안 될 수 있습니다.',
     },
     NP: {
-      ifSelfRises: '맞추기만 하다 돌봄·자기 돌봄이 고갈될 수 있음.',
-      ifSelfFalls: '협조 약화가 관계 신뢰를 해칠 수 있음.',
+      ifSelfRises: '맞추기만 하면, 남을 돌보고 나를 돌보는 힘이 소진될 수 있습니다.',
+      ifSelfFalls: '협조가 약해지면, 관계의 신뢰가 흔들릴 수 있습니다.',
     },
     A: {
-      ifSelfRises: '눈치만 보면 사실·결단이 늦어질 수 있음.',
-      ifSelfFalls: '순응 부족이 계획 이행을 흔들 수 있음.',
+      ifSelfRises: '눈치만 보면, 사실 확인과 결단이 늦어질 수 있습니다.',
+      ifSelfFalls: '순응이 약하면, 계획대로 이어 가는 힘이 흔들릴 수 있습니다.',
     },
     FC: {
-      ifSelfRises: '착한 역할이 즐거움·표현을 막을 수 있음.',
-      ifSelfFalls: '순응 약화가 충동·반발로 새기 쉬움.',
+      ifSelfRises: '착한 역할에 머물면, 즐거움과 표현이 막힐 수 있습니다.',
+      ifSelfFalls: '순응이 약해지면, 충동이나 반발로 새기 쉽습니다.',
     },
   },
 };
 
 const LINKAGE_BAND_LO = 4;
 
-/** 움직인 뒤 단계와 상대 이고그램 단계의 차로 영향 크기를 적는다. */
-function linkageInfluence(gap: number): string {
-  if (gap <= 0) return '영향은 크지 않음';
-  if (gap === 1) return '영향은 1단계 차로 약함';
-  if (gap === 2) return '영향은 2단계 차로 보통';
-  return `영향은 ${gap}단계 차로 큼`;
-}
+/** 상대 이고그램 특성으로 풀어 쓴 간격 해석. 숫자 공식 대신 말투를 짝마다 다르게 둔다. */
+const LINKAGE_GAP_READ: Record<EgoScaleId, { small: string; wide: string }> = {
+  CP: {
+    small: '그래도 둘의 간격이 크지 않아, 책임과 기준이 크게 흔들리는 문제는 아닙니다.',
+    wide: '다만 단계가 두 칸 이상 벌어져 있어, 권장 구간 안이라도 책임과 기준이 함께 영향을 받을 수 있습니다.',
+  },
+  NP: {
+    small: '돌봄과 격려가 통째로 가려질 만큼 간격이 벌어진 상태는 아닙니다.',
+    wide: '다만 단계가 두 칸 이상 차이 나, 권장 구간 안이라도 돌봄과 인정이 한쪽 말투에 눌릴 수 있습니다.',
+  },
+  A: {
+    small: '사실 판단이 멈추거나 그때그때 흔들릴 만큼의 간격은 아닙니다.',
+    wide: '다만 단계가 두 칸 이상이라, 권장 구간 안이라도 사실과 계획을 보는 눈이 치우칠 수 있습니다.',
+  },
+  FC: {
+    small: '즐거움과 표현이 크게 눌릴 만큼 간격이 크지는 않습니다.',
+    wide: '다만 단계가 두 칸 이상이라, 권장 구간 안이라도 자발적인 표현과 활력이 영향을 받을 수 있습니다.',
+  },
+  AC: {
+    small: '죄책이나 맞추기가 갑자기 한쪽으로 기울 만큼의 간격은 아닙니다.',
+    wide: '다만 단계가 두 칸 이상이라, 권장 구간 안이라도 협조와 죄책이 한쪽으로 기울 수 있습니다.',
+  },
+};
 
-/**
- * 칸은 항상 그 짝만의 특징을 먼저 적고,
- * 올린·내린 뒤 단계와 상대 단계의 차를 본 다음 영향은 마지막에 둔다.
- */
+/** 특성 문장을 먼저 두고, 간격이 작으면 큰 문제가 없다고, 두 단계 이상이면 영향 여지를 뒤에 붙인다. */
 function linkageMoveLine(
   direction: 'up' | 'down',
-  selfId: EgoScaleId,
+  _selfId: EgoScaleId,
   peerId: EgoScaleId,
   peerStage: Plus243Stage,
   selfStage: Plus243Stage,
-  risk: string,
+  trait: string,
 ): string {
   const rawNext = direction === 'up' ? selfStage + 1 : selfStage - 1;
   const next = Math.min(9, Math.max(1, rawNext));
   const gap = Math.abs(next - peerStage);
-  const moved = direction === 'up' ? '올린 뒤' : '내린 뒤';
-  const compare =
-    gap === 0
-      ? `${moved} ${selfId} ${next}단계, ${peerId} ${peerStage}단계와 같음.`
-      : `${moved} ${selfId} ${next}단계, ${peerId} ${peerStage}단계보다 ${gap}단계 ${next > peerStage ? '높음' : '낮음'}.`;
-  const prefer =
-    direction === 'up' && selfStage < LINKAGE_BAND_LO
-      ? ' 지금은 낮아 올리는 편이 바람직함.'
+  const read = LINKAGE_GAP_READ[peerId];
+  const closing = gap >= 2 ? read.wide : read.small;
+  const nurture =
+    direction === 'up' && selfStage < LINKAGE_BAND_LO && gap < 2
+      ? ' 이 면은 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.'
       : '';
-  return `${risk} ${compare} ${linkageInfluence(gap)}.${prefer}`;
+  return `${trait} ${closing}${nurture}`;
 }
 
 function buildEgogramLinkageRows(
