@@ -203,31 +203,42 @@ function EgogramLinkageTable({
   if (rows.length === 0) {
     return <p className="mt-1.5 text-sm leading-relaxed text-slate-400 sm:text-base">이고그램 연계를 표시할 데이터가 없습니다.</p>;
   }
+  const selfStage = rows[0]?.selfStage ?? 1;
   return (
     <div className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
-      <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-snug text-slate-200 sm:text-base">
+      <table className="w-full min-w-[40rem] table-fixed border-collapse text-left text-sm leading-snug text-slate-200 sm:text-base">
         <colgroup>
-          <col className="w-[13rem]" />
+          <col className="w-[6.5rem]" />
+          <col className="w-[7.5rem]" />
           <col />
           <col />
         </colgroup>
         <thead>
           <tr className="border-b border-white/15 bg-white/[0.04]">
-            <th className="whitespace-nowrap px-2.5 py-1.5 text-center font-bold text-sky-300/95">이고그램 연계</th>
+            <th colSpan={2} className="whitespace-nowrap px-2.5 py-1.5 text-center font-bold text-sky-300/95">
+              이고그램 연계
+            </th>
             <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">{selfId} 상향</th>
             <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">{selfId} 하향</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
-              <td className="px-2 py-1.5 text-center align-middle">
-                <span className="inline-flex items-start justify-center gap-2">
-                  <LinkageStageWithMeter id={row.peerId} stage={row.peerStage} role="peer" />
+              {index === 0 ? (
+                <td
+                  rowSpan={rows.length}
+                  className="border-r border-white/10 bg-white/[0.03] px-2 py-2 text-center align-middle"
+                >
+                  <LinkageStageWithMeter id={selfId} stage={selfStage} role="self" />
+                </td>
+              ) : null}
+              <td className="px-2 py-1.5 align-middle">
+                <span className="inline-flex items-start gap-1.5">
                   <span className="pt-0.5 text-xs font-bold text-slate-400" aria-hidden>
                     +
                   </span>
-                  <LinkageStageWithMeter id={selfId} stage={row.selfStage} role="self" />
+                  <LinkageStageWithMeter id={row.peerId} stage={row.peerStage} role="peer" />
                 </span>
               </td>
               <td className="px-2.5 py-1.5 align-top text-sm leading-snug sm:text-base">
