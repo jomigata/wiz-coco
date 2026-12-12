@@ -160,8 +160,8 @@ function ValidityStatusApplicationGuide() {
 
 const VALIDITY_RESULT_TITLE = '타당도 결과';
 
-/** PC: 타당도 탭 블록 공통 폭 · 좌우 여백 균등 중앙 */
-const VALIDITY_TAB_CENTER_SHELL = 'mx-auto w-full md:max-w-[42rem]';
+/** 타당도 탭은 리포트 패널 너비를 그대로 쓴다. */
+const VALIDITY_TAB_CENTER_SHELL = 'w-full max-w-none';
 
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   const chartColumnClass =
