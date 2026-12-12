@@ -747,15 +747,15 @@ function EgogramScaleQuickNav({
   if (!mounted) return null;
   return createPortal(
     <nav
-      className="pointer-events-none fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col items-end gap-1.5 sm:right-3 sm:gap-2"
+      className="pointer-events-none fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col gap-1.5 sm:right-3 sm:gap-2"
       aria-label="이고그램 바로가기"
     >
       {EGO_SCALE_PATTERN_ORDER.map((id) => {
         const tier = report.pattern243Plus.byScale[id].tier;
         return (
-          <div key={id} className="flex items-center gap-1.5">
+          <div key={id} className="grid grid-cols-[1.85rem_2.25rem] items-center gap-1.5 sm:grid-cols-[2rem_2.5rem]">
             <span
-              className={`min-w-[1.7rem] text-right font-mono text-xs font-black leading-none sm:text-sm ${PATTERN_LETTER_CLASS[tier.letter]}`}
+              className={`text-left font-mono text-xs font-black leading-none sm:text-sm ${PATTERN_LETTER_CLASS[tier.letter]}`}
             >
               {tier.label}
             </span>
