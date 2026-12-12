@@ -518,13 +518,15 @@ function buildEgogramLinkageRows(
     const risk = EGO_LINKAGE_SHIFT[selfId]?.[peer.id];
     if (!risk) continue;
     const nowTrait = EGO_LINKAGE_NOW[selfId]?.[peer.id] ?? '';
+    const upStage = Math.min(9, selfStage + 1);
+    const downStage = Math.max(1, selfStage - 1);
     rows.push({
       peerId: peer.id,
       peerStage: peer.stage,
       selfStage,
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage, nowTrait),
-      ifSelfRises: `만약에 ${selfId}가 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises)}`,
-      ifSelfFalls: `${selfId} 에너지가 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls)}`,
+      ifSelfRises: `① 만약에 ${selfId}(${upStage}단계)가 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises)}`,
+      ifSelfFalls: `② ${selfId}(${downStage}단계) 에너지가 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls)}`,
     });
   }
   return rows;

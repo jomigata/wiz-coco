@@ -196,7 +196,7 @@ function LinkageStageWithMeter({
 /** 「만약에 CP가 높아지면,」처럼 앞 절만 살짝 드러내고, 제목 줄은 만들지 않는다. */
 function LinkageShiftSentence({ text }: { text: string }) {
   const cut = text.indexOf(', ');
-  if (cut <= 0 || cut > 24) {
+  if (cut <= 0 || cut > 32) {
     return <RichEgogramText text={text} />;
   }
   return (
