@@ -112,14 +112,14 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
             </div>
             <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed">
               <p className="text-slate-200">{row.purpose}</p>
-              <div className="relative rounded-lg bg-white/[0.12] px-2.5 pb-7 pt-2.5 text-slate-200 ring-1 ring-white/15">
-                <p className="pr-16 [word-break:keep-all]">
+              <div className="rounded-lg bg-white/[0.12] px-2.5 py-2.5 text-slate-200 ring-1 ring-white/15">
+                <p className="[word-break:keep-all]">
                   <span className="font-semibold text-slate-200">이번 결과 · </span>
                   {row.resultDetail}
                 </p>
                 <button
                   type="button"
-                  className="absolute bottom-2 right-2.5 text-[11px] font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline"
+                  className="mt-1.5 text-left text-[11px] font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline"
                   aria-expanded={open}
                   onClick={() => setDetailId(open ? null : row.id)}
                 >
