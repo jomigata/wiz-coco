@@ -62,12 +62,15 @@ export function Plus243StageExponentMark({
   className,
   size = 'sm',
   onDarkPanel = false,
+  color,
 }: {
   stage: Plus243Stage;
   className?: string;
   size?: Plus243ExponentSize;
   /** 어두운 칩·패널 위 — +/−를 흰색·굵은 외곽선으로 */
   onDarkPanel?: boolean;
+  /** 글자와 같은 색. 타이틀 배경에 묻히지 않게 맞출 때 */
+  color?: string;
 }) {
   const kind = plus243StageExponentGlyph(stage);
   const supClass = `inline-block leading-none ${className ?? ''}`;
@@ -83,9 +86,9 @@ export function Plus243StageExponentMark({
       : size === 'md'
         ? Math.max(PLUS243_EXPONENT_STROKE_PX, 0.78)
         : PLUS243_EXPONENT_STROKE_PX;
-  const minusColor = onDarkPanel ? EXPONENT_ON_DARK_FILL : PLUS243_EXPONENT_MINUS_COLOR;
-  const plusColor = onDarkPanel ? EXPONENT_ON_DARK_FILL : PLUS243_EXPONENT_PLUS_COLOR;
-  const minusPlusStroke = onDarkPanel ? EXPONENT_ON_DARK_STROKE : undefined;
+  const minusColor = color ?? (onDarkPanel ? EXPONENT_ON_DARK_FILL : PLUS243_EXPONENT_MINUS_COLOR);
+  const plusColor = color ?? (onDarkPanel ? EXPONENT_ON_DARK_FILL : PLUS243_EXPONENT_PLUS_COLOR);
+  const minusPlusStroke = color ? '#0f172a' : onDarkPanel ? EXPONENT_ON_DARK_STROKE : undefined;
   const minusPlusEm = size === 'lg' ? '0.95em' : size === 'md' ? '0.84em' : '0.78em';
   const plusEm = size === 'lg' ? '0.92em' : size === 'md' ? '0.8em' : '0.74em';
 
@@ -130,6 +133,7 @@ export function Plus243LetterStageGlyph({
   exponentSize = 'sm',
   colorLetterByStage = false,
   exponentOnDarkPanel = false,
+  exponentColor,
 }: {
   tier: Plus243Tier;
   className?: string;
@@ -137,6 +141,8 @@ export function Plus243LetterStageGlyph({
   exponentSize?: Plus243ExponentSize;
   colorLetterByStage?: boolean;
   exponentOnDarkPanel?: boolean;
+  /** 지수 색. 없으면 글자 단계색(colorLetterByStage)과 맞춤 */
+  exponentColor?: string;
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
@@ -148,7 +154,12 @@ export function Plus243LetterStageGlyph({
         style={letterColor ? { color: letterColor } : undefined}
       >
         {letter}
-        <Plus243StageExponentMark stage={stage} size={exponentSize} onDarkPanel={exponentOnDarkPanel} />
+        <Plus243StageExponentMark
+          stage={stage}
+          size={exponentSize}
+          onDarkPanel={exponentOnDarkPanel}
+          color={exponentColor ?? letterColor}
+        />
       </span>
     </span>
   );

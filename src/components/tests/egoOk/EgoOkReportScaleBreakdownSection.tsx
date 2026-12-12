@@ -39,6 +39,11 @@ const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
   B: 'text-emerald-400',
   C: 'text-sky-400',
 };
+const PATTERN_LETTER_HEX: Record<Plus243Letter, string> = {
+  A: '#f472b6',
+  B: '#34d399',
+  C: '#38bdf8',
+};
 
 /** 다섯 이고그램 타이틀 띠 — 본문과 구분되도록 척도마다 다른 배경 */
 const EGO_TITLE_BAND: Record<EgoScaleId, string> = {
@@ -63,7 +68,7 @@ function TraitPatternGlyph({ tier }: { tier: Plus243Tier }) {
   return (
     <span className="inline-flex items-baseline font-mono text-4xl font-black leading-none sm:text-5xl">
       <span className={letterClass}>{tier.letter}</span>
-      <Plus243StageExponentMark stage={tier.stage} size="lg" />
+      <Plus243StageExponentMark stage={tier.stage} size="lg" color={PATTERN_LETTER_HEX[tier.letter]} />
     </span>
   );
 }
@@ -730,31 +735,46 @@ const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
   AC: 'ring-violet-400/50 hover:bg-violet-500/20 text-violet-100',
 };
 
-function EgogramScaleQuickNav({ onJump }: { onJump: (id: EgoScaleId) => void }) {
+function EgogramScaleQuickNav({
+  report,
+  onJump,
+}: {
+  report: EgoOkReport;
+  onJump: (id: EgoScaleId) => void;
+}) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
   return createPortal(
     <nav
-      className="pointer-events-none fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col gap-1.5 sm:right-4 sm:gap-2"
+      className="pointer-events-none fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col items-end gap-1.5 sm:right-3 sm:gap-2"
       aria-label="이고그램 바로가기"
     >
-      {EGO_SCALE_PATTERN_ORDER.map((id) => (
-        <button
-          key={id}
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onJump(id);
-          }}
-          className={`pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#12182e]/90 text-[10px] font-black tabular-nums shadow-lg ring-1 backdrop-blur-sm transition sm:h-10 sm:w-10 sm:text-[11px] ${EGO_QUICK_NAV_RING[id]}`}
-          title={`${id} — ${EGO_ENERGY_DISPLAY_NAMES[id]}`}
-        >
-          {id}
-        </button>
-      ))}
+      {EGO_SCALE_PATTERN_ORDER.map((id) => {
+        const tier = report.pattern243Plus.byScale[id].tier;
+        return (
+          <div key={id} className="flex items-center gap-1.5">
+            <span
+              className={`min-w-[1.7rem] text-right font-mono text-xs font-black leading-none sm:text-sm ${PATTERN_LETTER_CLASS[tier.letter]}`}
+            >
+              {tier.label}
+            </span>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onJump(id);
+              }}
+              className={`pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#12182e]/90 text-[10px] font-black tabular-nums shadow-lg ring-1 backdrop-blur-sm transition sm:h-10 sm:w-10 sm:text-[11px] ${EGO_QUICK_NAV_RING[id]}`}
+              title={`${id} ${tier.label} — ${EGO_ENERGY_DISPLAY_NAMES[id]}`}
+            >
+              {id}
+            </button>
+          </div>
+        );
+      })}
     </nav>,
     document.body,
   );
@@ -786,13 +806,13 @@ export default function EgoOkReportScaleBreakdownSection({
 
   return (
     <section
-      className={`relative mx-auto flex w-full flex-col gap-3 pr-11 sm:pr-0 md:max-w-[42rem] ${
+      className={`relative mx-auto flex w-full flex-col gap-3 pr-[5.75rem] sm:pr-24 lg:pr-2 md:max-w-[42rem] ${
         embedded
           ? ''
           : 'rounded-2xl border-2 border-white bg-slate-900/50 p-4 shadow-xl sm:p-6'
       }`}
     >
-      <EgogramScaleQuickNav onJump={jumpToScale} />
+      <EgogramScaleQuickNav report={report} onJump={jumpToScale} />
       {!embedded ? (
         <header className="border-b border-white/10 pb-3">
           <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">이고그램 특징</h2>

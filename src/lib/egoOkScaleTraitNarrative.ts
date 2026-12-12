@@ -389,6 +389,42 @@ const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageSh
   },
 };
 
+const LINKAGE_BAND_LO = 4;
+const LINKAGE_BAND_HI = 6;
+
+/** 한 단계 움직여도 권장(4~6)을 벗어나지 않으면, 연계 이고그램을 깎는 문구 대신 영향이 작다고 적는다. */
+function linkageRiseLine(
+  selfId: EgoScaleId,
+  peerId: EgoScaleId,
+  selfStage: Plus243Stage,
+  risk: string,
+): string {
+  const next = selfStage + 1;
+  if (next > LINKAGE_BAND_HI) return risk;
+  if (selfStage < LINKAGE_BAND_LO) {
+    return `${selfId}는 ${selfStage}단계로 약함. 한 단계 올라도 ${next}단계라 ${peerId}에 영향은 없고, 올리는 편이 바람직함.`;
+  }
+  return `${selfId}가 한 단계 올라도 ${next}단계로 권장(4~6)임. ${peerId}에 줄 영향은 크지 않음.`;
+}
+
+function linkageFallLine(
+  selfId: EgoScaleId,
+  peerId: EgoScaleId,
+  peerStage: Plus243Stage,
+  selfStage: Plus243Stage,
+  risk: string,
+): string {
+  const next = selfStage - 1;
+  if (next < LINKAGE_BAND_LO) return risk;
+  if (next > LINKAGE_BAND_HI) {
+    return `한 단계 내려도 ${next}단계로 권장(4~6)보다 높음. ${peerId}에 줄 영향은 크지 않음.`;
+  }
+  if (selfStage - 2 >= LINKAGE_BAND_LO) {
+    return `${selfId}는 한두 단계 내려도 권장(4~6)임. ${peerId}(${peerStage}단계)에 줄 영향은 크지 않음.`;
+  }
+  return `${selfId}가 한 단계 내려도 ${next}단계로 권장(4~6)임. ${peerId}(${peerStage}단계)에 줄 영향은 크지 않음.`;
+}
+
 function buildEgogramLinkageRows(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
@@ -402,8 +438,8 @@ function buildEgogramLinkageRows(
       peerId: peer.id,
       peerStage: peer.stage,
       selfStage,
-      ifSelfRises: risk.ifSelfRises,
-      ifSelfFalls: risk.ifSelfFalls,
+      ifSelfRises: linkageRiseLine(selfId, peer.id, selfStage, risk.ifSelfRises),
+      ifSelfFalls: linkageFallLine(selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls),
     });
   }
   return rows;
