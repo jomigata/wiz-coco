@@ -101,7 +101,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
       {rows.map((row) => {
         const open = detailId === row.id;
         return (
-          <li key={row.id} className="flex flex-col items-center gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:justify-center sm:gap-4 sm:px-4">
+          <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
             <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
               <span className="text-sm font-semibold text-white">{row.shortLabel}</span>
               <span
@@ -110,7 +110,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
                 {statusKo(row.status)}
               </span>
             </div>
-            <div className="w-full min-w-0 max-w-[36rem] space-y-2 text-sm leading-relaxed">
+            <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed">
               <p className="text-slate-200">{row.purpose}</p>
               <div className="relative rounded-lg bg-white/[0.12] px-2.5 pb-7 pt-2.5 text-slate-200 ring-1 ring-white/15">
                 <p className="pr-16 [word-break:keep-all]">
@@ -139,7 +139,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
 
 function ValidityStatusApplicationGuide() {
   return (
-    <div className="mx-auto mt-4 w-full max-w-[46rem] space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-xs leading-relaxed text-slate-400 ring-1 ring-white/10">
+    <div className="mt-4 w-full space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-xs leading-relaxed text-slate-400 ring-1 ring-white/10">
       <p className="font-semibold text-slate-300">판정 적용 안내</p>
       <ul className="space-y-1.5">
         {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (
@@ -160,7 +160,7 @@ function ValidityStatusApplicationGuide() {
 
 const VALIDITY_RESULT_TITLE = '타당도 결과';
 
-/** 카드는 패널 너비를 쓰고, 안의 내용은 가운데로 모은다. */
+/** 타당도 탭은 리포트 패널 너비를 그대로 쓴다. */
 const VALIDITY_TAB_CENTER_SHELL = 'w-full max-w-none';
 
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
@@ -168,11 +168,11 @@ function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
     'mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0 sm:max-w-[17rem]';
 
   return (
-    <div className="mx-auto flex w-full max-w-[56rem] flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-center sm:gap-8">
+    <div className="flex w-full flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
       <div className={chartColumnClass}>
         <EgoOkValidityTabChart validity={validity} />
       </div>
-      <div className="min-w-0 w-full max-w-[32rem] space-y-2 sm:pl-1">
+      <div className="min-w-0 flex-1 space-y-2 sm:pl-1">
         <p className="text-base font-semibold text-slate-100">
           <span className={trafficColor(validity.overall)}>
             {trafficDot(validity.overall)} {validity.overallTitle}
