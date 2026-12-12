@@ -193,6 +193,20 @@ function LinkageStageWithMeter({
   );
 }
 
+/** 「만약에 CP가 높아지면,」처럼 앞 절만 살짝 드러내고, 제목 줄은 만들지 않는다. */
+function LinkageShiftSentence({ text }: { text: string }) {
+  const cut = text.indexOf(', ');
+  if (cut <= 0 || cut > 24) {
+    return <RichEgogramText text={text} />;
+  }
+  return (
+    <>
+      <span className="font-semibold text-sky-200">{text.slice(0, cut + 1)}</span>{' '}
+      <RichEgogramText text={text.slice(cut + 2)} />
+    </>
+  );
+}
+
 function EgogramLinkageTable({
   selfId,
   rows,
@@ -206,11 +220,10 @@ function EgogramLinkageTable({
   const selfStage = rows[0]?.selfStage ?? 1;
   return (
     <div className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
-      <table className="w-full min-w-[40rem] table-fixed border-collapse text-left text-sm leading-snug text-slate-200 sm:text-base">
+      <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
         <colgroup>
           <col className="w-[6.5rem]" />
           <col className="w-[7.5rem]" />
-          <col />
           <col />
         </colgroup>
         <thead>
@@ -218,8 +231,7 @@ function EgogramLinkageTable({
             <th colSpan={2} className="whitespace-nowrap px-2.5 py-1.5 text-center font-bold text-sky-300/95">
               이고그램 연계
             </th>
-            <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">{selfId} 상향</th>
-            <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">{selfId} 하향</th>
+            <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">관계</th>
           </tr>
         </thead>
         <tbody>
@@ -241,11 +253,21 @@ function EgogramLinkageTable({
                   <LinkageStageWithMeter id={row.peerId} stage={row.peerStage} role="peer" />
                 </span>
               </td>
-              <td className="px-2.5 py-1.5 align-top text-sm leading-snug sm:text-base">
-                <RichEgogramText text={row.ifSelfRises} />
-              </td>
-              <td className="px-2.5 py-1.5 align-top text-sm leading-snug sm:text-base">
-                <RichEgogramText text={row.ifSelfFalls} />
+              <td className="px-3 py-2 align-top">
+                <div className="space-y-2.5">
+                  <div>
+                    <p className="text-xs font-semibold tracking-wide text-sky-300">현재</p>
+                    <p className="mt-0.5">
+                      <RichEgogramText text={row.now} />
+                    </p>
+                  </div>
+                  <p className="border-t border-white/10 pt-2">
+                    <LinkageShiftSentence text={row.ifSelfRises} />
+                  </p>
+                  <p className="border-t border-white/10 pt-2">
+                    <LinkageShiftSentence text={row.ifSelfFalls} />
+                  </p>
+                </div>
               </td>
             </tr>
           ))}

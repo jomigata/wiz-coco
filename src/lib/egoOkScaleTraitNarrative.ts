@@ -276,6 +276,8 @@ export type EgogramLinkageRow = {
   peerId: EgoScaleId;
   peerStage: Plus243Stage;
   selfStage: Plus243Stage;
+  /** 지금 두 이고그램이 어떤 관계인지 */
+  now: string;
   ifSelfRises: string;
   ifSelfFalls: string;
 };
@@ -390,6 +392,76 @@ const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageSh
 };
 
 const LINKAGE_BAND_LO = 4;
+const LINKAGE_BAND_HI = 6;
+
+/** 지금 상태의 큰 특징. 상향·하향 문장과 겹치지 않게 현재 짝만 말한다. */
+const EGO_LINKAGE_NOW: Record<EgoScaleId, Partial<Record<EgoScaleId, string>>> = {
+  CP: {
+    NP: 'CP의 책임과 기준, NP의 돌봄과 격려가 함께 있습니다.',
+    A: 'CP의 규범과 A의 사실 판단이 나란히 있습니다.',
+    FC: 'CP의 규범과 FC의 활력과 표현이 같은 자리에 있습니다.',
+    AC: 'CP의 기준과 AC의 순응과 협조가 이어져 있습니다.',
+  },
+  NP: {
+    CP: 'NP의 돌봄과 격려, CP의 책임과 기준이 함께 있습니다.',
+    A: 'NP의 공감과 돌봄, A의 사실과 계획이 나란히 있습니다.',
+    FC: 'NP의 인정과 보호, FC의 놀이 표현이 같은 자리에 있습니다.',
+    AC: 'NP의 배려와 AC의 순응이 이어져 있습니다.',
+  },
+  A: {
+    CP: 'A의 논리와 사실, CP의 규범이 함께 있습니다.',
+    NP: 'A의 분석과 계획, NP의 감정과 돌봄이 나란히 있습니다.',
+    FC: 'A의 합리와 FC의 즐거움, 직감이 같은 자리에 있습니다.',
+    AC: 'A의 효율과 사실, AC의 협조가 이어져 있습니다.',
+  },
+  FC: {
+    CP: 'FC의 즉흥과 표현, CP의 책임과 규범이 함께 있습니다.',
+    NP: 'FC의 충동과 표현, NP의 돌봄과 배려가 나란히 있습니다.',
+    A: 'FC의 즉흥과 A의 계획, 사실 점검이 같은 자리에 있습니다.',
+    AC: 'FC의 자기 욕구와 AC의 맞추기, 협조가 이어져 있습니다.',
+  },
+  AC: {
+    CP: 'AC의 순응과 죄책, CP의 통제와 기준이 함께 있습니다.',
+    NP: 'AC의 맞추기와 NP의 돌봄이 나란히 있습니다.',
+    A: 'AC의 눈치와 순응, A의 사실 확인이 같은 자리에 있습니다.',
+    FC: 'AC의 착한 역할과 FC의 즐거움, 표현이 이어져 있습니다.',
+  },
+};
+
+function linkageInBand(stage: number): boolean {
+  return stage >= LINKAGE_BAND_LO && stage <= LINKAGE_BAND_HI;
+}
+
+/** 단계가 권장 구간인지, 벌어져 있는지를 현재 문장 뒤에 붙인다. */
+function linkageNowLine(
+  selfId: EgoScaleId,
+  peerId: EgoScaleId,
+  selfStage: Plus243Stage,
+  peerStage: Plus243Stage,
+  trait: string,
+): string {
+  const selfIn = linkageInBand(selfStage);
+  const peerIn = linkageInBand(peerStage);
+  const gap = Math.abs(selfStage - peerStage);
+  const placed = `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계`;
+  let status: string;
+  if (selfIn && peerIn && gap < 2) {
+    status = `지금 ${placed}로 둘 다 권장 구간에 있어, 두 이고그램이 서로 잘 이어지고 있습니다.`;
+  } else if (selfIn && peerIn) {
+    status = `지금 ${placed}로 권장 구간 안에 있습니다. 다만 단계가 두 칸 이상 벌어져 있어, 한쪽 특성이 조금 더 앞에 설 수 있습니다.`;
+  } else if (selfStage < LINKAGE_BAND_LO && peerIn) {
+    status = `지금 ${selfId}는 ${selfStage}단계로 권장 구간보다 낮고, ${peerId}는 ${peerStage}단계로 권장 구간에 있습니다. ${selfId}의 면이 아직 약해서, 둘이 고르게 맞물려 있지는 않습니다.`;
+  } else if (peerStage < LINKAGE_BAND_LO && selfIn) {
+    status = `지금 ${peerId}는 ${peerStage}단계로 권장 구간보다 낮고, ${selfId}는 ${selfStage}단계로 권장 구간에 있습니다. ${peerId}의 면이 아직 약해서, 둘이 고르게 맞물려 있지는 않습니다.`;
+  } else if (selfStage > LINKAGE_BAND_HI && peerIn) {
+    status = `지금 ${selfId}는 ${selfStage}단계로 권장 구간보다 높고, ${peerId}는 ${peerStage}단계로 권장 구간에 있습니다. ${selfId}의 특성이 앞에 서 있어, ${peerId}가 함께 영향을 받을 수 있습니다.`;
+  } else if (peerStage > LINKAGE_BAND_HI && selfIn) {
+    status = `지금 ${peerId}는 ${peerStage}단계로 권장 구간보다 높고, ${selfId}는 ${selfStage}단계로 권장 구간에 있습니다. ${peerId}의 특성이 앞에 서 있어, ${selfId}가 함께 영향을 받을 수 있습니다.`;
+  } else {
+    status = `지금 ${placed}입니다. 권장 구간(4~6단계)과 떨어져 있어, 두 특성이 고르게 이어지지는 않습니다.`;
+  }
+  return `${trait} ${status}`;
+}
 
 /** 상대 이고그램 특성으로 풀어 쓴 간격 해석. 숫자 공식 대신 말투를 짝마다 다르게 둔다. */
 const LINKAGE_GAP_READ: Record<EgoScaleId, { small: string; wide: string }> = {
@@ -445,12 +517,14 @@ function buildEgogramLinkageRows(
   for (const peer of peers) {
     const risk = EGO_LINKAGE_SHIFT[selfId]?.[peer.id];
     if (!risk) continue;
+    const nowTrait = EGO_LINKAGE_NOW[selfId]?.[peer.id] ?? '';
     rows.push({
       peerId: peer.id,
       peerStage: peer.stage,
       selfStage,
-      ifSelfRises: linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises),
-      ifSelfFalls: linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls),
+      now: linkageNowLine(selfId, peer.id, selfStage, peer.stage, nowTrait),
+      ifSelfRises: `만약에 ${selfId}가 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises)}`,
+      ifSelfFalls: `${selfId} 에너지가 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls)}`,
     });
   }
   return rows;
