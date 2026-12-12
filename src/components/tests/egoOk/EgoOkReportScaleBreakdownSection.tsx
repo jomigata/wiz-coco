@@ -41,7 +41,7 @@ const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
 
 const REPORT_CARD = 'rounded-2xl bg-white/[0.06] ring-1 ring-white/10';
 const ACCENT_PILL =
-  'inline-flex shrink-0 rounded-full bg-orange-500/20 px-3 py-1 text-[11px] font-bold tracking-wide text-orange-300 ring-1 ring-orange-400/35';
+  'inline-flex shrink-0 rounded-full bg-orange-500/20 px-3 py-1 text-xs font-bold tracking-wide text-orange-300 ring-1 ring-orange-400/35';
 
 function pctOf(raw: number, max: number): number {
   return Math.min(100, Math.max(0, (raw / max) * 100));
@@ -116,7 +116,7 @@ function VerticalComparePair({
                 style={{ height: `${col.pct}%`, background: col.color }}
               />
             </div>
-            <span className="text-center text-xs font-semibold text-slate-400">{col.label}</span>
+            <span className="text-center text-sm font-semibold text-slate-300">{col.label}</span>
           </div>
         ))}
       </div>
@@ -158,11 +158,11 @@ function EgogramLinkageTable({
   rows: EgogramLinkageRow[];
 }) {
   if (rows.length === 0) {
-    return <p className="mt-1.5 text-[13px] text-slate-500">이고그램 연계를 표시할 데이터가 없습니다.</p>;
+    return <p className="mt-1.5 text-sm leading-relaxed text-slate-400 sm:text-base">이고그램 연계를 표시할 데이터가 없습니다.</p>;
   }
   return (
     <div className="mt-2 overflow-x-auto rounded-lg ring-1 ring-white/10">
-      <table className="w-full min-w-[32rem] table-fixed border-collapse text-left text-[12px] leading-relaxed text-slate-300">
+      <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
         <colgroup>
           <col className="w-[34%] sm:w-[32%]" />
           <col className="w-[33%]" />
@@ -179,15 +179,15 @@ function EgogramLinkageTable({
           {rows.map((row) => (
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
               <td className="w-full whitespace-nowrap px-1 py-2 align-middle sm:px-1.5">
-                <span className="block w-full text-center font-semibold tabular-nums leading-tight text-slate-200">
+                <span className="block w-full text-center text-sm font-semibold tabular-nums leading-tight text-slate-200">
                   <LinkageStageLabel id={row.peerId} stage={row.peerStage} role="peer" /> +{' '}
                   <LinkageStageLabel id={selfId} stage={row.selfStage} role="self" />
                 </span>
               </td>
-              <td className="px-2.5 py-2 align-top">
+              <td className="px-2.5 py-2 align-top text-sm leading-relaxed sm:text-base">
                 <RichEgogramText text={row.ifSelfRises} />
               </td>
-              <td className="px-2.5 py-2 align-top">
+              <td className="px-2.5 py-2 align-top text-sm leading-relaxed sm:text-base">
                 <RichEgogramText text={row.ifSelfFalls} />
               </td>
             </tr>
@@ -208,7 +208,7 @@ function ScalePatternSummaryLine({
   raw: number;
 }) {
   return (
-    <p className="mt-3 mb-5 text-[13px] font-medium leading-snug text-slate-300 sm:mt-4 sm:mb-6 sm:text-sm">
+    <p className="mt-3 mb-5 text-base font-medium leading-relaxed text-slate-200 sm:mt-4 sm:mb-6 sm:text-[17px]">
       243+ 패턴{' '}
       <span className="font-bold text-sky-300/95">{tierLabel}</span>
       <span className="text-slate-500"> · </span>
@@ -222,9 +222,9 @@ function ScalePatternSummaryLine({
 function PosterSectionTitle({ no, ko, en }: { no: string; ko: string; en: string }) {
   return (
     <div className="mb-2.5 flex items-baseline gap-2 border-b border-sky-400/25 pb-1.5">
-      <span className="text-sm font-black tabular-nums text-sky-400">{no}</span>
-      <span className="text-sm font-bold text-white">{ko}</span>
-      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">{en}</span>
+      <span className="text-base font-black tabular-nums text-sky-400 sm:text-lg">{no}</span>
+      <span className="text-base font-bold text-white sm:text-lg">{ko}</span>
+      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{en}</span>
     </div>
   );
 }
@@ -360,7 +360,7 @@ function RichEgogramText({ text, className }: { text: string; className?: string
 }
 
 const RESULTS_VIS_TITLE =
-  'bg-white/[0.03] px-3 py-2 text-xs font-bold leading-snug text-slate-200';
+  'bg-white/[0.03] px-3 py-2.5 text-sm font-bold leading-snug text-slate-100 sm:text-base';
 const RESULTS_VIS_RULE = 'mx-3 border-b border-white/15';
 
 function ResultsVisCard({
@@ -379,7 +379,7 @@ function ResultsVisCard({
     <div className="overflow-hidden rounded-lg ring-1 ring-white/10">
       <p className={`${RESULTS_VIS_TITLE} flex items-center gap-2`}>
         <span
-          className="inline-flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-sm bg-sky-500/20 text-[10px] font-black leading-none text-sky-300"
+          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-sky-500/20 text-xs font-black leading-none text-sky-300"
           aria-hidden
         >
           {marker}
@@ -422,13 +422,13 @@ function CompositionDonut({
         aria-label={`긍정 ${posPct}%, 부정 ${negPct}%, 차이 ${diffLabel}`}
       >
         <div className="absolute inset-[18%] flex flex-col items-center justify-center rounded-full bg-[#070d18] text-center leading-tight">
-          <span className="text-[10px] font-bold text-sky-300">긍정 {pos}</span>
-          <span className="mt-0.5 text-[10px] font-bold" style={{ color: EGO_NEG_LEGEND_COLOR }}>
+          <span className="text-xs font-bold text-sky-300">긍정 {pos}</span>
+          <span className="mt-0.5 text-xs font-bold" style={{ color: EGO_NEG_LEGEND_COLOR }}>
             부정 {neg}
           </span>
         </div>
       </div>
-      <ul className="space-y-1.5 text-xs text-slate-300">
+      <ul className="space-y-1.5 text-sm leading-relaxed text-slate-200 sm:text-base">
         <li className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
           긍정 {pos}점 · {posPct}%
@@ -459,7 +459,7 @@ function StageMarkerChart({ stage }: { stage: number }) {
             const recommended = n >= 4 && n <= 6;
             return (
               <div key={n} className="flex w-6 flex-col items-center">
-                <span className={`mb-1 text-[10px] font-bold tabular-nums ${active ? 'text-sky-300' : 'text-transparent'}`}>
+                <span className={`mb-1 text-xs font-bold tabular-nums ${active ? 'text-sky-300' : 'text-transparent'}`}>
                   {n}
                 </span>
                 <span
@@ -471,7 +471,7 @@ function StageMarkerChart({ stage }: { stage: number }) {
                         : 'bg-slate-700 ring-slate-500/40'
                   }`}
                 />
-                <span className={`mt-2 text-[10px] tabular-nums ${active ? 'font-bold text-white' : 'text-slate-500'}`}>{n}</span>
+                <span className={`mt-2 text-xs tabular-nums ${active ? 'font-bold text-white' : 'text-slate-400'}`}>{n}</span>
               </div>
             );
           })}
@@ -503,16 +503,16 @@ function ScaleOutcomeNarrative({
 
   return (
     <div className="space-y-4 px-1">
-      <p className="text-[12px] leading-relaxed text-slate-400">
+      <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
         {scaleId} · 243+ {entry.tier.label} · {entry.tier.stage}단계 · 이고그램 합 {scale.raw}점
       </p>
       <div>
-        <p className="text-[11px] font-bold tracking-wide text-sky-300">결과 요약</p>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
+        <p className="text-sm font-bold tracking-wide text-sky-300 sm:text-base">결과 요약</p>
+        <p className="mt-2 text-base leading-relaxed text-slate-200 sm:text-[17px]">
           <RichEgogramText text={summaryLead} />
         </p>
         {extraStrengths.length > 0 ? (
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-slate-400">
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-200 sm:text-base">
             {extraStrengths.map((line) => (
               <li key={line}>
                 <RichEgogramText text={line} />
@@ -522,12 +522,12 @@ function ScaleOutcomeNarrative({
         ) : null}
       </div>
       <div>
-        <p className="text-[11px] font-bold tracking-wide text-sky-300">주의 및 시사점</p>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
+        <p className="text-sm font-bold tracking-wide text-sky-300 sm:text-base">주의 및 시사점</p>
+        <p className="mt-2 text-base leading-relaxed text-slate-200 sm:text-[17px]">
           <RichEgogramText text={cautionLead} />
         </p>
         {extraCautions.length > 0 ? (
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-slate-400">
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-200 sm:text-base">
             {extraCautions.map((line) => (
               <li key={line}>
                 <RichEgogramText text={line} />
@@ -590,7 +590,7 @@ function EgoScalePoster({
         />
         <div className="relative flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.22em] text-sky-200/80">
+            <p className="text-xs font-semibold tracking-[0.22em] text-sky-200/80">
               SCALE {String(index + 1).padStart(2, '0')}
             </p>
             <h3 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">
@@ -630,8 +630,8 @@ function EgoScalePoster({
             {overview.blocks.map((block) => (
               <div key={block.title}>
                   <p
-                    className={`text-[12px] font-bold tracking-wide ${
-                      block.title.includes('이번 검사') ? 'text-amber-300/95' : 'text-sky-300/95'
+                    className={`text-base font-bold tracking-wide ${
+                      block.title.includes('이번 검사') ? 'text-amber-300' : 'text-sky-300'
                     }`}
                   >
                     <RichEgogramText text={block.title} />
@@ -639,7 +639,7 @@ function EgoScalePoster({
                   {block.linkage ? (
                     <EgogramLinkageTable selfId={block.linkage.selfId} rows={block.linkage.rows} />
                   ) : (
-                    <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-slate-300">
+                    <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-200 sm:text-base">
                       {block.lines.map((line) => (
                         <li key={line}>
                           <RichEgogramText text={line} />
@@ -703,7 +703,7 @@ function OkAxisTraitBlock({
         <h3 className="mt-2 text-base font-bold text-white sm:text-lg">{axisLabel}</h3>
       </div>
       <div className="mt-4">
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">양극 비율</p>
+        <p className="mb-2 text-sm font-bold tracking-wide text-slate-300">양극 비율</p>
         <VerticalComparePair
           leftLabel={plus.label}
           leftRaw={plus.raw}
@@ -714,7 +714,7 @@ function OkAxisTraitBlock({
           rightColor={BAR_OK_NEG}
         />
       </div>
-      <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-4 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
+      <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-4 text-base leading-relaxed text-slate-200 sm:text-[17px]">
         {bullets.map((line) => (
           <li key={line} className="border-l-2 border-orange-500/70 pl-3">
             {line}
@@ -725,7 +725,7 @@ function OkAxisTraitBlock({
         <button
           type="button"
           onClick={() => nav.selectTab('ok-life')}
-          className="mt-4 text-xs font-semibold text-orange-300/90 hover:text-orange-200"
+          className="mt-4 text-sm font-semibold text-orange-300/90 hover:text-orange-200"
         >
           → {formatEgoOkSectionTitle(tabNo, '오케이그램')} 상세
         </button>
@@ -784,7 +784,7 @@ function SectionHeading({ pill, title }: { pill: string; title: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className={ACCENT_PILL}>{pill}</span>
-      <h4 className="text-sm font-bold text-slate-200 sm:text-base">{title}</h4>
+      <h4 className="text-base font-bold text-white sm:text-lg">{title}</h4>
     </div>
   );
 }
@@ -856,7 +856,7 @@ export default function EgoOkReportScaleBreakdownSection({
         </div>
       </section>
 
-      <footer className="rounded-xl bg-slate-950/70 px-4 py-3 text-sm leading-relaxed text-slate-400 ring-1 ring-white/[0.06]">
+      <footer className="rounded-xl bg-slate-950/70 px-4 py-3 text-sm leading-relaxed text-slate-300 ring-1 ring-white/[0.06] sm:text-base">
         243+ 4~6단계(권장) 대비, 긍·부 비율이 높은 이고그램을 상담에서 우선 연결해 주십시오.
       </footer>
     </section>
