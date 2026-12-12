@@ -171,32 +171,32 @@ function EgogramLinkageTable({
   }
   return (
     <div className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
-      <table className="w-full min-w-[22rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
+      <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-snug text-slate-200 sm:text-base">
         <colgroup>
-          <col className="w-[34%] sm:w-[32%]" />
-          <col className="w-[33%]" />
-          <col className="w-[33%]" />
+          <col className="w-[11rem]" />
+          <col />
+          <col />
         </colgroup>
         <thead>
           <tr className="border-b border-white/15 bg-white/[0.04]">
-            <th className="px-1 py-2 text-center font-bold text-sky-300/95 sm:px-1.5">이고그램 연계</th>
-            <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 상향</th>
-            <th className="px-2.5 py-2 text-center font-bold text-sky-300/95">{selfId} 하향</th>
+            <th className="whitespace-nowrap px-2.5 py-1.5 text-center font-bold text-sky-300/95">이고그램 연계</th>
+            <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">{selfId} 상향</th>
+            <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">{selfId} 하향</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
-              <td className="w-full whitespace-nowrap px-1 py-2 align-middle sm:px-1.5">
-                <span className="block w-full text-center text-sm font-semibold tabular-nums leading-tight text-slate-200">
+              <td className="whitespace-nowrap px-2.5 py-1.5 align-middle">
+                <span className="text-sm font-semibold tabular-nums leading-tight text-slate-200">
                   <LinkageStageLabel id={row.peerId} stage={row.peerStage} role="peer" /> +{' '}
                   <LinkageStageLabel id={selfId} stage={row.selfStage} role="self" />
                 </span>
               </td>
-              <td className="px-2.5 py-2 align-top text-sm leading-relaxed sm:text-base">
+              <td className="px-2.5 py-1.5 align-top text-sm leading-snug sm:text-base">
                 <RichEgogramText text={row.ifSelfRises} />
               </td>
-              <td className="px-2.5 py-2 align-top text-sm leading-relaxed sm:text-base">
+              <td className="px-2.5 py-1.5 align-top text-sm leading-snug sm:text-base">
                 <RichEgogramText text={row.ifSelfFalls} />
               </td>
             </tr>
