@@ -390,39 +390,40 @@ const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageSh
 };
 
 const LINKAGE_BAND_LO = 4;
-const LINKAGE_BAND_HI = 6;
 
-/** 한 단계 움직여도 권장(4~6)을 벗어나지 않으면, 연계 이고그램을 깎는 문구 대신 영향이 작다고 적는다. */
-function linkageRiseLine(
-  selfId: EgoScaleId,
-  peerId: EgoScaleId,
-  selfStage: Plus243Stage,
-  risk: string,
-): string {
-  const next = selfStage + 1;
-  if (next > LINKAGE_BAND_HI) return risk;
-  if (selfStage < LINKAGE_BAND_LO) {
-    return `${selfId}는 ${selfStage}단계로 약함. 한 단계 올라도 ${next}단계라 ${peerId}에 영향은 없고, 올리는 편이 바람직함.`;
-  }
-  return `${selfId}가 한 단계 올라도 ${next}단계로 권장(4~6)임. ${peerId}에 줄 영향은 크지 않음.`;
+/** 움직인 뒤 단계와 상대 이고그램 단계의 차로 영향 크기를 적는다. */
+function linkageInfluence(gap: number): string {
+  if (gap <= 0) return '영향은 크지 않음';
+  if (gap === 1) return '영향은 1단계 차로 약함';
+  if (gap === 2) return '영향은 2단계 차로 보통';
+  return `영향은 ${gap}단계 차로 큼`;
 }
 
-function linkageFallLine(
+/**
+ * 칸은 항상 그 짝만의 특징을 먼저 적고,
+ * 올린·내린 뒤 단계와 상대 단계의 차를 본 다음 영향은 마지막에 둔다.
+ */
+function linkageMoveLine(
+  direction: 'up' | 'down',
   selfId: EgoScaleId,
   peerId: EgoScaleId,
   peerStage: Plus243Stage,
   selfStage: Plus243Stage,
   risk: string,
 ): string {
-  const next = selfStage - 1;
-  if (next < LINKAGE_BAND_LO) return risk;
-  if (next > LINKAGE_BAND_HI) {
-    return `한 단계 내려도 ${next}단계로 권장(4~6)보다 높음. ${peerId}에 줄 영향은 크지 않음.`;
-  }
-  if (selfStage - 2 >= LINKAGE_BAND_LO) {
-    return `${selfId}는 한두 단계 내려도 권장(4~6)임. ${peerId}(${peerStage}단계)에 줄 영향은 크지 않음.`;
-  }
-  return `${selfId}가 한 단계 내려도 ${next}단계로 권장(4~6)임. ${peerId}(${peerStage}단계)에 줄 영향은 크지 않음.`;
+  const rawNext = direction === 'up' ? selfStage + 1 : selfStage - 1;
+  const next = Math.min(9, Math.max(1, rawNext));
+  const gap = Math.abs(next - peerStage);
+  const moved = direction === 'up' ? '올린 뒤' : '내린 뒤';
+  const compare =
+    gap === 0
+      ? `${moved} ${selfId} ${next}단계, ${peerId} ${peerStage}단계와 같음.`
+      : `${moved} ${selfId} ${next}단계, ${peerId} ${peerStage}단계보다 ${gap}단계 ${next > peerStage ? '높음' : '낮음'}.`;
+  const prefer =
+    direction === 'up' && selfStage < LINKAGE_BAND_LO
+      ? ' 지금은 낮아 올리는 편이 바람직함.'
+      : '';
+  return `${risk} ${compare} ${linkageInfluence(gap)}.${prefer}`;
 }
 
 function buildEgogramLinkageRows(
@@ -438,8 +439,8 @@ function buildEgogramLinkageRows(
       peerId: peer.id,
       peerStage: peer.stage,
       selfStage,
-      ifSelfRises: linkageRiseLine(selfId, peer.id, selfStage, risk.ifSelfRises),
-      ifSelfFalls: linkageFallLine(selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls),
+      ifSelfRises: linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises),
+      ifSelfFalls: linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls),
     });
   }
   return rows;
