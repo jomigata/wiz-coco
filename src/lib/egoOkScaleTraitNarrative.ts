@@ -366,12 +366,12 @@ function linkageRuleSentence(
     const lead = `높은 ${higherId}(${higherStage}단계)가 낮은 ${lowerId}(${lowerStage}단계)에 영향을 줍니다.`;
     if (linkageInBand(higherStage)) {
       return {
-        text: `${lead} 다만 ${higherId}가 권장 구간에 있어, 큰 영향을 주지는 않습니다.`,
+        text: `${lead} 다만 그 영향은 크지 않습니다.`,
         showTrait: true,
       };
     }
     return {
-      text: `${lead} ${higherId}는 권장 구간 밖에 있어, 그 영향이 더 커질 수 있습니다.`,
+      text: `${lead} 그 영향이 더 커질 수 있습니다.`,
       showTrait: true,
     };
   }
@@ -379,14 +379,14 @@ function linkageRuleSentence(
   if (close) {
     if (gap === 0) {
       return {
-        text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같습니다. 그래도 이 짝은 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다.`,
+        text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같습니다. 그래도 이 짝은 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다. 각각의 특성을 잘 유지합니다.`,
         showTrait: false,
       };
     }
     const mutual = `단계 차이는 1단계입니다. 그래도 ${leftId}와 ${rightId}는 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다.`;
     if (linkageInBand(higherStage)) {
       return {
-        text: `${mutual} 다만 높은 ${higherId}가 권장 구간에 있어, 큰 영향을 주지는 않습니다.`,
+        text: `${mutual} 다만 그 영향은 크지 않습니다.`,
         showTrait: true,
       };
     }
@@ -395,12 +395,12 @@ function linkageRuleSentence(
 
   if (gap === 0) {
     return {
-      text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같아, 한쪽이 다른 쪽을 앞서 가리지는 않습니다.`,
+      text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같아, 각각의 특성을 잘 유지합니다.`,
       showTrait: false,
     };
   }
   return {
-    text: `단계 차이는 1단계라, 높은 ${higherId}가 낮은 ${lowerId}를 크게 앞서 가리지는 않습니다.`,
+    text: `단계 차이는 1단계라, 서로 큰 영향을 주지는 않습니다. 각각의 특성을 잘 유지합니다.`,
     showTrait: false,
   };
 }
@@ -413,17 +413,17 @@ function linkageTone(stage: number): LinkageTone {
   return 'pos';
 }
 
-/** 권장 구간이면 긍정 특성을 유지하고, 밖이면 그 구간의 부정 특성이 앞에 선다. */
+/** 권장 구간이면 그 특성을 유지하고, 밖이면 그 특성이 나타날 수 있다고 말한다. */
 function linkageStance(id: EgoScaleId, stage: number): string {
   const tone = linkageTone(stage);
   const face = LINKAGE_FACE[id][tone];
   if (tone === 'pos') return `${id}는 ${face}을 유지합니다.`;
-  return `${id}는 ${face}이 앞에 나설 수 있습니다.`;
+  return `${id}는 ${face}이 나타날 수 있습니다.`;
 }
 
 function linkageFaceClause(selfId: EgoScaleId, selfStage: number, peerId: EgoScaleId, peerStage: number): string {
-  const bothPositive = linkageTone(selfStage) === 'pos' && linkageTone(peerStage) === 'pos';
-  const lead = bothPositive ? '둘 다 권장 구간이라 부정적인 면보다 긍정적인 면이 앞에 있습니다. ' : '';
+  const bothInBand = linkageInBand(selfStage) && linkageInBand(peerStage);
+  const lead = bothInBand ? '둘 다 권장 구간이며, ' : '';
   return `${lead}${linkageStance(selfId, selfStage)} ${linkageStance(peerId, peerStage)}`;
 }
 
