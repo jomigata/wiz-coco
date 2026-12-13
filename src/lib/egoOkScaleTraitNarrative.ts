@@ -525,8 +525,8 @@ function buildEgogramLinkageRows(
       peerStage: peer.stage,
       selfStage,
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage, nowTrait),
-      ifSelfRises: `① 만약에 ${selfId}(${upStage}단계)가 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises)}`,
-      ifSelfFalls: `② ${selfId}(${downStage}단계) 에너지가 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls)}`,
+      ifSelfRises: `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises)}`,
+      ifSelfFalls: `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls)}`,
     });
   }
   return rows;

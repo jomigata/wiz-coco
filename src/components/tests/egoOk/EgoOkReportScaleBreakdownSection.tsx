@@ -193,16 +193,37 @@ function LinkageStageWithMeter({
   );
 }
 
-/** 「만약에 CP가 높아지면,」처럼 앞 절만 살짝 드러내고, 제목 줄은 만들지 않는다. */
+const LINKAGE_STAGE_YELLOW = '#facc15';
+
+function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
+  const parts = text.split(/(\d+단계)/);
+  return (
+    <span className={lead ? 'font-semibold text-sky-200' : undefined}>
+      {parts.map((part, index) =>
+        /^\d+단계$/.test(part) ? (
+          <span key={`${index}-${part}`} className="font-bold" style={{ color: LINKAGE_STAGE_YELLOW }}>
+            {part}
+          </span>
+        ) : lead ? (
+          <span key={`${index}-${part}`}>{part}</span>
+        ) : (
+          <RichEgogramText key={`${index}-${part}`} text={part} />
+        ),
+      )}
+    </span>
+  );
+}
+
+/** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 노란색으로 눈에 띄게 한다. */
 function LinkageShiftSentence({ text }: { text: string }) {
   const cut = text.indexOf(', ');
-  if (cut <= 0 || cut > 32) {
-    return <RichEgogramText text={text} />;
+  if (cut <= 0 || cut > 36) {
+    return <LinkageStageTint text={text} />;
   }
   return (
     <>
-      <span className="font-semibold text-sky-200">{text.slice(0, cut + 1)}</span>{' '}
-      <RichEgogramText text={text.slice(cut + 2)} />
+      <LinkageStageTint text={text.slice(0, cut + 1)} lead />{' '}
+      <LinkageStageTint text={text.slice(cut + 2)} />
     </>
   );
 }
