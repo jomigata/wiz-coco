@@ -432,7 +432,77 @@ function linkageInBand(stage: number): boolean {
   return stage >= LINKAGE_BAND_LO && stage <= LINKAGE_BAND_HI;
 }
 
-/** 단계가 권장 구간인지, 벌어져 있는지를 현재 문장 뒤에 붙인다. */
+/** CP·NP, FC·AC는 한 단계만 움직여도 서로 영향을 받을 수 있다. */
+function linkageClosePair(a: EgoScaleId, b: EgoScaleId): boolean {
+  return (
+    (a === 'CP' && b === 'NP') ||
+    (a === 'NP' && b === 'CP') ||
+    (a === 'FC' && b === 'AC') ||
+    (a === 'AC' && b === 'FC')
+  );
+}
+
+/**
+ * 2단계 이상이면 높은 쪽이 낮은 쪽에 영향을 준다.
+ * 그 높은 쪽이 권장 구간(4~6)이면 큰 영향은 아니다.
+ * 맞붙은 짝(CP·NP, FC·AC)은 1단계 움직임에도 서로 영향을 받을 수 있다.
+ */
+function linkageRuleSentence(
+  leftId: EgoScaleId,
+  leftStage: number,
+  rightId: EgoScaleId,
+  rightStage: number,
+): { text: string; showTrait: boolean } {
+  const gap = Math.abs(leftStage - rightStage);
+  const close = linkageClosePair(leftId, rightId);
+  const higherId = leftStage >= rightStage ? leftId : rightId;
+  const lowerId = leftStage >= rightStage ? rightId : leftId;
+  const higherStage = Math.max(leftStage, rightStage);
+  const lowerStage = Math.min(leftStage, rightStage);
+
+  if (gap >= 2) {
+    const lead = `높은 ${higherId}(${higherStage}단계)가 낮은 ${lowerId}(${lowerStage}단계)에 영향을 줍니다.`;
+    if (linkageInBand(higherStage)) {
+      return {
+        text: `${lead} 다만 ${higherId}가 권장 구간에 있어, 큰 영향을 주지는 않습니다.`,
+        showTrait: true,
+      };
+    }
+    return {
+      text: `${lead} ${higherId}는 권장 구간 밖에 있어, 그 영향이 더 커질 수 있습니다.`,
+      showTrait: true,
+    };
+  }
+
+  if (close) {
+    if (gap === 0) {
+      return {
+        text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같습니다. 그래도 이 짝은 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다.`,
+        showTrait: false,
+      };
+    }
+    const mutual = `단계 차이는 1단계입니다. 그래도 ${leftId}와 ${rightId}는 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다.`;
+    if (linkageInBand(higherStage)) {
+      return {
+        text: `${mutual} 다만 높은 ${higherId}가 권장 구간에 있어, 큰 영향을 주지는 않습니다.`,
+        showTrait: true,
+      };
+    }
+    return { text: mutual, showTrait: true };
+  }
+
+  if (gap === 0) {
+    return {
+      text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같아, 한쪽이 다른 쪽을 앞서 가리지는 않습니다.`,
+      showTrait: false,
+    };
+  }
+  return {
+    text: `단계 차이는 1단계라, 높은 ${higherId}가 낮은 ${lowerId}를 크게 앞서 가리지는 않습니다.`,
+    showTrait: false,
+  };
+}
+
 function linkageNowLine(
   selfId: EgoScaleId,
   peerId: EgoScaleId,
@@ -440,54 +510,11 @@ function linkageNowLine(
   peerStage: Plus243Stage,
   trait: string,
 ): string {
-  const selfIn = linkageInBand(selfStage);
-  const peerIn = linkageInBand(peerStage);
-  const gap = Math.abs(selfStage - peerStage);
-  const placed = `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계`;
-  let status: string;
-  if (selfIn && peerIn && gap < 2) {
-    status = `지금 ${placed}로 둘 다 권장 구간에 있어, 두 이고그램이 서로 잘 이어지고 있습니다.`;
-  } else if (selfIn && peerIn) {
-    status = `지금 ${placed}로 권장 구간 안에 있습니다. 다만 단계가 두 칸 이상 벌어져 있어, 한쪽 특성이 조금 더 앞에 설 수 있습니다.`;
-  } else if (selfStage < LINKAGE_BAND_LO && peerIn) {
-    status = `지금 ${selfId}는 ${selfStage}단계로 권장 구간보다 낮고, ${peerId}는 ${peerStage}단계로 권장 구간에 있습니다. ${selfId}의 면이 아직 약해서, 둘이 고르게 맞물려 있지는 않습니다.`;
-  } else if (peerStage < LINKAGE_BAND_LO && selfIn) {
-    status = `지금 ${peerId}는 ${peerStage}단계로 권장 구간보다 낮고, ${selfId}는 ${selfStage}단계로 권장 구간에 있습니다. ${peerId}의 면이 아직 약해서, 둘이 고르게 맞물려 있지는 않습니다.`;
-  } else if (selfStage > LINKAGE_BAND_HI && peerIn) {
-    status = `지금 ${selfId}는 ${selfStage}단계로 권장 구간보다 높고, ${peerId}는 ${peerStage}단계로 권장 구간에 있습니다. ${selfId}의 특성이 앞에 서 있어, ${peerId}가 함께 영향을 받을 수 있습니다.`;
-  } else if (peerStage > LINKAGE_BAND_HI && selfIn) {
-    status = `지금 ${peerId}는 ${peerStage}단계로 권장 구간보다 높고, ${selfId}는 ${selfStage}단계로 권장 구간에 있습니다. ${peerId}의 특성이 앞에 서 있어, ${selfId}가 함께 영향을 받을 수 있습니다.`;
-  } else {
-    status = `지금 ${placed}입니다. 권장 구간(4~6단계)과 떨어져 있어, 두 특성이 고르게 이어지지는 않습니다.`;
-  }
-  return `${trait} ${status}`;
+  const rule = linkageRuleSentence(selfId, selfStage, peerId, peerStage);
+  const placed = `지금 ${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다.`;
+  return `${trait} ${placed} ${rule.text}`;
 }
 
-/** 상대 이고그램 특성으로 풀어 쓴 간격 해석. 숫자 공식 대신 말투를 짝마다 다르게 둔다. */
-const LINKAGE_GAP_READ: Record<EgoScaleId, { small: string; wide: string }> = {
-  CP: {
-    small: '그래도 둘의 간격이 크지 않아, CP의 책임과 기준이 크게 흔들리는 문제는 아닙니다.',
-    wide: '다만 단계가 두 칸 이상 벌어져 있어, 권장 구간 안이라도 CP의 책임과 기준이 함께 영향을 받을 수 있습니다.',
-  },
-  NP: {
-    small: '그래도 둘의 간격이 크지 않아, NP의 돌봄이 통째로 가려지는 문제는 아닙니다.',
-    wide: '다만 단계가 두 칸 이상 차이 나, 권장 구간 안이라도 NP의 돌봄과 인정이 한쪽 말투에 눌릴 수 있습니다.',
-  },
-  A: {
-    small: 'A의 사실 판단이 멈추거나 그때그때 흔들릴 만큼의 간격은 아닙니다.',
-    wide: '다만 단계가 두 칸 이상이라, 권장 구간 안이라도 A의 사실과 계획을 보는 눈이 치우칠 수 있습니다.',
-  },
-  FC: {
-    small: 'FC의 즐거움과 표현이 크게 눌릴 만큼 간격이 크지는 않습니다.',
-    wide: '다만 단계가 두 칸 이상이라, 권장 구간 안이라도 FC의 자발적인 표현과 활력이 영향을 받을 수 있습니다.',
-  },
-  AC: {
-    small: 'AC의 죄책이나 맞추기가 갑자기 한쪽으로 기울 만큼의 간격은 아닙니다.',
-    wide: '다만 단계가 두 칸 이상이라, 권장 구간 안이라도 AC의 협조와 죄책이 한쪽으로 기울 수 있습니다.',
-  },
-};
-
-/** 특성 문장을 먼저 두고, 간격이 작으면 큰 문제가 없다고, 두 단계 이상이면 영향 여지를 뒤에 붙인다. */
 function linkageMoveLine(
   direction: 'up' | 'down',
   selfId: EgoScaleId,
@@ -498,26 +525,13 @@ function linkageMoveLine(
 ): string {
   const rawNext = direction === 'up' ? selfStage + 1 : selfStage - 1;
   const next = Math.min(9, Math.max(1, rawNext));
-  const gap = Math.abs(next - peerStage);
-  const read = LINKAGE_GAP_READ[peerId];
-  const bothInBand = linkageInBand(next) && linkageInBand(peerStage);
-  const closing =
-    gap === 0
-      ? `${selfId}와 ${peerId}가 모두 ${next}단계가 되어 간격이 같아집니다.`
-      : gap >= 2
-        ? bothInBand
-          ? `단계 차이가 2단계 이상이라, 둘 다 권장 구간 안에 있어도 ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
-          : `단계 차이가 2단계 이상이라, ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
-        : read.small;
-  const after =
-    gap === 0
-      ? ` 그 안에서도 ${trait} 간격이 같아져, 한쪽이 다른 쪽을 앞서 가리지는 않습니다.`
-      : ` 이때 ${trait}`;
+  const rule = linkageRuleSentence(selfId, next, peerId, peerStage);
+  const color = rule.showTrait ? ` 이때 ${trait}` : '';
   const nurture =
-    direction === 'up' && selfStage < LINKAGE_BAND_LO && gap < 2
+    direction === 'up' && selfStage < LINKAGE_BAND_LO && !rule.showTrait
       ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
       : '';
-  return `${closing}${after}${nurture}`;
+  return `${rule.text}${color}${nurture}`;
 }
 
 function buildEgogramLinkageRows(
