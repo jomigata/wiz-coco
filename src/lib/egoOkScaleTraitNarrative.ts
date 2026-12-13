@@ -345,72 +345,36 @@ function linkageClosePair(a: EgoScaleId, b: EgoScaleId): boolean {
 }
 
 /**
- * 높은 쪽이 권장 구간이면 단계 차이가 있어도 큰 영향은 아니다.
- * 권장 구간을 벗어난 이고그램은 1단계 차이라도 영향을 주거나 받을 수 있다.
- * 맞붙은 짝(CP·NP, FC·AC)은 한 단계만 움직여도 서로 영향을 받을 수 있다.
+ * 권장 구간에 있는 쪽은 강한·약한 에너지에 오래 흔들리지 않고 긍정 특성으로 돌아온다.
+ * 권장 구간이 아니면 영향을 많이 받거나 많이 줄 수 있다.
  */
-function linkageRuleSentence(
-  leftId: EgoScaleId,
-  leftStage: number,
-  rightId: EgoScaleId,
-  rightStage: number,
-): { text: string; showTrait: boolean } {
-  const gap = Math.abs(leftStage - rightStage);
-  const close = linkageClosePair(leftId, rightId);
-  const higherId = leftStage >= rightStage ? leftId : rightId;
-  const lowerId = leftStage >= rightStage ? rightId : leftId;
-  const higherStage = Math.max(leftStage, rightStage);
+function linkageInfluenceSentence(
+  selfId: EgoScaleId,
+  selfStage: number,
+  peerId: EgoScaleId,
+  peerStage: number,
+): string {
+  const selfIn = linkageInBand(selfStage);
+  const peerIn = linkageInBand(peerStage);
+  const selfPos = LINKAGE_FACE[selfId].pos;
+  const peerPos = LINKAGE_FACE[peerId].pos;
+  const selfNeg = LINKAGE_FACE[selfId][selfStage > LINKAGE_BAND_HI ? 'negHigh' : 'negLow'];
+  const peerNeg = LINKAGE_FACE[peerId][peerStage > LINKAGE_BAND_HI ? 'negHigh' : 'negLow'];
 
-  if (gap >= 2) {
-    if (linkageInBand(higherStage)) {
-      return {
-        text: `비록 ${gap}단계의 차이가 있지만, ${higherId}는 ${higherStage}단계의 권장 구간에 있어 ${lowerId}에 큰 영향을 주지는 않습니다.`,
-        showTrait: true,
-      };
-    }
-    return {
-      text: `${higherId}는 ${higherStage}단계로 권장 구간을 벗어나 있어, ${lowerId}에 영향을 줄 수 있습니다.`,
-      showTrait: true,
-    };
+  if (selfIn && peerIn) {
+    const touch =
+      linkageClosePair(selfId, peerId) && Math.abs(selfStage - peerStage) <= 1
+        ? `${selfId}와 ${peerId}는 한 단계만 움직여도 서로 스칠 수 있습니다. 그래도 `
+        : '';
+    return `${touch}둘 다 권장 구간에 있어, 서로의 강한 에너지나 약한 에너지에 오래 흔들리지 않고 바로 각각의 긍정적인 특징으로 돌아와 유지합니다. ${selfId}는 ${selfPos}을 유지합니다. ${peerId}는 ${peerPos}을 유지합니다.`;
   }
-
-  if (gap === 0) {
-    if (close) {
-      return {
-        text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같습니다. 그래도 이 짝은 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다. 각각의 특성을 잘 유지합니다.`,
-        showTrait: false,
-      };
-    }
-    return {
-      text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같아, 각각의 특성을 잘 유지합니다.`,
-      showTrait: false,
-    };
+  if (selfIn) {
+    return `${selfId}는 권장 구간에 있어 ${peerId}의 에너지에 오래 흔들리지 않고, 바로 ${selfPos}으로 돌아와 유지합니다. ${peerId}는 권장 구간이 아니라 영향을 많이 받거나 많이 줄 수 있고, ${peerNeg}이 나타날 수 있습니다.`;
   }
-
-  const leftOut = !linkageInBand(leftStage);
-  const rightOut = !linkageInBand(rightStage);
-  if (leftOut || rightOut) {
-    const who =
-      leftOut && rightOut
-        ? `${leftId}와 ${rightId}는 권장 구간을 벗어나 있어`
-        : `${leftOut ? leftId : rightId}는 권장 구간을 벗어나 있어`;
-    return {
-      text: `단계 차이는 1단계입니다. 다만 ${who}, 1단계라도 영향을 주거나 받을 수 있습니다.`,
-      showTrait: true,
-    };
+  if (peerIn) {
+    return `${selfId}는 권장 구간이 아니라 영향을 많이 받거나 많이 줄 수 있고, ${selfNeg}이 나타날 수 있습니다. ${peerId}는 권장 구간에 있어 ${selfId}의 에너지에 오래 흔들리지 않고, 바로 ${peerPos}으로 돌아와 유지합니다.`;
   }
-
-  const mild = `단계 차이는 권장 구간에서의 1단계라, 서로 큰 영향을 주지는 않습니다.`;
-  if (close) {
-    return {
-      text: `${mild} 다만 ${leftId}와 ${rightId}는 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다. 각각의 특성을 잘 유지합니다.`,
-      showTrait: true,
-    };
-  }
-  return {
-    text: `${mild} 각각의 특성을 잘 유지합니다.`,
-    showTrait: false,
-  };
+  return `${selfId}와 ${peerId}는 권장 구간이 아니라 영향을 많이 주고받을 수 있습니다. ${selfId}는 ${selfNeg}이 나타날 수 있습니다. ${peerId}는 ${peerNeg}이 나타날 수 있습니다.`;
 }
 
 type LinkageTone = 'pos' | 'negLow' | 'negHigh';
@@ -421,46 +385,14 @@ function linkageTone(stage: number): LinkageTone {
   return 'pos';
 }
 
-/** 권장 구간이면 그 특성을 유지하고, 밖이면 그 특성이 나타날 수 있다고 말한다. */
-function linkageStance(id: EgoScaleId, stage: number): string {
-  const tone = linkageTone(stage);
-  const face = LINKAGE_FACE[id][tone];
-  if (tone === 'pos') return `${id}는 ${face}을 유지합니다.`;
-  return `${id}는 ${face}이 나타날 수 있습니다.`;
-}
-
-function linkageFaceClause(selfId: EgoScaleId, selfStage: number, peerId: EgoScaleId, peerStage: number): string {
-  const bothInBand = linkageInBand(selfStage) && linkageInBand(peerStage);
-  const lead = bothInBand ? '둘 다 권장 구간이며, ' : '';
-  return `${lead}${linkageStance(selfId, selfStage)} ${linkageStance(peerId, peerStage)}`;
-}
-
 function linkageNowLine(
   selfId: EgoScaleId,
   peerId: EgoScaleId,
   selfStage: Plus243Stage,
   peerStage: Plus243Stage,
 ): string {
-  const rule = linkageRuleSentence(selfId, selfStage, peerId, peerStage);
   const placed = `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다.`;
-  return `${placed} ${linkageFaceClause(selfId, selfStage, peerId, peerStage)} ${rule.text}`;
-}
-
-function linkageMoveLine(
-  direction: 'up' | 'down',
-  selfId: EgoScaleId,
-  peerId: EgoScaleId,
-  peerStage: Plus243Stage,
-  selfStage: Plus243Stage,
-): string {
-  const rawNext = direction === 'up' ? selfStage + 1 : selfStage - 1;
-  const next = Math.min(9, Math.max(1, rawNext));
-  const rule = linkageRuleSentence(selfId, next, peerId, peerStage);
-  const nurture =
-    direction === 'up' && selfStage < LINKAGE_BAND_LO
-      ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
-      : '';
-  return `${rule.text} 이때 ${linkageFaceClause(selfId, next, peerId, peerStage)}${nurture}`;
+  return `${placed} ${linkageInfluenceSentence(selfId, selfStage, peerId, peerStage)}`;
 }
 
 function buildEgogramLinkageRows(
@@ -472,13 +404,24 @@ function buildEgogramLinkageRows(
   for (const peer of peers) {
     const upStage = Math.min(9, selfStage + 1);
     const downStage = Math.max(1, selfStage - 1);
+    const sameOutcome = linkageTone(upStage) === linkageTone(downStage);
+    const upBody = linkageInfluenceSentence(selfId, upStage, peer.id, peer.stage);
+    const downBody = linkageInfluenceSentence(selfId, downStage, peer.id, peer.stage);
+    const nurture =
+      selfStage < LINKAGE_BAND_LO && linkageInBand(upStage)
+        ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
+        : '';
     rows.push({
       peerId: peer.id,
       peerStage: peer.stage,
       selfStage,
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage),
-      ifSelfRises: `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage)}`,
-      ifSelfFalls: `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage)}`,
+      ifSelfRises: sameOutcome
+        ? `만약에 ${selfId}가 ${upStage}단계로 높아지거나 ${downStage}단계로 줄어들어도, ${upBody}`
+        : `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}${nurture}`,
+      ifSelfFalls: sameOutcome
+        ? ''
+        : `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
     });
   }
   return rows;

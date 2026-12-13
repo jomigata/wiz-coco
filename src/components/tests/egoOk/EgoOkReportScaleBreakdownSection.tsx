@@ -274,12 +274,16 @@ function EgogramLinkageTable({
                       <RichEgogramText text={row.now} />
                     </p>
                   </div>
-                  <p className="border-t border-white/10 pt-2">
-                    <LinkageShiftSentence text={row.ifSelfRises} />
-                  </p>
-                  <p className="border-t border-white/10 pt-2">
-                    <LinkageShiftSentence text={row.ifSelfFalls} />
-                  </p>
+                  {row.ifSelfRises ? (
+                    <p className="border-t border-white/10 pt-2">
+                      <LinkageShiftSentence text={row.ifSelfRises} />
+                    </p>
+                  ) : null}
+                  {row.ifSelfFalls ? (
+                    <p className="border-t border-white/10 pt-2">
+                      <LinkageShiftSentence text={row.ifSelfFalls} />
+                    </p>
+                  ) : null}
                 </div>
               </td>
             </tr>
