@@ -295,136 +295,38 @@ export type EgoScaleOverviewContent = {
   blocks: EgoScaleOverviewBlock[];
 };
 
-/** 연계 이고그램에 미칠 수 있는 부정적 영향 — self가 치우칠 때만 간략 안내 */
-type LinkageShiftRisk = { ifSelfRises: string; ifSelfFalls: string };
-
-const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageShiftRisk>>> = {
-  CP: {
-    NP: {
-      ifSelfRises: '비판과 통제가 앞에 서고, NP의 돌봄과 격려가 가려져 상대가 위축되거나 반발할 수 있습니다.',
-      ifSelfFalls: '책임과 기준이 느슨해지고, NP 쪽에서는 챙겨 주기만 하고 거절은 못하는 면이 앞에 나설 수 있습니다.',
-    },
-    A: {
-      ifSelfRises: '정답과 비판이 앞서고, A가 사실을 듣고 판단하는 흐름이 막힐 수 있습니다.',
-      ifSelfFalls: '원칙을 살피는 힘이 약해지고, A의 판단이 즉흥적으로 들쭉날쭉해질 수 있습니다.',
-    },
-    FC: {
-      ifSelfRises: '자발적인 놀이를 틀리다고 지적하게 되고, FC의 활력과 표현이 줄어들 수 있습니다.',
-      ifSelfFalls: '규범이 약해지고, FC의 충동과 자기중심이 더 또렷해질 수 있습니다.',
-    },
-    AC: {
-      ifSelfRises: '「해야 한다」가 커지고, AC의 순응과 죄책이 함께 커져 위축되거나 나중에 터질 수 있습니다.',
-      ifSelfFalls: '기준이 흐려지고, AC는 맞추기만 하다가 자기 욕구를 놓치기 쉽습니다.',
-    },
-  },
-  NP: {
-    CP: {
-      ifSelfRises: '과보호와 거절하지 못함이 커지고, CP의 책임과 기준이 흐려질 수 있습니다.',
-      ifSelfFalls: '돌봄이 줄고, CP의 말투가 냉정하고 비판적으로 들릴 수 있습니다.',
-    },
-    A: {
-      ifSelfRises: '감정으로 돌보는 면이 커지고, A의 사실과 계획을 보는 판단이 흐려질 수 있습니다.',
-      ifSelfFalls: '공감이 줄고, A 쪽에서 관계를 신뢰하는 느낌이 약해질 수 있습니다.',
-    },
-    FC: {
-      ifSelfRises: '과보호가 커지고, FC가 스스로 놀고 표현하는 힘이 막힐 수 있습니다.',
-      ifSelfFalls: '인정이 줄고, FC의 표현과 활력이 닫힐 수 있습니다.',
-    },
-    AC: {
-      ifSelfRises: '거절을 미루게 되고, AC의 순응과 죄책만 커질 수 있습니다.',
-      ifSelfFalls: '배려가 약해지고, AC의 거리두기와 불안으로 이어질 수 있습니다.',
-    },
-  },
-  A: {
-    CP: {
-      ifSelfRises: '논리와 사실만 앞에 서고, CP의 규범이 차갑게 느껴질 수 있습니다.',
-      ifSelfFalls: '판단이 흔들리고, CP의 책임과 기준도 함께 약해질 수 있습니다.',
-    },
-    NP: {
-      ifSelfRises: '분석이 앞서고, NP의 감정과 돌봄이 마를 수 있습니다.',
-      ifSelfFalls: '계획이 부족해지고, NP가 관계를 받치는 힘이 불안해질 수 있습니다.',
-    },
-    FC: {
-      ifSelfRises: '합리만 앞에 서고, FC의 즐거움과 직감이 눌릴 수 있습니다.',
-      ifSelfFalls: '즉흥으로만 대응하게 되고, FC의 충동과 섞여 보일 수 있습니다.',
-    },
-    AC: {
-      ifSelfRises: '효율과 사실만 보게 되고, AC의 협조가 기계적으로 보일 수 있습니다.',
-      ifSelfFalls: '일관성이 줄고, AC의 맞추려는 불안이 커질 수 있습니다.',
-    },
-  },
-  FC: {
-    CP: {
-      ifSelfRises: '즉흥과 자기중심이 커지고, CP의 책임과 규범이 흐려 보일 수 있습니다.',
-      ifSelfFalls: '표현이 닫히고, CP의 비판으로 자신을 지키는 반응이 커질 수 있습니다.',
-    },
-    NP: {
-      ifSelfRises: '충동이 앞에 서고, NP의 돌봄과 배려가 소홀해질 수 있습니다.',
-      ifSelfFalls: '표현이 줄고, NP가 냉정하거나 내버려 둔 것처럼 읽힐 수 있습니다.',
-    },
-    A: {
-      ifSelfRises: '충동과 즉흥이 커지고, A의 계획과 사실 점검이 흔들릴 수 있습니다.',
-      ifSelfFalls: '마음이 닫히고, A의 판단을 미루는 것처럼 보일 수 있습니다.',
-    },
-    AC: {
-      ifSelfRises: '자기 욕구가 앞에 서고, AC의 맞추기와 협조가 깨질 수 있습니다.',
-      ifSelfFalls: '표현이 줄고, AC의 죄책과 순응만 남을 수 있습니다.',
-    },
-  },
-  AC: {
-    CP: {
-      ifSelfRises: '순응과 죄책이 커지고, CP의 통제와 비판에 더 맞부딪히게 될 수 있습니다.',
-      ifSelfFalls: '거절과 자기주장이 약해지고, CP의 기준을 맞추고 협상하는 일이 잘 안 될 수 있습니다.',
-    },
-    NP: {
-      ifSelfRises: '맞추는 면이 커지고, NP가 남을 돌보고 나를 돌보는 힘이 소진될 수 있습니다.',
-      ifSelfFalls: '협조가 약해지고, NP가 쌓아 온 관계의 신뢰가 흔들릴 수 있습니다.',
-    },
-    A: {
-      ifSelfRises: '눈치가 앞에 서고, A의 사실 확인과 결단이 늦어질 수 있습니다.',
-      ifSelfFalls: '순응이 약해지고, A가 계획대로 이어 가는 힘이 흔들릴 수 있습니다.',
-    },
-    FC: {
-      ifSelfRises: '착한 역할이 커지고, FC의 즐거움과 표현이 막힐 수 있습니다.',
-      ifSelfFalls: '순응이 약해지고, FC의 충동이나 반발로 새기 쉽습니다.',
-    },
-  },
-};
-
 const LINKAGE_BAND_LO = 4;
 const LINKAGE_BAND_HI = 6;
 
-/** 지금 상태의 큰 특징. 상향·하향 문장과 겹치지 않게 현재 짝만 말한다. */
-const EGO_LINKAGE_NOW: Record<EgoScaleId, Partial<Record<EgoScaleId, string>>> = {
+/**
+ * 4~6단계는 긍정 특성, 그 아래는 에너지가 약한 부정, 그 위는 과한 부정.
+ * 문장은 항상 해당 단계의 특성만 말한다.
+ */
+const LINKAGE_FACE: Record<EgoScaleId, { pos: string; negLow: string; negHigh: string }> = {
   CP: {
-    NP: 'CP의 책임과 기준, NP의 돌봄과 격려가 함께 있습니다.',
-    A: 'CP의 규범과 A의 사실 판단이 나란히 있습니다.',
-    FC: 'CP의 규범과 FC의 활력과 표현이 같은 자리에 있습니다.',
-    AC: 'CP의 기준과 AC의 순응과 협조가 이어져 있습니다.',
+    pos: '책임과 원칙, 규범을 지키려는 면',
+    negLow: '기준과 책임이 느슨한 면',
+    negHigh: '비판과 통제가 경직된 면',
   },
   NP: {
-    CP: 'NP의 돌봄과 격려, CP의 책임과 기준이 함께 있습니다.',
-    A: 'NP의 공감과 돌봄, A의 사실과 계획이 나란히 있습니다.',
-    FC: 'NP의 인정과 보호, FC의 놀이 표현이 같은 자리에 있습니다.',
-    AC: 'NP의 배려와 AC의 순응이 이어져 있습니다.',
+    pos: '배려와 격려로 따뜻하게 돌보는 면',
+    negLow: '냉정하거나 돌봄이 부족한 면',
+    negHigh: '과하게 챙기고 거절하지 못하는 면',
   },
   A: {
-    CP: 'A의 논리와 사실, CP의 규범이 함께 있습니다.',
-    NP: 'A의 분석과 계획, NP의 감정과 돌봄이 나란히 있습니다.',
-    FC: 'A의 합리와 FC의 즐거움, 직감이 같은 자리에 있습니다.',
-    AC: 'A의 효율과 사실, AC의 협조가 이어져 있습니다.',
+    pos: '사실을 듣고 합리적으로 계획하는 면',
+    negLow: '판단이 즉흥적이고 일관성이 부족한 면',
+    negHigh: '논리만 앞세워 관계가 차가워지는 면',
   },
   FC: {
-    CP: 'FC의 즉흥과 표현, CP의 책임과 규범이 함께 있습니다.',
-    NP: 'FC의 충동과 표현, NP의 돌봄과 배려가 나란히 있습니다.',
-    A: 'FC의 즉흥과 A의 계획, 사실 점검이 같은 자리에 있습니다.',
-    AC: 'FC의 자기 욕구와 AC의 맞추기, 협조가 이어져 있습니다.',
+    pos: '자발적으로 표현하고 창의적인 면',
+    negLow: '표현이 닫히고 위축되는 면',
+    negHigh: '충동과 무책임이 커지는 면',
   },
   AC: {
-    CP: 'AC의 순응과 죄책, CP의 통제와 기준이 함께 있습니다.',
-    NP: 'AC의 맞추기와 NP의 돌봄이 나란히 있습니다.',
-    A: 'AC의 눈치와 순응, A의 사실 확인이 같은 자리에 있습니다.',
-    FC: 'AC의 착한 역할과 FC의 즐거움, 표현이 이어져 있습니다.',
+    pos: '협력하고 경청하며 규칙을 지키는 면',
+    negLow: '협조가 약하고 불안으로 새는 면',
+    negHigh: '죄책과 자기속박이 커지는 면',
   },
 };
 
@@ -503,16 +405,37 @@ function linkageRuleSentence(
   };
 }
 
+type LinkageTone = 'pos' | 'negLow' | 'negHigh';
+
+function linkageTone(stage: number): LinkageTone {
+  if (stage > LINKAGE_BAND_HI) return 'negHigh';
+  if (stage < LINKAGE_BAND_LO) return 'negLow';
+  return 'pos';
+}
+
+/** 권장 구간이면 긍정 특성을 유지하고, 밖이면 그 구간의 부정 특성이 앞에 선다. */
+function linkageStance(id: EgoScaleId, stage: number): string {
+  const tone = linkageTone(stage);
+  const face = LINKAGE_FACE[id][tone];
+  if (tone === 'pos') return `${id}는 ${face}을 유지합니다.`;
+  return `${id}는 ${face}이 앞에 나설 수 있습니다.`;
+}
+
+function linkageFaceClause(selfId: EgoScaleId, selfStage: number, peerId: EgoScaleId, peerStage: number): string {
+  const bothPositive = linkageTone(selfStage) === 'pos' && linkageTone(peerStage) === 'pos';
+  const lead = bothPositive ? '둘 다 권장 구간이라 부정적인 면보다 긍정적인 면이 앞에 있습니다. ' : '';
+  return `${lead}${linkageStance(selfId, selfStage)} ${linkageStance(peerId, peerStage)}`;
+}
+
 function linkageNowLine(
   selfId: EgoScaleId,
   peerId: EgoScaleId,
   selfStage: Plus243Stage,
   peerStage: Plus243Stage,
-  trait: string,
 ): string {
   const rule = linkageRuleSentence(selfId, selfStage, peerId, peerStage);
-  const placed = `지금 ${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다.`;
-  return `${trait} ${placed} ${rule.text}`;
+  const placed = `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다.`;
+  return `${placed} ${linkageFaceClause(selfId, selfStage, peerId, peerStage)} ${rule.text}`;
 }
 
 function linkageMoveLine(
@@ -521,17 +444,15 @@ function linkageMoveLine(
   peerId: EgoScaleId,
   peerStage: Plus243Stage,
   selfStage: Plus243Stage,
-  trait: string,
 ): string {
   const rawNext = direction === 'up' ? selfStage + 1 : selfStage - 1;
   const next = Math.min(9, Math.max(1, rawNext));
   const rule = linkageRuleSentence(selfId, next, peerId, peerStage);
-  const color = rule.showTrait ? ` 이때 ${trait}` : '';
   const nurture =
-    direction === 'up' && selfStage < LINKAGE_BAND_LO && !rule.showTrait
+    direction === 'up' && selfStage < LINKAGE_BAND_LO
       ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
       : '';
-  return `${rule.text}${color}${nurture}`;
+  return `${rule.text} 이때 ${linkageFaceClause(selfId, next, peerId, peerStage)}${nurture}`;
 }
 
 function buildEgogramLinkageRows(
@@ -541,18 +462,15 @@ function buildEgogramLinkageRows(
 ): EgogramLinkageRow[] {
   const rows: EgogramLinkageRow[] = [];
   for (const peer of peers) {
-    const risk = EGO_LINKAGE_SHIFT[selfId]?.[peer.id];
-    if (!risk) continue;
-    const nowTrait = EGO_LINKAGE_NOW[selfId]?.[peer.id] ?? '';
     const upStage = Math.min(9, selfStage + 1);
     const downStage = Math.max(1, selfStage - 1);
     rows.push({
       peerId: peer.id,
       peerStage: peer.stage,
       selfStage,
-      now: linkageNowLine(selfId, peer.id, selfStage, peer.stage, nowTrait),
-      ifSelfRises: `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage, risk.ifSelfRises)}`,
-      ifSelfFalls: `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage, risk.ifSelfFalls)}`,
+      now: linkageNowLine(selfId, peer.id, selfStage, peer.stage),
+      ifSelfRises: `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${linkageMoveLine('up', selfId, peer.id, peer.stage, selfStage)}`,
+      ifSelfFalls: `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${linkageMoveLine('down', selfId, peer.id, peer.stage, selfStage)}`,
     });
   }
   return rows;
