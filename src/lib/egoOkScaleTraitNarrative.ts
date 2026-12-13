@@ -334,7 +334,7 @@ function linkageInBand(stage: number): boolean {
   return stage >= LINKAGE_BAND_LO && stage <= LINKAGE_BAND_HI;
 }
 
-/** CP·NP, FC·AC는 한 단계만 움직여도 서로 영향을 받을 수 있다. */
+/** CP·NP, FC·AC는 영향이 바로 나타난다. */
 function linkageClosePair(a: EgoScaleId, b: EgoScaleId): boolean {
   return (
     (a === 'CP' && b === 'NP') ||
@@ -344,37 +344,101 @@ function linkageClosePair(a: EgoScaleId, b: EgoScaleId): boolean {
   );
 }
 
-/**
- * 권장 구간에 있는 쪽은 강한·약한 에너지에 오래 흔들리지 않고 긍정 특성으로 돌아온다.
- * 권장 구간이 아니면 영향을 많이 받거나 많이 줄 수 있다.
- */
-function linkageInfluenceSentence(
-  selfId: EgoScaleId,
-  selfStage: number,
-  peerId: EgoScaleId,
-  peerStage: number,
-): string {
-  const selfIn = linkageInBand(selfStage);
-  const peerIn = linkageInBand(peerStage);
-  const selfPos = LINKAGE_FACE[selfId].pos;
-  const peerPos = LINKAGE_FACE[peerId].pos;
-  const selfNeg = LINKAGE_FACE[selfId][selfStage > LINKAGE_BAND_HI ? 'negHigh' : 'negLow'];
-  const peerNeg = LINKAGE_FACE[peerId][peerStage > LINKAGE_BAND_HI ? 'negHigh' : 'negLow'];
+/** 유지·회복 문장에 쓰는 짧은 특성. CP·NP는 타인, FC·AC는 자신, A는 조정. */
+const LINKAGE_HOLD: Record<EgoScaleId, string> = {
+  CP: '타인을 향한 책임과 원칙',
+  NP: '타인을 향한 배려와 격려',
+  A: '다른 자아를 조정하는 사실과 계획',
+  FC: '자신을 향한 자발적 표현',
+  AC: '자신을 향한 협력과 경청',
+};
 
-  if (selfIn && peerIn) {
-    const touch =
-      linkageClosePair(selfId, peerId) && Math.abs(selfStage - peerStage) <= 1
-        ? `${selfId}와 ${peerId}는 한 단계만 움직여도 서로 스칠 수 있습니다. 그래도 `
-        : '';
-    return `${touch}둘 다 권장 구간에 있어, 서로의 강한 에너지나 약한 에너지에 오래 흔들리지 않고 바로 각각의 긍정적인 특징으로 돌아와 유지합니다. ${selfId}는 ${selfPos}을 유지합니다. ${peerId}는 ${peerPos}을 유지합니다.`;
+function linkageEul(phrase: string): string {
+  const code = phrase.charCodeAt(phrase.length - 1);
+  const batchim = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
+  return `${phrase}${batchim ? '을' : '를'}`;
+}
+
+function linkageEuro(phrase: string): string {
+  const code = phrase.charCodeAt(phrase.length - 1);
+  const jong = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 : 0;
+  if (jong === 0 || jong === 8) return `${phrase}로`;
+  return `${phrase}으로`;
+}
+
+function linkageEnergyName(id: EgoScaleId): string {
+  if (id === 'A') return '조정';
+  if (id === 'CP' || id === 'NP') return '타인을 향한';
+  return '자신을 향한';
+}
+
+function linkageAdultPower(stage: number): string {
+  if (stage >= 7) return 'A는 7~9단계라 다른 네 자아를 조정하는 힘이 지나칠 수 있습니다.';
+  if (stage <= 3) return 'A는 1~3단계라 다른 네 자아를 조정하는 힘이 약하거나 없습니다.';
+  return 'A는 권장 구간에 있어 다른 네 자아를 조정하는 힘이 정당할 수 있습니다.';
+}
+
+/**
+ * 낮은 에너지와 동급은 영향을 주지 않는다. 높은 쪽만 낮은 쪽에 영향을 준다.
+ * 7~9의 부정 특성은 낮은 쪽을 더 낮출 수 있고, 받는 쪽이 4~6이면 잠시 후 회복한다.
+ */
+function linkagePairSentence(
+  aId: EgoScaleId,
+  aStage: number,
+  bId: EgoScaleId,
+  bStage: number,
+): string {
+  const parts: string[] = [];
+  if (aId === 'A') parts.push(linkageAdultPower(aStage));
+  else if (bId === 'A') parts.push(linkageAdultPower(bStage));
+
+  if (aStage === bStage) {
+    parts.push(`${aId}와 ${bId}는 같은 단계라, 동급 에너지에서는 서로 영향을 주지 않습니다.`);
+    if (linkageInBand(aStage)) {
+      parts.push(`${aId}는 ${linkageEul(LINKAGE_HOLD[aId])}, ${bId}는 ${linkageEul(LINKAGE_HOLD[bId])} 유지합니다.`);
+    }
+    return parts.join(' ');
   }
-  if (selfIn) {
-    return `${selfId}는 권장 구간에 있어 ${peerId}의 에너지에 오래 흔들리지 않고, 바로 ${selfPos}으로 돌아와 유지합니다. ${peerId}는 권장 구간이 아니라 영향을 많이 받거나 많이 줄 수 있고, ${peerNeg}이 나타날 수 있습니다.`;
+
+  const aHigher = aStage > bStage;
+  const highId = aHigher ? aId : bId;
+  const highStage = Math.max(aStage, bStage);
+  const lowId = aHigher ? bId : aId;
+  const lowStage = Math.min(aStage, bStage);
+  parts.push(`낮은 ${lowId}는 높은 ${highId}에 영향을 주지 못합니다.`);
+
+  if (highStage >= 7) {
+    parts.push(`높은 ${highId}의 ${LINKAGE_FACE[highId].negHigh}이 ${lowId}에 영향을 줍니다.`);
+    if (linkageInBand(lowStage)) {
+      parts.push(
+        `${lowId}는 권장 구간에 있어 그 영향을 잠시 받을 수 있지만, 길지 않고 ${linkageEuro(LINKAGE_HOLD[lowId])} 회복하는 힘이 강할 수 있습니다.`,
+      );
+    } else {
+      parts.push(`그 부정적인 특성 때문에 ${lowId}의 특성은 더 낮은 쪽으로 줄어들 수 있습니다.`);
+    }
+  } else if (linkageInBand(highStage) && linkageInBand(lowStage)) {
+    parts.push(`높은 ${highId}가 낮은 ${lowId}에 영향을 줍니다.`);
+    parts.push(
+      `${lowId}는 권장 구간에 있어 그 영향을 잠시 받은 뒤, ${linkageEuro(LINKAGE_HOLD[lowId])} 회복할 수 있습니다.`,
+    );
+  } else if (linkageInBand(highStage)) {
+    parts.push(`높은 ${highId}의 ${linkageEnergyName(highId)} 에너지가 낮은 ${lowId}에 영향을 줍니다.`);
+    parts.push(`${lowId}는 권장 구간 밖이라 그 영향이 남아, 특성이 더 낮은 쪽에 머물 수 있습니다.`);
+  } else {
+    parts.push(`높은 ${highId}가 낮은 ${lowId}에 영향을 줍니다.`);
+    parts.push(`둘 다 에너지가 낮아 ${lowId}의 특성은 더 낮은 쪽에 머물 수 있습니다.`);
   }
-  if (peerIn) {
-    return `${selfId}는 권장 구간이 아니라 영향을 많이 받거나 많이 줄 수 있고, ${selfNeg}이 나타날 수 있습니다. ${peerId}는 권장 구간에 있어 ${selfId}의 에너지에 오래 흔들리지 않고, 바로 ${peerPos}으로 돌아와 유지합니다.`;
+
+  if (linkageClosePair(highId, lowId)) {
+    parts.push('이 짝은 영향이 바로 나타납니다.');
   }
-  return `${selfId}와 ${peerId}는 권장 구간이 아니라 영향을 많이 주고받을 수 있습니다. ${selfId}는 ${selfNeg}이 나타날 수 있습니다. ${peerId}는 ${peerNeg}이 나타날 수 있습니다.`;
+  return parts.join(' ');
+}
+
+function linkageSignature(selfStage: number, peerStage: number): string {
+  if (selfStage === peerStage) return `eq:${linkageTone(selfStage)}`;
+  if (selfStage > peerStage) return `self:${linkageTone(selfStage)}:${linkageTone(peerStage)}`;
+  return `peer:${linkageTone(peerStage)}:${linkageTone(selfStage)}`;
 }
 
 type LinkageTone = 'pos' | 'negLow' | 'negHigh';
@@ -391,8 +455,34 @@ function linkageNowLine(
   selfStage: Plus243Stage,
   peerStage: Plus243Stage,
 ): string {
-  const placed = `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다.`;
-  return `${placed} ${linkageInfluenceSentence(selfId, selfStage, peerId, peerStage)}`;
+  return `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다. ${linkagePairSentence(selfId, selfStage, peerId, peerStage)}`;
+}
+
+function linkageShiftBody(
+  selfId: EgoScaleId,
+  fromStage: number,
+  nextStage: number,
+  peerId: EgoScaleId,
+  peerStage: number,
+): string {
+  if (linkageSignature(fromStage, peerStage) === linkageSignature(nextStage, peerStage) && nextStage !== peerStage) {
+    const higherId = nextStage > peerStage ? selfId : peerId;
+    const higherStage = Math.max(nextStage, peerStage);
+    const lowerId = nextStage > peerStage ? peerId : selfId;
+    const lowerStage = Math.min(nextStage, peerStage);
+    const immediate = linkageClosePair(higherId, lowerId) ? ' 이 짝은 영향이 바로 나타납니다.' : '';
+    if (higherStage >= 7 && linkageInBand(lowerStage)) {
+      return `높은 쪽은 여전히 ${higherId}입니다. 낮은 ${lowerId}는 ${higherId}에 영향을 주지 못하고, 권장 구간에서 그 영향을 잠시 받은 뒤 회복할 수 있습니다.${immediate}`;
+    }
+    if (higherStage >= 7) {
+      return `높은 쪽은 여전히 ${higherId}입니다. 낮은 ${lowerId}는 ${higherId}의 부정적인 특성 때문에 더 낮은 쪽으로 줄어들 수 있습니다.${immediate}`;
+    }
+    if (linkageInBand(lowerStage)) {
+      return `높은 쪽은 여전히 ${higherId}입니다. 낮은 ${lowerId}는 ${higherId}에 영향을 주지 못하고, 권장 구간에서 잠시 영향을 받은 뒤 회복할 수 있습니다.${immediate}`;
+    }
+    return `높은 쪽은 여전히 ${higherId}입니다. 낮은 ${lowerId}는 ${higherId}에 영향을 주지 못하고, 권장 구간 밖이라 그 영향이 더 낮은 쪽에 남을 수 있습니다.${immediate}`;
+  }
+  return linkagePairSentence(selfId, nextStage, peerId, peerStage);
 }
 
 function buildEgogramLinkageRows(
@@ -404,24 +494,18 @@ function buildEgogramLinkageRows(
   for (const peer of peers) {
     const upStage = Math.min(9, selfStage + 1);
     const downStage = Math.max(1, selfStage - 1);
-    const sameOutcome = linkageTone(upStage) === linkageTone(downStage);
-    const upBody = linkageInfluenceSentence(selfId, upStage, peer.id, peer.stage);
-    const downBody = linkageInfluenceSentence(selfId, downStage, peer.id, peer.stage);
-    const nurture =
-      selfStage < LINKAGE_BAND_LO && linkageInBand(upStage)
-        ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
-        : '';
+    const sameMove = linkageSignature(upStage, peer.stage) === linkageSignature(downStage, peer.stage);
+    const upBody = linkageShiftBody(selfId, selfStage, upStage, peer.id, peer.stage);
+    const downBody = linkageShiftBody(selfId, selfStage, downStage, peer.id, peer.stage);
     rows.push({
       peerId: peer.id,
       peerStage: peer.stage,
       selfStage,
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage),
-      ifSelfRises: sameOutcome
+      ifSelfRises: sameMove
         ? `만약에 ${selfId}가 ${upStage}단계로 높아지거나 ${downStage}단계로 줄어들어도, ${upBody}`
-        : `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}${nurture}`,
-      ifSelfFalls: sameOutcome
-        ? ''
-        : `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
+        : `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}`,
+      ifSelfFalls: sameMove ? '' : `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
     });
   }
   return rows;
