@@ -346,8 +346,9 @@ function linkageClosePair(a: EgoScaleId, b: EgoScaleId): boolean {
 
 /**
  * 2단계 이상이면 높은 쪽이 낮은 쪽에 영향을 준다.
- * 그 높은 쪽이 권장 구간(4~6)이면 큰 영향은 아니다.
- * 맞붙은 짝(CP·NP, FC·AC)은 1단계 움직임에도 서로 영향을 받을 수 있다.
+ * 1단계라도, 영향을 주는 쪽이 권장 구간이 아니면 상대가 영향을 받을 수 있다.
+ * 영향을 주는 쪽이 권장 구간이면 1단계 차이는 큰 영향이 아니다.
+ * 맞붙은 짝(CP·NP, FC·AC)은 한 단계만 움직여도 서로 영향을 받을 수 있다.
  */
 function linkageRuleSentence(
   leftId: EgoScaleId,
@@ -376,31 +377,35 @@ function linkageRuleSentence(
     };
   }
 
-  if (close) {
-    if (gap === 0) {
+  if (gap === 0) {
+    if (close) {
       return {
         text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같습니다. 그래도 이 짝은 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다. 각각의 특성을 잘 유지합니다.`,
         showTrait: false,
       };
     }
-    const mutual = `단계 차이는 1단계입니다. 그래도 ${leftId}와 ${rightId}는 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다.`;
-    if (linkageInBand(higherStage)) {
-      return {
-        text: `${mutual} 다만 그 영향은 크지 않습니다.`,
-        showTrait: true,
-      };
-    }
-    return { text: mutual, showTrait: true };
-  }
-
-  if (gap === 0) {
     return {
       text: `${leftId}와 ${rightId}가 모두 ${leftStage}단계로 간격이 같아, 각각의 특성을 잘 유지합니다.`,
       showTrait: false,
     };
   }
+
+  if (!linkageInBand(higherStage)) {
+    return {
+      text: `단계 차이는 1단계입니다. 다만 높은 ${higherId}는 권장 구간이 아니라, ${lowerId}는 1단계라도 영향을 받을 수 있습니다.`,
+      showTrait: true,
+    };
+  }
+
+  const mild = `단계 차이는 권장 구간에서의 1단계라, 서로 큰 영향을 주지는 않습니다.`;
+  if (close) {
+    return {
+      text: `${mild} 다만 ${leftId}와 ${rightId}는 한 단계만 키우거나 줄여도 서로 영향을 받을 수 있습니다. 각각의 특성을 잘 유지합니다.`,
+      showTrait: true,
+    };
+  }
   return {
-    text: `단계 차이는 1단계라, 서로 큰 영향을 주지는 않습니다. 각각의 특성을 잘 유지합니다.`,
+    text: `${mild} 각각의 특성을 잘 유지합니다.`,
     showTrait: false,
   };
 }
