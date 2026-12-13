@@ -73,7 +73,7 @@ function ValidityEvidencePanel({
 }) {
   return (
     <div
-      className="rounded-lg border border-sky-400/25 bg-sky-950/35 px-3 py-2.5 text-xs leading-relaxed ring-1 ring-sky-400/20"
+      className="rounded-lg border border-sky-400/25 bg-sky-950/35 px-3 py-2.5 text-sm leading-relaxed ring-1 ring-sky-400/20 sm:text-base"
       role="region"
       aria-label={ariaLabel}
     >
@@ -81,7 +81,7 @@ function ValidityEvidencePanel({
       <div className="space-y-2.5">
         {blocks.map((block, index) => (
           <div key={`${index}-${block.heading}`}>
-            <p className="mb-0.5 text-[11px] font-semibold text-violet-200/95">
+            <p className="mb-0.5 text-sm font-semibold text-violet-200/95 sm:text-base">
               <span className="tabular-nums text-violet-300/80">{index + 1}.</span> {block.heading}
             </p>
             <EvidenceSentence parts={block.parts} />
@@ -103,14 +103,14 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
         return (
           <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
             <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-              <span className="text-sm font-semibold text-white">{row.shortLabel}</span>
+              <span className="text-sm font-semibold text-white sm:text-base">{row.shortLabel}</span>
               <span
                 className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
               >
                 {statusKo(row.status)}
               </span>
             </div>
-            <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed">
+            <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed sm:text-base">
               <p className="text-slate-200">{row.purpose}</p>
               <div className="rounded-lg bg-white/[0.12] px-2.5 py-2.5 text-slate-200 ring-1 ring-white/15">
                 <p className="[word-break:keep-all]">
@@ -119,7 +119,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
                 </p>
                 <button
                   type="button"
-                  className="mt-1.5 text-left text-[11px] font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline"
+                  className="mt-1.5 text-left text-sm font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline sm:text-base"
                   aria-expanded={open}
                   onClick={() => setDetailId(open ? null : row.id)}
                 >
@@ -139,7 +139,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
 
 function ValidityStatusApplicationGuide() {
   return (
-    <div className="mt-4 w-full space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-xs leading-relaxed text-slate-400 ring-1 ring-white/10">
+    <div className="mt-4 w-full space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-slate-400 ring-1 ring-white/10 sm:text-base">
       <p className="font-semibold text-slate-300">판정 적용 안내</p>
       <ul className="space-y-1.5">
         {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (
@@ -178,8 +178,8 @@ function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
             {trafficDot(validity.overall)} {validity.overallTitle}
           </span>
         </p>
-        <p className="text-sm leading-relaxed text-slate-300">{validityOverallBlurb(validity)}</p>
-        <p className="text-sm leading-relaxed text-slate-400 [word-break:keep-all]">
+        <p className="text-sm leading-relaxed text-slate-300 sm:text-base">{validityOverallBlurb(validity)}</p>
+        <p className="text-sm leading-relaxed text-slate-400 [word-break:keep-all] sm:text-base">
           - {VALIDITY_ANY_INVALID_RETEST_NOTICE}
         </p>
       </div>
@@ -209,7 +209,10 @@ export default function EgoOkValiditySection({
         >
           <ValidityHero validity={validity} />
         </ReportInsightBlock>
-        <ReportInsightBlock tone="sky" title="지표별 요약">
+        <ReportInsightBlock
+          tone="sky"
+          title={<span className="text-base font-bold tracking-tight sm:text-lg">지표별 요약</span>}
+        >
           <ValidityScaleList validity={validity} />
         </ReportInsightBlock>
         <ValidityStatusApplicationGuide />
@@ -229,7 +232,7 @@ export default function EgoOkValiditySection({
         <ValidityHero validity={validity} />
       </div>
       <div className="mt-4">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">지표별 요약</h3>
+        <h3 className="mb-2 text-sm font-semibold tracking-wide text-slate-300 sm:text-base">지표별 요약</h3>
         <ValidityScaleList validity={validity} />
       </div>
       <ValidityStatusApplicationGuide />
