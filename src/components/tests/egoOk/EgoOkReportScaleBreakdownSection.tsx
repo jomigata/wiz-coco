@@ -193,7 +193,7 @@ function LinkageStageWithMeter({
   );
 }
 
-const LINKAGE_STAGE_YELLOW = '#facc15';
+const LINKAGE_STAGE_GREEN = '#4ade80';
 
 function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
   const parts = text.split(/(\d+단계)/);
@@ -201,7 +201,7 @@ function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
     <span className={lead ? 'font-semibold text-sky-200' : undefined}>
       {parts.map((part, index) =>
         /^\d+단계$/.test(part) ? (
-          <span key={`${index}-${part}`} className="font-bold" style={{ color: LINKAGE_STAGE_YELLOW }}>
+          <span key={`${index}-${part}`} className="font-bold" style={{ color: LINKAGE_STAGE_GREEN }}>
             {part}
           </span>
         ) : lead ? (
@@ -214,7 +214,7 @@ function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
   );
 }
 
-/** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 노란색으로 눈에 띄게 한다. */
+/** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 녹색으로 눈에 띄게 한다. */
 function LinkageShiftSentence({ text }: { text: string }) {
   const cut = text.indexOf(', ');
   if (cut <= 0 || cut > 36) {
