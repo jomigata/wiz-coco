@@ -345,9 +345,8 @@ function linkageClosePair(a: EgoScaleId, b: EgoScaleId): boolean {
 }
 
 /**
- * 2단계 이상이면 높은 쪽이 낮은 쪽에 영향을 준다.
- * 1단계라도, 영향을 주는 쪽이 권장 구간이 아니면 상대가 영향을 받을 수 있다.
- * 영향을 주는 쪽이 권장 구간이면 1단계 차이는 큰 영향이 아니다.
+ * 높은 쪽이 권장 구간이면 단계 차이가 있어도 큰 영향은 아니다.
+ * 권장 구간을 벗어난 이고그램은 1단계 차이라도 영향을 주거나 받을 수 있다.
  * 맞붙은 짝(CP·NP, FC·AC)은 한 단계만 움직여도 서로 영향을 받을 수 있다.
  */
 function linkageRuleSentence(
@@ -361,18 +360,16 @@ function linkageRuleSentence(
   const higherId = leftStage >= rightStage ? leftId : rightId;
   const lowerId = leftStage >= rightStage ? rightId : leftId;
   const higherStage = Math.max(leftStage, rightStage);
-  const lowerStage = Math.min(leftStage, rightStage);
 
   if (gap >= 2) {
-    const lead = `높은 ${higherId}(${higherStage}단계)가 낮은 ${lowerId}(${lowerStage}단계)에 영향을 줍니다.`;
     if (linkageInBand(higherStage)) {
       return {
-        text: `${lead} 다만 그 영향은 크지 않습니다.`,
+        text: `비록 ${gap}단계의 차이가 있지만, ${higherId}는 ${higherStage}단계의 권장 구간에 있어 ${lowerId}에 큰 영향을 주지는 않습니다.`,
         showTrait: true,
       };
     }
     return {
-      text: `${lead} 그 영향이 더 커질 수 있습니다.`,
+      text: `${higherId}는 ${higherStage}단계로 권장 구간을 벗어나 있어, ${lowerId}에 영향을 줄 수 있습니다.`,
       showTrait: true,
     };
   }
@@ -390,9 +387,15 @@ function linkageRuleSentence(
     };
   }
 
-  if (!linkageInBand(higherStage)) {
+  const leftOut = !linkageInBand(leftStage);
+  const rightOut = !linkageInBand(rightStage);
+  if (leftOut || rightOut) {
+    const who =
+      leftOut && rightOut
+        ? `${leftId}와 ${rightId}는 권장 구간을 벗어나 있어`
+        : `${leftOut ? leftId : rightId}는 권장 구간을 벗어나 있어`;
     return {
-      text: `단계 차이는 1단계입니다. 다만 높은 ${higherId}는 권장 구간이 아니라, ${lowerId}는 1단계라도 영향을 받을 수 있습니다.`,
+      text: `단계 차이는 1단계입니다. 다만 ${who}, 1단계라도 영향을 주거나 받을 수 있습니다.`,
       showTrait: true,
     };
   }
