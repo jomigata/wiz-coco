@@ -299,32 +299,40 @@ const LINKAGE_BAND_LO = 4;
 const LINKAGE_BAND_HI = 6;
 
 /**
- * 4~6단계는 긍정 특성, 그 아래는 에너지가 약한 부정, 그 위는 과한 부정.
- * 문장은 항상 해당 단계의 특성만 말한다.
+ * 현재 문장은 면 단위, 변화 문장은 짧은 명사로 나누어 같은 특성 말이 겹치지 않게 한다.
+ * negHigh는 7~9(A패턴), negLow는 1~3(C패턴).
  */
-const LINKAGE_FACE: Record<EgoScaleId, { pos: string; negLow: string; negHigh: string }> = {
+const LINKAGE_FACE: Record<
+  EgoScaleId,
+  { pos: string; posShort: string; negLow: string; negHigh: string }
+> = {
   CP: {
     pos: '책임과 원칙, 규범을 지키려는 면',
+    posShort: '책임과 원칙, 규범',
     negLow: '기준과 책임이 느슨한 면',
     negHigh: '비판과 통제가 경직된 면',
   },
   NP: {
     pos: '배려와 격려로 따뜻하게 돌보는 면',
+    posShort: '배려와 격려로 따뜻하게 돌봄',
     negLow: '냉정하거나 돌봄이 부족한 면',
     negHigh: '과하게 챙기고 거절하지 못하는 면',
   },
   A: {
     pos: '사실을 듣고 합리적으로 계획하는 면',
+    posShort: '사실과 계획',
     negLow: '판단이 즉흥적이고 일관성이 부족한 면',
     negHigh: '논리만 앞세워 관계가 차가워지는 면',
   },
   FC: {
     pos: '자발적으로 표현하고 창의적인 면',
+    posShort: '자발적인 표현과 창의',
     negLow: '표현이 닫히고 위축되는 면',
     negHigh: '충동과 무책임이 커지는 면',
   },
   AC: {
     pos: '협력하고 경청하며 규칙을 지키는 면',
+    posShort: '협력과 경청',
     negLow: '협조가 약하고 불안으로 새는 면',
     negHigh: '죄책과 자기속박이 커지는 면',
   },
@@ -332,49 +340,6 @@ const LINKAGE_FACE: Record<EgoScaleId, { pos: string; negLow: string; negHigh: s
 
 function linkageInBand(stage: number): boolean {
   return stage >= LINKAGE_BAND_LO && stage <= LINKAGE_BAND_HI;
-}
-
-/** CP·NP, FC·AC는 한 단계만 움직여도 서로 영향을 받을 수 있다. */
-function linkageClosePair(a: EgoScaleId, b: EgoScaleId): boolean {
-  return (
-    (a === 'CP' && b === 'NP') ||
-    (a === 'NP' && b === 'CP') ||
-    (a === 'FC' && b === 'AC') ||
-    (a === 'AC' && b === 'FC')
-  );
-}
-
-/**
- * 권장 구간에 있는 쪽은 강한·약한 에너지에 오래 흔들리지 않고 긍정 특성으로 돌아온다.
- * 권장 구간이 아니면 영향을 많이 받거나 많이 줄 수 있다.
- */
-function linkageInfluenceSentence(
-  selfId: EgoScaleId,
-  selfStage: number,
-  peerId: EgoScaleId,
-  peerStage: number,
-): string {
-  const selfIn = linkageInBand(selfStage);
-  const peerIn = linkageInBand(peerStage);
-  const selfPos = LINKAGE_FACE[selfId].pos;
-  const peerPos = LINKAGE_FACE[peerId].pos;
-  const selfNeg = LINKAGE_FACE[selfId][selfStage > LINKAGE_BAND_HI ? 'negHigh' : 'negLow'];
-  const peerNeg = LINKAGE_FACE[peerId][peerStage > LINKAGE_BAND_HI ? 'negHigh' : 'negLow'];
-
-  if (selfIn && peerIn) {
-    const touch =
-      linkageClosePair(selfId, peerId) && Math.abs(selfStage - peerStage) <= 1
-        ? `${selfId}와 ${peerId}는 한 단계만 움직여도 서로 스칠 수 있습니다. 그래도 `
-        : '';
-    return `${touch}둘 다 권장 구간에 있어, 서로의 강한 에너지나 약한 에너지에 오래 흔들리지 않고 바로 각각의 긍정적인 특징으로 돌아와 유지합니다. ${selfId}는 ${selfPos}을 유지합니다. ${peerId}는 ${peerPos}을 유지합니다.`;
-  }
-  if (selfIn) {
-    return `${selfId}는 권장 구간에 있어 ${peerId}의 에너지에 오래 흔들리지 않고, 바로 ${selfPos}으로 돌아와 유지합니다. ${peerId}는 권장 구간이 아니라 영향을 많이 받거나 많이 줄 수 있고, ${peerNeg}이 나타날 수 있습니다.`;
-  }
-  if (peerIn) {
-    return `${selfId}는 권장 구간이 아니라 영향을 많이 받거나 많이 줄 수 있고, ${selfNeg}이 나타날 수 있습니다. ${peerId}는 권장 구간에 있어 ${selfId}의 에너지에 오래 흔들리지 않고, 바로 ${peerPos}으로 돌아와 유지합니다.`;
-  }
-  return `${selfId}와 ${peerId}는 권장 구간이 아니라 영향을 많이 주고받을 수 있습니다. ${selfId}는 ${selfNeg}이 나타날 수 있습니다. ${peerId}는 ${peerNeg}이 나타날 수 있습니다.`;
 }
 
 type LinkageTone = 'pos' | 'negLow' | 'negHigh';
@@ -385,14 +350,112 @@ function linkageTone(stage: number): LinkageTone {
   return 'pos';
 }
 
+/** 받침이 있으면 을, 없으면 를. */
+function linkageObject(phrase: string): string {
+  const code = phrase.charCodeAt(phrase.length - 1);
+  const batchim = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
+  return `${phrase}${batchim ? '을' : '를'}`;
+}
+
+function linkagePosNow(selfId: EgoScaleId, peerId: EgoScaleId): string {
+  const selfFace = LINKAGE_FACE[selfId].pos;
+  const peerFace = LINKAGE_FACE[peerId].pos;
+  return `${selfId}는 ${selfFace}과 ${peerId}는 ${linkageObject(peerFace)} 유지합니다.`;
+}
+
+function linkagePosShift(selfId: EgoScaleId, peerId: EgoScaleId): string {
+  return `${selfId}의 ${LINKAGE_FACE[selfId].posShort} 그리고 ${peerId}의 ${linkageObject(LINKAGE_FACE[peerId].posShort)} 유지합니다.`;
+}
+
+function linkageNeg(id: EgoScaleId, stage: number): string {
+  return LINKAGE_FACE[id][stage > LINKAGE_BAND_HI ? 'negHigh' : 'negLow'];
+}
+
+/** 7~9 A패턴은 부정 특성으로 상대를 밀고, 차이가 2단계 이상이면 권장 구간도 긍정에서 부정으로 옮겨갈 수 있다. */
+function linkageHighPush(id: EgoScaleId, stage: number, peerId: EgoScaleId, peerStage: number): string {
+  const gap = Math.abs(stage - peerStage);
+  const push = `${id}는 7~9단계의 A패턴으로 에너지가 높아 ${linkageNeg(id, stage)}으로 다른 이고그램에 지속적으로 영향을 주려고 합니다.`;
+  if (gap < 2) return push;
+  if (linkageInBand(peerStage)) {
+    return `${push} ${peerId}와 ${gap}단계 차이가 나, ${peerId}가 권장 구간에 있어도 어느 정도 영향을 받아 긍정적인 특성이 부정적인 특성으로 옮겨갈 수 있습니다.`;
+  }
+  if (peerStage <= LINKAGE_BAND_LO - 1) {
+    return `${push} ${peerId}는 에너지가 낮아 위축되어 있어, ${gap}단계 차이로 그 영향을 받을 수 있습니다.`;
+  }
+  return `${push} ${peerId}와 ${gap}단계 차이가 나, 그 영향이 ${peerId}에도 이어질 수 있습니다.`;
+}
+
+/** 1~3 C패턴은 긍정 특성이 부정으로 바뀌고, 차이가 2단계 이상이면 위축되어 상대의 영향을 받는다. */
+function linkageLowPull(id: EgoScaleId, stage: number, peerId: EgoScaleId, peerStage: number): string {
+  const gap = Math.abs(stage - peerStage);
+  const turned = `${id}는 1~3단계의 C패턴으로 에너지가 줄어, 긍정적이던 특성이 부정적인 특성으로 바뀌어 ${linkageNeg(id, stage)}이 나타납니다.`;
+  if (gap < 2) return turned;
+  return `${turned} ${peerId}와 ${gap}단계 차이가 나, ${peerId}의 영향으로 스스로 위축되어 영향을 받을 수 있습니다.`;
+}
+
+function linkageNowBody(selfId: EgoScaleId, selfStage: number, peerId: EgoScaleId, peerStage: number): string {
+  const selfTone = linkageTone(selfStage);
+  const peerTone = linkageTone(peerStage);
+  const gap = Math.abs(selfStage - peerStage);
+
+  if (selfTone === 'pos' && peerTone === 'pos') {
+    const energy =
+      gap === 0
+        ? `${selfId}와 ${peerId}는 같은 단계의 에너지를 갖고 있고`
+        : gap === 1
+          ? `${selfId}와 ${peerId}는 한 단계의 다른 에너지를 갖고 있지만`
+          : `${selfId}와 ${peerId}는 ${gap}단계의 다른 에너지를 갖고 있지만`;
+    const hold = gap >= 2 ? '서로의 에너지에 휩쓸리지 않고' : '서로의 에너지에 영향을 받지 않고';
+    return `${energy} 둘 다 권장 구간에 있어, ${hold}, ${linkagePosNow(selfId, peerId)}`;
+  }
+
+  if (selfTone === 'negHigh') return linkageHighPush(selfId, selfStage, peerId, peerStage);
+  if (peerTone === 'negHigh') return linkageHighPush(peerId, peerStage, selfId, selfStage);
+  if (selfTone === 'negLow') return linkageLowPull(selfId, selfStage, peerId, peerStage);
+  return linkageLowPull(peerId, peerStage, selfId, selfStage);
+}
+
+function linkageShiftBody(
+  selfId: EgoScaleId,
+  fromStage: number,
+  nextStage: number,
+  peerId: EgoScaleId,
+  peerStage: number,
+): string {
+  const nextTone = linkageTone(nextStage);
+  const peerTone = linkageTone(peerStage);
+  const fromTone = linkageTone(fromStage);
+
+  if (nextTone === 'pos' && peerTone === 'pos') {
+    const stay = fromTone === 'pos' ? '여전히 권장 구간에 있어' : '권장 구간에 들어와';
+    return `${selfId}와 ${peerId}는 ${stay}, 서로의 에너지에 큰 영향을 받지 않고 ${linkagePosShift(selfId, peerId)}`;
+  }
+  if (nextTone === 'pos') {
+    const stay = fromTone === 'pos' ? '여전히 권장 구간에 있어' : '권장 구간으로 돌아와';
+    return `${selfId}는 ${stay} ${peerId}의 에너지에 휩쓸리지 않고, ${linkageObject(LINKAGE_FACE[selfId].posShort)} 유지합니다.`;
+  }
+  if (nextTone === 'negHigh') {
+    if (fromTone === 'negHigh') {
+      return `${selfId}는 여전히 7~9단계의 A패턴이라, 부정적인 특성으로 다른 이고그램에 영향을 주려는 흐름이 이어집니다.`;
+    }
+    return linkageHighPush(selfId, nextStage, peerId, peerStage);
+  }
+  if (fromTone === 'negLow') {
+    const gap = Math.abs(nextStage - peerStage);
+    const base = `${selfId}는 여전히 1~3단계의 C패턴이라, 에너지가 낮은 상태의 부정적인 특성이 이어집니다.`;
+    if (gap < 2) return base;
+    return `${base} ${peerId}와 2단계 이상 차이가 나, 그 영향에 위축되어 영향을 받을 수 있습니다.`;
+  }
+  return linkageLowPull(selfId, nextStage, peerId, peerStage);
+}
+
 function linkageNowLine(
   selfId: EgoScaleId,
   peerId: EgoScaleId,
   selfStage: Plus243Stage,
   peerStage: Plus243Stage,
 ): string {
-  const placed = `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다.`;
-  return `${placed} ${linkageInfluenceSentence(selfId, selfStage, peerId, peerStage)}`;
+  return `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다. ${linkageNowBody(selfId, selfStage, peerId, peerStage)}`;
 }
 
 function buildEgogramLinkageRows(
@@ -405,12 +468,8 @@ function buildEgogramLinkageRows(
     const upStage = Math.min(9, selfStage + 1);
     const downStage = Math.max(1, selfStage - 1);
     const sameOutcome = linkageTone(upStage) === linkageTone(downStage);
-    const upBody = linkageInfluenceSentence(selfId, upStage, peer.id, peer.stage);
-    const downBody = linkageInfluenceSentence(selfId, downStage, peer.id, peer.stage);
-    const nurture =
-      selfStage < LINKAGE_BAND_LO && linkageInBand(upStage)
-        ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
-        : '';
+    const upBody = linkageShiftBody(selfId, selfStage, upStage, peer.id, peer.stage);
+    const downBody = linkageShiftBody(selfId, selfStage, downStage, peer.id, peer.stage);
     rows.push({
       peerId: peer.id,
       peerStage: peer.stage,
@@ -418,10 +477,8 @@ function buildEgogramLinkageRows(
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage),
       ifSelfRises: sameOutcome
         ? `만약에 ${selfId}가 ${upStage}단계로 높아지거나 ${downStage}단계로 줄어들어도, ${upBody}`
-        : `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}${nurture}`,
-      ifSelfFalls: sameOutcome
-        ? ''
-        : `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
+        : `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}`,
+      ifSelfFalls: sameOutcome ? '' : `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
     });
   }
   return rows;
