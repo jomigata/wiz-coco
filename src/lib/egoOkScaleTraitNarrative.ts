@@ -500,7 +500,15 @@ function linkageMoveLine(
   const next = Math.min(9, Math.max(1, rawNext));
   const gap = Math.abs(next - peerStage);
   const read = LINKAGE_GAP_READ[peerId];
-  const closing = gap >= 2 ? read.wide : read.small;
+  const bothInBand = linkageInBand(next) && linkageInBand(peerStage);
+  const closing =
+    gap === 0
+      ? `그러면 ${selfId}와 ${peerId}가 모두 ${next}단계가 되어, 간격이 같아집니다. 한쪽이 다른 쪽보다 앞서 가리지는 않습니다.`
+      : gap >= 2
+        ? bothInBand
+          ? `다만 단계 차이가 2단계 이상이라, 둘 다 권장 구간 안에 있어도 ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
+          : `다만 단계 차이가 2단계 이상이라, ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
+        : read.small;
   const nurture =
     direction === 'up' && selfStage < LINKAGE_BAND_LO && gap < 2
       ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
