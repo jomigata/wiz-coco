@@ -301,92 +301,92 @@ type LinkageShiftRisk = { ifSelfRises: string; ifSelfFalls: string };
 const EGO_LINKAGE_SHIFT: Record<EgoScaleId, Partial<Record<EgoScaleId, LinkageShiftRisk>>> = {
   CP: {
     NP: {
-      ifSelfRises: 'CP의 비판과 통제가 앞에 서면, NP의 돌봄과 격려가 가려져 상대가 위축되거나 반발할 수 있습니다.',
-      ifSelfFalls: 'CP의 책임과 기준이 느슨해지면, NP 쪽에서 챙겨 주기만 하고 거절은 못하는 면이 앞에 나설 수 있습니다.',
+      ifSelfRises: '비판과 통제가 앞에 서고, NP의 돌봄과 격려가 가려져 상대가 위축되거나 반발할 수 있습니다.',
+      ifSelfFalls: '책임과 기준이 느슨해지고, NP 쪽에서는 챙겨 주기만 하고 거절은 못하는 면이 앞에 나설 수 있습니다.',
     },
     A: {
-      ifSelfRises: 'CP의 정답과 비판이 앞서면, A가 사실을 듣고 판단하는 흐름이 막힐 수 있습니다.',
-      ifSelfFalls: 'CP의 원칙을 살피는 힘이 약해지면, A의 판단이 즉흥적으로 들쭉날쭉해질 수 있습니다.',
+      ifSelfRises: '정답과 비판이 앞서고, A가 사실을 듣고 판단하는 흐름이 막힐 수 있습니다.',
+      ifSelfFalls: '원칙을 살피는 힘이 약해지고, A의 판단이 즉흥적으로 들쭉날쭉해질 수 있습니다.',
     },
     FC: {
-      ifSelfRises: 'CP가 자발적인 놀이를 틀리다고 지적하면, FC의 활력과 표현이 줄어들 수 있습니다.',
-      ifSelfFalls: 'CP의 규범이 약해지면, FC의 충동과 자기중심이 더 또렷해질 수 있습니다.',
+      ifSelfRises: '자발적인 놀이를 틀리다고 지적하게 되고, FC의 활력과 표현이 줄어들 수 있습니다.',
+      ifSelfFalls: '규범이 약해지고, FC의 충동과 자기중심이 더 또렷해질 수 있습니다.',
     },
     AC: {
-      ifSelfRises: 'CP의 「해야 한다」가 커지면, AC의 순응과 죄책이 함께 커져 위축되거나 나중에 터질 수 있습니다.',
-      ifSelfFalls: 'CP의 기준이 흐리면, AC는 맞추기만 하다가 자기 욕구를 놓치기 쉽습니다.',
+      ifSelfRises: '「해야 한다」가 커지고, AC의 순응과 죄책이 함께 커져 위축되거나 나중에 터질 수 있습니다.',
+      ifSelfFalls: '기준이 흐려지고, AC는 맞추기만 하다가 자기 욕구를 놓치기 쉽습니다.',
     },
   },
   NP: {
     CP: {
-      ifSelfRises: 'NP의 과보호와 거절하지 못함이 커지면, CP의 책임과 기준이 흐려질 수 있습니다.',
-      ifSelfFalls: 'NP의 돌봄이 줄면, CP의 말투가 냉정하고 비판적으로 들릴 수 있습니다.',
+      ifSelfRises: '과보호와 거절하지 못함이 커지고, CP의 책임과 기준이 흐려질 수 있습니다.',
+      ifSelfFalls: '돌봄이 줄고, CP의 말투가 냉정하고 비판적으로 들릴 수 있습니다.',
     },
     A: {
-      ifSelfRises: 'NP가 감정으로 돌보는 면이 커지면, A의 사실과 계획을 보는 판단이 흐려질 수 있습니다.',
-      ifSelfFalls: 'NP의 공감이 줄면, A 쪽에서 관계를 신뢰하는 느낌이 약해질 수 있습니다.',
+      ifSelfRises: '감정으로 돌보는 면이 커지고, A의 사실과 계획을 보는 판단이 흐려질 수 있습니다.',
+      ifSelfFalls: '공감이 줄고, A 쪽에서 관계를 신뢰하는 느낌이 약해질 수 있습니다.',
     },
     FC: {
-      ifSelfRises: 'NP의 과보호가 커지면, FC가 스스로 놀고 표현하는 힘이 막힐 수 있습니다.',
-      ifSelfFalls: 'NP의 인정이 줄면, FC의 표현과 활력이 닫힐 수 있습니다.',
+      ifSelfRises: '과보호가 커지고, FC가 스스로 놀고 표현하는 힘이 막힐 수 있습니다.',
+      ifSelfFalls: '인정이 줄고, FC의 표현과 활력이 닫힐 수 있습니다.',
     },
     AC: {
-      ifSelfRises: 'NP가 거절을 못하면, AC의 순응과 죄책만 커질 수 있습니다.',
-      ifSelfFalls: 'NP의 배려가 약해지면, AC의 거리두기와 불안으로 이어질 수 있습니다.',
+      ifSelfRises: '거절을 미루게 되고, AC의 순응과 죄책만 커질 수 있습니다.',
+      ifSelfFalls: '배려가 약해지고, AC의 거리두기와 불안으로 이어질 수 있습니다.',
     },
   },
   A: {
     CP: {
-      ifSelfRises: 'A의 논리와 사실만 앞세우면, CP의 규범이 차갑게 느껴질 수 있습니다.',
-      ifSelfFalls: 'A의 판단이 흔들리면, CP의 책임과 기준도 함께 약해질 수 있습니다.',
+      ifSelfRises: '논리와 사실만 앞에 서고, CP의 규범이 차갑게 느껴질 수 있습니다.',
+      ifSelfFalls: '판단이 흔들리고, CP의 책임과 기준도 함께 약해질 수 있습니다.',
     },
     NP: {
-      ifSelfRises: 'A의 분석이 앞서면, NP의 감정과 돌봄이 마를 수 있습니다.',
-      ifSelfFalls: 'A의 계획이 부족하면, NP가 관계를 받치는 힘이 불안해질 수 있습니다.',
+      ifSelfRises: '분석이 앞서고, NP의 감정과 돌봄이 마를 수 있습니다.',
+      ifSelfFalls: '계획이 부족해지고, NP가 관계를 받치는 힘이 불안해질 수 있습니다.',
     },
     FC: {
-      ifSelfRises: 'A가 합리만 내세우면, FC의 즐거움과 직감이 눌릴 수 있습니다.',
-      ifSelfFalls: 'A가 즉흥으로만 대응하면, FC의 충동과 섞여 보일 수 있습니다.',
+      ifSelfRises: '합리만 앞에 서고, FC의 즐거움과 직감이 눌릴 수 있습니다.',
+      ifSelfFalls: '즉흥으로만 대응하게 되고, FC의 충동과 섞여 보일 수 있습니다.',
     },
     AC: {
-      ifSelfRises: 'A가 효율과 사실만 보면, AC의 협조가 기계적으로 보일 수 있습니다.',
-      ifSelfFalls: 'A의 일관성이 없으면, AC의 맞추려는 불안이 커질 수 있습니다.',
+      ifSelfRises: '효율과 사실만 보게 되고, AC의 협조가 기계적으로 보일 수 있습니다.',
+      ifSelfFalls: '일관성이 줄고, AC의 맞추려는 불안이 커질 수 있습니다.',
     },
   },
   FC: {
     CP: {
-      ifSelfRises: 'FC의 즉흥과 자기중심이 커지면, CP의 책임과 규범이 흐려 보일 수 있습니다.',
-      ifSelfFalls: 'FC의 표현을 억누르고 닫히면, CP의 비판으로 자신을 지키는 반응이 커질 수 있습니다.',
+      ifSelfRises: '즉흥과 자기중심이 커지고, CP의 책임과 규범이 흐려 보일 수 있습니다.',
+      ifSelfFalls: '표현이 닫히고, CP의 비판으로 자신을 지키는 반응이 커질 수 있습니다.',
     },
     NP: {
-      ifSelfRises: 'FC의 충동이 앞이면, NP의 돌봄과 배려가 소홀해질 수 있습니다.',
-      ifSelfFalls: 'FC의 표현을 억누르면, NP가 냉정하거나 내버려 둔 것처럼 읽힐 수 있습니다.',
+      ifSelfRises: '충동이 앞에 서고, NP의 돌봄과 배려가 소홀해질 수 있습니다.',
+      ifSelfFalls: '표현이 줄고, NP가 냉정하거나 내버려 둔 것처럼 읽힐 수 있습니다.',
     },
     A: {
-      ifSelfRises: 'FC의 충동과 즉흥이 커지면, A의 계획과 사실 점검이 흔들릴 수 있습니다.',
-      ifSelfFalls: 'FC의 마음이 닫히면, A의 판단을 미루는 것처럼 보일 수 있습니다.',
+      ifSelfRises: '충동과 즉흥이 커지고, A의 계획과 사실 점검이 흔들릴 수 있습니다.',
+      ifSelfFalls: '마음이 닫히고, A의 판단을 미루는 것처럼 보일 수 있습니다.',
     },
     AC: {
-      ifSelfRises: 'FC가 자기 욕구를 먼저 두면, AC의 맞추기와 협조가 깨질 수 있습니다.',
-      ifSelfFalls: 'FC를 억누르면, AC의 죄책과 순응만 남을 수 있습니다.',
+      ifSelfRises: '자기 욕구가 앞에 서고, AC의 맞추기와 협조가 깨질 수 있습니다.',
+      ifSelfFalls: '표현이 줄고, AC의 죄책과 순응만 남을 수 있습니다.',
     },
   },
   AC: {
     CP: {
-      ifSelfRises: 'AC의 순응과 죄책이 커지면, CP의 통제와 비판에 더 맞부딪히게 될 수 있습니다.',
-      ifSelfFalls: 'AC의 거절과 자기주장이 약하면, CP의 기준을 맞추고 협상하는 일이 잘 안 될 수 있습니다.',
+      ifSelfRises: '순응과 죄책이 커지고, CP의 통제와 비판에 더 맞부딪히게 될 수 있습니다.',
+      ifSelfFalls: '거절과 자기주장이 약해지고, CP의 기준을 맞추고 협상하는 일이 잘 안 될 수 있습니다.',
     },
     NP: {
-      ifSelfRises: 'AC가 맞추기만 하면, NP가 남을 돌보고 나를 돌보는 힘이 소진될 수 있습니다.',
-      ifSelfFalls: 'AC의 협조가 약해지면, NP가 쌓아 온 관계의 신뢰가 흔들릴 수 있습니다.',
+      ifSelfRises: '맞추는 면이 커지고, NP가 남을 돌보고 나를 돌보는 힘이 소진될 수 있습니다.',
+      ifSelfFalls: '협조가 약해지고, NP가 쌓아 온 관계의 신뢰가 흔들릴 수 있습니다.',
     },
     A: {
-      ifSelfRises: 'AC가 눈치만 보면, A의 사실 확인과 결단이 늦어질 수 있습니다.',
-      ifSelfFalls: 'AC의 순응이 약하면, A가 계획대로 이어 가는 힘이 흔들릴 수 있습니다.',
+      ifSelfRises: '눈치가 앞에 서고, A의 사실 확인과 결단이 늦어질 수 있습니다.',
+      ifSelfFalls: '순응이 약해지고, A가 계획대로 이어 가는 힘이 흔들릴 수 있습니다.',
     },
     FC: {
-      ifSelfRises: 'AC가 착한 역할에 머물면, FC의 즐거움과 표현이 막힐 수 있습니다.',
-      ifSelfFalls: 'AC의 순응이 약해지면, FC의 충동이나 반발로 새기 쉽습니다.',
+      ifSelfRises: '착한 역할이 커지고, FC의 즐거움과 표현이 막힐 수 있습니다.',
+      ifSelfFalls: '순응이 약해지고, FC의 충동이나 반발로 새기 쉽습니다.',
     },
   },
 };
@@ -503,17 +503,21 @@ function linkageMoveLine(
   const bothInBand = linkageInBand(next) && linkageInBand(peerStage);
   const closing =
     gap === 0
-      ? `그러면 ${selfId}와 ${peerId}가 모두 ${next}단계가 되어, 간격이 같아집니다. 한쪽이 다른 쪽보다 앞서 가리지는 않습니다.`
+      ? `${selfId}와 ${peerId}가 모두 ${next}단계가 되어 간격이 같아집니다.`
       : gap >= 2
         ? bothInBand
-          ? `다만 단계 차이가 2단계 이상이라, 둘 다 권장 구간 안에 있어도 ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
-          : `다만 단계 차이가 2단계 이상이라, ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
+          ? `단계 차이가 2단계 이상이라, 둘 다 권장 구간 안에 있어도 ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
+          : `단계 차이가 2단계 이상이라, ${selfId}와 ${peerId}는 서로 영향을 주고받을 수 있습니다.`
         : read.small;
+  const after =
+    gap === 0
+      ? ` 그 안에서도 ${trait} 간격이 같아져, 한쪽이 다른 쪽을 앞서 가리지는 않습니다.`
+      : ` 이때 ${trait}`;
   const nurture =
     direction === 'up' && selfStage < LINKAGE_BAND_LO && gap < 2
       ? ` ${selfId}는 아직 낮아서, 조금 끌어올리는 편이 더 자연스럽습니다.`
       : '';
-  return `${trait} ${closing}${nurture}`;
+  return `${closing}${after}${nurture}`;
 }
 
 function buildEgogramLinkageRows(
