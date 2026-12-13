@@ -240,21 +240,13 @@ function EgogramLinkageTable({
   }
   const selfStage = rows[0]?.selfStage ?? 1;
   return (
-    <div className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
+    <div className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
       <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
         <colgroup>
           <col className="w-[6.5rem]" />
           <col className="w-[7.5rem]" />
           <col />
         </colgroup>
-        <thead>
-          <tr className="border-b border-white/15 bg-white/[0.04]">
-            <th colSpan={2} className="whitespace-nowrap px-2.5 py-1.5 text-center font-bold text-sky-300/95">
-              이고그램 연계
-            </th>
-            <th className="px-2.5 py-1.5 text-center font-bold text-sky-300/95">관계</th>
-          </tr>
-        </thead>
         <tbody>
           {rows.map((row, index) => (
             <tr key={row.peerId} className="border-b border-white/10 last:border-0">
