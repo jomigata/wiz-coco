@@ -48,7 +48,7 @@ const PATTERN_LETTER_HEX: Record<Plus243Letter, string> = {
 
 /** 다섯 이고그램 타이틀 띠 — 본문과 구분되도록 척도마다 다른 배경 */
 const EGO_TITLE_BAND: Record<EgoScaleId, string> = {
-  CP: 'bg-gradient-to-r from-[#5c3a2e] via-[#704838] to-[#865544]',
+  CP: 'bg-gradient-to-r from-[#3f281f] via-[#6a4436] to-[#9a684f]',
   NP: 'bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-700',
   A: 'bg-gradient-to-r from-sky-950 via-sky-900 to-sky-700',
   FC: 'bg-gradient-to-r from-fuchsia-950 via-fuchsia-900 to-fuchsia-700',
