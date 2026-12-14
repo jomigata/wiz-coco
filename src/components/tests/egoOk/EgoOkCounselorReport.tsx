@@ -143,22 +143,70 @@ function plus243ReadableLines(text: string): string[] {
 }
 
 function plus243DetailHeading(line: string): string {
+  if (line.startsWith('최고 사용')) return '최고 사용';
+  if (line.startsWith('최저 사용')) return '최저 사용';
+  if (line.includes('기울고')) return '에너지 방향';
+  if (/^CP \d/.test(line) || line.startsWith('CP와')) return 'CP·NP';
+  if (/^FC \d/.test(line) || line.startsWith('FC와')) return 'FC·AC';
+  if (line.startsWith('정리하면')) return '정리';
+  if (line.includes('단계 안내')) return '단계 안내';
+  if (line.startsWith('A ') || line.includes('성인')) return '성인 자아';
   if (line.includes('주의')) return '주의';
   if (line.includes('권장:') || line.startsWith('권장')) return '권장';
   if (line.includes('유지하는 것이 좋습니다')) return '유지';
   if (line.includes('한 단계만 올리거나 내려도')) return '단계 이동';
   if (line.includes('부족') || line.includes('과잉') || line.includes('현재')) return '현재';
-  if (line.startsWith('최고 사용')) return '최고 사용';
-  if (line.startsWith('최저 사용')) return '최저 사용';
-  if (line.includes('기울고')) return '에너지 방향';
-  if (line.startsWith('CP ')) return 'CP·NP';
-  if (line.startsWith('FC ')) return 'FC·AC';
-  if (line.startsWith('정리하면')) return '정리';
-  if (line.includes('단계 안내')) return '단계 안내';
-  if (line.includes('A 5단계') || line.startsWith('A ')) return '성인 자아';
   if (line.includes('수 있습니다') || line.includes('마세요') || line.includes('말고')) return '주의';
   if (line.includes('목표') || line.includes('향해')) return '권장';
   return '장점';
+}
+
+type Plus243NoteTone = 'positive' | 'negative' | 'general';
+
+function plus243HeadingTone(heading: string, line: string): Plus243NoteTone {
+  if (heading === '주의' || line.includes('부족') || line.includes('과잉')) return 'negative';
+  if (heading === '유지' || heading === '장점' || heading === '권장') return 'positive';
+  return 'general';
+}
+
+const PLUS243_HEADING_TONE: Record<Plus243NoteTone, string> = {
+  positive: 'text-emerald-200/90',
+  negative: 'text-rose-200/90',
+  general: 'text-slate-300',
+};
+
+function plus243GroupTitle(key: string, heading: string, line: string, mode: 'overview' | 'high' | 'low'): string {
+  if (key !== '6') return heading;
+  if (mode === 'high' || line.includes('최고 쪽')) return '최고 쪽 안내';
+  if (mode === 'low' || line.includes('최저 쪽')) return '최저 쪽 안내';
+  if (heading === '최고 사용' || heading === '최저 사용' || heading === '에너지 방향') return '사용 에너지';
+  if (heading === '정리' || heading === '성인 자아') return '조절 방향';
+  return heading;
+}
+
+function groupPlus243Notes(key: string, lines: string[]) {
+  const groups: Array<{
+    title: string;
+    tone: Plus243NoteTone;
+    items: Array<{ heading: string; line: string; tone: Plus243NoteTone }>;
+  }> = [];
+  let mode: 'overview' | 'balance' | 'high' | 'low' = 'overview';
+  for (const line of lines) {
+    if (line.includes('정리하면')) mode = 'balance';
+    if (line.includes('최고 쪽')) mode = 'high';
+    if (line.includes('최저 쪽')) mode = 'low';
+    if (line.includes('단계 안내:') && line.trim().endsWith('단계 안내:')) continue;
+    const heading = mode === 'balance' && !line.startsWith('정리하면') && !line.startsWith('A ')
+      ? '정리'
+      : plus243DetailHeading(line);
+    const tone = plus243HeadingTone(heading, line);
+    const title = mode === 'balance' && key === '6' ? '조절 방향' : plus243GroupTitle(key, heading, line, mode === 'balance' ? 'overview' : mode);
+    const last = groups[groups.length - 1];
+    const item = { heading, line, tone };
+    if (last && last.title === title) last.items.push(item);
+    else groups.push({ title, tone: key === '6' ? 'general' : tone, items: [item] });
+  }
+  return groups;
 }
 
 const PLUS243_KEY_TOKEN =
@@ -275,6 +323,7 @@ function Plus243FocusChart({
           </span>
         ))}
       </div>
+      <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">점선 구간은 권장 구간입니다.</p>
     </div>
   );
 }
@@ -302,6 +351,47 @@ function InterpretationArticles({
         const lines = egogram ? plus243ReadableLines(text) : [text];
         const lead = egogram ? lines[0] : null;
         const details = egogram ? lines.slice(1) : lines;
+        const noteGroups = groupPlus243Notes(key, details.length ? details : lines);
+        const notes = (
+          <div className="min-w-0 flex-1 space-y-2">
+            {noteGroups.map((group) => (
+              <section key={`${key}-${group.title}`} className="rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
+                <h4 className={`text-xs font-semibold ${PLUS243_HEADING_TONE[group.tone]}`}>{group.title}</h4>
+                <ul className="mt-1.5 space-y-1.5">
+                  {group.items.map((item, lineIndex) => (
+                    <li key={`${key}-${group.title}-${lineIndex}`} className="flex gap-2 text-sm leading-relaxed text-slate-200">
+                      <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
+                      <span>
+                        <span className={`font-semibold ${PLUS243_HEADING_TONE[item.tone]}`}>{item.heading}:</span>{' '}
+                        <Plus243KeyText text={item.line} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        );
+        if (key === '6') {
+          return (
+            <article
+              key={key}
+              className="rounded-2xl border border-amber-200/35 bg-gradient-to-br from-amber-400/15 via-slate-950/50 to-indigo-950/70 p-4 ring-1 ring-amber-100/15"
+            >
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-amber-100/80">종합 해석</p>
+              <h3 className="mt-1 text-lg font-semibold text-white">{label}</h3>
+              {lead ? (
+                <p className="mt-1 text-sm leading-relaxed text-slate-200">
+                  <Plus243KeyText text={lead} />
+                </p>
+              ) : null}
+              <div className={`mt-3 flex flex-col gap-3 ${egogram ? 'md:flex-row md:items-start' : ''}`}>
+                {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
+                {notes}
+              </div>
+            </article>
+          );
+        }
         return (
           <ReportInsightBlock
             key={key}
@@ -317,28 +407,13 @@ function InterpretationArticles({
             }
           >
             {lead ? (
-              <p className="text-base font-semibold leading-relaxed text-white">
+              <p className="text-sm font-semibold leading-relaxed text-white">
                 <Plus243KeyText text={lead} />
               </p>
             ) : null}
             <div className={`flex flex-col gap-3 ${egogram ? 'md:flex-row md:items-start' : ''} ${lead ? 'mt-2' : ''}`}>
               {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
-              <div className="min-w-0 flex-1 rounded-xl border border-white/25 bg-slate-950/35 px-3 py-3">
-                <ul className="space-y-3">
-                  {(details.length ? details : lines).map((line, lineIndex) => {
-                    const heading = plus243DetailHeading(line);
-                    return (
-                      <li key={`${key}-${lineIndex}`} className="flex gap-2.5 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
-                        <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/90" />
-                        <span>
-                          <span className="mr-1.5 font-semibold text-sky-200">{heading}</span>
-                          <Plus243KeyText text={line} />
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              {notes}
             </div>
           </ReportInsightBlock>
         );
@@ -1298,7 +1373,7 @@ export default function EgoOkCounselorReport({
     () => buildPlus243InterpretationSections(report.pattern243Plus, report.egogram, chartGender),
     [report.pattern243Plus, report.egogram, chartGender],
   );
-  const plus243SectionOrder = ['1', '2', '3', '4', '5', '6'] as const;
+  const plus243SectionOrder = ['6', '1', '2', '3', '4', '5'] as const;
   const reportTabs = useMemo((): CounselorReportTab[] => {
     const tabs: CounselorReportTab[] = [
       {
