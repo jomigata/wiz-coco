@@ -190,15 +190,22 @@ function groupPlus243Notes(key: string, lines: string[]) {
     tone: Plus243NoteTone;
     items: Array<{ heading: string; line: string; tone: Plus243NoteTone }>;
   }> = [];
-  let mode: 'overview' | 'balance' | 'high' | 'low' = 'overview';
+  let mode: 'overview' | 'pair-cp' | 'pair-fc' | 'balance' | 'high' | 'low' = 'overview';
   for (const line of lines) {
+    if (/^CP \d/.test(line) || line.startsWith('CP와')) mode = 'pair-cp';
+    if (/^FC \d/.test(line) || line.startsWith('FC와')) mode = 'pair-fc';
     if (line.includes('정리하면')) mode = 'balance';
     if (line.includes('최고 쪽')) mode = 'high';
     if (line.includes('최저 쪽')) mode = 'low';
     if (line.includes('단계 안내:') && line.trim().endsWith('단계 안내:')) continue;
-    const heading = mode === 'balance' && !line.startsWith('정리하면') && !line.startsWith('A ')
-      ? '정리'
-      : plus243DetailHeading(line);
+    const heading =
+      mode === 'pair-cp'
+        ? 'CP·NP'
+        : mode === 'pair-fc'
+          ? 'FC·AC'
+          : mode === 'balance' && !line.startsWith('정리하면') && !line.startsWith('A ')
+            ? '정리'
+            : plus243DetailHeading(line);
     const tone = plus243HeadingTone(heading, line);
     const title = mode === 'balance' && key === '6' ? '조절 방향' : plus243GroupTitle(key, heading, line, mode === 'balance' ? 'overview' : mode);
     const last = groups[groups.length - 1];
@@ -206,7 +213,38 @@ function groupPlus243Notes(key: string, lines: string[]) {
     if (last && last.title === title) last.items.push(item);
     else groups.push({ title, tone: key === '6' ? 'general' : tone, items: [item] });
   }
-  return groups;
+  return groups.map((group) => ({ ...group, items: mergeConsecutiveNoteItems(group.items) }));
+}
+
+function mergeNoteLines(lines: string[]): string {
+  const sentences = lines
+    .flatMap((line) => line.split(/(?<=[.。])\s+/))
+    .map((part) => part.trim().replace(/[.。]$/, ''))
+    .filter(Boolean);
+  if (sentences.length <= 1) return sentences[0] ? `${sentences[0]}.` : '';
+  const compact = sentences.join(' ');
+  if (compact.length <= 64) {
+    const last = sentences[sentences.length - 1]!;
+    const head = sentences.slice(0, -1).join(', ');
+    return `${head}, 그리고 ${last}.`;
+  }
+  const mid = Math.max(1, Math.ceil(sentences.length / 2));
+  return `${sentences.slice(0, mid).join(', ')}. ${sentences.slice(mid).join(', ')}.`;
+}
+
+function mergeConsecutiveNoteItems(
+  items: Array<{ heading: string; line: string; tone: Plus243NoteTone }>,
+) {
+  const merged: Array<{ heading: string; line: string; tone: Plus243NoteTone }> = [];
+  for (const item of items) {
+    const last = merged[merged.length - 1];
+    if (last && last.heading === item.heading && !last.line.includes('단계 —')) {
+      last.line = mergeNoteLines([last.line, item.line]);
+      continue;
+    }
+    merged.push({ ...item });
+  }
+  return merged;
 }
 
 const PLUS243_KEY_TOKEN =

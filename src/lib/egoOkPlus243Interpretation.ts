@@ -8,7 +8,7 @@ import {
   type Pattern243Plus,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
-import { buildPlus243StageGuidance } from '@/lib/egogramManualNineStage';
+import { buildPlus243StageGuidance, getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
@@ -79,6 +79,39 @@ function scaleBlock(s: EgoOkScaleScore, stage: Plus243Stage): string {
   return [lead, ...guidance].join('\n\n');
 }
 
+function stageTraitLine(scale: EgoOkScaleScore, stage: Plus243Stage): string {
+  const block = getManualNineStageBlock(scale.id, stage);
+  if (isPlus243RecommendedStage(stage)) return block.strengths[0] ?? block.trait;
+  return block.trait;
+}
+
+function pairRelationReading(
+  left: EgoOkScaleScore,
+  right: EgoOkScaleScore,
+  leftStage: Plus243Stage,
+  rightStage: Plus243Stage,
+  higherLeft: string,
+  higherRight: string,
+  equal: string,
+): string {
+  const gap = Math.abs(leftStage - rightStage);
+  const leftOut = !isPlus243RecommendedStage(leftStage);
+  const rightOut = !isPlus243RecommendedStage(rightStage);
+  const relation =
+    left.raw === right.raw ? equal : left.raw > right.raw ? higherLeft : higherRight;
+  const caution =
+    leftOut || rightOut
+      ? `${leftOut ? left.id : ''}${leftOut && rightOut ? '·' : ''}${rightOut ? right.id : ''}는 권장 구간 밖이라, 높이 차이가 ${gap}단계이면 낮은 쪽이 영향을 받기 쉽습니다.`
+      : gap >= 2
+        ? `두 에너지가 모두 권장 구간이어도 차이가 ${gap}단계라, 높은 쪽 특성이 관계에서 더 잘 보입니다.`
+        : '차이가 권장 구간 안의 한 단계라, 서로의 특성은 크게 흔들리지 않습니다.';
+  const response =
+    leftOut || rightOut
+      ? `${leftOut ? `${left.id}는 한 단계만 ${leftStage <= 3 ? '올리고' : '내리고'}, ` : ''}${rightOut ? `${right.id}는 한 단계만 ${rightStage <= 3 ? '올리고' : '내리고'}, ` : ''}다른 쪽은 지금 리듬을 유지합니다.`
+      : '한쪽만 더 키우기보다, 둘의 높이를 함께 보고 한 단계 안에서 맞춥니다.';
+  return `${left.id} ${leftStage}단계는 ${stageTraitLine(left, leftStage)} ${right.id} ${rightStage}단계는 ${stageTraitLine(right, rightStage)} ${relation} ${caution} ${response}`;
+}
+
 function comprehensive(egogram: EgoOkScaleScore[]): string {
   const cp = egogram.find((s) => s.id === 'CP')!;
   const np = egogram.find((s) => s.id === 'NP')!;
@@ -110,8 +143,8 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
 
   return [
     `243+ 패턴으로 다섯 이고그램을 함께 봅니다. ${highLine} ${lowLine} ${tilt}`,
-    `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 기준·비판 쪽이 두드러집니다.' : 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.'} CP와 NP는 한쪽이 커지면 다른 쪽이 상대적으로 작아 보이기 쉽다고 설명할 수 있습니다.`,
-    `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} FC와 AC도 서로 상대적으로 비교해 설명합니다.`,
+    `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 기준·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 기준과 책임이 관계에서 먼저 보입니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 보입니다.', 'CP와 NP가 같아 기준과 돌봄이 함께 유지됩니다.')}`,
+    `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 자유와 표현이 관계에서 먼저 보입니다.', 'AC가 더 높아 배려와 순응이 관계에서 먼저 보입니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`,
     simpleBalanceHint(highs, lows, aStage),
     formatGuidanceBlock('최고 쪽 단계 안내:', highs),
     formatGuidanceBlock('최저 쪽 단계 안내:', lows),
