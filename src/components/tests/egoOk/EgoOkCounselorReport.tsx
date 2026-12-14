@@ -151,27 +151,36 @@ function Plus243FocusChart({
 }) {
   const focus = new Set(focusIds);
   const max = 50;
+  const plot = 88;
   return (
-    <div className="mt-2 w-[16.75rem] max-w-full rounded-2xl border border-white bg-white px-3 pb-2.5 pt-3 text-slate-800 shadow-sm">
-      <div className="flex h-[9.25rem] items-end justify-between">
+    <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-white bg-white px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
+      <div className="flex items-end justify-between">
         {EGO_SCALE_PATTERN_ORDER.map((id) => {
           const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
           const on = focus.has(id);
-          const height = Math.max(12, Math.round((Math.min(max, Math.max(0, raw)) / max) * 88));
+          const tier = rawScoreToPlus243Tier(raw);
+          const height = Math.max(12, Math.round((Math.min(max, Math.max(0, raw)) / max) * plot));
           return (
             <div key={id} className="flex w-10 shrink-0 flex-col items-center">
-              <span className={`mb-1.5 text-[13px] font-bold tabular-nums ${on ? 'text-[#3d6ef5]' : 'text-slate-400'}`}>
+              <span className={`text-[11px] font-bold leading-none ${on ? 'text-[#3d6ef5]' : 'text-slate-400'}`}>
+                {tier.label}
+              </span>
+              <span className={`mt-0.5 text-[13px] font-bold tabular-nums leading-none ${on ? 'text-[#3d6ef5]' : 'text-slate-400'}`}>
                 {raw}
               </span>
-              <div className="flex h-[5.5rem] items-end justify-center">
+              <div className="relative mt-1.5 flex h-[5.5rem] w-8 items-end justify-center">
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 h-full rounded-t-lg border border-slate-300/45"
+                />
                 <div
                   className={
                     on
-                      ? 'w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.22)]'
-                      : 'w-8 rounded-t-lg bg-[#e4e7ee]'
+                      ? 'relative z-[1] w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.22)]'
+                      : 'relative z-[1] w-8 rounded-t-lg bg-[#e4e7ee]'
                   }
                   style={{ height }}
-                  title={`${id} ${raw}`}
+                  title={`${id} ${tier.label} ${raw}`}
                 />
               </div>
               <span className={`mt-1.5 text-xs font-bold ${on ? 'text-slate-800' : 'text-slate-400'}`}>{id}</span>
@@ -222,18 +231,18 @@ function InterpretationArticles({
             {lead ? (
               <p className="text-sm font-semibold leading-relaxed text-white sm:text-base">{lead}</p>
             ) : null}
-            {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
-            <div className="mt-3 rounded-xl border border-white/25 bg-slate-950/35 px-3 py-3">
-              <ol className="space-y-2.5">
-                {(details.length ? details : lines).map((line, lineIndex) => (
-                  <li key={`${key}-${lineIndex}`} className="flex gap-2.5 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold tabular-nums text-slate-100">
-                      {lineIndex + 1}
-                    </span>
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ol>
+            <div className={`flex flex-col gap-3 ${egogram ? 'md:flex-row md:items-start' : ''} ${lead ? 'mt-2' : ''}`}>
+              {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
+              <div className="min-w-0 flex-1 rounded-xl border border-white/25 bg-slate-950/35 px-3 py-3">
+                <ul className="space-y-2.5">
+                  {(details.length ? details : lines).map((line, lineIndex) => (
+                    <li key={`${key}-${lineIndex}`} className="flex gap-2.5 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
+                      <span aria-hidden className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/90" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </ReportInsightBlock>
         );
