@@ -116,23 +116,109 @@ function SectionCard({
 
 const INTERP_TONES: ReportInsightTone[] = ['indigo', 'fuchsia', 'sky', 'violet', 'emerald', 'amber'];
 
+const PLUS243_CHART_FOCUS: Record<string, EgoScaleId | 'peak'> = {
+  '1': 'CP',
+  '2': 'NP',
+  '3': 'A',
+  '4': 'FC',
+  '5': 'AC',
+  '6': 'peak',
+};
+
+function plus243ChartFocusIds(key: string, egogram: EgoOkScaleScore[]): EgoScaleId[] {
+  const focus = PLUS243_CHART_FOCUS[key];
+  if (focus && focus !== 'peak') return [focus];
+  if (!egogram.length) return [];
+  const peak = Math.max(...egogram.map((s) => s.raw));
+  return EGO_SCALE_PATTERN_ORDER.filter((id) => egogram.find((s) => s.id === id)?.raw === peak);
+}
+
+/** 긴 해석을 문장 단위로 나눠 읽기 쉽게 둔다. */
+function plus243ReadableLines(text: string): string[] {
+  return text
+    .split(/\n+/)
+    .flatMap((para) => para.split(/(?<=(?:다|요)\.|[.!?])\s+/))
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function Plus243FocusChart({
+  egogram,
+  focusIds,
+  focusLabel,
+}: {
+  egogram: EgoOkScaleScore[];
+  focusIds: readonly EgoScaleId[];
+  focusLabel: string;
+}) {
+  const focus = new Set(focusIds);
+  const max = 50;
+  return (
+    <div className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-slate-800 shadow-sm">
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex h-44 min-w-0 flex-1 items-end justify-around gap-1.5 sm:gap-3">
+          {EGO_SCALE_PATTERN_ORDER.map((id) => {
+            const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
+            const on = focus.has(id);
+            const height = Math.max(8, Math.round((Math.min(max, Math.max(0, raw)) / max) * 112));
+            return (
+              <div key={id} className="flex min-w-0 flex-1 flex-col items-center">
+                <span className={`mb-1 text-xs font-bold tabular-nums ${on ? 'text-blue-600' : 'text-slate-400'}`}>
+                  {raw}
+                </span>
+                <div className="flex h-28 w-full items-end justify-center">
+                  <div
+                    className={
+                      on
+                        ? 'w-8 rounded-t-md bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.28)] sm:w-9'
+                        : 'w-7 rounded-t-md bg-[#e4e7ee] sm:w-8'
+                    }
+                    style={{ height }}
+                    title={`${id} ${raw}`}
+                  />
+                </div>
+                <span className={`mt-1.5 text-xs font-semibold ${on ? 'text-slate-800' : 'text-slate-400'}`}>{id}</span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="hidden shrink-0 flex-col gap-2 text-xs text-slate-500 sm:flex">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#3d6ef5]" />
+            {focusLabel}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#e4e7ee]" />
+            다른 자아
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function InterpretationArticles({
   sectionOrder,
   sections,
   sectionLabels,
+  egogram,
 }: {
   sectionOrder: readonly string[];
   sections: Record<string, string>;
   sectionLabels: Record<string, string>;
+  egogram?: EgoOkScaleScore[];
   variant?: 'default' | 'pattern-cross';
 }) {
   return (
-    <div className="grid gap-3 xl:grid-cols-2">
+    <div className="grid gap-3">
       {sectionOrder.map((key, index) => {
         const text = sections[key];
         const label = sectionLabels[key] || `섹션 ${key}`;
         if (!text) return null;
         const tone = INTERP_TONES[index % INTERP_TONES.length];
+        const focusIds = egogram ? plus243ChartFocusIds(key, egogram) : [];
+        const focusLabel = key === '6' ? '최고 사용' : '이 블록';
+        const lines = egogram ? plus243ReadableLines(text) : [text];
         return (
           <ReportInsightBlock
             key={key}
@@ -146,9 +232,14 @@ function InterpretationArticles({
               </span>
             }
           >
-            <p className="whitespace-pre-wrap text-xs leading-relaxed text-slate-300 sm:text-sm">
-              {text}
-            </p>
+            {egogram ? (
+              <Plus243FocusChart egogram={egogram} focusIds={focusIds} focusLabel={focusLabel} />
+            ) : null}
+            <div className="space-y-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+              {lines.map((line, lineIndex) => (
+                <p key={`${key}-${lineIndex}`}>{line}</p>
+              ))}
+            </div>
           </ReportInsightBlock>
         );
       })}
@@ -1271,6 +1362,7 @@ export default function EgoOkCounselorReport({
               sectionOrder={plus243SectionOrder}
               sections={plus243Sections.sections}
               sectionLabels={plus243Sections.sectionLabels}
+              egogram={report.egogram}
             />
           </SectionCard>
         ),
