@@ -366,6 +366,18 @@ function Plus243FocusChart({
   );
 }
 
+function plus243NormLabel(text: string): string {
+  return text.replace(/\s+/g, '').replace(/[·:]/g, '');
+}
+
+function plus243ShowItemHeading(groupTitle: string, heading: string, line: string): boolean {
+  const title = plus243NormLabel(groupTitle);
+  const sub = plus243NormLabel(heading);
+  if (!sub || sub === title) return false;
+  if (plus243NormLabel(line).startsWith(sub)) return false;
+  return true;
+}
+
 function InterpretationArticles({
   sectionOrder,
   sections,
@@ -390,24 +402,33 @@ function InterpretationArticles({
         const lead = egogram ? lines[0] : null;
         const details = egogram ? lines.slice(1) : lines;
         const noteGroups = groupPlus243Notes(key, details.length ? details : lines);
-        const notes = (
-          <div className="min-w-0 flex-1 space-y-2">
-            {noteGroups.map((group) => (
-              <section key={`${key}-${group.title}`} className="rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-                <h4 className={`text-xs font-semibold ${PLUS243_HEADING_TONE[group.tone]}`}>{group.title}</h4>
-                <ul className="mt-1.5 space-y-1.5">
-                  {group.items.map((item, lineIndex) => (
-                    <li key={`${key}-${group.title}-${lineIndex}`} className="flex gap-2 text-sm leading-relaxed text-slate-200">
-                      <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
-                      <span>
-                        <span className={`font-semibold ${PLUS243_HEADING_TONE[item.tone]}`}>{item.heading}:</span>{' '}
-                        <Plus243KeyText text={item.line} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+        const noteSections = noteGroups.map((group, groupIndex) => (
+          <section key={`${key}-${group.title}`} className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
+            <h4 className={`text-xs font-semibold ${PLUS243_HEADING_TONE[group.tone]}`}>
+              {groupIndex + 1} {group.title}
+            </h4>
+            <ul className="mt-1.5 space-y-1.5">
+              {group.items.map((item, lineIndex) => {
+                const showHeading = plus243ShowItemHeading(group.title, item.heading, item.line);
+                return (
+                  <li key={`${key}-${group.title}-${lineIndex}`} className="flex gap-2 text-sm leading-relaxed text-slate-200">
+                    <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
+                    <span>
+                      {showHeading ? (
+                        <span className={`font-semibold ${PLUS243_HEADING_TONE[item.tone]}`}>{item.heading}: </span>
+                      ) : null}
+                      <Plus243KeyText text={item.line} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ));
+        const noteGrid = (
+          <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
+            {noteSections}
           </div>
         );
         if (key === '6') {
@@ -423,10 +444,7 @@ function InterpretationArticles({
                   <Plus243KeyText text={lead} />
                 </p>
               ) : null}
-              <div className={`mt-3 flex flex-col gap-3 ${egogram ? 'md:flex-row md:items-start' : ''}`}>
-                {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
-                {notes}
-              </div>
+              <div className="mt-3">{noteGrid}</div>
             </article>
           );
         }
@@ -449,10 +467,7 @@ function InterpretationArticles({
                 <Plus243KeyText text={lead} />
               </p>
             ) : null}
-            <div className={`flex flex-col gap-3 ${egogram ? 'md:flex-row md:items-start' : ''} ${lead ? 'mt-2' : ''}`}>
-              {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
-              {notes}
-            </div>
+            <div className={lead ? 'mt-2' : undefined}>{noteGrid}</div>
           </ReportInsightBlock>
         );
       })}
