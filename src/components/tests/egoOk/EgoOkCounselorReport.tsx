@@ -280,11 +280,13 @@ function Plus243KeyText({ text }: { text: string }) {
 function Plus243FocusChart({
   egogram,
   focusIds,
+  uniform = false,
 }: {
   egogram: EgoOkScaleScore[];
   focusIds: readonly EgoScaleId[];
+  uniform?: boolean;
 }) {
-  const focus = new Set(focusIds);
+  const focus = new Set(uniform ? [] : focusIds);
   const max = 50;
   const plot = 88;
   const band = plus243RecommendedRawRange();
@@ -338,8 +340,8 @@ function Plus243FocusChart({
                   />
                   <div
                     className={
-                      scale.on
-                        ? 'relative z-[1] w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.22)]'
+                      uniform || scale.on
+                        ? 'relative z-[1] w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.18)]'
                         : 'relative z-[1] w-8 rounded-t-lg bg-[#e7ebf2]'
                     }
                     style={{ height }}
@@ -431,16 +433,17 @@ function InterpretationArticles({
         const noteGrid = (
           <div className="flex flex-col items-start gap-3 md:flex-row">
             {egogram ? (
-              <div className="flex w-[16.75rem] max-w-full shrink-0 flex-col items-start gap-1.5">
+              <div className="flex w-[16.75rem] max-w-full shrink-0 flex-col items-center gap-2">
+                <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform={key === '6'} />
                 {key === '6' && pattern243Plus ? (
                   <Pattern243PlusCode
                     plus={pattern243Plus}
-                    className="text-base font-bold text-white"
+                    className="text-3xl font-bold tracking-wide text-white"
                     colorLetterByStage
                     exponentOnDarkPanel
+                    exponentSize="md"
                   />
                 ) : null}
-                <Plus243FocusChart egogram={egogram} focusIds={focusIds} />
               </div>
             ) : null}
             <div className="grid min-w-0 w-full flex-1 grid-cols-1 items-start gap-3 xl:grid-cols-2">
