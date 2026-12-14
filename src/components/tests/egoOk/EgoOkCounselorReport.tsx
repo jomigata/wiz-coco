@@ -145,53 +145,39 @@ function plus243ReadableLines(text: string): string[] {
 function Plus243FocusChart({
   egogram,
   focusIds,
-  focusLabel,
 }: {
   egogram: EgoOkScaleScore[];
   focusIds: readonly EgoScaleId[];
-  focusLabel: string;
 }) {
   const focus = new Set(focusIds);
   const max = 50;
   return (
-    <div className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-slate-800 shadow-sm">
-      <div className="flex items-end justify-between gap-3">
-        <div className="flex h-44 min-w-0 flex-1 items-end justify-around gap-1.5 sm:gap-3">
-          {EGO_SCALE_PATTERN_ORDER.map((id) => {
-            const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
-            const on = focus.has(id);
-            const height = Math.max(8, Math.round((Math.min(max, Math.max(0, raw)) / max) * 112));
-            return (
-              <div key={id} className="flex min-w-0 flex-1 flex-col items-center">
-                <span className={`mb-1 text-xs font-bold tabular-nums ${on ? 'text-blue-600' : 'text-slate-400'}`}>
-                  {raw}
-                </span>
-                <div className="flex h-28 w-full items-end justify-center">
-                  <div
-                    className={
-                      on
-                        ? 'w-8 rounded-t-md bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.28)] sm:w-9'
-                        : 'w-7 rounded-t-md bg-[#e4e7ee] sm:w-8'
-                    }
-                    style={{ height }}
-                    title={`${id} ${raw}`}
-                  />
-                </div>
-                <span className={`mt-1.5 text-xs font-semibold ${on ? 'text-slate-800' : 'text-slate-400'}`}>{id}</span>
+    <div className="mt-2 w-[16.75rem] max-w-full rounded-2xl border border-white bg-white px-3 pb-2.5 pt-3 text-slate-800 shadow-sm">
+      <div className="flex h-[9.25rem] items-end justify-between">
+        {EGO_SCALE_PATTERN_ORDER.map((id) => {
+          const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
+          const on = focus.has(id);
+          const height = Math.max(12, Math.round((Math.min(max, Math.max(0, raw)) / max) * 88));
+          return (
+            <div key={id} className="flex w-10 shrink-0 flex-col items-center">
+              <span className={`mb-1.5 text-[13px] font-bold tabular-nums ${on ? 'text-[#3d6ef5]' : 'text-slate-400'}`}>
+                {raw}
+              </span>
+              <div className="flex h-[5.5rem] items-end justify-center">
+                <div
+                  className={
+                    on
+                      ? 'w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.22)]'
+                      : 'w-8 rounded-t-lg bg-[#e4e7ee]'
+                  }
+                  style={{ height }}
+                  title={`${id} ${raw}`}
+                />
               </div>
-            );
-          })}
-        </div>
-        <div className="hidden shrink-0 flex-col gap-2 text-xs text-slate-500 sm:flex">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#3d6ef5]" />
-            {focusLabel}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#e4e7ee]" />
-            다른 자아
-          </span>
-        </div>
+              <span className={`mt-1.5 text-xs font-bold ${on ? 'text-slate-800' : 'text-slate-400'}`}>{id}</span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -217,8 +203,9 @@ function InterpretationArticles({
         if (!text) return null;
         const tone = INTERP_TONES[index % INTERP_TONES.length];
         const focusIds = egogram ? plus243ChartFocusIds(key, egogram) : [];
-        const focusLabel = key === '6' ? '최고 사용' : '이 블록';
         const lines = egogram ? plus243ReadableLines(text) : [text];
+        const lead = egogram ? lines[0] : null;
+        const details = egogram ? lines.slice(1) : lines;
         return (
           <ReportInsightBlock
             key={key}
@@ -232,13 +219,21 @@ function InterpretationArticles({
               </span>
             }
           >
-            {egogram ? (
-              <Plus243FocusChart egogram={egogram} focusIds={focusIds} focusLabel={focusLabel} />
+            {lead ? (
+              <p className="text-sm font-semibold leading-relaxed text-white sm:text-base">{lead}</p>
             ) : null}
-            <div className="space-y-2 text-sm leading-relaxed text-slate-200 sm:text-base">
-              {lines.map((line, lineIndex) => (
-                <p key={`${key}-${lineIndex}`}>{line}</p>
-              ))}
+            {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
+            <div className="mt-3 rounded-xl border border-white/25 bg-slate-950/35 px-3 py-3">
+              <ol className="space-y-2.5">
+                {(details.length ? details : lines).map((line, lineIndex) => (
+                  <li key={`${key}-${lineIndex}`} className="flex gap-2.5 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold tabular-nums text-slate-100">
+                      {lineIndex + 1}
+                    </span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </ReportInsightBlock>
         );
