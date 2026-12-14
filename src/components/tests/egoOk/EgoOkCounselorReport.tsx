@@ -177,8 +177,8 @@ const PLUS243_HEADING_TONE: Record<Plus243NoteTone, string> = {
 
 function plus243GroupTitle(key: string, heading: string, line: string, mode: 'overview' | 'high' | 'low'): string {
   if (key !== '6') return heading;
-  if (mode === 'high' || line.includes('최고 쪽')) return '최고 쪽 안내';
-  if (mode === 'low' || line.includes('최저 쪽')) return '최저 쪽 안내';
+  if (mode === 'high' || line.includes('최고 사용 에너지 안내') || line.includes('최고 쪽')) return '최고 사용 에너지 안내';
+  if (mode === 'low' || line.includes('최저 사용 에너지 안내') || line.includes('최저 쪽')) return '최저 사용 에너지 안내';
   if (heading === '최고 사용' || heading === '최저 사용' || heading === '에너지 방향') return '사용 에너지';
   if (heading === '정리' || heading === '성인 자아') return '조절 방향';
   return heading;
@@ -195,9 +195,9 @@ function groupPlus243Notes(key: string, lines: string[]) {
     if (/^CP \d/.test(line) || line.startsWith('CP와')) mode = 'pair-cp';
     if (/^FC \d/.test(line) || line.startsWith('FC와')) mode = 'pair-fc';
     if (line.includes('정리하면')) mode = 'balance';
-    if (line.includes('최고 쪽')) mode = 'high';
-    if (line.includes('최저 쪽')) mode = 'low';
-    if (line.includes('단계 안내:') && line.trim().endsWith('단계 안내:')) continue;
+    if (line.includes('최고 사용 에너지 안내') || line.includes('최고 쪽')) mode = 'high';
+    if (line.includes('최저 사용 에너지 안내') || line.includes('최저 쪽')) mode = 'low';
+    if ((line.includes('단계 안내:') || line.includes('사용 에너지 안내:')) && /안내:$/.test(line.trim())) continue;
     const heading =
       mode === 'pair-cp'
         ? 'CP·NP'
@@ -383,11 +383,13 @@ function InterpretationArticles({
   sections,
   sectionLabels,
   egogram,
+  pattern243Plus,
 }: {
   sectionOrder: readonly string[];
   sections: Record<string, string>;
   sectionLabels: Record<string, string>;
   egogram?: EgoOkScaleScore[];
+  pattern243Plus?: Pattern243Plus;
   variant?: 'default' | 'pattern-cross';
 }) {
   return (
@@ -399,13 +401,14 @@ function InterpretationArticles({
         const tone = INTERP_TONES[index % INTERP_TONES.length];
         const focusIds = egogram ? plus243ChartFocusIds(key, egogram) : [];
         const lines = egogram ? plus243ReadableLines(text) : [text];
-        const lead = egogram ? lines[0] : null;
-        const details = egogram ? lines.slice(1) : lines;
+        const lead = key === '6' ? null : egogram ? lines[0] : null;
+        const details = key === '6' ? lines : egogram ? lines.slice(1) : lines;
         const noteGroups = groupPlus243Notes(key, details.length ? details : lines);
+        const noteTitleColors = ['text-sky-200', 'text-violet-200', 'text-amber-200', 'text-emerald-200', 'text-rose-200', 'text-cyan-200'];
         const noteSections = noteGroups.map((group, groupIndex) => (
           <section key={`${key}-${group.title}`} className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-            <h4 className={`text-xs font-semibold ${PLUS243_HEADING_TONE[group.tone]}`}>
-              {groupIndex + 1} {group.title}
+            <h4 className={`text-xs font-semibold ${key === '6' ? noteTitleColors[groupIndex % noteTitleColors.length] : PLUS243_HEADING_TONE[group.tone]}`}>
+              {key === '6' ? `${groupIndex + 1} ${group.title}` : group.title}
             </h4>
             <ul className="mt-1.5 space-y-1.5">
               {group.items.map((item, lineIndex) => {
@@ -427,7 +430,19 @@ function InterpretationArticles({
         ));
         const noteGrid = (
           <div className="flex flex-col items-start gap-3 md:flex-row">
-            {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
+            {egogram ? (
+              <div className="flex w-[16.75rem] max-w-full shrink-0 flex-col items-start gap-1.5">
+                {key === '6' && pattern243Plus ? (
+                  <Pattern243PlusCode
+                    plus={pattern243Plus}
+                    className="text-base font-bold text-white"
+                    colorLetterByStage
+                    exponentOnDarkPanel
+                  />
+                ) : null}
+                <Plus243FocusChart egogram={egogram} focusIds={focusIds} />
+              </div>
+            ) : null}
             <div className="grid min-w-0 w-full flex-1 grid-cols-1 items-start gap-3 xl:grid-cols-2">
               {noteSections}
             </div>
@@ -1587,12 +1602,13 @@ export default function EgoOkCounselorReport({
         label: '243+ Plus 해석',
         short: '243+',
         panel: (
-          <SectionCard compact title="243+Plus 종합 해석" subtitle={`9단계 A9~C1 · ${chartGender ?? '성별 미입력'}`}>
+          <SectionCard compact title="243+Plus 종합 해석">
             <InterpretationArticles
               sectionOrder={plus243SectionOrder}
               sections={plus243Sections.sections}
               sectionLabels={plus243Sections.sectionLabels}
               egogram={report.egogram}
+              pattern243Plus={report.pattern243Plus}
             />
           </SectionCard>
         ),
