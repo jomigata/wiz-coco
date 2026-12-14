@@ -438,7 +438,8 @@ function InterpretationArticles({
                 {key === '6' && pattern243Plus ? (
                   <Pattern243PlusCode
                     plus={pattern243Plus}
-                    className="text-6xl font-bold tracking-wide text-white"
+                    className="text-[28px] font-bold tracking-wide text-white"
+                    letterClassName="!text-[28px] font-bold leading-none"
                     colorLetterByStage
                     exponentOnDarkPanel
                     exponentSize="lg"
