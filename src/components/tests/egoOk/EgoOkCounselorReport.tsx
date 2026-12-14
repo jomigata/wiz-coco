@@ -426,9 +426,11 @@ function InterpretationArticles({
           </section>
         ));
         const noteGrid = (
-          <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="flex flex-col items-start gap-3 md:flex-row">
             {egogram ? <Plus243FocusChart egogram={egogram} focusIds={focusIds} /> : null}
-            {noteSections}
+            <div className="grid min-w-0 w-full flex-1 grid-cols-1 items-start gap-3 xl:grid-cols-2">
+              {noteSections}
+            </div>
           </div>
         );
         if (key === '6') {
