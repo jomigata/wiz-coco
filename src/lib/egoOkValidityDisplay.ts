@@ -287,8 +287,7 @@ function imcEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBlock
     parts: is99
       ? [
           { text: '반응 성실도(IMC)는 일상·현실에 흔한 경험을 지나치게 부정했는지 봅니다. ' },
-          { text: '3점 이하', tone: 'accent' },
-          { text: '가 ' },
+          { text: '낮은 쪽으로 답한 곳이 ' },
           { text: '2곳 이상', tone: 'accent' },
           { text: '이면 무효, ' },
           { text: '1곳', tone: 'accent' },
@@ -343,19 +342,16 @@ function lieEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBlock
     parts: is99
       ? [
           { text: '사회적 바람직성(L)은 흔한 감정·경험을 없다고 한 정도를 봅니다. ' },
-          { text: '2점 이하', tone: 'accent' },
-          { text: '가 ' },
+          { text: '낮은 쪽으로 답한 곳이 ' },
           { text: '2곳 이상', tone: 'accent' },
           { text: '이면 도덕적 포장으로 보아 ' },
           { text: '주의', tone: 'warn' },
           { text: ' 판정을 씁니다.' },
         ]
       : [
-          { text: '바람직하게 보이려 한 정도를 문항 합산 점수로 봅니다. 원점수가 최대 대비 ' },
-          { text: '60% 이상', tone: 'accent' },
-          { text: '이면 주의, ' },
-          { text: '80% 이상', tone: 'accent' },
-          { text: '이면 무효로 봅니다.' },
+          { text: '바람직하게 보이려 한 정도를 문항 합산으로 봅니다. ' },
+          { text: '합산이 높을수록', tone: 'accent' },
+          { text: ' 주의·무효 쪽으로 판정합니다.' },
         ],
   };
   const scope: ValidityScaleEvidenceBlock = {
@@ -408,19 +404,16 @@ function infreqEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBl
     parts: is99
       ? [
           { text: '비전형 왜곡(F)은 현실과 동떨어진 과장·동의가 있는지 봅니다. ' },
-          { text: '3점 이상', tone: 'accent' },
-          { text: '이 ' },
+          { text: '높은 쪽으로 답한 곳이 ' },
           { text: '2곳 이상', tone: 'accent' },
           { text: '이면 무효, ' },
           { text: '1곳', tone: 'accent' },
           { text: '이면 주의로 봅니다.' },
         ]
       : [
-          { text: '드문·과장 반응 정도를 문항 합산으로 봅니다. 원점수가 최대 대비 ' },
-          { text: '40% 이상', tone: 'accent' },
-          { text: '이면 주의, ' },
-          { text: '60% 이상', tone: 'accent' },
-          { text: '이면 무효로 봅니다.' },
+          { text: '드문·과장 반응 정도를 문항 합산으로 봅니다. ' },
+          { text: '합산이 높을수록', tone: 'accent' },
+          { text: ' 주의·무효 쪽으로 판정합니다.' },
         ],
   };
   const scope: ValidityScaleEvidenceBlock = {
@@ -469,8 +462,8 @@ function vrinEvidence(validity: EgoOkValidityProfile): ValidityScaleEvidenceBloc
     heading: '채점 기준',
     parts: [
       { text: '성격·태도가 서로 반대인 문항 쌍에서, 양쪽 모두 ' },
-      { text: '4점 이상', tone: 'accent' },
-      { text: '으로 강하게 답하면 한 쌍을 불일치로 봅니다. 불일치가 ' },
+      { text: '강하게', tone: 'accent' },
+      { text: ' 답하면 한 쌍을 불일치로 봅니다. 불일치가 ' },
       { text: '3쌍 이상', tone: 'accent' },
       { text: '이면 무효, ' },
       { text: '1~2쌍', tone: 'accent' },
@@ -522,6 +515,15 @@ const EVIDENCE_BUILDERS: Record<ValidityScaleId, (v: EgoOkValidityProfile) => Va
   infreq: infreqEvidence,
   vrin: vrinEvidence,
 };
+
+/** 지표별 요약 「이번 결과」칸 — 상세보기의 채점 기준(점수 숫자 설명 제외) */
+export function validityScoringCriteriaParts(
+  id: ValidityScaleId,
+  validity: EgoOkValidityProfile,
+): ValidityEvidencePart[] {
+  const criteria = EVIDENCE_BUILDERS[id](validity).find((block) => block.heading === '채점 기준');
+  return criteria?.parts ?? [];
+}
 
 export function buildValidityScaleDisplayRows(validity: EgoOkValidityProfile): ValidityScaleDisplayRow[] {
   const ids: ValidityScaleId[] = ['imc', 'lie', 'infreq', 'vrin'];

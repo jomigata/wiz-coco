@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import EgoOkValidityTabChart from '@/components/tests/egoOk/EgoOkValidityTabChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
@@ -8,10 +7,9 @@ import {
   VALIDITY_STATUS_APPLICATION_ITEMS,
   validityOverallBlurb,
   VALIDITY_ANY_INVALID_RETEST_NOTICE,
+  validityScoringCriteriaParts,
   type ValidityEvidencePart,
   type ValidityEvidenceTone,
-  type ValidityScaleEvidenceBlock,
-  type ValidityScaleId,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
 import {
@@ -52,9 +50,10 @@ function evidencePartClass(tone?: ValidityEvidenceTone): string {
   }
 }
 
-function EvidenceSentence({ parts }: { parts: ValidityEvidencePart[] }) {
+function CriteriaSentence({ parts }: { parts: ValidityEvidencePart[] }) {
   return (
-    <p className="[word-break:keep-all] text-slate-300">
+    <p className="[word-break:keep-all] text-slate-200">
+      <span className="font-semibold text-slate-200">채점 기준 · </span>
       {parts.map((part, index) => (
         <span key={`${index}-${part.text}`} className={evidencePartClass(part.tone)}>
           {part.text}
@@ -64,42 +63,13 @@ function EvidenceSentence({ parts }: { parts: ValidityEvidencePart[] }) {
   );
 }
 
-function ValidityEvidencePanel({
-  blocks,
-  'aria-label': ariaLabel,
-}: {
-  blocks: ValidityScaleEvidenceBlock[];
-  'aria-label'?: string;
-}) {
-  return (
-    <div
-      className="rounded-lg border border-sky-400/25 bg-sky-950/35 px-3 py-2.5 text-sm leading-relaxed ring-1 ring-sky-400/20 sm:text-base"
-      role="region"
-      aria-label={ariaLabel}
-    >
-      <p className="mb-2 font-semibold text-sky-200">상세보기</p>
-      <div className="space-y-2.5">
-        {blocks.map((block, index) => (
-          <div key={`${index}-${block.heading}`}>
-            <p className="mb-0.5 text-sm font-semibold text-violet-200/95 sm:text-base">
-              <span className="tabular-nums text-violet-300/80">{index + 1}.</span> {block.heading}
-            </p>
-            <EvidenceSentence parts={block.parts} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
-  const [detailId, setDetailId] = useState<ValidityScaleId | null>(null);
 
   return (
     <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
       {rows.map((row) => {
-        const open = detailId === row.id;
+        const criteriaParts = validityScoringCriteriaParts(row.id, validity);
         return (
           <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
             <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
@@ -113,22 +83,8 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
             <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed sm:text-base">
               <p className="text-slate-200">{row.purpose}</p>
               <div className="rounded-lg bg-white/[0.12] px-2.5 py-2.5 text-slate-200 ring-1 ring-white/15">
-                <p className="[word-break:keep-all]">
-                  <span className="font-semibold text-slate-200">이번 결과 · </span>
-                  {row.resultDetail}
-                </p>
-                <button
-                  type="button"
-                  className="mt-1.5 text-left text-sm font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline sm:text-base"
-                  aria-expanded={open}
-                  onClick={() => setDetailId(open ? null : row.id)}
-                >
-                  상세보기 {open ? '▲' : '▼'}
-                </button>
+                <CriteriaSentence parts={criteriaParts} />
               </div>
-              {open ? (
-                <ValidityEvidencePanel blocks={row.evidence} aria-label={`${row.shortLabel} 상세보기`} />
-              ) : null}
             </div>
           </li>
         );
@@ -160,8 +116,8 @@ function ValidityStatusApplicationGuide() {
 
 const VALIDITY_RESULT_TITLE = '타당도 결과';
 
-/** 타당도 탭은 리포트 패널 너비를 그대로 쓴다. */
-const VALIDITY_TAB_CENTER_SHELL = 'w-full max-w-none';
+/** 첨부 스크린샷(753px) 기준 최대 폭 · 넓은 화면은 중앙 정렬 */
+const VALIDITY_TAB_CENTER_SHELL = 'mx-auto w-full max-w-[753px]';
 
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   const chartColumnClass =

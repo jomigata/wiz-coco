@@ -79,4 +79,16 @@ describe('buildValidityScaleDisplayRows', () => {
     const lieScope = lie?.evidence.find((block) => block.heading === '검사 구성');
     expect(lieScope?.parts.some((p) => p.text.includes('L'))).toBe(true);
   });
+
+  it('scoring criteria omit Likert score number wording', () => {
+    const rows = buildValidityScaleDisplayRows(allNormal);
+    for (const row of rows) {
+      const criteria = row.evidence.find((block) => block.heading === '채점 기준');
+      const text = (criteria?.parts ?? []).map((p) => p.text).join('');
+      expect(text.length).toBeGreaterThan(10);
+      expect(text).not.toMatch(/\d+\s*점/);
+      expect(text).not.toMatch(/\d+%/);
+      expect(text).not.toContain('원점수');
+    }
+  });
 });
