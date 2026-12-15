@@ -68,8 +68,8 @@ export function Plus243FocusChart({
                   <div
                     className={
                       uniform || scale.on
-                        ? 'relative z-[1] w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff]/90 to-[#3d6ef5]/90 shadow-[0_8px_16px_rgba(61,110,245,0.18)]'
-                        : 'relative z-[1] w-8 rounded-t-lg bg-[#e7ebf2]/85'
+                        ? 'relative z-[1] w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.18)]'
+                        : 'relative z-[1] w-8 rounded-t-lg bg-[#e7ebf2]'
                     }
                     style={{ height }}
                     title={`${scale.id} ${scale.tier.label} ${scale.raw}`}
@@ -81,10 +81,25 @@ export function Plus243FocusChart({
         </div>
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 z-[2] rounded-sm border-2 border-dashed border-orange-500 bg-orange-500/25 mix-blend-multiply"
+          className="pointer-events-none absolute inset-x-0 z-[2]"
           style={{ bottom: low, height: `calc(${high} - ${low})` }}
           title={`권장 구간 ${band.min}~${band.max}`}
-        />
+        >
+          <svg className="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" role="presentation">
+            <rect
+              x="0.75"
+              y="0.75"
+              width="98.5"
+              height="98.5"
+              rx="3"
+              fill="rgba(249, 115, 22, 0.055)"
+              stroke="rgba(249, 115, 22, 0.42)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              strokeDasharray="3 4"
+            />
+          </svg>
+        </div>
       </div>
       <div className="mt-1.5 flex justify-between">
         {scales.map((scale) => (
