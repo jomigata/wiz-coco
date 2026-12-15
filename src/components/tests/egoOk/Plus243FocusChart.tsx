@@ -57,7 +57,7 @@ export function Plus243FocusChart({
       <div className="relative mt-1.5 h-[5.5rem]">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 rounded-sm border-2 border-dashed border-red-500 bg-red-500/[0.07]"
+          className="pointer-events-none absolute inset-x-0 rounded-sm border-2 border-dashed border-orange-500 bg-orange-500/[0.08]"
           style={{ bottom: low, height: `calc(${high} - ${low})` }}
           title={`권장 구간 ${band.min}~${band.max}`}
         />
