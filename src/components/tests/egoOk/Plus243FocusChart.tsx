@@ -11,7 +11,6 @@ import {
   PLUS243_EGO_PATTERN_BG,
   Plus243LetterStageGlyph,
 } from '@/components/tests/egoOk/Plus243Display';
-import { plus243StageDigitColorOnLight } from '@/lib/egogram243Plus';
 
 /** 밝은 차트 카드 바로 아래 — 열 맞춤 알파벳 칸 */
 export function Plus243ChartPatternAlphabetStrip({
@@ -31,7 +30,7 @@ export function Plus243ChartPatternAlphabetStrip({
         {scales.map((scale) => (
           <div
             key={scale.id}
-            className="grid shrink-0 place-items-center overflow-hidden rounded-sm shadow-sm"
+            className="grid shrink-0 place-items-end overflow-hidden rounded-sm pb-[3px] shadow-sm"
             style={{
               width: cell,
               height: cell,
@@ -84,24 +83,9 @@ export function Plus243FocusChart({
           <div key={`${scale.id}-score`} className="flex w-10 shrink-0 flex-col items-center">
             <span
               className={`text-[13px] font-bold tabular-nums leading-none ${scale.on ? 'text-[#1d4ed8]' : 'text-slate-800'}`}
+              title={scale.tier.label}
             >
               {scale.raw}
-            </span>
-            <span
-              className="mt-1 inline-flex items-center justify-center rounded-md border border-slate-500/35 bg-white px-1 py-0.5 shadow-sm"
-              title={scale.tier.label}
-              style={{ borderColor: `${plus243StageDigitColorOnLight(scale.tier.stage)}55` }}
-            >
-              <span className="text-[12px] font-bold text-slate-600">(</span>
-              <Plus243LetterStageGlyph
-                tier={scale.tier}
-                colorLetterByStage
-                onLightPanel
-                exponentSize="md"
-                className="text-[15px]"
-                letterClassName="!text-[15px] font-bold leading-none"
-              />
-              <span className="text-[12px] font-bold text-slate-600">)</span>
             </span>
           </div>
         ))}
