@@ -333,15 +333,21 @@ function EgogramLinkageTable({
                       <LinkageBodyText text={row.now} caution={row.nowCaution} />
                     </p>
                   </div>
-                  {row.ifSelfRises ? (
-                    <p className="border-t border-white/10 pt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
-                      <LinkageShiftSentence text={row.ifSelfRises} caution={row.ifSelfRisesCaution} />
-                    </p>
-                  ) : null}
-                  {row.ifSelfFalls ? (
-                    <p className="border-t border-white/10 pt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
-                      <LinkageShiftSentence text={row.ifSelfFalls} caution={row.ifSelfFallsCaution} />
-                    </p>
+                  {row.ifSelfRises || row.ifSelfFalls ? (
+                    <div className="grid gap-3 border-t border-white/10 pt-2 md:grid-cols-2 md:gap-4">
+                      {row.ifSelfRises ? (
+                        <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
+                          <LinkageShiftSentence text={row.ifSelfRises} caution={row.ifSelfRisesCaution} />
+                        </p>
+                      ) : (
+                        <span className="hidden md:block" aria-hidden />
+                      )}
+                      {row.ifSelfFalls ? (
+                        <p className="text-sm leading-relaxed text-slate-200 sm:text-base md:border-l md:border-white/10 md:pl-4">
+                          <LinkageShiftSentence text={row.ifSelfFalls} caution={row.ifSelfFallsCaution} />
+                        </p>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               </td>
