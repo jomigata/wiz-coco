@@ -295,6 +295,8 @@ export type EgogramLinkageRow = {
   now: string;
   ifSelfRises: string;
   ifSelfFalls: string;
+  /** 현재 설명에 주의·관심 포인트가 있는지 */
+  nowCaution: boolean;
   /** 상승 가정 설명에 주의·관심 포인트가 있는지 */
   ifSelfRisesCaution: boolean;
   /** 하강 가정 설명에 주의·관심 포인트가 있는지 */
@@ -502,6 +504,7 @@ function buildEgogramLinkageRows(
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage),
       ifSelfRises: `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}`,
       ifSelfFalls: `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
+      nowCaution: linkageStagesNeedAttention(selfStage, peer.stage),
       ifSelfRisesCaution: linkageStagesNeedAttention(upStage, peer.stage),
       ifSelfFallsCaution: linkageStagesNeedAttention(downStage, peer.stage),
     });

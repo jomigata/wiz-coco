@@ -170,7 +170,40 @@ function LinkageStageWithMeter({
 
 const LINKAGE_STAGE_GREEN = '#4ade80';
 
-function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
+/** 연계 설명에서 주의·관심에 해당하는 표현만 빨간색으로 표시 */
+const LINKAGE_ATTENTION_TOKEN =
+  /(부정적인 특성|부정적인 쪽|위축된 상태|위축되어|위축|영향을 더 받기 쉽습니다|영향을 받기 쉽습니다|영향도 받기 쉽습니다|영향을 주려 합니다|영향을 주려 하지만|영향을 받아|과해질 수 있습니다|스며들 수 있습니다|옮겨갈 수 있습니다|바뀌어 있습니다)/g;
+
+const LINKAGE_ATTENTION_PHRASE =
+  /^(부정적인 특성|부정적인 쪽|위축된 상태|위축되어|위축|영향을 더 받기 쉽습니다|영향을 받기 쉽습니다|영향도 받기 쉽습니다|영향을 주려 합니다|영향을 주려 하지만|영향을 받아|과해질 수 있습니다|스며들 수 있습니다|옮겨갈 수 있습니다|바뀌어 있습니다)$/;
+
+function LinkageBodyText({ text, caution }: { text: string; caution?: boolean }) {
+  if (!caution) return <RichEgogramText text={text} />;
+  const parts = text.split(LINKAGE_ATTENTION_TOKEN);
+  return (
+    <>
+      {parts.map((part, index) =>
+        LINKAGE_ATTENTION_PHRASE.test(part) ? (
+          <span key={`${index}-${part}`} className="font-semibold text-red-400">
+            {part}
+          </span>
+        ) : (
+          <RichEgogramText key={`${index}-${part}`} text={part} />
+        ),
+      )}
+    </>
+  );
+}
+
+function LinkageStageTint({
+  text,
+  lead,
+  caution,
+}: {
+  text: string;
+  lead?: boolean;
+  caution?: boolean;
+}) {
   const parts = text.split(/(\d+단계)/);
   return (
     <span className={lead ? 'font-semibold text-sky-200' : undefined}>
@@ -182,7 +215,7 @@ function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
         ) : lead ? (
           <span key={`${index}-${part}`}>{part}</span>
         ) : (
-          <RichEgogramText key={`${index}-${part}`} text={part} />
+          <LinkageBodyText key={`${index}-${part}`} text={part} caution={caution} />
         ),
       )}
     </span>
@@ -190,7 +223,7 @@ function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
 }
 
 /** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 녹색으로 눈에 띄게 한다.
- *  주의·관심 포인트가 있으면 ①·② 원숫자만 빨간색으로 표시한다. */
+ *  주의·관심 문장에서는 해당 단어만 빨간색으로 표시한다. */
 function LinkageShiftSentence({ text, caution }: { text: string; caution?: boolean }) {
   const markerMatch = text.match(/^([①②③④⑤⑥⑦⑧⑨⑩])\s*/);
   const marker = markerMatch?.[1] ?? '';
@@ -200,16 +233,14 @@ function LinkageShiftSentence({ text, caution }: { text: string; caution?: boole
     cut > 0 && cut <= 36 ? (
       <>
         <LinkageStageTint text={body.slice(0, cut + 1)} lead />{' '}
-        <LinkageStageTint text={body.slice(cut + 2)} />
+        <LinkageStageTint text={body.slice(cut + 2)} caution={caution} />
       </>
     ) : (
-      <LinkageStageTint text={body} />
+      <LinkageStageTint text={body} caution={caution} />
     );
   return (
     <>
-      {marker ? (
-        <span className={caution ? 'font-semibold text-red-400' : undefined}>{marker} </span>
-      ) : null}
+      {marker ? <span>{marker} </span> : null}
       {bodyNodes}
     </>
   );
@@ -258,7 +289,7 @@ function EgogramLinkageTable({
                   <div>
                     <p className="text-sm font-semibold tracking-wide text-sky-300 sm:text-base">현재</p>
                     <p className="mt-0.5 text-sm leading-relaxed text-slate-200 sm:text-base">
-                      <RichEgogramText text={row.now} />
+                      <LinkageBodyText text={row.now} caution={row.nowCaution} />
                     </p>
                   </div>
                   {row.ifSelfRises ? (
