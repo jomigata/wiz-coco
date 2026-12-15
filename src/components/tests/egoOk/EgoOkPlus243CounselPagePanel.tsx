@@ -89,7 +89,7 @@ export default function EgoOkPlus243CounselPagePanel({
         <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-100/80">패턴 요약</p>
         <h3 className="mt-1 text-lg font-semibold text-white sm:text-xl">243+ 패턴 종합 평가 · {page.formLabel}</h3>
         <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="flex w-full shrink-0 flex-col items-center gap-0 lg:w-auto">
+          <div className="flex w-full shrink-0 flex-col items-center gap-2.5 lg:w-auto">
             <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
             <Plus243ChartPatternAlphabetStrip egogram={egogram} />
           </div>

@@ -25,12 +25,12 @@ export function Plus243ChartPatternAlphabetStrip({
   /** 막대 열(w-10) 대비 70% 정사각, 칸 간 1px */
   const cell = '1.75rem';
   return (
-    <div className="mt-1 flex w-[16.75rem] max-w-full justify-center">
+    <div className="flex w-[16.75rem] max-w-full justify-center">
       <div className="inline-flex gap-px">
         {scales.map((scale) => (
           <div
             key={scale.id}
-            className="grid shrink-0 place-items-center overflow-hidden rounded-sm shadow-sm"
+            className="flex shrink-0 items-center justify-center overflow-hidden rounded-sm shadow-sm"
             style={{
               width: cell,
               height: cell,
@@ -39,11 +39,12 @@ export function Plus243ChartPatternAlphabetStrip({
             title={`${scale.id} ${scale.tier.label}`}
           >
             <div
-              className="flex max-h-full max-w-full items-center justify-center leading-none"
-              style={{ fontSize: 'calc(1.75rem * 0.78)' }}
+              className="flex max-h-full max-w-full items-center justify-center leading-none pt-[3px] pb-[2px]"
+              style={{ fontSize: 'calc(1.75rem * 0.76)' }}
             >
               <Plus243LetterStageGlyph
                 tier={scale.tier}
+                className="translate-y-px"
                 letterAlign="center"
                 exponentSize="lg"
                 exponentColor="#ffffff"
