@@ -68,6 +68,13 @@ export function plus243StageDigitColor(stage: Plus243Stage): string {
   return '#f472b6';
 }
 
+/** 밝은 차트·카드 위 단계 글자 (대비 강화) */
+export function plus243StageDigitColorOnLight(stage: Plus243Stage): string {
+  if (stage <= 3) return '#0369a1';
+  if (stage <= 6) return '#047857';
+  return '#be185d';
+}
+
 /** 243+ 지수: 1·4·8 → −, 2·5·7 → ○, 3·6·9 → + */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 

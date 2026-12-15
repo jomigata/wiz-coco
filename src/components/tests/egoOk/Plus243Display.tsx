@@ -1,13 +1,16 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_SCALE_PATTERN_ORDER,
   PLUS243_EXPONENT_MINUS_COLOR,
   PLUS243_EXPONENT_PLUS_COLOR,
   PLUS243_EXPONENT_STROKE_PX,
   plus243StageDigitColor,
+  plus243StageDigitColorOnLight,
   plus243StageExponentGlyph,
+  rawScoreToPlus243Tier,
   type Pattern243Plus,
   type Plus243ScaleEntry,
   type Plus243Stage,
@@ -36,6 +39,23 @@ export type Plus243ExponentSize = 'sm' | 'md' | 'lg';
  * CP·NP·A·FC·AC 다섯 글자 간격 — 이고-오케이 그램 하단 243+ 칩과 동일 (타당도 탭·전체 결과 그래프 푸터).
  */
 export const PLUS243_CODE_LETTER_GAP_CLASS = 'gap-px';
+
+/** CP·NP·A·FC·AC 라벨 색 (어두운 패널 기본) */
+export const PLUS243_EGO_ID_COLOR: Record<EgoScaleId, string> = {
+  CP: '#fb7185',
+  NP: '#34d399',
+  A: '#7dd3fc',
+  FC: '#fbbf24',
+  AC: '#c4b5fd',
+};
+
+export const PLUS243_EGO_ID_COLOR_ON_LIGHT: Record<EgoScaleId, string> = {
+  CP: '#be123c',
+  NP: '#047857',
+  A: '#0369a1',
+  FC: '#b45309',
+  AC: '#6d28d9',
+};
 
 /** − / ○ / + 공통 — 글자 우측 상단 지수 슬롯 (○ 기준 정렬) */
 function exponentSupSlotStyle(size: Plus243ExponentSize): CSSProperties {
@@ -133,6 +153,7 @@ export function Plus243LetterStageGlyph({
   exponentSize = 'sm',
   colorLetterByStage = false,
   exponentOnDarkPanel = false,
+  onLightPanel = false,
   exponentColor,
 }: {
   tier: Plus243Tier;
@@ -141,23 +162,30 @@ export function Plus243LetterStageGlyph({
   exponentSize?: Plus243ExponentSize;
   colorLetterByStage?: boolean;
   exponentOnDarkPanel?: boolean;
+  /** 밝은 회색 차트 등 — 단계색·지수 대비 강화 */
+  onLightPanel?: boolean;
   /** 지수 색. 없으면 글자 단계색(colorLetterByStage)과 맞춤 */
   exponentColor?: string;
 }) {
   const letter = tier.letter;
   const stage = tier.stage;
-  const letterColor = colorLetterByStage ? plus243StageDigitColor(stage) : undefined;
+  const letterColor = colorLetterByStage
+    ? onLightPanel
+      ? plus243StageDigitColorOnLight(stage)
+      : plus243StageDigitColor(stage)
+    : undefined;
+  const defaultTextClass = onLightPanel ? 'font-bold text-slate-900' : 'text-sm font-semibold text-slate-700';
   return (
     <span className={`inline-flex items-baseline font-mono leading-none ${className ?? ''}`}>
       <span
-        className={`text-sm font-semibold text-slate-700 ${letterClassName ?? ''}`}
+        className={`${defaultTextClass} ${letterClassName ?? ''}`}
         style={letterColor ? { color: letterColor } : undefined}
       >
         {letter}
         <Plus243StageExponentMark
           stage={stage}
           size={exponentSize}
-          onDarkPanel={exponentOnDarkPanel}
+          onDarkPanel={!onLightPanel && exponentOnDarkPanel}
           color={exponentColor ?? letterColor}
         />
       </span>
@@ -172,6 +200,7 @@ export function Plus243ScaleEntryGlyph({
   exponentSize,
   colorLetterByStage,
   exponentOnDarkPanel,
+  onLightPanel,
 }: {
   entry: Plus243ScaleEntry;
   className?: string;
@@ -179,6 +208,7 @@ export function Plus243ScaleEntryGlyph({
   exponentSize?: Plus243ExponentSize;
   colorLetterByStage?: boolean;
   exponentOnDarkPanel?: boolean;
+  onLightPanel?: boolean;
 }) {
   return (
     <Plus243LetterStageGlyph
@@ -188,6 +218,7 @@ export function Plus243ScaleEntryGlyph({
       exponentSize={exponentSize}
       colorLetterByStage={colorLetterByStage}
       exponentOnDarkPanel={exponentOnDarkPanel}
+      onLightPanel={onLightPanel}
     />
   );
 }
@@ -202,6 +233,9 @@ export function Pattern243PlusCode({
   colorLetterByStage = false,
   exponentOnDarkPanel = false,
   letterAlign = 'baseline',
+  variant = 'inline',
+  blockSurface = 'dark',
+  showEgoIdOnBlocks = true,
 }: {
   plus: Pattern243Plus;
   className?: string;
@@ -212,8 +246,53 @@ export function Pattern243PlusCode({
   exponentOnDarkPanel?: boolean;
   /** 칩·배경 블록 안 세로 중앙에 가깝게 */
   letterAlign?: 'baseline' | 'center';
+  variant?: 'inline' | 'blocks';
+  blockSurface?: 'dark' | 'light';
+  showEgoIdOnBlocks?: boolean;
 }) {
   const alignClass = letterAlign === 'center' ? 'items-center' : 'items-baseline';
+  if (variant === 'blocks') {
+    const blockBg =
+      blockSurface === 'light' ? 'bg-white/90 shadow-sm' : 'bg-slate-950/85 shadow-md shadow-black/25';
+    return (
+      <span className={`inline-flex w-max flex-nowrap gap-1 ${className ?? ''}`}>
+        {EGO_SCALE_PATTERN_ORDER.map((id) => {
+          const entry = plus.byScale[id];
+          const stage = entry.tier.stage;
+          const bandColor = colorLetterByStage
+            ? blockSurface === 'light'
+              ? plus243StageDigitColorOnLight(stage)
+              : plus243StageDigitColor(stage)
+            : '#94a3b8';
+          const egoColor =
+            blockSurface === 'light' ? PLUS243_EGO_ID_COLOR_ON_LIGHT[id] : PLUS243_EGO_ID_COLOR[id];
+          return (
+            <span
+              key={id}
+              className={`inline-flex min-w-[2.35rem] flex-col items-center justify-center rounded-lg border-2 px-1.5 py-1 ${blockBg}`}
+              style={{ borderColor: bandColor }}
+              title={`${id} ${entry.tier.label}`}
+            >
+              {showEgoIdOnBlocks ? (
+                <span className="text-[9px] font-bold leading-none tracking-wide" style={{ color: egoColor }}>
+                  {id}
+                </span>
+              ) : null}
+              <Plus243ScaleEntryGlyph
+                entry={entry}
+                letterClassName={letterClassName ?? '!text-[15px] font-bold leading-none'}
+                exponentSize={exponentSize}
+                colorLetterByStage={colorLetterByStage}
+                exponentOnDarkPanel={exponentOnDarkPanel}
+                onLightPanel={blockSurface === 'light'}
+                className={showEgoIdOnBlocks ? 'mt-0.5' : undefined}
+              />
+            </span>
+          );
+        })}
+      </span>
+    );
+  }
   return (
     <span className={`inline-flex w-max flex-nowrap ${alignClass} ${gapClassName} ${className ?? ''}`}>
       {EGO_SCALE_PATTERN_ORDER.map((id) => (
@@ -226,6 +305,52 @@ export function Pattern243PlusCode({
           exponentOnDarkPanel={exponentOnDarkPanel}
         />
       ))}
+    </span>
+  );
+}
+
+/** 상담 요약 — CP 14(C−) 형식을 자아별 칩으로 */
+export function Plus243ProfileScaleChips({
+  egogram,
+  surface = 'dark',
+}: {
+  egogram: readonly EgoOkScaleScore[];
+  surface?: 'dark' | 'light';
+}) {
+  const egoColors = surface === 'light' ? PLUS243_EGO_ID_COLOR_ON_LIGHT : PLUS243_EGO_ID_COLOR;
+  const shellClass =
+    surface === 'light'
+      ? 'border-slate-300 bg-white/90 text-slate-900 shadow-sm'
+      : 'border-white/15 bg-slate-950/55 text-white';
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {EGO_SCALE_PATTERN_ORDER.map((id) => {
+        const scale = egogram.find((row) => row.id === id);
+        if (!scale) return null;
+        const tier = rawScoreToPlus243Tier(scale.raw);
+        const bandColor =
+          surface === 'light' ? plus243StageDigitColorOnLight(tier.stage) : plus243StageDigitColor(tier.stage);
+        return (
+          <span
+            key={id}
+            className={`inline-flex items-center gap-1 rounded-lg border-2 px-2 py-1 text-xs font-semibold sm:text-sm ${shellClass}`}
+            style={{ borderColor: bandColor }}
+          >
+            <span style={{ color: egoColors[id] }}>{id}</span>
+            <span className="tabular-nums">{scale.raw}</span>
+            <span className={surface === 'light' ? 'text-slate-500' : 'text-slate-400'}>(</span>
+            <Plus243LetterStageGlyph
+              tier={tier}
+              colorLetterByStage
+              onLightPanel={surface === 'light'}
+              exponentSize="sm"
+              className="text-sm"
+              letterClassName="!text-sm font-bold leading-none"
+            />
+            <span className={surface === 'light' ? 'text-slate-500' : 'text-slate-400'}>)</span>
+          </span>
+        );
+      })}
     </span>
   );
 }

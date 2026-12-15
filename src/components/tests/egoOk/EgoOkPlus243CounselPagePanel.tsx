@@ -4,7 +4,11 @@ import type { ReactNode } from 'react';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { Pattern243Plus } from '@/lib/egogram243Plus';
 import { buildPlus243CounselPage, type CounselPageTopic } from '@/lib/egoOkPlus243CounselPage';
-import { Pattern243PlusCode, Plus243CounselText } from '@/components/tests/egoOk/Plus243Display';
+import {
+  Pattern243PlusCode,
+  Plus243CounselText,
+  Plus243ProfileScaleChips,
+} from '@/components/tests/egoOk/Plus243Display';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 
 function TopicCard({ topic, index }: { topic: CounselPageTopic; index: number }) {
@@ -90,17 +94,18 @@ export default function EgoOkPlus243CounselPagePanel({
             <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
             <Pattern243PlusCode
               plus={pattern243Plus}
-              className="text-lg font-semibold tracking-wide text-white"
-              letterClassName="!text-lg font-semibold leading-none"
+              variant="blocks"
+              blockSurface="dark"
               colorLetterByStage
               exponentOnDarkPanel
               exponentSize="md"
             />
           </div>
           <div className="min-w-0 flex-1 space-y-3">
-            <p className="text-xs font-semibold text-slate-300 sm:text-sm">
-              <Plus243CounselText text={`패턴 ${page.patternCode} · ${page.profileLine}`} />
-            </p>
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold tracking-wide text-slate-400">패턴 · 5자아 점수</p>
+              <Plus243ProfileScaleChips egogram={egogram} surface="dark" />
+            </div>
             <HighlightBox title="한눈에 읽는 해석">
               <Plus243CounselText text={page.summary} />
             </HighlightBox>

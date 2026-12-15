@@ -6,7 +6,11 @@ import {
   plus243RecommendedRawRange,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
-import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
+import {
+  PLUS243_EGO_ID_COLOR_ON_LIGHT,
+  Plus243LetterStageGlyph,
+} from '@/components/tests/egoOk/Plus243Display';
+import { plus243StageDigitColorOnLight } from '@/lib/egogram243Plus';
 
 export function Plus243FocusChart({
   egogram,
@@ -38,18 +42,20 @@ export function Plus243FocusChart({
               {scale.raw}
             </span>
             <span
-              className={`mt-0.5 inline-flex items-baseline leading-none ${scale.on ? 'text-[#1d4ed8]/90' : 'text-slate-500'}`}
+              className="mt-1 inline-flex items-center justify-center rounded-md border border-slate-500/35 bg-white px-1 py-0.5 shadow-sm"
               title={scale.tier.label}
+              style={{ borderColor: `${plus243StageDigitColorOnLight(scale.tier.stage)}55` }}
             >
-              <span className="text-[13px] font-bold">(</span>
+              <span className="text-[12px] font-bold text-slate-600">(</span>
               <Plus243LetterStageGlyph
                 tier={scale.tier}
                 colorLetterByStage
+                onLightPanel
                 exponentSize="md"
                 className="text-[15px]"
                 letterClassName="!text-[15px] font-bold leading-none"
               />
-              <span className="text-[13px] font-bold">)</span>
+              <span className="text-[12px] font-bold text-slate-600">)</span>
             </span>
           </div>
         ))}
@@ -105,7 +111,8 @@ export function Plus243FocusChart({
         {scales.map((scale) => (
           <span
             key={`${scale.id}-name`}
-            className={`w-10 text-center text-xs font-bold ${scale.on ? 'text-slate-800' : 'text-slate-500'}`}
+            className="w-10 text-center text-xs font-bold"
+            style={{ color: scale.on ? PLUS243_EGO_ID_COLOR_ON_LIGHT[scale.id] : '#64748b' }}
           >
             {scale.id}
           </span>
