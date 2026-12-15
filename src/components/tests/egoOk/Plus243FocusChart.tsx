@@ -4,14 +4,46 @@ import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_SCALE_PATTERN_ORDER,
   plus243RecommendedRawRange,
-  plus243StageTileBackgroundOnLight,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
 import {
   PLUS243_EGO_ID_COLOR_ON_LIGHT,
+  PLUS243_EGO_PATTERN_BG,
   Plus243LetterStageGlyph,
 } from '@/components/tests/egoOk/Plus243Display';
 import { plus243StageDigitColorOnLight } from '@/lib/egogram243Plus';
+
+/** 밝은 차트 카드 바로 아래 — 열 맞춤 알파벳 칸 */
+export function Plus243ChartPatternAlphabetStrip({
+  egogram,
+}: {
+  egogram: EgoOkScaleScore[];
+}) {
+  const scales = EGO_SCALE_PATTERN_ORDER.map((id) => {
+    const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
+    return { id, tier: rawScoreToPlus243Tier(raw) };
+  });
+  return (
+    <div className="flex w-[16.75rem] max-w-full justify-between gap-0.5">
+      {scales.map((scale) => (
+        <div
+          key={scale.id}
+          className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-md shadow-sm"
+          style={{ backgroundColor: PLUS243_EGO_PATTERN_BG[scale.id] }}
+          title={`${scale.id} ${scale.tier.label}`}
+        >
+          <Plus243LetterStageGlyph
+            tier={scale.tier}
+            exponentSize="md"
+            exponentColor="#ffffff"
+            className="flex h-full w-full items-center justify-center"
+            letterClassName="!text-[19px] font-black leading-none !text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function Plus243FocusChart({
   egogram,
@@ -43,14 +75,20 @@ export function Plus243FocusChart({
               {scale.raw}
             </span>
             <span
-              className="mt-1 inline-flex items-center justify-center rounded-md border border-slate-500/35 bg-white px-1.5 py-0.5 text-[11px] font-bold tabular-nums shadow-sm"
+              className="mt-1 inline-flex items-center justify-center rounded-md border border-slate-500/35 bg-white px-1 py-0.5 shadow-sm"
               title={scale.tier.label}
-              style={{
-                borderColor: `${plus243StageDigitColorOnLight(scale.tier.stage)}66`,
-                color: plus243StageDigitColorOnLight(scale.tier.stage),
-              }}
+              style={{ borderColor: `${plus243StageDigitColorOnLight(scale.tier.stage)}55` }}
             >
-              ({scale.tier.stage}단계)
+              <span className="text-[12px] font-bold text-slate-600">(</span>
+              <Plus243LetterStageGlyph
+                tier={scale.tier}
+                colorLetterByStage
+                onLightPanel
+                exponentSize="md"
+                className="text-[15px]"
+                letterClassName="!text-[15px] font-bold leading-none"
+              />
+              <span className="text-[12px] font-bold text-slate-600">)</span>
             </span>
           </div>
         ))}
@@ -111,26 +149,6 @@ export function Plus243FocusChart({
           >
             {scale.id}
           </span>
-        ))}
-      </div>
-      <div className="mt-1.5 flex justify-between">
-        {scales.map((scale) => (
-          <div key={`${scale.id}-pattern`} className="flex w-10 justify-center">
-            <span
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-500/30 shadow-sm"
-              style={{ backgroundColor: plus243StageTileBackgroundOnLight(scale.tier.stage) }}
-              title={`${scale.id} ${scale.tier.label}`}
-            >
-              <Plus243LetterStageGlyph
-                tier={scale.tier}
-                colorLetterByStage
-                onLightPanel
-                exponentSize="sm"
-                className="text-[15px]"
-                letterClassName="!text-[15px] font-bold leading-none"
-              />
-            </span>
-          </div>
         ))}
       </div>
       <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">

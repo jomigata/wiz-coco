@@ -5,7 +5,10 @@ import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { Pattern243Plus } from '@/lib/egogram243Plus';
 import { buildPlus243CounselPage, type CounselPageTopic } from '@/lib/egoOkPlus243CounselPage';
 import { Plus243CounselText, Plus243ProfileScaleChips } from '@/components/tests/egoOk/Plus243Display';
-import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
+import {
+  Plus243ChartPatternAlphabetStrip,
+  Plus243FocusChart,
+} from '@/components/tests/egoOk/Plus243FocusChart';
 
 function TopicCard({ topic, index }: { topic: CounselPageTopic; index: number }) {
   return (
@@ -88,6 +91,7 @@ export default function EgoOkPlus243CounselPagePanel({
         <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start">
           <div className="flex shrink-0 flex-col items-center gap-2">
             <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
+            <Plus243ChartPatternAlphabetStrip egogram={egogram} />
           </div>
           <div className="min-w-0 flex-1 space-y-3">
             <div className="space-y-2">

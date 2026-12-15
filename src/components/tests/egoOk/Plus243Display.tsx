@@ -57,6 +57,15 @@ export const PLUS243_EGO_ID_COLOR_ON_LIGHT: Record<EgoScaleId, string> = {
   AC: '#6d28d9',
 };
 
+/** 막대 그래프 하단 — 자아별 배경에 243+ 알파벳 꽉 차게 */
+export const PLUS243_EGO_PATTERN_BG: Record<EgoScaleId, string> = {
+  CP: '#fb7185',
+  NP: '#34d399',
+  A: '#38bdf8',
+  FC: '#fbbf24',
+  AC: '#a78bfa',
+};
+
 /** − / ○ / + 공통 — 글자 우측 상단 지수 슬롯 (○ 기준 정렬) */
 function exponentSupSlotStyle(size: Plus243ExponentSize): CSSProperties {
   const topBySize: Record<Plus243ExponentSize, string> = {
@@ -309,7 +318,7 @@ export function Pattern243PlusCode({
   );
 }
 
-/** 상담 요약 — CP (3단계) 형식 (원점수·알파벳 패턴은 차트 하단 타일) */
+/** 상담 요약 — CP (3단계) 형식 (원점수·알파벳은 차트 하단 스트립) */
 export function Plus243ProfileScaleChips({
   egogram,
   surface = 'dark',
@@ -340,7 +349,7 @@ export function Plus243ProfileScaleChips({
             <span className="text-[11px] font-bold tracking-wide sm:text-xs" style={{ color: egoColors[id] }}>
               {id}
             </span>
-            <span className="mt-1 text-xs font-bold tabular-nums sm:text-sm" style={{ color: bandColor }}>
+            <span className="mt-1 tabular-nums text-xs font-bold sm:text-sm" style={{ color: bandColor }}>
               ({tier.stage}단계)
             </span>
           </span>
