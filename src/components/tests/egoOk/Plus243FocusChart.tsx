@@ -92,9 +92,9 @@ export function Plus243FocusChart({
               width="98.5"
               height="98.5"
               rx="3"
-              fill="rgba(249, 115, 22, 0.14)"
-              stroke="rgba(249, 115, 22, 0.72)"
-              strokeWidth="1.25"
+              fill="rgba(249, 115, 22, 0.18)"
+              stroke="rgba(249, 115, 22, 0.88)"
+              strokeWidth="1.35"
               vectorEffect="non-scaling-stroke"
               strokeDasharray="4 4"
             />
