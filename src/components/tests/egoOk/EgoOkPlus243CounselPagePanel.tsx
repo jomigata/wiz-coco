@@ -91,7 +91,7 @@ export default function EgoOkPlus243CounselPagePanel({
           </div>
           <div className="min-w-0 flex-1 space-y-3">
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold tracking-wide text-slate-400">패턴 · 5자아 점수</p>
+              <p className="text-[11px] font-semibold tracking-wide text-slate-400">패턴 · 5자아 (단계 · 알파벳)</p>
               <Plus243ProfileScaleChips egogram={egogram} surface="dark" />
             </div>
             <HighlightBox title="한눈에 읽는 해석">

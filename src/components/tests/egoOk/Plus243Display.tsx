@@ -309,7 +309,7 @@ export function Pattern243PlusCode({
   );
 }
 
-/** 상담 요약 — CP 14(3단계) 형식을 자아별 칩으로 */
+/** 상담 요약 — CP (3단계) C⁻ 형식 (원점수 없음, 괄호 뒤 243+ 알파벳) */
 export function Plus243ProfileScaleChips({
   egogram,
   surface = 'dark',
@@ -320,10 +320,11 @@ export function Plus243ProfileScaleChips({
   const egoColors = surface === 'light' ? PLUS243_EGO_ID_COLOR_ON_LIGHT : PLUS243_EGO_ID_COLOR;
   const shellClass =
     surface === 'light'
-      ? 'border-slate-300 bg-white/90 text-slate-900 shadow-sm'
-      : 'border-white/15 bg-slate-950/55 text-white';
+      ? 'border-slate-300/80 bg-white/95 text-slate-900 shadow-sm'
+      : 'border-white/12 bg-slate-950/60 text-white';
+  const muteClass = surface === 'light' ? 'text-slate-400' : 'text-slate-500';
   return (
-    <span className="flex flex-wrap gap-1.5">
+    <span className="flex flex-wrap gap-2">
       {EGO_SCALE_PATTERN_ORDER.map((id) => {
         const scale = egogram.find((row) => row.id === id);
         if (!scale) return null;
@@ -333,22 +334,28 @@ export function Plus243ProfileScaleChips({
         return (
           <span
             key={id}
-            className={`inline-flex items-center gap-1 rounded-lg border-2 px-2 py-1 text-xs font-semibold sm:text-sm ${shellClass}`}
+            className={`inline-flex min-w-[5.5rem] flex-col items-center rounded-xl border-2 px-2.5 py-2 text-center ${shellClass}`}
             style={{ borderColor: bandColor }}
+            title={`${id} ${scale.raw}점 · ${tier.stage}단계 · ${tier.label}`}
           >
-            <span style={{ color: egoColors[id] }}>{id}</span>
-            <span className="tabular-nums">{scale.raw}</span>
-            <span
-              className="tabular-nums font-bold"
-              style={{
-                color:
-                  surface === 'light'
-                    ? plus243StageDigitColorOnLight(tier.stage)
-                    : plus243StageDigitColor(tier.stage),
-              }}
-            >
-              ({tier.stage}단계)
+            <span className="text-[11px] font-bold tracking-wide sm:text-xs" style={{ color: egoColors[id] }}>
+              {id}
             </span>
+            <span className="mt-1 flex flex-wrap items-baseline justify-center gap-1 text-xs font-bold sm:text-sm">
+              <span className="tabular-nums" style={{ color: bandColor }}>
+                ({tier.stage}단계)
+              </span>
+              <Plus243LetterStageGlyph
+                tier={tier}
+                colorLetterByStage
+                onLightPanel={surface === 'light'}
+                exponentOnDarkPanel={surface === 'dark'}
+                exponentSize="sm"
+                className="text-sm sm:text-base"
+                letterClassName="!text-sm font-bold leading-none sm:!text-base"
+              />
+            </span>
+            <span className={`mt-0.5 text-[10px] ${muteClass}`}>{tier.label}</span>
           </span>
         );
       })}
