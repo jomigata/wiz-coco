@@ -321,10 +321,6 @@ function buildDynamicsMemos(brief: Plus243CounselBrief): CounselDynamicsMemo[] {
       body: `${urgent.map((row) => row.id).join(' · ')}는 매우 낮습니다. 과잉 비교보다 한 단계 키우기부터 다룹니다.`,
     });
   }
-  memos.push({
-    title: '표기 기준',
-    body: '상담 카드는 9단계(1~9)를 기준으로 읽습니다. 그래프 옆 원점수·등급(B, B⁺ 등)은 검사 근거 확인용입니다.',
-  });
   return memos;
 }
 
