@@ -25,12 +25,12 @@ export function Plus243ChartPatternAlphabetStrip({
   /** 막대 열(w-10) 대비 70% 정사각, 칸 간 1px */
   const cell = '1.75rem';
   return (
-    <div className="flex w-[16.75rem] max-w-full justify-center">
+    <div className="mt-1 flex w-[16.75rem] max-w-full justify-center">
       <div className="inline-flex gap-px">
         {scales.map((scale) => (
           <div
             key={scale.id}
-            className="grid shrink-0 place-items-end overflow-hidden rounded-sm pb-[3px] shadow-sm"
+            className="grid shrink-0 place-items-center overflow-hidden rounded-sm shadow-sm"
             style={{
               width: cell,
               height: cell,
