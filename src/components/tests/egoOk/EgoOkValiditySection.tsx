@@ -7,9 +7,6 @@ import {
   VALIDITY_STATUS_APPLICATION_ITEMS,
   validityOverallBlurb,
   VALIDITY_ANY_INVALID_RETEST_NOTICE,
-  validityScoringCriteriaParts,
-  type ValidityEvidencePart,
-  type ValidityEvidenceTone,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
 import {
@@ -33,62 +30,26 @@ function statusKo(status: ValidityScaleStatus): string {
   return '무효';
 }
 
-function evidencePartClass(tone?: ValidityEvidenceTone): string {
-  switch (tone) {
-    case 'accent':
-      return 'font-semibold text-amber-200';
-    case 'metric':
-      return 'font-semibold tabular-nums text-sky-200';
-    case 'ok':
-      return 'font-semibold text-emerald-300';
-    case 'warn':
-      return 'font-semibold text-amber-300';
-    case 'bad':
-      return 'font-semibold text-rose-300';
-    default:
-      return 'text-slate-300';
-  }
-}
-
-function CriteriaSentence({ parts }: { parts: ValidityEvidencePart[] }) {
-  return (
-    <p className="[word-break:keep-all] text-slate-200">
-      <span className="font-semibold text-slate-200">채점 기준 · </span>
-      {parts.map((part, index) => (
-        <span key={`${index}-${part.text}`} className={evidencePartClass(part.tone)}>
-          {part.text}
-        </span>
-      ))}
-    </p>
-  );
-}
-
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
 
   return (
     <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-      {rows.map((row) => {
-        const criteriaParts = validityScoringCriteriaParts(row.id, validity);
-        return (
-          <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
-            <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-              <span className="text-sm font-semibold text-white sm:text-base">{row.shortLabel}</span>
-              <span
-                className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
-              >
-                {statusKo(row.status)}
-              </span>
-            </div>
-            <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed sm:text-base">
-              <p className="text-slate-200">{row.purpose}</p>
-              <div className="rounded-lg bg-white/[0.12] px-2.5 py-2.5 text-slate-200 ring-1 ring-white/15">
-                <CriteriaSentence parts={criteriaParts} />
-              </div>
-            </div>
-          </li>
-        );
-      })}
+      {rows.map((row) => (
+        <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
+          <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
+            <span className="text-sm font-semibold text-white sm:text-base">{row.shortLabel}</span>
+            <span
+              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
+            >
+              {statusKo(row.status)}
+            </span>
+          </div>
+          <div className="min-w-0 flex-1 text-sm leading-relaxed sm:text-base">
+            <p className="text-slate-200">{row.purpose}</p>
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }
