@@ -287,15 +287,15 @@ function LinkageShiftSentence({ text, caution }: { text: string; caution?: boole
   );
 }
 
-/** 연계 타이틀 아래 안내 — 본문보다 두 단계 작은 글자 + 핵심 단어 색 */
+/** 연계 타이틀 아래 안내 — 본문보다 한 단계 작은 글자 + 핵심 단어 색 */
 function LinkageSectionLead() {
   const parts: Array<{ text: string; className?: string }> = [
     { text: '(각 ' },
-    { text: '이고그램(자아)', className: 'font-semibold text-sky-300' },
+    { text: '이고(자아)', className: 'font-semibold text-sky-300' },
     { text: '의 ' },
     { text: '에너지', className: 'font-semibold text-amber-300' },
     { text: '는 ' },
-    { text: '일에 집중', className: 'font-semibold text-emerald-300' },
+    { text: '한가지 일에 집중', className: 'font-semibold text-emerald-300' },
     { text: '하거나 ' },
     { text: '멍한 상태', className: 'font-semibold text-violet-300' },
     { text: '가 유지될때는 ' },
@@ -307,7 +307,7 @@ function LinkageSectionLead() {
     { text: '가 있을 수 있습니다.)' },
   ];
   return (
-    <p className="mb-4 ml-5 text-[11px] leading-relaxed text-slate-400 sm:mb-5 sm:ml-6 sm:text-xs">
+    <p className="mb-4 ml-5 text-xs leading-relaxed text-slate-400 sm:mb-5 sm:ml-6 sm:text-sm">
       {parts.map((part, index) => (
         <span key={`${index}-${part.text}`} className={part.className}>
           {part.text}
