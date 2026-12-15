@@ -355,7 +355,6 @@ export function Plus243ProfileScaleChips({
                 letterClassName="!text-sm font-bold leading-none sm:!text-base"
               />
             </span>
-            <span className={`mt-0.5 text-[10px] ${muteClass}`}>{tier.label}</span>
           </span>
         );
       })}
