@@ -201,7 +201,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
     {
       title: 'NP(긍정) · NP(부정) 읽기',
       lines: [
-        'NP(긍정): 배려·원조·온화·헌신 — 관계를 따뜻하게 유지하려는 면.',
+        'NP(긍정): 배려·도움·온화·헌신 — 관계를 따뜻하게 유지하려는 면.',
         'NP(부정): 방임·냉정·인정 부족 — 감정 거리두기·돌봄 회피. 예: 상대 감정에 「그건 네 문제」로 거리를 두는 말.',
       ],
     },
@@ -426,7 +426,7 @@ function linkagePairReading(selfId: EgoScaleId, selfStage: number, peerId: EgoSc
         ? '둘 다 1~3단계의 C패턴이라, 에너지가 낮아 긍정적인 특징이 부정적인 쪽으로 바뀌어 있습니다.'
         : gap >= 2
           ? `차이가 ${gap}단계라, 더 낮은 ${lowerId}는 위축되어 ${higherId}의 영향도 받기 쉽습니다.`
-          : '한 단계 차이이고 둘 다 C패턴이라, 각자 에너지가 낮은 상태의 특징을 보입니다.';
+          : '한 단계 차이이고 둘 다 C패턴이라, 각자 에너지가 낮은 상태의 특징이 나타납니다.';
     return `${traits} ${caution}`;
   }
 

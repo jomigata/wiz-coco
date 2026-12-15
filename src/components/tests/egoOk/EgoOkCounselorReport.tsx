@@ -154,7 +154,9 @@ function plus243DetailHeading(line: string): string {
   if (line.includes('주의')) return '주의';
   if (line.includes('권장:') || line.startsWith('권장')) return '권장';
   if (line.includes('유지하는 것이 좋습니다')) return '유지';
-  if (line.includes('한 단계만 올리거나 내려도')) return '단계 이동';
+  if (line.includes('에너지를 한 단계만 키우거나 낮춰도') || line.includes('한 단계만 올리거나 내려도')) {
+    return '에너지 변화';
+  }
   if (line.includes('부족') || line.includes('과잉') || line.includes('현재')) return '현재';
   if (line.includes('수 있습니다') || line.includes('마세요') || line.includes('말고')) return '주의';
   if (line.includes('목표') || line.includes('향해')) return '권장';
@@ -165,7 +167,7 @@ type Plus243NoteTone = 'positive' | 'negative' | 'general';
 
 function plus243HeadingTone(heading: string, line: string): Plus243NoteTone {
   if (heading === '주의' || line.includes('부족') || line.includes('과잉')) return 'negative';
-  if (heading === '유지' || heading === '장점' || heading === '권장') return 'positive';
+  if (heading === '유지' || heading === '장점' || heading === '권장' || heading === '에너지 변화') return 'positive';
   return 'general';
 }
 
@@ -203,7 +205,7 @@ function groupPlus243Notes(key: string, lines: string[]) {
         ? 'CP·NP'
         : mode === 'pair-fc'
           ? 'FC·AC'
-          : mode === 'balance' && !line.startsWith('정리하면') && !line.startsWith('A ')
+          : mode === 'balance' && !line.startsWith('정리하면') && !line.startsWith('A ') && !line.startsWith('성인 자아')
             ? '정리'
             : plus243DetailHeading(line);
     const tone = plus243HeadingTone(heading, line);
@@ -380,6 +382,24 @@ function plus243ShowItemHeading(groupTitle: string, heading: string, line: strin
   return true;
 }
 
+function splitNoteColumns<T>(items: T[], weightOf: (item: T) => number): T[][] {
+  if (items.length < 2) return [items];
+  const weights = items.map((item) => Math.max(1, weightOf(item)));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  let bestIndex = Math.ceil(items.length / 2);
+  let bestDiff = Number.POSITIVE_INFINITY;
+  let leftWeight = 0;
+  for (let index = 1; index < items.length; index += 1) {
+    leftWeight += weights[index - 1]!;
+    const diff = Math.abs(leftWeight - (total - leftWeight));
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIndex = index;
+    }
+  }
+  return [items.slice(0, bestIndex), items.slice(bestIndex)];
+}
+
 function InterpretationArticles({
   sectionOrder,
   sections,
@@ -407,29 +427,10 @@ function InterpretationArticles({
         const details = key === '6' ? lines : egogram ? lines.slice(1) : lines;
         const noteGroups = groupPlus243Notes(key, details.length ? details : lines);
         const noteTitleColors = ['text-sky-200', 'text-violet-200', 'text-amber-200', 'text-emerald-200', 'text-rose-200', 'text-cyan-200'];
-        const noteSections = noteGroups.map((group, groupIndex) => (
-          <section key={`${key}-${group.title}`} className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-            <h4 className={`text-xs font-semibold ${key === '6' ? noteTitleColors[groupIndex % noteTitleColors.length] : PLUS243_HEADING_TONE[group.tone]}`}>
-              {key === '6' ? `${groupIndex + 1} ${group.title}` : group.title}
-            </h4>
-            <ul className="mt-1.5 space-y-1.5">
-              {group.items.map((item, lineIndex) => {
-                const showHeading = plus243ShowItemHeading(group.title, item.heading, item.line);
-                return (
-                  <li key={`${key}-${group.title}-${lineIndex}`} className="flex gap-2 text-sm leading-relaxed text-slate-200">
-                    <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
-                    <span>
-                      {showHeading ? (
-                        <span className={`font-semibold ${PLUS243_HEADING_TONE[item.tone]}`}>{item.heading}: </span>
-                      ) : null}
-                      <Plus243KeyText text={item.line} />
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ));
+        const noteColumns = splitNoteColumns(noteGroups, (group) =>
+          2 + group.items.reduce((sum, item) => sum + Math.max(1, Math.ceil(item.line.length / 36)), 0),
+        );
+        let noteIndex = 0;
         const noteGrid = (
           <div className="flex flex-col items-start gap-3 md:flex-row">
             {egogram ? (
@@ -447,8 +448,38 @@ function InterpretationArticles({
                 ) : null}
               </div>
             ) : null}
-            <div className="grid min-w-0 w-full flex-1 grid-cols-1 items-start gap-3 xl:grid-cols-2">
-              {noteSections}
+            <div className="flex min-w-0 w-full flex-1 flex-col gap-3 xl:flex-row xl:items-start">
+              {noteColumns.map((column, columnIndex) => (
+                <div key={`${key}-col-${columnIndex}`} className="flex min-w-0 flex-1 flex-col gap-3">
+                  {column.map((group) => {
+                    const groupIndex = noteIndex;
+                    noteIndex += 1;
+                    return (
+                      <section key={`${key}-${group.title}`} className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
+                        <h4 className={`text-xs font-semibold ${key === '6' ? noteTitleColors[groupIndex % noteTitleColors.length] : PLUS243_HEADING_TONE[group.tone]}`}>
+                          {key === '6' ? `${groupIndex + 1} ${group.title}` : group.title}
+                        </h4>
+                        <ul className="mt-1.5 space-y-1.5">
+                          {group.items.map((item, lineIndex) => {
+                            const showHeading = plus243ShowItemHeading(group.title, item.heading, item.line);
+                            return (
+                              <li key={`${key}-${group.title}-${lineIndex}`} className="flex gap-2 text-sm leading-relaxed text-slate-200">
+                                <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
+                                <span>
+                                  {showHeading ? (
+                                    <span className={`font-semibold ${PLUS243_HEADING_TONE[item.tone]}`}>{item.heading}: </span>
+                                  ) : null}
+                                  <Plus243KeyText text={item.line} />
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         );

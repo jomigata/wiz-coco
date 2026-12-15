@@ -76,7 +76,7 @@ const NP: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     trait: 'NP가 권장 구간(4~6단계) 상단~과잉 쪽이면 모성적·온화하고, 돕고 동정하며 거절을 잘 못하는 경향이 있습니다.',
     strengths: [
       '타인을 배려하고 공감하며, 관계를 따뜻하게 유지하려 합니다.',
-      '원조 요청에 응하며 협력 분위기를 만듭니다.',
+      '도움 요청에 응하며 협력 분위기를 만듭니다.',
     ],
     cautions: ['과보호·과잉개입으로 넘어가지 않도록 선을 두는 연습이 필요합니다.'],
   },
@@ -122,7 +122,7 @@ const FC: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     trait: 'FC가 낮으면 놀이·여행 등을 적극 즐기지 않고, 생활이 폐쇄적으로 느껴질 수 있습니다.',
     strengths: ['차분하고 변화가 적은 일에서 인내력·집중이 발휘되기 쉽습니다.'],
     cautions: [
-      'AC·CP가 높으면 억압·불평·음주·화풀이 등으로 스트레스가 새 나올 수 있습니다.',
+      'AC·CP가 높으면 약한 FC의 자발·유희·감정 표현은 더 줄어들고, 억압·불평·음주·화풀이 등의 스트레스 표현이 더 나타날 수 있습니다.',
       '1~2단계처럼 매우 낮을 때는 치료·상담이 필요한 경우가 많다는 임상 참고가 있습니다.',
     ],
   },
@@ -278,7 +278,7 @@ export function buildPlus243StageGuidance(scaleId: EgoScaleId, stage: Plus243Sta
   if (isPlus243RecommendedStage(stage)) {
     const strengthText = block.strengths.filter(Boolean).slice(0, 2).join(' ');
     lines.push(
-      `${head} 지금 ${stage}단계(권장 4~6)를 유지하는 것이 좋습니다. ${strengthText} 한 단계만 올리거나 내려도 4·5·6단계 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`,
+      `${head} 지금 ${stage}단계(권장 4~6)를 유지하는 것이 좋습니다. ${strengthText} 에너지를 한 단계만 키우거나 낮춰도 4·5·6단계 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`,
     );
     if (prev === 3) {
       const b = getManualNineStageBlock(scaleId, 3);

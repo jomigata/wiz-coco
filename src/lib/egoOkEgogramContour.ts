@@ -37,6 +37,28 @@ const CONTOUR_LABEL: Record<EgogramContourKind, string> = {
   mixed: '복합형(뚜렷한 단일 곡선보다는 척도별 차이)',
 };
 
+const CONTOUR_SHORT_LABEL: Record<EgogramContourKind, string> = {
+  N: 'N형',
+  'inverted-N': '역N형',
+  V: 'V형',
+  M: 'M형',
+  flat: '평탄형',
+  mixed: '복합형',
+};
+
+/** 에너지 방향 줄 끝에 붙이는 짧은 형태명. 예: N형, V형 */
+export function egogramContourShortLabel(egogram: EgoOkScaleScore[]): string {
+  const [cp, np, a, fc, ac] = raws(egogram);
+  const kind = classifyEgogramContour(egogram);
+  if (kind === 'V') {
+    const left = (cp + np) / 2;
+    const right = (fc + ac) / 2;
+    if (right <= a && a <= left && cp + np >= fc + ac + 4) return '역V형';
+    return 'V형';
+  }
+  return CONTOUR_SHORT_LABEL[kind];
+}
+
 export function buildEgogramContourSummary(egogram: EgoOkScaleScore[]): string {
   const kind = classifyEgogramContour(egogram);
   const label = CONTOUR_LABEL[kind];

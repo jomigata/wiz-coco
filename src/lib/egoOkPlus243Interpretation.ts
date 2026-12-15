@@ -8,6 +8,7 @@ import {
   type Pattern243Plus,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
+import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import { buildPlus243StageGuidance, getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
@@ -59,16 +60,16 @@ function simpleBalanceHint(
 
   let line = `정리하면, 에너지가 가장 약한 쪽은 ${lowIds}(${lowStages})이고, 가장 강한 쪽은 ${highIds}(${highStages})입니다. `;
   if (lowNeed) {
-    line += `${lowIds}은(는) 부족 쪽이면 한 단계씩 키우는 실천을, `;
+    line += `${lowIds}가 부족 쪽이면 한 단계씩 키우는 실천을, `;
   } else {
-    line += `${lowIds}은(는) 권장 구간이면 지금 리듬을 유지하고, `;
+    line += `${lowIds}가 권장 구간이면 지금 리듬을 유지하고, `;
   }
   if (highNeed) {
-    line += `${highIds}은(는) 과잉 쪽이면 한 단계씩 낮추는 실천을 돕습니다. `;
+    line += `${highIds}가 과잉 쪽이면 한 단계씩 낮추는 실천을 돕습니다. `;
   } else {
-    line += `${highIds}은(는) 권장 구간이면 무리하게 더 올리지 않도록 돕습니다. `;
+    line += `${highIds}가 권장 구간이면 무리하게 더 올리지 않도록 돕습니다. `;
   }
-  line += `A ${aStage}단계(생각·판단)로 「무엇을 한 단계만 바꿀지」를 먼저 말로 정리하면, 다섯 에너지 조절이 한 번에 정리되기 쉽습니다.`;
+  line += `성인 자아: A ${aStage}단계(생각·판단)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 먼저 말로 정리하고, 나머지 자아들은 유지 상태로 두고, 실제 변화 이후 다음 단계의 에너지 자아를 찾아 볼 수 있게 합니다.`;
   return line;
 }
 
@@ -103,12 +104,12 @@ function pairRelationReading(
     leftOut || rightOut
       ? `${leftOut ? left.id : ''}${leftOut && rightOut ? '·' : ''}${rightOut ? right.id : ''}는 권장 구간 밖이라, 높이 차이가 ${gap}단계이면 낮은 쪽이 영향을 받기 쉽습니다.`
       : gap >= 2
-        ? `두 에너지가 모두 권장 구간이어도 차이가 ${gap}단계라, 높은 쪽 특성이 관계에서 더 잘 보입니다.`
+        ? `두 에너지가 모두 권장 구간이어도 차이가 ${gap}단계라, 높은 쪽 특성이 관계에서 더 잘 나타납니다.`
         : '차이가 권장 구간 안의 한 단계라, 서로의 특성은 크게 흔들리지 않습니다.';
   const response =
     leftOut || rightOut
       ? `${leftOut ? `${left.id}는 한 단계만 ${leftStage <= 3 ? '올리고' : '내리고'}, ` : ''}${rightOut ? `${right.id}는 한 단계만 ${rightStage <= 3 ? '올리고' : '내리고'}, ` : ''}다른 쪽은 지금 리듬을 유지합니다.`
-      : '한쪽만 더 키우기보다, 둘의 높이를 함께 보고 한 단계 안에서 맞춥니다.';
+      : '두 자아가 모두 권장 구간에 있어 키우거나 줄이는 조절의 의미는 크지 않습니다. 내담자가 특정 특성을 키우거나 줄이고 싶다고 요청하면, 두 자아의 높이를 함께 보고 한 단계 안에서 맞추는 것을 권장합니다.';
   return `${left.id} ${leftStage}단계는 ${stageTraitLine(left, leftStage)} ${right.id} ${rightStage}단계는 ${stageTraitLine(right, rightStage)} ${relation} ${caution} ${response}`;
 }
 
@@ -139,12 +140,12 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
   const tilt =
     highs.length === 1 && lows.length === 1 && highs[0]!.id === lows[0]!.id
       ? '다섯 척도가 한 줄로 묶여 극단 비교가 어렵습니다.'
-      : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 기울고, ${lows.map((l) => l.id).join('·')}은(는) 상대적으로 약합니다.`;
+      : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 기울고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다(${egogramContourShortLabel(egogram)}).`;
 
   return [
     `${highLine} ${lowLine} ${tilt}`,
-    `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 기준·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 기준과 책임이 관계에서 먼저 보입니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 보입니다.', 'CP와 NP가 같아 기준과 돌봄이 함께 유지됩니다.')}`,
-    `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 자유와 표현이 관계에서 먼저 보입니다.', 'AC가 더 높아 배려와 순응이 관계에서 먼저 보입니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`,
+    `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 기준·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 기준과 책임이 관계에서 먼저 나타납니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 나타납니다.', 'CP와 NP가 같아 기준과 돌봄이 함께 유지됩니다.')}`,
+    `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 자유와 표현이 관계에서 먼저 나타납니다.', 'AC가 더 높아 배려와 순응이 관계에서 먼저 나타납니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`,
     simpleBalanceHint(highs, lows, aStage),
     formatGuidanceBlock('최고 사용 에너지 안내:', highs),
     formatGuidanceBlock('최저 사용 에너지 안내:', lows),
