@@ -23,24 +23,32 @@ export function Plus243ChartPatternAlphabetStrip({
     const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
     return { id, tier: rawScoreToPlus243Tier(raw) };
   });
+  /** 막대 열(w-10) 대비 70% 정사각, 칸 간 1px */
+  const cell = '1.75rem';
   return (
-    <div className="flex w-[16.75rem] max-w-full justify-between gap-0.5">
-      {scales.map((scale) => (
-        <div
-          key={scale.id}
-          className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-md shadow-sm"
-          style={{ backgroundColor: PLUS243_EGO_PATTERN_BG[scale.id] }}
-          title={`${scale.id} ${scale.tier.label}`}
-        >
-          <Plus243LetterStageGlyph
-            tier={scale.tier}
-            exponentSize="md"
-            exponentColor="#ffffff"
-            className="flex h-full w-full items-center justify-center"
-            letterClassName="!text-[19px] font-black leading-none !text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)]"
-          />
-        </div>
-      ))}
+    <div className="flex w-[16.75rem] max-w-full justify-center">
+      <div className="inline-flex gap-px">
+        {scales.map((scale) => (
+          <div
+            key={scale.id}
+            className="flex shrink-0 items-center justify-center overflow-hidden rounded-sm shadow-sm"
+            style={{
+              width: cell,
+              height: cell,
+              backgroundColor: PLUS243_EGO_PATTERN_BG[scale.id],
+            }}
+            title={`${scale.id} ${scale.tier.label}`}
+          >
+            <Plus243LetterStageGlyph
+              tier={scale.tier}
+              exponentSize="lg"
+              exponentColor="#ffffff"
+              className="flex h-full w-full scale-[1.08] items-center justify-center"
+              letterClassName="!text-[17px] font-black leading-none !text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.5)]"
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
