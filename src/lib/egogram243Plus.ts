@@ -75,6 +75,13 @@ export function plus243StageDigitColorOnLight(stage: Plus243Stage): string {
   return '#be185d';
 }
 
+/** 243+ 알파벳 타일 사각 배경 (밝은 패널) */
+export function plus243StageTileBackgroundOnLight(stage: Plus243Stage): string {
+  if (stage <= 3) return '#e0f2fe';
+  if (stage <= 6) return '#d1fae5';
+  return '#fce7f3';
+}
+
 /** 243+ 지수: 1·4·8 → −, 2·5·7 → ○, 3·6·9 → + */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 

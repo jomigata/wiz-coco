@@ -309,7 +309,7 @@ export function Pattern243PlusCode({
   );
 }
 
-/** 상담 요약 — CP (3단계) C⁻ 형식 (원점수 없음, 괄호 뒤 243+ 알파벳) */
+/** 상담 요약 — CP (3단계) 형식 (원점수·알파벳 패턴은 차트 하단 타일) */
 export function Plus243ProfileScaleChips({
   egogram,
   surface = 'dark',
@@ -322,7 +322,6 @@ export function Plus243ProfileScaleChips({
     surface === 'light'
       ? 'border-slate-300/80 bg-white/95 text-slate-900 shadow-sm'
       : 'border-white/12 bg-slate-950/60 text-white';
-  const muteClass = surface === 'light' ? 'text-slate-400' : 'text-slate-500';
   return (
     <span className="flex flex-wrap gap-2">
       {EGO_SCALE_PATTERN_ORDER.map((id) => {
@@ -341,19 +340,8 @@ export function Plus243ProfileScaleChips({
             <span className="text-[11px] font-bold tracking-wide sm:text-xs" style={{ color: egoColors[id] }}>
               {id}
             </span>
-            <span className="mt-1 flex flex-wrap items-baseline justify-center gap-1 text-xs font-bold sm:text-sm">
-              <span className="tabular-nums" style={{ color: bandColor }}>
-                ({tier.stage}단계)
-              </span>
-              <Plus243LetterStageGlyph
-                tier={tier}
-                colorLetterByStage
-                onLightPanel={surface === 'light'}
-                exponentOnDarkPanel={surface === 'dark'}
-                exponentSize="sm"
-                className="text-sm sm:text-base"
-                letterClassName="!text-sm font-bold leading-none sm:!text-base"
-              />
+            <span className="mt-1 text-xs font-bold tabular-nums sm:text-sm" style={{ color: bandColor }}>
+              ({tier.stage}단계)
             </span>
           </span>
         );
