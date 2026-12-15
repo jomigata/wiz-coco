@@ -145,7 +145,7 @@ function plus243ReadableLines(text: string): string[] {
 function plus243DetailHeading(line: string): string {
   if (line.startsWith('최고 사용')) return '최고 사용';
   if (line.startsWith('최저 사용')) return '최저 사용';
-  if (line.includes('기울고')) return '에너지 방향';
+  if (line.includes('향하고') || line.includes('기울고')) return '에너지 방향';
   if (/^CP \d/.test(line) || line.startsWith('CP와')) return 'CP·NP';
   if (/^FC \d/.test(line) || line.startsWith('FC와')) return 'FC·AC';
   if (line.startsWith('정리하면')) return '정리';
