@@ -296,7 +296,9 @@ export type EgogramLinkageRow = {
   selfStage: Plus243Stage;
   /** 지금 두 이고그램이 어떤 관계인지 */
   now: string;
+  /** 9단계면 빈 문자열(상승 가정 생략) */
   ifSelfRises: string;
+  /** 1단계면 빈 문자열(하강 가정 생략) */
   ifSelfFalls: string;
   /** 현재 설명에 주의·관심 포인트가 있는지 */
   nowCaution: boolean;
@@ -494,6 +496,8 @@ function buildEgogramLinkageRows(
   peers: readonly EgoScalePeerStage[],
 ): EgogramLinkageRow[] {
   const rows: EgogramLinkageRow[] = [];
+  const canRise = selfStage < 9;
+  const canFall = selfStage > 1;
   for (const peer of peers) {
     const upStage = Math.min(9, selfStage + 1) as Plus243Stage;
     const downStage = Math.max(1, selfStage - 1) as Plus243Stage;
@@ -504,11 +508,16 @@ function buildEgogramLinkageRows(
       peerStage: peer.stage,
       selfStage,
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage),
-      ifSelfRises: `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}`,
-      ifSelfFalls: `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
+      // 9단계는 더 높아질 수 없고, 1단계는 더 줄어들 수 없어 해당 가정 블록을 생략한다.
+      ifSelfRises: canRise
+        ? `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}`
+        : '',
+      ifSelfFalls: canFall
+        ? `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`
+        : '',
       nowCaution: linkageStagesNeedAttention(selfStage, peer.stage),
-      ifSelfRisesCaution: linkageStagesNeedAttention(upStage, peer.stage),
-      ifSelfFallsCaution: linkageStagesNeedAttention(downStage, peer.stage),
+      ifSelfRisesCaution: canRise ? linkageStagesNeedAttention(upStage, peer.stage) : false,
+      ifSelfFallsCaution: canFall ? linkageStagesNeedAttention(downStage, peer.stage) : false,
     });
   }
   return rows;

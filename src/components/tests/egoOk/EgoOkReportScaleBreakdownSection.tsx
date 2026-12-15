@@ -364,16 +364,22 @@ function EgogramLinkageTable({
                     </p>
                   </div>
                   {row.ifSelfRises || row.ifSelfFalls ? (
-                    <div className="grid gap-3 border-t border-white/10 pt-2 md:grid-cols-2 md:gap-4">
+                    <div
+                      className={`grid gap-3 border-t border-white/10 pt-2 md:gap-4 ${
+                        row.ifSelfRises && row.ifSelfFalls ? 'md:grid-cols-2' : ''
+                      }`}
+                    >
                       {row.ifSelfRises ? (
                         <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
                           <LinkageShiftSentence text={row.ifSelfRises} caution={row.ifSelfRisesCaution} />
                         </p>
-                      ) : (
-                        <span className="hidden md:block" aria-hidden />
-                      )}
+                      ) : null}
                       {row.ifSelfFalls ? (
-                        <p className="text-sm leading-relaxed text-slate-200 sm:text-base md:border-l md:border-white/10 md:pl-4">
+                        <p
+                          className={`text-sm leading-relaxed text-slate-200 sm:text-base ${
+                            row.ifSelfRises ? 'md:border-l md:border-white/10 md:pl-4' : ''
+                          }`}
+                        >
                           <LinkageShiftSentence text={row.ifSelfFalls} caution={row.ifSelfFallsCaution} />
                         </p>
                       ) : null}
