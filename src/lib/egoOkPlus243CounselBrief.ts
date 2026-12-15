@@ -7,6 +7,7 @@ import {
 } from '@/lib/egogram243Plus';
 import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
+import { buildEgogramPairInfluence, EGO_PATTERN_TRAIT_LABEL } from '@/lib/egoOkCbaInteraction';
 
 export type CounselBriefAction = 'raise-urgent' | 'raise' | 'hold' | 'lower' | 'lower-urgent';
 
@@ -61,14 +62,8 @@ export type Plus243CounselBrief = {
   pairs: CounselPairRow[];
 };
 
-/** 설명 문장 — 특성 단어 바로 뒤에 알파벳 패턴 */
-const PATTERN_TRAIT: Record<EgoScaleId, string> = {
-  CP: '비판적 부모(CP)',
-  NP: '양육적 부모(NP)',
-  A: '성인 자아(A)',
-  FC: '자유로운 아이(FC)',
-  AC: '순응하는 아이(AC)',
-};
+/** @deprecated use EGO_PATTERN_TRAIT_LABEL — C–B–A 상호작용 모듈과 동일 라벨 */
+const PATTERN_TRAIT = EGO_PATTERN_TRAIT_LABEL;
 
 const PLAIN_NAME: Record<EgoScaleId, string> = {
   CP: '규칙·책임(CP)',
@@ -189,87 +184,8 @@ function scaleRow(scale: EgoOkScaleScore): CounselScaleRow {
   };
 }
 
-type Band = 'low' | 'ok' | 'high';
-
-function bandOf(stage: number): Band {
-  if (isDeficitStage(stage)) return 'low';
-  if (isExcessStage(stage)) return 'high';
-  return 'ok';
-}
-
-function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleId, rightStage: number): {
-  influence: string;
-  counsel: string;
-  attention: boolean;
-} {
-  const left = bandOf(leftStage);
-  const right = bandOf(rightStage);
-  const gap = Math.abs(leftStage - rightStage);
-  const higherId = leftStage >= rightStage ? leftId : rightId;
-  const bothUrgent = isUrgentRaiseStage(leftStage) && isUrgentRaiseStage(rightStage);
-
-  if (left === 'low' && right === 'low') {
-    return {
-      influence: bothUrgent
-        ? '둘 다 1~2단계라, 서로 도움을 주고받을 힘이 아직 약합니다.'
-        : '둘 다 부족(1~3단계)이라, 서로 도움을 주고받을 힘이 아직 약합니다.',
-      counsel: `${PATTERN_TRAIT[leftId]}와 ${PATTERN_TRAIT[rightId]}를 각각 한 단계씩 키웁니다.`,
-      attention: true,
-    };
-  }
-  if (left === 'high' && right === 'high') {
-    return {
-      influence:
-        gap === 0
-          ? '둘 다 7~9단계라, 과한 특성이 서로 이어지기 쉽습니다.'
-          : `둘 다 7~9단계이고 차이가 ${gap}단계라, 더 높은 ${PATTERN_TRAIT[higherId]}의 과한 특성이 먼저 이어집니다.`,
-      counsel: `더 높은 ${PATTERN_TRAIT[higherId]}부터 한 단계 내립니다.`,
-      attention: true,
-    };
-  }
-  if ((left === 'low' && right === 'high') || (left === 'high' && right === 'low')) {
-    const highId = left === 'high' ? leftId : rightId;
-    const lowId = left === 'low' ? leftId : rightId;
-    return {
-      influence: `${PATTERN_TRAIT[highId]}의 과한 특성이, 이미 낮은 ${PATTERN_TRAIT[lowId]}를 더 누르기 쉽습니다.`,
-      counsel: `${PATTERN_TRAIT[lowId]}는 한 단계 올리고, ${PATTERN_TRAIT[highId]}는 한 단계 내립니다.`,
-      attention: true,
-    };
-  }
-  if (left === 'ok' && right === 'ok') {
-    if (gap <= 1) {
-      return {
-        influence: '둘 다 권장 구간이라, 서로의 특성이 크게 흔들리지 않습니다.',
-        counsel: '지금 높이를 유지합니다.',
-        attention: false,
-      };
-    }
-    return {
-      influence: `둘 다 권장 구간이지만 차이가 ${gap}단계라, ${PATTERN_TRAIT[higherId]}의 특성이 관계에서 먼저 보입니다.`,
-      counsel: '내담자가 원할 때만, 4~6단계 안에서 한 단계씩 맞춥니다.',
-      attention: gap >= 3,
-    };
-  }
-  if ((left === 'high' && right === 'ok') || (left === 'ok' && right === 'high')) {
-    const okId = left === 'ok' ? leftId : rightId;
-    const highId = left === 'high' ? leftId : rightId;
-    const okStage = left === 'ok' ? leftStage : rightStage;
-    return {
-      influence: `관계에서는 ${PATTERN_TRAIT[highId]}의 과한 특성이 먼저 나타나기 쉽습니다.`,
-      counsel:
-        okStage >= 6
-          ? `${PATTERN_TRAIT[highId]}만 한 단계 낮추고, ${PATTERN_TRAIT[okId]}는 권장 구간의 맨 위라 그대로 둡니다. 더 올리면 과잉이 됩니다.`
-          : `${PATTERN_TRAIT[highId]}만 한 단계 낮추고, ${PATTERN_TRAIT[okId]}는 권장 구간이라 그대로 둡니다.`,
-      attention: true,
-    };
-  }
-  const lowId = left === 'low' ? leftId : rightId;
-  const okId = left === 'ok' ? leftId : rightId;
-  return {
-    influence: `${PATTERN_TRAIT[okId]}는 권장 구간을 유지하고, ${PATTERN_TRAIT[lowId]}는 에너지가 낮아 위축되기 쉽습니다.`,
-    counsel: `${PATTERN_TRAIT[lowId]}를 한 단계 키웁니다. ${PATTERN_TRAIT[okId]}는 권장 구간을 유지합니다.`,
-    attention: true,
-  };
+function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleId, rightStage: number) {
+  return buildEgogramPairInfluence(leftId, leftStage, rightId, rightStage);
 }
 
 function adultRow(stage: number): CounselPairRow {

@@ -33,10 +33,20 @@ WizCoCo 상담사·내담자 보고서, CST/통합 척도, 자율치료·243+ �
 
 ## 2. 자아 간 역동 규칙
 
-### CP ↔ NP · FC ↔ AC
+### C–B–A 구간별 상호작용 (기본)
 
-- **동시 과함:** 내적 갈등 → 스트레스 큰 쪽 1순위 완화, 다른 쪽 보완.
-- **동시 부족:** 무기력 → **난이도 낮은 자아**부터 (NP·FC 등) 연쇄 상승.
+5척도 단계를 **C(1~3 저활성) · B(4~6 권장) · A(7~9 고활성)** 로 볼 때의 발현·수신 역학. 상세·20방향 쌍: [egogram-cba-interaction-ko.md](./egogram-cba-interaction-ko.md)
+
+- **발현 B:** 안정 사용, 타 자아에 과부담·부정적 압력 최소.
+- **발현 A:** 과잉이 타 자아에 부정적 영향 — **수신 B** 완충(영향 작음), **수신 C** 지지 약함(영향 큼).
+- **발현 C:** 균형 흔들림·고활성에 취약·동반 위축.
+
+구현: `src/lib/egoOkCbaInteraction.ts` (`buildEgogramPairInfluence`, `describeDirectedCbaInteraction`)
+
+### CP ↔ NP · FC ↔ AC (실무 요약)
+
+- **동시 과함(A):** 내적 갈등 → 스트레스 큰 쪽 1순위 완화, 다른 쪽 보완.
+- **동시 부족(C):** 무기력 → **난이도 낮은 자아**부터 (NP·FC 등) 연쇄 상승.
 
 ### A(성인) 조율
 
@@ -44,7 +54,7 @@ WizCoCo 상담사·내담자 보고서, CST/통합 척도, 자율치료·243+ �
 - A 과함: 즉시·불완전 시도, 감정·공감 표현.
 - A 권장: 균형·성찰 질문.
 
-구현: `buildCounselorPairAndAdultGuidance`, `EgoOkSelfHelpTherapyPanel`
+구현: `buildCounselorPairAndAdultGuidance`, `buildEgogramPairInfluence`, `EgoOkSelfHelpTherapyPanel`
 
 ---
 
@@ -59,6 +69,7 @@ WizCoCo 상담사·내담자 보고서, CST/통합 척도, 자율치료·243+ �
 ## 4. Cursor / 에이전트
 
 - 보고서·상담 문구 작성 시 **본 파일 우선**.
+- ego-ok·243+ 역동 문안: `.cursor/rules/ego-ok-cba-interaction.mdc` + [egogram-cba-interaction-ko.md](./egogram-cba-interaction-ko.md)
 - `.cursor/rules`에서 ego-ok 작업 시 `docs/internal-materials/ego-ok/ok-egogram-report-rules-ko.md` 링크 유지.
 
 ---
