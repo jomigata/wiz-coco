@@ -454,6 +454,62 @@ function buildTopics(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counse
   return topics;
 }
 
+/** 상담 패널 상단 — 주력/취약 한 줄 (단계가 모두 같을 때 중복 나열 방지) */
+export function counselEnergyExtremeLines(scales: CounselScaleRow[]): { peak: string; weak: string } {
+  if (!scales.length) {
+    return { peak: '', weak: '' };
+  }
+  const maxStage = Math.max(...scales.map((row) => row.stage));
+  const minStage = Math.min(...scales.map((row) => row.stage));
+  if (maxStage === minStage && scales.length >= 5) {
+    const stage = maxStage;
+    const allExcess = scales.every((row) => isExcessStage(row.stage));
+    const allDeficit = scales.every((row) => isDeficitStage(row.stage));
+    return {
+      peak: `주력 에너지: 다섯 자아 모두 ${stage}단계 (높낮이 동일)`,
+      weak: allExcess
+        ? '상대적 취약: 단계 차 없음 — 과잉 구간이므로 내릴 축을 골라 한 단계만 낮춥니다.'
+        : allDeficit
+          ? '상대적 취약: 단계 차 없음 — 부족 구간이므로 키울 축을 골라 한 단계만 올립니다.'
+          : '상대적 취약: 단계 차 없음 — 권장 구간이라 약한 축 비교보다 맞추고 싶은 특성을 고릅니다.',
+    };
+  }
+  const highs = scales.filter((row) => row.stage === maxStage);
+  const lows = scales.filter((row) => row.stage === minStage);
+  return {
+    peak:
+      highs.length > 1
+        ? `주력 에너지: ${highs.map((row) => `${row.id}(${row.stage}단계)`).join(' · ')} (같은 높이)`
+        : `주력 에너지: ${highs[0]!.id}(${highs[0]!.stage}단계)`,
+    weak:
+      lows.length > 1
+        ? `상대적 취약: ${lows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ')} (같은 낮이)`
+        : `상대적 취약: ${lows[0]!.id}(${lows[0]!.stage}단계)`,
+  };
+}
+
+function summaryWhenAllStagesEqual(scales: CounselScaleRow[], form: string): string {
+  const stage = scales[0]!.stage;
+  const allExcess = scales.every((row) => isExcessStage(row.stage));
+  const allDeficit = scales.every((row) => isDeficitStage(row.stage));
+  if (allExcess) {
+    return (
+      `지금 패턴은 ${form}입니다. 다섯 자아가 모두 ${stage}단계로 같은 높이의 과잉입니다. ` +
+      `높은 쪽·낮은 쪽을 나누기 어렵고, 상담에서는 과한 축을 한 단계씩 내리는 주제를 우선합니다.`
+    );
+  }
+  if (allDeficit) {
+    return (
+      `지금 패턴은 ${form}입니다. 다섯 자아가 모두 ${stage}단계로 같은 높이의 부족입니다. ` +
+      `주력·취약 비교보다, 키울 축을 하나 골라 한 단계만 올리는 실천을 먼저 정합니다.`
+    );
+  }
+  return (
+    `지금 패턴은 ${form}입니다. 다섯 자아가 모두 ${stage}단계로 높낮이 차가 없습니다. ` +
+    `상담에서는 급히 바꾸기보다, 내담자가 맞추고 싶은 특성 하나만 한 단계 안에서 조정합니다.`
+  );
+}
+
 function buildSummary(scales: CounselScaleRow[], egogram: readonly EgoOkScaleScore[]): string {
   const highs = scales.reduce<CounselScaleRow[]>((acc, row) => {
     if (!acc.length || row.stage > acc[0]!.stage) return [row];
@@ -480,6 +536,11 @@ function buildSummary(scales: CounselScaleRow[], egogram: readonly EgoOkScaleSco
   }
   if (allOk) {
     return `지금 패턴은 ${form}입니다. 다섯 자아가 권장(4~6단계) 안에 있어, 상담에서는 급히 바꾸기보다 잘 쓰는 특성을 유지하고 원하는 부분만 한 단계 안에서 맞춥니다.`;
+  }
+  const allSameStage =
+    scales.length >= 5 && highs.length === scales.length && lows.length === scales.length;
+  if (allSameStage) {
+    return summaryWhenAllStagesEqual(scales, form);
   }
   return (
     `지금 패턴은 ${form}입니다. ` +

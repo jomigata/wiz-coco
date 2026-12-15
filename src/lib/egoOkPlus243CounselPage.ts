@@ -10,6 +10,7 @@ import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 import {
   buildPlus243CounselBrief,
+  counselEnergyExtremeLines,
   type CounselScaleRow,
   type CounselTopic,
   type Plus243CounselBrief,
@@ -53,22 +54,6 @@ function profileLine(egogram: readonly EgoOkScaleScore[]): string {
     const tier = rawScoreToPlus243Tier(scale.raw);
     return [`${id} ${scale.raw}(${plus243TierToAscii(tier)})`];
   }).join(' · ');
-}
-
-function peakWeakLines(scales: CounselScaleRow[]): { peak: string; weak: string } {
-  const maxStage = Math.max(...scales.map((row) => row.stage));
-  const minStage = Math.min(...scales.map((row) => row.stage));
-  const highs = scales.filter((row) => row.stage === maxStage);
-  const lows = scales.filter((row) => row.stage === minStage);
-  const peak =
-    highs.length > 1
-      ? `주력 에너지: ${highs.map((row) => `${row.id}(${row.stage}단계)`).join(' · ')} (같은 높이)`
-      : `주력 에너지: ${highs[0]!.id}(${highs[0]!.stage}단계)`;
-  const weak =
-    lows.length > 1
-      ? `상대적 취약: ${lows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ')} (같은 낮이)`
-      : `상대적 취약: ${lows[0]!.id}(${lows[0]!.stage}단계)`;
-  return { peak, weak };
 }
 
 function stageRow(scales: CounselScaleRow[], id: EgoScaleId): CounselScaleRow | undefined {
@@ -348,7 +333,7 @@ export function buildPlus243CounselPage(
   pattern243Plus: Pattern243Plus,
 ): Plus243CounselPage {
   const brief = buildPlus243CounselBrief(egogram);
-  const { peak, weak } = peakWeakLines(brief.scales);
+  const { peak, weak } = counselEnergyExtremeLines(brief.scales);
   const form = egogramContourShortLabel([...egogram]);
 
   const coreTopics = brief.topics.map((topic) => enrichTopic(topic, brief.scales, brief));

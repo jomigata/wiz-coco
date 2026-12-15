@@ -13,7 +13,7 @@ import {
   buildPattern243Plus,
 } from '@/lib/egogram243Plus';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
-import { buildPlus243CounselBrief } from '@/lib/egoOkPlus243CounselBrief';
+import { buildPlus243CounselBrief, counselEnergyExtremeLines } from '@/lib/egoOkPlus243CounselBrief';
 import { buildPlus243CounselPage } from '@/lib/egoOkPlus243CounselPage';
 
 const sampleScale = {
@@ -231,6 +231,23 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(page.topics[0]?.counselPoint).toMatch(/언제 마음이 막히는지/);
     expect(page.topics.some((topic) => topic.title.includes('NP') && topic.extended)).toBe(true);
     expect(page.dynamicsMemos.length).toBeGreaterThan(0);
+  });
+
+  it('counsel energy lines avoid duplicating peak and weak when all stages tie', () => {
+    const egogram = [
+      { ...sampleScale, id: 'CP' as const, raw: 45, label: 'CP' },
+      { ...sampleScale, id: 'NP' as const, raw: 44, label: 'NP' },
+      { ...sampleScale, id: 'A' as const, raw: 44, label: 'A' },
+      { ...sampleScale, id: 'FC' as const, raw: 45, label: 'FC' },
+      { ...sampleScale, id: 'AC' as const, raw: 42, label: 'AC' },
+    ];
+    const brief = buildPlus243CounselBrief(egogram);
+    const { peak, weak } = counselEnergyExtremeLines(brief.scales);
+    expect(brief.summary).toMatch(/높낮이 차가 없|같은 높이의 과잉/);
+    expect(brief.summary).not.toMatch(/가장 잘 쓰는 에너지는 CP.*상대적으로 약한 쪽은 CP/);
+    expect(peak).toMatch(/모두 8단계/);
+    expect(weak).toMatch(/단계 차 없음/);
+    expect(peak).not.toBe(weak);
   });
 
   it('counsel page keeps phenomenon distinct from dynamics on pair topics', () => {
