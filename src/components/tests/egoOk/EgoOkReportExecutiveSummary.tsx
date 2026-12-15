@@ -383,7 +383,10 @@ export default function EgoOkReportExecutiveSummary({
                   </span>
                 ) : null}
                 <span className="mt-0.5 block text-slate-500">
-                  <Plus243KeyText text={topic.evidence} onLight />
+                  <Plus243KeyText
+                    text={[topic.evidence, topic.counsel].filter(Boolean).join(' ')}
+                    onLight
+                  />
                 </span>
               </li>
             ))}

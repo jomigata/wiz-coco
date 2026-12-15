@@ -235,31 +235,72 @@ export function Plus243TierToken({ tier, className }: { tier: Plus243Tier; class
   return <Plus243LetterStageGlyph tier={tier} className={className} />;
 }
 
-/** 해석 문장에서 자아·단계·구간 등 핵심 단어만 색으로 구분 */
+/** 해석 문장에서 자아·특성·단계·구간 등 핵심 단어만 색으로 구분 (긴 구문 우선) */
 const PLUS243_KEY_TOKEN =
-  /(CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|권장 구간|권장|부족|과잉|주의|유지|급선무|한 단계|매우 낮음|올리기|내리기|키우기)/g;
+  /(비판적 부모|양육적 부모|성인 자아|자유로운 아이|순응하는 아이|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|규칙과 책임|원칙과 책임|비판과 통제|돌봄과 격려|배려와 격려|사실과 계획|표현과 즐거움|자발적인 표현|충동과 즉흥|협력과 경청|머리로 먼저 결론|맞추는 힘|자기 욕구|CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|권장 구간|권장|부족|과잉|주의|유지|급선무|한 단계|매우 낮음|올리기|내리기|키우기)/g;
 
-const PLUS243_KEY_TONE_DARK: Record<'scale' | 'stage' | 'ok' | 'low' | 'high', string> = {
-  scale: '#7dd3fc',
-  stage: '#fbbf24',
-  ok: '#6ee7b7',
-  low: '#7dd3fc',
-  high: '#fbbf24',
+type Plus243KeyPalette = {
+  cp: string;
+  np: string;
+  a: string;
+  fc: string;
+  ac: string;
+  stage: string;
+  ok: string;
+  low: string;
+  high: string;
 };
 
-const PLUS243_KEY_TONE_LIGHT: Record<'scale' | 'stage' | 'ok' | 'low' | 'high', string> = {
-  scale: '#0369a1',
+const PLUS243_KEY_TONE_DARK: Plus243KeyPalette = {
+  cp: '#fb7185',
+  np: '#34d399',
+  a: '#7dd3fc',
+  fc: '#fbbf24',
+  ac: '#c4b5fd',
+  stage: '#fde68a',
+  ok: '#6ee7b7',
+  low: '#7dd3fc',
+  high: '#f9a8d4',
+};
+
+const PLUS243_KEY_TONE_LIGHT: Plus243KeyPalette = {
+  cp: '#be123c',
+  np: '#047857',
+  a: '#0369a1',
+  fc: '#b45309',
+  ac: '#6d28d9',
   stage: '#b45309',
   ok: '#047857',
   low: '#0369a1',
-  high: '#b45309',
+  high: '#be185d',
 };
 
-function plus243KeyTone(
-  token: string,
-  palette: typeof PLUS243_KEY_TONE_DARK,
-): string | undefined {
-  if (/^(CP|NP|FC|AC|A)$/.test(token)) return palette.scale;
+const CP_TRAITS = new Set([
+  'CP',
+  '비판적 부모',
+  '규칙·책임',
+  '규칙과 책임',
+  '원칙과 책임',
+  '비판과 통제',
+]);
+const NP_TRAITS = new Set(['NP', '양육적 부모', '돌봄·격려', '돌봄과 격려', '배려와 격려', '챙김']);
+const A_TRAITS = new Set(['A', '성인 자아', '생각·판단', '사실과 계획', '머리로 먼저 결론']);
+const FC_TRAITS = new Set([
+  'FC',
+  '자유로운 아이',
+  '표현·즐거움',
+  '표현과 즐거움',
+  '자발적인 표현',
+  '충동과 즉흥',
+]);
+const AC_TRAITS = new Set(['AC', '순응하는 아이', '배려·맞춤', '협력과 경청', '맞추는 힘', '자기 욕구']);
+
+function plus243KeyTone(token: string, palette: Plus243KeyPalette): string | undefined {
+  if (CP_TRAITS.has(token)) return palette.cp;
+  if (NP_TRAITS.has(token)) return palette.np;
+  if (A_TRAITS.has(token)) return palette.a;
+  if (FC_TRAITS.has(token)) return palette.fc;
+  if (AC_TRAITS.has(token)) return palette.ac;
   if (/^[0-9]+단계$/.test(token) || token === '한 단계') return palette.stage;
   if (token === '권장' || token === '권장 구간' || token === '유지') return palette.ok;
   if (token === '부족' || token === '매우 낮음' || token === '올리기' || token === '키우기') return palette.low;

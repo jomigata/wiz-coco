@@ -84,6 +84,7 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
 }
 
 function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
+  const detail = [topic.evidence, topic.counsel].filter(Boolean).join(' ');
   return (
     <li className="rounded-xl border border-white/15 bg-slate-950/40 px-3 py-3 sm:px-4">
       <p className="text-sm font-semibold text-slate-100 sm:text-base">
@@ -95,19 +96,11 @@ function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
           <Plus243KeyText text={topic.label} />
         </p>
       ) : null}
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <div className="rounded-lg border border-sky-400/20 bg-sky-950/30 px-3 py-2.5">
-          <p className="text-[11px] font-semibold tracking-wide text-sky-300/90">검사가 말하는 점</p>
-          <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">
-            <Plus243KeyText text={topic.evidence} />
-          </p>
-        </div>
-        <div className="rounded-lg border border-amber-400/20 bg-amber-950/25 px-3 py-2.5">
-          <p className="text-[11px] font-semibold tracking-wide text-amber-300/90">상담에서 다룰 내용</p>
-          <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">
-            <Plus243KeyText text={topic.counsel} />
-          </p>
-        </div>
+      <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5">
+        <p className="text-[11px] font-semibold tracking-wide text-slate-300/90">상담 포인트</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">
+          <Plus243KeyText text={detail} />
+        </p>
       </div>
     </li>
   );
