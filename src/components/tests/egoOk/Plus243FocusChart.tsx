@@ -92,11 +92,11 @@ export function Plus243FocusChart({
               width="98.5"
               height="98.5"
               rx="3"
-              fill="rgba(249, 115, 22, 0.055)"
-              stroke="rgba(249, 115, 22, 0.42)"
-              strokeWidth="1"
+              fill="rgba(249, 115, 22, 0.14)"
+              stroke="rgba(249, 115, 22, 0.72)"
+              strokeWidth="1.25"
               vectorEffect="non-scaling-stroke"
-              strokeDasharray="3 4"
+              strokeDasharray="4 4"
             />
           </svg>
         </div>
@@ -112,7 +112,8 @@ export function Plus243FocusChart({
         ))}
       </div>
       <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
-        <span className="font-semibold text-orange-600">주황 점선</span> 안이 권장 구간입니다.
+        <span className="font-semibold text-orange-600">주황 점선</span> 안이{' '}
+        <span className="font-semibold text-emerald-600">권장 구간</span>입니다.
       </p>
     </div>
   );
