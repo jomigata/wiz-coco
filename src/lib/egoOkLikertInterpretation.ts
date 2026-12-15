@@ -31,7 +31,7 @@ export const EGO_OK_POLARITY_FORMULA =
 
 const SCALE_POLE_HINT: Record<EgoScaleId, { positive: string; negative: string }> = {
   CP: {
-    positive: '원칙·책임·기준을 건강하게 쓰는 CP',
+    positive: '원칙·책임·규칙을 건강하게 쓰는 CP',
     negative: '비판·통제·독선 쪽 CP',
   },
   NP: {

@@ -43,7 +43,7 @@ const CP: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     trait: 'CP가 권장 구간(4~6단계)을 넘어 높아지면 이상·양심·책임·권위적 특성이 강해져 상대에게 안정감을 주기도 합니다.',
     strengths: [
       '원칙과 책임감을 바탕으로 일을 끝까지 해내려는 태도가 있습니다.',
-      '기준과 질서를 지키려는 긍정적 CP 면이 드러납니다.',
+      '규칙과 질서를 지키려는 긍정적 CP 면이 드러납니다.',
     ],
     cautions: [
       '권위적 태도가 강해지면 상대가 반발하거나 위축될 수 있습니다.',
@@ -368,7 +368,7 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
     );
   } else if (np.raw > cp.raw) {
     lines.push(
-      `CP↔NP: NP ${npSt}단계가 CP ${cpSt}단계보다 높습니다. NP가 높을수록 CP(기준·책임)가 상대적으로 약해 보일 수 있음을 설명합니다. 내담자에게 CP 쪽 자율치료(원칙·거절 말하기)를 과제로 제시하고, NP 과보호로 넘어가지 않도록 조절합니다.`,
+      `CP↔NP: NP ${npSt}단계가 CP ${cpSt}단계보다 높습니다. NP가 높을수록 CP(규칙·책임)가 상대적으로 약해 보일 수 있음을 설명합니다. 내담자에게 CP 쪽 자율치료(원칙·거절 말하기)를 과제로 제시하고, NP 과보호로 넘어가지 않도록 조절합니다.`,
     );
   } else {
     lines.push(`CP↔NP: CP·NP 모두 ${cpSt}단계로 같습니다. 부모 에너지 균형은 유지하되, 둘 중 하나만 키우면 다른 쪽이 줄 수 있음을 미리 안내합니다.`);

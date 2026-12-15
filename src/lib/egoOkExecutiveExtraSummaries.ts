@@ -82,7 +82,7 @@ export function buildExecutiveExtraSummaries(
       title: '부모(CP·NP) · 아이(FC·AC) 균형',
       audience: 'both',
       relatedTabId: 'plus243',
-      body: `부모 쪽 CP ${cp.raw} vs NP ${np.raw} (${cp.raw > np.raw ? 'CP가 더 높음 · 기준·비판 쪽' : cp.raw < np.raw ? 'NP가 더 높음 · 돌봄·지지 쪽' : '비슷함'}) · 아이 쪽 FC ${fc.raw} vs AC ${ac.raw} (${fc.raw > ac.raw ? 'FC(표현·자유) 우세' : fc.raw < ac.raw ? 'AC(배려·순응) 우세' : '비슷함'}). 한쪽만 키우면 반대쪽이 줄어 보일 수 있습니다.`,
+      body: `부모 쪽 CP ${cp.raw} vs NP ${np.raw} (${cp.raw > np.raw ? 'CP가 더 높음 · 규칙·비판 쪽' : cp.raw < np.raw ? 'NP가 더 높음 · 돌봄·지지 쪽' : '비슷함'}) · 아이 쪽 FC ${fc.raw} vs AC ${ac.raw} (${fc.raw > ac.raw ? 'FC(표현·자유) 우세' : fc.raw < ac.raw ? 'AC(배려·순응) 우세' : '비슷함'}). 한쪽만 키우면 반대쪽이 줄어 보일 수 있습니다.`,
     },
     {
       id: 'adult-a',

@@ -56,7 +56,7 @@ type ScaleCopy = {
 const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
   CP: {
     strengths: [
-      '원칙·기준을 세워 조직과 역할을 안정시키는 힘',
+      '원칙·규칙을 세워 조직과 역할을 안정시키는 힘',
       '책임감과 완결성으로 위기 시 방향을 잡는 리더십',
       '규범을 통해 타인을 보호하려는 건강한 부모 기능',
     ],

@@ -145,7 +145,7 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
 
   return [
     `${highLine} ${lowLine} ${tilt}`,
-    `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 기준·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 기준과 책임이 관계에서 먼저 나타납니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 나타납니다.', 'CP와 NP가 같아 기준과 돌봄이 함께 유지됩니다.')}`,
+    `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 규칙·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 규칙과 책임이 관계에서 먼저 나타납니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 나타납니다.', 'CP와 NP가 같아 규칙과 돌봄이 함께 유지됩니다.')}`,
     `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 자유와 표현이 관계에서 먼저 나타납니다.', 'AC가 더 높아 배려와 순응이 관계에서 먼저 나타납니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`,
     simpleBalanceHint(highs, lows, aStage),
     formatGuidanceBlock('최고 사용 에너지 안내:', highs),

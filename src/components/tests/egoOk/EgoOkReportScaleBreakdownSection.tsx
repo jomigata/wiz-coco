@@ -4,15 +4,14 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { createPortal } from 'react-dom';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
-import { Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   plus243StageBand,
   plus243StageDigitColor,
   EGO_SCALE_PATTERN_ORDER,
+  type Pattern243Plus,
   type Plus243Letter,
   type Plus243ScaleEntry,
-  type Plus243Tier,
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
@@ -41,21 +40,6 @@ const PATTERN_LETTER_CLASS: Record<Plus243Letter, string> = {
   B: 'text-emerald-400',
   C: 'text-sky-400',
 };
-const PATTERN_LETTER_HEX: Record<Plus243Letter, string> = {
-  A: '#f472b6',
-  B: '#34d399',
-  C: '#38bdf8',
-};
-
-/** 다섯 이고그램 타이틀 띠 — 본문과 구분되도록 척도마다 다른 배경 */
-const EGO_TITLE_BAND: Record<EgoScaleId, string> = {
-  CP: 'bg-gradient-to-r from-[#3f281f] via-[#6a4436] to-[#9a684f]',
-  NP: 'bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-700',
-  A: 'bg-gradient-to-r from-sky-950 via-sky-900 to-sky-700',
-  FC: 'bg-gradient-to-r from-fuchsia-950 via-fuchsia-900 to-fuchsia-700',
-  AC: 'bg-gradient-to-r from-violet-950 via-violet-900 to-violet-700',
-};
-
 function pctOf(raw: number, max: number): number {
   return Math.min(100, Math.max(0, (raw / max) * 100));
 }
@@ -63,16 +47,6 @@ function pctOf(raw: number, max: number): number {
 function pctLabel(pct: number): string {
   const rounded = Math.round(pct * 10) / 10;
   return `${rounded}%`.replace(/\.0%$/, '%');
-}
-
-function TraitPatternGlyph({ tier }: { tier: Plus243Tier }) {
-  const letterClass = PATTERN_LETTER_CLASS[tier.letter];
-  return (
-    <span className="inline-flex items-baseline font-mono text-4xl font-black leading-none sm:text-5xl">
-      <span className={letterClass}>{tier.letter}</span>
-      <Plus243StageExponentMark stage={tier.stage} size="lg" color={PATTERN_LETTER_HEX[tier.letter]} />
-    </span>
-  );
 }
 
 function ScaleTraitsPatternHero({ report }: { report: EgoOkReport }) {
@@ -295,33 +269,46 @@ function EgogramLinkageTable({
   );
 }
 
-function ScalePatternSummaryLine({
-  tierLabel,
-  stage,
-  raw,
-}: {
-  tierLabel: string;
-  stage: number;
-  raw: number;
-}) {
-  return (
-    <p className="mt-3 mb-5 text-base font-medium leading-relaxed text-slate-200 sm:mt-4 sm:mb-6 sm:text-[17px]">
-      243+ 패턴{' '}
-      <span className="font-bold text-sky-300/95">{tierLabel}</span>
-      <span className="text-slate-500"> · </span>
-      <span className="font-bold tabular-nums text-sky-300/95">{stage}단계</span>
-      <span className="text-slate-500"> · 합 </span>
-      <span className="font-bold tabular-nums text-sky-300/95">{raw}점</span>
-    </p>
-  );
-}
-
 function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   return (
     <p className="mb-2 text-sm font-semibold text-slate-100 sm:text-base">
       <span className="mr-2 tabular-nums text-sky-300">{no}</span>
       {ko}
     </p>
+  );
+}
+
+const SCALE_NOTE_TONE = {
+  positive: 'text-emerald-200/90',
+  negative: 'text-rose-200/90',
+  general: 'text-slate-300',
+} as const;
+
+function ScaleNoteBlock({
+  title,
+  tone = 'general',
+  children,
+}: {
+  title: string;
+  tone?: keyof typeof SCALE_NOTE_TONE;
+  children: ReactNode;
+}) {
+  return (
+    <section className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
+      <h4 className={`text-xs font-semibold ${SCALE_NOTE_TONE[tone]}`}>
+        <RichEgogramText text={title} />
+      </h4>
+      <div className="mt-1.5 space-y-1.5">{children}</div>
+    </section>
+  );
+}
+
+function ScaleNoteLine({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex gap-2 text-sm leading-relaxed text-slate-200">
+      <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
+      <span>{children}</span>
+    </div>
   );
 }
 
@@ -598,51 +585,70 @@ function ScaleOutcomeNarrative({
   const extraCautions = manual.cautions.slice(1, 3);
 
   return (
-    <div className="space-y-4 rounded-lg bg-white/[0.12] px-3 py-3 text-slate-200 ring-1 ring-white/15">
-      <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-        {scaleId} · 243+ {entry.tier.label} · {entry.tier.stage}단계 · 이고그램 합 {scale.raw}점
-      </p>
-      <div>
-        <p className="text-sm font-bold tracking-wide text-sky-300 sm:text-base">결과 요약</p>
-        <p className="mt-2 text-base leading-relaxed text-slate-200 sm:text-[17px]">
+    <>
+      <ScaleNoteBlock title="결과 요약" tone="positive">
+        <ScaleNoteLine>
+          {scaleId} · 243+ {entry.tier.label} · {entry.tier.stage}단계 · 이고그램 합 {scale.raw}점
+        </ScaleNoteLine>
+        <ScaleNoteLine>
           <RichEgogramText text={summaryLead} />
-        </p>
-        {extraStrengths.length > 0 ? (
-          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-200 sm:text-base">
-            {extraStrengths.map((line) => (
-              <li key={line}>
-                <RichEgogramText text={line} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      <div>
-        <p className="text-sm font-bold tracking-wide text-sky-300 sm:text-base">주의 및 시사점</p>
-        <p className="mt-2 text-base leading-relaxed text-slate-200 sm:text-[17px]">
+        </ScaleNoteLine>
+        {extraStrengths.map((line) => (
+          <ScaleNoteLine key={line}>
+            <RichEgogramText text={line} />
+          </ScaleNoteLine>
+        ))}
+      </ScaleNoteBlock>
+      <ScaleNoteBlock title="주의 및 시사점" tone="negative">
+        <ScaleNoteLine>
           <RichEgogramText text={cautionLead} />
-        </p>
-        {extraCautions.length > 0 ? (
-          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-200 sm:text-base">
-            {extraCautions.map((line) => (
-              <li key={line}>
-                <RichEgogramText text={line} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
+        </ScaleNoteLine>
+        {extraCautions.map((line) => (
+          <ScaleNoteLine key={line}>
+            <RichEgogramText text={line} />
+          </ScaleNoteLine>
+        ))}
+      </ScaleNoteBlock>
+    </>
+  );
+}
+
+export function EgoOkScaleResultCharts({
+  scaleId,
+  egogram,
+  pattern243Plus,
+}: {
+  scaleId: EgoScaleId;
+  egogram: EgoOkScaleScore[];
+  pattern243Plus: Pattern243Plus;
+}) {
+  const scale = egogram.find((s) => s.id === scaleId);
+  const entry = pattern243Plus.byScale[scaleId];
+  if (!scale || !entry) return null;
+  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+  return (
+    <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
+      <ResultsVisCard title={`243+플러스 : ${entry.tier.stage}단계 (${entry.tier.label}) - 합 ${scale.raw}점`} balance>
+        <StageMarkerChart stage={entry.tier.stage} />
+      </ResultsVisCard>
+      <ResultsVisCard title="긍정·부정 비교" balance>
+        <CompositionDonut
+          pos={scale.positiveRaw}
+          neg={scale.negativeRaw}
+          posPct={posPct}
+          negPct={negPct}
+        />
+      </ResultsVisCard>
     </div>
   );
 }
 
 export function EgoOkScalePoster({
-  index,
   scaleId,
   report,
   anchorRef,
 }: {
-  index: number;
+  index?: number;
   scaleId: EgoScaleId;
   report: EgoOkReport;
   anchorRef?: (el: HTMLElement | null) => void;
@@ -665,72 +671,29 @@ export function EgoOkScalePoster({
       stage: report.pattern243Plus.byScale[id].tier.stage,
     })),
   );
-  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   return (
     <div ref={anchorRef} id={`ego-ok-scale-${scaleId}`}>
       <ReportInsightBlock tone="sky" className="overflow-hidden">
-      <div
-        className={`-mx-4 -mt-4 mb-5 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${EGO_TITLE_BAND[scaleId]}`}
-      >
-        <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-wide text-white/75">
-            이고그램 {String(index + 1).padStart(2, '0')}
-          </p>
-          <p className="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">
-            {scaleId} · {name}
-          </p>
-        </div>
-        <TraitPatternGlyph tier={entry.tier} />
-      </div>
       <div className="grid gap-5">
-        <section>
-          <PosterSectionTitle no="01" ko="검사 결과" />
-          <ScalePatternSummaryLine
-            tierLabel={entry.tier.label}
-            stage={entry.tier.stage}
-            raw={scale.raw}
-          />
-          <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
-            <ResultsVisCard title="243+플러스 총 9단계" balance>
-              <StageMarkerChart stage={entry.tier.stage} />
-            </ResultsVisCard>
-            <ResultsVisCard title="긍정·부정 비교" balance>
-              <CompositionDonut
-                pos={scale.positiveRaw}
-                neg={scale.negativeRaw}
-                posPct={posPct}
-                negPct={negPct}
-              />
-            </ResultsVisCard>
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <PosterSectionTitle no="02" ko="요약" />
-          <div className="space-y-3">
-            {overview.blocks.map((block) => (
-              <div key={block.title} className="rounded-lg bg-white/[0.12] px-3 py-3 ring-1 ring-white/15">
-                  <p
-                    className={`text-base font-bold tracking-wide ${
-                      block.title.includes('이번 검사') ? 'text-amber-300' : 'text-sky-300'
-                    }`}
-                  >
-                    <RichEgogramText text={block.title} />
-                  </p>
-                  {block.linkage ? (
-                    <EgogramLinkageTable selfId={block.linkage.selfId} rows={block.linkage.rows} />
-                  ) : (
-                    <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-200 sm:text-base">
-                      {block.lines.map((line) => (
-                        <li key={line}>
-                          <RichEgogramText text={line} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-              </div>
-            ))}
-          </div>
+        <section className="space-y-3">
+          <PosterSectionTitle no="01" ko="요약" />
+          {overview.blocks.map((block) => (
+            <ScaleNoteBlock
+              key={block.title}
+              title={block.title}
+              tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
+            >
+              {block.linkage ? (
+                <EgogramLinkageTable selfId={block.linkage.selfId} rows={block.linkage.rows} />
+              ) : (
+                block.lines.map((line) => (
+                  <ScaleNoteLine key={line}>
+                    <RichEgogramText text={line} />
+                  </ScaleNoteLine>
+                ))
+              )}
+            </ScaleNoteBlock>
+          ))}
           <ScaleOutcomeNarrative
             scaleId={scaleId}
             name={name}

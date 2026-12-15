@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type {
   EgoOkCompositeColumn,
   EgoOkGender,
@@ -14,6 +14,7 @@ import {
   buildLowEgogramEnergyInsight,
   buildOffRangeEgogramComment,
   buildPeakEgogramEnergyInsight,
+  EGO_ENERGY_DISPLAY_NAMES,
   formatEgogramEnergyHeadline,
 } from '@/lib/egogramEnergyStageComments';
 import {
@@ -65,6 +66,7 @@ import {
 import EgoOkReportExecutiveSummary from '@/components/tests/egoOk/EgoOkReportExecutiveSummary';
 import EgoOkReportScaleBreakdownSection, {
   EgoOkScalePoster,
+  EgoOkScaleResultCharts,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
 import EgoOkReportTraitOverviewSection from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
@@ -97,12 +99,14 @@ function SectionCard({
   subtitle,
   children,
   compact,
+  headerClassName,
 }: {
-  title: string;
+  title: ReactNode;
   subtitle?: React.ReactNode;
   children: React.ReactNode;
   /** 탭 패널 안에서는 헤더 여백 축소 */
   compact?: boolean;
+  headerClassName?: string;
 }) {
   return (
     <section
@@ -110,12 +114,54 @@ function SectionCard({
         compact ? 'space-y-3' : 'rounded-2xl border-2 border-white bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-indigo-950/80 p-6 shadow-xl shadow-black/30'
       }
     >
-      <header className={compact ? 'border-b border-white/10 pb-2' : 'mb-5 border-b border-white pb-4'}>
-        <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">{title}</h2>
+      <header className={headerClassName ?? (compact ? 'border-b border-white/10 pb-2' : 'mb-5 border-b border-white pb-4')}>
+        {typeof title === 'string' ? (
+          <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">{title}</h2>
+        ) : (
+          title
+        )}
         {subtitle ? <div className="mt-1 text-xs text-slate-400 sm:text-sm">{subtitle}</div> : null}
       </header>
       {children}
     </section>
+  );
+}
+
+const PLUS243_SCALE_BY_SECTION: Record<string, EgoScaleId> = {
+  '1': 'CP',
+  '2': 'NP',
+  '3': 'A',
+  '4': 'FC',
+  '5': 'AC',
+};
+
+function Plus243ScaleResultTitle({
+  scaleId,
+  egogram,
+  pattern243Plus,
+}: {
+  scaleId: EgoScaleId;
+  egogram: EgoOkScaleScore[];
+  pattern243Plus: Pattern243Plus;
+}) {
+  const scale = egogram.find((s) => s.id === scaleId);
+  const entry = pattern243Plus.byScale[scaleId];
+  if (!scale || !entry) return null;
+  return (
+    <span className="block">
+      <span className="block text-sm font-semibold text-slate-100 sm:text-base">
+        <span className="mr-2 tabular-nums text-sky-300">01</span>
+        검사 결과
+      </span>
+      <span className="mt-1 block text-base font-medium leading-relaxed text-slate-200 sm:text-[17px]">
+        243+ 패턴{' '}
+        <span className="font-bold text-sky-300/95">{entry.tier.label}</span>
+        <span className="text-slate-500"> · </span>
+        <span className="font-bold tabular-nums text-sky-300/95">{entry.tier.stage}단계</span>
+        <span className="text-slate-500"> · 합 </span>
+        <span className="font-bold tabular-nums text-sky-300/95">{scale.raw}점</span>
+      </span>
+    </span>
   );
 }
 
@@ -428,7 +474,8 @@ function InterpretationArticles({
         const tone = INTERP_TONES[index % INTERP_TONES.length];
         const focusIds = egogram ? plus243ChartFocusIds(key, egogram) : [];
         const lines = egogram ? plus243ReadableLines(text) : [text];
-        const lead = key === '6' ? null : egogram ? lines[0] : null;
+        const scaleId = PLUS243_SCALE_BY_SECTION[key];
+        const lead = key === '6' || scaleId ? null : egogram ? lines[0] : null;
         const details = key === '6' ? lines : egogram ? lines.slice(1) : lines;
         const noteGroups = groupPlus243Notes(key, details.length ? details : lines);
         const noteTitleColors = ['text-sky-200', 'text-violet-200', 'text-amber-200', 'text-emerald-200', 'text-rose-200', 'text-cyan-200'];
@@ -511,12 +558,16 @@ function InterpretationArticles({
             tone={tone}
             className="[&>h3]:text-base"
             title={
-              <span className="flex items-center gap-2 text-base font-semibold">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-[10px] font-bold">
-                  {key}
+              scaleId && egogram && pattern243Plus ? (
+                <Plus243ScaleResultTitle scaleId={scaleId} egogram={egogram} pattern243Plus={pattern243Plus} />
+              ) : (
+                <span className="flex items-center gap-2 text-base font-semibold">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-[10px] font-bold">
+                    {key}
+                  </span>
+                  {label}
                 </span>
-                {label}
-              </span>
+              )
             }
           >
             {lead ? (
@@ -525,6 +576,11 @@ function InterpretationArticles({
               </p>
             ) : null}
             <div className={lead ? 'mt-2' : undefined}>{noteGrid}</div>
+            {scaleId && egogram && pattern243Plus ? (
+              <div className="mt-4">
+                <EgoOkScaleResultCharts scaleId={scaleId} egogram={egogram} pattern243Plus={pattern243Plus} />
+              </div>
+            ) : null}
           </ReportInsightBlock>
         );
       })}
@@ -1574,7 +1630,20 @@ export default function EgoOkCounselorReport({
         short: tab.short,
         description: `${tab.short} 243+ 해석과 이고그램 특징`,
         panel: (
-          <SectionCard compact title={tab.label}>
+          <SectionCard
+            compact
+            headerClassName="border-b border-white/10 px-4 py-3.5 sm:px-5 sm:py-4"
+            title={
+              <div className="min-w-0">
+                <p className="text-xs font-semibold tracking-wide text-white/75">
+                  이고그램 {String(index + 1).padStart(2, '0')}
+                </p>
+                <p className="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">
+                  {tab.scaleId} · {EGO_ENERGY_DISPLAY_NAMES[tab.scaleId]}
+                </p>
+              </div>
+            }
+          >
             <InterpretationArticles
               sectionOrder={[tab.key]}
               sections={plus243Sections.sections}
