@@ -6,6 +6,7 @@ import {
   plus243RecommendedRawRange,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
+import { Plus243LetterStageGlyph } from '@/components/tests/egoOk/Plus243Display';
 
 export function Plus243FocusChart({
   egogram,
@@ -31,13 +32,24 @@ export function Plus243FocusChart({
       <div className="flex justify-between">
         {scales.map((scale) => (
           <div key={`${scale.id}-score`} className="flex w-10 shrink-0 flex-col items-center">
-            <span className={`text-[11px] font-bold leading-none ${scale.on ? 'text-[#1d4ed8]' : 'text-slate-500'}`}>
-              {scale.tier.label}
-            </span>
             <span
-              className={`mt-0.5 text-[13px] font-bold tabular-nums leading-none ${scale.on ? 'text-[#1d4ed8]' : 'text-slate-500'}`}
+              className={`text-[13px] font-bold tabular-nums leading-none ${scale.on ? 'text-[#1d4ed8]' : 'text-slate-800'}`}
             >
               {scale.raw}
+            </span>
+            <span
+              className={`mt-0.5 inline-flex items-baseline leading-none ${scale.on ? 'text-[#1d4ed8]/90' : 'text-slate-500'}`}
+              title={scale.tier.label}
+            >
+              <span className="text-[10px] font-bold">(</span>
+              <Plus243LetterStageGlyph
+                tier={scale.tier}
+                colorLetterByStage
+                exponentSize="sm"
+                className="text-[11px]"
+                letterClassName="!text-[11px] font-bold leading-none"
+              />
+              <span className="text-[10px] font-bold">)</span>
             </span>
           </div>
         ))}
