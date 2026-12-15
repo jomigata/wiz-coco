@@ -41,15 +41,15 @@ export function Plus243FocusChart({
               className={`mt-0.5 inline-flex items-baseline leading-none ${scale.on ? 'text-[#1d4ed8]/90' : 'text-slate-500'}`}
               title={scale.tier.label}
             >
-              <span className="text-[10px] font-bold">(</span>
+              <span className="text-[13px] font-bold">(</span>
               <Plus243LetterStageGlyph
                 tier={scale.tier}
                 colorLetterByStage
-                exponentSize="sm"
-                className="text-[11px]"
-                letterClassName="!text-[11px] font-bold leading-none"
+                exponentSize="md"
+                className="text-[15px]"
+                letterClassName="!text-[15px] font-bold leading-none"
               />
-              <span className="text-[10px] font-bold">)</span>
+              <span className="text-[13px] font-bold">)</span>
             </span>
           </div>
         ))}
@@ -57,20 +57,9 @@ export function Plus243FocusChart({
       <div className="relative mt-1.5 h-[5.5rem]">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 rounded-sm bg-emerald-700/10"
+          className="pointer-events-none absolute inset-x-0 rounded-sm border-2 border-dashed border-red-500 bg-red-500/[0.07]"
           style={{ bottom: low, height: `calc(${high} - ${low})` }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 border-t border-dashed border-emerald-800/40"
-          style={{ bottom: high }}
-          title={`권장 상한 ${band.max}`}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 border-t border-dashed border-emerald-800/40"
-          style={{ bottom: low }}
-          title={`권장 하한 ${band.min}`}
+          title={`권장 구간 ${band.min}~${band.max}`}
         />
         <div className="relative z-[1] flex h-full items-end justify-between">
           {scales.map((scale) => {
@@ -107,7 +96,9 @@ export function Plus243FocusChart({
           </span>
         ))}
       </div>
-      <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">점선 구간은 권장 구간입니다.</p>
+      <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
+        <span className="font-semibold text-red-600">빨간 점선</span> 안이 권장 구간입니다.
+      </p>
     </div>
   );
 }
