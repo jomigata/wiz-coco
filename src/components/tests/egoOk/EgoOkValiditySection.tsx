@@ -92,17 +92,24 @@ function ValidityEvidencePanel({
   );
 }
 
+/** 지표 블록 교차 배경 — 짝수: 기존 목록 톤 / 홀수: 구「이번 결과」박스 톤 */
+const VALIDITY_SCALE_ROW_BG = ['bg-black/15', 'bg-white/[0.12]'] as const;
+
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
   const [detailId, setDetailId] = useState<ValidityScaleId | null>(null);
 
   return (
-    <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-      {rows.map((row) => {
+    <ul className="overflow-hidden rounded-xl border border-white/10">
+      {rows.map((row, index) => {
         const open = detailId === row.id;
+        const rowBg = VALIDITY_SCALE_ROW_BG[index % 2]!;
         return (
-          <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
-            <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
+          <li
+            key={row.id}
+            className={`flex flex-col gap-1.5 border-b border-white/10 px-3 py-3 last:border-b-0 ${rowBg}`}
+          >
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-white sm:text-base">{row.shortLabel}</span>
               <span
                 className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
@@ -110,22 +117,17 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
                 {statusKo(row.status)}
               </span>
             </div>
-            <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed sm:text-base">
+            <div className="min-w-0 space-y-2 text-sm leading-relaxed sm:text-base">
               <p className="text-slate-200">{row.purpose}</p>
-              <div className="rounded-lg bg-white/[0.12] px-2.5 py-2.5 text-slate-200 ring-1 ring-white/15">
-                <p className="[word-break:keep-all]">
-                  <span className="font-semibold text-slate-200">이번 결과 · </span>
-                  {row.resultDetail}
-                </p>
-                <button
-                  type="button"
-                  className="mt-1.5 text-left text-sm font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline sm:text-base"
-                  aria-expanded={open}
-                  onClick={() => setDetailId(open ? null : row.id)}
-                >
-                  상세보기 {open ? '▲' : '▼'}
-                </button>
-              </div>
+              <p className="[word-break:keep-all] text-slate-200">{row.resultDetail}</p>
+              <button
+                type="button"
+                className="text-left text-sm font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline sm:text-base"
+                aria-expanded={open}
+                onClick={() => setDetailId(open ? null : row.id)}
+              >
+                상세보기 {open ? '▲' : '▼'}
+              </button>
               {open ? (
                 <ValidityEvidencePanel blocks={row.evidence} aria-label={`${row.shortLabel} 상세보기`} />
               ) : null}
@@ -160,19 +162,16 @@ function ValidityStatusApplicationGuide() {
 
 const VALIDITY_RESULT_TITLE = '타당도 결과';
 
-/** 타당도 탭은 리포트 패널 너비를 그대로 쓴다. */
-const VALIDITY_TAB_CENTER_SHELL = 'w-full max-w-none';
+/** 핸드폰 기준 폭 · 넓은 화면에서는 중앙 정렬 */
+const VALIDITY_TAB_CENTER_SHELL = 'mx-auto w-full max-w-[26rem]';
 
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
-  const chartColumnClass =
-    'mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0 sm:max-w-[17rem]';
-
   return (
-    <div className="flex w-full flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
-      <div className={chartColumnClass}>
+    <div className="flex w-full flex-col gap-4">
+      <div className="mx-auto w-full max-w-[15.5rem] shrink-0">
         <EgoOkValidityTabChart validity={validity} />
       </div>
-      <div className="min-w-0 flex-1 space-y-2 sm:pl-1">
+      <div className="min-w-0 space-y-2">
         <p className="text-base font-semibold text-slate-100">
           <span className={trafficColor(validity.overall)}>
             {trafficDot(validity.overall)} {validity.overallTitle}
