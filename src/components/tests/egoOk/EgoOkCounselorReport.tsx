@@ -1530,14 +1530,12 @@ export default function EgoOkCounselorReport({
         id: 'plus243-counsel',
         label: '상담사 종합해석',
         short: '상담',
-        description: '상담 현장용 243+ 종합 해석 · 주제 카드',
+        description: 'IR 덱 스타일 · 패턴 요약 · 상담 주제 · 역동 메모',
         panel: (
-          <SectionCard compact title="상담사 종합해석">
-            <EgoOkPlus243CounselPagePanel
-              egogram={report.egogram}
-              pattern243Plus={report.pattern243Plus}
-            />
-          </SectionCard>
+          <EgoOkPlus243CounselPagePanel
+            egogram={report.egogram}
+            pattern243Plus={report.pattern243Plus}
+          />
         ),
       },
       ...plus243ScaleTabs.map((tab, index) => ({
