@@ -43,7 +43,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'cp_positive',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'cp-analysis',
     legacyReportSection: '243 이고그램 · 부정성(CP)',
   },
   {
@@ -54,7 +54,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'cp_negative',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'cp-analysis',
     legacyReportSection: '부정성분석(CP)',
   },
   {
@@ -65,7 +65,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'np_positive',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'np-analysis',
     legacyReportSection: '부정성분석(NP)',
   },
   {
@@ -76,7 +76,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'np_negative',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'np-analysis',
   },
   {
     major: '이고-오케이 90문항',
@@ -86,7 +86,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'a_positive',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'a-analysis',
     legacyReportSection: '부정성분석(A)',
   },
   {
@@ -97,7 +97,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'a_negative',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'a-analysis',
   },
   {
     major: '이고-오케이 90문항',
@@ -107,7 +107,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'fc_positive',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'fc-analysis',
     legacyReportSection: '부정성분석(FC)',
   },
   {
@@ -118,7 +118,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'fc_negative',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'fc-analysis',
   },
   {
     major: '이고-오케이 90문항',
@@ -128,7 +128,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'ac_positive',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'ac-analysis',
     legacyReportSection: '부정성분석(AC)',
   },
   {
@@ -139,7 +139,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     scaleType: 'ac_negative',
     itemCount: 5,
     maxScore: 25,
-    relatedTabId: 'egogram',
+    relatedTabId: 'ac-analysis',
   },
   {
     major: '이고-오케이 90문항',
@@ -198,8 +198,12 @@ export const EGO_OK_TAB_TO_LEGACY_AND_SCALES: {
   { tabId: 'validity', tabTitle: '타당도', legacySections: ['(검사 반응 — 99문항 중 9)'], majorGroup: '검사 반응 품질' },
   { tabId: 'ktaa', tabTitle: 'KTAA 종합 그래프', legacySections: ['종합적/개별적인 성격진단결과'], majorGroup: '통합 그래프' },
   { tabId: 'trait-overview', tabTitle: '전체적인 성격특성', legacySections: ['개인의 전체적인 성격특성'], majorGroup: '성격 요약' },
-  { tabId: 'egogram', tabTitle: '이고그램 · 243 유형', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
-  { tabId: 'plus243', tabTitle: '243+ Plus 해석', legacySections: ['243 이고그램 유형', '종합적/개별적인 성격진단결과'], majorGroup: '243+ 9단계' },
+  { tabId: 'plus243', tabTitle: '종합 해석', legacySections: ['243 이고그램 유형', '종합적/개별적인 성격진단결과'], majorGroup: '243+ 9단계' },
+  { tabId: 'cp-analysis', tabTitle: 'CP 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
+  { tabId: 'np-analysis', tabTitle: 'NP 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
+  { tabId: 'a-analysis', tabTitle: 'A 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
+  { tabId: 'fc-analysis', tabTitle: 'FC 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
+  { tabId: 'ac-analysis', tabTitle: 'AC 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
   { tabId: 'ok-life', tabTitle: '오케이그램 · 인생태도', legacySections: ['기본적인생태도'], majorGroup: '오케이그램 40문항' },
   { tabId: 'inner', tabTitle: '나의 속마음', legacySections: ['겉마음과 속마음의 비교'], majorGroup: '겉·속 마음' },
   { tabId: 'polarity', tabTitle: '이고그램-부정성', legacySections: ['부정성분석(CP~AC)'], majorGroup: '이고 부정성 비율' },

@@ -58,9 +58,14 @@ import EgoOkKtaaCompositeChart from '@/components/tests/egoOk/EgoOkKtaaComposite
 import EgoOkCounselorReportTabShell, {
   type CounselorReportTab,
 } from '@/components/tests/egoOk/EgoOkCounselorReportTabShell';
-import { egoOkReportSectionNumber } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  egoOkReportSectionNumber,
+  EGO_OK_SCALE_ANALYSIS_TAB,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
 import EgoOkReportExecutiveSummary from '@/components/tests/egoOk/EgoOkReportExecutiveSummary';
-import EgoOkReportScaleBreakdownSection from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
+import EgoOkReportScaleBreakdownSection, {
+  EgoOkScalePoster,
+} from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
 import EgoOkReportTraitOverviewSection from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
 import EgoOkEgogramPolarityPanel from '@/components/tests/egoOk/EgoOkEgogramPolarityPanel';
@@ -1478,7 +1483,14 @@ export default function EgoOkCounselorReport({
     () => buildPlus243InterpretationSections(report.pattern243Plus, report.egogram, chartGender),
     [report.pattern243Plus, report.egogram, chartGender],
   );
-  const plus243SectionOrder = ['6', '1', '2', '3', '4', '5'] as const;
+  const plus243SectionOrder = ['6'] as const;
+  const plus243ScaleTabs = [
+    { id: EGO_OK_SCALE_ANALYSIS_TAB.CP, key: '1', scaleId: 'CP' as const, label: 'CP 분석', short: 'CP' },
+    { id: EGO_OK_SCALE_ANALYSIS_TAB.NP, key: '2', scaleId: 'NP' as const, label: 'NP 분석', short: 'NP' },
+    { id: EGO_OK_SCALE_ANALYSIS_TAB.A, key: '3', scaleId: 'A' as const, label: 'A 분석', short: 'A' },
+    { id: EGO_OK_SCALE_ANALYSIS_TAB.FC, key: '4', scaleId: 'FC' as const, label: 'FC 분석', short: 'FC' },
+    { id: EGO_OK_SCALE_ANALYSIS_TAB.AC, key: '5', scaleId: 'AC' as const, label: 'AC 분석', short: 'AC' },
+  ];
   const reportTabs = useMemo((): CounselorReportTab[] => {
     const tabs: CounselorReportTab[] = [
       {
@@ -1540,6 +1552,43 @@ export default function EgoOkCounselorReport({
         ),
       },
       {
+        id: 'plus243',
+        label: '종합 해석',
+        short: '종합',
+        description: '243+ 패턴 종합 평가',
+        panel: (
+          <SectionCard compact title="종합 해석">
+            <InterpretationArticles
+              sectionOrder={plus243SectionOrder}
+              sections={plus243Sections.sections}
+              sectionLabels={plus243Sections.sectionLabels}
+              egogram={report.egogram}
+              pattern243Plus={report.pattern243Plus}
+            />
+          </SectionCard>
+        ),
+      },
+      ...plus243ScaleTabs.map((tab, index) => ({
+        id: tab.id,
+        label: tab.label,
+        short: tab.short,
+        description: `${tab.short} 243+ 해석과 이고그램 특징`,
+        panel: (
+          <SectionCard compact title={tab.label}>
+            <InterpretationArticles
+              sectionOrder={[tab.key]}
+              sections={plus243Sections.sections}
+              sectionLabels={plus243Sections.sectionLabels}
+              egogram={report.egogram}
+              pattern243Plus={report.pattern243Plus}
+            />
+            <div className="mt-4">
+              <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} />
+            </div>
+          </SectionCard>
+        ),
+      })),
+      {
         id: 'scale-90',
         label: '이고그램 특징',
         short: '이고',
@@ -1548,7 +1597,7 @@ export default function EgoOkCounselorReport({
           <SectionCard
             compact
             title="이고그램 특징"
-            subtitle="243·243+ 패턴과 긍·부 비교, 이번 검사 점수에 맞춘 이고그램별 해석"
+            subtitle="243·243+ 패턴과 긍·부 비교. 자아별 블록은 4~8 분석 탭 하단에 있습니다."
           >
             <EgoOkReportScaleBreakdownSection report={report} embedded />
           </SectionCard>
@@ -1570,80 +1619,6 @@ export default function EgoOkCounselorReport({
               peakEgograms={peakEgograms}
               lowEgograms={lowEgograms}
               formLabel={formLabel}
-            />
-          </SectionCard>
-        ),
-      },
-      {
-        id: 'egogram',
-        label: '이고그램',
-        short: '이고',
-        panel: (
-          <SectionCard
-            compact
-            title="이고그램"
-            subtitle={
-              <EgogramRadarSummarySubtitle
-                peakScales={peakEgograms}
-                patternCode={report.patternCode}
-                pattern243Plus={report.pattern243Plus}
-                formLabel={formLabel}
-                missing={report.pattern243.missing}
-              />
-            }
-          >
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.9fr)] xl:items-start">
-              <div className="order-2 flex w-full flex-col max-xl:static max-xl:min-h-0 max-xl:h-auto xl:order-1 xl:sticky xl:top-0 xl:z-10 xl:h-[calc(100svh-19.5rem)] xl:min-h-[24rem]">
-                <div className="h-full w-full min-h-[18rem] max-xl:min-h-[16rem] xl:min-h-0">
-                  <EgogramFiveScaleRadarChart
-                    data={radarData}
-                    peakScaleIds={peakEgograms.map((scale) => scale.id)}
-                    genderLabel={chartGender}
-                  />
-                </div>
-              </div>
-              <div className="order-1 space-y-3 xl:order-2">
-                <EgogramEnergyInsightPanel
-                  highScales={peakEgograms}
-                  lowScales={lowEgograms}
-                  offRangeNotes={offRangeNotes}
-                />
-                <ul className="space-y-2">
-                  <li className="flex gap-3 px-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                    <span className="w-8">척도</span>
-                    <span className="flex-1">명칭</span>
-                    <span className="w-8 text-right">합계</span>
-                    <span className="w-10 text-center">243</span>
-                    <span className="w-8 text-center">9단계</span>
-                  </li>
-                  {report.egogram.map((s) => (
-                    <EgogramScaleRow
-                      key={s.id}
-                      id={s.id}
-                      label={s.label}
-                      raw={s.raw}
-                      threeLevel={s.threeLevel}
-                      plusStage={rawScoreToPlus243Tier(s.raw).stage}
-                    />
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </SectionCard>
-        ),
-      },
-      {
-        id: 'plus243',
-        label: '243+ Plus 해석',
-        short: '243+',
-        panel: (
-          <SectionCard compact title="243+Plus 종합 해석">
-            <InterpretationArticles
-              sectionOrder={plus243SectionOrder}
-              sections={plus243Sections.sections}
-              sectionLabels={plus243Sections.sectionLabels}
-              egogram={report.egogram}
-              pattern243Plus={report.pattern243Plus}
             />
           </SectionCard>
         ),

@@ -356,7 +356,7 @@ export default function EgoOkReportExecutiveSummary({
           </div>
         </SummaryShell>
 
-        <SummaryShell title="이고그램" targetTabId="egogram">
+        <SummaryShell title="이고그램" targetTabId="plus243">
           <MiniEgogramRadar egogram={report.egogram} peakIds={peakIds} />
           <p className="text-xs text-slate-600">
             <span className="font-semibold text-pink-600">최고</span>{' '}
@@ -371,7 +371,7 @@ export default function EgoOkReportExecutiveSummary({
           ) : null}
         </SummaryShell>
 
-        <SummaryShell title="243+ Plus 해석" targetTabId="plus243" className="lg:col-span-2 xl:col-span-1">
+        <SummaryShell title="종합 해석" targetTabId="plus243" className="lg:col-span-2 xl:col-span-1">
           <p className="text-xs leading-relaxed text-slate-600">{firstParagraph(plus243Section6)}</p>
           <ul className="mt-3 space-y-1">
             {report.egogram.map((s) => (

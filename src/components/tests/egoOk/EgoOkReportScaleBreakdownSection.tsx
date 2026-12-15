@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
@@ -27,6 +27,7 @@ import {
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
   egoOkReportSectionNumber,
+  EGO_OK_SCALE_ANALYSIS_TAB,
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -635,7 +636,7 @@ function ScaleOutcomeNarrative({
   );
 }
 
-function EgoScalePoster({
+export function EgoOkScalePoster({
   index,
   scaleId,
   report,
@@ -876,17 +877,10 @@ export default function EgoOkReportScaleBreakdownSection({
 }) {
   const rows = useMemo(() => buildPersonalityScaleBreakdown(report), [report]);
   const tabNav = useEgoOkReportTabNav();
-  const scaleAnchors = useRef<Partial<Record<EgoScaleId, HTMLElement>>>({});
 
   const jumpToScale = useCallback(
     (id: EgoScaleId) => {
-      const run = () => {
-        const target = scaleAnchors.current[id];
-        if (!target || !tabNav) return;
-        tabNav.scrollPanelElementToTop(target);
-      };
-      run();
-      requestAnimationFrame(run);
+      tabNav?.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[id]);
     },
     [tabNav],
   );
@@ -907,21 +901,6 @@ export default function EgoOkReportScaleBreakdownSection({
       ) : null}
 
       <ScaleTraitsPatternHero report={report} />
-
-      <div className="flex flex-col gap-3">
-          {EGO_SCALE_PATTERN_ORDER.map((id, index) => (
-            <EgoScalePoster
-              key={id}
-              index={index}
-              scaleId={id}
-              report={report}
-              anchorRef={(el) => {
-                if (el) scaleAnchors.current[id] = el;
-                else delete scaleAnchors.current[id];
-              }}
-            />
-          ))}
-      </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
         <OkAxisTraitBlock axisLabel="타인 (U)" plusId="U+" minusId="U-" report={report} rows={rows} />

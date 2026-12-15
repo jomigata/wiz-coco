@@ -51,10 +51,10 @@ export function buildExecutiveExtraSummaries(
       id: 'pattern-243',
       title: '243 패턴 · 기본형',
       audience: 'both',
-      relatedTabId: 'egogram',
+      relatedTabId: 'plus243',
       body: patternLine
         ? `243 패턴 ${report.patternCode} — ${patternLine} 형에 가깝습니다. 에너지 사용의 큰 그림을 이해할 때 참고하세요.`
-        : `243 패턴 ${report.patternCode}입니다. 이고그램·243+ 탭에서 척도별 단계와 함께 보시면 해석이 수월합니다.`,
+        : `243 패턴 ${report.patternCode}입니다. 종합 해석·자아별 분석 탭에서 척도별 단계와 함께 보시면 해석이 수월합니다.`,
     },
     {
       id: 'life-position',
@@ -67,7 +67,7 @@ export function buildExecutiveExtraSummaries(
       id: 'strength-energy',
       title: '나의 강점 에너지',
       audience: 'client',
-      relatedTabId: 'egogram',
+      relatedTabId: 'plus243',
       body: `지금 가장 많이 쓰는 에너지는 ${peakEgograms.map((s) => formatEgogramEnergyHeadline(s)).join(' · ')}입니다. 잘 되는 상황·역할에 이 힘을 의도적으로 쓰면 자신감이 유지되기 쉽습니다.`,
     },
     {

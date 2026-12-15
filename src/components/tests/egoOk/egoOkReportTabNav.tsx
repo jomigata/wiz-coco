@@ -28,15 +28,27 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'cover',
   'validity',
   'ktaa',
+  'plus243',
+  'cp-analysis',
+  'np-analysis',
+  'a-analysis',
+  'fc-analysis',
+  'ac-analysis',
   'scale-90',
   'trait-overview',
-  'egogram',
-  'plus243',
   'self-help',
   'ok-life',
   'inner',
   'polarity',
 ] as const;
+
+export const EGO_OK_SCALE_ANALYSIS_TAB = {
+  CP: 'cp-analysis',
+  NP: 'np-analysis',
+  A: 'a-analysis',
+  FC: 'fc-analysis',
+  AC: 'ac-analysis',
+} as const;
 
 export type EgoOkReportTabId = (typeof EGO_OK_REPORT_TAB_IDS)[number];
 
