@@ -327,7 +327,7 @@ function EgogramLinkageTable({
               </td>
               <td className="px-3 py-2 align-top">
                 <div className="space-y-2.5">
-                  <div>
+                  <div className="rounded-lg bg-white/[0.08] px-3 py-2.5 ring-1 ring-white/10">
                     <p className="text-sm font-semibold tracking-wide text-sky-300 sm:text-base">현재</p>
                     <p className="mt-0.5 text-sm leading-relaxed text-slate-200 sm:text-base">
                       <LinkageBodyText text={row.now} caution={row.nowCaution} />
