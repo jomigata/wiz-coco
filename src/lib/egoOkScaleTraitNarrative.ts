@@ -14,6 +14,8 @@ import {
 import {
   buildManualNineStageInsight,
   buildPlus243StageGuidance,
+  bothDeficitRaisePriorityLine,
+  type EgogramStageMap,
   type ManualNineStageInsight,
 } from '@/lib/egogramManualNineStage';
 import { aggregateScaleCriteria } from '@/lib/egoOkItemScaleCriteria';
@@ -65,6 +67,7 @@ export function buildEgoScaleTraitBullets(
   negItemNos: number[],
   posTier: Plus243Tier,
   negTier: Plus243Tier,
+  stages?: EgogramStageMap,
 ): string[] {
   const lines: string[] = [];
   const seen = new Set<string>();
@@ -96,12 +99,12 @@ export function buildEgoScaleTraitBullets(
   }
 
   const manualRole = band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak';
-  const manual = buildManualNineStageInsight(scaleId, scale.raw, manualRole);
+  const manual = buildManualNineStageInsight(scaleId, scale.raw, manualRole, stages);
   pushUnique(lines, seen, manual.trait);
   if (manual.strengths[0]) pushUnique(lines, seen, `강점: ${manual.strengths[0]}`);
   if (manual.cautions[0]) pushUnique(lines, seen, `주의: ${manual.cautions[0]}`);
 
-  for (const hint of buildPlus243StageGuidance(scaleId, entry.tier.stage).slice(0, 2)) {
+  for (const hint of buildPlus243StageGuidance(scaleId, entry.tier.stage, stages).slice(0, 2)) {
     pushUnique(lines, seen, hint);
   }
 
@@ -442,12 +445,11 @@ function linkagePairReading(selfId: EgoScaleId, selfStage: number, peerId: EgoSc
   }
 
   if (selfLow && peerLow) {
+    const raise = bothDeficitRaisePriorityLine(selfId, peerId);
     const caution =
       gap === 0
-        ? '둘 다 1~3단계의 C패턴이라, 에너지가 낮아 긍정적인 특징이 부정적인 쪽으로 바뀌어 있습니다.'
-        : gap >= 2
-          ? `차이가 ${gap}단계라, 더 낮은 ${lowerId}는 위축되어 ${higherId}의 영향도 받기 쉽습니다.`
-          : '한 단계 차이이고 둘 다 C패턴이라, 각자 에너지가 낮은 상태의 특징이 나타납니다.';
+        ? `둘 다 1~3단계의 C패턴이라 에너지가 낮아, 서로 영향을 주고받을 힘도 약합니다. ${raise}`
+        : `둘 다 1~3단계의 C패턴이라 에너지가 낮고(차이 ${gap}단계), 서로 영향을 주고받을 힘이 약합니다. ${raise}`;
     return `${traits} ${caution}`;
   }
 
@@ -668,7 +670,11 @@ export function buildEgoScaleOverviewContent(
 
   const band = plus243StageBand(entry.tier.stage);
   const manualRole = band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak';
-  const manual = buildManualNineStageInsight(scaleId, scale.raw, manualRole);
+  const stages: EgogramStageMap = {
+    [scaleId]: entry.tier.stage,
+    ...Object.fromEntries(peers.map((p) => [p.id, p.stage])),
+  };
+  const manual = buildManualNineStageInsight(scaleId, scale.raw, manualRole, stages);
   const letter = entry.tier.letter;
 
   pushUnique(

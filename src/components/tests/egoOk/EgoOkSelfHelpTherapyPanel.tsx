@@ -84,7 +84,7 @@ export function EgoOkSelfHelpTherapyPanel({ egogram }: { egogram: EgoOkScaleScor
   const byId = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const plans = SCALE_ORDER.flatMap((id) => {
     const s = byId[id];
-    return s ? [buildSelfHelpTherapyScalePlan(s)] : [];
+    return s ? [buildSelfHelpTherapyScalePlan(s, egogram)] : [];
   });
   const pairNotes = buildCounselorPairAndAdultGuidance(egogram);
 

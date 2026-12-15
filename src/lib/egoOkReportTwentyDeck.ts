@@ -63,10 +63,14 @@ function scaleInsight(report: EgoOkReport, id: EgoScaleId) {
   const scale = report.egogram.find((s) => s.id === id)!;
   const entry = report.pattern243Plus.byScale[id];
   const band = plus243StageBand(entry.tier.stage);
+  const stages = Object.fromEntries(
+    report.egogram.map((s) => [s.id, report.pattern243Plus.byScale[s.id].tier.stage]),
+  );
   const manual = buildManualNineStageInsight(
     id,
     scale.raw,
     band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak',
+    stages,
   );
   return { scale, entry, band, manual };
 }
@@ -144,7 +148,7 @@ export function buildEgoOkTwentyDeck(report: EgoOkReport, clientName?: string): 
   const lowTier = report.pattern243Plus.byScale[low.id];
   const pairs = buildInnerMindPairs(report.egogram, report.okgram);
   const notable = [...pairs].sort((a, b) => Math.abs(b.okMinusEgo) - Math.abs(a.okMinusEgo))[0];
-  const plans = report.egogram.map((scale) => buildSelfHelpTherapyScalePlan(scale));
+  const plans = report.egogram.map((scale) => buildSelfHelpTherapyScalePlan(scale, report.egogram));
   const priority = plans.find((plan) => !plan.inRecommended) ?? plans[0];
 
   const egoBars: EgoOkDeckBar[] = EGO_SCALE_PATTERN_ORDER.map((id) => {

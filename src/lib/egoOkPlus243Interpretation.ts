@@ -9,7 +9,13 @@ import {
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
 import { egogramContourBrief } from '@/lib/egoOkEgogramContour';
-import { buildPlus243StageGuidance, getManualNineStageBlock } from '@/lib/egogramManualNineStage';
+import {
+  bothDeficitRaisePriorityLine,
+  buildPlus243StageGuidance,
+  getManualNineStageBlock,
+  isDeficitStage,
+  stagesFromEgogram,
+} from '@/lib/egogramManualNineStage';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
@@ -38,9 +44,14 @@ function formatExtremeGroup(scales: EgoOkScaleScore[]): string {
   return `${ids} (현재 ${stage}단계, ${codes})`;
 }
 
-function formatGuidanceBlock(title: string, scales: EgoOkScaleScore[]): string {
+function formatGuidanceBlock(
+  title: string,
+  scales: EgoOkScaleScore[],
+  egogram: EgoOkScaleScore[],
+): string {
+  const stages = stagesFromEgogram(egogram);
   const body = scales
-    .flatMap((s) => buildPlus243StageGuidance(s.id, rawScoreToPlus243Tier(s.raw).stage))
+    .flatMap((s) => buildPlus243StageGuidance(s.id, rawScoreToPlus243Tier(s.raw).stage, stages))
     .join('\n');
   return body ? `${title}\n${body}` : '';
 }
@@ -73,10 +84,10 @@ function simpleBalanceHint(
   return line;
 }
 
-function scaleBlock(s: EgoOkScaleScore, stage: Plus243Stage): string {
+function scaleBlock(s: EgoOkScaleScore, stage: Plus243Stage, egogram: EgoOkScaleScore[]): string {
   const tier = rawScoreToPlus243Tier(s.raw);
   const lead = formatCurrentStageLeadIn(tier);
-  const guidance = buildPlus243StageGuidance(s.id, stage);
+  const guidance = buildPlus243StageGuidance(s.id, stage, stagesFromEgogram(egogram));
   return [lead, ...guidance].join('\n\n');
 }
 
@@ -98,6 +109,9 @@ function pairRelationReading(
   const gap = Math.abs(leftStage - rightStage);
   const leftOut = !isPlus243RecommendedStage(leftStage);
   const rightOut = !isPlus243RecommendedStage(rightStage);
+  if (isDeficitStage(leftStage) && isDeficitStage(rightStage)) {
+    return `${left.id} ${leftStage}단계 · ${right.id} ${rightStage}단계 — ${bothDeficitRaisePriorityLine(left.id, right.id)}`;
+  }
   const relation =
     left.raw === right.raw ? equal : left.raw > right.raw ? higherLeft : higherRight;
   const caution =
@@ -143,13 +157,22 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
       ? `다섯 척도가 한 줄로 묶여 극단 비교가 어렵습니다. (${formNote})`
       : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 향하고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다. (${formNote})`;
 
+  const cpNpLine =
+    isDeficitStage(cpStage) && isDeficitStage(npStage)
+      ? `CP ${cpStage}단계 · NP ${npStage}단계 — ${bothDeficitRaisePriorityLine('CP', 'NP')}`
+      : `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 규칙·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 규칙과 책임이 관계에서 먼저 나타납니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 나타납니다.', 'CP와 NP가 같아 규칙과 돌봄이 함께 유지됩니다.')}`;
+  const fcAcLine =
+    isDeficitStage(fcStage) && isDeficitStage(acStage)
+      ? `FC ${fcStage}단계 · AC ${acStage}단계 — ${bothDeficitRaisePriorityLine('FC', 'AC')}`
+      : `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 자유와 표현이 관계에서 먼저 나타납니다.', 'AC가 더 높아 배려와 순응이 관계에서 먼저 나타납니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`;
+
   return [
     `${highLine} ${lowLine} ${tilt}`,
-    `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 규칙·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 규칙과 책임이 관계에서 먼저 나타납니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 나타납니다.', 'CP와 NP가 같아 규칙과 돌봄이 함께 유지됩니다.')}`,
-    `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 자유와 표현이 관계에서 먼저 나타납니다.', 'AC가 더 높아 배려와 순응이 관계에서 먼저 나타납니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`,
+    cpNpLine,
+    fcAcLine,
     simpleBalanceHint(highs, lows, aStage),
-    formatGuidanceBlock('최고 사용 에너지 안내:', highs),
-    formatGuidanceBlock('최저 사용 에너지 안내:', lows),
+    formatGuidanceBlock('최고 사용 에너지 안내:', highs, egogram),
+    formatGuidanceBlock('최저 사용 에너지 안내:', lows, egogram),
   ]
     .filter(Boolean)
     .join('\n\n');
@@ -170,7 +193,7 @@ export function buildPlus243InterpretationSections(
     const s = byId[id];
     if (!s) continue;
     const stage = rawScoreToPlus243Tier(s.raw).stage;
-    sections[mapScaleToSection[id]] = scaleBlock(s, stage);
+    sections[mapScaleToSection[id]] = scaleBlock(s, stage, egogram);
   }
   sections['6'] = comprehensive(egogram);
 

@@ -688,10 +688,12 @@ function EgogramEnergyDetailCard({
 }
 
 function EgogramEnergyInsightPanel({
+  egogram,
   highScales,
   lowScales,
   offRangeNotes,
 }: {
+  egogram: EgoOkScaleScore[];
   highScales: EgoOkScaleScore[];
   lowScales: EgoOkScaleScore[];
   offRangeNotes: { id: EgoScaleId; title: string; text: string }[];
@@ -706,7 +708,7 @@ function EgogramEnergyInsightPanel({
   return (
     <div className="mt-5 space-y-4 border-t border-white/10 pt-5">
       {highScales.map((scale, index) => {
-        const insight = buildPeakEgogramEnergyInsight(scale);
+        const insight = buildPeakEgogramEnergyInsight(scale, egogram);
         return (
           <EgogramEnergyDetailCard
             key={`high-${scale.id}`}
@@ -724,7 +726,7 @@ function EgogramEnergyInsightPanel({
       {sameExtremes
         ? null
         : lowScales.map((scale, index) => {
-            const insight = buildLowEgogramEnergyInsight(scale);
+            const insight = buildLowEgogramEnergyInsight(scale, egogram);
             return (
               <EgogramEnergyDetailCard
                 key={`low-${scale.id}`}
@@ -1503,7 +1505,7 @@ export default function EgoOkCounselorReport({
   const extremeIds = new Set([...peakEgograms, ...lowEgograms].map((scale) => scale.id));
   const offRangeNotes = report.egogram.flatMap((scale) => {
     if (extremeIds.has(scale.id)) return [];
-    const text = buildOffRangeEgogramComment(scale);
+    const text = buildOffRangeEgogramComment(scale, report.egogram);
     return text ? [{ id: scale.id, title: formatEgogramEnergyHeadline(scale), text }] : [];
   });
   const okLifeOverview = buildOkLifeOverviewBlock(

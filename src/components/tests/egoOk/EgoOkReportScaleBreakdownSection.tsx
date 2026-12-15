@@ -780,20 +780,21 @@ export function EgoOkScalePoster({
   const entry = report.pattern243Plus.byScale[scaleId];
   const name = EGO_ENERGY_DISPLAY_NAMES[scaleId];
   const band = plus243StageBand(entry.tier.stage);
+  const peers = EGO_SCALE_PATTERN_ORDER.filter((id) => id !== scaleId).map((id) => ({
+    id,
+    stage: report.pattern243Plus.byScale[id].tier.stage,
+  }));
+  const stages = Object.fromEntries([
+    [scaleId, entry.tier.stage],
+    ...peers.map((p) => [p.id, p.stage]),
+  ]);
   const manual = buildManualNineStageInsight(
     scaleId,
     scale.raw,
     band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak',
+    stages,
   );
-  const overview = buildEgoScaleOverviewContent(
-    scaleId,
-    scale,
-    entry,
-    EGO_SCALE_PATTERN_ORDER.filter((id) => id !== scaleId).map((id) => ({
-      id,
-      stage: report.pattern243Plus.byScale[id].tier.stage,
-    })),
-  );
+  const overview = buildEgoScaleOverviewContent(scaleId, scale, entry, peers);
   return (
     <div ref={anchorRef} id={`ego-ok-scale-${scaleId}`}>
       <ReportInsightBlock tone="sky" className="overflow-hidden">

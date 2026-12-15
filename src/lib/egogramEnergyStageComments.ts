@@ -11,6 +11,7 @@ import {
 import {
   buildPlus243StageGuidance,
   buildManualNineStageInsight,
+  stagesFromEgogram,
   type ManualInsightRole,
 } from '@/lib/egogramManualNineStage';
 
@@ -50,23 +51,31 @@ function wrapInsight(
   return { tier, stage: tier.stage, band, comment, strengths, cautions };
 }
 
-export function buildPeakEgogramEnergyInsight(scale: EgoOkScaleScore): EgogramEnergyInsight {
+export function buildPeakEgogramEnergyInsight(
+  scale: EgoOkScaleScore,
+  egogram?: readonly EgoOkScaleScore[],
+): EgogramEnergyInsight {
   const tier = rawScoreToPlus243Tier(scale.raw);
   const role = insightRoleForExtreme(tier.stage);
-  const manual = buildManualNineStageInsight(scale.id, scale.raw, role);
+  const stages = egogram ? stagesFromEgogram(egogram) : undefined;
+  const manual = buildManualNineStageInsight(scale.id, scale.raw, role, stages);
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const comment = `${scale.id} ${name} · ${manual.trait}`;
-  const cautions = [...manual.cautions, ...buildPlus243StageGuidance(scale.id, tier.stage)];
+  const cautions = [...manual.cautions, ...buildPlus243StageGuidance(scale.id, tier.stage, stages)];
   return wrapInsight(manual.tier, comment, manual.strengths, cautions);
 }
 
-export function buildLowEgogramEnergyInsight(scale: EgoOkScaleScore): EgogramEnergyInsight {
+export function buildLowEgogramEnergyInsight(
+  scale: EgoOkScaleScore,
+  egogram?: readonly EgoOkScaleScore[],
+): EgogramEnergyInsight {
   const tier = rawScoreToPlus243Tier(scale.raw);
   const role = insightRoleForExtreme(tier.stage);
-  const manual = buildManualNineStageInsight(scale.id, scale.raw, role);
+  const stages = egogram ? stagesFromEgogram(egogram) : undefined;
+  const manual = buildManualNineStageInsight(scale.id, scale.raw, role, stages);
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const comment = `${scale.id} ${name} · ${manual.trait}`;
-  const cautions = [...manual.cautions, ...buildPlus243StageGuidance(scale.id, tier.stage)];
+  const cautions = [...manual.cautions, ...buildPlus243StageGuidance(scale.id, tier.stage, stages)];
   return wrapInsight(manual.tier, comment, manual.strengths, cautions);
 }
 
@@ -75,11 +84,15 @@ export function formatEgogramEnergyHeadline(scale: EgoOkScaleScore): string {
 }
 
 /** 최고·최저가 아닌 척도 — 9단계 4~6단계 밖일 때 */
-export function buildOffRangeEgogramComment(scale: EgoOkScaleScore): string | null {
+export function buildOffRangeEgogramComment(
+  scale: EgoOkScaleScore,
+  egogram?: readonly EgoOkScaleScore[],
+): string | null {
   const tier = rawScoreToPlus243Tier(scale.raw);
   if (isPlus243RecommendedStage(tier.stage)) return null;
 
-  const manual = buildManualNineStageInsight(scale.id, scale.raw, 'offRange');
+  const stages = egogram ? stagesFromEgogram(egogram) : undefined;
+  const manual = buildManualNineStageInsight(scale.id, scale.raw, 'offRange', stages);
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const bandLabel =
     tier.stage <= 3
@@ -91,7 +104,7 @@ export function buildOffRangeEgogramComment(scale: EgoOkScaleScore): string | nu
       ? '「자율치료 및 대책」 탭의 상담·설명 안내를 참고하세요.'
       : '「자율치료 및 대책」 탭의 상담·설명 안내를 참고하세요.';
 
-  const hints = buildPlus243StageGuidance(scale.id, tier.stage).join(' ');
+  const hints = buildPlus243StageGuidance(scale.id, tier.stage, stages).join(' ');
 
   return `${scale.id} ${name} · ${formatCurrentStageLeadIn(tier)}. ${bandLabel}. ${manual.trait} ${hints} ${steer}`;
 }

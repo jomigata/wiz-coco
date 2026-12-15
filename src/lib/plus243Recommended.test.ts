@@ -125,4 +125,24 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(fc).toMatch(/7단계|과잉/);
     expect(fc).toMatch(/FC ·.*권장:|FC ·.*주의:/);
   });
+
+  it('both-deficit CP/NP replaces high-vs-low caution with raise-priority', () => {
+    const stages = { CP: 1 as const, NP: 1 as const, A: 5 as const, FC: 5 as const, AC: 5 as const };
+    const lines = buildPlus243StageGuidance('NP', 1, stages);
+    const text = lines.join('\n');
+    expect(text).toMatch(/서로 영향을 주고받을 힘이 약하므로/);
+    expect(text).toMatch(/한 단계씩 에너지를 키우는 것이 중요/);
+    expect(text).not.toMatch(/CP가 높은데 NP가 낮으면/);
+
+    const egogram = [
+      { ...sampleScale, id: 'CP' as const, raw: 14, label: 'CP' },
+      { ...sampleScale, id: 'NP' as const, raw: 13, label: 'NP' },
+      sampleScale,
+      { ...sampleScale, id: 'FC' as const, raw: 28, label: 'FC' },
+      { ...sampleScale, id: 'AC' as const, raw: 28, label: 'AC' },
+    ];
+    const plan = buildSelfHelpTherapyScalePlan(egogram[1]!, egogram);
+    expect(plan.guidanceLines.join('\n')).toMatch(/한 단계씩 에너지를 키우는 것이 중요/);
+    expect(plan.guidanceLines.join('\n')).not.toMatch(/CP가 높은데 NP가 낮으면/);
+  });
 });
