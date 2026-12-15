@@ -10,9 +10,11 @@ import {
   plus243StageAxisRows,
   plus243StageExponentGlyph,
   rawScoreToPlus243Tier,
+  buildPattern243Plus,
 } from '@/lib/egogram243Plus';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
 import { buildPlus243CounselBrief } from '@/lib/egoOkPlus243CounselBrief';
+import { buildPlus243CounselPage } from '@/lib/egoOkPlus243CounselPage';
 
 const sampleScale = {
   id: 'A' as const,
@@ -210,5 +212,24 @@ describe('243+ recommended stage (single source of truth)', () => {
     const adult = brief.pairs.find((row) => row.id === 'A');
     expect(adult?.influence).toMatch(/성인 자아\(A\)가 머리로 먼저 결론/);
     expect(adult?.counsel).toMatch(/성인 자아\(A\)는 한 단계만 낮춥니다/);
+  });
+
+  it('counsel page for NP-high FC-low N-style profile adds extended NP burnout topic', () => {
+    const egogram = [
+      { ...sampleScale, id: 'CP' as const, raw: 31, label: 'CP' },
+      { ...sampleScale, id: 'NP' as const, raw: 34, label: 'NP' },
+      { ...sampleScale, id: 'A' as const, raw: 29, label: 'A' },
+      { ...sampleScale, id: 'FC' as const, raw: 23, label: 'FC' },
+      { ...sampleScale, id: 'AC' as const, raw: 29, label: 'AC' },
+    ];
+    const plus = buildPattern243Plus(egogram);
+    const page = buildPlus243CounselPage(egogram, plus);
+    expect(plus.codeAscii).toMatch(/BB/);
+    expect(page.peakLine).toMatch(/NP\(6단계\)/);
+    expect(page.weakLine).toMatch(/FC\(3단계\)/);
+    expect(page.topics[0]?.title).toMatch(/FC.*올리기/);
+    expect(page.topics[0]?.counselPoint).toMatch(/언제 마음이 막히는지/);
+    expect(page.topics.some((topic) => topic.title.includes('NP') && topic.extended)).toBe(true);
+    expect(page.dynamicsMemos.length).toBeGreaterThan(0);
   });
 });

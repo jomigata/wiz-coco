@@ -367,7 +367,7 @@ export default function EgoOkReportExecutiveSummary({
           ) : null}
         </SummaryShell>
 
-        <SummaryShell title="종합 해석" targetTabId="plus243" className="lg:col-span-2 xl:col-span-1">
+        <SummaryShell title="상담사 종합해석" targetTabId="plus243-counsel" className="lg:col-span-2 xl:col-span-1">
           <p className="mb-2 text-xs leading-relaxed text-slate-700">
             <Plus243KeyText text={plus243Brief.summary} onLight />
           </p>

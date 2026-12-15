@@ -334,4 +334,31 @@ export function Plus243KeyText({
   );
 }
 
+/** 상담 문장 — 「질문」은 배지로, 나머지는 핵심 단어 색상 */
+export function Plus243CounselText({
+  text,
+  onLight = false,
+}: {
+  text: string;
+  onLight?: boolean;
+}) {
+  const quoteTone = onLight
+    ? 'rounded-md bg-amber-100 px-1 py-0.5 text-amber-950 ring-1 ring-amber-200/80'
+    : 'rounded-md bg-amber-400/15 px-1 py-0.5 text-amber-100 ring-1 ring-amber-300/25';
+  const parts = text.split(/(「[^」]+」)/g);
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.startsWith('「') ? (
+          <span key={`q-${index}`} className={`mx-0.5 inline font-semibold ${quoteTone}`}>
+            {part}
+          </span>
+        ) : part ? (
+          <Plus243KeyText key={`t-${index}`} text={part} onLight={onLight} />
+        ) : null,
+      )}
+    </>
+  );
+}
+
 export { Pattern243PlusInline, Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';

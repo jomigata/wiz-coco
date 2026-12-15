@@ -29,6 +29,7 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'validity',
   'ktaa',
   'plus243',
+  'plus243-counsel',
   'cp-analysis',
   'np-analysis',
   'a-analysis',
