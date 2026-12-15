@@ -28,6 +28,7 @@ import { EGO_OK_LIKERT_SCALE_ONE_LINER, EGO_OK_POLARITY_FORMULA } from '@/lib/eg
 import { buildCounselorPairAndAdultGuidance } from '@/lib/egogramManualNineStage';
 import { INNER_MIND_ALIGNED_MAX, type InnerMindPair } from '@/lib/egoOkInnerMind';
 import { formatEgogramEnergyHeadline } from '@/lib/egogramEnergyStageComments';
+import { buildPlus243CounselBrief } from '@/lib/egoOkPlus243CounselBrief';
 import EgoOkReportCstBridgeSection from '@/components/tests/egoOk/EgoOkReportCstBridgeSection';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import type { ClientInfo } from '@/components/tests/MbtiProClientInfo';
@@ -237,11 +238,6 @@ function MiniPolarityStrip({ egogram }: { egogram: EgoOkScaleScore[] }) {
   );
 }
 
-function firstParagraph(text: string): string {
-  const p = text.split(/\n\n+/)[0]?.trim();
-  return p && p.length > 220 ? `${p.slice(0, 217)}…` : p ?? '';
-}
-
 export default function EgoOkReportExecutiveSummary({
   report,
   clientInfo,
@@ -257,7 +253,6 @@ export default function EgoOkReportExecutiveSummary({
   okLifeHeading,
   okLifeBullets,
   innerMindPairs,
-  plus243Section6,
 }: {
   report: EgoOkReport;
   clientInfo: ClientInfo | null;
@@ -273,7 +268,6 @@ export default function EgoOkReportExecutiveSummary({
   okLifeHeading: string;
   okLifeBullets: string[];
   innerMindPairs: InnerMindPair[];
-  plus243Section6: string;
 }) {
   const peakIds = peakEgograms.map((s) => s.id);
   const pairGuidance = buildCounselorPairAndAdultGuidance(report.egogram);
@@ -372,7 +366,14 @@ export default function EgoOkReportExecutiveSummary({
         </SummaryShell>
 
         <SummaryShell title="종합 해석" targetTabId="plus243" className="lg:col-span-2 xl:col-span-1">
-          <p className="text-xs leading-relaxed text-slate-600">{firstParagraph(plus243Section6)}</p>
+          <ul className="space-y-1">
+            {buildPlus243CounselBrief(report.egogram).musts.slice(0, 3).map((item) => (
+              <li key={item.title} className="text-xs leading-relaxed text-slate-600">
+                <span className="font-semibold text-slate-800">{item.title}</span>
+                <span className="text-slate-500"> — {item.body}</span>
+              </li>
+            ))}
+          </ul>
           <ul className="mt-3 space-y-1">
             {report.egogram.map((s) => (
               <li key={s.id} className="flex justify-between text-[11px] text-slate-600">

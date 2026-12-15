@@ -12,6 +12,7 @@ import {
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
+import { buildPlus243CounselBrief } from '@/lib/egoOkPlus243CounselBrief';
 
 const sampleScale = {
   id: 'A' as const,
@@ -167,5 +168,21 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(balance).not.toMatch(/과잉 쪽/);
     expect(balance).not.toMatch(/A가 과잉/);
     expect(balance).not.toMatch(/나머지 자아들은 유지 상태로 두고/);
+  });
+
+  it('counsel brief for an all-low pattern titles raising energy and skips excess wording', () => {
+    const egogram = [
+      { ...sampleScale, id: 'CP' as const, raw: 12, label: 'CP' },
+      { ...sampleScale, id: 'NP' as const, raw: 12, label: 'NP' },
+      { ...sampleScale, id: 'A' as const, raw: 16, label: 'A' },
+      { ...sampleScale, id: 'FC' as const, raw: 12, label: 'FC' },
+      { ...sampleScale, id: 'AC' as const, raw: 12, label: 'AC' },
+    ];
+    const brief = buildPlus243CounselBrief(egogram);
+    expect(brief.musts[0]?.title).toMatch(/한 단계씩 키우기/);
+    expect(brief.musts.map((item) => item.title + item.body).join('\n')).not.toMatch(/과잉/);
+    expect(brief.scales).toHaveLength(5);
+    expect(brief.pairs.map((row) => row.title)).toEqual(['CP ↔ NP', 'FC ↔ AC', 'A 조율']);
+    expect(brief.pairs[0]?.counsel).toMatch(/한 단계씩 키웁니다/);
   });
 });

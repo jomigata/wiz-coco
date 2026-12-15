@@ -41,6 +41,7 @@ import {
 } from '@/lib/egoOkOkLifePosition';
 import { resolveEgogramFormLabel } from '@/lib/egoOkFormPattern';
 import EgoOkValiditySection from '@/components/tests/egoOk/EgoOkValiditySection';
+import EgoOkPlus243CounselBriefPanel from '@/components/tests/egoOk/EgoOkPlus243CounselBriefPanel';
 import { KTAA_GRAPH_ZONES, OK_LABELS, normalizeEgoOkGender } from '@/lib/egoOkScoring';
 import { egoOkGenderToLabel } from '@/lib/egoOkTestGender';
 import type { ClientInfo } from '@/components/tests/MbtiProClientInfo';
@@ -535,7 +536,7 @@ function InterpretationArticles({
             </div>
           </div>
         );
-        if (key === '6') {
+        if (key === '6' && egogram) {
           return (
             <article
               key={key}
@@ -543,12 +544,24 @@ function InterpretationArticles({
             >
               <p className="text-[11px] font-semibold tracking-[0.16em] text-amber-100/80">종합 해석</p>
               <h3 className="mt-1 text-lg font-semibold text-white">{label}</h3>
-              {lead ? (
-                <p className="mt-1 text-sm leading-relaxed text-slate-200">
-                  <Plus243KeyText text={lead} />
-                </p>
-              ) : null}
-              <div className="mt-3">{noteGrid}</div>
+              <EgoOkPlus243CounselBriefPanel
+                egogram={egogram}
+                chart={
+                  <div className="flex w-[16.75rem] max-w-full shrink-0 flex-col items-center gap-2">
+                    <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
+                    {pattern243Plus ? (
+                      <Pattern243PlusCode
+                        plus={pattern243Plus}
+                        className="text-lg font-semibold tracking-wide text-white"
+                        letterClassName="!text-lg font-semibold leading-none"
+                        colorLetterByStage
+                        exponentOnDarkPanel
+                        exponentSize="md"
+                      />
+                    ) : null}
+                  </div>
+                }
+              />
             </article>
           );
         }
@@ -1572,7 +1585,6 @@ export default function EgoOkCounselorReport({
             okLifeHeading={okLifeOverview.heading}
             okLifeBullets={okLifeOverview.bullets}
             innerMindPairs={innerMindPairs}
-            plus243Section6={plus243Sections.sections['6'] ?? ''}
           />
         ),
       },
