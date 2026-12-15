@@ -149,11 +149,11 @@ function Plus243ScaleResultTitle({
   if (!scale || !entry) return null;
   return (
     <span className="block">
-      <span className="block text-sm font-semibold text-slate-100 sm:text-base">
+      <span className="block text-sm font-semibold leading-relaxed text-slate-100 sm:text-base">
         <span className="mr-2 tabular-nums text-sky-300">01</span>
         검사 결과
       </span>
-      <span className="mt-1 block text-base font-medium leading-relaxed text-slate-200 sm:text-[17px]">
+      <span className="mt-1 block text-sm font-medium leading-relaxed text-slate-200 sm:text-base">
         243+ 패턴{' '}
         <span className="font-bold text-sky-300/95">{entry.tier.label}</span>
         <span className="text-slate-500"> · </span>
@@ -508,15 +508,15 @@ function InterpretationArticles({
                     noteIndex += 1;
                     return (
                       <section key={`${key}-${group.title}`} className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-                        <h4 className={`text-xs font-semibold ${key === '6' ? noteTitleColors[groupIndex % noteTitleColors.length] : PLUS243_HEADING_TONE[group.tone]}`}>
+                        <h4 className={`text-sm font-semibold leading-relaxed sm:text-base ${key === '6' ? noteTitleColors[groupIndex % noteTitleColors.length] : PLUS243_HEADING_TONE[group.tone]}`}>
                           {key === '6' ? `${groupIndex + 1} ${group.title}` : `${groupIndex + 1}) ${group.title}`}
                         </h4>
                         <ul className="mt-1.5 space-y-1.5">
                           {group.items.map((item, lineIndex) => {
                             const showHeading = plus243ShowItemHeading(group.title, item.heading, item.line);
                             return (
-                              <li key={`${key}-${group.title}-${lineIndex}`} className="flex gap-2 text-sm leading-relaxed text-slate-200">
-                                <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
+                              <li key={`${key}-${group.title}-${lineIndex}`} className="flex gap-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+                                <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
                                 <span>
                                   {showHeading ? (
                                     <span className={`font-semibold ${PLUS243_HEADING_TONE[item.tone]}`}>{item.heading}: </span>

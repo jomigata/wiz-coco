@@ -189,8 +189,29 @@ function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
   );
 }
 
+/** 주의·관심 포인트가 있는 가정문 — 본문 노랑, 숫자 분홍 */
+function LinkageCautionText({ text }: { text: string }) {
+  const parts = text.split(/(\d+)/g);
+  return (
+    <span className="text-yellow-200">
+      {parts.map((part, index) =>
+        /^\d+$/.test(part) ? (
+          <span key={`${index}-${part}`} className="font-semibold text-pink-300">
+            {part}
+          </span>
+        ) : (
+          <span key={`${index}-${part}`}>{part}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
 /** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 녹색으로 눈에 띄게 한다. */
-function LinkageShiftSentence({ text }: { text: string }) {
+function LinkageShiftSentence({ text, caution }: { text: string; caution?: boolean }) {
+  if (caution) {
+    return <LinkageCautionText text={text} />;
+  }
   const cut = text.indexOf(', ');
   if (cut <= 0 || cut > 36) {
     return <LinkageStageTint text={text} />;
@@ -244,19 +265,19 @@ function EgogramLinkageTable({
               <td className="px-3 py-2 align-top">
                 <div className="space-y-2.5">
                   <div>
-                    <p className="text-xs font-semibold tracking-wide text-sky-300">현재</p>
-                    <p className="mt-0.5">
+                    <p className="text-sm font-semibold tracking-wide text-sky-300 sm:text-base">현재</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-slate-200 sm:text-base">
                       <RichEgogramText text={row.now} />
                     </p>
                   </div>
                   {row.ifSelfRises ? (
-                    <p className="border-t border-white/10 pt-2">
-                      <LinkageShiftSentence text={row.ifSelfRises} />
+                    <p className="border-t border-white/10 pt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+                      <LinkageShiftSentence text={row.ifSelfRises} caution={row.ifSelfRisesCaution} />
                     </p>
                   ) : null}
                   {row.ifSelfFalls ? (
-                    <p className="border-t border-white/10 pt-2">
-                      <LinkageShiftSentence text={row.ifSelfFalls} />
+                    <p className="border-t border-white/10 pt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+                      <LinkageShiftSentence text={row.ifSelfFalls} caution={row.ifSelfFallsCaution} />
                     </p>
                   ) : null}
                 </div>
@@ -269,9 +290,12 @@ function EgogramLinkageTable({
   );
 }
 
+/** 연계 이고그램 설명과 동일 — 타이틀·본문 공통 글자 크기 */
+const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
+
 function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   return (
-    <p className="mb-2 text-sm font-semibold text-slate-100 sm:text-base">
+    <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>
       <span className="mr-2 tabular-nums text-sky-300">{no}</span>
       {ko}
     </p>
@@ -295,7 +319,7 @@ function ScaleNoteBlock({
 }) {
   return (
     <section className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-      <h4 className={`text-xs font-semibold ${SCALE_NOTE_TONE[tone]}`}>
+      <h4 className={`font-semibold ${SCALE_COPY_TEXT} ${SCALE_NOTE_TONE[tone]}`}>
         <RichEgogramText text={title} />
       </h4>
       <div className="mt-1.5 space-y-1.5">{children}</div>
@@ -305,8 +329,8 @@ function ScaleNoteBlock({
 
 function ScaleNoteLine({ children }: { children: ReactNode }) {
   return (
-    <div className="flex gap-2 text-sm leading-relaxed text-slate-200">
-      <span aria-hidden className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
+    <div className={`flex gap-2 text-slate-200 ${SCALE_COPY_TEXT}`}>
+      <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
       <span>{children}</span>
     </div>
   );
@@ -628,7 +652,7 @@ export function EgoOkScaleResultCharts({
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   return (
     <div className="grid gap-4 md:grid-cols-2 md:items-stretch">
-      <ResultsVisCard title={`243+플러스 : ${entry.tier.stage}단계 (${entry.tier.label}) - 합 ${scale.raw}점`} balance>
+      <ResultsVisCard title="243+플러스 총 9단계" balance>
         <StageMarkerChart stage={entry.tier.stage} />
       </ResultsVisCard>
       <ResultsVisCard title="긍정·부정 비교" balance>

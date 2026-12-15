@@ -171,9 +171,12 @@ type EgoScaleOverviewStaticBlock = { title: string; lines: readonly string[] };
 const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewStaticBlock[]> = {
   CP: [
     {
-      title: '특성 및 상담 포인트',
+      title: '특성',
+      lines: ['비판적 부모(CP) — 가치·규범·책임·도덕을 대표하는 부모 자아.'],
+    },
+    {
+      title: '상담 포인트',
       lines: [
-        '비판적 부모(CP) — 가치·규범·책임·도덕을 대표하는 부모 자아.',
         '내담자의 「규칙」이 자기에게도 적용되는지, 타인에게만 요구되는지 구분해 주십시오. 예: 본인 지각은 「바쁘니 어쩔 수 없다」고 넘기면서, 팀원 지각은 회의에서 공개 지적하는 이중 규칙.',
         '비판·통제가 관계·일상에 스며든 장면을 먼저 확인해 주십시오. 예: 회의에서 실수 지적, 가정에서 「해야 한다」 반복.',
       ],
@@ -192,9 +195,12 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
   ],
   NP: [
     {
-      title: '특성 및 상담 포인트',
+      title: '특성',
+      lines: ['양육적 부모(NP) — 돌봄·공감·격려·보호·헌신.'],
+    },
+    {
+      title: '상담 포인트',
       lines: [
-        '양육적 부모(NP) — 돌봄·공감·격려·보호·헌신.',
         '인정·정서 지지와 거절·맡기기 부담을 함께 살펴 주십시오. 예: 도와달라는 말에 거절하지 못해 자기 일정이 밀리는 경우.',
       ],
     },
@@ -212,9 +218,12 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
   ],
   A: [
     {
-      title: '특성 및 상담 포인트',
+      title: '특성',
+      lines: ['성인 자아(A) — 이성·합리·판단·계획·사실 수집.'],
+    },
+    {
+      title: '상담 포인트',
       lines: [
-        '성인 자아(A) — 이성·합리·판단·계획·사실 수집.',
         '감정·충동과 분리된 문제 해결, 판단의 일관성·신뢰를 확인해 주십시오. 예: 같은 사안을 어제와 오늘 다르게 결정하는 경우.',
       ],
     },
@@ -232,9 +241,12 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
   ],
   FC: [
     {
-      title: '특성 및 상담 포인트',
+      title: '특성',
+      lines: ['자유로운 아이(FC) — 창의·직감·놀이·자발·감정 표현.'],
+    },
+    {
+      title: '상담 포인트',
       lines: [
-        '자유로운 아이(FC) — 창의·직감·놀이·자발·감정 표현.',
         '즐거움·새로움에 대한 개방과, 충동·자기중심이 과하지 않은지 살펴 주십시오. 예: 재미있어 바로 결정했다가 약속을 미루는 경우.',
       ],
     },
@@ -252,9 +264,12 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
   ],
   AC: [
     {
-      title: '특성 및 상담 포인트',
+      title: '특성',
+      lines: ['순응하는 아이(AC) — 협조·타협·규칙 준수·타인 기대 부응.'],
+    },
+    {
+      title: '상담 포인트',
       lines: [
-        '순응하는 아이(AC) — 협조·타협·규칙 준수·타인 기대 부응.',
         '「착한 아이」 역할, 죄책감·자기비하, 말하지 못한 욕구불만·불안을 확인해 주십시오. 예: 거절 뒤 「내가 나쁘다」며 오래 자책하는 경우.',
       ],
     },
@@ -280,6 +295,10 @@ export type EgogramLinkageRow = {
   now: string;
   ifSelfRises: string;
   ifSelfFalls: string;
+  /** 상승 가정 설명에 주의·관심 포인트가 있는지 */
+  ifSelfRisesCaution: boolean;
+  /** 하강 가정 설명에 주의·관심 포인트가 있는지 */
+  ifSelfFallsCaution: boolean;
 };
 
 export type EgoScaleOverviewBlock = {
@@ -460,6 +479,11 @@ function linkageNowLine(
   return `${selfId}는 ${selfStage}단계, ${peerId}는 ${peerStage}단계입니다. ${linkagePairReading(selfId, selfStage, peerId, peerStage)}`;
 }
 
+/** 권장 구간 밖(부족·과잉)이 섞이면 주의·관심 포인트가 있는 설명으로 본다. */
+function linkageStagesNeedAttention(selfStage: number, peerStage: number): boolean {
+  return linkageTone(selfStage) !== 'pos' || linkageTone(peerStage) !== 'pos';
+}
+
 function buildEgogramLinkageRows(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
@@ -478,6 +502,8 @@ function buildEgogramLinkageRows(
       now: linkageNowLine(selfId, peer.id, selfStage, peer.stage),
       ifSelfRises: `① 만약에 ${selfId}가 ${upStage}단계로 높아지면, ${upBody}`,
       ifSelfFalls: `② 만약에 ${selfId}가 ${downStage}단계로 줄어들면, ${downBody}`,
+      ifSelfRisesCaution: linkageStagesNeedAttention(upStage, peer.stage),
+      ifSelfFallsCaution: linkageStagesNeedAttention(downStage, peer.stage),
     });
   }
   return rows;
