@@ -29,6 +29,7 @@ import { buildCounselorPairAndAdultGuidance } from '@/lib/egogramManualNineStage
 import { INNER_MIND_ALIGNED_MAX, type InnerMindPair } from '@/lib/egoOkInnerMind';
 import { formatEgogramEnergyHeadline } from '@/lib/egogramEnergyStageComments';
 import { buildPlus243CounselBrief } from '@/lib/egoOkPlus243CounselBrief';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import EgoOkReportCstBridgeSection from '@/components/tests/egoOk/EgoOkReportCstBridgeSection';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import type { ClientInfo } from '@/components/tests/MbtiProClientInfo';
@@ -367,15 +368,23 @@ export default function EgoOkReportExecutiveSummary({
         </SummaryShell>
 
         <SummaryShell title="종합 해석" targetTabId="plus243" className="lg:col-span-2 xl:col-span-1">
-          <p className="mb-2 text-xs leading-relaxed text-slate-600">{plus243Brief.summary}</p>
+          <p className="mb-2 text-xs leading-relaxed text-slate-700">
+            <Plus243KeyText text={plus243Brief.summary} onLight />
+          </p>
           <ul className="space-y-1.5">
             {plus243Brief.topics.slice(0, 3).map((topic) => (
               <li key={`${topic.title}-${topic.label}`} className="text-xs leading-relaxed text-slate-600">
-                <span className="font-semibold text-slate-800">{topic.title}</span>
+                <span className="font-semibold text-slate-800">
+                  <Plus243KeyText text={topic.title} onLight />
+                </span>
                 {topic.label ? (
-                  <span className="mt-0.5 block font-medium text-slate-700">{topic.label}</span>
+                  <span className="mt-0.5 block font-medium text-slate-700">
+                    <Plus243KeyText text={topic.label} onLight />
+                  </span>
                 ) : null}
-                <span className="mt-0.5 block text-slate-500">{topic.evidence}</span>
+                <span className="mt-0.5 block text-slate-500">
+                  <Plus243KeyText text={topic.evidence} onLight />
+                </span>
               </li>
             ))}
           </ul>

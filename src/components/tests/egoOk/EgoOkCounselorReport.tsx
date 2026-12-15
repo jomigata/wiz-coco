@@ -76,7 +76,11 @@ import {
   ReportInsightBlock,
   type ReportInsightTone,
 } from '@/components/tests/egoOk/egoOkReportInsight';
-import { Pattern243PlusCode, Plus243StageExponentMark } from '@/components/tests/egoOk/Plus243Display';
+import {
+  Pattern243PlusCode,
+  Plus243KeyText,
+  Plus243StageExponentMark,
+} from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 
 const THREE_LEVEL_STYLE: Record<string, string> = {
@@ -299,36 +303,6 @@ function mergeConsecutiveNoteItems(
     merged.push({ ...item });
   }
   return merged;
-}
-
-const PLUS243_KEY_TOKEN =
-  /(CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|권장 구간|권장|부족|과잉|주의|유지)/g;
-
-function plus243KeyTone(token: string): string | undefined {
-  if (/^(CP|NP|FC|AC|A)$/.test(token)) return '#7dd3fc';
-  if (/^[0-9]+단계$/.test(token)) return '#fbbf24';
-  if (token === '권장' || token === '권장 구간' || token === '유지') return '#6ee7b7';
-  if (token === '부족') return '#7dd3fc';
-  if (token === '과잉' || token === '주의') return '#fbbf24';
-  return undefined;
-}
-
-function Plus243KeyText({ text }: { text: string }) {
-  const parts = text.split(PLUS243_KEY_TOKEN);
-  return (
-    <>
-      {parts.map((part, index) => {
-        const color = plus243KeyTone(part);
-        return color ? (
-          <span key={`${index}-${part}`} className="font-semibold" style={{ color }}>
-            {part}
-          </span>
-        ) : (
-          <span key={`${index}-${part}`}>{part}</span>
-        );
-      })}
-    </>
-  );
 }
 
 function Plus243FocusChart({

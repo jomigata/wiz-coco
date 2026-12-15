@@ -8,6 +8,7 @@ import {
   type CounselScaleRow,
   type CounselTopic,
 } from '@/lib/egoOkPlus243CounselBrief';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
 function meterCellClass(stage: number, index: number): string {
   if (index >= stage) return 'bg-white/10';
@@ -20,6 +21,13 @@ function actionClass(action: CounselBriefAction): string {
   if (action === 'raise-urgent' || action === 'raise') return 'text-sky-200';
   if (action === 'lower' || action === 'lower-urgent') return 'text-amber-200';
   return 'text-emerald-200';
+}
+
+function bandClass(bandLabel: string): string {
+  if (bandLabel === '권장') return 'text-emerald-300';
+  if (bandLabel === '부족' || bandLabel === '매우 낮음') return 'text-sky-300';
+  if (bandLabel === '과잉') return 'text-amber-300';
+  return 'text-slate-200';
 }
 
 function StageMeter({ stage }: { stage: number }) {
@@ -51,18 +59,22 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
         <tbody>
           {rows.map((row, index) => (
             <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
-              <td className="whitespace-nowrap px-3 py-2 font-semibold text-white">
+              <td className="whitespace-nowrap px-3 py-2 font-semibold text-sky-200">
                 {row.id}
                 <span className="ml-1 font-normal text-slate-400">{row.name}</span>
               </td>
               <td className="px-3 py-2">
                 <StageMeter stage={row.stage} />
               </td>
-              <td className="whitespace-nowrap px-3 py-2">{row.bandLabel}</td>
-              <td className={`whitespace-nowrap px-3 py-2 font-semibold ${actionClass(row.action)}`}>
-                {row.actionLabel}
+              <td className={`whitespace-nowrap px-3 py-2 font-semibold ${bandClass(row.bandLabel)}`}>
+                {row.bandLabel}
               </td>
-              <td className="px-3 py-2 leading-relaxed">{row.focus}</td>
+              <td className={`whitespace-nowrap px-3 py-2 font-semibold ${actionClass(row.action)}`}>
+                <Plus243KeyText text={row.actionLabel} />
+              </td>
+              <td className="px-3 py-2 leading-relaxed">
+                <Plus243KeyText text={row.focus} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -74,21 +86,27 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
 function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
   return (
     <li className="rounded-xl border border-white/15 bg-slate-950/40 px-3 py-3 sm:px-4">
-      <p className="text-sm font-semibold text-sky-200 sm:text-base">
+      <p className="text-sm font-semibold text-slate-100 sm:text-base">
         <span className="mr-2 tabular-nums text-amber-200">{index + 1}</span>
-        {topic.title}
+        <Plus243KeyText text={topic.title} />
       </p>
       {topic.label ? (
-        <p className="mt-1 text-xs font-semibold tracking-wide text-amber-200/90 sm:text-sm">{topic.label}</p>
+        <p className="mt-1 text-xs font-semibold tracking-wide sm:text-sm">
+          <Plus243KeyText text={topic.label} />
+        </p>
       ) : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <div className="rounded-lg border border-sky-400/20 bg-sky-950/30 px-3 py-2.5">
           <p className="text-[11px] font-semibold tracking-wide text-sky-300/90">검사가 말하는 점</p>
-          <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">{topic.evidence}</p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">
+            <Plus243KeyText text={topic.evidence} />
+          </p>
         </div>
         <div className="rounded-lg border border-amber-400/20 bg-amber-950/25 px-3 py-2.5">
           <p className="text-[11px] font-semibold tracking-wide text-amber-300/90">상담에서 다룰 내용</p>
-          <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">{topic.counsel}</p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">
+            <Plus243KeyText text={topic.counsel} />
+          </p>
         </div>
       </div>
     </li>
@@ -111,7 +129,7 @@ export default function EgoOkPlus243CounselBriefPanel({
         <div className="min-w-0 flex-1 space-y-2">
           <h4 className="text-sm font-semibold text-amber-100 sm:text-base">한눈에 읽는 해석</h4>
           <p className="rounded-xl border border-white/15 bg-slate-950/40 px-3 py-3 text-sm leading-relaxed text-slate-100 sm:text-base">
-            {brief.summary}
+            <Plus243KeyText text={brief.summary} />
           </p>
         </div>
       </div>
@@ -148,13 +166,17 @@ export default function EgoOkPlus243CounselBriefPanel({
             <tbody>
               {brief.pairs.map((row, index) => (
                 <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
-                  <td className="whitespace-nowrap px-3 py-2 font-semibold text-white">{row.title}</td>
-                  <td className="whitespace-nowrap px-3 py-2 tabular-nums text-amber-200">{row.stages}</td>
-                  <td className="px-3 py-2 leading-relaxed">{row.influence}</td>
-                  <td
-                    className={`px-3 py-2 font-medium leading-relaxed ${row.attention ? 'text-sky-200' : 'text-emerald-200'}`}
-                  >
-                    {row.counsel}
+                  <td className="whitespace-nowrap px-3 py-2 font-semibold text-sky-200">
+                    <Plus243KeyText text={row.title} />
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+                    <Plus243KeyText text={row.stages} />
+                  </td>
+                  <td className="px-3 py-2 leading-relaxed">
+                    <Plus243KeyText text={row.influence} />
+                  </td>
+                  <td className="px-3 py-2 font-medium leading-relaxed">
+                    <Plus243KeyText text={row.counsel} />
                   </td>
                 </tr>
               ))}

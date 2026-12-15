@@ -235,4 +235,62 @@ export function Plus243TierToken({ tier, className }: { tier: Plus243Tier; class
   return <Plus243LetterStageGlyph tier={tier} className={className} />;
 }
 
+/** 해석 문장에서 자아·단계·구간 등 핵심 단어만 색으로 구분 */
+const PLUS243_KEY_TOKEN =
+  /(CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|권장 구간|권장|부족|과잉|주의|유지|급선무|한 단계|매우 낮음|올리기|내리기|키우기)/g;
+
+const PLUS243_KEY_TONE_DARK: Record<'scale' | 'stage' | 'ok' | 'low' | 'high', string> = {
+  scale: '#7dd3fc',
+  stage: '#fbbf24',
+  ok: '#6ee7b7',
+  low: '#7dd3fc',
+  high: '#fbbf24',
+};
+
+const PLUS243_KEY_TONE_LIGHT: Record<'scale' | 'stage' | 'ok' | 'low' | 'high', string> = {
+  scale: '#0369a1',
+  stage: '#b45309',
+  ok: '#047857',
+  low: '#0369a1',
+  high: '#b45309',
+};
+
+function plus243KeyTone(
+  token: string,
+  palette: typeof PLUS243_KEY_TONE_DARK,
+): string | undefined {
+  if (/^(CP|NP|FC|AC|A)$/.test(token)) return palette.scale;
+  if (/^[0-9]+단계$/.test(token) || token === '한 단계') return palette.stage;
+  if (token === '권장' || token === '권장 구간' || token === '유지') return palette.ok;
+  if (token === '부족' || token === '매우 낮음' || token === '올리기' || token === '키우기') return palette.low;
+  if (token === '과잉' || token === '주의' || token === '급선무' || token === '내리기') return palette.high;
+  return undefined;
+}
+
+export function Plus243KeyText({
+  text,
+  onLight = false,
+}: {
+  text: string;
+  /** 밝은 배경(요약 카드 등)에서 더 진한 색 */
+  onLight?: boolean;
+}) {
+  const palette = onLight ? PLUS243_KEY_TONE_LIGHT : PLUS243_KEY_TONE_DARK;
+  const parts = text.split(PLUS243_KEY_TOKEN);
+  return (
+    <>
+      {parts.map((part, index) => {
+        const color = plus243KeyTone(part, palette);
+        return color ? (
+          <span key={`${index}-${part}`} className="font-semibold" style={{ color }}>
+            {part}
+          </span>
+        ) : (
+          <span key={`${index}-${part}`}>{part}</span>
+        );
+      })}
+    </>
+  );
+}
+
 export { Pattern243PlusInline, Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
