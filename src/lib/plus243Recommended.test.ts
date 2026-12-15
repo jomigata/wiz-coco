@@ -185,4 +185,22 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(brief.pairs.map((row) => row.title)).toEqual(['CP ↔ NP', 'FC ↔ AC', 'A 조율']);
     expect(brief.pairs[0]?.counsel).toMatch(/한 단계씩 키웁니다/);
   });
+
+  it('does not raise a stage-6 scale when the pair partner is excess', () => {
+    const egogram = [
+      { ...sampleScale, id: 'CP' as const, raw: 38, label: 'CP' },
+      { ...sampleScale, id: 'NP' as const, raw: 34, label: 'NP' },
+      { ...sampleScale, id: 'A' as const, raw: 38, label: 'A' },
+      { ...sampleScale, id: 'FC' as const, raw: 30, label: 'FC' },
+      { ...sampleScale, id: 'AC' as const, raw: 30, label: 'AC' },
+    ];
+    const brief = buildPlus243CounselBrief(egogram);
+    const cpNp = brief.pairs.find((row) => row.id === 'CP-NP');
+    expect(cpNp?.stages).toBe('CP 7 · NP 6');
+    expect(cpNp?.counsel).toMatch(/CP만 한 단계 내립니다/);
+    expect(cpNp?.counsel).toMatch(/NP 6단계/);
+    expect(cpNp?.counsel).toMatch(/과잉이 되므로 그대로 둡니다/);
+    expect(cpNp?.counsel).not.toMatch(/NP를 한 단계 키웁니다/);
+    expect(brief.pairs.find((row) => row.id === 'A')?.influence).toMatch(/지금 기분과 상대와의 관계/);
+  });
 });

@@ -172,15 +172,29 @@ function pairInfluence(leftId: string, leftStage: number, rightId: string, right
     }
     return {
       influence: `둘 다 권장 구간이지만 차이가 ${gap}단계라, ${higherId}의 특징이 관계에서 먼저 보입니다.`,
-      counsel: '요청이 있을 때만 한 단계 안에서 맞춥니다.',
+      counsel: '요청이 있을 때만, 4~6단계 안에서 한 단계씩 맞춥니다.',
       attention: gap >= 3,
+    };
+  }
+  if ((left === 'high' && right === 'ok') || (left === 'ok' && right === 'high')) {
+    const highId = left === 'high' ? leftId : rightId;
+    const okId = left === 'ok' ? leftId : rightId;
+    const okStage = left === 'ok' ? leftStage : rightStage;
+    const keep =
+      okStage >= 6
+        ? `${okId} ${okStage}단계는 권장 구간의 맨 위입니다. 한 단계 올리면 7단계 과잉이 되므로 그대로 둡니다.`
+        : `${okId} ${okStage}단계는 권장 구간이므로 그대로 둡니다.`;
+    return {
+      influence: `${highId}의 과한 특성이 관계에서 먼저 드러나기 쉽습니다. ${okId}는 권장 구간의 특징을 유지합니다.`,
+      counsel: `${highId}만 한 단계 내립니다. ${keep}`,
+      attention: true,
     };
   }
   const lowId = left === 'low' ? leftId : rightId;
   const okId = left === 'ok' ? leftId : rightId;
   return {
-    influence: `${okId}는 권장 구간의 특징을 유지하고, ${lowId}는 그 영향에 위축되기 쉽습니다.`,
-    counsel: `${lowId}를 한 단계 키웁니다.`,
+    influence: `${okId}는 권장 구간의 특징을 유지하고, ${lowId}는 에너지가 낮아 위축되기 쉽습니다.`,
+    counsel: `${lowId}를 한 단계 키웁니다. ${okId}는 권장 구간을 유지합니다.`,
     attention: true,
   };
 }
@@ -198,8 +212,8 @@ function adultRow(stage: number): CounselPairRow {
     counsel = 'A를 한 단계 올려 권장 구간으로 갑니다.';
     attention = true;
   } else if (isExcessStage(stage)) {
-    influence = '판단이 앞서 감정과 관계 한 줄이 빠지기 쉽습니다.';
-    counsel = '결정 전에 감정·관계 한 줄을 붙이고, A를 한 단계 내립니다.';
+    influence = '머리로만 결정해서, 지금 기분과 상대와의 관계를 놓치기 쉽습니다.';
+    counsel = '결정을 내리기 전에 지금 기분과 상대와의 관계를 한 줄로 적고, A를 한 단계 내립니다.';
     attention = true;
   }
   return {
