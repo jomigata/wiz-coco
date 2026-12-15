@@ -92,7 +92,18 @@ export default function EgoOkPlus243CounselBriefPanel({
                   <span className="mr-2 tabular-nums text-amber-200">{index + 1}</span>
                   {item.title}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-200 sm:text-base">{item.body}</p>
+                <div className="mt-2 space-y-2.5">
+                  {item.lines.map((line) => (
+                    <div key={`${item.title}-${line.label}-${line.text}`}>
+                      {line.label ? (
+                        <p className="text-sm font-semibold text-amber-200 sm:text-base">{line.label}</p>
+                      ) : null}
+                      <p className={`text-sm leading-relaxed text-slate-200 sm:text-base ${line.label ? 'mt-0.5' : ''}`}>
+                        {line.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </li>
             ))}
           </ol>

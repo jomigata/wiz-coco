@@ -180,7 +180,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     ];
     const brief = buildPlus243CounselBrief(egogram);
     expect(brief.musts[0]?.title).toMatch(/한 단계씩 키우기/);
-    expect(brief.musts.map((item) => item.title + item.body).join('\n')).not.toMatch(/과잉/);
+    expect(brief.musts.map((item) => item.title + item.lines.map((line) => line.text).join('')).join('\n')).not.toMatch(/과잉/);
     expect(brief.scales).toHaveLength(5);
     expect(brief.pairs.map((row) => row.title)).toEqual(['CP ↔ NP', 'FC ↔ AC', 'A 조율']);
     expect(brief.pairs[0]?.counsel).toMatch(/한 단계씩 키웁니다/);
@@ -197,10 +197,14 @@ describe('243+ recommended stage (single source of truth)', () => {
     const brief = buildPlus243CounselBrief(egogram);
     const cpNp = brief.pairs.find((row) => row.id === 'CP-NP');
     expect(cpNp?.stages).toBe('CP 7 · NP 6');
-    expect(cpNp?.counsel).toMatch(/CP만 한 단계 내립니다/);
-    expect(cpNp?.counsel).toMatch(/NP 6단계/);
-    expect(cpNp?.counsel).toMatch(/과잉이 되므로 그대로 둡니다/);
-    expect(cpNp?.counsel).not.toMatch(/NP를 한 단계 키웁니다/);
-    expect(brief.pairs.find((row) => row.id === 'A')?.influence).toMatch(/지금 기분과 상대와의 관계/);
+    expect(cpNp?.influence).toMatch(/7단계 쪽의 과한 특성이 먼저 나타나기 쉽습니다/);
+    expect(cpNp?.influence).not.toMatch(/^CP/);
+    expect(cpNp?.counsel).toMatch(/7단계 쪽만 한 단계 낮추고/);
+    expect(cpNp?.counsel).toMatch(/6단계 쪽은 권장 구간의 맨 위라 그대로 둡니다/);
+    expect(cpNp?.counsel).toMatch(/더 올리면 과잉이 됩니다/);
+    expect(cpNp?.counsel).not.toMatch(/키웁니다/);
+    const adult = brief.pairs.find((row) => row.id === 'A');
+    expect(adult?.influence).toMatch(/내 기분과 상대 마음/);
+    expect(adult?.counsel).toMatch(/한 단계만 낮춥니다/);
   });
 });

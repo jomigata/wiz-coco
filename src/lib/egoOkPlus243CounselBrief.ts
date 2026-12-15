@@ -19,9 +19,15 @@ export type CounselScaleRow = {
   focus: string;
 };
 
+export type CounselMustLine = {
+  /** 자아·단계. 설명과 줄을 나눠 구분한다. */
+  label: string;
+  text: string;
+};
+
 export type CounselMustItem = {
   title: string;
-  body: string;
+  lines: CounselMustLine[];
 };
 
 export type CounselPairRow = {
@@ -53,7 +59,7 @@ const FOCUS: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   A: {
     low: '사실 판단과 계획이 약해 조율이 어렵습니다.',
     mid: '사실과 계획으로 다른 자아를 한 줄씩 정리합니다.',
-    high: '논리만 앞서 감정과 관계가 뒤로 밀리기 쉽습니다.',
+    high: '머리로 먼저 결론을 내려, 내 기분과 상대 마음을 놓치기 쉽습니다.',
   },
   FC: {
     low: '표현과 즐거움이 닫혀 위축이 큽니다.',
@@ -177,16 +183,14 @@ function pairInfluence(leftId: string, leftStage: number, rightId: string, right
     };
   }
   if ((left === 'high' && right === 'ok') || (left === 'ok' && right === 'high')) {
-    const highId = left === 'high' ? leftId : rightId;
-    const okId = left === 'ok' ? leftId : rightId;
     const okStage = left === 'ok' ? leftStage : rightStage;
-    const keep =
-      okStage >= 6
-        ? `${okId} ${okStage}단계는 권장 구간의 맨 위입니다. 한 단계 올리면 7단계 과잉이 되므로 그대로 둡니다.`
-        : `${okId} ${okStage}단계는 권장 구간이므로 그대로 둡니다.`;
+    const highStage = left === 'high' ? leftStage : rightStage;
     return {
-      influence: `${highId}의 과한 특성이 관계에서 먼저 드러나기 쉽습니다. ${okId}는 권장 구간의 특징을 유지합니다.`,
-      counsel: `${highId}만 한 단계 내립니다. ${keep}`,
+      influence: `관계에서는 ${highStage}단계 쪽의 과한 특성이 먼저 나타나기 쉽습니다.`,
+      counsel:
+        okStage >= 6
+          ? `${highStage}단계 쪽만 한 단계 낮추고, ${okStage}단계 쪽은 권장 구간의 맨 위라 그대로 둡니다. 더 올리면 과잉이 됩니다.`
+          : `${highStage}단계 쪽만 한 단계 낮추고, ${okStage}단계 쪽은 권장 구간이라 그대로 둡니다.`,
       attention: true,
     };
   }
@@ -212,8 +216,8 @@ function adultRow(stage: number): CounselPairRow {
     counsel = 'A를 한 단계 올려 권장 구간으로 갑니다.';
     attention = true;
   } else if (isExcessStage(stage)) {
-    influence = '머리로만 결정해서, 지금 기분과 상대와의 관계를 놓치기 쉽습니다.';
-    counsel = '결정을 내리기 전에 지금 기분과 상대와의 관계를 한 줄로 적고, A를 한 단계 내립니다.';
+    influence = '머리로 먼저 결론을 내리면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
+    counsel = '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼낸 다음, 이 자아는 한 단계만 낮춥니다.';
     attention = true;
   }
   return {
@@ -237,30 +241,40 @@ function buildMusts(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counsel
   if (allUrgent) {
     musts.push({
       title: '다섯 자아 모두 한 단계씩 키우기',
-      body: '지금은 1~2단계라 서로 영향을 주고받을 힘이 약합니다. 높낮이 비교보다 낮은 쪽부터 한 단계씩 올리는 실천을 이번 상담의 과제로 정합니다.',
+      lines: [
+        {
+          label: '',
+          text: '지금은 1~2단계라 서로 영향을 주고받을 힘이 약합니다. 높낮이 비교보다 낮은 쪽부터 한 단계씩 올리는 실천을 이번 상담의 과제로 정합니다.',
+        },
+      ],
     });
   } else if (allDeficit) {
     musts.push({
       title: '부족한 에너지를 먼저 키우기',
-      body: `${scales.map((row) => `${row.id} ${row.stage}단계`).join(' · ')}로 모두 권장(4~6)보다 낮습니다. 각 자아를 한 단계씩 키우는 순서를 말로 정합니다.`,
+      lines: [
+        {
+          label: scales.map((row) => `${row.id} ${row.stage}단계`).join(' · '),
+          text: '모두 권장(4~6)보다 낮습니다. 각 자아를 한 단계씩 키우는 순서를 말로 정합니다.',
+        },
+      ],
     });
   } else {
     if (urgent.length) {
       musts.push({
         title: '매우 낮은 자아를 먼저 키우기',
-        body: urgent.map((row) => `${row.id} ${row.stage}단계 — ${row.focus}`).join(' '),
+        lines: urgent.map((row) => ({ label: `${row.id} ${row.stage}단계`, text: row.focus })),
       });
     }
     if (raise.length) {
       musts.push({
         title: '권장 직전 자아를 한 단계 올리기',
-        body: raise.map((row) => `${row.id} ${row.stage}단계 — ${row.focus}`).join(' '),
+        lines: raise.map((row) => ({ label: `${row.id} ${row.stage}단계`, text: row.focus })),
       });
     }
     if (lower.length) {
       musts.push({
         title: '과잉 자아를 한 단계 내리기',
-        body: lower.map((row) => `${row.id} ${row.stage}단계 — ${row.focus}`).join(' '),
+        lines: lower.map((row) => ({ label: `${row.id} ${row.stage}단계`, text: row.focus })),
       });
     }
   }
@@ -270,7 +284,7 @@ function buildMusts(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counsel
       if (!pair.attention) continue;
       musts.push({
         title: `${pair.title} 영향`,
-        body: `${pair.stages}. ${pair.influence} ${pair.counsel}`,
+        lines: [{ label: pair.stages, text: `${pair.influence} ${pair.counsel}` }],
       });
     }
   }
@@ -278,7 +292,12 @@ function buildMusts(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counsel
   if (!musts.length) {
     musts.push({
       title: '권장 구간 유지',
-      body: '다섯 자아가 권장(4~6) 안에 있어 이번 상담에서 급히 올릴 자아도, 내릴 자아도 없습니다. 내담자가 원하는 특성만 한 단계 안에서 맞춥니다.',
+      lines: [
+        {
+          label: '',
+          text: '다섯 자아가 권장(4~6) 안에 있어 이번 상담에서 급히 올릴 자아도, 내릴 자아도 없습니다. 내담자가 원하는 특성만 한 단계 안에서 맞춥니다.',
+        },
+      ],
     });
   }
   return musts;

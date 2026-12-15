@@ -370,7 +370,12 @@ export default function EgoOkReportExecutiveSummary({
             {buildPlus243CounselBrief(report.egogram).musts.slice(0, 3).map((item) => (
               <li key={item.title} className="text-xs leading-relaxed text-slate-600">
                 <span className="font-semibold text-slate-800">{item.title}</span>
-                <span className="text-slate-500"> — {item.body}</span>
+                {item.lines.map((line) => (
+                  <span key={`${item.title}-${line.label}-${line.text}`} className="mt-0.5 block text-slate-500">
+                    {line.label ? <span className="font-semibold text-slate-700">{line.label} </span> : null}
+                    {line.text}
+                  </span>
+                ))}
               </li>
             ))}
           </ul>
