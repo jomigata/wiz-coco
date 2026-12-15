@@ -145,4 +145,27 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(plan.guidanceLines.join('\n')).toMatch(/한 단계씩 에너지를 키우는 것이 중요/);
     expect(plan.guidanceLines.join('\n')).not.toMatch(/CP가 높은데 NP가 낮으면/);
   });
+
+  it('all-low pattern balance hint never calls stage≤5 excess or maintain-first', () => {
+    // c−c−cc−c− 근사: CP1 NP1 A2 FC1 AC1
+    const egogram = [
+      { ...sampleScale, id: 'CP' as const, raw: 12, label: 'CP' },
+      { ...sampleScale, id: 'NP' as const, raw: 12, label: 'NP' },
+      { ...sampleScale, id: 'A' as const, raw: 16, label: 'A' },
+      { ...sampleScale, id: 'FC' as const, raw: 12, label: 'FC' },
+      { ...sampleScale, id: 'AC' as const, raw: 12, label: 'AC' },
+    ];
+    const { sections } = buildPlus243InterpretationSections(
+      { codeAscii: '', codeLabel: '', byScale: {} as never, groups: {} as never },
+      egogram,
+      'male',
+    );
+    const balance = sections['6'] ?? '';
+    expect(balance).toMatch(/정리하면/);
+    expect(balance).toMatch(/한 단계씩 키우/);
+    expect(balance).toMatch(/급선무|먼저/);
+    expect(balance).not.toMatch(/과잉 쪽/);
+    expect(balance).not.toMatch(/A가 과잉/);
+    expect(balance).not.toMatch(/나머지 자아들은 유지 상태로 두고/);
+  });
 });

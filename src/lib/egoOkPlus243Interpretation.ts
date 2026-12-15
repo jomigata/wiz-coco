@@ -14,6 +14,9 @@ import {
   buildPlus243StageGuidance,
   getManualNineStageBlock,
   isDeficitStage,
+  isExcessStage,
+  isUrgentRaiseStage,
+  mayUseExcessWording,
   stagesFromEgogram,
 } from '@/lib/egogramManualNineStage';
 
@@ -56,31 +59,95 @@ function formatGuidanceBlock(
   return body ? `${title}\n${body}` : '';
 }
 
+function stageOf(scale: EgoOkScaleScore): Plus243Stage {
+  return rawScoreToPlus243Tier(scale.raw).stage;
+}
+
+/**
+ * 조절 방향 문안.
+ * - 5단계 이하: 「과잉」 뉘앙스 금지
+ * - 1~2단계: 급선무는 한 단계씩 키우기 (유지·낮추기 우선 금지)
+ */
 function simpleBalanceHint(
   highs: EgoOkScaleScore[],
   lows: EgoOkScaleScore[],
   aStage: Plus243Stage,
+  egogram: EgoOkScaleScore[],
 ): string {
   const lowIds = lows.map((l) => l.id).join(' · ');
   const highIds = highs.map((h) => h.id).join(' · ');
-  const lowStages = lows.map((l) => `${l.id} ${rawScoreToPlus243Tier(l.raw).stage}단계`).join(', ');
-  const highStages = highs.map((h) => `${h.id} ${rawScoreToPlus243Tier(h.raw).stage}단계`).join(', ');
+  const lowStages = lows.map((l) => `${l.id} ${stageOf(l)}단계`).join(', ');
+  const highStages = highs.map((h) => `${h.id} ${stageOf(h)}단계`).join(', ');
 
-  const lowNeed = lows.some((l) => !isPlus243RecommendedStage(rawScoreToPlus243Tier(l.raw).stage));
-  const highNeed = highs.some((h) => !isPlus243RecommendedStage(rawScoreToPlus243Tier(h.raw).stage));
+  const highStageList = highs.map(stageOf);
+  const lowStageList = lows.map(stageOf);
+  const allStages = egogram.map(stageOf);
+  const highsAllUrgent = highStageList.every(isUrgentRaiseStage);
+  const lowsUrgent = lowStageList.some(isUrgentRaiseStage);
+  const profileUrgent = allStages.every(isUrgentRaiseStage);
+  const profileAllDeficit = allStages.every(isDeficitStage);
+  const highsAllExcess = highStageList.every(isExcessStage);
+  const highsMayUseExcess = highStageList.every(mayUseExcessWording);
+  const highsAllDeficit = highStageList.every(isDeficitStage);
+  const highsAllRecommended = highStageList.every(isPlus243RecommendedStage);
+  const lowsAllRecommended = lowStageList.every(isPlus243RecommendedStage);
 
   let line = `정리하면, 에너지가 가장 약한 쪽은 ${lowIds}(${lowStages})이고, 가장 강한 쪽은 ${highIds}(${highStages})입니다. `;
-  if (lowNeed) {
-    line += `${lowIds}가 부족 쪽이면 한 단계씩 키우는 실천을, `;
+
+  if (profileUrgent || (highsAllUrgent && lowsUrgent)) {
+    line +=
+      `지금은 전반적으로 에너지가 매우 낮아(1~2단계), 높낮이·과잉 비교보다 ` +
+      `${lowIds}${highIds === lowIds ? '' : `와 상대적으로 높은 ${highIds}`} 모두 한 단계씩 키우는 것이 급선무입니다. `;
+  } else if (profileAllDeficit || highsAllDeficit) {
+    if (!lowsAllRecommended) {
+      line += `${lowIds}는 부족 구간이라 한 단계씩 키우는 실천을 우선합니다. `;
+    }
+    line +=
+      `상대적으로 높은 ${highIds}도 아직 부족(1~3단계)이라 「과잉」·낮추기 표현은 쓰지 않고, 함께 한 단계씩 키우는 방향을 봅니다. `;
   } else {
-    line += `${lowIds}가 권장 구간이면 지금 리듬을 유지하고, `;
+    if (!lowsAllRecommended) {
+      line += lowsUrgent
+        ? `${lowIds}는 1~2단계로 매우 낮아 급선무로 한 단계씩 키우는 실천을, `
+        : `${lowIds}가 부족 쪽이면 한 단계씩 키우는 실천을, `;
+    } else {
+      line += `${lowIds}가 권장 구간이면 지금 리듬을 유지하고, `;
+    }
+
+    if (highsAllExcess && highsMayUseExcess) {
+      line += `${highIds}가 과잉(7~9단계)이면 한 단계씩 낮추는 실천을 돕습니다. `;
+    } else if (highsAllRecommended) {
+      line += `${highIds}가 권장 구간이면 무리하게 더 올리거나 낮추지 않도록 돕습니다. `;
+    } else if (highStageList.every((s) => s <= 5)) {
+      // 5단계 이하: 과잉 뉘앙스 금지
+      line += `${highIds}는 5단계 이하라 과잉으로 보지 않고, 권장(4~6)을 향해 필요하면 한 단계씩만 조율합니다. `;
+    } else {
+      // 혼합(일부만 7+) — 실제 과잉인 척도만 낮추기
+      const excessIds = highs.filter((h) => mayUseExcessWording(stageOf(h))).map((h) => h.id);
+      const otherIds = highs.filter((h) => !mayUseExcessWording(stageOf(h))).map((h) => h.id);
+      if (excessIds.length) {
+        line += `${excessIds.join(' · ')}가 과잉(7~9단계)이면 한 단계씩 낮추고`;
+        line += otherIds.length
+          ? `, ${otherIds.join(' · ')}는 과잉으로 보지 않은 채 단계를 확인합니다. `
+          : ` 실천을 돕습니다. `;
+      } else {
+        line += `${highIds}의 실제 단계를 확인하며 한 단계씩만 조율합니다. `;
+      }
+    }
   }
-  if (highNeed) {
-    line += `${highIds}가 과잉 쪽이면 한 단계씩 낮추는 실천을 돕습니다. `;
+
+  if (isUrgentRaiseStage(aStage) || profileUrgent || profileAllDeficit) {
+    line +=
+      `성인 자아: A ${aStage}단계(생각·판단)로 「어느 자아 에너지를 먼저 한 단계 키울지」를 말로 정리합니다. ` +
+      `지금은 서로 영향을 주고받을 힘이 약하므로, 나머지를 유지 상태로 두기보다 낮은 쪽부터 한 단계씩 키우는 실천을 우선합니다.`;
+  } else if (aStage <= 5) {
+    line +=
+      `성인 자아: A ${aStage}단계(생각·판단)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리합니다. ` +
+      `부족 쪽은 키우고, 권장 구간에 있는 쪽은 지금 리듬을 유지한 뒤, 변화 이후 다음 조율 대상을 찾아 볼 수 있게 합니다.`;
   } else {
-    line += `${highIds}가 권장 구간이면 무리하게 더 올리지 않도록 돕습니다. `;
+    line +=
+      `성인 자아: A ${aStage}단계(생각·판단)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 먼저 말로 정리하고, ` +
+      `나머지 자아들은 유지 상태로 두고, 실제 변화 이후 다음 단계의 에너지 자아를 찾아 볼 수 있게 합니다.`;
   }
-  line += `성인 자아: A ${aStage}단계(생각·판단)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 먼저 말로 정리하고, 나머지 자아들은 유지 상태로 두고, 실제 변화 이후 다음 단계의 에너지 자아를 찾아 볼 수 있게 합니다.`;
   return line;
 }
 
@@ -152,10 +219,16 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
       : `최저 사용 에너지는 ${formatExtremeGroup(lows)}입니다.`;
 
   const formNote = egogramContourBrief(egogram);
+  const allUrgent = [cpStage, npStage, aStage, fcStage, acStage].every(isUrgentRaiseStage);
+  const allDeficit = [cpStage, npStage, aStage, fcStage, acStage].every(isDeficitStage);
   const tilt =
     highs.length === 1 && lows.length === 1 && highs[0]!.id === lows[0]!.id
       ? `다섯 척도가 한 줄로 묶여 극단 비교가 어렵습니다. (${formNote})`
-      : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 향하고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다. (${formNote})`;
+      : allUrgent
+        ? `다섯 척도가 모두 1~2단계로 에너지가 매우 낮아, 높낮이 비교보다 먼저 한 단계씩 키우는 것이 급선무입니다. (${formNote})`
+        : allDeficit
+          ? `다섯 척도가 모두 부족(1~3단계)이라 서로 영향을 주고받을 힘이 약합니다. 먼저 각각 한 단계씩 키우는 것이 중요합니다. (${formNote})`
+          : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 향하고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다. (${formNote})`;
 
   const cpNpLine =
     isDeficitStage(cpStage) && isDeficitStage(npStage)
@@ -170,7 +243,7 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
     `${highLine} ${lowLine} ${tilt}`,
     cpNpLine,
     fcAcLine,
-    simpleBalanceHint(highs, lows, aStage),
+    simpleBalanceHint(highs, lows, aStage, egogram),
     formatGuidanceBlock('최고 사용 에너지 안내:', highs, egogram),
     formatGuidanceBlock('최저 사용 에너지 안내:', lows, egogram),
   ]

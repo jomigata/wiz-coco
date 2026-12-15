@@ -274,6 +274,22 @@ export function isExcessStage(stage: number): boolean {
   return stage >= 7;
 }
 
+/**
+ * 규정: 5단계 이하 자아에는 「과잉」 뉘앙스 단어(과잉·낮추는 실천 등)를 쓰지 않는다.
+ * 과잉(7~9)으로만 낮추기·과잉 표현을 허용한다.
+ */
+export function mayUseExcessWording(stage: number): boolean {
+  return stage >= 7;
+}
+
+/**
+ * 규정: 1~2단계는 급선무가 「에너지를 한 단계씩 올리는 것」이다.
+ * (서로 영향을 주고 힘이 약하므로 유지·낮추기보다 키우기가 우선)
+ */
+export function isUrgentRaiseStage(stage: number): boolean {
+  return stage >= 1 && stage <= 2;
+}
+
 export function stagesFromEgogram(egogram: readonly EgoOkScaleScore[]): EgogramStageMap {
   const map: EgogramStageMap = {};
   for (const scale of egogram) {
@@ -285,6 +301,7 @@ export function stagesFromEgogram(egogram: readonly EgoOkScaleScore[]): EgogramS
 /**
  * 규정: 비교 대상 척도가 모두 부족(1~3단계)이면 높낮이 비교 대신
  * 「서로 영향을 주고받을 힘이 약하므로 먼저 한 단계씩 키운다」를 쓴다.
+ * 관련: mayUseExcessWording(≤5에 과잉 금지) · isUrgentRaiseStage(≤2는 키우기 급선무)
  */
 export function bothDeficitRaisePriorityLine(leftId: EgoScaleId, rightId: EgoScaleId): string {
   return `${leftId}와 ${rightId} 에너지가 모두 낮은 편(1~3단계)입니다. 서로 영향을 주고받을 힘이 약하므로, 높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.`;
