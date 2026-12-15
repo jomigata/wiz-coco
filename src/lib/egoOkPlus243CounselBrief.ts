@@ -45,31 +45,40 @@ export type Plus243CounselBrief = {
   pairs: CounselPairRow[];
 };
 
+/** 설명 문장 — 특성 단어 바로 뒤에 알파벳 패턴 */
+const PATTERN_TRAIT: Record<EgoScaleId, string> = {
+  CP: '비판적 부모(CP)',
+  NP: '양육적 부모(NP)',
+  A: '성인 자아(A)',
+  FC: '자유로운 아이(FC)',
+  AC: '순응하는 아이(AC)',
+};
+
 const FOCUS: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   CP: {
-    low: '규칙과 책임이 약해 기준이 흐립니다.',
-    mid: '원칙과 책임을 이 높이로 유지합니다.',
-    high: '비판과 통제가 관계를 누르기 쉽습니다.',
+    low: '규칙과 책임(CP)이 약해 기준이 흐립니다.',
+    mid: '원칙과 책임(CP)을 이 높이로 유지합니다.',
+    high: '비판과 통제(CP)가 관계를 누르기 쉽습니다.',
   },
   NP: {
-    low: '돌봄과 격려가 비어 관계가 차갑게 느껴집니다.',
-    mid: '배려와 격려를 이 높이로 유지합니다.',
-    high: '과한 챙김이 상대의 자주성을 줄이기 쉽습니다.',
+    low: '돌봄과 격려(NP)가 비어 관계가 차갑게 느껴집니다.',
+    mid: '배려와 격려(NP)를 이 높이로 유지합니다.',
+    high: '과한 챙김(NP)이 상대의 자주성을 줄이기 쉽습니다.',
   },
   A: {
-    low: '사실 판단과 계획이 약해 조율이 어렵습니다.',
-    mid: '사실과 계획으로 다른 자아를 한 줄씩 정리합니다.',
-    high: '머리로 먼저 결론을 내려, 내 기분과 상대 마음을 놓치기 쉽습니다.',
+    low: '사실 판단(A)과 계획이 약해 조율이 어렵습니다.',
+    mid: '사실과 계획(A)으로 다른 자아를 한 줄씩 정리합니다.',
+    high: '성인 자아(A)가 머리로 먼저 결론을 내려, 내 기분과 상대 마음을 놓치기 쉽습니다.',
   },
   FC: {
-    low: '표현과 즐거움이 닫혀 위축이 큽니다.',
-    mid: '자발적인 표현을 이 높이로 유지합니다.',
-    high: '충동과 즉흥이 약속과 관계를 밀치기 쉽습니다.',
+    low: '표현과 즐거움(FC)이 닫혀 위축이 큽니다.',
+    mid: '자발적인 표현(FC)을 이 높이로 유지합니다.',
+    high: '충동과 즉흥(FC)이 약속과 관계를 밀치기 쉽습니다.',
   },
   AC: {
-    low: '협력과 경청이 약해 관계가 잘 이어지지 않습니다.',
-    mid: '협력과 경청을 이 높이로 유지합니다.',
-    high: '죄책과 과한 맞춤이 자기 욕구를 묶기 쉽습니다.',
+    low: '협력과 경청(AC)이 약해 관계가 잘 이어지지 않습니다.',
+    mid: '협력과 경청(AC)을 이 높이로 유지합니다.',
+    high: '죄책과 과한 맞춤(AC)이 자기 욕구를 묶기 쉽습니다.',
   },
 };
 
@@ -129,7 +138,7 @@ function bandOf(stage: number): Band {
   return 'ok';
 }
 
-function pairInfluence(leftId: string, leftStage: number, rightId: string, rightStage: number): {
+function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleId, rightStage: number): {
   influence: string;
   counsel: string;
   attention: boolean;
@@ -145,7 +154,7 @@ function pairInfluence(leftId: string, leftStage: number, rightId: string, right
       influence: bothUrgent
         ? '둘 다 1~2단계라 서로 영향을 주고받을 힘이 약합니다.'
         : '둘 다 부족(1~3단계)이라 서로 영향을 주고받을 힘이 약합니다.',
-      counsel: `${leftId}와 ${rightId}를 각각 한 단계씩 키웁니다.`,
+      counsel: `${PATTERN_TRAIT[leftId]}와 ${PATTERN_TRAIT[rightId]}를 각각 한 단계씩 키웁니다.`,
       attention: true,
     };
   }
@@ -154,8 +163,8 @@ function pairInfluence(leftId: string, leftStage: number, rightId: string, right
       influence:
         gap === 0
           ? '둘 다 7~9단계라 과한 특성이 서로 이어집니다.'
-          : `둘 다 7~9단계이고 차이가 ${gap}단계라, 더 높은 ${higherId}의 과한 특성이 상대에게 이어집니다.`,
-      counsel: `더 높은 ${higherId}부터 한 단계 내립니다.`,
+          : `둘 다 7~9단계이고 차이가 ${gap}단계라, 더 높은 ${PATTERN_TRAIT[higherId]}의 과한 특성이 상대에게 이어집니다.`,
+      counsel: `더 높은 ${PATTERN_TRAIT[higherId]}부터 한 단계 내립니다.`,
       attention: true,
     };
   }
@@ -163,8 +172,8 @@ function pairInfluence(leftId: string, leftStage: number, rightId: string, right
     const highId = left === 'high' ? leftId : rightId;
     const lowId = left === 'low' ? leftId : rightId;
     return {
-      influence: `${highId}의 과한 특성이 이미 낮은 ${lowId}를 더 누릅니다.`,
-      counsel: `${lowId}는 한 단계 올리고, ${highId}는 한 단계 내립니다.`,
+      influence: `${PATTERN_TRAIT[highId]}의 과한 특성이 이미 낮은 ${PATTERN_TRAIT[lowId]}를 더 누릅니다.`,
+      counsel: `${PATTERN_TRAIT[lowId]}는 한 단계 올리고, ${PATTERN_TRAIT[highId]}는 한 단계 내립니다.`,
       attention: true,
     };
   }
@@ -177,47 +186,48 @@ function pairInfluence(leftId: string, leftStage: number, rightId: string, right
       };
     }
     return {
-      influence: `둘 다 권장 구간이지만 차이가 ${gap}단계라, ${higherId}의 특징이 관계에서 먼저 보입니다.`,
+      influence: `둘 다 권장 구간이지만 차이가 ${gap}단계라, ${PATTERN_TRAIT[higherId]}의 특징이 관계에서 먼저 보입니다.`,
       counsel: '요청이 있을 때만, 4~6단계 안에서 한 단계씩 맞춥니다.',
       attention: gap >= 3,
     };
   }
   if ((left === 'high' && right === 'ok') || (left === 'ok' && right === 'high')) {
+    const okId = left === 'ok' ? leftId : rightId;
+    const highId = left === 'high' ? leftId : rightId;
     const okStage = left === 'ok' ? leftStage : rightStage;
-    const highStage = left === 'high' ? leftStage : rightStage;
     return {
-      influence: `관계에서는 ${highStage}단계 쪽의 과한 특성이 먼저 나타나기 쉽습니다.`,
+      influence: `관계에서는 ${PATTERN_TRAIT[highId]}의 과한 특성이 먼저 나타나기 쉽습니다.`,
       counsel:
         okStage >= 6
-          ? `${highStage}단계 쪽만 한 단계 낮추고, ${okStage}단계 쪽은 권장 구간의 맨 위라 그대로 둡니다. 더 올리면 과잉이 됩니다.`
-          : `${highStage}단계 쪽만 한 단계 낮추고, ${okStage}단계 쪽은 권장 구간이라 그대로 둡니다.`,
+          ? `${PATTERN_TRAIT[highId]}만 한 단계 낮추고, ${PATTERN_TRAIT[okId]}는 권장 구간의 맨 위라 그대로 둡니다. 더 올리면 과잉이 됩니다.`
+          : `${PATTERN_TRAIT[highId]}만 한 단계 낮추고, ${PATTERN_TRAIT[okId]}는 권장 구간이라 그대로 둡니다.`,
       attention: true,
     };
   }
   const lowId = left === 'low' ? leftId : rightId;
   const okId = left === 'ok' ? leftId : rightId;
   return {
-    influence: `${okId}는 권장 구간의 특징을 유지하고, ${lowId}는 에너지가 낮아 위축되기 쉽습니다.`,
-    counsel: `${lowId}를 한 단계 키웁니다. ${okId}는 권장 구간을 유지합니다.`,
+    influence: `${PATTERN_TRAIT[okId]}는 권장 구간의 특징을 유지하고, ${PATTERN_TRAIT[lowId]}는 에너지가 낮아 위축되기 쉽습니다.`,
+    counsel: `${PATTERN_TRAIT[lowId]}를 한 단계 키웁니다. ${PATTERN_TRAIT[okId]}는 권장 구간을 유지합니다.`,
     attention: true,
   };
 }
 
 function adultRow(stage: number): CounselPairRow {
-  let influence = '다른 자아를 바꾸기 전에 문제와 목표를 한 줄로 정리하는 자리입니다.';
-  let counsel = '지금 높이로 조율합니다.';
+  let influence = '성인 자아(A)로 다른 자아를 바꾸기 전에 문제와 목표를 한 줄로 정리하는 자리입니다.';
+  let counsel = '성인 자아(A)는 지금 높이로 조율합니다.';
   let attention = false;
   if (isUrgentRaiseStage(stage)) {
-    influence = '판단 에너지가 매우 낮아 다른 자아를 조율할 힘이 약합니다.';
-    counsel = 'A도 한 단계 키우는 것을 먼저 정합니다.';
+    influence = '사실 판단(A)이 매우 낮아 다른 자아를 조율할 힘이 약합니다.';
+    counsel = '성인 자아(A)도 한 단계 키우는 것을 먼저 정합니다.';
     attention = true;
   } else if (isDeficitStage(stage)) {
-    influence = '조율은 가능하지만 아직 권장보다 낮습니다.';
-    counsel = 'A를 한 단계 올려 권장 구간으로 갑니다.';
+    influence = '성인 자아(A)의 조율은 가능하지만 아직 권장보다 낮습니다.';
+    counsel = '성인 자아(A)를 한 단계 올려 권장 구간으로 갑니다.';
     attention = true;
   } else if (isExcessStage(stage)) {
-    influence = '머리로 먼저 결론을 내리면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
-    counsel = '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼낸 다음, 이 자아는 한 단계만 낮춥니다.';
+    influence = '성인 자아(A)가 머리로 먼저 결론을 내리면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
+    counsel = '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼낸 다음, 성인 자아(A)는 한 단계만 낮춥니다.';
     attention = true;
   }
   return {
