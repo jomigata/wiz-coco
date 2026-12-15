@@ -7,7 +7,7 @@ import {
   type Pattern243Plus,
 } from '@/lib/egogram243Plus';
 import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
-import { isDeficitStage, isExcessStage } from '@/lib/egogramManualNineStage';
+import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 import {
   buildPlus243CounselBrief,
   type CounselScaleRow,
@@ -75,15 +75,123 @@ function stageRow(scales: CounselScaleRow[], id: EgoScaleId): CounselScaleRow | 
   return scales.find((row) => row.id === id);
 }
 
+type PairBand = 'low' | 'ok' | 'high';
+
+function pairBand(stage: number): PairBand {
+  if (isDeficitStage(stage)) return 'low';
+  if (isExcessStage(stage)) return 'high';
+  return 'ok';
+}
+
+/** 관찰 가능한 모습 — influence(역동 문장)와 겹치지 않게 쓴다. */
+function cpNpObservablePhenomenon(scales: CounselScaleRow[]): string {
+  const cp = stageRow(scales, 'CP');
+  const np = stageRow(scales, 'NP');
+  if (!cp || !np) return '';
+  const left = pairBand(cp.stage);
+  const right = pairBand(np.stage);
+  if ((left === 'high' && right === 'ok') || (left === 'ok' && right === 'high')) {
+    const high = left === 'high' ? cp : np;
+    const ok = left === 'high' ? np : cp;
+    return `대화·관계에서 ${high.id}(${high.stage}단계) 쪽 기준이나 강조가 먼저 들리고, ${ok.id}(${ok.stage}단계)의 돌봄·격려는 그다음에 따라 붙는 모습으로 보일 수 있습니다.`;
+  }
+  if (left === 'high' && right === 'high') {
+    return `CP·NP가 모두 과잉 구간이라, 기준·지적과 돌봄·격려가 연달아 강하게 나오는 장면이 잦을 수 있습니다.`;
+  }
+  if (left === 'low' && right === 'low') {
+    return `CP·NP가 모두 낮아, 규칙을 세우거나 따뜻하게 챙기는 말이 잘 나오지 않고 위축되거나 밀리는 모습이 보일 수 있습니다.`;
+  }
+  if ((left === 'low' && right === 'high') || (left === 'high' && right === 'low')) {
+    const high = left === 'high' ? cp : np;
+    const low = left === 'low' ? cp : np;
+    return `한쪽(${high.id} ${high.stage}단계)은 크게 나오고 다른 쪽(${low.id} ${low.stage}단계)은 작아, 한 자아만 돋보이거나 상대 쪽이 눌려 보이기 쉽습니다.`;
+  }
+  if (left === 'ok' && right === 'ok' && Math.abs(cp.stage - np.stage) >= 3) {
+    const higher = cp.stage >= np.stage ? cp : np;
+    return `둘 다 권장 구간이지만 ${higher.id}(${higher.stage}단계) 쪽 말투·행동이 대화에서 더 먼저 눈에 띕니다.`;
+  }
+  const low = left === 'low' ? cp : right === 'low' ? np : undefined;
+  if (low) {
+    return `${low.id}(${low.stage}단계) 쪽이 위축되어, 규칙·돌봄 중 한 축이 잘 안 보이는 모습으로 나타날 수 있습니다.`;
+  }
+  return `CP(${cp.stage}단계)·NP(${np.stage}단계) 조합이 관계 장면에서 반복되는 패턴으로 관찰됩니다.`;
+}
+
+function fcAcObservablePhenomenon(scales: CounselScaleRow[]): string {
+  const fc = stageRow(scales, 'FC');
+  const ac = stageRow(scales, 'AC');
+  if (!fc || !ac) return '';
+  const left = pairBand(fc.stage);
+  const right = pairBand(ac.stage);
+  if (left === 'low' && right === 'ok') {
+    return `즐거움·자기표현(FC ${fc.stage}단계)은 잘 안 드러나고, 배려·맞춤(AC ${ac.stage}단계)만 먼저 돋보이는 모습이 보일 수 있습니다.`;
+  }
+  if (left === 'ok' && right === 'low') {
+    return `자발적 표현(FC ${fc.stage}단계)은 나오는데, 상대에 맞추는 쪽(AC ${ac.stage}단계)이 따라가지 못해 어색하거나 끊기는 모습이 보일 수 있습니다.`;
+  }
+  if (left === 'high' && right === 'high') {
+    return `즐거움·표현과 배려·맞춤이 모두 크게 나와, 한쪽으로 치우치기보다 번갈아 과하게 보일 수 있습니다.`;
+  }
+  if ((left === 'low' && right === 'high') || (left === 'high' && right === 'low')) {
+    const high = left === 'high' ? fc : ac;
+    const low = left === 'low' ? fc : ac;
+    return `${high.id}(${high.stage}단계) 쪽이 먼저 크게 나오고 ${low.id}(${low.stage}단계) 쪽은 눌려 보이기 쉽습니다.`;
+  }
+  if (left === 'ok' && right === 'ok' && Math.abs(fc.stage - ac.stage) >= 3) {
+    const higher = fc.stage >= ac.stage ? fc : ac;
+    return `둘 다 권장 구간이지만 ${higher.id}(${higher.stage}단계) 쪽 행동이 관계에서 더 먼저 드러납니다.`;
+  }
+  if (left === 'low' && right === 'low') {
+    return `FC·AC 모두 낮아, 즐거움도 맞춤도 잘 보이지 않고 위축된 모습으로 나타날 수 있습니다.`;
+  }
+  return `FC(${fc.stage}단계)·AC(${ac.stage}단계) 조합이 대화·관계에서 반복되는 패턴으로 관찰됩니다.`;
+}
+
+function adultObservablePhenomenon(scales: CounselScaleRow[]): string {
+  const a = stageRow(scales, 'A');
+  if (!a) return '';
+  if (isExcessStage(a.stage)) {
+    return `회기·일상에서 정리·결론·이유 설명이 빠르게 나오고, 내 기분이나 상대 마음은 뒤늦게야 짚히는 경우가 많을 수 있습니다.`;
+  }
+  if (isUrgentRaiseStage(a.stage)) {
+    return `판단·정리가 잘 서지 않아, 다른 자아를 조율하려다 말이 끊기거나 주제가 흔들리는 모습이 보일 수 있습니다.`;
+  }
+  if (isDeficitStage(a.stage)) {
+    return `생각으로 한발 물러서 정리하기보다, 감정·습관 쪽 반응이 먼저 나오는 모습이 보일 수 있습니다.`;
+  }
+  return `다른 자아를 바꾸기 전에 문제를 한 줄로 정리하는 A(${a.stage}단계)의 역할이 상담에서 중요한 축입니다.`;
+}
+
+function scaleObservablePhenomenon(row: CounselScaleRow): string {
+  return row.focus;
+}
+
+function scalePairDynamics(row: CounselScaleRow): string {
+  const band = pairBand(row.stage);
+  if (band === 'low') {
+    return `${row.name}(${row.id})가 ${row.stage}단계로 권장(4~6)보다 낮아, 그 특성이 부족한 쪽으로 작동하기 쉽습니다.`;
+  }
+  if (band === 'high') {
+    return `${row.name}(${row.id})가 ${row.stage}단계로 과잉 구간이라, 그 특성이 관계·대화를 앞서 가기 쉽습니다.`;
+  }
+  return `${row.name}(${row.id})는 권장 구간(${row.stage}단계)에 있어, 지금 높이를 유지하는 것이 기본입니다.`;
+}
+
 function enrichTopic(
   topic: CounselTopic,
   scales: CounselScaleRow[],
   brief: Plus243CounselBrief,
 ): CounselPageTopic {
+  const matchedScale =
+    topic.label.includes('단계') && !topic.title.includes('균형') && !topic.title.includes('조율')
+      ? brief.scales.find((row) => topic.label.startsWith(`${row.id} `))
+      : undefined;
+
   const base: CounselPageTopic = {
     title: topic.title,
     label: topic.label,
-    phenomenon: topic.evidence,
+    phenomenon: matchedScale ? scaleObservablePhenomenon(matchedScale) : topic.evidence,
+    dynamics: matchedScale ? scalePairDynamics(matchedScale) : undefined,
     counselPoint: topic.counsel,
   };
 
@@ -109,16 +217,20 @@ function enrichTopic(
   if (topic.title.includes('표현·즐거움(FC)') && topic.title.includes('배려·맞춤(AC)')) {
     const fc = stageRow(scales, 'FC');
     const ac = stageRow(scales, 'AC');
+    const fcAc = brief.pairs.find((row) => row.id === 'FC-AC');
+    const fcLowAcOk =
+      fc && ac && isDeficitStage(fc.stage) && pairBand(ac.stage) === 'ok' && fc.stage < ac.stage;
     return {
       ...base,
-      phenomenon:
-        fc && ac
-          ? `타인에 대한 배려·맞춤(${ac.id} ${ac.stage}단계)에 비해 내면의 자발성·즐거움(${fc.id} ${fc.stage}단계)이 상대적으로 약합니다.`
-          : base.phenomenon,
+      phenomenon: fcLowAcOk
+        ? `타인에 대한 배려·맞춤(${ac.id} ${ac.stage}단계)에 비해 내면의 자발성·즐거움(${fc.id} ${fc.stage}단계)이 상대적으로 약합니다.`
+        : fcAcObservablePhenomenon(scales) || base.phenomenon,
       dynamics:
-        '상대를 맞추고 배려하는 과정에서 자신의 감정이나 욕구(FC)를 뒤로 미루고 있는지 살펴봅니다.',
-      counselPoint:
-        'AC를 무조건 줄이기보다, 배려·맞춤을 유지하면서 「내가 편하고 즐거운 지점을 작게 덧붙이는 방식」으로 균형을 잡도록 돕습니다.',
+        fcAc?.influence ??
+        (fcLowAcOk
+          ? '상대를 맞추고 배려하는 과정에서 자신의 감정이나 욕구(FC)를 뒤로 미루고 있는지 살펴봅니다.'
+          : undefined),
+      counselPoint: fcAc?.counsel ?? base.counselPoint,
     };
   }
 
@@ -127,6 +239,7 @@ function enrichTopic(
     if (adult) {
       return {
         ...base,
+        phenomenon: adultObservablePhenomenon(scales),
         dynamics: adult.influence,
         counselPoint: adult.counsel,
       };
@@ -136,8 +249,17 @@ function enrichTopic(
   if (topic.title.includes('규칙') && topic.title.includes('돌봄')) {
     const cpNp = brief.pairs.find((row) => row.id === 'CP-NP');
     if (cpNp && topic.label === cpNp.stages) {
-      return { ...base, dynamics: cpNp.influence, counselPoint: cpNp.counsel };
+      return {
+        ...base,
+        phenomenon: cpNpObservablePhenomenon(scales),
+        dynamics: cpNp.influence,
+        counselPoint: cpNp.counsel,
+      };
     }
+  }
+
+  if (matchedScale) {
+    return base;
   }
 
   return {

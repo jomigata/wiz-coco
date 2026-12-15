@@ -232,4 +232,23 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(page.topics.some((topic) => topic.title.includes('NP') && topic.extended)).toBe(true);
     expect(page.dynamicsMemos.length).toBeGreaterThan(0);
   });
+
+  it('counsel page keeps phenomenon distinct from dynamics on pair topics', () => {
+    const egogram = [
+      { ...sampleScale, id: 'CP' as const, raw: 38, label: 'CP' },
+      { ...sampleScale, id: 'NP' as const, raw: 34, label: 'NP' },
+      { ...sampleScale, id: 'A' as const, raw: 38, label: 'A' },
+      { ...sampleScale, id: 'FC' as const, raw: 30, label: 'FC' },
+      { ...sampleScale, id: 'AC' as const, raw: 30, label: 'AC' },
+    ];
+    const page = buildPlus243CounselPage(egogram, buildPattern243Plus(egogram));
+    const cpNp = page.topics.find((topic) => topic.title.includes('CP') && topic.title.includes('NP'));
+    const adult = page.topics.find((topic) => topic.title.includes('성인 자아'));
+    expect(cpNp?.phenomenon).toBeTruthy();
+    expect(cpNp?.dynamics).toMatch(/과한 특성/);
+    expect(cpNp?.phenomenon).not.toBe(cpNp?.dynamics);
+    expect(adult?.phenomenon).toMatch(/결론/);
+    expect(adult?.dynamics).toMatch(/머리로 먼저/);
+    expect(adult?.phenomenon).not.toBe(adult?.dynamics);
+  });
 });
