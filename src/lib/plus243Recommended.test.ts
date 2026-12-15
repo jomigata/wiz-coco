@@ -180,6 +180,10 @@ describe('243+ recommended stage (single source of truth)', () => {
     ];
     const brief = buildPlus243CounselBrief(egogram);
     expect(brief.musts[0]?.title).toMatch(/한 단계씩 키우기/);
+    expect(brief.topics[0]?.title).toMatch(/한 단계씩 키우기/);
+    expect(brief.topics[0]?.evidence).toMatch(/키우기/);
+    expect(brief.topics[0]?.counsel).toMatch(/실천/);
+    expect(brief.summary).toMatch(/한 단계씩 키우기/);
     expect(brief.musts.map((item) => item.title + item.lines.map((line) => line.text).join('')).join('\n')).not.toMatch(/과잉/);
     expect(brief.scales).toHaveLength(5);
     expect(brief.pairs.map((row) => row.title)).toEqual(['CP ↔ NP', 'FC ↔ AC', 'A 조율']);
@@ -202,7 +206,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(cpNp?.counsel).toMatch(/양육적 부모\(NP\)는 권장 구간의 맨 위라 그대로 둡니다/);
     expect(cpNp?.counsel).toMatch(/더 올리면 과잉이 됩니다/);
     expect(cpNp?.counsel).not.toMatch(/키웁니다/);
-    expect(brief.scales.find((row) => row.id === 'CP')?.focus).toMatch(/비판과 통제\(CP\)/);
+    expect(brief.scales.find((row) => row.id === 'CP')?.focus).toMatch(/비판과 통제/);
     const adult = brief.pairs.find((row) => row.id === 'A');
     expect(adult?.influence).toMatch(/성인 자아\(A\)가 머리로 먼저 결론/);
     expect(adult?.counsel).toMatch(/성인 자아\(A\)는 한 단계만 낮춥니다/);

@@ -273,6 +273,7 @@ export default function EgoOkReportExecutiveSummary({
   const pairGuidance = buildCounselorPairAndAdultGuidance(report.egogram);
   const polarityRows = buildEgogramPolarityRows(report.egogram);
   const polarityAlert = polarityRows.filter((r) => r.band !== 'within40').length;
+  const plus243Brief = buildPlus243CounselBrief(report.egogram);
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-slate-50/95 to-indigo-50/40 p-3 ring-1 ring-white/80 sm:p-4">
@@ -366,16 +367,15 @@ export default function EgoOkReportExecutiveSummary({
         </SummaryShell>
 
         <SummaryShell title="종합 해석" targetTabId="plus243" className="lg:col-span-2 xl:col-span-1">
-          <ul className="space-y-1">
-            {buildPlus243CounselBrief(report.egogram).musts.slice(0, 3).map((item) => (
-              <li key={item.title} className="text-xs leading-relaxed text-slate-600">
-                <span className="font-semibold text-slate-800">{item.title}</span>
-                {item.lines.map((line) => (
-                  <span key={`${item.title}-${line.label}-${line.text}`} className="mt-0.5 block text-slate-500">
-                    {line.label ? <span className="font-semibold text-slate-700">{line.label} </span> : null}
-                    {line.text}
-                  </span>
-                ))}
+          <p className="mb-2 text-xs leading-relaxed text-slate-600">{plus243Brief.summary}</p>
+          <ul className="space-y-1.5">
+            {plus243Brief.topics.slice(0, 3).map((topic) => (
+              <li key={`${topic.title}-${topic.label}`} className="text-xs leading-relaxed text-slate-600">
+                <span className="font-semibold text-slate-800">{topic.title}</span>
+                {topic.label ? (
+                  <span className="mt-0.5 block font-medium text-slate-700">{topic.label}</span>
+                ) : null}
+                <span className="mt-0.5 block text-slate-500">{topic.evidence}</span>
               </li>
             ))}
           </ul>

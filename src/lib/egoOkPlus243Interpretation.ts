@@ -92,7 +92,7 @@ function simpleBalanceHint(
   const highsAllRecommended = highStageList.every(isPlus243RecommendedStage);
   const lowsAllRecommended = lowStageList.every(isPlus243RecommendedStage);
 
-  let line = `정리하면, 에너지가 가장 약한 쪽은 ${lowIds}(${lowStages})이고, 가장 강한 쪽은 ${highIds}(${highStages})입니다. `;
+  let line = `정리하면, 가장 약한 쪽은 ${lowIds}(${lowStages})이고, 가장 강한 쪽은 ${highIds}(${highStages})입니다. `;
 
   if (profileUrgent || (highsAllUrgent && lowsUrgent)) {
     line +=
@@ -107,10 +107,10 @@ function simpleBalanceHint(
   } else {
     if (!lowsAllRecommended) {
       line += lowsUrgent
-        ? `${lowIds}는 1~2단계로 매우 낮아 급선무로 한 단계씩 키우는 실천을, `
-        : `${lowIds}가 부족 쪽이면 한 단계씩 키우는 실천을, `;
+        ? `${lowIds}는 1~2단계로 매우 낮아, 먼저 한 단계씩 키우는 실천을, `
+        : `${lowIds}가 부족하면 한 단계씩 키우는 실천을, `;
     } else {
-      line += `${lowIds}가 권장 구간이면 지금 리듬을 유지하고, `;
+      line += `${lowIds}가 권장 구간이면 지금 높이를 유지하고, `;
     }
 
     if (highsAllExcess && highsMayUseExcess) {
@@ -130,23 +130,23 @@ function simpleBalanceHint(
           ? `, ${otherIds.join(' · ')}는 과잉으로 보지 않은 채 단계를 확인합니다. `
           : ` 실천을 돕습니다. `;
       } else {
-        line += `${highIds}의 실제 단계를 확인하며 한 단계씩만 조율합니다. `;
+        line += `${highIds}의 단계를 확인하며 한 단계씩만 조율합니다. `;
       }
     }
   }
 
   if (isUrgentRaiseStage(aStage) || profileUrgent || profileAllDeficit) {
     line +=
-      `성인 자아: A ${aStage}단계(생각·판단)로 「어느 자아 에너지를 먼저 한 단계 키울지」를 말로 정리합니다. ` +
-      `지금은 서로 영향을 주고받을 힘이 약하므로, 나머지를 유지 상태로 두기보다 낮은 쪽부터 한 단계씩 키우는 실천을 우선합니다.`;
+      `성인 자아(A ${aStage}단계)로 「어느 자아를 먼저 한 단계 키울지」를 말로 정리합니다. ` +
+      `지금은 서로 도움을 주고받을 힘이 약하므로, 낮은 쪽부터 한 단계씩 키우는 실천을 우선합니다.`;
   } else if (aStage <= 5) {
     line +=
-      `성인 자아: A ${aStage}단계(생각·판단)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리합니다. ` +
-      `부족 쪽은 키우고, 권장 구간에 있는 쪽은 지금 리듬을 유지한 뒤, 변화 이후 다음 조율 대상을 찾아 볼 수 있게 합니다.`;
+      `성인 자아(A ${aStage}단계)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리합니다. ` +
+      `부족 쪽은 키우고, 권장 구간에 있는 쪽은 지금 높이를 유지한 뒤, 다음 조율 대상을 찾습니다.`;
   } else {
     line +=
-      `성인 자아: A ${aStage}단계(생각·판단)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 먼저 말로 정리하고, ` +
-      `나머지 자아들은 유지 상태로 두고, 실제 변화 이후 다음 단계의 에너지 자아를 찾아 볼 수 있게 합니다.`;
+      `성인 자아(A ${aStage}단계)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리하고, ` +
+      `나머지 자아는 유지한 뒤, 변화가 생긴 다음 조율 대상을 찾습니다.`;
   }
   return line;
 }
@@ -189,8 +189,8 @@ function pairRelationReading(
         : '차이가 권장 구간 안의 한 단계라, 서로의 특성은 크게 흔들리지 않습니다.';
   const response =
     leftOut || rightOut
-      ? `${leftOut ? `${left.id}는 한 단계만 ${leftStage <= 3 ? '올리고' : '내리고'}, ` : ''}${rightOut ? `${right.id}는 한 단계만 ${rightStage <= 3 ? '올리고' : '내리고'}, ` : ''}다른 쪽은 지금 리듬을 유지합니다.`
-      : '두 자아가 모두 권장 구간에 있어 키우거나 줄이는 조절의 의미는 크지 않습니다. 내담자가 특정 특성을 키우거나 줄이고 싶다고 요청하면, 두 자아의 높이를 함께 보고 한 단계 안에서 맞추는 것을 권장합니다.';
+      ? `${leftOut ? `${left.id}는 한 단계만 ${leftStage <= 3 ? '올리고' : '내리고'}, ` : ''}${rightOut ? `${right.id}는 한 단계만 ${rightStage <= 3 ? '올리고' : '내리고'}, ` : ''}다른 쪽은 지금 높이를 유지합니다.`
+      : '두 자아가 모두 권장 구간에 있어, 급히 키우거나 줄일 필요는 작습니다. 내담자가 원하는 특성이 있으면 두 높이를 함께 보고 한 단계 안에서 맞춥니다.';
   return `${left.id} ${leftStage}단계는 ${stageTraitLine(left, leftStage)} ${right.id} ${rightStage}단계는 ${stageTraitLine(right, rightStage)} ${relation} ${caution} ${response}`;
 }
 
@@ -211,12 +211,12 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
 
   const highLine =
     highs.length > 1
-      ? `최고 사용 에너지는 ${formatExtremeGroup(highs)}로, 같은 높이입니다.`
-      : `최고 사용 에너지는 ${formatExtremeGroup(highs)}입니다.`;
+      ? `가장 잘 쓰는 에너지는 ${formatExtremeGroup(highs)}로, 같은 높이입니다.`
+      : `가장 잘 쓰는 에너지는 ${formatExtremeGroup(highs)}입니다.`;
   const lowLine =
     lows.length > 1
-      ? `최저 사용 에너지는 ${formatExtremeGroup(lows)}로, 같은 낮이입니다.`
-      : `최저 사용 에너지는 ${formatExtremeGroup(lows)}입니다.`;
+      ? `상대적으로 약한 에너지는 ${formatExtremeGroup(lows)}로, 같은 낮이입니다.`
+      : `상대적으로 약한 에너지는 ${formatExtremeGroup(lows)}입니다.`;
 
   const formNote = egogramContourBrief(egogram);
   const allUrgent = [cpStage, npStage, aStage, fcStage, acStage].every(isUrgentRaiseStage);
@@ -225,19 +225,19 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
     highs.length === 1 && lows.length === 1 && highs[0]!.id === lows[0]!.id
       ? `다섯 척도가 한 줄로 묶여 극단 비교가 어렵습니다. (${formNote})`
       : allUrgent
-        ? `다섯 척도가 모두 1~2단계로 에너지가 매우 낮아, 높낮이 비교보다 먼저 한 단계씩 키우는 것이 급선무입니다. (${formNote})`
+        ? `다섯 척도가 모두 1~2단계로 매우 낮아, 높낮이 비교보다 먼저 한 단계씩 키우는 것이 급선무입니다. (${formNote})`
         : allDeficit
-          ? `다섯 척도가 모두 부족(1~3단계)이라 서로 영향을 주고받을 힘이 약합니다. 먼저 각각 한 단계씩 키우는 것이 중요합니다. (${formNote})`
-          : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 향하고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다. (${formNote})`;
+          ? `다섯 척도가 모두 부족(1~3단계)이라 서로 도움을 주고받을 힘이 약합니다. 먼저 각각 한 단계씩 키웁니다. (${formNote})`
+          : `에너지는 ${highs.map((h) => h.id).join('·')} 쪽으로 더 쓰이고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다. (${formNote})`;
 
   const cpNpLine =
     isDeficitStage(cpStage) && isDeficitStage(npStage)
       ? `CP ${cpStage}단계 · NP ${npStage}단계 — ${bothDeficitRaisePriorityLine('CP', 'NP')}`
-      : `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 규칙·비판 쪽이 두드러집니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지 쪽이 두드러집니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 규칙과 책임이 관계에서 먼저 나타납니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 나타납니다.', 'CP와 NP가 같아 규칙과 돌봄이 함께 유지됩니다.')}`;
+      : `CP ${cpStage}단계 · NP ${npStage}단계 — ${cpUpNpDown ? 'CP가 NP보다 높아 규칙·책임이 더 잘 보입니다.' : np.raw > cp.raw ? 'NP가 CP보다 높아 돌봄·지지가 더 잘 보입니다.' : 'CP와 NP가 같은 높이입니다.'} ${pairRelationReading(cp, np, cpStage, npStage, 'CP가 더 높아 규칙과 책임이 관계에서 먼저 나타납니다.', 'NP가 더 높아 배려와 지지가 관계에서 먼저 나타납니다.', 'CP와 NP가 같아 규칙과 돌봄이 함께 유지됩니다.')}`;
   const fcAcLine =
     isDeficitStage(fcStage) && isDeficitStage(acStage)
       ? `FC ${fcStage}단계 · AC ${acStage}단계 — ${bothDeficitRaisePriorityLine('FC', 'AC')}`
-      : `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(자유·표현)가 AC(배려·순응)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·순응)가 FC(자유·표현)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 자유와 표현이 관계에서 먼저 나타납니다.', 'AC가 더 높아 배려와 순응이 관계에서 먼저 나타납니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`;
+      : `FC ${fcStage}단계 · AC ${acStage}단계 — ${fc.raw > ac.raw ? 'FC(표현·즐거움)가 AC(배려·맞춤)보다 높습니다.' : fc.raw < ac.raw ? 'AC(배려·맞춤)가 FC(표현·즐거움)보다 높습니다.' : 'FC와 AC가 같은 단계입니다.'} ${pairRelationReading(fc, ac, fcStage, acStage, 'FC가 더 높아 표현과 즐거움이 관계에서 먼저 나타납니다.', 'AC가 더 높아 배려와 맞춤이 관계에서 먼저 나타납니다.', 'FC와 AC가 같아 표현과 배려가 함께 유지됩니다.')}`;
 
   return [
     `${highLine} ${lowLine} ${tilt}`,

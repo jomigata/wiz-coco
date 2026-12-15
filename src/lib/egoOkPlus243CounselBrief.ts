@@ -5,6 +5,7 @@ import {
   rawScoreToPlus243Tier,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
+import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 
 export type CounselBriefAction = 'raise-urgent' | 'raise' | 'hold' | 'lower' | 'lower-urgent';
@@ -30,6 +31,17 @@ export type CounselMustItem = {
   lines: CounselMustLine[];
 };
 
+/** 상담에 꼭 필요한 주제 — 검사 근거와 상담에서 다룰 내용을 나란히 둔다. */
+export type CounselTopic = {
+  title: string;
+  /** 자아·단계 등 짧은 근거 표시 */
+  label: string;
+  /** 검사가 말하는 이유 (쉬운 문장) */
+  evidence: string;
+  /** 상담에서 다룰 내용 */
+  counsel: string;
+};
+
 export type CounselPairRow = {
   id: string;
   title: string;
@@ -40,8 +52,12 @@ export type CounselPairRow = {
 };
 
 export type Plus243CounselBrief = {
+  /** 한눈에 읽는 패턴 요약 */
+  summary: string;
   scales: CounselScaleRow[];
   musts: CounselMustItem[];
+  /** 상담에 꼭 필요한 주제 (표기용) */
+  topics: CounselTopic[];
   pairs: CounselPairRow[];
 };
 
@@ -54,31 +70,67 @@ const PATTERN_TRAIT: Record<EgoScaleId, string> = {
   AC: '순응하는 아이(AC)',
 };
 
+const PLAIN_NAME: Record<EgoScaleId, string> = {
+  CP: '규칙·책임(CP)',
+  NP: '돌봄·격려(NP)',
+  A: '생각·판단(A)',
+  FC: '표현·즐거움(FC)',
+  AC: '배려·맞춤(AC)',
+};
+
 const FOCUS: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   CP: {
-    low: '규칙과 책임(CP)이 약해 기준이 흐립니다.',
-    mid: '원칙과 책임(CP)을 이 높이로 유지합니다.',
-    high: '비판과 통제(CP)가 관계를 누르기 쉽습니다.',
+    low: '규칙과 책임을 스스로 세우기 어렵고, 기준이 흐려질 수 있습니다.',
+    mid: '원칙과 책임을 지금 높이로 잘 쓰고 있습니다. 그대로 유지하면 됩니다.',
+    high: '비판과 통제가 세져, 관계에서 상대가 위축되기 쉽습니다.',
   },
   NP: {
-    low: '돌봄과 격려(NP)가 비어 관계가 차갑게 느껴집니다.',
-    mid: '배려와 격려(NP)를 이 높이로 유지합니다.',
-    high: '과한 챙김(NP)이 상대의 자주성을 줄이기 쉽습니다.',
+    low: '돌봄과 격려가 비어, 관계가 차갑게 느껴질 수 있습니다.',
+    mid: '배려와 격려를 지금 높이로 잘 쓰고 있습니다. 그대로 유지하면 됩니다.',
+    high: '챙김이 과해져, 상대의 스스로 하려는 힘이 줄 수 있습니다.',
   },
   A: {
-    low: '사실 판단(A)과 계획이 약해 조율이 어렵습니다.',
-    mid: '사실과 계획(A)으로 다른 자아를 한 줄씩 정리합니다.',
-    high: '성인 자아(A)가 머리로 먼저 결론을 내려, 내 기분과 상대 마음을 놓치기 쉽습니다.',
+    low: '사실로 정리하고 계획하기가 약해, 조율이 잘 안 됩니다.',
+    mid: '사실과 계획으로 다른 자아를 한 줄씩 정리할 수 있습니다.',
+    high: '머리로 먼저 결론을 내어, 내 기분과 상대 마음을 놓치기 쉽습니다.',
   },
   FC: {
-    low: '표현과 즐거움(FC)이 닫혀 위축이 큽니다.',
-    mid: '자발적인 표현(FC)을 이 높이로 유지합니다.',
-    high: '충동과 즉흥(FC)이 약속과 관계를 밀치기 쉽습니다.',
+    low: '표현과 즐거움이 잘 안 나와, 위축되거나 닫혀 보이기 쉽습니다.',
+    mid: '자발적인 표현을 지금 높이로 잘 쓰고 있습니다. 그대로 유지하면 됩니다.',
+    high: '충동과 즉흥이 커져, 약속과 관계가 흔들리기 쉽습니다.',
   },
   AC: {
-    low: '협력과 경청(AC)이 약해 관계가 잘 이어지지 않습니다.',
-    mid: '협력과 경청(AC)을 이 높이로 유지합니다.',
-    high: '죄책과 과한 맞춤(AC)이 자기 욕구를 묶기 쉽습니다.',
+    low: '협력과 경청이 약해, 관계가 잘 이어지지 않을 수 있습니다.',
+    mid: '협력과 경청을 지금 높이로 잘 쓰고 있습니다. 그대로 유지하면 됩니다.',
+    high: '맞추는 힘이 과해져, 자기 욕구를 말하기 어렵습니다.',
+  },
+};
+
+const TALK: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
+  CP: {
+    low: '「요즘 스스로 지키는 규칙은 무엇인지」「작은 약속을 어디에 둘지」를 말해 보고, 규칙·책임을 한 단계만 키우는 실천을 정합니다.',
+    mid: '원칙이 잘 쓰이는 장면을 짧게 확인하고, 더 세게 누르지 않도록 지금 높이를 유지합니다.',
+    high: '「비판이 먼저 나오던 장면」을 짚고, 말하기 전에 한 박자 쉬어 강도를 한 단계만 낮춥니다.',
+  },
+  NP: {
+    low: '「누구에게 따뜻한 말 한마디를 건넬지」를 구체적으로 정하고, 돌봄·격려를 한 단계만 키웁니다.',
+    mid: '배려가 잘 쓰이는 장면을 확인하고, 과하게 챙기지 않도록 지금 높이를 유지합니다.',
+    high: '「상대 대신 다 해 주던 장면」을 짚고, 거절·거리를 한 번 연습하며 강도를 한 단계만 낮춥니다.',
+  },
+  A: {
+    low: '문제와 목표를 한 문장으로 적어 보고, 생각·판단을 한 단계만 키우는 연습을 합니다.',
+    mid: '다른 자아를 바꾸기 전에 「무엇을 먼저 할지」를 한 줄로 정리하는 습관을 유지합니다.',
+    high: '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼낸 뒤, 생각·판단을 한 단계만 낮춥니다.',
+  },
+  FC: {
+    low: '「언제 마음이 막히는지」「작은 즐거움을 어디에 둘지」를 말해 보고, 표현·즐거움을 한 단계만 키웁니다.',
+    mid: '자유롭게 표현되는 장면을 짧게 확인하고, 지금 높이를 유지합니다.',
+    high: '즉흥으로 관계가 흔들린 장면을 짚고, 말하기·행동 전에 한 박자 쉬어 강도를 한 단계만 낮춥니다.',
+  },
+  AC: {
+    low: '「상대 말을 한 번 더 듣는 장면」을 정해, 배려·맞춤을 한 단계만 키웁니다.',
+    mid: '협력과 경청이 잘 쓰이는 장면을 확인하고, 지금 높이를 유지합니다.',
+    high: '「맞추느라 참은 말」을 하나 꺼내 보고, 자기 욕구를 한 문장으로 말하는 연습을 하며 강도를 한 단계만 낮춥니다.',
   },
 };
 
@@ -111,6 +163,13 @@ function bandLabel(stage: number): string {
 
 function focusLine(id: EgoScaleId, stage: number): string {
   const copy = FOCUS[id];
+  if (isDeficitStage(stage)) return copy.low;
+  if (isExcessStage(stage)) return copy.high;
+  return copy.mid;
+}
+
+function talkLine(id: EgoScaleId, stage: number): string {
+  const copy = TALK[id];
   if (isDeficitStage(stage)) return copy.low;
   if (isExcessStage(stage)) return copy.high;
   return copy.mid;
@@ -152,8 +211,8 @@ function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleI
   if (left === 'low' && right === 'low') {
     return {
       influence: bothUrgent
-        ? '둘 다 1~2단계라 서로 영향을 주고받을 힘이 약합니다.'
-        : '둘 다 부족(1~3단계)이라 서로 영향을 주고받을 힘이 약합니다.',
+        ? '둘 다 1~2단계라, 서로 도움을 주고받을 힘이 아직 약합니다.'
+        : '둘 다 부족(1~3단계)이라, 서로 도움을 주고받을 힘이 아직 약합니다.',
       counsel: `${PATTERN_TRAIT[leftId]}와 ${PATTERN_TRAIT[rightId]}를 각각 한 단계씩 키웁니다.`,
       attention: true,
     };
@@ -162,8 +221,8 @@ function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleI
     return {
       influence:
         gap === 0
-          ? '둘 다 7~9단계라 과한 특성이 서로 이어집니다.'
-          : `둘 다 7~9단계이고 차이가 ${gap}단계라, 더 높은 ${PATTERN_TRAIT[higherId]}의 과한 특성이 상대에게 이어집니다.`,
+          ? '둘 다 7~9단계라, 과한 특성이 서로 이어지기 쉽습니다.'
+          : `둘 다 7~9단계이고 차이가 ${gap}단계라, 더 높은 ${PATTERN_TRAIT[higherId]}의 과한 특성이 먼저 이어집니다.`,
       counsel: `더 높은 ${PATTERN_TRAIT[higherId]}부터 한 단계 내립니다.`,
       attention: true,
     };
@@ -172,7 +231,7 @@ function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleI
     const highId = left === 'high' ? leftId : rightId;
     const lowId = left === 'low' ? leftId : rightId;
     return {
-      influence: `${PATTERN_TRAIT[highId]}의 과한 특성이 이미 낮은 ${PATTERN_TRAIT[lowId]}를 더 누릅니다.`,
+      influence: `${PATTERN_TRAIT[highId]}의 과한 특성이, 이미 낮은 ${PATTERN_TRAIT[lowId]}를 더 누르기 쉽습니다.`,
       counsel: `${PATTERN_TRAIT[lowId]}는 한 단계 올리고, ${PATTERN_TRAIT[highId]}는 한 단계 내립니다.`,
       attention: true,
     };
@@ -180,14 +239,14 @@ function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleI
   if (left === 'ok' && right === 'ok') {
     if (gap <= 1) {
       return {
-        influence: '둘 다 권장 구간이라 서로의 특징이 크게 흔들리지 않습니다.',
+        influence: '둘 다 권장 구간이라, 서로의 특성이 크게 흔들리지 않습니다.',
         counsel: '지금 높이를 유지합니다.',
         attention: false,
       };
     }
     return {
-      influence: `둘 다 권장 구간이지만 차이가 ${gap}단계라, ${PATTERN_TRAIT[higherId]}의 특징이 관계에서 먼저 보입니다.`,
-      counsel: '요청이 있을 때만, 4~6단계 안에서 한 단계씩 맞춥니다.',
+      influence: `둘 다 권장 구간이지만 차이가 ${gap}단계라, ${PATTERN_TRAIT[higherId]}의 특성이 관계에서 먼저 보입니다.`,
+      counsel: '내담자가 원할 때만, 4~6단계 안에서 한 단계씩 맞춥니다.',
       attention: gap >= 3,
     };
   }
@@ -207,26 +266,26 @@ function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleI
   const lowId = left === 'low' ? leftId : rightId;
   const okId = left === 'ok' ? leftId : rightId;
   return {
-    influence: `${PATTERN_TRAIT[okId]}는 권장 구간의 특징을 유지하고, ${PATTERN_TRAIT[lowId]}는 에너지가 낮아 위축되기 쉽습니다.`,
+    influence: `${PATTERN_TRAIT[okId]}는 권장 구간을 유지하고, ${PATTERN_TRAIT[lowId]}는 에너지가 낮아 위축되기 쉽습니다.`,
     counsel: `${PATTERN_TRAIT[lowId]}를 한 단계 키웁니다. ${PATTERN_TRAIT[okId]}는 권장 구간을 유지합니다.`,
     attention: true,
   };
 }
 
 function adultRow(stage: number): CounselPairRow {
-  let influence = '성인 자아(A)로 다른 자아를 바꾸기 전에 문제와 목표를 한 줄로 정리하는 자리입니다.';
+  let influence = '성인 자아(A)로, 다른 자아를 바꾸기 전에 문제와 목표를 한 줄로 정리하는 자리입니다.';
   let counsel = '성인 자아(A)는 지금 높이로 조율합니다.';
   let attention = false;
   if (isUrgentRaiseStage(stage)) {
-    influence = '사실 판단(A)이 매우 낮아 다른 자아를 조율할 힘이 약합니다.';
+    influence = '생각·판단(A)이 매우 낮아, 다른 자아를 조율할 힘이 약합니다.';
     counsel = '성인 자아(A)도 한 단계 키우는 것을 먼저 정합니다.';
     attention = true;
   } else if (isDeficitStage(stage)) {
-    influence = '성인 자아(A)의 조율은 가능하지만 아직 권장보다 낮습니다.';
+    influence = '성인 자아(A)로 조율은 가능하지만, 아직 권장보다 낮습니다.';
     counsel = '성인 자아(A)를 한 단계 올려 권장 구간으로 갑니다.';
     attention = true;
   } else if (isExcessStage(stage)) {
-    influence = '성인 자아(A)가 머리로 먼저 결론을 내리면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
+    influence = '성인 자아(A)가 머리로 먼저 결론을 내면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
     counsel = '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼낸 다음, 성인 자아(A)는 한 단계만 낮춥니다.';
     attention = true;
   }
@@ -237,6 +296,30 @@ function adultRow(stage: number): CounselPairRow {
     influence,
     counsel,
     attention,
+  };
+}
+
+function topicFromScale(row: CounselScaleRow, title: string): CounselTopic {
+  return {
+    title,
+    label: `${row.id} ${row.stage}단계 · ${row.bandLabel}`,
+    evidence: row.focus,
+    counsel: talkLine(row.id, row.stage),
+  };
+}
+
+function topicFromPair(pair: CounselPairRow): CounselTopic {
+  const title =
+    pair.id === 'A'
+      ? '성인 자아(A)로 조율하기'
+      : pair.id === 'CP-NP'
+        ? '규칙·책임(CP)과 돌봄·격려(NP)의 균형'
+        : '표현·즐거움(FC)과 배려·맞춤(AC)의 균형';
+  return {
+    title,
+    label: pair.stages,
+    evidence: pair.influence,
+    counsel: pair.counsel,
   };
 }
 
@@ -254,7 +337,7 @@ function buildMusts(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counsel
       lines: [
         {
           label: '',
-          text: '지금은 1~2단계라 서로 영향을 주고받을 힘이 약합니다. 높낮이 비교보다 낮은 쪽부터 한 단계씩 올리는 실천을 이번 상담의 과제로 정합니다.',
+          text: '지금은 1~2단계라 서로 도움을 주고받을 힘이 약합니다. 높낮이 비교보다, 낮은 쪽부터 한 단계씩 올리는 실천을 이번 상담의 과제로 정합니다.',
         },
       ],
     });
@@ -305,12 +388,104 @@ function buildMusts(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counsel
       lines: [
         {
           label: '',
-          text: '다섯 자아가 권장(4~6) 안에 있어 이번 상담에서 급히 올릴 자아도, 내릴 자아도 없습니다. 내담자가 원하는 특성만 한 단계 안에서 맞춥니다.',
+          text: '다섯 자아가 권장(4~6) 안에 있어, 이번 상담에서 급히 올릴 자아도 내릴 자아도 없습니다. 내담자가 원하는 특성만 한 단계 안에서 맞춥니다.',
         },
       ],
     });
   }
   return musts;
+}
+
+function buildTopics(scales: CounselScaleRow[], pairs: CounselPairRow[]): CounselTopic[] {
+  const topics: CounselTopic[] = [];
+  const urgent = scales.filter((row) => row.action === 'raise-urgent');
+  const raise = scales.filter((row) => row.action === 'raise');
+  const lower = scales.filter((row) => row.action === 'lower' || row.action === 'lower-urgent');
+  const allUrgent = scales.every((row) => row.action === 'raise-urgent');
+  const allDeficit = scales.every((row) => row.action === 'raise-urgent' || row.action === 'raise');
+
+  if (allUrgent) {
+    topics.push({
+      title: '다섯 자아를 한 단계씩 키우기',
+      label: scales.map((row) => `${row.id} ${row.stage}`).join(' · '),
+      evidence:
+        '다섯 자아가 모두 1~2단계로 매우 낮습니다. 지금은 서로 도움을 주고받을 힘이 약해, 높낮이 비교보다 키우기가 먼저입니다.',
+      counsel:
+        '이번 상담에서 「가장 먼저 키울 자아 하나」를 고르고, 그 자아를 한 단계만 올리는 작은 실천을 정합니다. 나머지는 다음 회기에 이어갑니다.',
+    });
+    return topics;
+  }
+
+  if (allDeficit) {
+    topics.push({
+      title: '부족한 에너지를 먼저 키우기',
+      label: scales.map((row) => `${row.id} ${row.stage}`).join(' · '),
+      evidence: '다섯 자아가 모두 권장(4~6단계)보다 낮습니다. 「과잉」으로 보지 않고, 각각 한 단계씩 키우는 방향이 맞습니다.',
+      counsel: '키울 순서를 말로 정한 뒤, 이번 회기에는 가장 급한 자아 하나만 한 단계 올리는 실천을 정합니다.',
+    });
+    return topics;
+  }
+
+  for (const row of urgent) {
+    topics.push(topicFromScale(row, `${PLAIN_NAME[row.id]} 먼저 키우기`));
+  }
+  for (const row of raise) {
+    topics.push(topicFromScale(row, `${PLAIN_NAME[row.id]} 한 단계 올리기`));
+  }
+  for (const row of lower) {
+    topics.push(topicFromScale(row, `${PLAIN_NAME[row.id]} 한 단계 내리기`));
+  }
+
+  for (const pair of pairs) {
+    if (!pair.attention) continue;
+    topics.push(topicFromPair(pair));
+  }
+
+  if (!topics.length) {
+    topics.push({
+      title: '권장 구간을 유지하며 원하는 특성만 맞추기',
+      label: '다섯 자아 · 권장(4~6)',
+      evidence: '다섯 자아가 권장 구간 안에 있어, 급히 올리거나 내릴 자아는 없습니다.',
+      counsel:
+        '내담자가 키우고 싶은 특성, 줄이고 싶은 특성을 듣고, 4~6단계 안에서 한 단계만 맞추는 연습을 합니다.',
+    });
+  }
+
+  return topics;
+}
+
+function buildSummary(scales: CounselScaleRow[], egogram: readonly EgoOkScaleScore[]): string {
+  const highs = scales.reduce<CounselScaleRow[]>((acc, row) => {
+    if (!acc.length || row.stage > acc[0]!.stage) return [row];
+    if (row.stage === acc[0]!.stage) acc.push(row);
+    return acc;
+  }, []);
+  const lows = scales.reduce<CounselScaleRow[]>((acc, row) => {
+    if (!acc.length || row.stage < acc[0]!.stage) return [row];
+    if (row.stage === acc[0]!.stage) acc.push(row);
+    return acc;
+  }, []);
+  const form = egogramContourShortLabel([...egogram]);
+  const highText = highs.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
+  const lowText = lows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
+  const allUrgent = scales.every((row) => row.action === 'raise-urgent');
+  const allDeficit = scales.every((row) => row.action === 'raise-urgent' || row.action === 'raise');
+  const allOk = scales.every((row) => row.action === 'hold');
+
+  if (allUrgent) {
+    return `지금 패턴은 ${form}입니다. 다섯 자아가 모두 1~2단계로 매우 낮아, 상담에서는 높낮이 비교보다 「한 단계씩 키우기」를 먼저 다룹니다.`;
+  }
+  if (allDeficit) {
+    return `지금 패턴은 ${form}입니다. 다섯 자아가 모두 권장보다 낮아, 「과잉」으로 보지 않고 부족한 쪽부터 한 단계씩 키우는 상담이 맞습니다.`;
+  }
+  if (allOk) {
+    return `지금 패턴은 ${form}입니다. 다섯 자아가 권장(4~6단계) 안에 있어, 상담에서는 급히 바꾸기보다 잘 쓰는 특성을 유지하고 원하는 부분만 한 단계 안에서 맞춥니다.`;
+  }
+  return (
+    `지금 패턴은 ${form}입니다. ` +
+    `가장 잘 쓰는 에너지는 ${highText}이고, 상대적으로 약한 쪽은 ${lowText}입니다. ` +
+    `상담에서는 약한 쪽을 키우거나 과한 쪽을 한 단계만 낮추는 주제를 우선으로 다룹니다.`
+  );
 }
 
 export function buildPlus243CounselBrief(egogram: readonly EgoOkScaleScore[]): Plus243CounselBrief {
@@ -339,5 +514,11 @@ export function buildPlus243CounselBrief(egogram: readonly EgoOkScaleScore[]): P
     },
     adultRow(stage('A')),
   ];
-  return { scales, pairs, musts: buildMusts(scales, pairs) };
+  return {
+    summary: buildSummary(scales, egogram),
+    scales,
+    pairs,
+    musts: buildMusts(scales, pairs),
+    topics: buildTopics(scales, pairs),
+  };
 }
