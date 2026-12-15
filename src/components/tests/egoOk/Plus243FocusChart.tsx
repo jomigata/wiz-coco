@@ -55,12 +55,6 @@ export function Plus243FocusChart({
         ))}
       </div>
       <div className="relative mt-1.5 h-[5.5rem]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 rounded-sm border-2 border-dashed border-orange-500 bg-orange-500/[0.08]"
-          style={{ bottom: low, height: `calc(${high} - ${low})` }}
-          title={`권장 구간 ${band.min}~${band.max}`}
-        />
         <div className="relative z-[1] flex h-full items-end justify-between">
           {scales.map((scale) => {
             const height = Math.max(12, Math.round((Math.min(max, Math.max(0, scale.raw)) / max) * plot));
@@ -74,8 +68,8 @@ export function Plus243FocusChart({
                   <div
                     className={
                       uniform || scale.on
-                        ? 'relative z-[1] w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff] to-[#3d6ef5] shadow-[0_8px_16px_rgba(61,110,245,0.18)]'
-                        : 'relative z-[1] w-8 rounded-t-lg bg-[#e7ebf2]'
+                        ? 'relative z-[1] w-8 rounded-t-lg bg-gradient-to-b from-[#7aa6ff]/90 to-[#3d6ef5]/90 shadow-[0_8px_16px_rgba(61,110,245,0.18)]'
+                        : 'relative z-[1] w-8 rounded-t-lg bg-[#e7ebf2]/85'
                     }
                     style={{ height }}
                     title={`${scale.id} ${scale.tier.label} ${scale.raw}`}
@@ -85,6 +79,12 @@ export function Plus243FocusChart({
             );
           })}
         </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 z-[2] rounded-sm border-2 border-dashed border-orange-500 bg-orange-500/25 mix-blend-multiply"
+          style={{ bottom: low, height: `calc(${high} - ${low})` }}
+          title={`권장 구간 ${band.min}~${band.max}`}
+        />
       </div>
       <div className="mt-1.5 flex justify-between">
         {scales.map((scale) => (
@@ -97,7 +97,7 @@ export function Plus243FocusChart({
         ))}
       </div>
       <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
-        <span className="font-semibold text-red-600">빨간 점선</span> 안이 권장 구간입니다.
+        <span className="font-semibold text-orange-600">주황 점선</span> 안이 권장 구간입니다.
       </p>
     </div>
   );
