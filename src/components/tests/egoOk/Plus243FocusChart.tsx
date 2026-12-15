@@ -31,7 +31,7 @@ export function Plus243ChartPatternAlphabetStrip({
         {scales.map((scale) => (
           <div
             key={scale.id}
-            className="flex shrink-0 items-center justify-center overflow-hidden rounded-sm shadow-sm"
+            className="grid shrink-0 place-items-center overflow-hidden rounded-sm shadow-sm"
             style={{
               width: cell,
               height: cell,
@@ -39,13 +39,18 @@ export function Plus243ChartPatternAlphabetStrip({
             }}
             title={`${scale.id} ${scale.tier.label}`}
           >
-            <Plus243LetterStageGlyph
-              tier={scale.tier}
-              exponentSize="lg"
-              exponentColor="#ffffff"
-              className="flex h-full w-full scale-[1.08] items-center justify-center"
-              letterClassName="!text-[17px] font-black leading-none !text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.5)]"
-            />
+            <div
+              className="flex max-h-full max-w-full items-center justify-center leading-none"
+              style={{ fontSize: 'calc(1.75rem * 0.78)' }}
+            >
+              <Plus243LetterStageGlyph
+                tier={scale.tier}
+                letterAlign="center"
+                exponentSize="lg"
+                exponentColor="#ffffff"
+                letterClassName="!text-[1em] font-black !leading-none !text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.55)]"
+              />
+            </div>
           </div>
         ))}
       </div>

@@ -163,6 +163,7 @@ export function Plus243LetterStageGlyph({
   colorLetterByStage = false,
   exponentOnDarkPanel = false,
   onLightPanel = false,
+  letterAlign = 'baseline',
   exponentColor,
 }: {
   tier: Plus243Tier;
@@ -173,6 +174,8 @@ export function Plus243LetterStageGlyph({
   exponentOnDarkPanel?: boolean;
   /** 밝은 회색 차트 등 — 단계색·지수 대비 강화 */
   onLightPanel?: boolean;
+  /** 정사각 칩 등 — 세로·가로 중앙 정렬 */
+  letterAlign?: 'baseline' | 'center';
   /** 지수 색. 없으면 글자 단계색(colorLetterByStage)과 맞춤 */
   exponentColor?: string;
 }) {
@@ -184,8 +187,10 @@ export function Plus243LetterStageGlyph({
       : plus243StageDigitColor(stage)
     : undefined;
   const defaultTextClass = onLightPanel ? 'font-bold text-slate-900' : 'text-sm font-semibold text-slate-700';
+  const alignClass =
+    letterAlign === 'center' ? 'inline-flex items-center justify-center' : 'inline-flex items-baseline';
   return (
-    <span className={`inline-flex items-baseline font-mono leading-none ${className ?? ''}`}>
+    <span className={`${alignClass} font-mono leading-none ${className ?? ''}`}>
       <span
         className={`${defaultTextClass} ${letterClassName ?? ''}`}
         style={letterColor ? { color: letterColor } : undefined}
