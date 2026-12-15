@@ -170,12 +170,51 @@ function LinkageStageWithMeter({
 
 const LINKAGE_STAGE_GREEN = '#4ade80';
 
-/** 연계 설명에서 주의·관심에 해당하는 표현만 빨간색으로 표시 */
-const LINKAGE_ATTENTION_TOKEN =
-  /(부정적인 특성|부정적인 쪽|위축된 상태|위축되어|위축|영향을 더 받기 쉽습니다|영향을 받기 쉽습니다|영향도 받기 쉽습니다|영향을 주려 합니다|영향을 주려 하지만|영향을 받아|과해질 수 있습니다|스며들 수 있습니다|옮겨갈 수 있습니다|바뀌어 있습니다)/g;
+/** 연계 설명에서 주의·관심에 해당하는 표현만 빨간색으로 표시 (긴 구문 우선) */
+const LINKAGE_ATTENTION_PHRASES = [
+  '과하게 챙기고 거절하지 못하는',
+  '협조가 약하고 불안으로 새는',
+  '약하고 불안으로 새는',
+  '표현이 닫히고 위축되는',
+  '닫히고 위축되는',
+  '규칙과 책임이 느슨한',
+  '냉정하거나 돌봄이 부족한',
+  '판단이 즉흥적이고 일관성이 부족한',
+  '비판과 통제가 나타나고',
+  '비판과 통제가 더 또렷하고',
+  '비판과 통제가 경직되고',
+  '과보호와 과잉 개입',
+  '과보호가 크고',
+  '거절하지 못한 채',
+  '충동과 자기중심',
+  '충동과 무책임',
+  '죄책과 자기속박',
+  '죄책과 과한 순응',
+  '영향을 더 받기 쉽습니다',
+  '영향을 받기 쉽습니다',
+  '영향도 받기 쉽습니다',
+  '영향을 주려 합니다',
+  '영향을 주려 하지만',
+  '영향을 주려고',
+  '영향을 받아',
+  '부정적인 특성',
+  '부정적인 쪽',
+  '과해질 수 있습니다',
+  '스며들 수 있습니다',
+  '옮겨갈 수 있습니다',
+  '바뀌어 있습니다',
+  '위축된 상태',
+  '위축되어',
+  '위축되는',
+  '위축',
+] as const;
 
-const LINKAGE_ATTENTION_PHRASE =
-  /^(부정적인 특성|부정적인 쪽|위축된 상태|위축되어|위축|영향을 더 받기 쉽습니다|영향을 받기 쉽습니다|영향도 받기 쉽습니다|영향을 주려 합니다|영향을 주려 하지만|영향을 받아|과해질 수 있습니다|스며들 수 있습니다|옮겨갈 수 있습니다|바뀌어 있습니다)$/;
+const LINKAGE_ATTENTION_TOKEN = new RegExp(
+  `(${LINKAGE_ATTENTION_PHRASES.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+  'g',
+);
+
+const LINKAGE_ATTENTION_SET = new Set<string>(LINKAGE_ATTENTION_PHRASES);
 
 function LinkageBodyText({ text, caution }: { text: string; caution?: boolean }) {
   if (!caution) return <RichEgogramText text={text} />;
@@ -183,7 +222,7 @@ function LinkageBodyText({ text, caution }: { text: string; caution?: boolean })
   return (
     <>
       {parts.map((part, index) =>
-        LINKAGE_ATTENTION_PHRASE.test(part) ? (
+        LINKAGE_ATTENTION_SET.has(part) ? (
           <span key={`${index}-${part}`} className="font-semibold text-red-400">
             {part}
           </span>
@@ -223,7 +262,7 @@ function LinkageStageTint({
 }
 
 /** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 녹색으로 눈에 띄게 한다.
- *  주의·관심 문장에서는 해당 단어만 빨간색으로 표시한다. */
+ *  주의·관심 문장에서는 해당 단어와 ①·② 원숫자를 빨간색으로 표시한다. */
 function LinkageShiftSentence({ text, caution }: { text: string; caution?: boolean }) {
   const markerMatch = text.match(/^([①②③④⑤⑥⑦⑧⑨⑩])\s*/);
   const marker = markerMatch?.[1] ?? '';
@@ -240,7 +279,9 @@ function LinkageShiftSentence({ text, caution }: { text: string; caution?: boole
     );
   return (
     <>
-      {marker ? <span>{marker} </span> : null}
+      {marker ? (
+        <span className={caution ? 'font-semibold text-red-400' : undefined}>{marker} </span>
+      ) : null}
       {bodyNodes}
     </>
   );
