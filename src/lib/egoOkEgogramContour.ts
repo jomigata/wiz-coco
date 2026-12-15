@@ -46,6 +46,16 @@ const CONTOUR_SHORT_LABEL: Record<EgogramContourKind, string> = {
   mixed: '복합형',
 };
 
+const CONTOUR_BRIEF: Record<string, string> = {
+  N형: '장점 — 기준과 돌봄이 관계를 받쳐 줌, 단점 — 판단이 늦고 우유부단해지기 쉬움',
+  역N형: '장점 — 감정·자유 표현이 살아 추진력이 있음, 단점 — 기준·돌봄이 약하면 밀어붙이기 쉬움',
+  V형: '장점 — 부모·아이 에너지가 살아 역할 폭이 넓음, 단점 — 가운데 판단이 흔들리면 극단이 커짐',
+  역V형: '장점 — 성인 판단이 중심을 잡아 일을 정리함, 단점 — 양 끝이 낮으면 관계·표현이 메마름',
+  M형: '장점 — 성인 자아를 중심으로 밝게 조율하기 쉬움, 단점 — 주변이 낮으면 생각만 앞설 수 있음',
+  평탄형: '장점 — 다섯 에너지가 고르게 쓰여 치우침이 적음, 단점 — 뚜렷한 강점이 잘 안 보일 수 있음',
+  복합형: '장점 — 척도별 차이를 따로 읽으면 실제 쓰임이 보임, 단점 — 한 형태로 단정하기 어려움',
+};
+
 /** 에너지 방향 줄 끝에 붙이는 짧은 형태명. 예: N형, V형 */
 export function egogramContourShortLabel(egogram: EgoOkScaleScore[]): string {
   const [cp, np, a, fc, ac] = raws(egogram);
@@ -57,6 +67,13 @@ export function egogramContourShortLabel(egogram: EgoOkScaleScore[]): string {
     return 'V형';
   }
   return CONTOUR_SHORT_LABEL[kind];
+}
+
+/** 형태명과 간결한 장단점. 예: N형: 장점 — …, 단점 — … */
+export function egogramContourBrief(egogram: EgoOkScaleScore[]): string {
+  const label = egogramContourShortLabel(egogram);
+  const brief = CONTOUR_BRIEF[label] ?? CONTOUR_BRIEF['복합형'];
+  return `${label}: ${brief}`;
 }
 
 export function buildEgogramContourSummary(egogram: EgoOkScaleScore[]): string {

@@ -8,7 +8,7 @@ import {
   type Pattern243Plus,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
-import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
+import { egogramContourBrief } from '@/lib/egoOkEgogramContour';
 import { buildPlus243StageGuidance, getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
@@ -137,10 +137,11 @@ function comprehensive(egogram: EgoOkScaleScore[]): string {
       ? `최저 사용 에너지는 ${formatExtremeGroup(lows)}로, 같은 낮이입니다.`
       : `최저 사용 에너지는 ${formatExtremeGroup(lows)}입니다.`;
 
+  const formNote = egogramContourBrief(egogram);
   const tilt =
     highs.length === 1 && lows.length === 1 && highs[0]!.id === lows[0]!.id
-      ? '다섯 척도가 한 줄로 묶여 극단 비교가 어렵습니다.'
-      : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 기울고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다(${egogramContourShortLabel(egogram)}).`;
+      ? `다섯 척도가 한 줄로 묶여 극단 비교가 어렵습니다. (${formNote})`
+      : `한 성격 안에서 에너지가 ${highs.map((h) => h.id).join('·')} 쪽으로 기울고, ${lows.map((l) => l.id).join('·')}가 상대적으로 약합니다. (${formNote})`;
 
   return [
     `${highLine} ${lowLine} ${tilt}`,

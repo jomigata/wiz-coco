@@ -137,7 +137,7 @@ function plus243ChartFocusIds(key: string, egogram: EgoOkScaleScore[]): EgoScale
 function plus243ReadableLines(text: string): string[] {
   return text
     .split(/\n+/)
-    .flatMap((para) => para.split(/(?<=(?:다|요)\.|[.!?])\s+/))
+    .flatMap((para) => para.split(/(?<=(?:다|요)\.|[.!?])\s+(?!\()/))
     .map((line) => line.trim())
     .filter(Boolean);
 }
@@ -371,7 +371,7 @@ function Plus243FocusChart({
 }
 
 function plus243NormLabel(text: string): string {
-  return text.replace(/\s+/g, '').replace(/[·:]/g, '');
+  return text.replace(/^\d+\)\s*/, '').replace(/\s+/g, '').replace(/[·:]/g, '');
 }
 
 function plus243ShowItemHeading(groupTitle: string, heading: string, line: string): boolean {
@@ -457,7 +457,7 @@ function InterpretationArticles({
                     return (
                       <section key={`${key}-${group.title}`} className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
                         <h4 className={`text-xs font-semibold ${key === '6' ? noteTitleColors[groupIndex % noteTitleColors.length] : PLUS243_HEADING_TONE[group.tone]}`}>
-                          {key === '6' ? `${groupIndex + 1} ${group.title}` : group.title}
+                          {key === '6' ? `${groupIndex + 1} ${group.title}` : `${groupIndex + 1}) ${group.title}`}
                         </h4>
                         <ul className="mt-1.5 space-y-1.5">
                           {group.items.map((item, lineIndex) => {
