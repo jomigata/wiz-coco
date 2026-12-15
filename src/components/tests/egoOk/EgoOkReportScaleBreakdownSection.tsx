@@ -189,37 +189,28 @@ function LinkageStageTint({ text, lead }: { text: string; lead?: boolean }) {
   );
 }
 
-/** 주의·관심 포인트가 있는 가정문 — 본문 노랑, 숫자 분홍 */
-function LinkageCautionText({ text }: { text: string }) {
-  const parts = text.split(/(\d+)/g);
-  return (
-    <span className="text-yellow-200">
-      {parts.map((part, index) =>
-        /^\d+$/.test(part) ? (
-          <span key={`${index}-${part}`} className="font-semibold text-pink-300">
-            {part}
-          </span>
-        ) : (
-          <span key={`${index}-${part}`}>{part}</span>
-        ),
-      )}
-    </span>
-  );
-}
-
-/** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 녹색으로 눈에 띄게 한다. */
+/** 「만약에 CP가 6단계로 높아지면,」처럼 앞 절만 살짝 드러내고, 단계는 녹색으로 눈에 띄게 한다.
+ *  주의·관심 포인트가 있으면 ①·② 원숫자만 빨간색으로 표시한다. */
 function LinkageShiftSentence({ text, caution }: { text: string; caution?: boolean }) {
-  if (caution) {
-    return <LinkageCautionText text={text} />;
-  }
-  const cut = text.indexOf(', ');
-  if (cut <= 0 || cut > 36) {
-    return <LinkageStageTint text={text} />;
-  }
+  const markerMatch = text.match(/^([①②③④⑤⑥⑦⑧⑨⑩])\s*/);
+  const marker = markerMatch?.[1] ?? '';
+  const body = marker ? text.slice(markerMatch![0].length) : text;
+  const cut = body.indexOf(', ');
+  const bodyNodes =
+    cut > 0 && cut <= 36 ? (
+      <>
+        <LinkageStageTint text={body.slice(0, cut + 1)} lead />{' '}
+        <LinkageStageTint text={body.slice(cut + 2)} />
+      </>
+    ) : (
+      <LinkageStageTint text={body} />
+    );
   return (
     <>
-      <LinkageStageTint text={text.slice(0, cut + 1)} lead />{' '}
-      <LinkageStageTint text={text.slice(cut + 2)} />
+      {marker ? (
+        <span className={caution ? 'font-semibold text-red-400' : undefined}>{marker} </span>
+      ) : null}
+      {bodyNodes}
     </>
   );
 }
