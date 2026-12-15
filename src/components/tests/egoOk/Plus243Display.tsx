@@ -309,7 +309,7 @@ export function Pattern243PlusCode({
   );
 }
 
-/** 상담 요약 — CP 14(C−) 형식을 자아별 칩으로 */
+/** 상담 요약 — CP 14(3단계) 형식을 자아별 칩으로 */
 export function Plus243ProfileScaleChips({
   egogram,
   surface = 'dark',
@@ -338,16 +338,17 @@ export function Plus243ProfileScaleChips({
           >
             <span style={{ color: egoColors[id] }}>{id}</span>
             <span className="tabular-nums">{scale.raw}</span>
-            <span className={surface === 'light' ? 'text-slate-500' : 'text-slate-400'}>(</span>
-            <Plus243LetterStageGlyph
-              tier={tier}
-              colorLetterByStage
-              onLightPanel={surface === 'light'}
-              exponentSize="sm"
-              className="text-sm"
-              letterClassName="!text-sm font-bold leading-none"
-            />
-            <span className={surface === 'light' ? 'text-slate-500' : 'text-slate-400'}>)</span>
+            <span
+              className="tabular-nums font-bold"
+              style={{
+                color:
+                  surface === 'light'
+                    ? plus243StageDigitColorOnLight(tier.stage)
+                    : plus243StageDigitColor(tier.stage),
+              }}
+            >
+              ({tier.stage}단계)
+            </span>
           </span>
         );
       })}
