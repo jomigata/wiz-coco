@@ -82,6 +82,7 @@ import {
   Plus243StageExponentMark,
 } from '@/components/tests/egoOk/Plus243Display';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
+import EgoOkPlus243CounselDeckPanel from '@/components/tests/egoOk/EgoOkPlus243CounselDeckPanel';
 import EgoOkPlus243CounselPagePanel from '@/components/tests/egoOk/EgoOkPlus243CounselPagePanel';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 
@@ -1530,12 +1531,29 @@ export default function EgoOkCounselorReport({
         id: 'plus243-counsel',
         label: '상담사 종합해석',
         short: '상담',
-        description: 'IR 덱 스타일 · 패턴 요약 · 상담 주제 · 역동 메모',
+        description: '상담 현장용 243+ 종합 해석 · 주제 카드',
         panel: (
-          <EgoOkPlus243CounselPagePanel
-            egogram={report.egogram}
-            pattern243Plus={report.pattern243Plus}
-          />
+          <SectionCard compact title="상담사 종합해석">
+            <EgoOkPlus243CounselPagePanel
+              egogram={report.egogram}
+              pattern243Plus={report.pattern243Plus}
+            />
+          </SectionCard>
+        ),
+      },
+      {
+        id: 'plus243-counsel-deck',
+        label: '상담사 종합해석',
+        short: '덱',
+        sectionTitle: '4+ 상담사 종합해석',
+        description: 'IR 덱형 레이아웃 · 패턴 요약 · 상담 주제 · 역동 메모',
+        panel: (
+          <SectionCard compact title="상담사 종합해석 · IR 덱">
+            <EgoOkPlus243CounselDeckPanel
+              egogram={report.egogram}
+              pattern243Plus={report.pattern243Plus}
+            />
+          </SectionCard>
         ),
       },
       ...plus243ScaleTabs.map((tab, index) => ({

@@ -23,6 +23,8 @@ export type CounselorReportTab = {
   description?: string;
   /** cover(종합 요약) 제외 일련번호 */
   sectionNo?: number;
+  /** 탭 버튼에 4. … 대신 표시할 전체 제목 (4+ 등) */
+  sectionTitle?: string;
   panel: ReactNode;
 };
 
@@ -152,7 +154,7 @@ export default function EgoOkCounselorReportTabShell({
                     isActive ? 'text-white' : isPreview ? 'text-white/95' : 'text-slate-500 group-hover:text-slate-300'
                   }`}
                 >
-                  {formatEgoOkSectionTitle(tab.sectionNo, tab.label)}
+                  {tab.sectionTitle ?? formatEgoOkSectionTitle(tab.sectionNo, tab.label)}
                 </span>
               </button>
             );
