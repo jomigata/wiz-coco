@@ -1497,14 +1497,25 @@ export default function EgoOkCounselorReport({
         short: 'KTAA',
         description: '이고·오케이 전체 결과 그래프',
         panel: (
-          <div className="mx-auto w-full max-w-5xl">
-            <EgoOkKtaaCompositeChart
-              columns={report.compositeChart}
-              gender={chartGender}
-              tone="dark"
-              pattern243Plus={report.pattern243Plus}
-            />
-          </div>
+          <article className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
+            <header className="border-b border-white/15 pb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">KTAA</p>
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">종합 결과 그래프</h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                이고·오케이 점수를 한 화면에서 비교합니다. 배경 색은 타당도 판정과 같이 주의(노랑)·권장(녹색)·
+                상단(빨강) 구간을 나타냅니다.
+              </p>
+            </header>
+            <ReportInsightBlock tone="indigo" compact>
+              <EgoOkKtaaCompositeChart
+                columns={report.compositeChart}
+                gender={chartGender}
+                tone="dark"
+                showHeader={false}
+                pattern243Plus={report.pattern243Plus}
+              />
+            </ReportInsightBlock>
+          </article>
         ),
       },
       {

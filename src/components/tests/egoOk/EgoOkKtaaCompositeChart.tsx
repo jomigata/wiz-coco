@@ -36,28 +36,35 @@ import {
 } from 'recharts';
 
 /**
- * 이고-오케이 그램 · 다크 인포그래픽 팔레트 (Statistics Graph Finance Chart 톤)
- * charcoal + goldenrod / sky / mint / indigo
+ * 리포트 탭 1·2·3(타당도·KTAA·종합 해석) 공통 판정 팔레트
+ * emerald / yellow / red + indigo 셸
  */
-const KTAA_INFographic = {
-  charcoal: '#2D323B',
-  charcoalMid: '#363d48',
-  charcoalBlue: '#2c3f52',
-  charcoalWarm: '#403845',
-  goldenrod: '#F9B43E',
-  goldenrodDeep: '#c98528',
-  mint: '#52C48E',
-  mintDeep: '#3a9d6a',
-  sky: '#5CC9F5',
-  skyDeep: '#2e9fc9',
-  indigo: '#4B59D4',
-  indigoSoft: '#8b96ee',
+const KTAA_VALIDITY_PALETTE = {
+  emerald: '#34d399',
+  yellow: '#facc15',
+  red: '#ef4444',
+  indigo: '#818cf8',
+  indigoDeep: '#4f46e5',
+  slatePanel: '#0f172a',
 } as const;
 
-const EGO_NEG_COLOR = KTAA_INFographic.goldenrod;
-const EGO_POS_COLOR = KTAA_INFographic.sky;
-/** 오케이 그램 연결선·점 링 (분홍 → 붉은 톤) */
-const OK_LINE_COLOR = '#e53935';
+const KTAA_INFographic = {
+  charcoal: '#1e293b',
+  charcoalMid: '#334155',
+  goldenrod: KTAA_VALIDITY_PALETTE.yellow,
+  goldenrodDeep: '#ca8a04',
+  mint: KTAA_VALIDITY_PALETTE.emerald,
+  mintDeep: '#059669',
+  sky: '#38bdf8',
+  skyDeep: '#0284c7',
+  indigo: KTAA_VALIDITY_PALETTE.indigoDeep,
+  indigoSoft: KTAA_VALIDITY_PALETTE.indigo,
+} as const;
+
+const EGO_NEG_COLOR = KTAA_VALIDITY_PALETTE.yellow;
+const EGO_POS_COLOR = KTAA_VALIDITY_PALETTE.emerald;
+/** 오케이 그램 연결선·점 — 타당도 무효(빨강) 계열 */
+const OK_LINE_COLOR = KTAA_VALIDITY_PALETTE.red;
 /** 점 안쪽 — 순백 유지 */
 const OK_DOT_INNER_FILL = '#ffffff';
 /** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
@@ -178,60 +185,59 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   recommended: RECOMMENDED_LINE_COLOR,
 };
 
-/** 상담사 리포트 — charcoal 베이스 + 인포그래픽 액센트 */
+/** 상담사 리포트 — 타당도·종합 해석과 동일 톤 */
 const KTAA_THEME_DARK: KtaaChartTheme = {
   shell:
-    'overflow-hidden rounded-xl border border-white/[0.1] bg-[#2D323B] text-slate-50 shadow-[0_12px_40px_rgb(0_0_0_/_0.35)] ring-1 ring-white/[0.05]',
-  header:
-    'border-b border-white/[0.1] bg-gradient-to-r from-[#4B59D4]/30 via-[#363d48] to-[#2D323B] px-4 py-3',
-  title: 'text-sm font-bold text-[#F9B43E] sm:text-base tracking-tight',
-  legendMuted: 'text-slate-200',
+    'overflow-hidden rounded-xl bg-indigo-500/10 text-slate-50 ring-1 ring-indigo-400/25 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)]',
+  header: 'border-b border-white/15 bg-indigo-500/15 px-4 py-3 sm:px-5',
+  title: 'text-base font-bold tracking-tight text-white sm:text-lg',
+  legendMuted: 'text-slate-300',
   legendChip:
-    'rounded-md bg-white/[0.08] px-1.5 py-0.5 font-medium text-slate-100 ring-1 ring-white/15',
+    'rounded-md bg-emerald-500/20 px-1.5 py-0.5 font-medium text-emerald-100 ring-1 ring-emerald-400/35',
   trait:
     'flex items-center justify-center px-0.5 text-center text-[10px] font-semibold leading-tight text-slate-100 sm:text-xs',
   traitCompact:
     'flex items-center justify-center px-px text-center text-[7px] font-semibold leading-[1.15] text-slate-100 sm:text-[8px]',
-  divider: 'border-r-2 border-slate-400/50',
-  dividerCompact: 'border-r border-slate-400/40',
+  divider: 'border-r-2 border-white/15',
+  dividerCompact: 'border-r border-white/10',
   codeBadge:
-    'rounded-md border border-[#5CC9F5]/50 bg-white/[0.06] font-bold text-[#5CC9F5]',
+    'rounded-md border border-indigo-300/40 bg-white/[0.06] font-bold text-indigo-200',
   footer:
-    'mx-4 mb-5 rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#4B59D4]/20 via-[#363d48] to-[#2D323B] px-4 py-3.5 text-[11px] leading-relaxed text-slate-100 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.07)] sm:px-5 sm:text-xs',
+    'mx-4 mb-5 rounded-xl border border-white/10 bg-black/25 px-4 py-3.5 text-[11px] leading-relaxed text-slate-200 sm:px-5 sm:text-xs',
   zone: {
-    bottom: '#3a5168',
-    middle: '#475468',
-    top: '#5a4e5c',
+    bottom: 'rgba(250, 204, 21, 0.14)',
+    middle: 'rgba(52, 211, 153, 0.11)',
+    top: 'rgba(239, 68, 68, 0.12)',
   },
-  grid: 'rgb(255 255 255 / 0.1)',
-  axisTick: '#f1f5f9',
-  axisLine: 'rgb(148 163 184 / 0.55)',
-  frame: 'rgb(203 213 225 / 0.45)',
-  egoNeg: KTAA_INFographic.goldenrod,
-  egoPos: KTAA_INFographic.sky,
+  grid: 'rgb(255 255 255 / 0.08)',
+  axisTick: '#e2e8f0',
+  axisLine: 'rgb(148 163 184 / 0.45)',
+  frame: 'rgb(129 140 248 / 0.35)',
+  egoNeg: EGO_NEG_COLOR,
+  egoPos: EGO_POS_COLOR,
   egoGrad: {
-    bottom: '#6d5644',
-    warm: '#9a7d5e',
-    cool: '#5f849c',
-    top: '#8ebfd6',
+    bottom: '#a16207',
+    warm: '#eab308',
+    cool: '#34d399',
+    top: '#6ee7b7',
   },
-  egoBarTrack: 'rgb(15 23 42 / 0.35)',
-  egoSplitLine: 'rgb(186 176 164 / 0.82)',
-  egoBoxStroke: KTAA_INFographic.sky,
-  egoBoxFill: KTAA_INFographic.indigo,
+  egoBarTrack: 'rgb(15 23 42 / 0.4)',
+  egoSplitLine: 'rgb(250 204 21 / 0.55)',
+  egoBoxStroke: KTAA_VALIDITY_PALETTE.emerald,
+  egoBoxFill: KTAA_VALIDITY_PALETTE.indigoDeep,
   egoBoxText: '#ffffff',
   ok: OK_LINE_COLOR,
-  okBoxFill: KTAA_INFographic.goldenrodDeep,
+  okBoxFill: '#b91c1c',
   okBoxText: '#ffffff',
   dotFill: OK_DOT_INNER_FILL,
   dotStroke: OK_LINE_COLOR,
-  segNegText: '#fffbeb',
-  segNegStroke: '#92400e',
-  segNegBg: 'rgb(0 0 0 / 0.22)',
-  segPosText: '#ecfeff',
-  segPosStroke: '#0e7490',
-  segPosBg: 'rgb(0 0 0 / 0.22)',
-  recommended: KTAA_INFographic.indigoSoft,
+  segNegText: '#fef9c3',
+  segNegStroke: '#854d0e',
+  segNegBg: 'rgb(250 204 21 / 0.22)',
+  segPosText: '#d1fae5',
+  segPosStroke: '#047857',
+  segPosBg: 'rgb(52 211 153 / 0.2)',
+  recommended: KTAA_VALIDITY_PALETTE.emerald,
 };
 
 function ktaaChartTheme(tone: KtaaChartTone): KtaaChartTheme {
@@ -249,8 +255,8 @@ function CompositeChartRecommendedLegend({
   const dark = tone === 'dark';
   const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
   const rowBullet = dark
-    ? 'text-[11px] font-bold text-[#52C48E]'
-    : 'text-[11px] font-bold text-[#4B59D4]';
+    ? 'text-[11px] font-bold text-emerald-400'
+    : 'text-[11px] font-bold text-indigo-600';
   const colon = dark ? 'text-slate-400' : 'text-slate-400';
   const sentenceTitle = dark
     ? 'text-[13px] font-medium leading-relaxed text-slate-100'
@@ -1173,6 +1179,7 @@ export default function EgoOkKtaaCompositeChart({
   compact = false,
   tone,
   pattern243Plus,
+  showHeader = true,
 }: {
   columns: EgoOkCompositeColumn[];
   /** 내담자 성별 — 배경 구간 높이(C/B/A 컷); 색상은 남/여 동일 */
@@ -1183,9 +1190,15 @@ export default function EgoOkKtaaCompositeChart({
   tone?: KtaaChartTone;
   /** 분홍 점선 안내 앞에 표시할 243+ 유형 */
   pattern243Plus?: Pattern243Plus;
+  /** 상단 KTAA 제목 영역 (탭 헤더와 겹치면 false) */
+  showHeader?: boolean;
 }) {
   const chartTone: KtaaChartTone = tone ?? (compact ? 'light' : 'dark');
   const theme = ktaaChartTheme(chartTone);
+  const shellClass =
+    !compact && !showHeader && chartTone === 'dark'
+      ? 'overflow-hidden rounded-xl bg-black/25 text-slate-50 ring-1 ring-white/10'
+      : theme.shell;
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
   const chartMargin = compact
@@ -1247,10 +1260,11 @@ export default function EgoOkKtaaCompositeChart({
   }, []);
 
   return (
-    <div className={compact ? 'overflow-hidden rounded-lg bg-white text-gray-900 ring-1 ring-slate-200/80' : theme.shell}>
-      {!compact ? (
-        <div className={`${theme.header} mb-5`}>
-          <p className={theme.title}>◈ 이고-오케이 그램 (Ego-Ok Gram) 결과 그래프</p>
+    <div className={compact ? 'overflow-hidden rounded-lg bg-white text-gray-900 ring-1 ring-slate-200/80' : shellClass}>
+      {!compact && showHeader ? (
+        <div className={`${theme.header} mb-4`}>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">KTAA 종합</p>
+          <p className={`${theme.title} mt-1`}>이고-오케이 그램 (Ego-Ok Gram) 결과 그래프</p>
         </div>
       ) : null}
 
