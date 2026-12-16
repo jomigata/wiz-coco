@@ -95,31 +95,22 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
   );
 }
 
-function CompactSideCard({ title, children }: { title: string; children: ReactNode }) {
+function HeroSideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-md border border-white/12 bg-black/25 px-2.5 py-2">
-      <p className="text-[10px] font-bold tracking-wide text-indigo-200/90">{title}</p>
-      <div className="mt-1 text-xs leading-snug text-slate-300 [word-break:keep-all]">{children}</div>
+    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
+      <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">{title}</p>
+      <div className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-[15px] [word-break:keep-all]">
+        {children}
+      </div>
     </div>
   );
 }
 
-function EnergyScaleChips({ rows, dense }: { rows: CounselScaleRow[]; dense?: boolean }) {
-  if (!rows.length) return <span className="text-slate-500">—</span>;
-  return (
-    <div className={`flex flex-wrap ${dense ? 'gap-1' : 'gap-1.5'}`}>
-      {rows.map((row) => (
-        <span
-          key={row.id}
-          className={`inline-flex rounded bg-white/[0.07] font-semibold ring-1 ring-white/10 ${
-            dense ? 'px-1.5 py-px text-[11px] leading-tight' : 'px-2 py-0.5 text-xs'
-          }`}
-        >
-          <Plus243KeyText text={`${row.id}(${row.stage})`} />
-        </span>
-      ))}
-    </div>
-  );
+function scaleListText(rows: CounselScaleRow[], tieLabel?: '높이' | '낮이'): string {
+  if (!rows.length) return '—';
+  const body = rows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
+  if (!tieLabel) return body;
+  return `${body} (같은 ${tieLabel})`;
 }
 
 function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
@@ -127,46 +118,41 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
   const { weak: flatWeakNote } = counselEnergyExtremeLines(scales);
 
   if (groups.flatStage != null) {
+    const note = flatWeakNote?.replace(/^상대적 취약:\s*/, '') ?? '';
     return (
-      <CompactSideCard title="주력 · 취약 에너지">
-        <p className="font-semibold tabular-nums text-emerald-300">
-          5자아 · {groups.flatStage}단계
+      <HeroSideCard title="주력 · 취약 에너지">
+        <p className="text-slate-200">
+          <span className="font-semibold text-emerald-300">5자아</span>{' '}
+          <span className="tabular-nums font-semibold text-white">{groups.flatStage}단계</span>
+          {note ? (
+            <>
+              <span className="text-slate-500"> · </span>
+              <span className="text-slate-300">
+                <Plus243KeyText text={note} />
+              </span>
+            </>
+          ) : null}
         </p>
-        {flatWeakNote ? (
-          <p className="mt-1 text-[11px] leading-snug text-slate-400">
-            <Plus243KeyText text={flatWeakNote.replace(/^상대적 취약:\s*/, '')} />
-          </p>
-        ) : null}
-      </CompactSideCard>
+      </HeroSideCard>
     );
   }
 
-  const peakHint = groups.peaks.length > 1 ? ' · 같음' : '';
-  const weakHint = groups.weaks.length > 1 ? ' · 같음' : '';
+  const peakText = scaleListText(groups.peaks, groups.peaks.length > 1 ? '높이' : undefined);
+  const weakText = scaleListText(groups.weaks, groups.weaks.length > 1 ? '낮이' : undefined);
 
   return (
-    <CompactSideCard title="주력 · 취약 에너지">
-      <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold text-emerald-300/90">
-            주력
-            <span className="font-normal text-slate-500">{peakHint}</span>
-          </p>
-          <div className="mt-0.5">
-            <EnergyScaleChips rows={groups.peaks} dense />
-          </div>
-        </div>
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold text-yellow-300/90">
-            취약
-            <span className="font-normal text-slate-500">{weakHint}</span>
-          </p>
-          <div className="mt-0.5">
-            <EnergyScaleChips rows={groups.weaks} dense />
-          </div>
-        </div>
+    <HeroSideCard title="주력 · 취약 에너지">
+      <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
+        <p className="min-w-0 leading-snug">
+          <span className="font-semibold text-emerald-300">주력 </span>
+          <Plus243KeyText text={peakText} />
+        </p>
+        <p className="min-w-0 leading-snug">
+          <span className="font-semibold text-yellow-300">취약 </span>
+          <Plus243KeyText text={weakText} />
+        </p>
       </div>
-    </CompactSideCard>
+    </HeroSideCard>
   );
 }
 
@@ -178,14 +164,18 @@ function ChartHeroSummaryColumn({
   scales: CounselScaleRow[];
 }) {
   return (
-    <div className="flex w-full min-w-0 flex-col justify-center gap-1.5 lg:max-w-[15rem] lg:flex-1">
-      <CompactSideCard title="패턴 한줄 요약">
-        <Plus243KeyText text={patternCard.situation} />
-        <p className="mt-1 border-t border-white/10 pt-1 text-slate-200">
-          <span className="font-semibold text-indigo-200/85">상담</span>{' '}
-          <Plus243KeyText text={patternCard.counselFocus} />
+    <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
+      <HeroSideCard title="패턴 한줄 요약">
+        <p>
+          <Plus243KeyText text={patternCard.situation} />
         </p>
-      </CompactSideCard>
+        <p className="mt-2 border-t border-white/10 pt-2 text-slate-200">
+          <span className="text-[11px] font-semibold tracking-wide text-indigo-200/90">상담 방향</span>
+          <span className="mt-1 block">
+            <Plus243KeyText text={patternCard.counselFocus} />
+          </span>
+        </p>
+      </HeroSideCard>
       <EnergyExtremeSideCard scales={scales} />
     </div>
   );
@@ -235,7 +225,7 @@ export default function EgoOkPlus243CounselBriefPanel({
         tone="indigo"
         title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
       >
-        <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:gap-3">
+        <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
           {chart ? (
             <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
           ) : null}
