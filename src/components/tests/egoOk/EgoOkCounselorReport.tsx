@@ -33,6 +33,11 @@ import {
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
+import {
+  isDeficitStage,
+  isExcessStage,
+  isUrgentRaiseStage,
+} from '@/lib/egogramManualNineStage';
 import { EgoOkSelfHelpTherapyPanel } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import {
   buildOkLifeOverviewBlock,
@@ -368,10 +373,46 @@ function Plus243PatternUnderChart({ plus }: { plus: Pattern243Plus }) {
   );
 }
 
-function Plus243ScaleInsightCard({ title, children }: { title: string; children: ReactNode }) {
+function plus243ScaleBandShortLabel(stage: Plus243Stage): string {
+  if (isUrgentRaiseStage(stage)) return '매우 낮음';
+  if (isDeficitStage(stage)) return '부족';
+  if (isExcessStage(stage)) return '과잉';
+  return '권장';
+}
+
+function Plus243ScaleStageBadge({
+  scaleId,
+  egogram,
+}: {
+  scaleId: EgoScaleId;
+  egogram: EgoOkScaleScore[];
+}) {
+  const scale = egogram.find((s) => s.id === scaleId);
+  if (!scale) return null;
+  const stage = rawScoreToPlus243Tier(scale.raw).stage;
+  const badgeText = `${scaleId} ${stage}단계 · ${plus243ScaleBandShortLabel(stage)}`;
+  return (
+    <span className="text-[10px] font-semibold leading-none tracking-wide text-slate-400 sm:text-[11px]">
+      <Plus243KeyText text={badgeText} />
+    </span>
+  );
+}
+
+function Plus243ScaleInsightCard({
+  title,
+  titleAside,
+  children,
+}: {
+  title: string;
+  titleAside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
-      <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">{title}</p>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <p className="shrink-0 text-[11px] font-semibold tracking-wide text-indigo-200/90">{title}</p>
+        {titleAside}
+      </div>
       <div className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-[15px] [word-break:keep-all]">
         {children}
       </div>
@@ -379,19 +420,30 @@ function Plus243ScaleInsightCard({ title, children }: { title: string; children:
   );
 }
 
-function Plus243ScaleSideBlocks({ status, traits }: { status: string; traits: string }) {
+function Plus243ScaleSideBlocks({
+  scaleId,
+  egogram,
+  status,
+  traits,
+}: {
+  scaleId: EgoScaleId;
+  egogram: EgoOkScaleScore[];
+  status: string;
+  traits: string;
+}) {
   const hasStatus = Boolean(status.trim());
   const hasTraits = Boolean(traits.trim());
   if (!hasStatus && !hasTraits) return null;
+  const stageBadge = <Plus243ScaleStageBadge scaleId={scaleId} egogram={egogram} />;
   return (
     <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
       {hasStatus ? (
-        <Plus243ScaleInsightCard title="지금 상태">
+        <Plus243ScaleInsightCard title="지금 상태" titleAside={!hasTraits ? stageBadge : undefined}>
           <Plus243KeyText text={status} />
         </Plus243ScaleInsightCard>
       ) : null}
       {hasTraits ? (
-        <Plus243ScaleInsightCard title="특징">
+        <Plus243ScaleInsightCard title="특징" titleAside={stageBadge}>
           <Plus243KeyText text={traits} />
         </Plus243ScaleInsightCard>
       ) : null}
@@ -459,7 +511,12 @@ function InterpretationArticles({
           return (
             <div key={key} className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
               {chartColumn}
-              <Plus243ScaleSideBlocks status={scaleNotes.status} traits={scaleNotes.traits} />
+              <Plus243ScaleSideBlocks
+                scaleId={scaleId}
+                egogram={egogram}
+                status={scaleNotes.status}
+                traits={scaleNotes.traits}
+              />
             </div>
           );
         }
