@@ -823,7 +823,7 @@ export function EgoOkScalePoster({
                   <Plus243ScaleStageBadge
                     scaleId={scaleId}
                     egogram={report.egogram}
-                    className="text-sm font-semibold leading-snug tracking-wide text-slate-300 sm:text-base"
+                    className="text-xs font-normal leading-relaxed text-slate-400 sm:text-sm"
                   />
                 ) : undefined
               }
