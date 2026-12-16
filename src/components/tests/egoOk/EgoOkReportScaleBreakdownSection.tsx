@@ -456,13 +456,13 @@ function EgogramLinkageCounselList({
           </p>
           <ScaleNoteLine>
             <span>
-              <span className="font-semibold text-rose-200/90">부정 영향 </span>
+              <span className="font-semibold text-rose-200/90">주의 </span>
               <RichEgogramText text={item.impact} />
             </span>
           </ScaleNoteLine>
           <ScaleNoteLine>
             <span>
-              <span className="font-semibold text-amber-200/90">주의·조언 </span>
+              <span className="font-semibold text-amber-200/90">조언 </span>
               <RichEgogramText text={item.counsel} />
             </span>
           </ScaleNoteLine>
