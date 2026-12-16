@@ -20,6 +20,7 @@ import {
 import {
   EGO_SCALE_PATTERN_ORDER,
   plus243RecommendedRawRange,
+  plus243StageBand,
   plus243StageDigitColor,
   plus243TierToAscii,
   rawScoreToPlus243Tier,
@@ -33,6 +34,8 @@ import {
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
+import { buildManualNineStageInsight } from '@/lib/egogramManualNineStage';
+import { buildEgoScaleOverviewContent } from '@/lib/egoOkScaleTraitNarrative';
 import { EgoOkSelfHelpTherapyPanel } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import {
   buildOkLifeOverviewBlock,
@@ -339,20 +342,55 @@ function consolidatePlus243ScaleNotes(
       }
     }
   }
-  let status = mergeNoteLines(statusParts);
-  let guidance = mergeNoteLines(guidanceParts);
-  if (!guidance && status) {
-    const sentences = status
-      .split(/(?<=[.。])\s+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (sentences.length >= 3) {
-      const splitAt = Math.max(1, Math.ceil(sentences.length / 2));
-      status = mergeNoteLines(sentences.slice(0, splitAt));
-      guidance = mergeNoteLines(sentences.slice(splitAt));
-    }
-  }
-  return { status, guidance };
+  return {
+    status: mergeNoteLines(statusParts),
+    guidance: mergeNoteLines(guidanceParts),
+  };
+}
+
+function normalizeForDedupe(text: string): string {
+  return text.replace(/\s+/g, '').replace(/[.。,·]/g, '').toLowerCase();
+}
+
+function dedupeScaleGuidanceVsPoster(guidance: string, posterHaystack: string): string {
+  if (!guidance.trim()) return '';
+  const hay = normalizeForDedupe(posterHaystack);
+  const sentences = guidance
+    .split(/(?<=[.。])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const kept = sentences.filter((sentence) => {
+    const probe = normalizeForDedupe(sentence).slice(0, 48);
+    if (probe.length < 14) return true;
+    return !hay.includes(probe);
+  });
+  return mergeNoteLines(kept);
+}
+
+function buildScalePosterTextHaystack(scaleId: EgoScaleId, report: EgoOkReport): string {
+  const scale = report.egogram.find((s) => s.id === scaleId)!;
+  const entry = report.pattern243Plus.byScale[scaleId];
+  const peers = EGO_SCALE_PATTERN_ORDER.filter((id) => id !== scaleId).map((id) => ({
+    id,
+    stage: report.pattern243Plus.byScale[id].tier.stage,
+  }));
+  const band = plus243StageBand(entry.tier.stage);
+  const stages = Object.fromEntries([
+    [scaleId, entry.tier.stage],
+    ...peers.map((p) => [p.id, p.stage]),
+  ]) as Record<EgoScaleId, Plus243Stage>;
+  const manual = buildManualNineStageInsight(
+    scaleId,
+    scale.raw,
+    band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak',
+    stages,
+  );
+  const overview = buildEgoScaleOverviewContent(scaleId, scale, entry, peers);
+  return [
+    ...overview.blocks.flatMap((block) => block.lines),
+    ...manual.strengths,
+    ...manual.cautions,
+  ].join(' ');
 }
 
 function Plus243PatternUnderChart({ plus }: { plus: Pattern243Plus }) {
@@ -379,27 +417,67 @@ function Plus243ScaleInsightCard({ title, children }: { title: string; children:
   );
 }
 
-function Plus243ScaleSideBlocks({ status, guidance }: { status: string; guidance: string }) {
-  if (!status && !guidance) return null;
-  const single = !status || !guidance;
-  const body = status || guidance;
-  if (single) {
-    return (
-      <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
-        <Plus243ScaleInsightCard title="해석 요약">
-          <Plus243KeyText text={body} />
-        </Plus243ScaleInsightCard>
-      </div>
-    );
-  }
+function Plus243ScaleTraitBlock({ status }: { status: string }) {
+  if (!status.trim()) return null;
   return (
     <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
-      <Plus243ScaleInsightCard title="지금 상태">
+      <Plus243ScaleInsightCard title="특징">
         <Plus243KeyText text={status} />
       </Plus243ScaleInsightCard>
-      <Plus243ScaleInsightCard title="권장 · 주의">
-        <Plus243KeyText text={guidance} />
-      </Plus243ScaleInsightCard>
+    </div>
+  );
+}
+
+function EgoOkPlus243ScaleAnalysisSection({
+  sectionKey,
+  sections,
+  egogram,
+  pattern243Plus,
+  report,
+  scaleId,
+}: {
+  sectionKey: string;
+  sections: Record<string, string>;
+  egogram: EgoOkScaleScore[];
+  pattern243Plus: Pattern243Plus;
+  report: EgoOkReport;
+  scaleId: EgoScaleId;
+}) {
+  const text = sections[sectionKey];
+  if (!text) return null;
+  const focusIds = plus243ChartFocusIds(sectionKey, egogram);
+  const lines = plus243ReadableLines(text);
+  const noteGroups = groupPlus243Notes(sectionKey, lines);
+  const { status, guidance } = consolidatePlus243ScaleNotes(noteGroups);
+  const posterHay = buildScalePosterTextHaystack(scaleId, report);
+  const guidanceBelow = dedupeScaleGuidanceVsPoster(guidance, posterHay);
+
+  return (
+    <div className="mx-auto w-full max-w-[753px] space-y-3">
+      <ReportInsightBlock
+        tone="indigo"
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
+      >
+        <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
+          <div className="mx-auto flex w-full max-w-[16.75rem] shrink-0 flex-col items-center gap-2 lg:mx-0">
+            <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform={false} />
+            <Plus243PatternUnderChart plus={pattern243Plus} />
+          </div>
+          <Plus243ScaleTraitBlock status={status} />
+        </div>
+      </ReportInsightBlock>
+      {guidanceBelow ? (
+        <ReportInsightBlock
+          tone="sky"
+          compact
+          title={<span className="text-base font-bold tracking-tight sm:text-lg">권장 · 주의</span>}
+        >
+          <p className="text-sm leading-relaxed text-slate-300 sm:text-[15px] [word-break:keep-all]">
+            <Plus243KeyText text={guidanceBelow} />
+          </p>
+        </ReportInsightBlock>
+      ) : null}
+      <EgoOkScalePoster scaleId={scaleId} report={report} />
     </div>
   );
 }
@@ -428,7 +506,6 @@ function InterpretationArticles({
   sectionLabels,
   egogram,
   pattern243Plus,
-  layout = 'default',
 }: {
   sectionOrder: readonly string[];
   sections: Record<string, string>;
@@ -436,8 +513,6 @@ function InterpretationArticles({
   egogram?: EgoOkScaleScore[];
   pattern243Plus?: Pattern243Plus;
   variant?: 'default' | 'pattern-cross';
-  /** CP~AC 분석 탭: 그래프 옆 2블록 요약 */
-  layout?: 'default' | 'scale-blocks';
 }) {
   return (
     <div className="grid gap-3">
@@ -459,15 +534,6 @@ function InterpretationArticles({
               {pattern243Plus ? <Plus243PatternUnderChart plus={pattern243Plus} /> : null}
             </div>
           ) : null;
-        if (layout === 'scale-blocks' && scaleId && egogram) {
-          const scaleNotes = consolidatePlus243ScaleNotes(noteGroups);
-          return (
-            <div key={key} className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
-              {chartColumn}
-              <Plus243ScaleSideBlocks status={scaleNotes.status} guidance={scaleNotes.guidance} />
-            </div>
-          );
-        }
         const noteTitleColors = ['text-sky-200', 'text-violet-200', 'text-amber-200', 'text-emerald-200', 'text-rose-200', 'text-cyan-200'];
         const noteColumns = splitNoteColumns(noteGroups, (group) =>
           2 + group.items.reduce((sum, item) => sum + Math.max(1, Math.ceil(item.line.length / 36)), 0),
@@ -554,7 +620,7 @@ function InterpretationArticles({
               </p>
             ) : null}
             <div className={lead ? 'mt-2' : undefined}>{noteGrid}</div>
-            {layout !== 'scale-blocks' && scaleId && egogram && pattern243Plus ? (
+            {scaleId && egogram && pattern243Plus ? (
               <div className="mt-4">
                 <EgoOkScaleResultCharts scaleId={scaleId} egogram={egogram} pattern243Plus={pattern243Plus} />
               </div>
@@ -1630,21 +1696,14 @@ export default function EgoOkCounselorReport({
               </div>
             }
           >
-            <div className="mx-auto w-full max-w-[753px]">
-              <ReportInsightBlock tone="indigo" compact>
-                <InterpretationArticles
-                  sectionOrder={[tab.key]}
-                  sections={plus243Sections.sections}
-                  sectionLabels={plus243Sections.sectionLabels}
-                  egogram={report.egogram}
-                  pattern243Plus={report.pattern243Plus}
-                  layout="scale-blocks"
-                />
-              </ReportInsightBlock>
-            </div>
-            <div className="mt-4">
-              <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} />
-            </div>
+            <EgoOkPlus243ScaleAnalysisSection
+              sectionKey={tab.key}
+              sections={plus243Sections.sections}
+              egogram={report.egogram}
+              pattern243Plus={report.pattern243Plus}
+              report={report}
+              scaleId={tab.scaleId}
+            />
           </SectionCard>
         ),
       })),
