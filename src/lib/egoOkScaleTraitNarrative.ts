@@ -315,12 +315,21 @@ export type EgogramLinkageCounselItem = {
   counsel: string;
 };
 
+/** 연계 주의를 반영한 상담 순서 한 줄 */
+export type EgogramLinkageCounselStep = {
+  order: number;
+  peerId: EgoScaleId;
+  action: string;
+};
+
 export type EgoScaleOverviewBlock = {
   title: string;
   lines: string[];
   linkageCounsel?: {
     selfId: EgoScaleId;
+    rows: EgogramLinkageRow[];
     items: EgogramLinkageCounselItem[];
+    plan: EgogramLinkageCounselStep[];
   };
 };
 
@@ -497,7 +506,7 @@ function linkageStagesNeedAttention(selfStage: number, peerStage: number): boole
   return linkageTone(selfStage) !== 'pos' || linkageTone(peerStage) !== 'pos';
 }
 
-function buildEgogramLinkageRows(
+export function buildEgogramLinkageRows(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
   peers: readonly EgoScalePeerStage[],
@@ -540,6 +549,71 @@ export function buildEgogramLinkageCounselItems(
     const { impact, counsel } = linkageNegativeCounselPair(selfId, selfStage, peer.id, peer.stage);
     return { peerId: peer.id, impact, counsel };
   });
+}
+
+function linkageCounselPriority(selfStage: number, peerStage: number): number {
+  const selfTone = linkageTone(selfStage);
+  const peerTone = linkageTone(peerStage);
+  const gap = Math.abs(selfStage - peerStage);
+  if (selfTone === 'negHigh' && peerTone === 'negHigh') return 100 + gap;
+  if (selfTone === 'negHigh' || peerTone === 'negHigh') {
+    let score = 76 + gap * 3;
+    if (selfTone === 'negLow' || peerTone === 'negLow') score += 12;
+    return score;
+  }
+  if (selfTone === 'negLow' && peerTone === 'negLow') return 58;
+  if (selfTone === 'negLow' || peerTone === 'negLow') return 46 + gap * 2;
+  return 22 + gap * 2;
+}
+
+function linkageImpactFocusLine(impact: string): string {
+  const dash = impact.indexOf('—');
+  if (dash >= 0) {
+    const tail = impact.slice(dash + 1).trim();
+    if (tail) return tail;
+  }
+  const trimmed = impact.trim();
+  return trimmed.length > 88 ? `${trimmed.slice(0, 86)}…` : trimmed;
+}
+
+function formatLinkageCounselStep(
+  selfId: EgoScaleId,
+  item: EgogramLinkageCounselItem,
+): string {
+  const focus = linkageImpactFocusLine(item.impact);
+  return `${selfId}↔${item.peerId}: ${focus} → ${item.counsel}`;
+}
+
+/** 연계 블록 하단 — 주의(impact) 기준 우선순위 상담 순서 */
+export function buildEgogramLinkageCounselPlan(
+  selfId: EgoScaleId,
+  selfStage: Plus243Stage,
+  peers: readonly EgoScalePeerStage[],
+  items: readonly EgogramLinkageCounselItem[],
+): EgogramLinkageCounselStep[] {
+  const stageByPeer = new Map(peers.map((p) => [p.id, p.stage]));
+  const ranked = [...items].sort(
+    (a, b) =>
+      linkageCounselPriority(selfStage, stageByPeer.get(b.peerId) ?? 5) -
+      linkageCounselPriority(selfStage, stageByPeer.get(a.peerId) ?? 5),
+  );
+  const allMild = ranked.every(
+    (item) => linkageCounselPriority(selfStage, stageByPeer.get(item.peerId) ?? 5) < 40,
+  );
+  if (allMild && ranked[0]) {
+    return [
+      {
+        order: 1,
+        peerId: ranked[0].peerId,
+        action: `${selfId}↔네 연계: 권장 구간 유지 — 스트레스 장면 하나만 짚고 ${ranked[0].counsel}`,
+      },
+    ];
+  }
+  return ranked.map((item, index) => ({
+    order: index + 1,
+    peerId: item.peerId,
+    action: formatLinkageCounselStep(selfId, item),
+  }));
 }
 
 function linkageNegativeCounselPair(
@@ -739,12 +813,15 @@ export function buildEgoScaleOverviewContent(
   const polarityReadingTitle = `${scaleId}(긍정) · ${scaleId}(부정) 읽기`;
   const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => {
     if (b.title.startsWith('연계 이고그램')) {
+      const items = buildEgogramLinkageCounselItems(scaleId, entry.tier.stage, peers);
       return {
         title: b.title,
         lines: [],
         linkageCounsel: {
           selfId: scaleId,
-          items: buildEgogramLinkageCounselItems(scaleId, entry.tier.stage, peers),
+          rows: buildEgogramLinkageRows(scaleId, entry.tier.stage, peers),
+          items,
+          plan: buildEgogramLinkageCounselPlan(scaleId, entry.tier.stage, peers, items),
         },
       };
     }

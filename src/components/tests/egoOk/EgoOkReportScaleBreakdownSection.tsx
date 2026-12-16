@@ -18,6 +18,7 @@ import {
   buildOkPairTraitBullets,
   egoPolaritySharePercents,
   type EgogramLinkageCounselItem,
+  type EgogramLinkageCounselStep,
   type EgogramLinkageRow,
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
@@ -440,37 +441,49 @@ function ScaleNoteLine({ children }: { children: ReactNode }) {
   );
 }
 
-function EgogramLinkageCounselList({
+function EgogramLinkageCounselBlock({
   selfId,
+  rows,
   items,
+  plan,
 }: {
   selfId: EgoScaleId;
+  rows: EgogramLinkageRow[];
   items: EgogramLinkageCounselItem[];
+  plan: EgogramLinkageCounselStep[];
 }) {
   return (
-    <div className="space-y-3">
-      {items.map((item) => (
-        <div
-          key={item.peerId}
-          className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
-        >
-          <p className={`font-semibold text-sky-200 ${SCALE_COPY_TEXT}`}>
-            {selfId} ↔ {item.peerId}
-          </p>
-          <ScaleNoteLine>
+    <div className="space-y-4">
+      <LinkageSectionLead />
+      <EgogramLinkageTable selfId={selfId} rows={rows} />
+      <div className="space-y-2">
+        <p className={`${SCALE_SUBSECTION_TITLE} text-rose-200/90`}>연계 주의 (네 쌍)</p>
+        {items.map((item) => (
+          <ScaleNoteLine key={item.peerId}>
             <span>
+              <span className="font-semibold text-sky-200">{selfId}↔{item.peerId} </span>
               <span className="font-semibold text-rose-200/90">주의 </span>
               <RichEgogramText text={item.impact} />
             </span>
           </ScaleNoteLine>
-          <ScaleNoteLine>
-            <span>
-              <span className="font-semibold text-amber-200/90">조언 </span>
-              <RichEgogramText text={item.counsel} />
-            </span>
-          </ScaleNoteLine>
-        </div>
-      ))}
+        ))}
+      </div>
+      <div className="rounded-xl border border-amber-400/25 bg-amber-950/20 px-3 py-2.5 ring-1 ring-amber-400/15">
+        <p className={`font-semibold text-amber-100/95 ${SCALE_COPY_TEXT}`}>추천 상담 순서 (기점)</p>
+        <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+          위 주의를 심한 순으로 정리한 회기 진행 순서입니다.
+        </p>
+        <ul className="mt-2.5 space-y-2">
+          {plan.map((step) => (
+            <li key={step.order} className={`flex gap-2 text-slate-100 ${SCALE_COPY_TEXT}`}>
+              <span className="shrink-0 font-bold tabular-nums text-amber-200">{step.order}.</span>
+              <span>
+                <RichEgogramText text={step.action} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -787,9 +800,11 @@ export function EgoOkScalePoster({
               tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
             >
               {block.linkageCounsel ? (
-                <EgogramLinkageCounselList
+                <EgogramLinkageCounselBlock
                   selfId={block.linkageCounsel.selfId}
+                  rows={block.linkageCounsel.rows}
                   items={block.linkageCounsel.items}
+                  plan={block.linkageCounsel.plan}
                 />
               ) : (
                 block.lines.map((line) => (
