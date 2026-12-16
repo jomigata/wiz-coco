@@ -1,5 +1,7 @@
 ﻿import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { CounselScaleRow } from '@/lib/egoOkPlus243CounselBrief';
+import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
+import { resolveEgogramFormLabel } from '@/lib/egoOkFormPattern';
 import {
   type PatternStyleTraitHit,
   pickSalientStyleTraits,
@@ -367,10 +369,47 @@ export function listScoredPatternStyleTraits(egogram: readonly EgoOkScaleScore[]
   return scorePatternStyleTraits(egogram);
 }
 
-export function buildPatternStyleOpening(
+/** 44형·잔소리형 등 화면 형태명 (243+ 뱅크 basicPattern + resolveEgogramFormLabel) */
+export function resolvePatternFormDisplayName(
+  egogram: readonly EgoOkScaleScore[],
+  basicPattern = '',
+): string {
+  const eg = [...egogram];
+  const peak = [...eg].sort((a, b) => b.raw - a.raw)[0]!;
+  const form = resolveEgogramFormLabel(eg, peak, basicPattern).trim();
+  if (form === '잔소리형') return form;
+  const bank = basicPattern.trim();
+  if (bank && bank !== '—') return bank;
+  if (form && form !== '—') return form;
+  const contour = egogramContourShortLabel(eg).trim();
+  return contour && contour !== '복합형' ? contour : '';
+}
+
+/** 종합 해석 패턴 한줄 — 44가지 유형 형태명 우선 */
+export function buildPatternFormTypeOpening(
+  egogram: readonly EgoOkScaleScore[],
+  basicPattern = '',
+): string {
+  const name = resolvePatternFormDisplayName(egogram, basicPattern);
+  if (!name) return '';
+  return `전체적으로 ${name} 형태의 사람입니다.`;
+}
+
+/** 형태명이 없을 때만 243+ 성격 단어(괄호 근거) 한줄 */
+export function buildPatternStyleTraitOpening(
   egogram: readonly EgoOkScaleScore[],
   scales?: readonly CounselScaleRow[],
   basicPattern = '',
 ): string {
   return formatPatternStyleSentence(buildPatternStyleTraits(egogram, scales, basicPattern));
+}
+
+export function buildPatternStyleOpening(
+  egogram: readonly EgoOkScaleScore[],
+  scales?: readonly CounselScaleRow[],
+  basicPattern = '',
+): string {
+  const formLine = buildPatternFormTypeOpening(egogram, basicPattern);
+  if (formLine) return formLine;
+  return buildPatternStyleTraitOpening(egogram, scales, basicPattern);
 }

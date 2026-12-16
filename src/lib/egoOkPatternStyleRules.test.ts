@@ -31,14 +31,14 @@ describe('pattern style rules from 243+ stages', () => {
     const scored = scorePatternStyleTraits(eg);
     const words = scored.map((t) => t.word);
     expect(words).toContain('우유부단');
-    const line = buildPatternStyleOpening(eg);
-    expect(line).toMatch(/우유부단\(/);
-    expect(line).toMatch(/CP·NP/);
+    const balanced = mockEgogram({ CP: 30, NP: 30, A: 30, FC: 30, AC: 30 });
+    const line = buildPatternStyleOpening(balanced, undefined, '우유 부단형 / (N형)');
+    expect(line).toBe('전체적으로 우유 부단형 / (N형) 형태의 사람입니다.');
   });
 
-  it('all recommended favors stability words when no tension', () => {
+  it('all recommended uses 44-form line when bank pattern is set', () => {
     const eg = mockEgogram({ CP: 30, NP: 30, A: 30, FC: 30, AC: 30 });
-    const line = buildPatternStyleOpening(eg);
-    expect(line).toMatch(/스타일의 사람입니다/);
+    const line = buildPatternStyleOpening(eg, undefined, '중용형 / (올B형)');
+    expect(line).toBe('전체적으로 중용형 / (올B형) 형태의 사람입니다.');
   });
 });
