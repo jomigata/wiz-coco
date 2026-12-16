@@ -658,14 +658,7 @@ export function buildEgoScaleOverviewContent(
   const polarityReadingTitle = `${scaleId}(긍정) · ${scaleId}(부정) 읽기`;
   const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => {
     if (b.title.startsWith('연계 이고그램')) {
-      return {
-        title: b.title,
-        lines: [],
-        linkage: {
-          selfId: scaleId,
-          rows: buildEgogramLinkageRows(scaleId, entry.tier.stage, peers),
-        },
-      };
+      return { title: b.title, lines: [] };
     }
     const lines = [...b.lines];
     if (b.title === polarityReadingTitle) {

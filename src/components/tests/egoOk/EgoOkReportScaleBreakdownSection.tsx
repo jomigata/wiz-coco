@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
-import { Plus243ScaleStageBadge } from '@/components/tests/egoOk/Plus243Display';
 import {
   plus243StageBand,
   plus243StageDigitColor,
@@ -814,27 +813,11 @@ export function EgoOkScalePoster({
               title={block.title}
               tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
             >
-              {block.title === '특성' ? (
-                <ScaleNoteLine>
-                  <Plus243ScaleStageBadge
-                    scaleId={scaleId}
-                    egogram={report.egogram}
-                    className={`font-normal text-slate-300 ${SCALE_COPY_TEXT}`}
-                  />
+              {block.lines.map((line) => (
+                <ScaleNoteLine key={line}>
+                  <RichEgogramText text={line} />
                 </ScaleNoteLine>
-              ) : null}
-              {block.linkage ? (
-                <>
-                  <LinkageSectionLead />
-                  <EgogramLinkageTable selfId={block.linkage.selfId} rows={block.linkage.rows} />
-                </>
-              ) : (
-                block.lines.map((line) => (
-                  <ScaleNoteLine key={line}>
-                    <RichEgogramText text={line} />
-                  </ScaleNoteLine>
-                ))
-              )}
+              ))}
             </ScaleNoteBlock>
           ))}
           <ScaleOutcomeNarrative
