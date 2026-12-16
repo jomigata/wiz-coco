@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import {
   buildPlus243CounselBrief,
+  counselBriefPatternCard,
   counselEnergyExtremeLines,
+  counselEnergyExtremeScaleGroups,
   type CounselBriefAction,
   type CounselScaleRow,
   type CounselTopic,
@@ -102,6 +104,66 @@ function SummarySideCard({ title, children }: { title: string; children: ReactNo
   );
 }
 
+function EnergyScaleChips({ rows }: { rows: CounselScaleRow[] }) {
+  if (!rows.length) return <span className="text-slate-500">—</span>;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {rows.map((row) => (
+        <span
+          key={row.id}
+          className="inline-flex rounded-md bg-white/[0.07] px-2 py-1 text-sm font-semibold ring-1 ring-white/12"
+        >
+          <Plus243KeyText text={`${row.id}(${row.stage}단계)`} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
+  const groups = counselEnergyExtremeScaleGroups(scales);
+  const { weak: flatWeakNote } = counselEnergyExtremeLines(scales);
+
+  if (groups.flatStage != null) {
+    return (
+      <SummarySideCard title="주력 · 취약 에너지">
+        <p className="text-[10px] font-bold tracking-wide text-slate-400">5자아 · 동일 단계</p>
+        <p className="mt-1 text-lg font-bold tabular-nums text-emerald-300">{groups.flatStage}단계</p>
+        {flatWeakNote ? (
+          <p className="mt-2 border-t border-white/10 pt-2 text-sm text-slate-400">
+            <Plus243KeyText text={flatWeakNote.replace(/^상대적 취약:\s*/, '')} />
+          </p>
+        ) : null}
+      </SummarySideCard>
+    );
+  }
+
+  return (
+    <SummarySideCard title="주력 · 취약 에너지">
+      <div className="space-y-3">
+        <div>
+          <p className="text-[10px] font-bold tracking-wide text-emerald-300/85">주력</p>
+          <div className="mt-1.5">
+            <EnergyScaleChips rows={groups.peaks} />
+          </div>
+          {groups.peaks.length > 1 ? (
+            <p className="mt-1 text-[11px] text-slate-500">같은 높이</p>
+          ) : null}
+        </div>
+        <div className="border-t border-white/10 pt-3">
+          <p className="text-[10px] font-bold tracking-wide text-yellow-300/85">상대적 취약</p>
+          <div className="mt-1.5">
+            <EnergyScaleChips rows={groups.weaks} />
+          </div>
+          {groups.weaks.length > 1 ? (
+            <p className="mt-1 text-[11px] text-slate-500">같은 낮이</p>
+          ) : null}
+        </div>
+      </div>
+    </SummarySideCard>
+  );
+}
+
 function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
   const detail = [topic.evidence, topic.counsel].filter(Boolean).join(' ');
   return (
@@ -138,7 +200,7 @@ export default function EgoOkPlus243CounselBriefPanel({
   chart?: ReactNode;
 }) {
   const brief = buildPlus243CounselBrief(egogram);
-  const energyLines = counselEnergyExtremeLines(brief.scales);
+  const patternCard = counselBriefPatternCard(brief.scales, egogram);
 
   return (
     <div className="space-y-3">
@@ -152,25 +214,17 @@ export default function EgoOkPlus243CounselBriefPanel({
           ) : null}
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <SummarySideCard title="패턴 한줄 요약">
-              <Plus243KeyText text={brief.summary} />
+              <p>
+                <Plus243KeyText text={patternCard.situation} />
+              </p>
+              <p className="mt-2 border-t border-white/10 pt-2">
+                <span className="text-[11px] font-semibold tracking-wide text-indigo-200/90">상담 방향</span>
+                <span className="mt-1 block leading-relaxed text-slate-200">
+                  <Plus243KeyText text={patternCard.counselFocus} />
+                </span>
+              </p>
             </SummarySideCard>
-            <SummarySideCard title="주력 · 취약 에너지">
-              <ul className="space-y-2">
-                {energyLines.peak ? (
-                  <li>
-                    <Plus243KeyText text={energyLines.peak} />
-                  </li>
-                ) : null}
-                {energyLines.weak ? (
-                  <li>
-                    <Plus243KeyText text={energyLines.weak} />
-                  </li>
-                ) : null}
-                {!energyLines.peak && !energyLines.weak ? (
-                  <li className="text-slate-400">다섯 자아 단계가 같아 주력·취약 비교가 어렵습니다.</li>
-                ) : null}
-              </ul>
-            </SummarySideCard>
+            <EnergyExtremeSideCard scales={brief.scales} />
           </div>
         </div>
       </ReportInsightBlock>
