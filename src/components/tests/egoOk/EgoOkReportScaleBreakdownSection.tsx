@@ -394,6 +394,9 @@ function EgogramLinkageTable({
 /** 연계 이고그램·요약·CP~AC 분석 본문 공통 글자 크기 */
 export const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
 
+/** 요약 안 특성·상담 포인트 등 소제목 (지금 상태·특징 타이틀과 동일) */
+export const SCALE_SUBSECTION_TITLE = `font-semibold ${SCALE_COPY_TEXT} text-slate-300`;
+
 function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   return (
     <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>
