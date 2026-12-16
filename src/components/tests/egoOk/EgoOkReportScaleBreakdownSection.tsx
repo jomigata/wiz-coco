@@ -18,7 +18,7 @@ import {
   buildOkPairTraitBullets,
   egoPolaritySharePercents,
   type EgogramLinkageCounselItem,
-  type EgogramLinkageCounselStep,
+  type EgogramLinkageCounselOrderStep,
   type EgogramLinkageRow,
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
@@ -441,49 +441,80 @@ function ScaleNoteLine({ children }: { children: ReactNode }) {
   );
 }
 
-function EgogramLinkageCounselBlock({
+function EgogramLinkageRecommendedOrder({
   selfId,
-  rows,
-  items,
-  plan,
+  steps,
 }: {
   selfId: EgoScaleId;
-  rows: EgogramLinkageRow[];
+  steps: EgogramLinkageCounselOrderStep[];
+}) {
+  if (steps.length === 0) return null;
+  return (
+    <section className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/25 px-3 py-2.5">
+      <h5 className={`font-semibold text-amber-100 ${SCALE_COPY_TEXT}`}>추천 상담 순서</h5>
+      <p className="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
+        위 주의사항의 맞물림·긴급도를 기준으로, 회기에서 다룰 순서입니다.
+      </p>
+      <ol className="mt-2.5 list-none space-y-3 pl-0">
+        {steps.map((step) => (
+          <li key={step.peerId} className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
+            <p className={`font-semibold text-sky-200 ${SCALE_COPY_TEXT}`}>
+              <span className="mr-2 tabular-nums text-amber-300">{step.rank}.</span>
+              {selfId} ↔ {step.peerId}
+            </p>
+            <ScaleNoteLine>
+              <span>
+                <span className="font-semibold text-rose-200/90">주의 </span>
+                <RichEgogramText text={step.impact} />
+              </span>
+            </ScaleNoteLine>
+            <ScaleNoteLine>
+              <span>
+                <span className="font-semibold text-emerald-200/90">이 순서에서 </span>
+                <RichEgogramText text={step.counsel} />
+              </span>
+            </ScaleNoteLine>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function EgogramLinkageCounselList({
+  selfId,
+  items,
+  recommendedOrder,
+}: {
+  selfId: EgoScaleId;
   items: EgogramLinkageCounselItem[];
-  plan: EgogramLinkageCounselStep[];
+  recommendedOrder: EgogramLinkageCounselOrderStep[];
 }) {
   return (
-    <div className="space-y-4">
-      <LinkageSectionLead />
-      <EgogramLinkageTable selfId={selfId} rows={rows} />
-      <div className="space-y-2">
-        <p className={`${SCALE_SUBSECTION_TITLE} text-rose-200/90`}>연계 주의 (네 쌍)</p>
-        {items.map((item) => (
-          <ScaleNoteLine key={item.peerId}>
+    <div className="space-y-3">
+      {items.map((item) => (
+        <div
+          key={item.peerId}
+          className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
+        >
+          <p className={`font-semibold text-sky-200 ${SCALE_COPY_TEXT}`}>
+            {selfId} ↔ {item.peerId}
+          </p>
+          <ScaleNoteLine>
             <span>
-              <span className="font-semibold text-sky-200">{selfId}↔{item.peerId} </span>
               <span className="font-semibold text-rose-200/90">주의 </span>
               <RichEgogramText text={item.impact} />
             </span>
           </ScaleNoteLine>
-        ))}
-      </div>
-      <div className="rounded-xl border border-amber-400/25 bg-amber-950/20 px-3 py-2.5 ring-1 ring-amber-400/15">
-        <p className={`font-semibold text-amber-100/95 ${SCALE_COPY_TEXT}`}>추천 상담 순서 (기점)</p>
-        <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-          위 주의를 심한 순으로 정리한 회기 진행 순서입니다.
-        </p>
-        <ul className="mt-2.5 space-y-2">
-          {plan.map((step) => (
-            <li key={step.order} className={`flex gap-2 text-slate-100 ${SCALE_COPY_TEXT}`}>
-              <span className="shrink-0 font-bold tabular-nums text-amber-200">{step.order}.</span>
-              <span>
-                <RichEgogramText text={step.action} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+          <ScaleNoteLine>
+            <span>
+              <span className="font-semibold text-amber-200/90">조언 </span>
+              <RichEgogramText text={item.counsel} />
+            </span>
+          </ScaleNoteLine>
+        </div>
+      ))}
+      <EgogramLinkageRecommendedOrder selfId={selfId} steps={recommendedOrder} />
     </div>
   );
 }
@@ -800,11 +831,10 @@ export function EgoOkScalePoster({
               tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
             >
               {block.linkageCounsel ? (
-                <EgogramLinkageCounselBlock
+                <EgogramLinkageCounselList
                   selfId={block.linkageCounsel.selfId}
-                  rows={block.linkageCounsel.rows}
                   items={block.linkageCounsel.items}
-                  plan={block.linkageCounsel.plan}
+                  recommendedOrder={block.linkageCounsel.recommendedOrder}
                 />
               ) : (
                 block.lines.map((line) => (
