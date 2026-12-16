@@ -296,12 +296,15 @@ function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
 export default function EgoOkPlus243CounselBriefPanel({
   egogram,
   chart,
+  basicPattern = '',
 }: {
   egogram: EgoOkScaleScore[];
   chart?: ReactNode;
+  /** 43/44 기본 형태명 — 스타일 한줄 요약 가중치에 사용 */
+  basicPattern?: string;
 }) {
-  const brief = buildPlus243CounselBrief(egogram);
-  const patternCard = counselBriefPatternCard(brief.scales, egogram);
+  const brief = buildPlus243CounselBrief(egogram, basicPattern);
+  const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   return (
     <div className="space-y-3">

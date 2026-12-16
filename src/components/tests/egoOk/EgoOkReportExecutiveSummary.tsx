@@ -274,7 +274,10 @@ export default function EgoOkReportExecutiveSummary({
   const pairGuidance = buildCounselorPairAndAdultGuidance(report.egogram);
   const polarityRows = buildEgogramPolarityRows(report.egogram);
   const polarityAlert = polarityRows.filter((r) => r.band !== 'within40').length;
-  const plus243Brief = buildPlus243CounselBrief(report.egogram);
+  const plus243Brief = buildPlus243CounselBrief(
+    report.egogram,
+    report.pattern243?.basicPattern ?? '',
+  );
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-slate-50/95 to-indigo-50/40 p-3 ring-1 ring-white/80 sm:p-4">

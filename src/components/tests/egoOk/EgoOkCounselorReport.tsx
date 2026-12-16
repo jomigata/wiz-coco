@@ -473,6 +473,7 @@ function InterpretationArticles({
   sectionLabels,
   egogram,
   pattern243Plus,
+  basicPattern = '',
   layout = 'default',
 }: {
   sectionOrder: readonly string[];
@@ -480,6 +481,7 @@ function InterpretationArticles({
   sectionLabels: Record<string, string>;
   egogram?: EgoOkScaleScore[];
   pattern243Plus?: Pattern243Plus;
+  basicPattern?: string;
   variant?: 'default' | 'pattern-cross';
   /** CP~AC 분석 탭: 그래프 옆 2블록 요약 */
   layout?: 'default' | 'scale-blocks';
@@ -570,6 +572,7 @@ function InterpretationArticles({
               </header>
               <EgoOkPlus243CounselBriefPanel
                 egogram={egogram}
+                basicPattern={basicPattern}
                 chart={
                   <div className="flex w-full flex-col items-center gap-2">
                     <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
@@ -1656,6 +1659,7 @@ export default function EgoOkCounselorReport({
               sectionLabels={plus243Sections.sectionLabels}
               egogram={report.egogram}
               pattern243Plus={report.pattern243Plus}
+              basicPattern={report.pattern243?.basicPattern ?? ''}
             />
           </SectionCard>
         ),
