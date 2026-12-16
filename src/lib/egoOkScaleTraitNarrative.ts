@@ -790,20 +790,22 @@ const POLARITY_BALANCED_COUNSEL: Record<EgoScaleId, string> = {
 export function describePolarityReadingClosingLine(
   scaleId: EgoScaleId,
   scale: EgoOkScaleScore,
+  plus243Stage: Plus243Stage = rawScoreToPlus243Tier(scale.raw).stage,
 ): string {
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   const pos = scale.positiveRaw;
   const neg = scale.negativeRaw;
   const gap = Math.abs(posPct - negPct);
   const watch = EGO_POLE_WATCH[scaleId];
+  const scaleWithStage = `${scaleId} ${plus243Stage}단계`;
 
   let diffPart: string;
   if (gap <= 8) {
-    diffPart = `이번 검사 ${scaleId}는 긍정 ${pos}점(${posPct}%)·부정 ${neg}점(${negPct}%)으로 극성 차이가 크지 않습니다`;
+    diffPart = `이번 검사 ${scaleWithStage}는 긍정 ${pos}점(${posPct}%)·부정 ${neg}점(${negPct}%)으로 극성 차이가 크지 않습니다`;
   } else if (posPct > negPct) {
-    diffPart = `이번 검사 ${scaleId}는 긍정 ${pos}점(${posPct}%)이 부정 ${neg}점(${negPct}%)보다 ${gap}%p 높아 건설적·밝은 면이 상대적으로 두드러집니다`;
+    diffPart = `이번 검사 ${scaleWithStage}는 긍정 ${pos}점(${posPct}%)이 부정 ${neg}점(${negPct}%)보다 ${gap}%p 높아 건설적·밝은 면이 상대적으로 두드러집니다`;
   } else {
-    diffPart = `이번 검사 ${scaleId}는 부정 ${neg}점(${negPct}%)이 긍정 ${pos}점(${posPct}%)보다 ${gap}%p 높아 주의·제약·비판 쪽 자아상이 상대적으로 강합니다`;
+    diffPart = `이번 검사 ${scaleWithStage}는 부정 ${neg}점(${negPct}%)이 긍정 ${pos}점(${posPct}%)보다 ${gap}%p 높아 주의·제약·비판 쪽 자아상이 상대적으로 강합니다`;
   }
 
   let counsel: string;
@@ -845,7 +847,7 @@ export function buildEgoScaleOverviewContent(
     }
     const lines = [...b.lines];
     if (b.title === polarityReadingTitle) {
-      lines.push(describePolarityReadingClosingLine(scaleId, scale));
+      lines.push(describePolarityReadingClosingLine(scaleId, scale, entry.tier.stage));
     }
     return { title: b.title, lines };
   });
