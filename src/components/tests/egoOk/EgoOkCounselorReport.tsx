@@ -323,36 +323,42 @@ function plus243ShowItemHeading(groupTitle: string, heading: string, line: strin
 
 const PLUS243_GUIDANCE_HEADINGS = new Set(['주의', '권장', '유지', '에너지 변화']);
 
-function consolidatePlus243ScaleNotes(
+function plus243LineLooksLikeGuidance(line: string): boolean {
+  const t = line.trim();
+  if (!t) return true;
+  if (/(^|[·\s])권장:/.test(t) || /(^|[·\s])주의:/.test(t)) return true;
+  if (/유지하는 것이 좋습니다/.test(t)) return true;
+  if (/한 단계만 목표로/.test(t) || /급하게 여러 단계/.test(t)) return true;
+  return false;
+}
+
+function inferScaleTraitCardTitle(
+  items: Array<{ heading: string; tone: Plus243NoteTone }>,
+): string {
+  const headings = new Set(items.map((item) => item.heading));
+  const hasCurrent = headings.has('현재');
+  const hasStrength = headings.has('장점');
+  if (hasCurrent && !hasStrength) return '현재 특성';
+  if (hasStrength && !hasCurrent) return '장점';
+  return '특징';
+}
+
+/** 그래프 옆: 권장·주의·유지 문장 제외, 남은 특성 설명만 */
+function consolidatePlus243ScaleTraitNotes(
   groups: ReturnType<typeof groupPlus243Notes>,
-): { status: string; guidance: string } {
-  const statusParts: string[] = [];
-  const guidanceParts: string[] = [];
+): { title: string; body: string } {
+  const traitItems: Array<{ heading: string; tone: Plus243NoteTone; line: string }> = [];
   for (const group of groups) {
     for (const item of group.items) {
       const line = item.line.trim();
-      if (!line) continue;
-      if (PLUS243_GUIDANCE_HEADINGS.has(item.heading) || item.tone === 'negative') {
-        guidanceParts.push(line);
-      } else {
-        statusParts.push(line);
-      }
+      if (!line || plus243LineLooksLikeGuidance(line)) continue;
+      if (PLUS243_GUIDANCE_HEADINGS.has(item.heading)) continue;
+      if (item.tone === 'negative' && item.heading === '주의') continue;
+      traitItems.push({ heading: item.heading, tone: item.tone, line });
     }
   }
-  let status = mergeNoteLines(statusParts);
-  let guidance = mergeNoteLines(guidanceParts);
-  if (!guidance && status) {
-    const sentences = status
-      .split(/(?<=[.。])\s+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (sentences.length >= 3) {
-      const splitAt = Math.max(1, Math.ceil(sentences.length / 2));
-      status = mergeNoteLines(sentences.slice(0, splitAt));
-      guidance = mergeNoteLines(sentences.slice(splitAt));
-    }
-  }
-  return { status, guidance };
+  const title = traitItems.length ? inferScaleTraitCardTitle(traitItems) : '특징';
+  return { title, body: mergeNoteLines(traitItems.map((item) => item.line)) };
 }
 
 function Plus243PatternUnderChart({ plus }: { plus: Pattern243Plus }) {
@@ -379,26 +385,12 @@ function Plus243ScaleInsightCard({ title, children }: { title: string; children:
   );
 }
 
-function Plus243ScaleSideBlocks({ status, guidance }: { status: string; guidance: string }) {
-  if (!status && !guidance) return null;
-  const single = !status || !guidance;
-  const body = status || guidance;
-  if (single) {
-    return (
-      <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
-        <Plus243ScaleInsightCard title="해석 요약">
-          <Plus243KeyText text={body} />
-        </Plus243ScaleInsightCard>
-      </div>
-    );
-  }
+function Plus243ScaleTraitSide({ title, body }: { title: string; body: string }) {
+  if (!body.trim()) return null;
   return (
     <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
-      <Plus243ScaleInsightCard title="지금 상태">
-        <Plus243KeyText text={status} />
-      </Plus243ScaleInsightCard>
-      <Plus243ScaleInsightCard title="권장 · 주의">
-        <Plus243KeyText text={guidance} />
+      <Plus243ScaleInsightCard title={title}>
+        <Plus243KeyText text={body} />
       </Plus243ScaleInsightCard>
     </div>
   );
@@ -460,11 +452,11 @@ function InterpretationArticles({
             </div>
           ) : null;
         if (layout === 'scale-blocks' && scaleId && egogram) {
-          const scaleNotes = consolidatePlus243ScaleNotes(noteGroups);
+          const traitNotes = consolidatePlus243ScaleTraitNotes(noteGroups);
           return (
             <div key={key} className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
               {chartColumn}
-              <Plus243ScaleSideBlocks status={scaleNotes.status} guidance={scaleNotes.guidance} />
+              <Plus243ScaleTraitSide title={traitNotes.title} body={traitNotes.body} />
             </div>
           );
         }
@@ -1642,7 +1634,7 @@ export default function EgoOkCounselorReport({
                 />
               </ReportInsightBlock>
             </div>
-            <div className="mt-4">
+            <div className="mx-auto mt-4 w-full max-w-[753px]">
               <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} />
             </div>
           </SectionCard>
