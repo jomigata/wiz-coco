@@ -2,6 +2,7 @@ import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   EGO_SCALE_PATTERN_ORDER,
+  isPlus243RecommendedStage,
   rawScoreToPlus243Tier,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
@@ -459,6 +460,27 @@ export function counselBriefPatternCard(
   };
 }
 
+/**
+ * 주력과 짝이 되는 상대적 낮음 라벨.
+ * 권장(4~6단계) 안이면 「취약」이 아니라 「낮은 쪽」.
+ */
+export function counselRelativeLowEnergyLabel(weakRows: readonly CounselScaleRow[]): {
+  lineLabel: string;
+  cardTitle: string;
+} {
+  if (!weakRows.length) {
+    return { lineLabel: '낮은 쪽', cardTitle: '주력 · 낮은 쪽 에너지' };
+  }
+  const minStage = Math.min(...weakRows.map((row) => row.stage));
+  if (isPlus243RecommendedStage(minStage)) {
+    return { lineLabel: '낮은 쪽', cardTitle: '주력 · 낮은 쪽 에너지' };
+  }
+  if (minStage <= 3) {
+    return { lineLabel: '부족 쪽', cardTitle: '주력 · 부족 쪽 에너지' };
+  }
+  return { lineLabel: '상대적 낮음', cardTitle: '주력 · 상대적 낮음' };
+}
+
 /** 그래프 우측 하단 카드 — 주력/취약 자아 (구조화) */
 export function counselEnergyExtremeScaleGroups(scales: CounselScaleRow[]): CounselEnergyScaleGroups {
   if (!scales.length) {
@@ -486,17 +508,23 @@ export function counselEnergyExtremeLines(scales: CounselScaleRow[]): { peak: st
     const stage = maxStage;
     const allExcess = scales.every((row) => isExcessStage(row.stage));
     const allDeficit = scales.every((row) => isDeficitStage(row.stage));
+    const tieLow = isPlus243RecommendedStage(stage)
+      ? '낮은 쪽'
+      : allDeficit
+        ? '부족 쪽'
+        : '상대적 낮음';
     return {
       peak: `주력 에너지: 다섯 자아 모두 ${stage}단계 (높낮이 동일)`,
       weak: allExcess
-        ? '상대적 취약: 단계 차 없음 — 과잉 구간이므로 내릴 축을 골라 한 단계만 낮춥니다.'
+        ? `${tieLow}: 단계 차 없음 — 과잉 구간이므로 내릴 축을 골라 한 단계만 낮춥니다.`
         : allDeficit
-          ? '상대적 취약: 단계 차 없음 — 부족 구간이므로 키울 축을 골라 한 단계만 올립니다.'
-          : '상대적 취약: 단계 차 없음 — 권장 구간이라 약한 축 비교보다 맞추고 싶은 특성을 고릅니다.',
+          ? `${tieLow}: 단계 차 없음 — 부족 구간이므로 키울 축을 골라 한 단계만 올립니다.`
+          : `${tieLow}: 단계 차 없음 — 권장 구간이라 낮은 축 비교보다 맞추고 싶은 특성을 고릅니다.`,
     };
   }
   const highs = scales.filter((row) => row.stage === maxStage);
   const lows = scales.filter((row) => row.stage === minStage);
+  const lowLabel = counselRelativeLowEnergyLabel(lows).lineLabel;
   return {
     peak:
       highs.length > 1
@@ -504,8 +532,8 @@ export function counselEnergyExtremeLines(scales: CounselScaleRow[]): { peak: st
         : `주력 에너지: ${highs[0]!.id}(${highs[0]!.stage}단계)`,
     weak:
       lows.length > 1
-        ? `상대적 취약: ${lows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ')} (같은 낮이)`
-        : `상대적 취약: ${lows[0]!.id}(${lows[0]!.stage}단계)`,
+        ? `${lowLabel}: ${lows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ')} (같은 낮이)`
+        : `${lowLabel}: ${lows[0]!.id}(${lows[0]!.stage}단계)`,
   };
 }
 

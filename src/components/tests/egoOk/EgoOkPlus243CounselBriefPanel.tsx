@@ -7,6 +7,7 @@ import {
   counselBriefPatternCard,
   counselEnergyExtremeLines,
   counselEnergyExtremeScaleGroups,
+  counselRelativeLowEnergyLabel,
   type CounselBriefAction,
   type CounselScaleRow,
   type CounselTopic,
@@ -124,11 +125,14 @@ function scaleListTextCompact(rows: CounselScaleRow[], tieWhenMultiple?: boolean
 function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
   const groups = counselEnergyExtremeScaleGroups(scales);
   const { weak: flatWeakNote } = counselEnergyExtremeLines(scales);
+  const lowLabels = counselRelativeLowEnergyLabel(
+    groups.flatStage != null ? scales : groups.weaks,
+  );
 
   if (groups.flatStage != null) {
-    const note = flatWeakNote?.replace(/^상대적 취약:\s*/, '') ?? '';
+    const note = flatWeakNote?.replace(/^[^:]+:\s*/, '') ?? '';
     return (
-      <HeroSideCard title="주력 · 취약 에너지">
+      <HeroSideCard title={lowLabels.cardTitle}>
         <p className="text-slate-200">
           <span className="font-semibold text-emerald-300">5자아</span>{' '}
           <span className="tabular-nums font-semibold text-white">{groups.flatStage}단계</span>
@@ -149,14 +153,14 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
   const weakText = scaleListTextCompact(groups.weaks, true);
 
   return (
-    <HeroSideCard title="주력 · 취약 에너지">
+    <HeroSideCard title={lowLabels.cardTitle}>
       <div className="flex flex-col gap-1.5">
         <p className="min-w-0 leading-snug">
           <span className="font-semibold text-emerald-300">주력 </span>
           <Plus243KeyText text={peakText} />
         </p>
         <p className="min-w-0 leading-snug">
-          <span className="font-semibold text-yellow-300">취약 </span>
+          <span className="font-semibold text-sky-300">{lowLabels.lineLabel} </span>
           <Plus243KeyText text={weakText} />
         </p>
       </div>
