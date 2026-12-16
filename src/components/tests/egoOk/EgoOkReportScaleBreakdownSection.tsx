@@ -417,21 +417,16 @@ const SCALE_NOTE_TONE = {
 function ScaleNoteBlock({
   title,
   tone = 'general',
-  titleAside,
   children,
 }: {
   title: string;
   tone?: keyof typeof SCALE_NOTE_TONE;
-  titleAside?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-      <h4
-        className={`flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-semibold ${SCALE_COPY_TEXT} ${SCALE_NOTE_TONE[tone]}`}
-      >
+      <h4 className={`font-semibold ${SCALE_COPY_TEXT} ${SCALE_NOTE_TONE[tone]}`}>
         <RichEgogramText text={title} />
-        {titleAside}
       </h4>
       <div className="mt-1.5 space-y-1.5">{children}</div>
     </section>
@@ -818,16 +813,16 @@ export function EgoOkScalePoster({
               key={block.title}
               title={block.title}
               tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
-              titleAside={
-                block.title === '특성' ? (
+            >
+              {block.title === '특성' ? (
+                <ScaleNoteLine>
                   <Plus243ScaleStageBadge
                     scaleId={scaleId}
                     egogram={report.egogram}
-                    className="text-xs font-normal leading-relaxed text-slate-400 sm:text-sm"
+                    className={`font-normal text-slate-300 ${SCALE_COPY_TEXT}`}
                   />
-                ) : undefined
-              }
-            >
+                </ScaleNoteLine>
+              ) : null}
               {block.linkage ? (
                 <>
                   <LinkageSectionLead />
