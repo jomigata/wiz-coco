@@ -149,6 +149,10 @@ function weakEnergyParts(rows: CounselScaleRow[]): { core: string; meta: string 
   return { core: core.text, meta };
 }
 
+function EnergyLineMeta({ text }: { text: string }) {
+  return <span className="font-normal text-slate-500">{text ? ` ${text}` : null}</span>;
+}
+
 function EnergyLineBlock({
   label,
   labelClass,
@@ -163,10 +167,8 @@ function EnergyLineBlock({
   return (
     <p className="min-w-0 leading-snug">
       <span className={`font-semibold ${labelClass}`}>{label} </span>
-      <span className="text-white">
-        {core}
-        {meta ? ` ${meta}` : null}
-      </span>
+      <Plus243KeyText text={core} />
+      <EnergyLineMeta text={meta} />
     </p>
   );
 }
@@ -184,9 +186,8 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
       <HeroSideCard title={lowLabels.cardTitle}>
         <p className="text-slate-200">
           <span className="font-semibold text-emerald-300">5자아 </span>
-          <span className="text-white">
-            {groups.flatStage}단계 {recommendedBandMeta()}
-          </span>
+          <Plus243KeyText text={`${groups.flatStage}단계`} />
+          <EnergyLineMeta text={recommendedBandMeta()} />
           {note ? (
             <>
               <span className="text-slate-500"> · </span>
