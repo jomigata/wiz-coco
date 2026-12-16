@@ -15,7 +15,7 @@ describe('egogram linkage counsel order', () => {
     const items = buildEgogramLinkageCounselItems('CP', 8, peers);
     const order = buildEgogramLinkageCounselRecommendedOrder(items);
     expect(order[0]?.peerId).toBe('A');
-    expect(order[0]?.rank).toBe(1);
+    expect(order[0]?.shortTitle).toContain('과잉');
     expect(order).toHaveLength(4);
   });
 });

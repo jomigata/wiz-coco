@@ -15,6 +15,7 @@ import {
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   buildEgoScaleOverviewContent,
+  linkageCounselOrderMarker,
   buildOkPairTraitBullets,
   egoPolaritySharePercents,
   type EgogramLinkageCounselItem,
@@ -450,33 +451,30 @@ function EgogramLinkageRecommendedOrder({
 }) {
   if (steps.length === 0) return null;
   return (
-    <section className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/25 px-3 py-2.5">
-      <h5 className={`font-semibold text-amber-100 ${SCALE_COPY_TEXT}`}>추천 상담 순서</h5>
-      <p className="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
-        위 주의사항의 맞물림·긴급도를 기준으로, 회기에서 다룰 순서입니다.
+    <section className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/25 px-3 py-2">
+      <p className={`font-semibold text-amber-100 ${SCALE_COPY_TEXT}`}>
+        <span className="text-amber-200/90">추천 상담 순서</span>
+        <span className="mx-2 text-slate-500" aria-hidden>
+          |
+        </span>
+        <span className="font-normal text-slate-300">
+          {steps.map((step, index) => (
+            <span key={step.peerId}>
+              {index > 0 ? (
+                <span className="mx-1.5 text-amber-500/80" aria-hidden>
+                  →
+                </span>
+              ) : null}
+              <span className="font-semibold text-amber-300">{linkageCounselOrderMarker(index)}</span>
+              <span className="ml-0.5 font-semibold text-sky-200">
+                {selfId}↔{step.peerId}
+              </span>
+              <span className="text-slate-500"> · </span>
+              <span className="text-slate-200">{step.shortTitle}</span>
+            </span>
+          ))}
+        </span>
       </p>
-      <ol className="mt-2.5 list-none space-y-3 pl-0">
-        {steps.map((step) => (
-          <li key={step.peerId} className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
-            <p className={`font-semibold text-sky-200 ${SCALE_COPY_TEXT}`}>
-              <span className="mr-2 tabular-nums text-amber-300">{step.rank}.</span>
-              {selfId} ↔ {step.peerId}
-            </p>
-            <ScaleNoteLine>
-              <span>
-                <span className="font-semibold text-rose-200/90">주의 </span>
-                <RichEgogramText text={step.impact} />
-              </span>
-            </ScaleNoteLine>
-            <ScaleNoteLine>
-              <span>
-                <span className="font-semibold text-emerald-200/90">이 순서에서 </span>
-                <RichEgogramText text={step.counsel} />
-              </span>
-            </ScaleNoteLine>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

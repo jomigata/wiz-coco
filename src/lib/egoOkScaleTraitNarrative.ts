@@ -315,14 +315,20 @@ export type EgogramLinkageCounselItem = {
   counsel: string;
   /** 주의사항 긴급도 — 추천 상담 순서 정렬용 */
   priority: number;
+  /** 추천 순서 한 줄 타이틀 */
+  shortTitle: string;
 };
 
 export type EgogramLinkageCounselOrderStep = {
-  rank: number;
   peerId: EgoScaleId;
-  impact: string;
-  counsel: string;
+  shortTitle: string;
 };
+
+const LINKAGE_ORDER_MARKERS = ['①', '②', '③', '④'] as const;
+
+export function linkageCounselOrderMarker(index: number): string {
+  return LINKAGE_ORDER_MARKERS[index] ?? '·';
+}
 
 export type EgoScaleOverviewBlock = {
   title: string;
@@ -567,6 +573,34 @@ function peerOrderIndex(peerId: EgoScaleId): number {
   return EGO_SCALE_PATTERN_ORDER.indexOf(peerId);
 }
 
+/** 상담 순서 줄 — 주의 유형별 짧은 타이틀 */
+function linkageCounselShortTitle(
+  selfId: EgoScaleId,
+  selfStage: Plus243Stage,
+  peerId: EgoScaleId,
+  peerStage: Plus243Stage,
+): string {
+  const selfTone = linkageTone(selfStage);
+  const peerTone = linkageTone(peerStage);
+  const gap = Math.abs(selfStage - peerStage);
+  const higherId = selfStage >= peerStage ? selfId : peerId;
+
+  if (selfTone === 'negHigh' && peerTone === 'negHigh') {
+    return gap >= 2 ? `과잉 맞물림·${higherId} 우세` : '과잉 맞물림';
+  }
+  if (selfTone === 'negHigh' || peerTone === 'negHigh') {
+    const highId = selfTone === 'negHigh' ? selfId : peerId;
+    if (selfTone === 'negLow' || peerTone === 'negLow') return `${highId} 과잉×부족`;
+    return `${highId} 과잉 영향`;
+  }
+  if (selfTone === 'negLow' && peerTone === 'negLow') return '이중 부족·에너지 회복';
+  if (selfTone === 'negLow' || peerTone === 'negLow') {
+    const lowId = selfTone === 'negLow' ? selfId : peerId;
+    return `${lowId} 부족 보완`;
+  }
+  return gap >= 2 ? `권장 구간·${higherId} ${gap}단계 차` : '권장 구간·장면 조율';
+}
+
 /** 하단 주의사항(impact) 긴급도 순 → 추천 상담 순서 */
 export function buildEgogramLinkageCounselRecommendedOrder(
   items: readonly EgogramLinkageCounselItem[],
@@ -575,11 +609,9 @@ export function buildEgogramLinkageCounselRecommendedOrder(
     if (b.priority !== a.priority) return b.priority - a.priority;
     return peerOrderIndex(a.peerId) - peerOrderIndex(b.peerId);
   });
-  return sorted.map((item, index) => ({
-    rank: index + 1,
+  return sorted.map((item) => ({
     peerId: item.peerId,
-    impact: item.impact,
-    counsel: item.counsel,
+    shortTitle: item.shortTitle,
   }));
 }
 
@@ -596,6 +628,7 @@ export function buildEgogramLinkageCounselItems(
       impact,
       counsel,
       priority: linkageCounselPriority(selfStage, peer.stage),
+      shortTitle: linkageCounselShortTitle(selfId, selfStage, peer.id, peer.stage),
     };
   });
 }
