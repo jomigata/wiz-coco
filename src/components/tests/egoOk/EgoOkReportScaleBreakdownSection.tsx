@@ -15,13 +15,10 @@ import {
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
-  buildManualNineStageInsight,
-  type ManualNineStageInsight,
-} from '@/lib/egogramManualNineStage';
-import {
   buildEgoScaleOverviewContent,
   buildOkPairTraitBullets,
   egoPolaritySharePercents,
+  type EgogramLinkageCounselItem,
   type EgogramLinkageRow,
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
@@ -441,6 +438,41 @@ function ScaleNoteLine({ children }: { children: ReactNode }) {
   );
 }
 
+function EgogramLinkageCounselList({
+  selfId,
+  items,
+}: {
+  selfId: EgoScaleId;
+  items: EgogramLinkageCounselItem[];
+}) {
+  return (
+    <div className="space-y-3">
+      {items.map((item) => (
+        <div
+          key={item.peerId}
+          className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
+        >
+          <p className={`font-semibold text-sky-200 ${SCALE_COPY_TEXT}`}>
+            {selfId} ↔ {item.peerId}
+          </p>
+          <ScaleNoteLine>
+            <span>
+              <span className="font-semibold text-rose-200/90">부정 영향 </span>
+              <RichEgogramText text={item.impact} />
+            </span>
+          </ScaleNoteLine>
+          <ScaleNoteLine>
+            <span>
+              <span className="font-semibold text-amber-200/90">주의·조언 </span>
+              <RichEgogramText text={item.counsel} />
+            </span>
+          </ScaleNoteLine>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** 부정 표기 — 붉은 계열 (가독용으로 선명도 상향) */
 const EGO_NEG_COLOR = '#e07d72';
 /** 그림 2 범례·라벨 — 도넛 슬라이스보다 한 톤 더 선명 */
@@ -693,55 +725,6 @@ function StageMarkerChart({ stage }: { stage: number }) {
   );
 }
 
-function ScaleOutcomeNarrative({
-  scaleId,
-  name,
-  scale,
-  entry,
-  manual,
-}: {
-  scaleId: EgoScaleId;
-  name: string;
-  scale: EgoOkScaleScore;
-  entry: Plus243ScaleEntry;
-  manual: ManualNineStageInsight;
-}) {
-  const summaryLead =
-    manual.strengths[0] ?? `${name} 합 ${scale.raw}점 · 243+ ${entry.tier.label} (${entry.tier.stage}단계)`;
-  const cautionLead =
-    manual.cautions[0] ?? '긍정·부정 균형을 상담에서 함께 확인해 주십시오.';
-  const extraStrengths = manual.strengths.slice(1, 3);
-  const extraCautions = manual.cautions.slice(1, 3);
-
-  return (
-    <>
-      <ScaleNoteBlock title="결과 요약" tone="positive">
-        <ScaleNoteLine>
-          {scaleId} · 243+ {entry.tier.label} · {entry.tier.stage}단계 · 이고그램 합 {scale.raw}점
-        </ScaleNoteLine>
-        <ScaleNoteLine>
-          <RichEgogramText text={summaryLead} />
-        </ScaleNoteLine>
-        {extraStrengths.map((line) => (
-          <ScaleNoteLine key={line}>
-            <RichEgogramText text={line} />
-          </ScaleNoteLine>
-        ))}
-      </ScaleNoteBlock>
-      <ScaleNoteBlock title="주의 및 시사점" tone="negative">
-        <ScaleNoteLine>
-          <RichEgogramText text={cautionLead} />
-        </ScaleNoteLine>
-        {extraCautions.map((line) => (
-          <ScaleNoteLine key={line}>
-            <RichEgogramText text={line} />
-          </ScaleNoteLine>
-        ))}
-      </ScaleNoteBlock>
-    </>
-  );
-}
-
 export function EgoOkScaleResultCharts({
   scaleId,
   egogram,
@@ -784,22 +767,10 @@ export function EgoOkScalePoster({
 }) {
   const scale = report.egogram.find((s) => s.id === scaleId)!;
   const entry = report.pattern243Plus.byScale[scaleId];
-  const name = EGO_ENERGY_DISPLAY_NAMES[scaleId];
-  const band = plus243StageBand(entry.tier.stage);
   const peers = EGO_SCALE_PATTERN_ORDER.filter((id) => id !== scaleId).map((id) => ({
     id,
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
-  const stages = Object.fromEntries([
-    [scaleId, entry.tier.stage],
-    ...peers.map((p) => [p.id, p.stage]),
-  ]);
-  const manual = buildManualNineStageInsight(
-    scaleId,
-    scale.raw,
-    band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak',
-    stages,
-  );
   const overview = buildEgoScaleOverviewContent(scaleId, scale, entry, peers);
   return (
     <div ref={anchorRef} id={`ego-ok-scale-${scaleId}`}>
@@ -813,20 +784,20 @@ export function EgoOkScalePoster({
               title={block.title}
               tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
             >
-              {block.lines.map((line) => (
-                <ScaleNoteLine key={line}>
-                  <RichEgogramText text={line} />
-                </ScaleNoteLine>
-              ))}
+              {block.linkageCounsel ? (
+                <EgogramLinkageCounselList
+                  selfId={block.linkageCounsel.selfId}
+                  items={block.linkageCounsel.items}
+                />
+              ) : (
+                block.lines.map((line) => (
+                  <ScaleNoteLine key={line}>
+                    <RichEgogramText text={line} />
+                  </ScaleNoteLine>
+                ))
+              )}
             </ScaleNoteBlock>
           ))}
-          <ScaleOutcomeNarrative
-            scaleId={scaleId}
-            name={name}
-            scale={scale}
-            entry={entry}
-            manual={manual}
-          />
         </section>
       </div>
       </ReportInsightBlock>

@@ -308,12 +308,19 @@ export type EgogramLinkageRow = {
   ifSelfFallsCaution: boolean;
 };
 
+export type EgogramLinkageCounselItem = {
+  peerId: EgoScaleId;
+  /** 부정적으로 스며들 수 있는 영향 */
+  impact: string;
+  counsel: string;
+};
+
 export type EgoScaleOverviewBlock = {
   title: string;
   lines: string[];
-  linkage?: {
+  linkageCounsel?: {
     selfId: EgoScaleId;
-    rows: EgogramLinkageRow[];
+    items: EgogramLinkageCounselItem[];
   };
 };
 
@@ -523,6 +530,80 @@ function buildEgogramLinkageRows(
   return rows;
 }
 
+/** 연계 블록 — 자아(self)와 다른 4척도: 부정 영향 + 짧은 상담 주의 */
+export function buildEgogramLinkageCounselItems(
+  selfId: EgoScaleId,
+  selfStage: Plus243Stage,
+  peers: readonly EgoScalePeerStage[],
+): EgogramLinkageCounselItem[] {
+  return peers.map((peer) => {
+    const { impact, counsel } = linkageNegativeCounselPair(selfId, selfStage, peer.id, peer.stage);
+    return { peerId: peer.id, impact, counsel };
+  });
+}
+
+function linkageNegativeCounselPair(
+  selfId: EgoScaleId,
+  selfStage: Plus243Stage,
+  peerId: EgoScaleId,
+  peerStage: Plus243Stage,
+): { impact: string; counsel: string } {
+  const gap = Math.abs(selfStage - peerStage);
+  const selfTone = linkageTone(selfStage);
+  const peerTone = linkageTone(peerStage);
+  const higherId = selfStage >= peerStage ? selfId : peerId;
+  const lowerId = selfStage >= peerStage ? peerId : selfId;
+  const selfTrait = linkageStageTrait(selfId, selfStage);
+  const peerTrait = linkageStageTrait(peerId, peerStage);
+
+  const baseCounsel = `${selfId}와 ${peerId}가 만나는 장면 하나를 짚고, 각자 한 단계만 조율하는 실천을 정하십시오.`;
+
+  if (selfTone === 'negHigh' && peerTone === 'negHigh') {
+    return {
+      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 과잉 쪽이라 부정적 면이 맞물리기 쉽습니다. ${selfTrait} ${peerTrait}${
+        gap >= 2 ? ` 차이 ${gap}단계로 더 높은 ${higherId} 쪽이 대화를 누를 수 있습니다.` : ''
+      }`,
+      counsel: `먼저 ${higherId}의 말하기 강도를 한 단계만 낮추고, ${lowerId}가 말할 시간을 남기십시오.`,
+    };
+  }
+
+  if (selfTone === 'negLow' && peerTone === 'negLow') {
+    return {
+      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 부족이라 위축·회피가 겹치기 쉽습니다. ${bothDeficitRaisePriorityLine(selfId, peerId)}`,
+      counsel: '둘 중 한 자아만 이번 회기에서 한 단계 키우기로 정하고, 나머지는 다음에 이어가십시오.',
+    };
+  }
+
+  if (selfTone === 'negHigh' || peerTone === 'negHigh') {
+    const highId = selfTone === 'negHigh' ? selfId : peerId;
+    const otherId = highId === selfId ? peerId : selfId;
+    const otherStage = highId === selfId ? peerStage : selfStage;
+    const otherTone = highId === selfId ? peerTone : selfTone;
+    const pull = otherTone === 'pos' ? ` ${otherId}의 건설적 면이 ${LINKAGE_PULLED_NEG[otherId]} 쪽으로 밀릴 수 있습니다.` : ` ${otherId}는 이미 약한 편이라 ${highId}의 부정적 특성을 더 크게 받아들이기 쉽습니다.`;
+    return {
+      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — ${highId}의 과잉 부정 특성이 ${otherId}(${otherStage}단계)에 스며들기 쉽습니다.${pull}`,
+      counsel: `${highId}는 결론·비판 전에 한 박자 쉬고, ${otherId}의 기분·입장을 한 문장으로 확인하십시오.`,
+    };
+  }
+
+  if (selfTone === 'negLow' || peerTone === 'negLow') {
+    const lowId = selfTone === 'negLow' ? selfId : peerId;
+    const otherId = lowId === selfId ? peerId : selfId;
+    return {
+      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — ${lowId}가 부족 구간이라 ${otherId}의 영향을 받으면 ${LINKAGE_PULLED_NEG[lowId]}이 더 도드라질 수 있습니다. 차이 ${gap}단계.`,
+      counsel: `${lowId}를 한 단계만 키우는 작은 실천을 정한 뒤, ${otherId}는 무리하게 맞추지 않도록 거리두기를 연습하십시오.`,
+    };
+  }
+
+  return {
+    impact:
+      gap >= 2
+        ? `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 권장 구간이지만 ${higherId}가 ${gap}단계 높아, 갈등 때 ${lowerId} 쪽 ${LINKAGE_PULLED_NEG[lowerId]}이 눌릴 수 있습니다.`
+        : `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 권장 구간이나, 피로·스트레스 때 각자의 약한 부정 습관이 동시에 드러날 수 있습니다.`,
+    counsel: baseCounsel,
+  };
+}
+
 type PoleWatch = { high: string; low: string; even: string };
 
 const EGO_POLE_WATCH: Record<EgoScaleId, { pos: PoleWatch; neg: PoleWatch }> = {
@@ -658,42 +739,20 @@ export function buildEgoScaleOverviewContent(
   const polarityReadingTitle = `${scaleId}(긍정) · ${scaleId}(부정) 읽기`;
   const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => {
     if (b.title.startsWith('연계 이고그램')) {
-      return { title: b.title, lines: [] };
+      return {
+        title: b.title,
+        lines: [],
+        linkageCounsel: {
+          selfId: scaleId,
+          items: buildEgogramLinkageCounselItems(scaleId, entry.tier.stage, peers),
+        },
+      };
     }
     const lines = [...b.lines];
     if (b.title === polarityReadingTitle) {
       lines.push(describePolarityReadingClosingLine(scaleId, scale));
     }
     return { title: b.title, lines };
-  });
-
-  const sessionLines: string[] = [];
-  const seen = new Set<string>();
-
-  const band = plus243StageBand(entry.tier.stage);
-  const manualRole = band === 'normal' ? 'inRange' : band === 'deficit' ? 'low' : 'peak';
-  const stages: EgogramStageMap = {
-    [scaleId]: entry.tier.stage,
-    ...Object.fromEntries(peers.map((p) => [p.id, p.stage])),
-  };
-  const manual = buildManualNineStageInsight(scaleId, scale.raw, manualRole, stages);
-  const letter = entry.tier.letter;
-
-  pushUnique(
-    sessionLines,
-    seen,
-    `현재 ${entry.tier.stage}단계 - ${letter} · 합 ${scale.raw}점`,
-  );
-
-  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
-  pushUnique(sessionLines, seen, poleWatchLine(scaleId, 'pos', posPct, negPct));
-  pushUnique(sessionLines, seen, poleWatchLine(scaleId, 'neg', negPct, posPct));
-
-  pushUnique(sessionLines, seen, manualTraitLineForOverview(scaleId, manual));
-
-  blocks.push({
-    title: '이번 검사 · 눈여겨볼 포인트',
-    lines: sessionLines.slice(0, 8),
   });
 
   return { blocks };
