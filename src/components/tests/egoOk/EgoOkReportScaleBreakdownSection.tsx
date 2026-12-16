@@ -6,7 +6,6 @@ import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
-  plus243StageBand,
   plus243StageDigitColor,
   EGO_SCALE_PATTERN_ORDER,
   type Pattern243Plus,
