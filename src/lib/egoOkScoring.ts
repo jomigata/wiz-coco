@@ -4,6 +4,7 @@ import {
   EGO_OK_QUESTIONS,
 } from '@/data/egoOkQuestions';
 import { buildPattern243Plus, type Pattern243Plus } from '@/lib/egogram243Plus';
+import { matchBestPattern44Name, patternCodeFromNineStageLetters } from '@/lib/egoOkPattern44Match';
 import { classifyOkLifePosition } from '@/lib/egoOkOkLifePosition';
 import { computeEgoOkValidityProfile, type EgoOkValidityProfile } from '@/lib/egoOkValidity';
 import patternSource from '../../docs/internal-materials/ego-ok/patterns-243-reports.json';
@@ -368,14 +369,16 @@ export function computeEgoOkReport(
   const uOkDiff = uPlus - uMinus;
   const iOkDiff = iPlus - iMinus;
 
-  const patternCode = egogram.map((s) => s.threeLevel).join('');
+  const patternCode = patternCodeFromNineStageLetters(egogram);
   const bank = patternSource as {
     sectionLabels: Record<string, string>;
     items: Array<{ no?: number; code: string; basicPattern?: string; sections?: Record<string, string> }>;
     missingCodes?: string[];
   };
   const hit = bank.items.find((item) => item.code === patternCode);
-  const missing = !hit || (bank.missingCodes || []).includes(patternCode);
+  const pattern44Name = matchBestPattern44Name(egogram);
+  const basicPattern = pattern44Name || hit?.basicPattern || '';
+  const missing = !basicPattern && (!hit || (bank.missingCodes || []).includes(patternCode));
 
   const validity = computeEgoOkValidityProfile(answers);
   const percent =
@@ -413,7 +416,7 @@ export function computeEgoOkReport(
     patternCode,
     pattern243Plus,
     pattern243: {
-      basicPattern: hit?.basicPattern ?? '',
+      basicPattern,
       sections: hit?.sections ?? {},
       sectionLabels: bank.sectionLabels ?? {},
       missing,
