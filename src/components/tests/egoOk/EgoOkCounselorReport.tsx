@@ -425,16 +425,15 @@ function InterpretationArticles({
         );
         if (key === '6' && egogram) {
           return (
-            <article
-              key={key}
-              className="rounded-2xl border border-amber-200/35 bg-gradient-to-br from-amber-400/15 via-slate-950/50 to-indigo-950/70 p-4 ring-1 ring-amber-100/15"
-            >
-              <p className="text-[11px] font-semibold tracking-[0.16em] text-amber-100/80">종합 해석</p>
-              <h3 className="mt-1 text-lg font-semibold text-white">{label}</h3>
+            <article key={key} className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
+              <header className="border-b border-white/15 pb-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">종합 해석</p>
+                <h3 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">{label}</h3>
+              </header>
               <EgoOkPlus243CounselBriefPanel
                 egogram={egogram}
                 chart={
-                  <div className="flex w-[16.75rem] max-w-full shrink-0 flex-col items-center gap-2">
+                  <div className="flex w-full flex-col items-center gap-2">
                     <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
                     {pattern243Plus ? (
                       <Pattern243PlusCode

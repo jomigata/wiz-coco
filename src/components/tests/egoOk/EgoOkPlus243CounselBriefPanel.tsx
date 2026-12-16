@@ -9,24 +9,27 @@ import {
   type CounselTopic,
 } from '@/lib/egoOkPlus243CounselBrief';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
+import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 
+/** 타당도 탭 차트·판정과 동일 계열 (#34d399 · #facc15 · #ef4444) */
 function meterCellClass(stage: number, index: number): string {
   if (index >= stage) return 'bg-white/10';
-  if (stage <= 3) return 'bg-sky-400';
-  if (stage >= 7) return 'bg-amber-400';
+  if (stage <= 3) return 'bg-yellow-400';
+  if (stage >= 7) return 'bg-red-400';
   return 'bg-emerald-400';
 }
 
 function actionClass(action: CounselBriefAction): string {
-  if (action === 'raise-urgent' || action === 'raise') return 'text-sky-200';
-  if (action === 'lower' || action === 'lower-urgent') return 'text-amber-200';
-  return 'text-emerald-200';
+  if (action === 'raise-urgent' || action === 'lower-urgent') return egoOkValidityJudgmentAccentClass('invalid');
+  if (action === 'raise' || action === 'lower') return egoOkValidityJudgmentAccentClass('caution');
+  return egoOkValidityJudgmentAccentClass('normal');
 }
 
 function bandClass(bandLabel: string): string {
-  if (bandLabel === '권장') return 'text-emerald-300';
-  if (bandLabel === '부족' || bandLabel === '매우 낮음') return 'text-sky-300';
-  if (bandLabel === '과잉') return 'text-amber-300';
+  if (bandLabel === '권장') return egoOkValidityJudgmentAccentClass('normal');
+  if (bandLabel === '부족' || bandLabel === '매우 낮음') return egoOkValidityJudgmentAccentClass('caution');
+  if (bandLabel === '과잉') return egoOkValidityJudgmentAccentClass('invalid');
   return 'text-slate-200';
 }
 
@@ -38,14 +41,20 @@ function StageMeter({ stage }: { stage: number }) {
           <span key={index} className={`h-3 w-1.5 rounded-sm ${meterCellClass(stage, index)}`} />
         ))}
       </span>
-      <span className="tabular-nums font-semibold text-amber-200">{stage}</span>
+      <span
+        className={`tabular-nums font-semibold ${egoOkValidityJudgmentAccentClass(
+          stage <= 3 ? 'caution' : stage >= 7 ? 'invalid' : 'normal',
+        )}`}
+      >
+        {stage}
+      </span>
     </span>
   );
 }
 
 function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/15">
+    <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
         <thead>
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
@@ -59,7 +68,7 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
         <tbody>
           {rows.map((row, index) => (
             <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
-              <td className="whitespace-nowrap px-3 py-2 font-semibold text-sky-200">
+              <td className="whitespace-nowrap px-3 py-2 font-semibold text-slate-100">
                 {row.id}
                 <span className="ml-1 font-normal text-slate-400">{row.name}</span>
               </td>
@@ -86,19 +95,24 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
 function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
   const detail = [topic.evidence, topic.counsel].filter(Boolean).join(' ');
   return (
-    <li className="rounded-xl border border-white/15 bg-slate-950/40 px-3 py-3 sm:px-4">
-      <p className="text-sm font-semibold text-slate-100 sm:text-base">
-        <span className="mr-2 tabular-nums text-amber-200">{index + 1}</span>
-        <Plus243KeyText text={topic.title} />
-      </p>
-      {topic.label ? (
-        <p className="mt-1 text-xs font-semibold tracking-wide sm:text-sm">
-          <Plus243KeyText text={topic.label} />
+    <li className="flex flex-col gap-2 border-t border-white/10 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
+      <div className="flex min-w-[5.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/25 text-sm font-bold text-emerald-100 ring-1 ring-emerald-400/40">
+          {index + 1}
+        </span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-slate-100 sm:text-base">
+          <Plus243KeyText text={topic.title} />
         </p>
-      ) : null}
-      <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5">
-        <p className="text-[11px] font-semibold tracking-wide text-slate-300/90">상담 포인트</p>
-        <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-[15px]">
+        {topic.label ? (
+          <p className={`mt-1 text-xs font-semibold tracking-wide sm:text-sm ${egoOkValidityJudgmentAccentClass('caution')}`}>
+            <Plus243KeyText text={topic.label} />
+          </p>
+        ) : null}
+        <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+          <span className={`font-semibold ${egoOkValidityJudgmentAccentClass('normal')}`}>상담 포인트</span>
+          <span className="text-slate-500"> · </span>
           <Plus243KeyText text={detail} />
         </p>
       </div>
@@ -116,37 +130,47 @@ export default function EgoOkPlus243CounselBriefPanel({
   const brief = buildPlus243CounselBrief(egogram);
 
   return (
-    <div className="mt-3 space-y-5">
-      <div className="flex flex-col items-start gap-4 lg:flex-row">
-        {chart}
-        <div className="min-w-0 flex-1 space-y-2">
-          <h4 className="text-sm font-semibold text-amber-100 sm:text-base">한눈에 읽는 해석</h4>
-          <p className="rounded-xl border border-white/15 bg-slate-950/40 px-3 py-3 text-sm leading-relaxed text-slate-100 sm:text-base">
-            <Plus243KeyText text={brief.summary} />
-          </p>
+    <div className="space-y-3">
+      <ReportInsightBlock
+        tone="indigo"
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
+      >
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
+          {chart ? <div className="mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0">{chart}</div> : null}
+          <div className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/25 p-4">
+            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+              <Plus243KeyText text={brief.summary} />
+            </p>
+          </div>
         </div>
-      </div>
+      </ReportInsightBlock>
 
-      <section>
-        <h4 className="mb-2 text-sm font-semibold text-sky-100 sm:text-base">상담에 꼭 필요한 주제</h4>
-        <p className="mb-3 text-xs leading-relaxed text-slate-400 sm:text-sm">
+      <ReportInsightBlock
+        tone="sky"
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
+      >
+        <p className="mb-3 text-sm leading-relaxed text-slate-400 sm:text-base">
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
-        <ol className="space-y-3">
+        <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {brief.topics.map((topic, index) => (
             <TopicCard key={`${topic.title}-${topic.label}`} topic={topic} index={index} />
           ))}
         </ol>
-      </section>
+      </ReportInsightBlock>
 
-      <section>
-        <h4 className="mb-2 text-sm font-semibold text-emerald-200 sm:text-base">9단계 위치</h4>
+      <ReportInsightBlock
+        tone="emerald"
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">9단계 위치</span>}
+      >
         <ScaleTable rows={brief.scales} />
-      </section>
+      </ReportInsightBlock>
 
-      <section>
-        <h4 className="mb-2 text-sm font-semibold text-violet-200 sm:text-base">자아 사이 영향</h4>
-        <div className="overflow-x-auto rounded-xl border border-white/15">
+      <ReportInsightBlock
+        tone="indigo"
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">자아 사이 영향</span>}
+      >
+        <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
           <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
             <thead>
               <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
@@ -159,7 +183,7 @@ export default function EgoOkPlus243CounselBriefPanel({
             <tbody>
               {brief.pairs.map((row, index) => (
                 <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
-                  <td className="whitespace-nowrap px-3 py-2 font-semibold text-sky-200">
+                  <td className="whitespace-nowrap px-3 py-2 font-semibold text-slate-100">
                     <Plus243KeyText text={row.title} />
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 tabular-nums">
@@ -176,7 +200,7 @@ export default function EgoOkPlus243CounselBriefPanel({
             </tbody>
           </table>
         </div>
-      </section>
+      </ReportInsightBlock>
     </div>
   );
 }
