@@ -366,6 +366,8 @@ const TRAIT_LABEL_PLOT_GAP_PX = 6;
 const TRAIT_LABEL_PLOT_GAP_TOP = { paddingBottom: TRAIT_LABEL_PLOT_GAP_PX };
 const TRAIT_LABEL_PLOT_GAP_BOTTOM = { paddingTop: TRAIT_LABEL_PLOT_GAP_PX };
 const BOTTOM_TRAIT_TO_CODE_GAP = 'pt-2.5';
+/** 하단 footer(mb-5)와 맞춤 — 상단 척도명(비판적·과보호 등) 위 여백 */
+const TOP_TRAIT_LABEL_OUTER_GAP = 'pt-5';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
 
@@ -1291,7 +1293,11 @@ export default function EgoOkKtaaCompositeChart({
         </div>
       ) : null}
 
-      <KtaaPlotLabelColumns plotBox={plotBox} style={traitGapTop}>
+      <KtaaPlotLabelColumns
+        plotBox={plotBox}
+        style={traitGapTop}
+        className={compact ? undefined : TOP_TRAIT_LABEL_OUTER_GAP}
+      >
         {columns.map((col, index) => (
           <div
             key={col.id}
