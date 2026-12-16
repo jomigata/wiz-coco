@@ -26,7 +26,8 @@ function mockEgogram(rawById: Record<EgoScaleId, number>) {
 
 describe('pattern style rules from 243+ stages', () => {
   it('CP·NP both excess surfaces tension traits with pair gloss', () => {
-    const eg = mockEgogram({ CP: 38, NP: 35, A: 30, FC: 30, AC: 30 });
+    // CP·NP 모두 7단계 이상(과잉) — 35raw는 6단계(권장)라 쌍 규칙이 양가로만 잡힘
+    const eg = mockEgogram({ CP: 38, NP: 37, A: 30, FC: 30, AC: 30 });
     const scored = scorePatternStyleTraits(eg);
     const words = scored.map((t) => t.word);
     expect(words).toContain('우유부단');
