@@ -452,7 +452,7 @@ function EgogramLinkageRecommendedOrder({
   if (steps.length === 0) return null;
   return (
     <section className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/25 px-3 py-2">
-      <p className={`font-normal text-slate-300 ${SCALE_COPY_TEXT}`}>
+      <p className="text-xs font-normal leading-relaxed text-slate-300 sm:text-sm">
         <span className="text-amber-200/90">추천 상담 순서</span>
         <span className="mx-2 text-slate-500" aria-hidden>
           |
@@ -460,12 +460,12 @@ function EgogramLinkageRecommendedOrder({
         {steps.map((step, index) => (
           <span key={step.peerId}>
             {index > 0 ? (
-              <span className="mx-1.5 text-amber-500/80" aria-hidden>
+              <span className="mx-1.5 text-amber-500/70" aria-hidden>
                 →
               </span>
             ) : null}
-            <span className="text-amber-300">{linkageCounselOrderMarker(index)}</span>
-            <span className="ml-0.5 text-sky-200">
+            <span className="text-amber-300/95">{linkageCounselOrderMarker(index)}</span>
+            <span className="ml-0.5 text-sky-200/95">
               {selfId}↔{step.peerId}
             </span>
             <span className="text-slate-500"> · </span>
