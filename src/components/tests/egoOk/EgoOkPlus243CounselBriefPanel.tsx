@@ -13,6 +13,10 @@ import {
   type CounselTopic,
 } from '@/lib/egoOkPlus243CounselBrief';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import {
+  PLUS243_RECOMMENDED_STAGE_MAX,
+  PLUS243_RECOMMENDED_STAGE_MIN,
+} from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 
@@ -107,19 +111,52 @@ function HeroSideCard({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-function scaleListTextCompact(rows: CounselScaleRow[], tieWhenMultiple?: boolean): string {
-  if (!rows.length) return '—';
+/** CP / A — 7단계 · AC — 5단계 형식 (동일 단계면 슬래시 + 같음) */
+function formatEnergyLine(rows: CounselScaleRow[]): { text: string; tie: boolean } {
+  if (!rows.length) return { text: '—', tie: false };
   const stage = rows[0]!.stage;
   const sameStage = rows.every((row) => row.stage === stage);
   if (rows.length > 1 && sameStage) {
-    const ids = rows.map((row) => row.id).join(' · ');
-    const tie = tieWhenMultiple ? ' · 같음' : '';
-    return `${ids} ${stage}단계${tie}`;
+    const ids = rows.map((row) => row.id).join(' / ');
+    return { tie: true, text: `${ids} — ${stage}단계` };
   }
   if (rows.length === 1) {
-    return `${rows[0]!.id} ${stage}단계`;
+    return { tie: false, text: `${rows[0]!.id} — ${stage}단계` };
   }
-  return rows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
+  return {
+    tie: false,
+    text: rows.map((row) => `${row.id} — ${row.stage}단계`).join(' · '),
+  };
+}
+
+function RecommendedBandHint() {
+  return (
+    <p className="mb-2 text-[11px] font-medium leading-snug text-slate-400">
+      권장 구간 — {PLUS243_RECOMMENDED_STAGE_MIN}~{PLUS243_RECOMMENDED_STAGE_MAX}단계
+    </p>
+  );
+}
+
+function EnergyLineBlock({
+  label,
+  labelClass,
+  line,
+}: {
+  label: string;
+  labelClass: string;
+  line: { text: string; tie: boolean };
+}) {
+  return (
+    <div className="min-w-0">
+      {line.tie ? (
+        <p className="text-[11px] font-medium leading-none text-slate-500">· 같음</p>
+      ) : null}
+      <p className={`min-w-0 leading-snug ${line.tie ? 'mt-0.5' : ''}`}>
+        <span className={`font-semibold ${labelClass}`}>{label} </span>
+        <Plus243KeyText text={line.text} />
+      </p>
+    </div>
+  );
 }
 
 function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
@@ -133,6 +170,7 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
     const note = flatWeakNote?.replace(/^[^:]+:\s*/, '') ?? '';
     return (
       <HeroSideCard title={lowLabels.cardTitle}>
+        <RecommendedBandHint />
         <p className="text-slate-200">
           <span className="font-semibold text-emerald-300">5자아</span>{' '}
           <span className="tabular-nums font-semibold text-white">{groups.flatStage}단계</span>
@@ -149,20 +187,15 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
     );
   }
 
-  const peakText = scaleListTextCompact(groups.peaks, true);
-  const weakText = scaleListTextCompact(groups.weaks, true);
+  const peakLine = formatEnergyLine(groups.peaks);
+  const weakLine = formatEnergyLine(groups.weaks);
 
   return (
     <HeroSideCard title={lowLabels.cardTitle}>
-      <div className="flex flex-col gap-1.5">
-        <p className="min-w-0 leading-snug">
-          <span className="font-semibold text-emerald-300">주력 </span>
-          <Plus243KeyText text={peakText} />
-        </p>
-        <p className="min-w-0 leading-snug">
-          <span className="font-semibold text-sky-300">{lowLabels.lineLabel} </span>
-          <Plus243KeyText text={weakText} />
-        </p>
+      <RecommendedBandHint />
+      <div className="flex flex-col gap-2">
+        <EnergyLineBlock label="주력" labelClass="text-emerald-300" line={peakLine} />
+        <EnergyLineBlock label={lowLabels.lineLabel} labelClass="text-sky-300" line={weakLine} />
       </div>
     </HeroSideCard>
   );
