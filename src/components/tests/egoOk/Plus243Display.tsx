@@ -468,6 +468,112 @@ export function Plus243KeyText({
   );
 }
 
+/** 상담 필수 주제 — 타이틀·근거 줄·본문 각각 최소 토큰만 은은하게 강조 */
+const TOPIC_TITLE_TOKEN =
+  /(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|권장 구간을 유지하며 원하는 특성만 맞추기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형|규칙·책임\(CP\)|돌봄·격려\(NP\)|생각·판단\(A\)|표현·즐거움\(FC\)|배려·맞춤\(AC\)|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|성인 자아\(A\))/g;
+
+const TOPIC_LABEL_TOKEN =
+  /(CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|매우 낮음|부족|과잉|권장)/g;
+
+const TOPIC_BODY_TOKEN = /(「[^」]+」|한 단계|부족|과잉|매우 낮음|권장|유지|급선무)/g;
+
+const TOPIC_TRAIT_MUTED: Plus243KeyPalette = {
+  cp: '#f0a8b0',
+  np: '#6ee7b7',
+  a: '#93c5fd',
+  fc: '#fcd34d',
+  ac: '#c4b5fd',
+  stage: '#e2c97a',
+  ok: '#86efac',
+  low: '#93c5fd',
+  high: '#f0a8b0',
+};
+
+const TOPIC_ACTION_COLOR = '#bae6fd';
+const TOPIC_BODY_ACCENT = '#cbd5e1';
+
+const TOPIC_ACTION_PHRASE =
+  /^(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형)$/;
+
+function plus243TopicTitleTone(token: string): string | undefined {
+  if (TOPIC_ACTION_PHRASE.test(token)) return TOPIC_ACTION_COLOR;
+  if (token.startsWith('성인 자아')) return TOPIC_TRAIT_MUTED.a;
+  return plus243KeyTone(token, TOPIC_TRAIT_MUTED);
+}
+
+function plus243TopicLabelTone(token: string): string | undefined {
+  if (token === '부족' || token === '매우 낮음') return TOPIC_TRAIT_MUTED.low;
+  if (token === '과잉') return TOPIC_TRAIT_MUTED.high;
+  if (token === '권장') return TOPIC_TRAIT_MUTED.ok;
+  if (/^[0-9]+단계$/.test(token)) return TOPIC_TRAIT_MUTED.stage;
+  return plus243KeyTone(token, TOPIC_TRAIT_MUTED);
+}
+
+function plus243TopicBodyTone(token: string): string | undefined {
+  if (token.startsWith('「')) return undefined;
+  return TOPIC_BODY_ACCENT;
+}
+
+function renderTopicSpans(
+  text: string,
+  tokenRe: RegExp,
+  tone: (token: string) => string | undefined,
+  quoteClass?: string,
+) {
+  const parts = text.split(tokenRe);
+  return parts.map((part, index) => {
+    if (!part) return null;
+    if (quoteClass && part.startsWith('「')) {
+      return (
+        <span key={`${index}-q`} className={quoteClass}>
+          {part}
+        </span>
+      );
+    }
+    const color = tone(part);
+    return color ? (
+      <span key={`${index}-${part}`} className="font-semibold" style={{ color }}>
+        {part}
+      </span>
+    ) : (
+      <span key={`${index}-${part}`}>{part}</span>
+    );
+  });
+}
+
+export function Plus243CounselTopicText({
+  variant,
+  text,
+}: {
+  variant: 'title' | 'label' | 'body';
+  text: string;
+}) {
+  const quoteClass =
+    'rounded bg-white/10 px-1 py-px text-slate-200 ring-1 ring-white/10';
+  if (variant === 'title') {
+    return <>{renderTopicSpans(text, TOPIC_TITLE_TOKEN, plus243TopicTitleTone)}</>;
+  }
+  if (variant === 'label') {
+    return <>{renderTopicSpans(text, TOPIC_LABEL_TOKEN, plus243TopicLabelTone)}</>;
+  }
+  const withQuotes = text.split(/(「[^」]+」)/g);
+  return (
+    <>
+      {withQuotes.map((chunk, index) =>
+        chunk.startsWith('「') ? (
+          <span key={`q-${index}`} className={quoteClass}>
+            {chunk}
+          </span>
+        ) : chunk ? (
+          <span key={`b-${index}`}>
+            {renderTopicSpans(chunk, TOPIC_BODY_TOKEN, plus243TopicBodyTone)}
+          </span>
+        ) : null,
+      )}
+    </>
+  );
+}
+
 /** 상담 문장 — 「질문」은 배지로, 나머지는 핵심 단어 색상 */
 export function Plus243CounselText({
   text,

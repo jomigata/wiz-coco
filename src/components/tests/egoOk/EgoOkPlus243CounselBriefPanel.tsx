@@ -12,7 +12,7 @@ import {
   type CounselScaleRow,
   type CounselTopic,
 } from '@/lib/egoOkPlus243CounselBrief';
-import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import { Plus243CounselTopicText, Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   PLUS243_RECOMMENDED_STAGE_MAX,
   PLUS243_RECOMMENDED_STAGE_MIN,
@@ -244,29 +244,50 @@ function ChartHeroSummaryColumn({
   );
 }
 
+function counselTopicIsPriority(topic: CounselTopic): boolean {
+  const hay = `${topic.label} ${topic.title} ${topic.evidence}`;
+  return /매우 낮음|과잉/.test(hay);
+}
+
 function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
-  const detail = [topic.evidence, topic.counsel].filter(Boolean).join(' ');
+  const priority = counselTopicIsPriority(topic);
+  const numberClass = priority
+    ? 'bg-rose-500/20 text-rose-50 ring-rose-400/35'
+    : 'bg-white/10 text-slate-100 ring-white/15';
+  const rowClass = priority ? 'bg-rose-950/15' : '';
+
   return (
-    <li className="flex flex-col gap-2 border-t border-white/10 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
+    <li
+      className={`flex flex-col gap-2 border-t border-white/10 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-4 sm:px-4 ${rowClass}`}
+    >
       <div className="flex min-w-[5.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/25 text-sm font-bold text-emerald-100 ring-1 ring-emerald-400/40">
+        <span
+          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${numberClass}`}
+        >
           {index + 1}
         </span>
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-slate-100 sm:text-base">
-          <Plus243KeyText text={topic.title} />
+          <Plus243CounselTopicText variant="title" text={topic.title} />
         </p>
         {topic.label ? (
-          <p className={`mt-1 text-xs font-semibold tracking-wide sm:text-sm ${egoOkValidityJudgmentAccentClass('caution')}`}>
-            <Plus243KeyText text={topic.label} />
+          <p className="mt-1 text-xs font-medium tracking-wide text-slate-400 sm:text-sm">
+            <Plus243CounselTopicText variant="label" text={topic.label} />
           </p>
         ) : null}
-        <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
-          <span className={`font-semibold ${egoOkValidityJudgmentAccentClass('normal')}`}>상담 포인트</span>
-          <span className="text-slate-500"> · </span>
-          <Plus243KeyText text={detail} />
-        </p>
+        {topic.evidence ? (
+          <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+            <Plus243CounselTopicText variant="body" text={topic.evidence} />
+          </p>
+        ) : null}
+        {topic.counsel ? (
+          <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+            <span className="text-[11px] font-semibold tracking-wide text-slate-500">상담 포인트</span>
+            <span className="text-slate-600"> · </span>
+            <Plus243CounselTopicText variant="body" text={topic.counsel} />
+          </p>
+        ) : null}
       </div>
     </li>
   );
