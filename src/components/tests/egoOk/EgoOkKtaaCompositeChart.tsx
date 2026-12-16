@@ -351,13 +351,15 @@ const Y_TICKS_COMPACT = [0, 10, 20, 30, 40, 50];
 
 const COLUMN_ORDER = ['CP', 'NP', 'A', 'FC', 'AC'] as const;
 
-const Y_AXIS_WIDTH = 32;
+const Y_AXIS_WIDTH = 30;
 /** 플롯 상·하 대칭 (이고 합계 라벨·척도명 간격) */
 const CHART_EDGE_MARGIN = 8;
+/** Y축 눈금 열 + 오른쪽 여백을 비슷하게 */
+const CHART_SIDE_GUTTER = 32;
 const CHART_MARGIN = {
   top: CHART_EDGE_MARGIN,
-  right: 8,
-  left: Y_AXIS_WIDTH,
+  right: CHART_SIDE_GUTTER,
+  left: CHART_EDGE_MARGIN,
   bottom: CHART_EDGE_MARGIN,
 };
 
@@ -391,7 +393,8 @@ function KtaaPlotLabelColumns({
   style?: CSSProperties;
 }) {
   const fallbackLeft = CHART_MARGIN.left + Y_AXIS_WIDTH;
-  const fallbackWidth = `calc(100% - ${fallbackLeft + CHART_MARGIN.right}px)`;
+  const fallbackRight = CHART_MARGIN.right;
+  const fallbackWidth = `calc(100% - ${fallbackLeft + fallbackRight}px)`;
   const gridStyle = plotBox
     ? { marginLeft: plotBox.left, width: plotBox.width }
     : { marginLeft: fallbackLeft, width: fallbackWidth };
@@ -1227,7 +1230,7 @@ export default function EgoOkKtaaCompositeChart({
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
   const chartMargin = compact
-    ? { top: 4, right: 4, left: yAxisWidth, bottom: 4 }
+    ? { top: 4, right: 20, left: 4, bottom: 4 }
     : CHART_MARGIN;
   const barSize = compact ? 20 : 52;
   const yTicks = compact ? Y_TICKS_COMPACT : Y_TICKS;
