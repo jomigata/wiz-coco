@@ -15,6 +15,7 @@ import {
 } from '@/components/tests/egoOk/Plus243Display';
 import { formatPlain243PatternCaption } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
+  LABEL_PLUS243_PATTERN,
   plus243RecommendedRawRange,
   type Pattern243Plus,
   type Plus243Tier,
@@ -288,7 +289,7 @@ function CompositeChartRecommendedLegend({
         <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
           ▸
         </span>
-        <span className={sentenceTitle}>243+ (플러스) 패턴</span>
+        <span className={sentenceTitle}>{LABEL_PLUS243_PATTERN}</span>
         <span className={colon}>:</span>
         {pattern243Plus ? (
           <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
@@ -321,7 +322,7 @@ function CompositeChartRecommendedLegend({
           aria-hidden
         />
         <span className={`inline-flex flex-wrap items-baseline gap-x-1 gap-y-1 ${sentenceBody}`}>
-          <span>점선은 243+ 패턴의 권장구간</span>
+          <span>점선은 {LABEL_PLUS243_PATTERN}의 권장구간</span>
           <span
             className={`inline-flex items-baseline gap-x-0.5 ${PLUS243_CODE_LETTER_GAP_CLASS}`}
             aria-label={`B 마이너스부터 B 플러스까지 ${PLUS243_RECOMMENDED_Y.min}에서 ${PLUS243_RECOMMENDED_Y.max}`}

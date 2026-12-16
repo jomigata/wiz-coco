@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { Pattern243Plus } from '@/lib/egogram243Plus';
 import { buildPlus243CounselPage, type CounselPageTopic } from '@/lib/egoOkPlus243CounselPage';
+import { LABEL_PLUS243_PATTERN_EVAL } from '@/lib/egogram243Plus';
 import {
   Plus243CounselText,
   Plus243CounselTopicText,
@@ -91,7 +92,9 @@ export default function EgoOkPlus243CounselPagePanel({
     <div className="space-y-6">
       <section className="rounded-2xl border border-amber-200/30 bg-gradient-to-br from-amber-400/10 via-slate-950/60 to-indigo-950/50 p-4 ring-1 ring-amber-100/10 sm:p-5">
         <p className="text-[11px] font-semibold tracking-[0.18em] text-amber-100/80">패턴 요약</p>
-        <h3 className="mt-1 text-lg font-semibold text-white sm:text-xl">243+ 패턴 종합 평가 · {page.formLabel}</h3>
+        <h3 className="mt-1 text-lg font-semibold text-white sm:text-xl">
+          {LABEL_PLUS243_PATTERN_EVAL} · {page.formLabel}
+        </h3>
         <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center">
           <div className="flex w-full shrink-0 flex-col items-center gap-2.5 lg:w-auto">
             <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />

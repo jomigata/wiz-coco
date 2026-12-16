@@ -4,6 +4,10 @@
  */
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
+/** 화면 고정 — 「243+ 패턴」 표기 (KTAA 범례 등) */
+export const LABEL_PLUS243_PATTERN = '243+ (플러스) 패턴';
+export const LABEL_PLUS243_PATTERN_EVAL = `${LABEL_PLUS243_PATTERN} 종합 평가`;
+
 export type Plus243Letter = 'A' | 'B' | 'C';
 export type Plus243Degree = 1 | 2 | 3;
 /** 1=가장 낮음(C1) … 9=가장 높음(A9) */

@@ -90,7 +90,11 @@ import {
 } from '@/components/tests/egoOk/Plus243Display';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
-import { pattern243ThreeLevelCode } from '@/lib/egogram243Plus';
+import {
+  LABEL_PLUS243_PATTERN,
+  LABEL_PLUS243_PATTERN_EVAL,
+  pattern243ThreeLevelCode,
+} from '@/lib/egogram243Plus';
 
 const THREE_LEVEL_STYLE: Record<string, string> = {
   A: 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/40',
@@ -168,7 +172,7 @@ function Plus243ScaleResultTitle({
         검사 결과
       </span>
       <span className="mt-1 block text-sm font-medium leading-relaxed text-slate-200 sm:text-base">
-        243+ 패턴{' '}
+        {LABEL_PLUS243_PATTERN}{' '}
         <span className="font-bold text-sky-300/95">{entry.tier.label}</span>
         <span className="text-slate-500"> · </span>
         <span className="font-bold tabular-nums text-sky-300/95">{entry.tier.stage}단계</span>
@@ -1654,7 +1658,7 @@ export default function EgoOkCounselorReport({
         id: 'plus243',
         label: '종합 해석',
         short: '종합',
-        description: '243+ 패턴 종합 평가',
+        description: LABEL_PLUS243_PATTERN_EVAL,
         panel: (
           <SectionCard compact title="종합 해석">
             <InterpretationArticles
@@ -1715,7 +1719,7 @@ export default function EgoOkCounselorReport({
           <SectionCard
             compact
             title="이고그램 특징"
-            subtitle="243·243+ 패턴과 긍·부 비교. 자아별 블록은 4~8 분석 탭 하단에 있습니다."
+            subtitle={`243패턴·${LABEL_PLUS243_PATTERN}과 긍·부 비교. 자아별 블록은 4~8 분석 탭 하단에 있습니다.`}
           >
             <EgoOkReportScaleBreakdownSection report={report} embedded />
           </SectionCard>

@@ -1,6 +1,7 @@
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import { normalizeEgoOkGender } from '@/lib/egoOkScoring';
 import {
+  LABEL_PLUS243_PATTERN_EVAL,
   formatCurrentStageLeadIn,
   isPlus243RecommendedStage,
   plus243TierToAscii,
@@ -28,7 +29,7 @@ const SECTION_LABELS: Record<string, string> = {
   '3': '성인 자아 (A)',
   '4': 'FC (자유로운 아이)',
   '5': 'AC (순응하는 아이)',
-  '6': '243+ 패턴 종합 평가',
+  '6': LABEL_PLUS243_PATTERN_EVAL,
 };
 
 function pickTiedExtremeScales(scales: EgoOkScaleScore[], mode: 'max' | 'min'): EgoOkScaleScore[] {
