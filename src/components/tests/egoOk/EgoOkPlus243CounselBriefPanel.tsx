@@ -106,11 +106,19 @@ function HeroSideCard({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-function scaleListText(rows: CounselScaleRow[], tieLabel?: '높이' | '낮이'): string {
+function scaleListTextCompact(rows: CounselScaleRow[], tieWhenMultiple?: boolean): string {
   if (!rows.length) return '—';
-  const body = rows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
-  if (!tieLabel) return body;
-  return `${body} (같은 ${tieLabel})`;
+  const stage = rows[0]!.stage;
+  const sameStage = rows.every((row) => row.stage === stage);
+  if (rows.length > 1 && sameStage) {
+    const ids = rows.map((row) => row.id).join(' · ');
+    const tie = tieWhenMultiple ? ' · 같음' : '';
+    return `${ids} ${stage}단계${tie}`;
+  }
+  if (rows.length === 1) {
+    return `${rows[0]!.id} ${stage}단계`;
+  }
+  return rows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
 }
 
 function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
@@ -137,12 +145,12 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
     );
   }
 
-  const peakText = scaleListText(groups.peaks, groups.peaks.length > 1 ? '높이' : undefined);
-  const weakText = scaleListText(groups.weaks, groups.weaks.length > 1 ? '낮이' : undefined);
+  const peakText = scaleListTextCompact(groups.peaks, true);
+  const weakText = scaleListTextCompact(groups.weaks, true);
 
   return (
     <HeroSideCard title="주력 · 취약 에너지">
-      <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
+      <div className="flex flex-col gap-1.5">
         <p className="min-w-0 leading-snug">
           <span className="font-semibold text-emerald-300">주력 </span>
           <Plus243KeyText text={peakText} />
