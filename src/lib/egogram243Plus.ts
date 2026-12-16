@@ -149,6 +149,14 @@ export function plus243DisplayAscii(entry: Plus243ScaleEntry): string {
   return plus243TierToAscii(entry.tier);
 }
 
+/** KTAA 하단 괄호 — 성별 3단계(243패턴) CP→AC 연속 A/B/C */
+export function pattern243ThreeLevelCode(egogram: readonly EgoOkScaleScore[]): string {
+  return EGO_SCALE_PATTERN_ORDER.map((id) => {
+    const scale = egogram.find((s) => s.id === id);
+    return scale?.threeLevel ?? 'B';
+  }).join('');
+}
+
 export function buildPattern243Plus(egogram: EgoOkScaleScore[]): Pattern243Plus {
   const byId = Object.fromEntries(egogram.map((s) => [s.id, s])) as Record<EgoScaleId, EgoOkScaleScore>;
   const byScale = {} as Record<EgoScaleId, Plus243ScaleEntry>;

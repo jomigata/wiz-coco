@@ -13,6 +13,7 @@ import {
   PLUS243_CODE_LETTER_GAP_CLASS,
   Plus243LetterStageGlyph,
 } from '@/components/tests/egoOk/Plus243Display';
+import { formatPlain243PatternCaption } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   plus243RecommendedRawRange,
   type Pattern243Plus,
@@ -252,10 +253,13 @@ function CompositeChartRecommendedLegend({
   theme,
   tone,
   pattern243Plus,
+  pattern243Code = '',
 }: {
   theme: KtaaChartTheme;
   tone: KtaaChartTone;
   pattern243Plus?: Pattern243Plus;
+  /** 243패턴(3단계 A/B/C) — 243+ 뒤 괄호 표기 */
+  pattern243Code?: string;
 }) {
   const dark = tone === 'dark';
   const row = 'flex flex-wrap items-center gap-x-2.5 gap-y-1';
@@ -275,6 +279,9 @@ function CompositeChartRecommendedLegend({
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
+  const plain243Caption = dark
+    ? 'text-[11px] font-normal tracking-wide text-slate-500'
+    : 'text-[11px] font-normal tracking-wide text-slate-500';
   return (
     <div className={`space-y-2.5 ${theme.legendMuted}`}>
       <p className={row}>
@@ -284,16 +291,21 @@ function CompositeChartRecommendedLegend({
         <span className={sentenceTitle}>243+ (플러스) 패턴</span>
         <span className={colon}>:</span>
         {pattern243Plus ? (
-          <span className={plusValueWrap}>
-            <Pattern243PlusCode
-              plus={pattern243Plus}
-              exponentSize="sm"
-              colorLetterByStage
-              letterClassName={plusLetter}
-              exponentOnDarkPanel={dark}
-              letterAlign="center"
-              className="translate-y-0.5"
-            />
+          <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span className={plusValueWrap}>
+              <Pattern243PlusCode
+                plus={pattern243Plus}
+                exponentSize="sm"
+                colorLetterByStage
+                letterClassName={plusLetter}
+                exponentOnDarkPanel={dark}
+                letterAlign="center"
+                className="translate-y-0.5"
+              />
+            </span>
+            {pattern243Code.trim() ? (
+              <span className={plain243Caption}>{formatPlain243PatternCaption(pattern243Code)}</span>
+            ) : null}
           </span>
         ) : (
           <span className={colon}>—</span>
@@ -1207,6 +1219,7 @@ export default function EgoOkKtaaCompositeChart({
   compact = false,
   tone,
   pattern243Plus,
+  pattern243Code,
   showHeader = true,
 }: {
   columns: EgoOkCompositeColumn[];
@@ -1218,6 +1231,8 @@ export default function EgoOkKtaaCompositeChart({
   tone?: KtaaChartTone;
   /** 분홍 점선 안내 앞에 표시할 243+ 유형 */
   pattern243Plus?: Pattern243Plus;
+  /** 243패턴(3단계) — 243+ 옆 괄호 */
+  pattern243Code?: string;
   /** 상단 KTAA 제목 영역 (탭 헤더와 겹치면 false) */
   showHeader?: boolean;
 }) {
@@ -1388,7 +1403,12 @@ export default function EgoOkKtaaCompositeChart({
 
       {!compact ? (
       <div className={theme.footer}>
-        <CompositeChartRecommendedLegend theme={theme} tone={chartTone} pattern243Plus={pattern243Plus} />
+        <CompositeChartRecommendedLegend
+          theme={theme}
+          tone={chartTone}
+          pattern243Plus={pattern243Plus}
+          pattern243Code={pattern243Code}
+        />
       </div>
       ) : null}
     </div>

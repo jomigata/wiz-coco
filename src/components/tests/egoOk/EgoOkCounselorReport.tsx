@@ -90,6 +90,7 @@ import {
 } from '@/components/tests/egoOk/Plus243Display';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
+import { pattern243ThreeLevelCode } from '@/lib/egogram243Plus';
 
 const THREE_LEVEL_STYLE: Record<string, string> = {
   A: 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/40',
@@ -1643,6 +1644,7 @@ export default function EgoOkCounselorReport({
                 tone="dark"
                 showHeader={false}
                 pattern243Plus={report.pattern243Plus}
+                pattern243Code={pattern243ThreeLevelCode(report.egogram)}
               />
             </ReportInsightBlock>
           </article>
