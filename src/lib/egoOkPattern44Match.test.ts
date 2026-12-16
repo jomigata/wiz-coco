@@ -1,5 +1,7 @@
 import {
   buildNineStageScaleProfile,
+  formatEgogramPlus243LabelChain,
+  matchBestPattern44,
   matchBestPattern44Name,
   patternCodeFromNineStageLetters,
 } from '@/lib/egoOkPattern44Match';
@@ -45,5 +47,13 @@ describe('egoOkPattern44Match (9-stage ABC)', () => {
     const eg = mockEgogram({ CP: 12, NP: 12, A: 12, FC: 12, AC: 12 });
     const name = matchBestPattern44Name(eg);
     expect(name).toContain('원시인형');
+  });
+
+  it('does not label B·B+·B·C+·B profile as 올B형', () => {
+    const eg = mockEgogram({ CP: 34, NP: 35, A: 30, FC: 21, AC: 30 });
+    expect(formatEgogramPlus243LabelChain(eg)).toBe('B+·B+·B·C+·B');
+    const matched = matchBestPattern44(eg);
+    expect(matched.name).not.toMatch(/올B형/);
+    expect(matched.confident ? matched.name : '').not.toMatch(/중용형.*올B/);
   });
 });

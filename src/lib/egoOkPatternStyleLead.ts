@@ -1,5 +1,10 @@
 ﻿import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { CounselScaleRow } from '@/lib/egoOkPlus243CounselBrief';
+import {
+  buildNineStageScaleProfile,
+  formatEgogramPlus243LabelChain,
+} from '@/lib/egoOkPattern44Match';
+import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import { resolveEgogramFormLabel } from '@/lib/egoOkFormPattern';
 import {
@@ -392,6 +397,17 @@ export function buildPatternFormTypeOpening(
 ): string {
   const name = resolvePatternFormDisplayName(egogram, basicPattern);
   if (!name) return '';
+  const chain = formatEgogramPlus243LabelChain(egogram);
+  if (name.includes('에 해당')) {
+    return `전체적으로 ${chain}에 해당하는 형태의 사람입니다.`;
+  }
+  if (/올[ABC]형/.test(name)) {
+    const profile = buildNineStageScaleProfile(egogram);
+    const bands = new Set(EGO_SCALE_PATTERN_ORDER.map((id) => profile.letters[id]));
+    if (bands.size > 1) {
+      return `전체적으로 ${chain}에 해당하는 형태의 사람입니다.`;
+    }
+  }
   return `전체적으로 ${name} 형태의 사람입니다.`;
 }
 

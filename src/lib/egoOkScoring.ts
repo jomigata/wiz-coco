@@ -4,7 +4,11 @@ import {
   EGO_OK_QUESTIONS,
 } from '@/data/egoOkQuestions';
 import { buildPattern243Plus, type Pattern243Plus } from '@/lib/egogram243Plus';
-import { matchBestPattern44Name, patternCodeFromNineStageLetters } from '@/lib/egoOkPattern44Match';
+import {
+  matchBestPattern44,
+  patternCodeFromNineStageLetters,
+  resolveReportBasicPatternName,
+} from '@/lib/egoOkPattern44Match';
 import { classifyOkLifePosition } from '@/lib/egoOkOkLifePosition';
 import { computeEgoOkValidityProfile, type EgoOkValidityProfile } from '@/lib/egoOkValidity';
 import patternSource from '../../docs/internal-materials/ego-ok/patterns-243-reports.json';
@@ -376,9 +380,10 @@ export function computeEgoOkReport(
     missingCodes?: string[];
   };
   const hit = bank.items.find((item) => item.code === patternCode);
-  const pattern44Name = matchBestPattern44Name(egogram);
-  const basicPattern = pattern44Name || hit?.basicPattern || '';
-  const missing = !basicPattern && (!hit || (bank.missingCodes || []).includes(patternCode));
+  const basicPattern = resolveReportBasicPatternName(egogram, hit?.basicPattern ?? '');
+  const pattern44 = matchBestPattern44(egogram);
+  const missing =
+    !pattern44.confident && !hit?.basicPattern?.trim() && (!hit || (bank.missingCodes || []).includes(patternCode));
 
   const validity = computeEgoOkValidityProfile(answers);
   const percent =
