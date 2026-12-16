@@ -339,44 +339,106 @@ export const EGO_PATTERN_STYLE_WORD_LEXICON = [
   '개인',
 ] as const;
 
-const CONTOUR_PHRASES: Record<string, readonly string[]> = {
-  M: ['명랑·판단적인', '낙관적이고 이성적인', '해맑고 조율하는', '밝고 계획적인'],
-  N: ['우유부단하고 신중한', '규범과 돌봄이 큰', '양가적이고 따뜻한', '신중하고 배려하는'],
-  'inverted-N': ['추진력 있고 감정적인', '자유롭고 주도적인', '하이파워·표현형의', '적극적이고 즉흥적인'],
-  V: ['양끝이 살아 있는', '다재다능하고 역동적인', '넓고 개방적인', '활기·맞춤이 함께 있는'],
-  역V형: ['산형·판단 중심의', '담담하고 냉정한', '이성만 도드라진', '조용히 정리하는'],
-  flat: ['평탄하고 고른', '균형 잡힌', '치우침 적은', '담담하고 안정적인'],
-  mixed: ['복합적이고 입체적인', '여러 색이 섞인', '단정하기 어려운', '다층적인'],
+/** 스타일 한 단어 + 근거 이고그램(CP·NP·A·FC·AC·곡선 등) */
+export type PatternStyleTraitHit = {
+  word: string;
+  sources: string[];
+  weight: number;
 };
 
-const SCALE_PEAK_PHRASES: Record<EgoScaleId, readonly string[]> = {
-  CP: ['까칠·원칙적인', '엄격하고 잔소리기 쉬운', '규율과 통제가 큰', '비판적이고 단호한'],
-  NP: ['따뜻·돌봄형의', '다정하고 헌신적인', '호인·배려형의', '포근하고 격려하는'],
-  A: ['냉정·이성적인', '판단과 계획형의', '컴퓨터형에 가까운', '차분하고 분석적인'],
-  FC: ['자유·즉흥적인', '발랄하고 표현적인', '창의·모험형의', '유쾌하고 개방적인'],
-  AC: ['순응·맞춤형의', '겸손하고 협조적인', '착하고 경청하는', '내성·배려형의'],
+type TraitScoreMap = Map<string, PatternStyleTraitHit>;
+
+const FORM_TRAITS: Record<string, readonly { word: string; weight: number }[]> = {
+  잔소리형: [
+    { word: '까칠', weight: 5 },
+    { word: '잔소리', weight: 6 },
+    { word: '엄격', weight: 4 },
+  ],
+  'CP 주도형': [
+    { word: '엄격', weight: 4 },
+    { word: '까칠', weight: 3 },
+  ],
+  호인형: [{ word: '따뜻', weight: 5 }],
+  'NP 주도형': [
+    { word: '따뜻', weight: 5 },
+    { word: '돌봄', weight: 4 },
+  ],
+  컴퓨터형: [
+    { word: '냉정', weight: 5 },
+    { word: '이성적', weight: 4 },
+  ],
+  'A 주도형': [
+    { word: '판단적', weight: 5 },
+    { word: '냉정', weight: 3 },
+  ],
+  자유분방형: [
+    { word: '자유', weight: 5 },
+    { word: '즉흥', weight: 4 },
+  ],
+  'FC 주도형': [
+    { word: '발랄', weight: 4 },
+    { word: '자유', weight: 4 },
+  ],
+  자기비하형: [
+    { word: '순응', weight: 5 },
+    { word: '겸손', weight: 4 },
+  ],
+  'AC 주도형': [{ word: '맞춤', weight: 5 }],
 };
 
-const FORM_LABEL_PHRASES: Record<string, readonly string[]> = {
-  잔소리형: ['까칠·잔소리기 쉬운', '엄격하고 통제적인', '규율이 앞서는'],
-  'CP 주도형': ['원칙·책임이 앞서는', '까칠하고 단호한'],
-  호인형: ['따뜻하고 헌신적인', '돌봄이 앞서는'],
-  'NP 주도형': ['다정·호인형의', '배려가 큰'],
-  컴퓨터형: ['냉정·이성적인', '판단이 앞서는'],
-  'A 주도형': ['계획·분석형의', '냉철한'],
-  자유분방형: ['자유롭고 즉흥적인', '발랄·표현형의'],
-  'FC 주도형': ['유쾌하고 개방적인'],
-  자기비하형: ['자기비하·순응적인', '겸손하고 위축되기 쉬운'],
-  'AC 주도형': ['맞춤·협조형의'],
-  염세형: ['염세·우울하기 쉬운', '억압·긴장이 큰'],
-  '명랑 낙관형': ['명랑·낙관적인', '밝고 유연한'],
-  '우유 부단형': ['우유부단·신중한', '양가적인'],
-  '하이 파워형': ['주도·추진형의', '감정 표현이 큰'],
-  느슨한형: ['느슨하고 여유로운', '규율이 약한'],
-  냉정한형: ['냉담·거리두는', '돌봄이 적은'],
-  '현실 무시형': ['몽상·즉흥적인', '현실 감각이 약한'],
-  자폐자형: ['위축·폐쇄적인', '표현이 적은'],
-  제멋대로형: ['제멋대로·자기중심적인', '협조가 약한'],
+const PEAK_TRAITS: Record<EgoScaleId, readonly { word: string; weight: number }[]> = {
+  CP: [
+    { word: '까칠', weight: 2 },
+    { word: '엄격', weight: 2 },
+  ],
+  NP: [
+    { word: '따뜻', weight: 2 },
+    { word: '돌봄', weight: 2 },
+  ],
+  A: [
+    { word: '냉정', weight: 2 },
+    { word: '판단적', weight: 2 },
+  ],
+  FC: [
+    { word: '자유', weight: 2 },
+    { word: '즉흥', weight: 2 },
+  ],
+  AC: [
+    { word: '순응', weight: 2 },
+    { word: '겸손', weight: 2 },
+  ],
+};
+
+const EXCESS_TRAITS: Record<EgoScaleId, readonly { word: string; weight: number }[]> = {
+  CP: [
+    { word: '까칠', weight: 4 },
+    { word: '엄격', weight: 3 },
+    { word: '통제', weight: 3 },
+  ],
+  NP: [
+    { word: '돌봄', weight: 3 },
+    { word: '간섭', weight: 3 },
+  ],
+  A: [{ word: '판단적', weight: 3 }],
+  FC: [
+    { word: '즉흥', weight: 3 },
+    { word: '충동', weight: 3 },
+  ],
+  AC: [
+    { word: '순응', weight: 3 },
+    { word: '자기비하', weight: 4 },
+  ],
+};
+
+const DEFICIT_TRAITS: Record<EgoScaleId, readonly { word: string; weight: number }[]> = {
+  CP: [{ word: '느슨', weight: 3 }],
+  NP: [{ word: '냉담', weight: 4 }],
+  A: [{ word: '우유부단', weight: 2 }],
+  FC: [
+    { word: '위축', weight: 3 },
+    { word: '닫힘', weight: 2 },
+  ],
+  AC: [{ word: '고집', weight: 2 }],
 };
 
 function stageOf(egogram: EgoOkScaleScore[], id: EgoScaleId): number {
@@ -384,88 +446,204 @@ function stageOf(egogram: EgoOkScaleScore[], id: EgoScaleId): number {
   return rawScoreToPlus243Tier(raw).stage;
 }
 
-function scorePhrase(
-  phrase: string,
-  weight: number,
-  scores: Map<string, number>,
-): void {
-  scores.set(phrase, (scores.get(phrase) ?? 0) + weight);
+function egoBandSource(id: EgoScaleId, band: 'excess' | 'deficit'): string {
+  return band === 'excess' ? `${id} 과잉` : `${id} 결핍`;
 }
 
-function pickTopPhrase(scores: Map<string, number>, fallback: string): string {
-  const sorted = Array.from(scores.entries()).sort((a, b) => b[1] - a[1]);
-  return sorted[0]?.[0] ?? fallback;
+function bumpTrait(map: TraitScoreMap, word: string, source: string, weight: number): void {
+  if (weight <= 0) return;
+  const hit = map.get(word);
+  if (hit) {
+    hit.weight += weight;
+    if (!hit.sources.includes(source)) hit.sources.push(source);
+  } else {
+    map.set(word, { word, sources: [source], weight });
+  }
 }
 
-/**
- * 그래프·243+·형태명을 모아 스타일 한 줄 도입 문장 생성.
- * 예: "전체적으로 명랑·판단적인 스타일의 사람입니다."
- */
-export function buildPatternStyleOpening(
+function applyContourTraits(map: TraitScoreMap, contourKey: string, contourLabel: string): void {
+  const curve = `${contourLabel} 곡선`;
+  switch (contourKey) {
+    case 'M':
+      bumpTrait(map, '명랑', curve, 5);
+      bumpTrait(map, '명랑', 'A', 2);
+      bumpTrait(map, '낙관', curve, 4);
+      bumpTrait(map, '판단적', 'A', 4);
+      bumpTrait(map, '판단적', curve, 2);
+      break;
+    case 'N':
+      bumpTrait(map, '우유부단', curve, 6);
+      bumpTrait(map, '우유부단', 'NP', 2);
+      bumpTrait(map, '우유부단', 'CP', 2);
+      bumpTrait(map, '신중', curve, 4);
+      bumpTrait(map, '신중', 'A', 3);
+      bumpTrait(map, '신중', 'NP', 2);
+      bumpTrait(map, '배려', 'NP', 3);
+      break;
+    case 'inverted-N':
+      bumpTrait(map, '주도', curve, 5);
+      bumpTrait(map, '주도', 'FC', 3);
+      bumpTrait(map, '즉흥', 'FC', 4);
+      bumpTrait(map, '감정적', 'FC', 3);
+      bumpTrait(map, '추진', 'CP', 2);
+      break;
+    case 'V':
+      bumpTrait(map, '역동', curve, 5);
+      bumpTrait(map, '역동', 'FC', 2);
+      bumpTrait(map, '역동', 'CP', 2);
+      bumpTrait(map, '개방', 'FC', 3);
+      bumpTrait(map, '맞춤', 'AC', 2);
+      break;
+    case '역V형':
+      bumpTrait(map, '냉정', curve, 5);
+      bumpTrait(map, '냉정', 'A', 4);
+      bumpTrait(map, '판단적', 'A', 5);
+      bumpTrait(map, '담담', curve, 3);
+      break;
+    case 'flat':
+      bumpTrait(map, '균형', curve, 5);
+      bumpTrait(map, '균형', 'CP', 1);
+      bumpTrait(map, '균형', 'NP', 1);
+      bumpTrait(map, '균형', 'A', 1);
+      bumpTrait(map, '균형', 'FC', 1);
+      bumpTrait(map, '균형', 'AC', 1);
+      bumpTrait(map, '담담', curve, 3);
+      break;
+    default:
+      bumpTrait(map, '복합', curve, 3);
+      bumpTrait(map, '입체', 'CP', 1);
+      bumpTrait(map, '입체', 'NP', 1);
+      bumpTrait(map, '입체', 'A', 1);
+      bumpTrait(map, '입체', 'FC', 1);
+      bumpTrait(map, '입체', 'AC', 1);
+      break;
+  }
+}
+
+function applyBasicPatternNameTraits(map: TraitScoreMap, basicPattern: string): void {
+  const name = basicPattern.trim();
+  if (!name || name === '—') return;
+  const src = `44형 ${name}`;
+  if (/우유|N형/.test(name)) {
+    bumpTrait(map, '우유부단', src, 5);
+    bumpTrait(map, '신중', src, 3);
+  }
+  if (/명랑|낙관|M형/.test(name)) {
+    bumpTrait(map, '명랑', src, 5);
+    bumpTrait(map, '낙관', src, 4);
+  }
+  if (/염세|W형/.test(name)) {
+    bumpTrait(map, '염세', src, 5);
+    bumpTrait(map, '억압', src, 4);
+  }
+  if (/잔소리|CP/.test(name)) {
+    bumpTrait(map, '잔소리', src, 5);
+    bumpTrait(map, '까칠', src, 4);
+  }
+  if (/호인|NP/.test(name)) bumpTrait(map, '따뜻', src, 4);
+  if (/컴퓨터|A주도/.test(name)) bumpTrait(map, '냉정', src, 4);
+  if (/자유|FC/.test(name)) bumpTrait(map, '자유', src, 4);
+  if (/자기.?비하|AC/.test(name)) bumpTrait(map, '자기비하', src, 4);
+  if (/하이 파워|역N/.test(name)) bumpTrait(map, '주도', src, 5);
+  if (/역V|산형/.test(name)) bumpTrait(map, '판단적', src, 4);
+  if (/느슨|CP결핍/.test(name)) bumpTrait(map, '느슨', src, 4);
+  if (/냉정한|NP결핍/.test(name)) bumpTrait(map, '냉담', src, 4);
+}
+
+function pickTopTraits(map: TraitScoreMap, count: number): PatternStyleTraitHit[] {
+  return Array.from(map.values())
+    .sort((a, b) => b.weight - a.weight || a.word.localeCompare(b.word, 'ko'))
+    .slice(0, count);
+}
+
+function traitWithGloss(hit: PatternStyleTraitHit): string {
+  const src = hit.sources.join('·');
+  return `${hit.word}(${src})`;
+}
+
+function formatPatternStyleSentence(traits: PatternStyleTraitHit[]): string {
+  if (!traits.length) {
+    return '전체적으로 균형(CP·NP·A·FC·AC)한 스타일의 사람입니다.';
+  }
+  if (traits.length === 1) {
+    return `전체적으로 ${traitWithGloss(traits[0]!)}한 스타일의 사람입니다.`;
+  }
+  const [first, second] = traits;
+  return `전체적으로 ${traitWithGloss(first!)}하고 ${traitWithGloss(second!)}한 스타일의 사람입니다.`;
+}
+
+export function buildPatternStyleTraits(
   egogram: readonly EgoOkScaleScore[],
   scales: readonly CounselScaleRow[],
   basicPattern = '',
-): string {
-  const scores = new Map<string, number>();
+): PatternStyleTraitHit[] {
+  const map: TraitScoreMap = new Map();
   const eg = [...egogram];
   const contourLabel = egogramContourShortLabel(eg);
   const kind = classifyEgogramContour(eg);
   const contourKey = contourLabel === '역V형' ? '역V형' : kind;
-  for (const p of CONTOUR_PHRASES[contourKey] ?? CONTOUR_PHRASES.mixed) {
-    scorePhrase(p, 3, scores);
-  }
+  applyContourTraits(map, contourKey, contourLabel);
 
   const peak = [...eg].sort((a, b) => b.raw - a.raw)[0]!;
   const formLabel = resolveEgogramFormLabel(eg, peak, basicPattern);
-  for (const p of FORM_LABEL_PHRASES[formLabel] ?? []) {
-    scorePhrase(p, 5, scores);
+  for (const row of FORM_TRAITS[formLabel] ?? []) {
+    bumpTrait(map, row.word, formLabel, row.weight);
   }
   if (formLabel.includes('잔소리')) {
-    scorePhrase('까칠·잔소리기 쉬운', 6, scores);
+    bumpTrait(map, '까칠', 'CP 과잉', 2);
   }
 
-  for (const p of SCALE_PEAK_PHRASES[peak.id] ?? []) {
-    scorePhrase(p, 2, scores);
+  for (const row of PEAK_TRAITS[peak.id] ?? []) {
+    bumpTrait(map, row.word, `${peak.id} 주력`, row.weight);
   }
+
+  applyBasicPatternNameTraits(map, basicPattern);
 
   const allUrgent = scales.length >= 5 && scales.every((row) => isUrgentRaiseStage(row.stage));
   const allDeficit = scales.length >= 5 && scales.every((row) => isDeficitStage(row.stage));
   const allExcess = scales.length >= 5 && scales.every((row) => isExcessStage(row.stage));
   if (allUrgent) {
-    scorePhrase('위축·무기력하기 쉬운', 7, scores);
-    scorePhrase('에너지가 낮은', 5, scores);
+    bumpTrait(map, '위축', 'CP·NP·A·FC·AC 결핍', 7);
+    bumpTrait(map, '무기력', 'CP·NP·A·FC·AC 결핍', 5);
   } else if (allDeficit) {
-    scorePhrase('부족·위축되기 쉬운', 6, scores);
-    scorePhrase('키움이 필요한', 4, scores);
+    bumpTrait(map, '위축', '전체 결핍', 6);
+    bumpTrait(map, '부족', '전체 결핍', 4);
   } else if (allExcess) {
-    scorePhrase('과한·압박감 있는', 6, scores);
-    scorePhrase('조절이 필요한', 4, scores);
+    bumpTrait(map, '과한', '전체 과잉', 6);
+    bumpTrait(map, '압박', '전체 과잉', 4);
   }
 
   for (const id of EGO_SCALE_PATTERN_ORDER) {
     const stage = stageOf(eg, id);
     const band = plus243StageBand(stage as Plus243Stage);
     if (band === 'excess') {
-      const excessPhrases: Record<EgoScaleId, string> = {
-        CP: '까칠·통제적인',
-        NP: '과한 돌봄·간섭형의',
-        A: '머리로만 앞서는',
-        FC: '충동·즉흥적인',
-        AC: '과한 맞춤·자기비하형의',
-      };
-      scorePhrase(excessPhrases[id], 4, scores);
+      const src = egoBandSource(id, 'excess');
+      for (const row of EXCESS_TRAITS[id] ?? []) {
+        bumpTrait(map, row.word, src, row.weight);
+      }
     } else if (band === 'deficit') {
-      const deficitPhrases: Record<EgoScaleId, string> = {
-        CP: '규율·느슨한',
-        NP: '냉담·거리두는',
-        A: '판단·현실감각 약한',
-        FC: '위축·표현 적은',
-        AC: '협조·경청 약한',
-      };
-      scorePhrase(deficitPhrases[id], 3, scores);
+      const src = egoBandSource(id, 'deficit');
+      for (const row of DEFICIT_TRAITS[id] ?? []) {
+        bumpTrait(map, row.word, src, row.weight);
+      }
     }
   }
 
-  const phrase = pickTopPhrase(scores, '균형 잡힌');
-  return `전체적으로 ${phrase} 스타일의 사람입니다.`;
+  const top = pickTopTraits(map, 2);
+  if (!top.length) {
+    return [{ word: '균형', sources: ['CP', 'NP', 'A', 'FC', 'AC'], weight: 1 }];
+  }
+  return top;
+}
+
+/**
+ * 그래프·243+·형태명을 모아 스타일 한 줄 도입 문장 생성.
+ * 예: "전체적으로 우유부단(N형 곡선·NP)하고 신중(A·NP)한 스타일의 사람입니다."
+ */
+export function buildPatternStyleOpening(
+  egogram: readonly EgoOkScaleScore[],
+  scales: readonly CounselScaleRow[],
+  basicPattern = '',
+): string {
+  return formatPatternStyleSentence(buildPatternStyleTraits(egogram, scales, basicPattern));
 }
