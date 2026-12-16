@@ -1502,8 +1502,8 @@ export default function EgoOkCounselorReport({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">KTAA</p>
               <h2 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">종합 결과 그래프</h2>
               <p className="mt-1 text-sm leading-relaxed text-slate-400">
-                이고·오케이 점수를 한 화면에서 비교합니다. 이고 막대는 부정·긍정이 단색으로 나뉘며, 배경은 C·B·A
-                구간 높이만 은은하게 구분합니다.
+                이고·오케이 점수를 한 화면에서 비교합니다. 배경은 자아·성별 기준 C·B·A 구간 높이와 은은한
+                색·경계선으로 구분합니다.
               </p>
             </header>
             <ReportInsightBlock tone="indigo" compact>

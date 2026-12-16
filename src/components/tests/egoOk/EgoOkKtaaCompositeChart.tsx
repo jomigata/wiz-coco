@@ -107,6 +107,8 @@ type KtaaChartTheme = {
   codeBadge: string;
   footer: string;
   zone: { bottom: string; middle: string; top: string };
+  /** C|B·B|A 구간 경계 — 희미한 가로선 */
+  zoneBoundary: string;
   grid: string;
   axisTick: string;
   axisLine: string;
@@ -153,8 +155,9 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   codeBadge: 'rounded border border-sky-500 font-bold',
   footer:
     'mx-4 mb-5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-[#f4fbff] via-white to-[#fffbf3] px-4 py-3.5 text-[11px] leading-relaxed text-slate-800 shadow-sm sm:text-xs',
-  /** C·B·A — 낮은 대비 (구간 높이만 구분) */
-  zone: { bottom: '#e8edf3', middle: '#eef1f5', top: '#f3f5f8' },
+  /** C·B·A — 은은한 색차 (구간 높이는 성별·척도별 컷) */
+  zone: { bottom: '#e6ddd4', middle: '#dce4ec', top: '#e2dce8' },
+  zoneBoundary: 'rgba(100, 116, 139, 0.38)',
   grid: '#e2e8f0',
   axisTick: '#475569',
   axisLine: '#94a3b8',
@@ -206,10 +209,11 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   footer:
     'mx-4 mb-5 rounded-xl border border-white/10 bg-black/25 px-4 py-3.5 text-[11px] leading-relaxed text-slate-200 sm:px-5 sm:text-xs',
   zone: {
-    bottom: '#293341',
-    middle: '#2c3642',
-    top: '#2f3946',
+    bottom: '#3a342e',
+    middle: '#2a323d',
+    top: '#35303a',
   },
+  zoneBoundary: 'rgba(255, 255, 255, 0.14)',
   grid: 'rgb(255 255 255 / 0.08)',
   axisTick: '#e2e8f0',
   axisLine: 'rgb(148 163 184 / 0.45)',
@@ -439,6 +443,32 @@ function ktaaZoneRects(
   ];
 }
 
+function ktaaZoneBoundaryLines(
+  x: number,
+  w: number,
+  band: KtaaGraphZoneBounds,
+  scale: YScale,
+  stroke: string,
+  keyPrefix: string,
+) {
+  const yLine = (yVal: number, key: string) => {
+    const y = scale(yVal);
+    return (
+      <line
+        key={key}
+        x1={x}
+        x2={x + w}
+        y1={y}
+        y2={y}
+        stroke={stroke}
+        strokeWidth={1}
+        vectorEffect="non-scaling-stroke"
+      />
+    );
+  };
+  return [yLine(band.redTop, `${keyPrefix}-cb`), yLine(band.whiteTop, `${keyPrefix}-ba`)];
+}
+
 /** 내담자 성별 기준: 열 전체 동일 색·동일 C/B/A 구간 높이(남 또는 여 컷) */
 function createKtaaPlotBackground(displayGender: EgoOkGender, theme: KtaaChartTheme) {
   return function KtaaPlotBackground(props: PlotBackgroundProps) {
@@ -471,6 +501,14 @@ function createKtaaPlotBackground(displayGender: EgoOkGender, theme: KtaaChartTh
                   theme.zone,
                   scale,
                   `${code}-zones`,
+                )}
+                {ktaaZoneBoundaryLines(
+                  xCol,
+                  colW,
+                  zoneBands[code],
+                  scale,
+                  theme.zoneBoundary,
+                  `${code}-zone-line`,
                 )}
               </g>
             );
