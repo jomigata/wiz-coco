@@ -67,7 +67,7 @@ export function formatEgogramPlus243LabelChain(egogram: readonly EgoOkScaleScore
   return EGO_SCALE_PATTERN_ORDER.map((id) => labels[id]).join('·');
 }
 
-/** 44형 이름 대신 쓸 9단계 프로파일 문구 */
+/** @deprecated 리포트·한줄 요약에서 사용하지 않음 */
 export function fallbackPatternProfileDescriptor(egogram: readonly EgoOkScaleScore[]): string {
   return `${formatEgogramPlus243LabelChain(egogram)}에 해당`;
 }
@@ -81,6 +81,26 @@ export function patternCodeFromNineStageLetters(egogram: readonly EgoOkScaleScor
 function isTopStage(id: EgoScaleId, stages: Record<EgoScaleId, Plus243Stage>): boolean {
   const stage = stages[id];
   return EGO_SCALE_PATTERN_ORDER.every((other) => other === id || stages[other] <= stage);
+}
+
+function isBottomStage(id: EgoScaleId, stages: Record<EgoScaleId, Plus243Stage>): boolean {
+  const stage = stages[id];
+  return EGO_SCALE_PATTERN_ORDER.every((other) => other === id || stages[other] >= stage);
+}
+
+/** 44형 이름 앞부분만 — 예: `중용형 / (올B형)` → `중용형` */
+export function primaryPattern44Title(fullName: string): string {
+  const trimmed = fullName.trim();
+  const slash = trimmed.indexOf(' / (');
+  return (slash >= 0 ? trimmed.slice(0, slash) : trimmed).trim();
+}
+
+/** 한줄·리포트 표기 — 부제 괄호 제거(올B 등 미충족 시에도 올 언급 없음) */
+export function formatPattern44DisplayName(
+  fullName: string,
+  _egogram?: readonly EgoOkScaleScore[],
+): string {
+  return primaryPattern44Title(fullName);
 }
 
 /** 올A/올B/올C·중용형 등 5척도 동일 밴드 — C+ 한 척도만 있어도 올B 아님 */
@@ -156,23 +176,52 @@ function scorePattern44Entry(
     }
   }
 
+  const letterSpread =
+    Math.max(...EGO_SCALE_PATTERN_ORDER.map((id) => LETTER_ORDER[letters[id]])) -
+    Math.min(...EGO_SCALE_PATTERN_ORDER.map((id) => LETTER_ORDER[letters[id]]));
+  if (dom === 'ALL' && letterSpread > 0) score -= 24;
+
+  if (isBottomStage('FC', stages)) {
+    const fcExpected = pattern.levels.FC?.trim();
+    if (fcExpected === 'C') score += 12;
+    const cmp = (pattern as { comparison?: string }).comparison ?? '';
+    if (/> ?FC/.test(cmp) || cmp.includes(') > FC')) score += 8;
+    if (pattern.dominant === 'FC' || pattern.name.includes('FC주도')) score -= 20;
+    if (fcExpected === 'A') score -= 16;
+  }
+
+  if (isTopStage('NP', stages) && pattern.dominant?.includes('NP')) {
+    const npExpected = pattern.levels.NP?.trim();
+    if (npExpected === 'A' || npExpected === 'A+') score += 6;
+    else if (npExpected === 'B' && letterDistance(letters.NP, 'A') === 1) score += 3;
+  }
+
   return score;
 }
 
+const PATTERN44_MIN_MARGIN_SCORE = 42;
+const PATTERN44_MIN_WIN_MARGIN = 8;
+
 export function matchBestPattern44(egogram: readonly EgoOkScaleScore[]): Pattern44MatchResult {
   const profile = buildNineStageScaleProfile(egogram);
-  let bestName = '';
-  let bestScore = Number.NEGATIVE_INFINITY;
+  const ranked: { name: string; score: number }[] = [];
   for (const pattern of PATTERN44_LIST) {
     const s = scorePattern44Entry(pattern, profile);
-    if (s > bestScore) {
-      bestScore = s;
-      bestName = pattern.name;
-    }
+    if (Number.isFinite(s)) ranked.push({ name: pattern.name, score: s });
   }
-  const confident = bestScore >= PATTERN44_MIN_CONFIDENT_SCORE;
+  ranked.sort((a, b) => b.score - a.score);
+  const best = ranked[0];
+  const secondScore = ranked[1]?.score ?? Number.NEGATIVE_INFINITY;
+  const bestScore = best?.score ?? Number.NEGATIVE_INFINITY;
+  const bestName = best?.name ?? '';
+  const margin = bestScore - secondScore;
+  const confident =
+    bestScore >= PATTERN44_MIN_CONFIDENT_SCORE ||
+    (bestScore >= PATTERN44_MIN_MARGIN_SCORE && margin >= PATTERN44_MIN_WIN_MARGIN);
+  const name =
+    bestScore > 0 && (confident || bestScore >= PATTERN44_MIN_MARGIN_SCORE) ? bestName : '';
   return {
-    name: bestScore > 0 && confident ? bestName : '',
+    name,
     score: bestScore,
     confident,
   };
@@ -183,14 +232,14 @@ export function matchBestPattern44Name(egogram: readonly EgoOkScaleScore[]): str
   return matchBestPattern44(egogram).name;
 }
 
-/** 리포트 basicPattern: 44형(신뢰 시) → 243 뱅크 → 9단계 라벨 체인 */
+/** 리포트 basicPattern: 44형(표시명) → 243 뱅크(표시 정제) — `…에 해당` 체인 없음 */
 export function resolveReportBasicPatternName(
   egogram: readonly EgoOkScaleScore[],
   bankBasicPattern: string,
 ): string {
   const matched = matchBestPattern44(egogram);
-  if (matched.name) return matched.name;
+  if (matched.name) return formatPattern44DisplayName(matched.name, egogram);
   const bank = bankBasicPattern.trim();
-  if (bank) return bank;
-  return fallbackPatternProfileDescriptor(egogram);
+  if (bank) return formatPattern44DisplayName(bank, egogram);
+  return '';
 }

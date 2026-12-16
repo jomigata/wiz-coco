@@ -49,11 +49,19 @@ describe('egoOkPattern44Match (9-stage ABC)', () => {
     expect(name).toContain('원시인형');
   });
 
-  it('does not label B·B+·B·C+·B profile as 올B형', () => {
+  it('does not label B·B+·B·C+·B profile as 올B형 or 중용형', () => {
     const eg = mockEgogram({ CP: 34, NP: 35, A: 30, FC: 21, AC: 30 });
     expect(formatEgogramPlus243LabelChain(eg)).toBe('B+·B+·B·C+·B');
     const matched = matchBestPattern44(eg);
     expect(matched.name).not.toMatch(/올B형/);
-    expect(matched.confident ? matched.name : '').not.toMatch(/중용형.*올B/);
+    expect(matched.name).not.toMatch(/중용형/);
+    expect(matched.name).toContain('호인형');
+  });
+
+  it('uses primary title only for display (no 올B subtitle)', () => {
+    const eg = mockEgogram({ CP: 30, NP: 30, A: 30, FC: 30, AC: 30 });
+    const matched = matchBestPattern44(eg);
+    expect(matched.name).toContain('올B');
+    expect(matched.name.replace(' / (올B형)', '')).toBe('중용형');
   });
 });

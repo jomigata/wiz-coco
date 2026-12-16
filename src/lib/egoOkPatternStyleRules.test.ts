@@ -33,12 +33,12 @@ describe('pattern style rules from 243+ stages', () => {
     expect(words).toContain('우유부단');
     const balanced = mockEgogram({ CP: 30, NP: 30, A: 30, FC: 30, AC: 30 });
     const line = buildPatternStyleOpening(balanced, undefined, '우유 부단형 / (N형)');
-    expect(line).toBe('전체적으로 우유 부단형 / (N형) 형태의 사람입니다.');
+    expect(line).toBe('전체적으로 우유 부단형 형태의 사람입니다.');
   });
 
   it('all recommended uses 44-form line when bank pattern is set', () => {
     const eg = mockEgogram({ CP: 30, NP: 30, A: 30, FC: 30, AC: 30 });
     const line = buildPatternStyleOpening(eg, undefined, '중용형 / (올B형)');
-    expect(line).toBe('전체적으로 중용형 / (올B형) 형태의 사람입니다.');
+    expect(line).toBe('전체적으로 중용형 형태의 사람입니다.');
   });
 });
