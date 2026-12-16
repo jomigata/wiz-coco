@@ -111,11 +111,13 @@ function HeroSideCard({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-function recommendedBandSegment(): string {
-  return `권장 구간 ${PLUS243_RECOMMENDED_STAGE_MIN}에서 ${PLUS243_RECOMMENDED_STAGE_MAX}단계`;
+const ENERGY_TIE_META = '(같음)';
+
+function recommendedBandMeta(): string {
+  return `(권장구간 ${PLUS243_RECOMMENDED_STAGE_MIN}~${PLUS243_RECOMMENDED_STAGE_MAX}단계)`;
 }
 
-/** CP / A — 7단계 · 동일 단계면 뒤에 `/ 같음 /` */
+/** CP / A — 7단계 · 동일 단계면 뒤에 (같음) */
 function formatEnergyCore(rows: CounselScaleRow[]): { text: string; tie: boolean } {
   if (!rows.length) return { text: '—', tie: false };
   const stage = rows[0]!.stage;
@@ -133,32 +135,38 @@ function formatEnergyCore(rows: CounselScaleRow[]): { text: string; tie: boolean
   };
 }
 
-function formatPeakEnergyText(rows: CounselScaleRow[]): string {
+function peakEnergyParts(rows: CounselScaleRow[]): { core: string; meta: string } {
   const core = formatEnergyCore(rows);
-  if (core.tie) return `${core.text} / 같음 /`;
-  return core.text;
+  return {
+    core: core.text,
+    meta: core.tie ? ENERGY_TIE_META : '',
+  };
 }
 
-function formatWeakEnergyText(rows: CounselScaleRow[]): string {
+function weakEnergyParts(rows: CounselScaleRow[]): { core: string; meta: string } {
   const core = formatEnergyCore(rows);
-  const band = recommendedBandSegment();
-  if (core.tie) return `${core.text} / 같음 / ${band} /`;
-  return `${core.text} / ${band} /`;
+  const meta = [core.tie ? ENERGY_TIE_META : '', recommendedBandMeta()].filter(Boolean).join(' ');
+  return { core: core.text, meta };
 }
 
 function EnergyLineBlock({
   label,
   labelClass,
-  text,
+  core,
+  meta,
 }: {
   label: string;
   labelClass: string;
-  text: string;
+  core: string;
+  meta: string;
 }) {
   return (
     <p className="min-w-0 leading-snug">
       <span className={`font-semibold ${labelClass}`}>{label} </span>
-      <Plus243KeyText text={text} />
+      <span className="text-white">
+        {core}
+        {meta ? ` ${meta}` : null}
+      </span>
     </p>
   );
 }
@@ -176,9 +184,9 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
       <HeroSideCard title={lowLabels.cardTitle}>
         <p className="text-slate-200">
           <span className="font-semibold text-emerald-300">5자아 </span>
-          <Plus243KeyText
-            text={`${groups.flatStage}단계 / ${recommendedBandSegment()} /`}
-          />
+          <span className="text-white">
+            {groups.flatStage}단계 {recommendedBandMeta()}
+          </span>
           {note ? (
             <>
               <span className="text-slate-500"> · </span>
@@ -192,14 +200,19 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
     );
   }
 
-  const peakText = formatPeakEnergyText(groups.peaks);
-  const weakText = formatWeakEnergyText(groups.weaks);
+  const peak = peakEnergyParts(groups.peaks);
+  const weak = weakEnergyParts(groups.weaks);
 
   return (
     <HeroSideCard title={lowLabels.cardTitle}>
       <div className="flex flex-col gap-2">
-        <EnergyLineBlock label="주력" labelClass="text-emerald-300" text={peakText} />
-        <EnergyLineBlock label={lowLabels.lineLabel} labelClass="text-sky-300" text={weakText} />
+        <EnergyLineBlock label="주력" labelClass="text-emerald-300" core={peak.core} meta={peak.meta} />
+        <EnergyLineBlock
+          label={lowLabels.lineLabel}
+          labelClass="text-sky-300"
+          core={weak.core}
+          meta={weak.meta}
+        />
       </div>
     </HeroSideCard>
   );
