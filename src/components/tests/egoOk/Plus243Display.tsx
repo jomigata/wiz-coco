@@ -16,6 +16,11 @@ import {
   type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
+import {
+  isDeficitStage,
+  isExcessStage,
+  isUrgentRaiseStage,
+} from '@/lib/egogramManualNineStage';
 
 function exponentHeavyStyle(
   color: string,
@@ -539,6 +544,34 @@ function renderTopicSpans(
       <span key={`${index}-${part}`}>{part}</span>
     );
   });
+}
+
+function plus243ScaleBandShortLabel(stage: Plus243Stage): string {
+  if (isUrgentRaiseStage(stage)) return '매우 낮음';
+  if (isDeficitStage(stage)) return '부족';
+  if (isExcessStage(stage)) return '과잉';
+  return '권장';
+}
+
+/** 요약 「특성」 제목 옆 — CP 7단계 · 과잉 */
+export function Plus243ScaleStageBadge({
+  scaleId,
+  egogram,
+  className = 'text-[10px] font-semibold leading-none tracking-wide text-slate-400 sm:text-[11px]',
+}: {
+  scaleId: EgoScaleId;
+  egogram: EgoOkScaleScore[];
+  className?: string;
+}) {
+  const scale = egogram.find((s) => s.id === scaleId);
+  if (!scale) return null;
+  const stage = rawScoreToPlus243Tier(scale.raw).stage;
+  const badgeText = `${scaleId} ${stage}단계 · ${plus243ScaleBandShortLabel(stage)}`;
+  return (
+    <span className={className}>
+      <Plus243KeyText text={badgeText} />
+    </span>
+  );
 }
 
 export function Plus243CounselTopicText({

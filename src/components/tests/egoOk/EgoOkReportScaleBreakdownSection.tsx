@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { buildPersonalityScaleBreakdown, type PersonalityScaleBreakdownRow } from '@/lib/egoOkPersonalityScaleBreakdown';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
+import { Plus243ScaleStageBadge } from '@/components/tests/egoOk/Plus243Display';
 import {
   plus243StageBand,
   plus243StageDigitColor,
@@ -416,16 +417,21 @@ const SCALE_NOTE_TONE = {
 function ScaleNoteBlock({
   title,
   tone = 'general',
+  titleAside,
   children,
 }: {
   title: string;
   tone?: keyof typeof SCALE_NOTE_TONE;
+  titleAside?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-      <h4 className={`font-semibold ${SCALE_COPY_TEXT} ${SCALE_NOTE_TONE[tone]}`}>
+      <h4
+        className={`flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-semibold ${SCALE_COPY_TEXT} ${SCALE_NOTE_TONE[tone]}`}
+      >
         <RichEgogramText text={title} />
+        {titleAside}
       </h4>
       <div className="mt-1.5 space-y-1.5">{children}</div>
     </section>
@@ -812,6 +818,11 @@ export function EgoOkScalePoster({
               key={block.title}
               title={block.title}
               tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
+              titleAside={
+                block.title === '특성' ? (
+                  <Plus243ScaleStageBadge scaleId={scaleId} egogram={report.egogram} />
+                ) : undefined
+              }
             >
               {block.linkage ? (
                 <>
