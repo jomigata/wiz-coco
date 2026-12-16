@@ -391,8 +391,8 @@ function EgogramLinkageTable({
   );
 }
 
-/** 연계 이고그램 설명과 동일 — 타이틀·본문 공통 글자 크기 */
-const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
+/** 연계 이고그램·요약·CP~AC 분석 본문 공통 글자 크기 */
+export const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
 
 function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   return (

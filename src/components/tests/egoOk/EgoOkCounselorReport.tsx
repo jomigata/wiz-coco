@@ -73,6 +73,7 @@ import EgoOkReportExecutiveSummary from '@/components/tests/egoOk/EgoOkReportExe
 import EgoOkReportScaleBreakdownSection, {
   EgoOkScalePoster,
   EgoOkScaleResultCharts,
+  SCALE_COPY_TEXT,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
 import EgoOkReportTraitOverviewSection from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
@@ -392,11 +393,14 @@ function Plus243ScaleStageBadge({
   const stage = rawScoreToPlus243Tier(scale.raw).stage;
   const badgeText = `${scaleId} ${stage}단계 · ${plus243ScaleBandShortLabel(stage)}`;
   return (
-    <p className="text-sm font-semibold leading-snug tracking-wide sm:text-[15px]">
+    <p className={`font-semibold leading-snug tracking-wide ${SCALE_COPY_TEXT}`}>
       <Plus243KeyText text={badgeText} />
     </p>
   );
 }
+
+/** 지금 상태·특징 카드 제목 — 요약 본문보다 한 단계 크게 */
+const SCALE_SIDE_CARD_TITLE = 'text-base font-semibold leading-snug tracking-wide sm:text-lg';
 
 function Plus243ScaleInsightCard({
   title,
@@ -409,9 +413,9 @@ function Plus243ScaleInsightCard({
 }) {
   return (
     <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
-      <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">{title}</p>
+      <p className={`${SCALE_SIDE_CARD_TITLE} text-indigo-200/90`}>{title}</p>
       {underTitle ? <div className="mt-1.5">{underTitle}</div> : null}
-      <div className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-[15px] [word-break:keep-all]">
+      <div className={`mt-2 text-slate-200 [word-break:keep-all] ${SCALE_COPY_TEXT}`}>
         {children}
       </div>
     </div>
