@@ -323,36 +323,36 @@ function plus243ShowItemHeading(groupTitle: string, heading: string, line: strin
 
 const PLUS243_GUIDANCE_HEADINGS = new Set(['주의', '권장', '유지', '에너지 변화']);
 
+function plus243LineLooksLikeGuidance(line: string): boolean {
+  const t = line.trim();
+  if (!t) return true;
+  if (/(^|[·\s])권장:/.test(t) || /(^|[·\s])주의:/.test(t)) return true;
+  if (/유지하는 것이 좋습니다/.test(t)) return true;
+  if (/한 단계만 목표로/.test(t) || /급하게 여러 단계/.test(t)) return true;
+  return false;
+}
+
 function consolidatePlus243ScaleNotes(
   groups: ReturnType<typeof groupPlus243Notes>,
-): { status: string; guidance: string } {
+): { status: string; traits: string } {
   const statusParts: string[] = [];
-  const guidanceParts: string[] = [];
+  const secondBlockParts: string[] = [];
   for (const group of groups) {
     for (const item of group.items) {
       const line = item.line.trim();
       if (!line) continue;
       if (PLUS243_GUIDANCE_HEADINGS.has(item.heading) || item.tone === 'negative') {
-        guidanceParts.push(line);
+        secondBlockParts.push(line);
       } else {
         statusParts.push(line);
       }
     }
   }
-  let status = mergeNoteLines(statusParts);
-  let guidance = mergeNoteLines(guidanceParts);
-  if (!guidance && status) {
-    const sentences = status
-      .split(/(?<=[.。])\s+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (sentences.length >= 3) {
-      const splitAt = Math.max(1, Math.ceil(sentences.length / 2));
-      status = mergeNoteLines(sentences.slice(0, splitAt));
-      guidance = mergeNoteLines(sentences.slice(splitAt));
-    }
-  }
-  return { status, guidance };
+  const traitLines = secondBlockParts.filter((line) => !plus243LineLooksLikeGuidance(line));
+  return {
+    status: mergeNoteLines(statusParts),
+    traits: mergeNoteLines(traitLines),
+  };
 }
 
 function Plus243PatternUnderChart({ plus }: { plus: Pattern243Plus }) {
@@ -379,27 +379,22 @@ function Plus243ScaleInsightCard({ title, children }: { title: string; children:
   );
 }
 
-function Plus243ScaleSideBlocks({ status, guidance }: { status: string; guidance: string }) {
-  if (!status && !guidance) return null;
-  const single = !status || !guidance;
-  const body = status || guidance;
-  if (single) {
-    return (
-      <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
-        <Plus243ScaleInsightCard title="해석 요약">
-          <Plus243KeyText text={body} />
-        </Plus243ScaleInsightCard>
-      </div>
-    );
-  }
+function Plus243ScaleSideBlocks({ status, traits }: { status: string; traits: string }) {
+  const hasStatus = Boolean(status.trim());
+  const hasTraits = Boolean(traits.trim());
+  if (!hasStatus && !hasTraits) return null;
   return (
     <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
-      <Plus243ScaleInsightCard title="지금 상태">
-        <Plus243KeyText text={status} />
-      </Plus243ScaleInsightCard>
-      <Plus243ScaleInsightCard title="권장 · 주의">
-        <Plus243KeyText text={guidance} />
-      </Plus243ScaleInsightCard>
+      {hasStatus ? (
+        <Plus243ScaleInsightCard title="지금 상태">
+          <Plus243KeyText text={status} />
+        </Plus243ScaleInsightCard>
+      ) : null}
+      {hasTraits ? (
+        <Plus243ScaleInsightCard title="특징">
+          <Plus243KeyText text={traits} />
+        </Plus243ScaleInsightCard>
+      ) : null}
     </div>
   );
 }
@@ -464,7 +459,7 @@ function InterpretationArticles({
           return (
             <div key={key} className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
               {chartColumn}
-              <Plus243ScaleSideBlocks status={scaleNotes.status} guidance={scaleNotes.guidance} />
+              <Plus243ScaleSideBlocks status={scaleNotes.status} traits={scaleNotes.traits} />
             </div>
           );
         }
@@ -1642,7 +1637,7 @@ export default function EgoOkCounselorReport({
                 />
               </ReportInsightBlock>
             </div>
-            <div className="mt-4">
+            <div className="mx-auto mt-4 w-full max-w-[753px]">
               <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} />
             </div>
           </SectionCard>
