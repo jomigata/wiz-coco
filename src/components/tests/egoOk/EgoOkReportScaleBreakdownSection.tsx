@@ -820,7 +820,11 @@ export function EgoOkScalePoster({
               tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
               titleAside={
                 block.title === '특성' ? (
-                  <Plus243ScaleStageBadge scaleId={scaleId} egogram={report.egogram} />
+                  <Plus243ScaleStageBadge
+                    scaleId={scaleId}
+                    egogram={report.egogram}
+                    className="text-sm font-semibold leading-snug tracking-wide text-slate-300 sm:text-base"
+                  />
                 ) : undefined
               }
             >

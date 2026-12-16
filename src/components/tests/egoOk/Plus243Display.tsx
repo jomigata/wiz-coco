@@ -557,7 +557,7 @@ function plus243ScaleBandShortLabel(stage: Plus243Stage): string {
 export function Plus243ScaleStageBadge({
   scaleId,
   egogram,
-  className = 'text-[10px] font-semibold leading-none tracking-wide text-slate-400 sm:text-[11px]',
+  className = 'text-sm font-semibold leading-snug tracking-wide text-slate-300 sm:text-base',
 }: {
   scaleId: EgoScaleId;
   egogram: EgoOkScaleScore[];
