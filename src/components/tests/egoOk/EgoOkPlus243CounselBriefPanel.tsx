@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import {
   buildPlus243CounselBrief,
+  counselEnergyExtremeLines,
   type CounselBriefAction,
   type CounselScaleRow,
   type CounselTopic,
@@ -92,6 +93,15 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
   );
 }
 
+function SummarySideCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="min-h-[7.5rem] rounded-lg border border-white/15 bg-black/25 p-4 sm:min-h-[8rem]">
+      <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">{title}</p>
+      <div className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{children}</div>
+    </div>
+  );
+}
+
 function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
   const detail = [topic.evidence, topic.counsel].filter(Boolean).join(' ');
   return (
@@ -128,6 +138,7 @@ export default function EgoOkPlus243CounselBriefPanel({
   chart?: ReactNode;
 }) {
   const brief = buildPlus243CounselBrief(egogram);
+  const energyLines = counselEnergyExtremeLines(brief.scales);
 
   return (
     <div className="space-y-3">
@@ -135,12 +146,31 @@ export default function EgoOkPlus243CounselBriefPanel({
         tone="indigo"
         title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
       >
-        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
-          {chart ? <div className="mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0">{chart}</div> : null}
-          <div className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/25 p-4">
-            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+        <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-start lg:gap-6">
+          {chart ? (
+            <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <SummarySideCard title="패턴 한줄 요약">
               <Plus243KeyText text={brief.summary} />
-            </p>
+            </SummarySideCard>
+            <SummarySideCard title="주력 · 취약 에너지">
+              <ul className="space-y-2">
+                {energyLines.peak ? (
+                  <li>
+                    <Plus243KeyText text={energyLines.peak} />
+                  </li>
+                ) : null}
+                {energyLines.weak ? (
+                  <li>
+                    <Plus243KeyText text={energyLines.weak} />
+                  </li>
+                ) : null}
+                {!energyLines.peak && !energyLines.weak ? (
+                  <li className="text-slate-400">다섯 자아 단계가 같아 주력·취약 비교가 어렵습니다.</li>
+                ) : null}
+              </ul>
+            </SummarySideCard>
           </div>
         </div>
       </ReportInsightBlock>
