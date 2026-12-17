@@ -213,7 +213,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge:
     'rounded-md border border-indigo-300/40 bg-white/[0.06] font-bold text-indigo-200',
   footer:
-    'mx-3 mb-3 rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 text-[11px] leading-relaxed text-slate-200 sm:px-4 sm:text-xs',
+    'mx-3 mb-3 rounded-lg bg-white/5 px-3 py-2.5 text-[11px] leading-relaxed text-slate-300 ring-1 ring-white/10 sm:px-4 sm:text-xs',
   zone: {
     bottom: '#3a342e',
     middle: '#2a323d',
@@ -1234,10 +1234,10 @@ export default function EgoOkKtaaCompositeChart({
 }) {
   const chartTone: KtaaChartTone = tone ?? (compact ? 'light' : 'dark');
   const theme = ktaaChartTheme(chartTone);
-  const shellClass =
-    !compact && !showHeader && chartTone === 'dark'
-      ? 'overflow-hidden rounded-xl border border-white/15 bg-black/25 text-slate-50'
-      : theme.shell;
+  /** 상담 탭 — 타당도 `ReportInsightBlock` indigo 셸과 동일 톤 */
+  const shellClass = compact
+    ? 'overflow-hidden rounded-lg bg-white text-gray-900 ring-1 ring-slate-200/80'
+    : theme.shell;
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
   const chartMargin = compact
