@@ -512,15 +512,6 @@ function ScaleNoteLine({ children }: { children: ReactNode }) {
   );
 }
 
-/** 연계 쌍 — 상대 자아 색 (부정성 히어로 카드와 동일 계열) */
-const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
-  CP: '#fb7185',
-  NP: '#34d399',
-  A: '#7dd3fc',
-  FC: '#fbbf24',
-  AC: '#c4b5fd',
-};
-
 function EgogramLinkageRecommendedOrder({
   selfId,
   steps,
@@ -539,17 +530,13 @@ function EgogramLinkageRecommendedOrder({
         {steps.map((step, index) => (
           <span key={step.peerId}>
             {index > 0 ? (
-              <span className="mx-1.5 text-amber-500/70" aria-hidden>
+              <span className="mx-1.5 text-sm font-bold text-amber-400 sm:text-base" aria-hidden>
                 →
               </span>
             ) : null}
             <span className="text-amber-300/95">{linkageCounselOrderMarker(index)}</span>
-            <span className="ml-0.5 inline-flex items-baseline gap-0.5">
-              <span className="text-[10px] font-medium text-slate-400 sm:text-[11px]">{selfId}</span>
-              <span className="text-slate-500">↔</span>
-              <span className="font-semibold" style={{ color: LINKAGE_PEER_SCALE_COLOR[step.peerId] }}>
-                {step.peerId}
-              </span>
+            <span className="ml-0.5 text-sky-200/95">
+              {selfId}↔{step.peerId}
             </span>
             <span className="text-slate-500"> · </span>
             <span className="text-slate-200">{step.shortTitle}</span>
@@ -559,6 +546,15 @@ function EgogramLinkageRecommendedOrder({
     </section>
   );
 }
+
+/** 연계 쌍 — 상대 자아만 크기·색 강조 (부정성 히어로 카드와 동일 계열) */
+const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
+  CP: '#fb7185',
+  NP: '#34d399',
+  A: '#7dd3fc',
+  FC: '#fbbf24',
+  AC: '#c4b5fd',
+};
 
 function LinkagePeerPairTitle({ selfId, peerId }: { selfId: EgoScaleId; peerId: EgoScaleId }) {
   return (
