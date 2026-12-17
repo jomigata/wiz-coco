@@ -10,13 +10,21 @@ export const OVERVIEW_BAR_CHART_ROW_CLASS =
 export const INNER_MIND_GAP_BAR_VISUAL_SCALE = 2;
 
 type OverviewBarPlotProps = {
+  /** 트랙(0–100)에서 기준선·라벨 가로 위치 */
   refPercentOnTrack: number;
+  /** 상단에 표시할 % 숫자(생략 시 refPercentOnTrack과 동일) */
+  refLabelPercent?: number;
   children: ReactNode;
 };
 
 /** 막대 상단 % 라벨 + 트랙(수직선은 막대 열만, 하단 범례와 분리) */
-export function OverviewBarPlot({ refPercentOnTrack, children }: OverviewBarPlotProps) {
-  const pct = Math.min(100, Math.max(0, refPercentOnTrack));
+export function OverviewBarPlot({
+  refPercentOnTrack,
+  refLabelPercent,
+  children,
+}: OverviewBarPlotProps) {
+  const linePct = Math.min(100, Math.max(0, refPercentOnTrack));
+  const labelPct = refLabelPercent ?? linePct;
   return (
     <div>
       <div className={`${OVERVIEW_BAR_CHART_ROW_CLASS} mb-2`}>
@@ -24,9 +32,9 @@ export function OverviewBarPlot({ refPercentOnTrack, children }: OverviewBarPlot
         <div className="relative h-4">
           <span
             className="pointer-events-none absolute top-0 -translate-x-1/2 text-center text-[10px] font-semibold leading-none text-emerald-800"
-            style={{ left: `${pct}%` }}
+            style={{ left: `${linePct}%` }}
           >
-            {pct}%
+            {labelPct}%
           </span>
         </div>
         <span aria-hidden />
@@ -40,7 +48,7 @@ export function OverviewBarPlot({ refPercentOnTrack, children }: OverviewBarPlot
           <div className="relative min-h-full">
             <div
               className="absolute top-0 bottom-0 w-px bg-emerald-600/75"
-              style={{ left: `${pct}%` }}
+              style={{ left: `${linePct}%` }}
             />
           </div>
           <span />

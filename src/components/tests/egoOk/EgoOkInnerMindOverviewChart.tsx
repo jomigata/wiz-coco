@@ -36,7 +36,10 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
       <div className="pt-3">
-        <OverviewBarPlot refPercentOnTrack={INNER_MIND_GAP_PCT_ALIGNED_MAX}>
+        <OverviewBarPlot
+          refPercentOnTrack={INNER_MIND_GAP_PCT_ALIGNED_MAX * INNER_MIND_GAP_BAR_VISUAL_SCALE}
+          refLabelPercent={INNER_MIND_GAP_PCT_ALIGNED_MAX}
+        >
           {rows.map((row) => (
             <div key={row.egoId} className="contents">
               <span
@@ -69,13 +72,35 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
             </div>
           ))}
         </OverviewBarPlot>
-        <div className="mt-3 space-y-0.5 text-center text-[10px] leading-snug text-slate-600">
-          <p>
-            ≤{INNER_MIND_GAP_PCT_ALIGNED_MAX}% 동일 · {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}%
-            조금 주의 · {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}% 주의
+        <div className="mt-3 space-y-1.5 text-center text-[10px] font-medium leading-snug">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span className="inline-flex items-center gap-1 text-emerald-800">
+              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+              ≤{INNER_MIND_GAP_PCT_ALIGNED_MAX}% 동일
+            </span>
+            <span className="text-slate-400" aria-hidden>
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1 text-sky-800">
+              <span className="inline-block h-2 w-2 rounded-full bg-sky-500" aria-hidden />
+              {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}% 조금 주의
+            </span>
+            <span className="text-slate-400" aria-hidden>
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1 text-amber-900">
+              <span className="inline-block h-2 w-2 rounded-full bg-amber-500" aria-hidden />
+              {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}% 주의
+            </span>
           </p>
-          <p>
-            {INNER_MIND_GAP_PCT_URGENT_MIN}%+ 강한 불일치 · 막대 = 차이 % ×{INNER_MIND_GAP_BAR_VISUAL_SCALE}
+          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span className="inline-flex items-center gap-1 text-rose-800">
+              <span className="inline-block h-2 w-2 rounded-full bg-rose-500" aria-hidden />
+              {INNER_MIND_GAP_PCT_URGENT_MIN}%+ 강한 불일치
+            </span>
+            <span className="text-slate-500">
+              · 막대 = 차이 % ×{INNER_MIND_GAP_BAR_VISUAL_SCALE}
+            </span>
           </p>
         </div>
       </div>
