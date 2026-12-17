@@ -51,7 +51,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
       {rows.map((row, index) => (
         <li
           key={row.id}
-          className="grid grid-cols-[1.5rem_4.25rem_2.5rem_minmax(0,1fr)] items-center gap-x-1.5 gap-y-1.5 px-3 py-2 sm:px-3.5"
+          className="grid grid-cols-[1.5rem_3.75rem_2.5rem_minmax(0,1fr)] items-center gap-x-1 gap-y-1.5 px-3 py-2 sm:px-3.5"
         >
           <ValidityIndicatorOrdinal n={index + 1} />
           <span className="text-xs font-semibold leading-tight text-white sm:text-sm">{row.shortLabel}</span>
@@ -62,7 +62,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
               {statusKo(row.status)}
             </span>
           </div>
-          <p className="col-span-4 text-xs leading-snug text-slate-200 sm:col-span-1 sm:text-sm sm:leading-relaxed">
+          <p className="col-span-4 pl-0 text-xs leading-snug text-slate-200 sm:col-span-1 sm:pl-5 sm:text-sm sm:leading-relaxed">
             {row.purpose}
           </p>
         </li>
