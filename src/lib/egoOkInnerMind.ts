@@ -342,6 +342,33 @@ export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): str
   return `적용 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 · 가장 큼 ${formatInnerMindPeakEgoLabel(peak)} · ${peak.bandLabel}`;
 }
 
+const INNER_MIND_RANK_EGO_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'FC', 'AC'];
+
+export type InnerMindGapRankTier = {
+  gapPct: number;
+  rows: InnerMindAnalysisRow[];
+};
+
+/** 적용% 크기 순(+/− 무시) — 동순위는 CP → NP → FC → AC */
+export function buildInnerMindGapRankTiers(rows: InnerMindAnalysisRow[]): InnerMindGapRankTier[] {
+  const order = (id: EgoOkScaleScore['id']) => INNER_MIND_RANK_EGO_ORDER.indexOf(id);
+  const sorted = [...rows].sort((a, b) => b.gapPct - a.gapPct || order(a.egoId) - order(b.egoId));
+  const tiers: InnerMindGapRankTier[] = [];
+  for (const row of sorted) {
+    const last = tiers[tiers.length - 1];
+    if (last && last.gapPct === row.gapPct) last.rows.push(row);
+    else tiers.push({ gapPct: row.gapPct, rows: [row] });
+  }
+  return tiers;
+}
+
+/** 예: AC > NP > CP = FC */
+export function formatInnerMindGapRankChain(rows: InnerMindAnalysisRow[]): string {
+  return buildInnerMindGapRankTiers(rows)
+    .map((tier) => tier.rows.map((r) => r.egoShort).join(' = '))
+    .join(' > ');
+}
+
 export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: OkScaleId; raw: number }[]): InnerMindPair[] {
   const egoById = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const okById = Object.fromEntries(okgram.map((s) => [s.id, s.raw]));

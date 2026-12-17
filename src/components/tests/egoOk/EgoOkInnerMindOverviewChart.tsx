@@ -6,6 +6,7 @@ import {
   OverviewBarPlot,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
+  buildInnerMindGapRankTiers,
   formatInnerMindGapPct,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
   INNER_MIND_GAP_PCT_MILD_MAX,
@@ -20,6 +21,48 @@ function gapBarClass(band: InnerMindAnalysisRow['band']): string {
   if (band === 'mild') return 'bg-sky-500';
   if (band === 'notice') return 'bg-amber-500';
   return 'bg-rose-500';
+}
+
+function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
+  const tiers = buildInnerMindGapRankTiers(rows);
+  return (
+    <div
+      className="mt-2.5 rounded-lg border border-slate-500/20 bg-white/45 px-2.5 py-2 ring-1 ring-inset ring-white/60"
+      aria-label={`적용% 크기 순 ${tiers
+        .map((t) => t.rows.map((r) => r.egoShort).join(' = '))
+        .join(' > ')}`}
+    >
+      <p className="text-center text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500/90">
+        적용% 크기 순
+      </p>
+      <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-center leading-none">
+        {tiers.map((tier, tierIndex) => (
+          <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center">
+            {tierIndex > 0 ? (
+              <span className="px-1 font-light text-slate-400/90" aria-hidden>
+                ›
+              </span>
+            ) : null}
+            {tier.rows.map((row, rowIndex) => (
+              <span key={row.egoId} className="inline-flex items-center">
+                {rowIndex > 0 ? (
+                  <span className="px-0.5 text-[10px] font-medium text-slate-400" aria-hidden>
+                    =
+                  </span>
+                ) : null}
+                <span
+                  className="font-mono text-[11px] font-bold tracking-[0.06em]"
+                  style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.egoId] }}
+                >
+                  {row.egoShort}
+                </span>
+              </span>
+            ))}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
 }
 
 /** 부정성 개요 차트와 동일 레이아웃 — 막대 길이 = 차이 % × 2 (표시는 우측 실제 %) */
@@ -73,6 +116,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
             </div>
           ))}
         </OverviewBarPlot>
+        <InnerMindGapRankStrip rows={rows} />
         <p className="mt-3 flex flex-nowrap items-center justify-center gap-x-1 text-center text-[9px] font-medium leading-snug">
           <span className="inline-flex items-center gap-1 text-emerald-800">
             <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
