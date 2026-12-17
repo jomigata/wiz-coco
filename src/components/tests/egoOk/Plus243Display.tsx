@@ -16,11 +16,6 @@ import {
   type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
-import {
-  isDeficitStage,
-  isExcessStage,
-  isUrgentRaiseStage,
-} from '@/lib/egogramManualNineStage';
 
 function exponentHeavyStyle(
   color: string,
@@ -475,10 +470,10 @@ export function Plus243KeyText({
 
 /** 상담 필수 주제 — 타이틀·근거 줄·본문 각각 최소 토큰만 은은하게 강조 */
 const TOPIC_TITLE_TOKEN =
-  /(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|권장 구간을 유지하며 원하는 특성만 맞추기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형|규칙·책임\(CP\)|돌봄·격려\(NP\)|생각·판단\(A\)|표현·즐거움\(FC\)|배려·맞춤\(AC\)|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|성인 자아\(A\))/g;
+  /(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|권장 구간을 유지하며 원하는 특성만 맞추기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형|부정성 주의|규칙·책임\(CP\)|돌봄·격려\(NP\)|생각·판단\(A\)|표현·즐거움\(FC\)|배려·맞춤\(AC\)|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|성인 자아\(A\))/g;
 
 const TOPIC_LABEL_TOKEN =
-  /(CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|매우 낮음|부족|과잉|권장)/g;
+  /(CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|[0-9]+%|부정|매우 낮음|부족|과잉|권장|경미 주의|강한 주의|고강도 주의|즉시 개입|주의)/g;
 
 const TOPIC_BODY_TOKEN = /(「[^」]+」|한 단계|부족|과잉|매우 낮음|권장|유지|급선무)/g;
 
@@ -510,6 +505,9 @@ function plus243TopicLabelTone(token: string): string | undefined {
   if (token === '부족' || token === '매우 낮음') return TOPIC_TRAIT_MUTED.low;
   if (token === '과잉') return TOPIC_TRAIT_MUTED.high;
   if (token === '권장') return TOPIC_TRAIT_MUTED.ok;
+  if (token === '부정' || /^\d+%$/.test(token)) return TOPIC_TRAIT_MUTED.high;
+  if (token === '경미 주의' || token === '주의') return TOPIC_TRAIT_MUTED.stage;
+  if (token === '강한 주의' || token === '고강도 주의' || token === '즉시 개입') return TOPIC_TRAIT_MUTED.high;
   if (/^[0-9]+단계$/.test(token)) return TOPIC_TRAIT_MUTED.stage;
   return plus243KeyTone(token, TOPIC_TRAIT_MUTED);
 }
@@ -544,34 +542,6 @@ function renderTopicSpans(
       <span key={`${index}-${part}`}>{part}</span>
     );
   });
-}
-
-function plus243ScaleBandShortLabel(stage: Plus243Stage): string {
-  if (isUrgentRaiseStage(stage)) return '매우 낮음';
-  if (isDeficitStage(stage)) return '부족';
-  if (isExcessStage(stage)) return '과잉';
-  return '권장';
-}
-
-/** 요약 「특성」 제목 옆 — CP 7단계 · 과잉 */
-export function Plus243ScaleStageBadge({
-  scaleId,
-  egogram,
-  className = 'text-sm font-normal leading-relaxed text-slate-300 sm:text-base',
-}: {
-  scaleId: EgoScaleId;
-  egogram: EgoOkScaleScore[];
-  className?: string;
-}) {
-  const scale = egogram.find((s) => s.id === scaleId);
-  if (!scale) return null;
-  const stage = rawScoreToPlus243Tier(scale.raw).stage;
-  const badgeText = `${scaleId} ${stage}단계 · ${plus243ScaleBandShortLabel(stage)}`;
-  return (
-    <span className={className}>
-      <Plus243KeyText text={badgeText} />
-    </span>
-  );
 }
 
 export function Plus243CounselTopicText({

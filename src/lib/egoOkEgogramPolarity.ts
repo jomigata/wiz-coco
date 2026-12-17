@@ -276,34 +276,46 @@ export function polarityRowCounselSnippet(row: EgogramPolarityRow): string {
   return tierLine ?? row.remedies[0] ?? '';
 }
 
-export type EgogramPolarityCounselBriefNote = {
-  headline: string;
-  items: { id: EgoScaleId; negativePct: number; comment: string }[];
+const POLARITY_TOPIC_SCALE_NAME: Record<EgoScaleId, string> = {
+  CP: '규칙·책임(CP)',
+  NP: '돌봄·격려(NP)',
+  A: '생각·판단(A)',
+  FC: '표현·즐거움(FC)',
+  AC: '배려·맞춤(AC)',
 };
 
-/** 종합 해석 「상담에 꼭 필요한 주제」용 — 주의 자아만 짧게 */
-export function buildEgogramPolarityCounselBriefNote(
+const BAND_TOPIC_SHORT: Record<EgogramNegativeBand, string> = {
+  within40: '권장',
+  '41-45': '경미 주의',
+  '46-50': '주의',
+  '51-55': '강한 주의',
+  '56-60': '고강도 주의',
+  over60: '즉시 개입',
+};
+
+/** 종합 해석 「상담에 꼭 필요한 주제」 — TopicCard와 동일 필드, 주의 자아만(1~2문장) */
+export type EgogramPolarityCounselTopic = {
+  title: string;
+  label: string;
+  evidence: string;
+  counsel: string;
+  priority: boolean;
+};
+
+export function buildEgogramPolarityCounselTopics(
   egogram: EgoOkScaleScore[],
-): EgogramPolarityCounselBriefNote {
-  const focus = buildEgogramPolarityCounselFocusRows(egogram);
-  if (!focus.length) {
+): EgogramPolarityCounselTopic[] {
+  return buildEgogramPolarityCounselFocusRows(egogram).map((row) => {
+    const caution = polarityRowCounselSnippet(row);
+    const remedy = row.remedies[0] ?? '';
     return {
-      headline:
-        '5자아 모두 부정 40% 이하 — 부정 진술 동의가 적어, 9단계·강점 유지를 중심으로 보면 됩니다.',
-      items: [],
+      title: `${POLARITY_TOPIC_SCALE_NAME[row.id]} 부정성 주의`,
+      label: `${row.id} 부정 ${row.negativePct}% · ${BAND_TOPIC_SHORT[row.band]}`,
+      evidence: caution,
+      counsel: remedy,
+      priority: NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 3,
     };
-  }
-  const strongCount = focus.filter((row) => NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 3).length;
-  return {
-    headline: strongCount
-      ? `부정 41% 이상 ${focus.length}개 자아, 그중 강한 주의 이상 ${strongCount}개입니다.`
-      : `부정 41% 이상 ${focus.length}개 자아 — 아래 순서로 짧게 점검하세요.`,
-    items: focus.map((row) => ({
-      id: row.id,
-      negativePct: row.negativePct,
-      comment: polarityRowCounselSnippet(row),
-    })),
-  };
+  });
 }
 
 export function buildEgogramPolarityOverviewSummary(egogram: EgoOkScaleScore[]): string {
