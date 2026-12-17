@@ -36,16 +36,16 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   return (
     <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
       {rows.map((row) => (
-        <li key={row.id} className="flex flex-col gap-1.5 px-3 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-4">
-          <div className="flex min-w-[7.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-sm font-semibold text-white sm:text-base">{row.shortLabel}</span>
+        <li key={row.id} className="flex flex-col gap-1 px-3 py-2 sm:flex-row sm:items-start sm:gap-3 sm:px-3.5">
+          <div className="flex min-w-[7rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-0.5">
+            <span className="text-xs font-semibold text-white sm:text-sm">{row.shortLabel}</span>
             <span
-              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
+              className={`inline-flex rounded-md px-1.5 py-px text-[10px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
             >
               {statusKo(row.status)}
             </span>
           </div>
-          <div className="min-w-0 flex-1 text-sm leading-relaxed sm:text-base">
+          <div className="min-w-0 flex-1 text-xs leading-snug sm:text-sm sm:leading-relaxed">
             <p className="text-slate-200">{row.purpose}</p>
           </div>
         </li>
@@ -56,9 +56,9 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
 
 function ValidityStatusApplicationGuide() {
   return (
-    <div className="mt-4 w-full space-y-1.5 rounded-lg bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-slate-400 ring-1 ring-white/10 sm:text-base">
-      <p className="font-semibold text-slate-300">판정 적용 안내</p>
-      <ul className="space-y-1.5">
+    <div className="mt-3 w-full space-y-1 rounded-lg bg-white/5 px-2.5 py-2 text-[11px] leading-snug text-slate-400 ring-1 ring-white/10 sm:text-xs sm:leading-relaxed">
+      <p className="text-xs font-semibold text-slate-300 sm:text-[13px]">판정 적용 안내</p>
+      <ul className="space-y-1">
         {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (
           <li key={item.kind}>
             {item.label ? (
@@ -82,21 +82,23 @@ const VALIDITY_TAB_CENTER_SHELL = 'mx-auto w-full max-w-[753px]';
 
 function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
   const chartColumnClass =
-    'mx-auto w-full max-w-[15.5rem] shrink-0 sm:mx-0 sm:max-w-[17rem]';
+    'mx-auto w-full max-w-[12.5rem] shrink-0 sm:mx-0 sm:max-w-[13.5rem]';
 
   return (
-    <div className="flex w-full flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+    <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <div className={chartColumnClass}>
         <EgoOkValidityTabChart validity={validity} />
       </div>
-      <div className="min-w-0 flex-1 space-y-2 sm:pl-1">
-        <p className="text-base font-semibold text-slate-100">
+      <div className="min-w-0 flex-1 space-y-1 sm:pl-0.5">
+        <p className="text-sm font-semibold text-slate-100">
           <span className={trafficColor(validity.overall)}>
             {trafficDot(validity.overall)} {validity.overallTitle}
           </span>
         </p>
-        <p className="text-sm leading-relaxed text-slate-300 sm:text-base">{validityOverallBlurb(validity)}</p>
-        <p className="text-sm leading-relaxed text-slate-400 [word-break:keep-all] sm:text-base">
+        <p className="text-xs leading-snug text-slate-300 sm:text-sm sm:leading-relaxed">
+          {validityOverallBlurb(validity)}
+        </p>
+        <p className="text-xs leading-snug text-slate-400 [word-break:keep-all] sm:text-sm sm:leading-relaxed">
           - {VALIDITY_ANY_INVALID_RETEST_NOTICE}
         </p>
       </div>
@@ -119,16 +121,19 @@ export default function EgoOkValiditySection({
     return (
       <div className={`flex flex-col gap-3 ${VALIDITY_TAB_CENTER_SHELL}`}>
         <ReportInsightBlock
+          compact
           tone="indigo"
+          className="!py-2.5"
           title={
-            <span className="text-base font-bold tracking-tight sm:text-lg">{VALIDITY_RESULT_TITLE}</span>
+            <span className="text-sm font-bold tracking-tight sm:text-base">{VALIDITY_RESULT_TITLE}</span>
           }
         >
           <ValidityHero validity={validity} />
         </ReportInsightBlock>
         <ReportInsightBlock
+          compact
           tone="sky"
-          title={<span className="text-base font-bold tracking-tight sm:text-lg">지표별 요약</span>}
+          title={<span className="text-sm font-bold tracking-tight sm:text-base">지표별 요약</span>}
         >
           <ValidityScaleList validity={validity} />
         </ReportInsightBlock>

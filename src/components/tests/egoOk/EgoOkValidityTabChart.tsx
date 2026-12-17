@@ -54,8 +54,8 @@ export default function EgoOkValidityTabChart({ validity }: { validity: EgoOkVal
   const circumference = 2 * Math.PI * 42;
 
   return (
-    <div className="flex w-full max-w-[15.5rem] shrink-0 flex-col items-center gap-6 sm:max-w-[17rem] sm:gap-7">
-      <div className="relative h-[4.5rem] w-[4.5rem] sm:h-20 sm:w-20">
+    <div className="flex w-full max-w-[12.5rem] shrink-0 flex-col items-center gap-3 sm:max-w-[13.5rem] sm:gap-3.5">
+      <div className="relative h-[3rem] w-[3rem] sm:h-[3.25rem] sm:w-[3.25rem]">
         <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden>
           <circle cx="50" cy="50" r="42" fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="10" />
           <circle
@@ -72,11 +72,11 @@ export default function EgoOkValidityTabChart({ validity }: { validity: EgoOkVal
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">종합</span>
-          <span className="text-sm font-extrabold text-white sm:text-base">{overallLabel(validity.overall)}</span>
+          <span className="text-xs font-extrabold text-white sm:text-sm">{overallLabel(validity.overall)}</span>
         </div>
       </div>
 
-      <div className="h-[5.5rem] w-full sm:h-[6rem]" aria-label="지표별 타당도 상태">
+      <div className="h-[3.65rem] w-full sm:h-[4rem]" aria-label="지표별 타당도 상태">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }} barCategoryGap="18%">
             <YAxis hide domain={[0, 100]} />
