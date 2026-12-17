@@ -194,7 +194,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
 /** 상담사 리포트 — 타당도·종합 해석과 동일 톤 */
 const KTAA_THEME_DARK: KtaaChartTheme = {
   shell:
-    'overflow-hidden rounded-xl bg-indigo-500/10 text-slate-50 ring-1 ring-indigo-400/25 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)]',
+    'overflow-hidden rounded-xl border border-indigo-400/25 bg-indigo-500/10 text-slate-50',
   header: 'border-b border-white/15 bg-indigo-500/15 px-4 py-3 sm:px-5',
   title: 'text-base font-bold tracking-tight text-white sm:text-lg',
   legendMuted: 'text-slate-300',
@@ -209,7 +209,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge:
     'rounded-md border border-indigo-300/40 bg-white/[0.06] font-bold text-indigo-200',
   footer:
-    'mx-4 mb-5 rounded-xl border border-white/10 bg-black/25 px-4 py-3.5 text-[11px] leading-relaxed text-slate-200 sm:px-5 sm:text-xs',
+    'mx-4 mb-5 rounded-xl border border-white/12 bg-black/25 px-4 py-3.5 text-[11px] leading-relaxed text-slate-200 sm:px-5 sm:text-xs',
   zone: {
     bottom: '#3a342e',
     middle: '#2a323d',
@@ -540,7 +540,7 @@ function createKtaaPlotBackground(displayGender: EgoOkGender, theme: KtaaChartTh
             x2={left + k * colW}
             y2={top + height}
             stroke={theme.frame}
-            strokeWidth={2}
+            strokeWidth={1}
           />
         ))}
         </g>
@@ -564,7 +564,8 @@ function createKtaaPlotFrameBorder(theme: KtaaChartTheme) {
         height={height}
         fill="none"
         stroke={theme.frame}
-        strokeWidth={2}
+        strokeWidth={1}
+        shapeRendering="crispEdges"
       />
     );
   };
@@ -1242,7 +1243,7 @@ export default function EgoOkKtaaCompositeChart({
   const theme = ktaaChartTheme(chartTone);
   const shellClass =
     !compact && !showHeader && chartTone === 'dark'
-      ? 'overflow-hidden rounded-xl bg-black/25 text-slate-50 ring-1 ring-white/10'
+      ? 'overflow-hidden rounded-xl border border-white/12 bg-black/25 text-slate-50'
       : theme.shell;
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
@@ -1341,7 +1342,8 @@ export default function EgoOkKtaaCompositeChart({
               padding={{ top: 0, bottom: 0 }}
               ticks={yTicks}
               tick={{ fill: theme.axisTick, fontSize: compact ? 8 : 11, fontWeight: 600 }}
-              axisLine={{ stroke: theme.axisLine }}
+              axisLine={false}
+              tickLine={false}
               width={yAxisWidth}
             />
             <XAxis
