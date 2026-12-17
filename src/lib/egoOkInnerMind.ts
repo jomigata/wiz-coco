@@ -45,28 +45,33 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
   {
     band: 'aligned',
     label: '동일 수준',
-    rangeLabel: `${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하`,
-    counselHint: '균형 유지와 강점 확인',
+    rangeLabel: `~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`,
+    counselHint: '균형·강점 유지',
   },
   {
     band: 'mild',
     label: '조금 주의',
-    rangeLabel: `${INNER_MIND_GAP_PCT_MILD_MIN}%~${INNER_MIND_GAP_PCT_MILD_MAX}%`,
-    counselHint: '미세한 겉맞춤·피로 신호를 가볍게 확인',
+    rangeLabel: `${INNER_MIND_GAP_PCT_MILD_MIN}~${INNER_MIND_GAP_PCT_MILD_MAX}%`,
+    counselHint: '가벼운 겉맞춤 확인',
   },
   {
     band: 'notice',
     label: '주의',
-    rangeLabel: `${INNER_MIND_GAP_PCT_NOTICE_MIN}%~${INNER_MIND_GAP_PCT_NOTICE_MAX}%`,
-    counselHint: '역할 기대·겉맞춤 부담을 상담 주제로 다룸',
+    rangeLabel: `${INNER_MIND_GAP_PCT_NOTICE_MIN}~${INNER_MIND_GAP_PCT_NOTICE_MAX}%`,
+    counselHint: '역할·겉맞춤 상담',
   },
   {
     band: 'urgent',
     label: '강한 불일치',
-    rangeLabel: `${INNER_MIND_GAP_PCT_URGENT_MIN}% 이상`,
-    counselHint: '우선 상담, 강도 조절·속마음 인정 대화',
+    rangeLabel: `${INNER_MIND_GAP_PCT_URGENT_MIN}%+`,
+    counselHint: '우선 상담·강도 조절',
   },
 ];
+
+/** 주의 포인트 — 예: FC 자아(+18%) */
+export function formatInnerMindPeakEgoLabel(row: InnerMindAnalysisRow): string {
+  return `${row.egoShort} 자아(+${row.gapPct}%)`;
+}
 
 /** |속−겉| ÷ (겉 점수+속 점수) × 100 (반올림) */
 export function innerMindGapPercent(egoScore: number, okScore: number, absGap: number): number {
@@ -225,12 +230,7 @@ export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): str
     return `CP·NP·FC·AC 네 쌍 모두 차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.`;
   }
   const peak = [...alertRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
-  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 / 가장 큰 자아 ${peak.egoShort} 자아 +${peak.gapPct}% (${peak.bandLabel})`;
-}
-
-/** 주의 포인트 카드 — 한 줄 요약 */
-export function formatInnerMindWatchPoint(alertPairCount: number, peak: InnerMindAnalysisRow): string {
-  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertPairCount}쌍 / 가장 큰 자아 ${peak.egoShort} 자아 +${peak.gapPct}%`;
+  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 · 가장 큼 ${formatInnerMindPeakEgoLabel(peak)} · ${peak.bandLabel}`;
 }
 
 export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: OkScaleId; raw: number }[]): InnerMindPair[] {
