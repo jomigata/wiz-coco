@@ -206,7 +206,7 @@ export const EGO_OK_TAB_TO_LEGACY_AND_SCALES: {
   { tabId: 'ac-analysis', tabTitle: 'AC 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
   { tabId: 'ok-life', tabTitle: '오케이그램 · 인생태도', legacySections: ['기본적인생태도'], majorGroup: '오케이그램 40문항' },
   { tabId: 'inner', tabTitle: '나의 속마음', legacySections: ['겉마음과 속마음의 비교'], majorGroup: '겉·속 마음' },
-  { tabId: 'polarity', tabTitle: '이고그램-부정성', legacySections: ['부정성분석(CP~AC)'], majorGroup: '이고 부정성 비율' },
+  { tabId: 'polarity', tabTitle: '부정성 분석', legacySections: ['부정성분석(CP~AC)'], majorGroup: '이고 부정성 비율' },
   { tabId: 'self-help', tabTitle: '자율치료 및 대책', legacySections: ['개선방안'], majorGroup: '상담·자율치료' },
   { tabId: 'career', tabTitle: '직업', legacySections: ['직업'], majorGroup: '생활 적용' },
   { tabId: 'marriage', tabTitle: '결혼생활', legacySections: ['결혼생활'], majorGroup: '생활 적용' },

@@ -434,12 +434,12 @@ export default function EgoOkReportExecutiveSummary({
           </p>
         </SummaryShell>
 
-        <SummaryShell title="이고그램-부정성" targetTabId="polarity">
+        <SummaryShell title="부정성 분석" targetTabId="polarity">
           <MiniPolarityStrip egogram={report.egogram} />
           <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
             {polarityAlert === 0
               ? '부정 % = 부정 5문항 동의 합 비중. 전 척도 40% 이하(권장).'
-              : `${polarityAlert}개 척도에서 부정 41% 이상 — 5지선다「그렇다」쪽 부정 진술 동의가 많음. 부정성 탭 참고.`}
+              : `${polarityAlert}개 척도에서 부정 41% 이상 — 5지선다「그렇다」쪽 부정 진술 동의가 많음. 부정성 분석 탭 참고.`}
           </p>
         </SummaryShell>
       </div>

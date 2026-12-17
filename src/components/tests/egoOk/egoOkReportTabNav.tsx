@@ -34,12 +34,12 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'a-analysis',
   'fc-analysis',
   'ac-analysis',
+  'polarity',
   'scale-90',
   'trait-overview',
   'self-help',
   'ok-life',
   'inner',
-  'polarity',
 ] as const;
 
 export const EGO_OK_SCALE_ANALYSIS_TAB = {

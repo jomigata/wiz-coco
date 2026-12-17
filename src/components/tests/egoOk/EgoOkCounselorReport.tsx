@@ -1711,6 +1711,21 @@ export default function EgoOkCounselorReport({
         ),
       })),
       {
+        id: 'polarity',
+        label: '부정성 분석',
+        short: '부정성',
+        description: '긍정·부정 % · 자아별 주의·대책',
+        panel: (
+          <SectionCard
+            compact
+            title="부정성 분석"
+            subtitle="한눈 요약 · 긍정·부정 비율 · CP~AC 자아별 해석"
+          >
+            <EgoOkEgogramPolarityPanel egogram={report.egogram} />
+          </SectionCard>
+        ),
+      },
+      {
         id: 'scale-90',
         label: '이고그램 특징',
         short: '이고',
@@ -1820,21 +1835,6 @@ export default function EgoOkCounselorReport({
                 );
               })}
             </div>
-          </SectionCard>
-        ),
-      },
-      {
-        id: 'polarity',
-        label: '이고그램-부정성',
-        short: '부정성',
-        description: '긍정·부정 사용 비율 · 구간별 주의·대책',
-        panel: (
-          <SectionCard
-            compact
-            title="이고그램-부정성"
-            subtitle="종합 해석과 같은 구성 — 한눈 요약 · 비율 표 · 주의 자아 · 5자아 상세"
-          >
-            <EgoOkEgogramPolarityPanel egogram={report.egogram} />
           </SectionCard>
         ),
       },
