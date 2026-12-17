@@ -6,6 +6,9 @@ import type { EgogramNegativeBand, EgogramPolarityRow } from '@/lib/egoOkEgogram
 
 const NEG_REF_PCT = 40;
 
+const TITLE_DIAMOND_CLASS =
+  'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-rose-500/15 text-xs font-black leading-none text-rose-700';
+
 function negativeBarClass(band: EgogramNegativeBand): string {
   if (band === 'within40') return 'bg-emerald-500';
   if (band === '41-45' || band === '46-50') return 'bg-amber-500';
@@ -17,14 +20,14 @@ function negativeBarClass(band: EgogramNegativeBand): string {
 export default function EgoOkEgogramPolarityOverviewChart({ rows }: { rows: EgogramPolarityRow[] }) {
   return (
     <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
-      <p className="flex items-center gap-2 text-sm font-bold leading-snug text-slate-800">
-        <span
-          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-rose-500/15 text-xs font-black leading-none text-rose-700"
-          aria-hidden
-        >
+      <p className="flex items-center justify-center gap-1.5 text-center text-sm font-bold leading-snug text-slate-800">
+        <span className={TITLE_DIAMOND_CLASS} aria-hidden>
           ◈
         </span>
-        <span>5자아 부정 %</span>
+        <span>부정성 비율</span>
+        <span className={TITLE_DIAMOND_CLASS} aria-hidden>
+          ◈
+        </span>
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
       <div className="pt-3">
