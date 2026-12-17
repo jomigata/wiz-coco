@@ -440,17 +440,32 @@ export function ScaleGraphSideCard({
   titleClassName = 'text-indigo-200/90',
   underTitle,
   children,
+  dense,
 }: {
   title: string;
   titleClassName?: string;
   underTitle?: ReactNode;
   children: ReactNode;
+  /** 종합 해석 탭 — 9단계 표와 동일 밀도 */
+  dense?: boolean;
 }) {
   return (
-    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
+    <div
+      className={
+        dense
+          ? 'w-full rounded-lg border border-white/15 bg-black/25 px-2.5 py-2'
+          : 'w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5'
+      }
+    >
       <p className={`${SCALE_SIDE_CARD_LABEL} ${titleClassName}`}>{title}</p>
-      {underTitle ? <div className="mt-1.5">{underTitle}</div> : null}
-      <div className={`mt-2 text-slate-200 ${SCALE_SIDE_CARD_BODY}`}>{children}</div>
+      {underTitle ? <div className={dense ? 'mt-1' : 'mt-1.5'}>{underTitle}</div> : null}
+      <div
+        className={`${dense ? 'mt-1.5' : 'mt-2'} text-slate-200 ${
+          dense ? 'text-sm leading-snug text-slate-300' : SCALE_SIDE_CARD_BODY
+        }`}
+      >
+        {children}
+      </div>
     </div>
   );
 }

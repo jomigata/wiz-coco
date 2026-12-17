@@ -577,6 +577,7 @@ function InterpretationArticles({
           return (
             <article key={key} className="mx-auto flex w-full max-w-[753px] flex-col gap-2">
               <EgoOkPlus243CounselBriefPanel
+                dense
                 egogram={egogram}
                 basicPattern={basicPattern}
                 chart={
