@@ -6,6 +6,7 @@ import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgo
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import {
+  EgoOkScaleOrdinalBadge,
   SCALE_COPY_TEXT,
   ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
@@ -43,11 +44,7 @@ function cautionLinesForRow(row: EgogramPolarityRow): string[] {
 function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index: number }) {
   const needsCare = row.band !== 'within40';
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
-  const numberClass = priority
-    ? 'bg-rose-500/20 text-rose-50 ring-rose-400/35'
-    : needsCare
-      ? 'bg-amber-500/15 text-amber-50 ring-amber-400/30'
-      : 'bg-white/10 text-slate-100 ring-white/15';
+  const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
   const cautionLines = cautionLinesForRow(row);
 
   return (
@@ -56,11 +53,7 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
         priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
       }`}
     >
-      <span
-        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${numberClass}`}
-      >
-        {index + 1}
-      </span>
+      <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
       <div className="min-w-0 flex-1 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
         <p className="text-sm font-semibold text-slate-100 sm:text-base">
           {row.id}

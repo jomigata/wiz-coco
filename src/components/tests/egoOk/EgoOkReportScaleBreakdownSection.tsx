@@ -411,6 +411,30 @@ export const SCALE_BLOCK_BODY = 'text-sm leading-relaxed text-slate-300 sm:text-
 /** @deprecated 그래프 우측은 SCALE_SIDE_CARD_LABEL 사용 */
 export const SCALE_SUBSECTION_TITLE = `font-semibold ${SCALE_COPY_TEXT} text-slate-300`;
 
+/** 자아별 목록 번호 (부정성 분석·CP~AC 탭 공통) */
+export function EgoOkScaleOrdinalBadge({
+  n,
+  tone = 'neutral',
+}: {
+  n: number;
+  tone?: 'neutral' | 'caution' | 'priority';
+}) {
+  const numberClass =
+    tone === 'priority'
+      ? 'bg-rose-500/20 text-rose-50 ring-rose-400/35'
+      : tone === 'caution'
+        ? 'bg-amber-500/15 text-amber-50 ring-amber-400/30'
+        : 'bg-white/10 text-slate-100 ring-white/15';
+  return (
+    <span
+      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${numberClass}`}
+      aria-label={`${n}번`}
+    >
+      {n}
+    </span>
+  );
+}
+
 export function ScaleGraphSideCard({
   title,
   titleClassName = 'text-indigo-200/90',
