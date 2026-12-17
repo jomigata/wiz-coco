@@ -34,11 +34,11 @@ function statusKo(status: ValidityScaleStatus): string {
 function ValidityIndicatorOrdinal({ n }: { n: number }) {
   return (
     <span
-      className="relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/[0.14] bg-gradient-to-b from-slate-400/12 via-slate-800/85 to-slate-950/90 text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.35),0_3px_10px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.06]"
+      className="relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-300/35 bg-gradient-to-b from-[#7a8799] via-[#657386] to-[#556070] text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-2px_0_rgba(30,41,59,0.45),0_2px_6px_rgba(0,0,0,0.28)]"
       aria-hidden
     >
-      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_0%,transparent_50%)]" />
-      <span className="relative">{n}</span>
+      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(160deg,rgba(255,255,255,0.18)_0%,transparent_42%,rgba(15,23,42,0.15)_100%)]" />
+      <span className="relative drop-shadow-sm">{n}</span>
     </span>
   );
 }
