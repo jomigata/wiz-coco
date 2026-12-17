@@ -1718,8 +1718,13 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            title="부정성 분석"
-            subtitle="한눈 요약 · 긍정·부정 비율 · CP~AC 자아별 해석"
+            headerClassName="border-b border-white/10 px-4 py-3.5 sm:px-5 sm:py-4"
+            title={
+              <div className="min-w-0">
+                <p className="text-xs font-semibold tracking-wide text-white/75">이고그램 09</p>
+                <p className="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">부정성 분석</p>
+              </div>
+            }
           >
             <EgoOkEgogramPolarityPanel egogram={report.egogram} />
           </SectionCard>

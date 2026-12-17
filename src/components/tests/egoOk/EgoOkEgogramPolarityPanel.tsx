@@ -1,7 +1,10 @@
 'use client';
 
+import type { ReactNode } from 'react';
+import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
+import { SCALE_COPY_TEXT } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import {
   buildEgogramPolarityOverviewSummary,
@@ -11,53 +14,20 @@ import {
 } from '@/lib/egoOkEgogramPolarity';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 
-function PolarityMiniBar({ row }: { row: EgogramPolarityRow }) {
+function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   return (
-    <div className="flex h-2.5 min-w-[5rem] flex-1 overflow-hidden rounded-full bg-slate-800/80 ring-1 ring-white/10">
-      <div className="h-full bg-sky-500/90" style={{ width: `${row.positivePct}%` }} title={`긍정 ${row.positivePct}%`} />
-      <div
-        className="h-full bg-rose-500/90"
-        style={{ width: `${row.negativePct}%` }}
-        title={`부정 ${row.negativePct}%`}
-      />
-    </div>
+    <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>
+      <span className="mr-2 tabular-nums text-sky-300">{no}</span>
+      {ko}
+    </p>
   );
 }
 
-function PolarityShareTable({ rows }: { rows: EgogramPolarityRow[] }) {
+function PolarityInsightCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
-      <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
-        <thead>
-          <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
-            <th className="px-3 py-2">자아</th>
-            <th className="px-3 py-2">긍정</th>
-            <th className="px-3 py-2">부정</th>
-            <th className="px-3 py-2">구간</th>
-            <th className="min-w-[8rem] px-3 py-2">비율</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
-              <td className="whitespace-nowrap px-3 py-2 font-semibold text-slate-100">
-                {row.id}
-                <span className="ml-1 font-normal text-slate-400">{row.label}</span>
-              </td>
-              <td className="whitespace-nowrap px-3 py-2 tabular-nums">
-                <PolarityShareRich pole="긍정" pct={row.positivePct} raw={row.positiveRaw} />
-              </td>
-              <td className="whitespace-nowrap px-3 py-2 tabular-nums">
-                <PolarityShareRich pole="부정" pct={row.negativePct} raw={row.negativeRaw} />
-              </td>
-              <td className={`px-3 py-2 text-xs font-semibold ${negativeBandTone(row.band)}`}>{row.bandLabel}</td>
-              <td className="px-3 py-2">
-                <PolarityMiniBar row={row} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
+      <p className={`font-semibold text-slate-300 ${SCALE_COPY_TEXT}`}>{title}</p>
+      <div className={`mt-2 text-slate-200 [word-break:keep-all] ${SCALE_COPY_TEXT}`}>{children}</div>
     </div>
   );
 }
@@ -149,48 +119,57 @@ function orderPolarityRows(rows: EgogramPolarityRow[]): EgogramPolarityRow[] {
 export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkScaleScore[] }) {
   const rows = orderPolarityRows(buildEgogramPolarityRows(egogram));
   const overview = buildEgogramPolarityOverviewSummary(egogram);
+  const alertRows = rows.filter((row) => row.band !== 'within40');
+  const peak = [...rows].sort((a, b) => b.negativePct - a.negativePct)[0];
 
   return (
-    <div className="space-y-3">
-      <ReportInsightBlock
-        tone="indigo"
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 부정성</span>}
-      >
-        <p className="text-sm leading-relaxed text-slate-200 sm:text-base">{overview}</p>
-        <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
-          %는 5지선다 동의 점수 합의 비율입니다. <strong className="font-semibold text-slate-200">부정 40% 이하</strong>
-          가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다.
-        </p>
-      </ReportInsightBlock>
+    <>
+      <div className="mx-auto w-full max-w-[753px]">
+        <ReportInsightBlock tone="indigo" compact>
+          <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
+            <div className="order-2 flex min-w-0 w-full flex-1 flex-col gap-2.5 lg:order-1">
+              <PolarityInsightCard title="한눈 요약">{overview}</PolarityInsightCard>
+              <PolarityInsightCard title="해석 기준">
+                %는 5지선다 동의 합의 비율입니다. <strong className="font-semibold text-slate-100">부정 40% 이하</strong>
+                가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다.
+              </PolarityInsightCard>
+              {alertRows.length > 0 && peak ? (
+                <PolarityInsightCard title="주의 포인트">
+                  부정 41% 이상 <strong className="text-rose-200/95">{alertRows.length}</strong>개 자아 · 가장 높음{' '}
+                  <strong className="text-rose-200/95">
+                    {peak.id} {peak.negativePct}%
+                  </strong>
+                </PolarityInsightCard>
+              ) : (
+                <PolarityInsightCard title="주의 포인트">
+                  5자아 모두 부정 40% 이하 — 9단계·강점 유지를 중심으로 보면 됩니다.
+                </PolarityInsightCard>
+              )}
+            </div>
+            <div className="order-1 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center gap-2 lg:order-2 lg:mx-0">
+              <EgoOkEgogramPolarityOverviewChart rows={rows} />
+            </div>
+          </div>
+        </ReportInsightBlock>
+      </div>
 
-      <ReportInsightBlock
-        tone="sky"
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">긍정·부정 비율</span>}
-      >
-        <PolarityShareTable rows={rows} />
-        <div className="mt-3 flex gap-4 text-[10px] text-slate-500">
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-3 rounded bg-sky-400" /> 긍정
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-3 rounded bg-rose-500" /> 부정
-          </span>
-        </div>
-      </ReportInsightBlock>
-
-      <ReportInsightBlock
-        tone="fuchsia"
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">자아별 부정성 분석</span>}
-      >
-        <p className="mb-3 text-sm leading-relaxed text-slate-400 sm:text-base">
-          CP → NP → A → FC → AC 순으로, 긍정 기능·주의·대책을 한곳에 정리했습니다.
-        </p>
-        <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-          {rows.map((row, index) => (
-            <EgoPolarityAnalysisRow key={row.id} row={row} index={index} />
-          ))}
-        </ol>
-      </ReportInsightBlock>
-    </div>
+      <div className="mx-auto mt-4 w-full max-w-[753px]">
+        <ReportInsightBlock tone="sky" className="overflow-hidden">
+          <div className="grid gap-5">
+            <section className="space-y-3">
+              <PosterSectionTitle no="01" ko="자아별 부정성 분석" />
+              <p className={`text-slate-400 ${SCALE_COPY_TEXT}`}>
+                CP → NP → A → FC → AC 순으로 긍정 기능·주의·대책을 정리했습니다.
+              </p>
+              <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
+                {rows.map((row, index) => (
+                  <EgoPolarityAnalysisRow key={row.id} row={row} index={index} />
+                ))}
+              </ol>
+            </section>
+          </div>
+        </ReportInsightBlock>
+      </div>
+    </>
   );
 }
