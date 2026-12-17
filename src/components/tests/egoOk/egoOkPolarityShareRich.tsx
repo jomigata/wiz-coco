@@ -24,8 +24,10 @@ export function PolarityShareRich({
   return (
     <>
       {pole}{' '}
-      <span style={{ color: POLE_PCT_COLOR[pole] }}>{pct}%</span>
-      <span className="text-white">({raw}점)</span>
+      <span className="tabular-nums" style={{ color: POLE_PCT_COLOR[pole] }}>
+        {pct}%
+      </span>
+      <span className="text-[0.82em] text-white tabular-nums align-baseline">({raw}점)</span>
     </>
   );
 }
