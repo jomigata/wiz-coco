@@ -356,7 +356,8 @@ function isClientGenderProvided(genderInput: string | undefined): boolean {
   return g.length > 0 && g !== '—' && g !== '-';
 }
 
-const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2);
+/** 플롯만 80% — 상·하 척도 HTML 라벨(`KtaaPlotLabelColumns`) 높이는 유지 */
+const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2 * 0.8);
 const CHART_PLOT_HEIGHT_COMPACT_PX = 168;
 
 const Y_TICKS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
