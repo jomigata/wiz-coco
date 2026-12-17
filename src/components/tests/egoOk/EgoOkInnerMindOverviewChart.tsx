@@ -76,7 +76,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         <p className="mt-3 flex flex-nowrap items-center justify-center gap-x-1 text-center text-[9px] font-medium leading-snug">
           <span className="inline-flex items-center gap-1 text-emerald-800">
             <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
-            ≤{INNER_MIND_GAP_PCT_ALIGNED_MAX}%
+            {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하
           </span>
           <span className="shrink-0 text-slate-400" aria-hidden>
             ·
