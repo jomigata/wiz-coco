@@ -69,13 +69,12 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
 ];
 
 /**
- * 차이 % 표기 — 이고(겉)가 크면 +, 오케이(속)가 크면 −
- * (gapPct는 크기만; 부호는 okMinusEgo = 속−겉 로 결정)
+ * 차이 % 표기 — 속(오케이)이 크면 +, 겉(이고)이 크면 − (gapPct는 크기만)
  */
 export function formatInnerMindGapPct(okMinusEgo: number, gapPct: number): string {
   if (gapPct === 0 || okMinusEgo === 0) return `${gapPct}%`;
-  if (okMinusEgo > 0) return `-${gapPct}%`;
-  return `+${gapPct}%`;
+  if (okMinusEgo > 0) return `+${gapPct}%`;
+  return `-${gapPct}%`;
 }
 
 /** 주의 포인트 — 예: FC 자아(+18%) */
@@ -116,8 +115,9 @@ function pairCopy(egoShort: string, okShort: string, okMinusEgo: number): { summ
   };
 }
 
+/** 점수 차이(겉·속) — 크기만 절댓값 */
 export function formatInnerMindDiff(okMinusEgo: number): string {
-  return `${okMinusEgo >= 0 ? '+' : ''}${okMinusEgo}`;
+  return `${Math.abs(okMinusEgo)}`;
 }
 
 const INNER_MIND_EGO_LABEL: Partial<Record<EgoOkScaleScore['id'], string>> = {

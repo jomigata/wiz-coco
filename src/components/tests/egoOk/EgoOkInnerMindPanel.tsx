@@ -132,6 +132,11 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
                 <p>{overview}</p>
               </InnerMindHeroCard>
               <InnerMindHeroCard title="해석 기준">
+                <p className="mb-2 text-[11px] leading-snug text-slate-400 sm:text-xs">
+                  <span className="font-bold text-white">+</span> 속 에너지(오케이)가 더 큼
+                  <span className="text-slate-500"> · </span>
+                  <span className="font-bold text-white">−</span> 겉 에너지(이고)가 더 큼
+                </p>
                 <ul className="space-y-1.5 text-xs leading-snug sm:text-[13px]">
                   {INNER_MIND_GAP_PCT_RULES.map((rule) => (
                     <li key={rule.band} className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
