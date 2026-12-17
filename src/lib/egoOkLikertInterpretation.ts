@@ -86,12 +86,12 @@ export function explainEgogramPolarityLikert(
     scaleContext: `${scaleId}: 긍정 문항은 ${hint.positive}, 부정 문항은 ${hint.negative}을 가리킵니다.`,
     positivePctExplain:
       total > 0
-        ? `${formatEgogramPoleSharePhrase('긍정', positivePct, positiveRaw)} — 전체 ${total}점 중 비중입니다. 높을수록 긍정 진술에 동의(그렇다 쪽)가 많습니다.`
-        : '긍정 % — 응답 데이터 없음',
+        ? `${formatEgogramPoleSharePhrase('긍정', positivePct, positiveRaw)}. 전체 ${total}점 중 비중입니다. 높을수록 긍정 진술에 동의(그렇다 쪽)가 많습니다.`
+        : '긍정 %: 응답 데이터 없음',
     negativePctExplain:
       total > 0
-        ? `${formatEgogramPoleSharePhrase('부정', negativePct, negativeRaw)} — 높을수록 부정 진술에 동의가 많아, ${scaleId}의 주의·대책 구간 해석에 반영됩니다.`
-        : '부정 % — 응답 데이터 없음',
+        ? `${formatEgogramPoleSharePhrase('부정', negativePct, negativeRaw)}. 높을수록 부정 진술에 동의가 많아, ${scaleId}의 주의·대책 구간 해석에 반영됩니다.`
+        : '부정 %: 응답 데이터 없음',
   };
 }
 

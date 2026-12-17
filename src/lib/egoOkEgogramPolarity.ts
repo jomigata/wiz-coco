@@ -221,7 +221,7 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
 
     if (band === 'within40') {
       cautions = [
-        `부정 ${negativePct}% — 5지선다 기준 부정 진술 동의 비중이 40% 이하입니다. 긍정 ${positivePct}%와 함께 건설적 ${s.id} 사용이 상대적으로 많습니다.`,
+        `부정 ${negativePct}%이며, 5지선다 기준 부정 진술 동의 비중이 40% 이하입니다. 긍정 ${positivePct}%와 함께 건설적 ${s.id} 사용이 상대적으로 많습니다.`,
       ];
       remedies = ['강점을 구체적 행동으로 유지(칭찬, 선 긋기, 휴식, 계획)하세요.'];
     } else {
