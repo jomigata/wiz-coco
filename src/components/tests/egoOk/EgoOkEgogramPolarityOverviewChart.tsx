@@ -51,7 +51,13 @@ export default function EgoOkEgogramPolarityOverviewChart({ rows }: { rows: Egog
                   style={{ width: `${Math.min(100, row.negativePct)}%` }}
                 />
               </div>
-              <span className="text-right text-xs font-bold tabular-nums text-rose-700">{row.negativePct}%</span>
+              <span
+                className={`text-right text-xs font-bold tabular-nums ${
+                  row.negativePct <= 50 ? 'text-emerald-700' : 'text-rose-700'
+                }`}
+              >
+                {row.negativePct}%
+              </span>
             </div>
           ))}
         </div>
