@@ -31,22 +31,12 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
       <div className="pt-3">
-        <div className="relative space-y-2.5">
-          <div
-            className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-emerald-600/75"
-            style={{ left: `${(INNER_MIND_GAP_PCT_ALIGNED_MAX / GAP_PCT_SCALE_MAX) * 100}%` }}
-            aria-hidden
-          />
-          <p
-            className="pointer-events-none absolute -top-0.5 z-10 -translate-x-1/2 text-[9px] font-semibold text-emerald-800"
-            style={{ left: `${(INNER_MIND_GAP_PCT_ALIGNED_MAX / GAP_PCT_SCALE_MAX) * 100}%` }}
-          >
-            {INNER_MIND_GAP_PCT_ALIGNED_MAX}%
-          </p>
-          {rows.map((row) => {
+        <div className="space-y-2.5">
+          {rows.map((row, index) => {
             const barPct = Math.min(100, Math.round((row.gapPct / GAP_PCT_SCALE_MAX) * 100));
+            const alignedGuideLeft = `${(INNER_MIND_GAP_PCT_ALIGNED_MAX / GAP_PCT_SCALE_MAX) * 100}%`;
             return (
-              <div key={row.egoId} className="grid grid-cols-[2.25rem_1fr_3.5rem] items-center gap-2">
+              <div key={row.egoId} className="grid grid-cols-[2.25rem_1fr_2.25rem] items-center gap-2">
                 <span
                   className="font-mono text-xs font-bold"
                   style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.egoId] }}
@@ -55,12 +45,25 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                 </span>
                 <div className="relative h-3 overflow-hidden rounded-full bg-[#e7ebf2] ring-1 ring-slate-500/25">
                   <div
-                    className={`h-full rounded-full ${gapBarClass(row.band)}`}
+                    className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-emerald-600/80"
+                    style={{ left: alignedGuideLeft }}
+                    aria-hidden
+                  />
+                  {index === 0 ? (
+                    <p
+                      className="pointer-events-none absolute -top-3.5 z-20 -translate-x-1/2 text-[9px] font-semibold text-emerald-800"
+                      style={{ left: alignedGuideLeft }}
+                    >
+                      {INNER_MIND_GAP_PCT_ALIGNED_MAX}%
+                    </p>
+                  ) : null}
+                  <div
+                    className={`relative z-0 h-full rounded-full ${gapBarClass(row.band)}`}
                     style={{ width: `${barPct}%` }}
                   />
                 </div>
                 <span
-                  className={`text-right text-[11px] font-bold leading-tight tabular-nums ${
+                  className={`text-right text-xs font-bold tabular-nums ${
                     row.band === 'aligned'
                       ? 'text-emerald-700'
                       : row.band === 'mild'
@@ -70,8 +73,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                           : 'text-rose-700'
                   }`}
                 >
-                  {row.absGap}
-                  <span className="block text-[10px] font-semibold">({row.gapPct}%)</span>
+                  {row.gapPct}%
                 </span>
               </div>
             );

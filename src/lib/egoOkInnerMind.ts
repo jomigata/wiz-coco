@@ -225,7 +225,12 @@ export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): str
     return `CP·NP·FC·AC 네 쌍 모두 차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.`;
   }
   const peak = [...alertRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
-  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍입니다. 가장 큰 축은 ${peak.egoShort}↔${peak.okShort}(차이 ${formatInnerMindDiff(peak.okMinusEgo)}, ${peak.gapPct}%)이며 ${peak.bandLabel} 구간으로 상담에서 우선 짚을 주제입니다.`;
+  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 / 가장 큰 자아 ${peak.egoShort} 자아 +${peak.gapPct}% (${peak.bandLabel})`;
+}
+
+/** 주의 포인트 카드 — 한 줄 요약 */
+export function formatInnerMindWatchPoint(alertPairCount: number, peak: InnerMindAnalysisRow): string {
+  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertPairCount}쌍 / 가장 큰 자아 ${peak.egoShort} 자아 +${peak.gapPct}%`;
 }
 
 export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: OkScaleId; raw: number }[]): InnerMindPair[] {

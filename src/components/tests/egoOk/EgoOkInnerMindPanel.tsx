@@ -13,8 +13,8 @@ import {
   buildInnerMindOverviewSummary,
   formatInnerMindDiff,
   innerMindBandTone,
-  INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
+  formatInnerMindWatchPoint,
   type InnerMindAnalysisRow,
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
@@ -115,7 +115,8 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
   const rows = buildInnerMindAnalysisRows(pairs);
   const overview = buildInnerMindOverviewSummary(rows);
   const alertRows = rows.filter((row) => row.band !== 'aligned');
-  const peak = [...rows].sort((a, b) => b.gapPct - a.gapPct)[0];
+  const peak =
+    alertRows.length > 0 ? [...alertRows].sort((a, b) => b.gapPct - a.gapPct)[0] : undefined;
 
   return (
     <>
@@ -130,24 +131,19 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
                 <p>{overview}</p>
               </InnerMindHeroCard>
               <InnerMindHeroCard title="해석 기준">
-                <ul className="list-inside list-disc space-y-1 text-sm text-slate-300 sm:text-[15px]">
-                  {INNER_MIND_GAP_PCT_RULES.map((rule) => (
-                    <li key={rule.band}>
+                <p className="text-[10px] leading-snug text-slate-300 sm:text-[11px]">
+                  {INNER_MIND_GAP_PCT_RULES.map((rule, index) => (
+                    <span key={rule.band}>
+                      {index > 0 ? <span className="text-slate-600"> · </span> : null}
                       <span className={`font-semibold ${innerMindBandTone(rule.band)}`}>{rule.rangeLabel}</span>
-                      <span className="text-slate-500"> · </span>
-                      {rule.label}
-                      <span className="text-slate-500"> — </span>
-                      {rule.counselHint}
-                    </li>
+                      <span className="text-slate-400"> {rule.label}</span>
+                    </span>
                   ))}
-                </ul>
+                </p>
               </InnerMindHeroCard>
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard title="주의 포인트">
-                  <p>
-                    차이 {INNER_MIND_GAP_PCT_MILD_MIN}% 이상 {alertRows.length}쌍 · 가장 큼 {peak.egoShort}↔
-                    {peak.okShort} ({formatInnerMindDiff(peak.okMinusEgo)}, {peak.gapPct}%)
-                  </p>
+                  <p>{formatInnerMindWatchPoint(alertRows.length, peak)}</p>
                 </InnerMindHeroCard>
               ) : (
                 <InnerMindHeroCard title="주의 포인트">
