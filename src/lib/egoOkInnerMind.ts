@@ -46,29 +46,25 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
     band: 'aligned',
     label: '동일 수준',
     rangeLabel: `~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`,
-    counselHint:
-      '겉과 속이 잘 맞는 구간입니다. 지금의 균형과 잘 통하는 방식을 유지하는 대화가 적합합니다.',
+    counselHint: '겉·속 균형과 강점을 이어 가기',
   },
   {
     band: 'mild',
     label: '조금 주의',
     rangeLabel: `${INNER_MIND_GAP_PCT_MILD_MIN}~${INNER_MIND_GAP_PCT_MILD_MAX}%`,
-    counselHint:
-      '겉맞춤이 조금 느껴질 수 있습니다. 부담이 쌓이기 전에 가볍게 확인하고 강도를 조율하면 좋습니다.',
+    counselHint: '가벼운 겉맞춤인지 짧게 확인하기',
   },
   {
     band: 'notice',
     label: '주의',
     rangeLabel: `${INNER_MIND_GAP_PCT_NOTICE_MIN}~${INNER_MIND_GAP_PCT_NOTICE_MAX}%`,
-    counselHint:
-      '역할 기대와 겉맞춤이 부담이 될 수 있습니다. 역할·표현 강도를 함께 점검하는 상담이 도움이 됩니다.',
+    counselHint: '역할 부담·겉맞춤을 상담 주제로',
   },
   {
     band: 'urgent',
     label: '강한 불일치',
     rangeLabel: `${INNER_MIND_GAP_PCT_URGENT_MIN}%+`,
-    counselHint:
-      '겉과 속의 차이가 큽니다. 우선 상담 주제로 두고 행동 강도와 역할을 단계적으로 낮추는 것이 필요합니다.',
+    counselHint: '우선 상담하고 표현 강도 낮추기',
   },
 ];
 
