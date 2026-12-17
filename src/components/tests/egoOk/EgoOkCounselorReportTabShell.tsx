@@ -140,17 +140,10 @@ export default function EgoOkCounselorReportTabShell({
                 onMouseEnter={() => onTabEnter(tab.id)}
                 aria-current={isActive ? 'true' : undefined}
                 title={tab.description ?? tab.label}
-                className={`group relative min-h-[3.25rem] shrink-0 rounded-[0.65rem] px-3 py-2 text-left transition-[border-color,background,box-shadow,color] duration-200 ease-out sm:min-w-[7.25rem] sm:flex-1 sm:px-3.5 ${shell}`}
+                className={`group relative min-h-[2.75rem] shrink-0 rounded-[0.65rem] px-3 py-2 text-left transition-[border-color,background,box-shadow,color] duration-200 ease-out sm:min-w-[7.25rem] sm:flex-1 sm:px-3.5 ${shell}`}
               >
                 <span
-                  className={`block text-[11px] font-medium leading-none tracking-tight ${
-                    isActive ? 'text-white/90' : isPreview ? 'text-slate-200' : 'text-slate-500 group-hover:text-slate-300'
-                  }`}
-                >
-                  {tab.short ?? tab.label}
-                </span>
-                <span
-                  className={`mt-1 block truncate text-[13px] font-bold leading-snug sm:text-sm ${
+                  className={`block truncate text-[13px] font-bold leading-snug sm:text-sm ${
                     isActive ? 'text-white' : isPreview ? 'text-white/95' : 'text-slate-500 group-hover:text-slate-300'
                   }`}
                 >

@@ -65,8 +65,11 @@ import EgoOkKtaaCompositeChart from '@/components/tests/egoOk/EgoOkKtaaComposite
 import EgoOkCounselorReportTabShell, {
   type CounselorReportTab,
 } from '@/components/tests/egoOk/EgoOkCounselorReportTabShell';
+import EgoOkReportTabPageHeader from '@/components/tests/egoOk/EgoOkReportTabPageHeader';
 import {
   egoOkReportSectionNumber,
+  egoOkReportTabMenuLabel,
+  formatEgoOkSectionTitle,
   EGO_OK_SCALE_ANALYSIS_TAB,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import EgoOkReportExecutiveSummary from '@/components/tests/egoOk/EgoOkReportExecutiveSummary';
@@ -113,33 +116,44 @@ function ThreeLevelBadge({ level }: { level: string }) {
 }
 
 function SectionCard({
+  pageTitle,
   title,
   subtitle,
   children,
   compact,
   headerClassName,
 }: {
-  title: ReactNode;
+  /** KTAA 라벨 + 패널 메인 타이틀 (설정 시 기본 title 헤더 생략) */
+  pageTitle?: string;
+  title?: ReactNode;
   subtitle?: React.ReactNode;
   children: React.ReactNode;
   /** 탭 패널 안에서는 헤더 여백 축소 */
   compact?: boolean;
   headerClassName?: string;
 }) {
+  const showLegacyHeader = pageTitle == null && title != null;
   return (
     <section
       className={
-        compact ? 'space-y-3' : 'rounded-2xl border-2 border-white bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-indigo-950/80 p-6 shadow-xl shadow-black/30'
+        compact
+          ? 'mx-auto flex w-full max-w-[753px] flex-col gap-3'
+          : 'rounded-2xl border-2 border-white bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-indigo-950/80 p-6 shadow-xl shadow-black/30'
       }
     >
-      <header className={headerClassName ?? (compact ? 'border-b border-white/10 pb-2' : 'mb-5 border-b border-white pb-4')}>
-        {typeof title === 'string' ? (
-          <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">{title}</h2>
-        ) : (
-          title
-        )}
-        {subtitle ? <div className="mt-1 text-xs text-slate-400 sm:text-sm">{subtitle}</div> : null}
-      </header>
+      {pageTitle ? <EgoOkReportTabPageHeader title={pageTitle} /> : null}
+      {showLegacyHeader ? (
+        <header className={headerClassName ?? (compact ? 'border-b border-white/10 pb-2' : 'mb-5 border-b border-white pb-4')}>
+          {typeof title === 'string' ? (
+            <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">{title}</h2>
+          ) : (
+            title
+          )}
+          {subtitle ? <div className="mt-1 text-xs text-slate-400 sm:text-sm">{subtitle}</div> : null}
+        </header>
+      ) : subtitle ? (
+        <p className="text-xs text-slate-400 sm:text-sm">{subtitle}</p>
+      ) : null}
       {children}
     </section>
   );
@@ -1516,7 +1530,9 @@ export default function EgoOkCounselorReport({
         short: '요약',
         description: '타당도~부정성 핵심 개요 · 미니 그래프',
         panel: (
-          <EgoOkReportExecutiveSummary
+          <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
+            <EgoOkReportTabPageHeader title="종합 요약" />
+            <EgoOkReportExecutiveSummary
             report={report}
             clientInfo={clientInfo}
             displayGenderLine={displayGenderLine}
@@ -1532,6 +1548,7 @@ export default function EgoOkCounselorReport({
             okLifeBullets={okLifeOverview.bullets}
             innerMindPairs={innerMindPairs}
           />
+          </div>
         ),
       },
       {
@@ -1539,29 +1556,37 @@ export default function EgoOkCounselorReport({
         label: '20장 리포트',
         short: '20장',
         description: '결과 10 · 보고 10 · 4막 · 수검자/상담사',
-        panel: <EgoOkReportTwentyDeck report={report} clientName={clientInfo?.name} />,
+        panel: (
+          <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
+            <EgoOkReportTabPageHeader title="20장 리포트" />
+            <EgoOkReportTwentyDeck report={report} clientName={clientInfo?.name} />
+          </div>
+        ),
       },
       {
         id: 'validity',
         label: '타당도',
         short: '타당도',
         panel: report.validity ? (
-          <EgoOkValiditySection validity={report.validity} embedded />
+          <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
+            <EgoOkReportTabPageHeader title="타당도" />
+            <EgoOkValiditySection validity={report.validity} embedded />
+          </div>
         ) : (
-          <p className="text-sm text-slate-400">타당도 프로파일 없음</p>
+          <div className="mx-auto w-full max-w-[753px]">
+            <EgoOkReportTabPageHeader title="타당도" />
+            <p className="mt-3 text-sm text-slate-400">타당도 프로파일 없음</p>
+          </div>
         ),
       },
       {
         id: 'ktaa',
-        label: 'KTAA 종합결과',
+        label: '종합 결과 그래프',
         short: 'KTAA',
         description: '이고·오케이 전체 결과 그래프',
         panel: (
           <article className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
-            <header className="border-b border-white/15 pb-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">KTAA</p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">종합 결과 그래프</h2>
-            </header>
+            <EgoOkReportTabPageHeader title="종합 결과 그래프" />
             <ReportInsightBlock tone="indigo" compact>
               <EgoOkKtaaCompositeChart
                 columns={report.compositeChart}
@@ -1581,7 +1606,7 @@ export default function EgoOkCounselorReport({
         short: '종합',
         description: LABEL_PLUS243_PATTERN_EVAL,
         panel: (
-          <SectionCard compact title="종합 해석">
+          <SectionCard compact pageTitle="종합 해석">
             <InterpretationArticles
               sectionOrder={plus243SectionOrder}
               sections={plus243Sections.sections}
@@ -1599,15 +1624,7 @@ export default function EgoOkCounselorReport({
         short: tab.short,
         description: `${tab.short} 243+ 해석과 이고그램 특징`,
         panel: (
-          <SectionCard
-            compact
-            headerClassName="border-b border-white/10 px-4 py-3.5 sm:px-5 sm:py-4"
-            title={
-              <p className="min-w-0 text-base font-bold tracking-tight text-white sm:text-lg">
-                {tab.scaleId} · {EGO_ENERGY_DISPLAY_NAMES[tab.scaleId]}
-              </p>
-            }
-          >
+          <SectionCard compact pageTitle={tab.label}>
             <div className="mx-auto w-full max-w-[753px] space-y-4">
               <ReportInsightBlock tone="indigo" compact>
                 <InterpretationArticles
@@ -1630,16 +1647,7 @@ export default function EgoOkCounselorReport({
         short: '부정성',
         description: '긍정·부정 % · 자아별 주의·대책',
         panel: (
-          <SectionCard
-            compact
-            headerClassName="border-b border-white/10 px-4 py-3.5 sm:px-5 sm:py-4"
-            title={
-              <div className="min-w-0">
-                <p className="text-xs font-semibold tracking-wide text-white/75">이고그램 09</p>
-                <p className="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">부정성 분석</p>
-              </div>
-            }
-          >
+          <SectionCard compact pageTitle="부정성 분석">
             <EgoOkEgogramPolarityPanel egogram={report.egogram} />
           </SectionCard>
         ),
@@ -1650,18 +1658,7 @@ export default function EgoOkCounselorReport({
         short: '속마음',
         description: '겉(이고)·속(오케이) 차이 · 쌍별 상담 포인트',
         panel: (
-          <SectionCard
-            compact
-            headerClassName="border-b border-white/10 px-4 py-3.5 sm:px-5 sm:py-4"
-            title={
-              <div className="min-w-0">
-                <p className="text-xs font-semibold tracking-wide text-white/75">
-                  이고그램 {String(egoOkReportSectionNumber('inner') ?? 10).padStart(2, '0')}
-                </p>
-                <p className="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">속마음 분석</p>
-              </div>
-            }
-          >
+          <SectionCard compact pageTitle="속마음 분석">
             <EgoOkInnerMindPanel pairs={innerMindPairs} />
           </SectionCard>
         ),
@@ -1674,7 +1671,7 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            title="이고그램 특징"
+            pageTitle="이고그램 특징"
             subtitle={`243패턴·${LABEL_PLUS243_PATTERN}과 긍·부 비교. 자아별 블록은 4~8 분석 탭 하단에 있습니다.`}
           >
             <EgoOkReportScaleBreakdownSection report={report} embedded />
@@ -1689,7 +1686,7 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            title="개인의 전체적인 성격특성"
+            pageTitle="전체적인 성격특성"
             subtitle="이고·오케이·243+를 통합한 성격 윤곽과 척도별 요약"
           >
             <EgoOkReportTraitOverviewSection
@@ -1707,7 +1704,11 @@ export default function EgoOkCounselorReport({
         short: '대책',
         description: '상담사 개입 · 내담자 자율 실천 (9단계 기준)',
         panel: (
-          <SectionCard compact title="자율치료 및 대책" subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)">
+          <SectionCard
+            compact
+            pageTitle="자율치료 및 대책"
+            subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
+          >
             <EgoOkSelfHelpTherapyPanel egogram={report.egogram} />
           </SectionCard>
         ),
@@ -1719,7 +1720,7 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            title="오케이그램 · 인생태도"
+            pageTitle="오케이그램 · 인생태도"
             subtitle={
               <span>
                 인생태도: <strong className="text-indigo-200">{report.lifePosition.kind}</strong> —{' '}
@@ -1748,10 +1749,16 @@ export default function EgoOkCounselorReport({
         ),
       },
     ];
-    return tabs.map((tab) => ({
-      ...tab,
-      sectionNo: egoOkReportSectionNumber(tab.id),
-    }));
+    return tabs.map((tab) => {
+      const sectionNo = egoOkReportSectionNumber(tab.id);
+      const menuLabel = egoOkReportTabMenuLabel(tab.id, tab.label);
+      return {
+        ...tab,
+        sectionNo,
+        sectionTitle:
+          sectionNo != null ? formatEgoOkSectionTitle(sectionNo, menuLabel) : tab.label,
+      };
+    });
   }, [
     chartGender,
     clientInfo,

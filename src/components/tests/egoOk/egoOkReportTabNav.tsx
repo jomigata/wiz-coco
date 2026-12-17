@@ -63,3 +63,9 @@ export function formatEgoOkSectionTitle(sectionNo: number | undefined, title: st
   if (sectionNo == null) return title;
   return `${sectionNo}. ${title}`;
 }
+
+/** 탭 바에 쓰는 짧은 제목 (패널 헤더 문구와 다를 수 있음) */
+export function egoOkReportTabMenuLabel(tabId: string, panelTitle: string): string {
+  if (tabId === 'ktaa') return '그래프';
+  return panelTitle;
+}
