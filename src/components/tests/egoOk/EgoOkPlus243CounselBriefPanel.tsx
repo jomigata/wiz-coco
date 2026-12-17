@@ -65,37 +65,86 @@ function StageMeter({ stage }: { stage: number }) {
   );
 }
 
-function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
+function tableCellPad(compact: boolean): string {
+  return compact ? 'px-2 py-1' : 'px-3 py-2';
+}
+
+function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compact?: boolean }) {
+  const pad = tableCellPad(compact);
+  const bodyLead = compact ? 'leading-snug' : 'leading-relaxed';
   return (
     <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
         <thead>
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
-            <th className="px-3 py-2">자아</th>
-            <th className="px-3 py-2">9단계</th>
-            <th className="px-3 py-2">구간</th>
-            <th className="px-3 py-2">이번 상담</th>
-            <th className="px-3 py-2">쉽게 읽기</th>
+            <th className={pad}>자아</th>
+            <th className={pad}>9단계</th>
+            <th className={pad}>구간</th>
+            <th className={pad}>이번 상담</th>
+            <th className={pad}>쉽게 읽기</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row, index) => (
             <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
-              <td className="whitespace-nowrap px-3 py-2 font-semibold text-slate-100">
+              <td className={`whitespace-nowrap ${pad} font-semibold text-slate-100`}>
                 {row.id}
                 <span className="ml-1 font-normal text-slate-400">{row.name}</span>
               </td>
-              <td className="px-3 py-2">
+              <td className={pad}>
                 <StageMeter stage={row.stage} />
               </td>
-              <td className={`whitespace-nowrap px-3 py-2 font-semibold ${bandClass(row.bandLabel)}`}>
+              <td className={`whitespace-nowrap ${pad} font-semibold ${bandClass(row.bandLabel)}`}>
                 {row.bandLabel}
               </td>
-              <td className={`whitespace-nowrap px-3 py-2 font-semibold ${actionClass(row.action)}`}>
+              <td className={`whitespace-nowrap ${pad} font-semibold ${actionClass(row.action)}`}>
                 <Plus243KeyText text={row.actionLabel} />
               </td>
-              <td className="px-3 py-2 leading-relaxed">
+              <td className={`${pad} ${bodyLead}`}>
                 <Plus243KeyText text={row.focus} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PairsTable({
+  rows,
+  compact = false,
+}: {
+  rows: ReturnType<typeof buildPlus243CounselBrief>['pairs'];
+  compact?: boolean;
+}) {
+  const pad = tableCellPad(compact);
+  const bodyLead = compact ? 'leading-snug' : 'leading-relaxed';
+  return (
+    <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
+      <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
+        <thead>
+          <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
+            <th className={pad}>관계</th>
+            <th className={pad}>현재 단계</th>
+            <th className={pad}>쉽게 읽기</th>
+            <th className={pad}>상담</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
+              <td className={`whitespace-nowrap ${pad} font-semibold text-slate-100`}>
+                <Plus243KeyText text={row.title} />
+              </td>
+              <td className={`whitespace-nowrap ${pad} tabular-nums`}>
+                <Plus243KeyText text={row.stages} />
+              </td>
+              <td className={`${pad} ${bodyLead}`}>
+                <Plus243KeyText text={row.influence} />
+              </td>
+              <td className={`${pad} font-medium ${bodyLead}`}>
+                <Plus243KeyText text={row.counsel} />
               </td>
             </tr>
           ))}
@@ -318,7 +367,7 @@ export default function EgoOkPlus243CounselBriefPanel({
   chart?: ReactNode;
   /** 43/44 기본 형태명 — 스타일 한줄 요약 가중치에 사용 */
   basicPattern?: string;
-  /** 종합 해석 탭: 한눈에·주제만, 여백·글자 축소 */
+  /** 종합 해석 탭: 전 섹션 표시, 여백·글자 축소 */
   variant?: 'full' | 'compactSummary';
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
@@ -375,52 +424,23 @@ export default function EgoOkPlus243CounselBriefPanel({
         </ol>
       </ReportInsightBlock>
 
-      {!compact ? (
       <ReportInsightBlock
+        compact={compact}
         tone="emerald"
+        className={compact ? '!p-2.5' : undefined}
         title={<span className="text-base font-bold tracking-tight sm:text-lg">9단계 위치</span>}
       >
-        <ScaleTable rows={brief.scales} />
+        <ScaleTable rows={brief.scales} compact={compact} />
       </ReportInsightBlock>
-      ) : null}
 
-      {!compact ? (
       <ReportInsightBlock
+        compact={compact}
         tone="indigo"
+        className={compact ? '!p-2.5' : undefined}
         title={<span className="text-base font-bold tracking-tight sm:text-lg">자아 사이 영향</span>}
       >
-        <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
-          <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
-            <thead>
-              <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
-                <th className="px-3 py-2">관계</th>
-                <th className="px-3 py-2">현재 단계</th>
-                <th className="px-3 py-2">쉽게 읽기</th>
-                <th className="px-3 py-2">상담</th>
-              </tr>
-            </thead>
-            <tbody>
-              {brief.pairs.map((row, index) => (
-                <tr key={row.id} className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}>
-                  <td className="whitespace-nowrap px-3 py-2 font-semibold text-slate-100">
-                    <Plus243KeyText text={row.title} />
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2 tabular-nums">
-                    <Plus243KeyText text={row.stages} />
-                  </td>
-                  <td className="px-3 py-2 leading-relaxed">
-                    <Plus243KeyText text={row.influence} />
-                  </td>
-                  <td className="px-3 py-2 font-medium leading-relaxed">
-                    <Plus243KeyText text={row.counsel} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PairsTable rows={brief.pairs} compact={compact} />
       </ReportInsightBlock>
-      ) : null}
     </div>
   );
 }
