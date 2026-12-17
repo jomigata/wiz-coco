@@ -131,13 +131,16 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
                 <p>{overview}</p>
               </InnerMindHeroCard>
               <InnerMindHeroCard title="해석 기준">
-                <ul className="space-y-1 text-xs leading-snug text-slate-300 sm:text-[13px]">
+                <ul className="space-y-2 text-xs leading-snug sm:text-[13px]">
                   {INNER_MIND_GAP_PCT_RULES.map((rule) => (
-                    <li key={rule.band} className="whitespace-nowrap">
-                      <span className={`font-semibold ${innerMindBandTone(rule.band)}`}>{rule.rangeLabel}</span>
-                      <span className="text-slate-500"> {rule.label}</span>
-                      <span className="text-slate-500"> · </span>
-                      {rule.counselHint}
+                    <li key={rule.band} className="flex items-start gap-2 sm:items-center">
+                      <span className="flex shrink-0 items-center gap-1.5 leading-none">
+                        <span className={`font-bold tabular-nums ${innerMindBandTone(rule.band)}`}>
+                          {rule.rangeLabel}
+                        </span>
+                        <span className="font-bold text-white">{rule.label}</span>
+                      </span>
+                      <span className="min-w-0 flex-1 text-slate-300/95 leading-relaxed">{rule.counselHint}</span>
                     </li>
                   ))}
                 </ul>
