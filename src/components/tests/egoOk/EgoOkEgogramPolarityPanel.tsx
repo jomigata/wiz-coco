@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
@@ -23,10 +24,17 @@ function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   );
 }
 
+const POLARITY_CARD_TITLE: Record<string, string> = {
+  '한눈 요약': 'text-sky-300',
+  '해석 기준': 'text-violet-300',
+  '주의 포인트': 'text-rose-300',
+};
+
 function PolarityInsightCard({ title, children }: { title: string; children: ReactNode }) {
+  const titleClass = POLARITY_CARD_TITLE[title] ?? 'text-slate-300';
   return (
     <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
-      <p className={`font-semibold text-slate-300 ${SCALE_COPY_TEXT}`}>{title}</p>
+      <p className={`font-semibold ${titleClass} ${SCALE_COPY_TEXT}`}>{title}</p>
       <div className={`mt-2 text-slate-200 [word-break:keep-all] ${SCALE_COPY_TEXT}`}>{children}</div>
     </div>
   );
@@ -126,27 +134,27 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
     <>
       <div className="mx-auto w-full max-w-[753px]">
         <ReportInsightBlock tone="indigo" compact>
-          <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
-            <div className="order-2 flex min-w-0 w-full flex-1 flex-col gap-2.5 lg:order-1">
-              <PolarityInsightCard title="한눈 요약">{overview}</PolarityInsightCard>
+          <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
+            <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
+              <PolarityInsightCard title="한눈 요약">
+                <PolarityInsightRich text={overview} />
+              </PolarityInsightCard>
               <PolarityInsightCard title="해석 기준">
-                %는 5지선다 동의 합의 비율입니다. <strong className="font-semibold text-slate-100">부정 40% 이하</strong>
-                가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다.
+                <PolarityInsightRich text="부정 40% 이하가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다. 특히 51% 이상은 '강한 주의'가 요청됩니다." />
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (
                 <PolarityInsightCard title="주의 포인트">
-                  부정 41% 이상 <strong className="text-rose-200/95">{alertRows.length}</strong>개 자아 · 가장 높음{' '}
-                  <strong className="text-rose-200/95">
-                    {peak.id} {peak.negativePct}%
-                  </strong>
+                  <PolarityInsightRich
+                    text={`부정 41% 이상 ${alertRows.length}개 자아 · 가장 높음 ${peak.id} ${peak.negativePct}%`}
+                  />
                 </PolarityInsightCard>
               ) : (
                 <PolarityInsightCard title="주의 포인트">
-                  5자아 모두 부정 40% 이하 — 9단계·강점 유지를 중심으로 보면 됩니다.
+                  <PolarityInsightRich text="5자아 모두 부정 40% 이하 — 9단계·강점 유지를 중심으로 보면 됩니다." />
                 </PolarityInsightCard>
               )}
             </div>
-            <div className="order-1 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center gap-2 lg:order-2 lg:mx-0">
+            <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0 lg:shrink-0">
               <EgoOkEgogramPolarityOverviewChart rows={rows} />
             </div>
           </div>
