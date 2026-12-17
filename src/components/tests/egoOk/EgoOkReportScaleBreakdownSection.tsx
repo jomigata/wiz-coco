@@ -33,7 +33,9 @@ import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight'
 import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
+  EGO_OK_REPORT_READABLE_LEADING_COMPACT,
 } from '@/components/tests/egoOk/egoOkReportReadable';
+import { egoOkReportAccentEgogramToken } from '@/components/tests/egoOk/egoOkReportTextAccent';
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
@@ -402,7 +404,7 @@ function EgogramLinkageTable({
 export const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
 
 /** 종합 해석·4~10 탭 압축 본문 */
-export const SCALE_COPY_TEXT_COMPACT = 'text-sm leading-snug';
+export const SCALE_COPY_TEXT_COMPACT = `text-sm ${EGO_OK_REPORT_READABLE_LEADING_COMPACT}`;
 
 /** 그래프 우측 카드·종합/부정성 탭 — 작은 라벨 + 본문 (HeroSideCard·자아별 부정성과 동일) */
 export const SCALE_SIDE_CARD_LABEL = 'text-[11px] font-semibold tracking-wide';
@@ -518,9 +520,9 @@ function ScaleNoteBlock({
         className={
           embedded
             ? compact
-              ? `mt-1.5 space-y-1.5 rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 ${bodyClass}`
-              : `mt-2 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 ${bodyClass}`
-            : `mt-2 space-y-2 ${bodyClass}`
+              ? `mt-2 space-y-2 rounded-lg border border-white/10 bg-black/20 px-2.5 py-2.5 ${bodyClass}`
+              : `mt-2.5 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-3 ${bodyClass}`
+            : `mt-2 space-y-2.5 ${bodyClass}`
         }
       >
         {children}
@@ -669,111 +671,12 @@ function EgogramLinkageCounselList({
 const EGO_NEG_COLOR = '#e07d72';
 /** 그림 2 범례·라벨 — 도넛 슬라이스보다 한 톤 더 선명 */
 const EGO_NEG_LEGEND_COLOR = '#ff6b7a';
-/** 설명 강조 — 본문(slate-300) 대비 한 단계 더 뚜렷하게 */
-const EGO_SOFT = {
-  pos: '#5ec8e8',
-  stage: '#e8bc55',
-  scale: '#8ec5ff',
-  high: '#f0a04a',
-  low: '#6aaee8',
-  mid: '#6ecf9a',
-  warn: '#f09588',
-  action: '#c4a8f0',
-  keyword: '#9ec4dd',
-} as const;
-
-/** 긴 패턴을 앞에 두어 분할이 안정적으로 되도록 함 */
+/** 긴 패턴을 앞에 두어 분할이 안정적으로 되도록 함 — 색은 egoOkReportTextAccent 규칙만 */
 const EGO_SOFT_TOKEN =
   /((?:CP|NP|FC|AC|A)\((?:긍정|부정)\)|주의·개입|주의·비판|함께 살펴|권장 구간|6단계 이하|6단계 방향|4~6단계|\d+~\d+단계|\d+단계|\d+점|긍정·부정|비판·통제|비판·제약|돌봄·격려|위축·반발|배려·돌봄|강점 활용|다소 낮춤|모두 높|중간상태|높은 상태|낮은 상태|필요합니다|상담에서|상태로| 두드러져 | 상대적으로 | — | · |에너지|비판|통제|돌봄|격려|위축|반발|규범|책임|권위|이성|판단|협조|순응|창의|경직|분노|소진|과보호|양면|예:|낮춤|보완|유지|높은|높고|낮은|낮고|함께|(?<![가-힣])주의(?![가-힣·])|(?<![가-힣])강점(?![가-힣])|(?<![가-힣])활용(?![가-힣])|(?<![가-힣])현재(?![가-힣])|(?<![가-힣])먼저(?![가-힣])|(?<![가-힣])살펴(?![가-힣])|(?<![가-힣])확인(?![가-힣])|(?<![가-힣])탐색(?![가-힣])|(?<![A-Za-z])(?:CP|NP|FC|AC|A)(?![A-Za-z(]))/g;
 
 function softTone(token: string): string | undefined {
-  if (token === ' — ' || token === ' · ') return 'rgba(148, 163, 184, 0.55)';
-  if (token === ' 두드러져 ' || token === ' 상대적으로 ') return EGO_SOFT.keyword;
-  if (/\(부정\)$/.test(token)) return EGO_NEG_COLOR;
-  if (/\(긍정\)$/.test(token) || token === '예:') return EGO_SOFT.pos;
-  if (
-    token.includes('단계') ||
-    token === '권장 구간' ||
-    token === '6단계 이하' ||
-    token === '6단계 방향' ||
-    token === '4~6단계'
-  ) {
-    return EGO_SOFT.stage;
-  }
-  if (
-    token === '높은' ||
-    token === '높고' ||
-    token === '낮춤' ||
-    token === '다소 낮춤' ||
-    token === '모두 높' ||
-    token === '높은 상태'
-  ) {
-    return EGO_SOFT.high;
-  }
-  if (token === '낮은' || token === '낮고' || token === '낮은 상태') return EGO_SOFT.low;
-  if (
-    token === '중간상태' ||
-    token === '보완' ||
-    token === '유지' ||
-    token === '함께' ||
-    token === '상태로'
-  ) {
-    return EGO_SOFT.mid;
-  }
-  if (
-    token === '주의' ||
-    token === '주의·개입' ||
-    token === '위축' ||
-    token === '반발' ||
-    token === '위축·반발' ||
-    token === '경직' ||
-    token === '분노' ||
-    token === '비판' ||
-    token === '통제' ||
-    token === '비판·통제' ||
-    token === '주의·비판' ||
-    token === '비판·제약'
-  ) {
-    return EGO_SOFT.warn;
-  }
-  if (
-    token === '필요합니다' ||
-    token === '상담에서' ||
-    token === '확인' ||
-    token === '살펴' ||
-    token === '탐색' ||
-    token === '먼저' ||
-    token === '강점 활용' ||
-    token === '강점' ||
-    token === '활용' ||
-    token === '함께 살펴'
-  ) {
-    return EGO_SOFT.action;
-  }
-  if (
-    token === '에너지' ||
-    token === '양면' ||
-    token === '돌봄' ||
-    token === '격려' ||
-    token === '돌봄·격려' ||
-    token === '배려·돌봄' ||
-    token === '규범' ||
-    token === '책임' ||
-    token === '권위' ||
-    token === '이성' ||
-    token === '판단' ||
-    token === '협조' ||
-    token === '순응' ||
-    token === '창의' ||
-    token === '소진' ||
-    token === '과보호' ||
-    token === '긍정·부정' ||
-    token === '현재'
-  ) {
-    return EGO_SOFT.keyword;
-  }
-  if (/^(CP|NP|FC|AC|A)$/.test(token)) return EGO_SOFT.scale;
-  return undefined;
+  return egoOkReportAccentEgogramToken(token);
 }
 
 function RichEgogramTextTokens({ text }: { text: string }) {
@@ -784,7 +687,7 @@ function RichEgogramTextTokens({ text }: { text: string }) {
       {parts.map((part, index) => {
         const color = softTone(part);
         return color ? (
-          <span key={`${index}-${part}`} style={{ color }}>
+          <span key={`${index}-${part}`} className="font-medium" style={{ color }}>
             {part}
           </span>
         ) : (

@@ -2,18 +2,20 @@
 
 import type { ReactNode } from 'react';
 
-/** 상담 리포트 탭(1~10) 본문 — 밝은 흰 계열·한글 줄바꿈 */
-export const EGO_OK_REPORT_READABLE_BODY =
-  'text-sm leading-relaxed text-slate-100 [word-break:keep-all]';
+/** 본문 줄간 — compact도 snug 대신 최소 1.55 */
+export const EGO_OK_REPORT_READABLE_LEADING = 'leading-[1.65]';
+export const EGO_OK_REPORT_READABLE_LEADING_COMPACT = 'leading-[1.55]';
 
-export const EGO_OK_REPORT_READABLE_BODY_COMPACT =
-  'text-sm leading-snug text-slate-100 [word-break:keep-all]';
+/** 상담 리포트 탭(1~10) 본문 — 밝은 흰 계열·한글 줄바꿈 */
+export const EGO_OK_REPORT_READABLE_BODY = `text-sm ${EGO_OK_REPORT_READABLE_LEADING} text-slate-100 [word-break:keep-all]`;
+
+export const EGO_OK_REPORT_READABLE_BODY_COMPACT = `text-sm ${EGO_OK_REPORT_READABLE_LEADING_COMPACT} text-slate-100 [word-break:keep-all]`;
 
 const SECTION_LABEL: Record<'strengths' | 'caution' | 'remedy' | 'summary', string> = {
-  strengths: 'text-emerald-200',
-  caution: 'text-amber-200',
-  remedy: 'text-indigo-200',
-  summary: 'text-emerald-200',
+  strengths: 'text-emerald-200/95',
+  caution: 'text-amber-200/95',
+  remedy: 'text-indigo-200/95',
+  summary: 'text-emerald-200/95',
 };
 
 export function EgoOkReportInsightSectionLabel({
@@ -37,13 +39,14 @@ export function EgoOkReportReadableLines({
   compact?: boolean;
 }) {
   const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  const gap = compact ? 'space-y-2.5' : 'space-y-3';
   return (
-    <ul className={`mt-1.5 space-y-2 ${body}`}>
+    <ul className={`mt-2 ${gap} ${body}`}>
       {lines.map((line) => (
         <li key={line.slice(0, 36)} className="flex gap-2.5">
           <span
             aria-hidden
-            className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300/85 ${compact ? 'mt-[0.45rem]' : 'mt-2'}`}
+            className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${compact ? 'mt-[0.55rem]' : 'mt-[0.65rem]'}`}
           />
           <span className="min-w-0 flex-1">{line}</span>
         </li>

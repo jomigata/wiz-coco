@@ -16,6 +16,10 @@ import {
   type Plus243Stage,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
+import {
+  EGO_OK_REPORT_ACCENT,
+  plus243KeyAccentPaletteDark,
+} from '@/components/tests/egoOk/egoOkReportTextAccent';
 
 function exponentHeavyStyle(
   color: string,
@@ -385,17 +389,7 @@ type Plus243KeyPalette = {
   high: string;
 };
 
-const PLUS243_KEY_TONE_DARK: Plus243KeyPalette = {
-  cp: '#fb7185',
-  np: '#34d399',
-  a: '#7dd3fc',
-  fc: '#fbbf24',
-  ac: '#c4b5fd',
-  stage: '#fde68a',
-  ok: '#6ee7b7',
-  low: '#7dd3fc',
-  high: '#f9a8d4',
-};
+const PLUS243_KEY_TONE_DARK: Plus243KeyPalette = plus243KeyAccentPaletteDark();
 
 const PLUS243_KEY_TONE_LIGHT: Plus243KeyPalette = {
   cp: '#be123c',
@@ -457,7 +451,7 @@ export function Plus243KeyText({
       {parts.map((part, index) => {
         const color = plus243KeyTone(part, palette);
         return color ? (
-          <span key={`${index}-${part}`} className="font-semibold" style={{ color }}>
+          <span key={`${index}-${part}`} className="font-medium" style={{ color }}>
             {part}
           </span>
         ) : (
@@ -477,20 +471,9 @@ const TOPIC_LABEL_TOKEN =
 
 const TOPIC_BODY_TOKEN = /(「[^」]+」|한 단계|부족|과잉|매우 낮음|권장|유지|급선무)/g;
 
-const TOPIC_TRAIT_MUTED: Plus243KeyPalette = {
-  cp: '#f0a8b0',
-  np: '#6ee7b7',
-  a: '#93c5fd',
-  fc: '#fcd34d',
-  ac: '#c4b5fd',
-  stage: '#e2c97a',
-  ok: '#86efac',
-  low: '#93c5fd',
-  high: '#f0a8b0',
-};
+const TOPIC_TRAIT_MUTED: Plus243KeyPalette = plus243KeyAccentPaletteDark();
 
-const TOPIC_ACTION_COLOR = '#bae6fd';
-const TOPIC_BODY_ACCENT = '#cbd5e1';
+const TOPIC_ACTION_COLOR = EGO_OK_REPORT_ACCENT.positive;
 
 const TOPIC_ACTION_PHRASE =
   /^(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형)$/;
@@ -514,7 +497,7 @@ function plus243TopicLabelTone(token: string): string | undefined {
 
 function plus243TopicBodyTone(token: string): string | undefined {
   if (token.startsWith('「')) return undefined;
-  return TOPIC_BODY_ACCENT;
+  return plus243KeyTone(token, TOPIC_TRAIT_MUTED);
 }
 
 function renderTopicSpans(
@@ -535,7 +518,7 @@ function renderTopicSpans(
     }
     const color = tone(part);
     return color ? (
-      <span key={`${index}-${part}`} className="font-semibold" style={{ color }}>
+      <span key={`${index}-${part}`} className="font-medium" style={{ color }}>
         {part}
       </span>
     ) : (

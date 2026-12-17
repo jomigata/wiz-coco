@@ -213,7 +213,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge:
     'rounded-md border border-indigo-300/40 bg-white/[0.06] font-bold text-indigo-200',
   footer:
-    'mx-3 mb-3 rounded-lg bg-white/5 px-3 py-2.5 text-[11px] leading-relaxed text-slate-100 ring-1 ring-white/10 sm:px-4 sm:text-xs [word-break:keep-all]',
+    'mx-3 mb-3 rounded-lg bg-white/5 px-3 py-2.5 text-[11px] leading-[1.6] text-slate-100 ring-1 ring-white/10 sm:px-4 sm:text-xs sm:leading-[1.65] [word-break:keep-all]',
   zone: {
     bottom: '#3a342e',
     middle: '#2a323d',

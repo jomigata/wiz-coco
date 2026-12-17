@@ -357,6 +357,7 @@ function TopicCard({
 
 /** 9단계 표 본문과 동일 — 종합 해석 탭 압축용 */
 const BRIEF_COMPACT_BODY = EGO_OK_REPORT_READABLE_BODY_COMPACT;
+const BRIEF_TOPIC_INTRO = `${BRIEF_COMPACT_BODY} text-slate-200`;
 
 export default function EgoOkPlus243CounselBriefPanel({
   egogram,
@@ -401,7 +402,7 @@ export default function EgoOkPlus243CounselBriefPanel({
         className={compact ? '!p-2.5' : undefined}
         title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
       >
-        <p className={`${compact ? 'mb-1.5 leading-snug' : 'mb-3 leading-relaxed'} text-sm text-slate-200 [word-break:keep-all]`}>
+        <p className={`${compact ? 'mb-2' : 'mb-3'} ${BRIEF_TOPIC_INTRO}`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">

@@ -74,7 +74,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
 
 function ValidityStatusApplicationGuide() {
   return (
-    <div className="mt-3 w-full space-y-1 rounded-lg bg-white/5 px-2.5 py-2 text-[11px] leading-snug text-slate-400 ring-1 ring-white/10 sm:text-xs sm:leading-relaxed">
+    <div className="mt-3 w-full space-y-1.5 rounded-lg bg-white/5 px-2.5 py-2.5 text-[11px] leading-[1.55] text-slate-400 ring-1 ring-white/10 sm:text-xs sm:leading-[1.6]">
       <p className="text-xs font-semibold text-slate-100 sm:text-[13px]">판정 적용 안내</p>
       <ul className="space-y-1">
         {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (

@@ -93,7 +93,7 @@ function EgoPolarityAnalysisRow({
 
         <div
           className={`rounded-lg border border-white/15 bg-slate-950/45 ${
-            compact ? 'mt-2 space-y-2.5 px-2.5 py-2.5' : 'mt-3 space-y-3 px-3 py-3'
+            compact ? 'mt-2 space-y-3 px-2.5 py-2.5' : 'mt-3 space-y-3.5 px-3 py-3'
           }`}
         >
           <div>
