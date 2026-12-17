@@ -72,34 +72,33 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
             </div>
           ))}
         </OverviewBarPlot>
-        <div className="mt-3 space-y-1.5 text-center text-[10px] font-medium leading-snug">
-          <p className="flex items-center justify-center gap-x-1.5">
-            <span className="inline-flex items-center gap-1 text-emerald-800">
-              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
-              ≤{INNER_MIND_GAP_PCT_ALIGNED_MAX}%
-            </span>
-            <span className="shrink-0 text-slate-400" aria-hidden>
-              ·
-            </span>
-            <span className="inline-flex items-center gap-1 text-sky-800">
-              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden />
-              {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}%
-            </span>
-          </p>
-          <p className="flex items-center justify-center gap-x-1.5">
-            <span className="inline-flex items-center gap-1 text-amber-900">
-              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden />
-              {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}%
-            </span>
-            <span className="shrink-0 text-slate-400" aria-hidden>
-              ·
-            </span>
-            <span className="inline-flex items-center gap-1 text-rose-800">
-              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden />
-              {INNER_MIND_GAP_PCT_URGENT_MIN}%+
-            </span>
-          </p>
-        </div>
+        <p className="mt-3 flex flex-nowrap items-center justify-center gap-x-1 text-center text-[9px] font-medium leading-snug">
+          <span className="inline-flex items-center gap-1 text-emerald-800">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+            ≤{INNER_MIND_GAP_PCT_ALIGNED_MAX}%
+          </span>
+          <span className="shrink-0 text-slate-400" aria-hidden>
+            ·
+          </span>
+          <span className="inline-flex items-center gap-1 text-sky-800">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden />
+            {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}%
+          </span>
+          <span className="shrink-0 text-slate-400" aria-hidden>
+            ·
+          </span>
+          <span className="inline-flex items-center gap-1 text-amber-900">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden />
+            {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}%
+          </span>
+          <span className="shrink-0 text-slate-400" aria-hidden>
+            ·
+          </span>
+          <span className="inline-flex items-center gap-1 text-rose-800">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden />
+            {INNER_MIND_GAP_PCT_URGENT_MIN}%+
+          </span>
+        </p>
       </div>
     </div>
   );
