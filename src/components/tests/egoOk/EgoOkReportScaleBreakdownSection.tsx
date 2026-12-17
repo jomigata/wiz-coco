@@ -899,7 +899,10 @@ export function EgoOkScalePoster({
       <ReportInsightBlock tone="sky" className="overflow-hidden">
       <div className="grid gap-5">
         <section className="space-y-3">
-          <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>요약</p>
+          <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>
+            <span className="mr-2 tabular-nums text-sky-300">{entry.tier.label}</span>
+            요약
+          </p>
           <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
             {overview.blocks.map((block, blockIndex) => (
               <li
