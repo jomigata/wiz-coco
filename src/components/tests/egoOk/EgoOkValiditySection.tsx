@@ -30,13 +30,31 @@ function statusKo(status: ValidityScaleStatus): string {
   return '무효';
 }
 
+/** 지표별 요약 1~4 — 패널 타이틀과 동일 계열의 입체 사각 번호 */
+function ValidityIndicatorOrdinal({ n }: { n: number }) {
+  return (
+    <span
+      className="relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/[0.14] bg-gradient-to-b from-slate-400/12 via-slate-800/85 to-slate-950/90 text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.35),0_3px_10px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.06]"
+      aria-hidden
+    >
+      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_0%,transparent_50%)]" />
+      <span className="relative">{n}</span>
+    </span>
+  );
+}
+
 function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
   const rows = buildValidityScaleDisplayRows(validity);
 
   return (
     <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-      {rows.map((row) => (
-        <li key={row.id} className="flex flex-col gap-1 px-3 py-2 sm:flex-row sm:items-start sm:gap-3 sm:px-3.5">
+      {rows.map((row, index) => (
+        <li
+          key={row.id}
+          className="flex items-start gap-2.5 px-3 py-2 sm:gap-3 sm:px-3.5"
+        >
+          <ValidityIndicatorOrdinal n={index + 1} />
+          <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
           <div className="flex min-w-[7rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-0.5">
             <span className="text-xs font-semibold text-white sm:text-sm">{row.shortLabel}</span>
             <span
@@ -47,6 +65,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
           </div>
           <div className="min-w-0 flex-1 text-xs leading-snug sm:text-sm sm:leading-relaxed">
             <p className="text-slate-200">{row.purpose}</p>
+          </div>
           </div>
         </li>
       ))}
