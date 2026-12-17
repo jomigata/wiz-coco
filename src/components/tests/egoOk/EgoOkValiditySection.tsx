@@ -34,11 +34,11 @@ function statusKo(status: ValidityScaleStatus): string {
 function ValidityIndicatorOrdinal({ n }: { n: number }) {
   return (
     <span
-      className="relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-300/35 bg-gradient-to-b from-[#7a8799] via-[#657386] to-[#556070] text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-2px_0_rgba(30,41,59,0.45),0_2px_6px_rgba(0,0,0,0.28)]"
+      className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/[0.12] bg-[#374151] text-[10px] font-bold leading-none text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),inset_0_-1px_0_rgba(0,0,0,0.35),0_1px_4px_rgba(0,0,0,0.25)]"
       aria-hidden
     >
-      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(160deg,rgba(255,255,255,0.18)_0%,transparent_42%,rgba(15,23,42,0.15)_100%)]" />
-      <span className="relative drop-shadow-sm">{n}</span>
+      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.06)_0%,transparent_55%)]" />
+      <span className="relative">{n}</span>
     </span>
   );
 }
@@ -51,21 +51,21 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
       {rows.map((row, index) => (
         <li
           key={row.id}
-          className="flex items-start gap-2.5 px-3 py-2 sm:gap-3 sm:px-3.5"
+          className="flex items-center gap-2 px-3 py-2 sm:gap-2.5 sm:px-3.5"
         >
           <ValidityIndicatorOrdinal n={index + 1} />
-          <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
-          <div className="flex min-w-[7rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-0.5">
-            <span className="text-xs font-semibold text-white sm:text-sm">{row.shortLabel}</span>
-            <span
-              className={`inline-flex rounded-md px-1.5 py-px text-[10px] font-bold ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
-            >
-              {statusKo(row.status)}
-            </span>
-          </div>
-          <div className="min-w-0 flex-1 text-xs leading-snug sm:text-sm sm:leading-relaxed">
-            <p className="text-slate-200">{row.purpose}</p>
-          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-xs font-semibold leading-tight text-white sm:text-sm">{row.shortLabel}</span>
+              <span
+                className={`inline-flex items-center rounded-md px-1.5 py-px text-[10px] font-bold leading-none ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
+              >
+                {statusKo(row.status)}
+              </span>
+            </div>
+            <div className="min-w-0 flex-1 text-xs leading-snug sm:text-sm sm:leading-relaxed">
+              <p className="text-slate-200">{row.purpose}</p>
+            </div>
           </div>
         </li>
       ))}
