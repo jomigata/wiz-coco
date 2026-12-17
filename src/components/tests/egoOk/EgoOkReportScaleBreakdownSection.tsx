@@ -13,7 +13,7 @@ import {
   type Plus243ScaleEntry,
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
-import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
+import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import {
   buildEgoScaleOverviewContent,
   linkageCounselOrderMarker,
@@ -619,8 +619,7 @@ function softTone(token: string): string | undefined {
     token === '소진' ||
     token === '과보호' ||
     token === '긍정·부정' ||
-    token === '현재' ||
-    token.endsWith('점')
+    token === '현재'
   ) {
     return EGO_SOFT.keyword;
   }
@@ -628,10 +627,11 @@ function softTone(token: string): string | undefined {
   return undefined;
 }
 
-function RichEgogramText({ text, className }: { text: string; className?: string }) {
+function RichEgogramTextTokens({ text }: { text: string }) {
+  if (!text) return null;
   const parts = text.split(EGO_SOFT_TOKEN);
   return (
-    <span className={className}>
+    <>
       {parts.map((part, index) => {
         const color = softTone(part);
         return color ? (
@@ -642,6 +642,16 @@ function RichEgogramText({ text, className }: { text: string; className?: string
           <span key={`${index}-${part}`}>{part}</span>
         );
       })}
+    </>
+  );
+}
+
+function RichEgogramText({ text, className }: { text: string; className?: string }) {
+  return (
+    <span className={className}>
+      {renderTextWithPolarityShares(text, (chunk, key) => (
+        <RichEgogramTextTokens key={key} text={chunk} />
+      ))}
     </span>
   );
 }
@@ -716,13 +726,13 @@ function CompositionDonut({
         </div>
       </div>
       <ul className="space-y-1.5 text-sm leading-relaxed text-slate-200 sm:text-base">
-        <li className="flex items-center gap-2">
+        <li className="flex items-center gap-2 text-slate-200">
           <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
-          {formatEgogramPoleSharePhrase('긍정', posPct, pos)}
+          <PolarityShareRich pole="긍정" pct={posPct} raw={pos} />
         </li>
-        <li className="flex items-center gap-2 font-semibold" style={{ color: EGO_NEG_LEGEND_COLOR }}>
+        <li className="flex items-center gap-2 text-slate-200">
           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: EGO_NEG_LEGEND_COLOR }} />
-          {formatEgogramPoleSharePhrase('부정', negPct, neg)}
+          <PolarityShareRich pole="부정" pct={negPct} raw={neg} />
         </li>
         <li className="flex items-center gap-2 font-semibold text-rose-300">
           <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />

@@ -7,10 +7,8 @@ import {
   type EgogramNegativeBand,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
-import {
-  formatEgogramPoleSharePhrase,
-  formatEgogramPoleShareSigned,
-} from '@/lib/egoOkLikertInterpretation';
+import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
+import { formatEgogramPoleShareSigned } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 function PolarityBar({ row }: { row: EgogramPolarityRow }) {
@@ -91,10 +89,10 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
                   <tr key={row.id}>
                     <td className="py-2 font-mono font-semibold text-white">{row.id}</td>
                     <td className="py-2 text-right tabular-nums">
-                      {row.positivePct}%({row.positiveRaw}점)
+                      <PolarityShareRich pole="긍정" pct={row.positivePct} raw={row.positiveRaw} />
                     </td>
                     <td className="py-2 text-right tabular-nums">
-                      {row.negativePct}%({row.negativeRaw}점)
+                      <PolarityShareRich pole="부정" pct={row.negativePct} raw={row.negativeRaw} />
                     </td>
                     <td className="py-2 text-right tabular-nums text-amber-100/90">{row.negativePct}%</td>
                   </tr>
