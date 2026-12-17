@@ -14,6 +14,7 @@ import {
   egoOkValidityStatusPillClass,
 } from '@/lib/egoOkValidityStatusStyle';
 import { EGO_OK_REPORT_READABLE_BODY_COMPACT } from '@/components/tests/egoOk/egoOkReportReadable';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
 function trafficDot(overall: ValidityTraffic): string {
   if (overall === 'normal') return '●';
@@ -63,8 +64,8 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
               {statusKo(row.status)}
             </span>
           </div>
-          <p className="col-span-4 pl-0 text-xs leading-snug text-slate-200 sm:col-span-1 sm:pl-5 sm:text-sm sm:leading-relaxed">
-            {row.purpose}
+          <p className={`col-span-4 pl-0 sm:col-span-1 sm:pl-5 ${EGO_OK_REPORT_READABLE_BODY_COMPACT}`}>
+            <Plus243KeyText text={row.purpose} />
           </p>
         </li>
       ))}
@@ -85,7 +86,7 @@ function ValidityStatusApplicationGuide() {
                 <span className="font-normal text-slate-500"> · </span>
               </span>
             ) : null}
-            <span className="text-slate-200">{item.body}</span>
+            <Plus243KeyText text={item.body} />
           </li>
         ))}
       </ul>
@@ -113,9 +114,11 @@ function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
             {trafficDot(validity.overall)} {validity.overallTitle}
           </span>
         </p>
-        <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>{validityOverallBlurb(validity)}</p>
-        <p className={`mt-1 ${EGO_OK_REPORT_READABLE_BODY_COMPACT} text-slate-200`}>
-          - {VALIDITY_ANY_INVALID_RETEST_NOTICE}
+        <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
+          <Plus243KeyText text={validityOverallBlurb(validity)} />
+        </p>
+        <p className={`mt-1 ${EGO_OK_REPORT_READABLE_BODY_COMPACT}`}>
+          <Plus243KeyText text={VALIDITY_ANY_INVALID_RETEST_NOTICE} />
         </p>
       </div>
     </div>

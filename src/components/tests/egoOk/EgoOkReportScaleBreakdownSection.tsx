@@ -37,6 +37,7 @@ import {
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { egoOkReportAccentEgogramToken } from '@/components/tests/egoOk/egoOkReportTextAccent';
 import { renderReportTextWithAccentCap } from '@/components/tests/egoOk/egoOkReportAccentRender';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
@@ -584,7 +585,7 @@ function EgogramLinkageRecommendedOrder({
               {selfId}↔{step.peerId}
             </span>
             <span className="text-slate-500"> · </span>
-            <span className="text-slate-200">{step.shortTitle}</span>
+            <Plus243KeyText text={step.shortTitle} />
           </span>
         ))}
       </p>
@@ -674,7 +675,7 @@ const EGO_NEG_COLOR = '#e07d72';
 const EGO_NEG_LEGEND_COLOR = '#ff6b7a';
 /** 긴 패턴을 앞에 두어 분할이 안정적으로 되도록 함 — 색은 egoOkReportTextAccent 규칙만 */
 const EGO_SOFT_TOKEN =
-  /((?:CP|NP|FC|AC|A)\((?:긍정|부정)\)|주의·개입|주의·비판|함께 살펴|권장 구간|6단계 이하|6단계 방향|4~6단계|\d+~\d+단계|\d+단계|\d+점|긍정·부정|비판·통제|비판·제약|돌봄·격려|위축·반발|배려·돌봄|강점 활용|다소 낮춤|모두 높|중간상태|높은 상태|낮은 상태|필요합니다|상담에서|상태로| 두드러져 | 상대적으로 | — | · |에너지|비판|통제|돌봄|격려|위축|반발|규범|책임|권위|이성|판단|협조|순응|창의|경직|분노|소진|과보호|양면|예:|낮춤|보완|유지|높은|높고|낮은|낮고|함께|(?<![가-힣])주의(?![가-힣·])|(?<![가-힣])강점(?![가-힣])|(?<![가-힣])활용(?![가-힣])|(?<![가-힣])현재(?![가-힣])|(?<![가-힣])먼저(?![가-힣])|(?<![가-힣])살펴(?![가-힣])|(?<![가-힣])확인(?![가-힣])|(?<![가-힣])탐색(?![가-힣])|(?<![A-Za-z])(?:CP|NP|FC|AC|A)(?![A-Za-z(]))/g;
+  /((?:CP|NP|FC|AC|A)\((?:긍정|부정)\)|「[^」]+」|AC 억압·독단 언어|구체적 요청|잘못을 시인|죄책감·자기비하|욕구불만·불안|협조·타협|규칙 준수|주의·개입|주의·비판|함께 살펴|권장 구간|6단계 이하|6단계 방향|4~6단계|\d+~\d+단계|\d+단계|\d+점|긍정·부정|비판·통제|비판·제약|돌봄·격려|위축·반발|배려·돌봄|강점 활용|다소 낮춤|모두 높|중간상태|높은 상태|낮은 상태|(?:CP|NP|FC|AC|A) [가-힣][가-힣·]{1,18}| — | · |에너지|비판|통제|돌봄|격려|위축|반발|규범|책임|권위|이성|판단|협조|순응|창의|경직|분노|소진|과보호|양면|예:|낮춤|보완|유지|높은|높고|낮은|낮고|(?<![가-힣])주의(?![가-힣·])|(?<![가-힣])강점(?![가-힣])|(?<![가-힣])활용(?![가-힣])|(?<![가-힣])확인(?![가-힣])|(?<![A-Za-z])(?:CP|NP|FC|AC|A)(?![A-Za-z(]))/g;
 
 function softTone(token: string): string | undefined {
   return egoOkReportAccentEgogramToken(token);

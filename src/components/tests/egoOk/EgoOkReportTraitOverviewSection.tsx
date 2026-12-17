@@ -5,6 +5,8 @@ import {
   buildIntegratedTraitSections,
   formatEnergyLineWith243Plus,
 } from '@/lib/egoOkTraitOverviewSummary';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import { EGO_OK_REPORT_READABLE_BODY } from '@/components/tests/egoOk/egoOkReportReadable';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 export default function EgoOkReportTraitOverviewSection({
@@ -33,7 +35,11 @@ export default function EgoOkReportTraitOverviewSection({
             exponentSize="lg"
           />
         </p>
-        {patternLine ? <p className="mt-3 text-sm leading-relaxed text-slate-300">{patternLine}</p> : null}
+        {patternLine ? (
+          <p className={`mt-3 ${EGO_OK_REPORT_READABLE_BODY}`}>
+            <Plus243KeyText text={patternLine} />
+          </p>
+        ) : null}
         {formLabel && formLabel !== '—' ? (
           <p className="mt-2 text-sm text-slate-400">{formLabel}</p>
         ) : null}
@@ -57,12 +63,16 @@ export default function EgoOkReportTraitOverviewSection({
         <strong className="font-semibold text-white">인생태도</strong>{' '}
         <span className="text-indigo-200">{report.lifePosition.kind}</span>
         <span className="text-slate-400"> — </span>
-        <span className="text-slate-300">{report.lifePosition.summary}</span>
+        <span className={EGO_OK_REPORT_READABLE_BODY}>
+          <Plus243KeyText text={report.lifePosition.summary} />
+        </span>
       </p>
 
       <div className="rounded-xl bg-black/25 p-4 ring-1 ring-white/10 sm:p-5">
         <p className="text-sm font-bold uppercase tracking-wide text-indigo-300/90">종합 성격특성</p>
-        <p className="mt-3 text-base leading-relaxed text-slate-200">{integrated.contour}</p>
+        <p className={`mt-3 ${EGO_OK_REPORT_READABLE_BODY}`}>
+          <Plus243KeyText text={integrated.contour} />
+        </p>
         <ul className="mt-4 space-y-3">
           {integrated.scaleBlocks.map((b) => (
             <li
@@ -70,21 +80,29 @@ export default function EgoOkReportTraitOverviewSection({
               className="rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:px-4 sm:py-3.5"
             >
               <p className="text-base font-bold text-white">{b.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">{b.trait}</p>
-              <p className="mt-2 text-sm text-slate-300 sm:text-base">
-                <span className="font-semibold text-emerald-300">잘 쓰일 때</span> {b.strength || '—'}
+              <p className={`mt-2 ${EGO_OK_REPORT_READABLE_BODY}`}>
+                <Plus243KeyText text={b.trait} />
               </p>
-              <p className="mt-1 text-sm text-slate-300 sm:text-base">
-                <span className="font-semibold text-amber-300">주의할 때</span> {b.caution || '—'}
+              <p className={`mt-2 ${EGO_OK_REPORT_READABLE_BODY}`}>
+                <span className="font-semibold text-emerald-300">잘 쓰일 때</span>{' '}
+                <Plus243KeyText text={b.strength || '—'} />
+              </p>
+              <p className={`mt-1 ${EGO_OK_REPORT_READABLE_BODY}`}>
+                <span className="font-semibold text-amber-300">주의할 때</span>{' '}
+                <Plus243KeyText text={b.caution || '—'} />
               </p>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-base leading-relaxed text-slate-200">{integrated.composite}</p>
+        <p className={`mt-4 ${EGO_OK_REPORT_READABLE_BODY}`}>
+          <Plus243KeyText text={integrated.composite} />
+        </p>
         {integrated.dynamics.length > 0 ? (
-          <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-slate-300 sm:text-base">
+          <ul className={`mt-3 list-inside list-disc space-y-1.5 ${EGO_OK_REPORT_READABLE_BODY}`}>
             {integrated.dynamics.map((line) => (
-              <li key={line.slice(0, 36)}>{line}</li>
+              <li key={line.slice(0, 36)}>
+                <Plus243KeyText text={line} />
+              </li>
             ))}
           </ul>
         ) : null}

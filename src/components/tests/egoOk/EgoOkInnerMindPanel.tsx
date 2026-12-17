@@ -173,7 +173,7 @@ export default function EgoOkInnerMindPanel({
             <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
               <InnerMindHeroCard compact={compactTab} title="한눈 요약">
                 <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                  {overview}
+                  <Plus243KeyText text={overview} />
                 </p>
               </InnerMindHeroCard>
               <InnerMindHeroCard compact={compactTab} title="해석 기준">
@@ -200,7 +200,9 @@ export default function EgoOkInnerMindPanel({
                       <span className="shrink-0 text-slate-500" aria-hidden>
                         ·
                       </span>
-                      <span className="min-w-0 text-slate-200">{rule.counselHint}</span>
+                      <span className="min-w-0">
+                        <Plus243KeyText text={rule.counselHint} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -208,14 +210,15 @@ export default function EgoOkInnerMindPanel({
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
                   <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                    차이 {INNER_MIND_GAP_PCT_MILD_MIN}% 이상 {alertRows.length}쌍 · 가장 큼{' '}
-                    {formatInnerMindPeakEgoLabel(peak)}
+                    <Plus243KeyText
+                      text={`차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 · 가장 큼 ${formatInnerMindPeakEgoLabel(peak)}`}
+                    />
                   </p>
                 </InnerMindHeroCard>
               ) : (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
                   <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                    네 쌍 모두 동일 수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다.
+                    <Plus243KeyText text="네 쌍 모두 동일 수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다." />
                   </p>
                 </InnerMindHeroCard>
               )}
