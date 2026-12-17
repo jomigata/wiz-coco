@@ -563,9 +563,11 @@ function EgogramLinkageCounselList({
           key={item.peerId}
           className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
         >
-          <p className={`${SCALE_SIDE_CARD_LABEL} text-sky-200/90`}>
-            <span className="mr-1 tabular-nums text-sky-300">{linkageCounselOrderMarker(index)}</span>
-            {selfId} ↔ {item.peerId}
+          <p className={SCALE_SIDE_CARD_LABEL}>
+            <span className="mr-1 tabular-nums font-semibold text-white">{linkageCounselOrderMarker(index)}</span>
+            <span className="text-slate-400">{selfId}</span>
+            <span className="text-slate-600"> ↔ </span>
+            <span className={`font-semibold ${EGO_SCALE_ACCENT_TEXT[item.peerId]}`}>{item.peerId}</span>
           </p>
           <ScaleNoteLine>
             <span>
@@ -1010,6 +1012,14 @@ function OkAxisTraitBlock({
     </ReportInsightBlock>
   );
 }
+
+const EGO_SCALE_ACCENT_TEXT: Record<EgoScaleId, string> = {
+  CP: 'text-orange-200',
+  NP: 'text-emerald-200',
+  A: 'text-sky-200',
+  FC: 'text-fuchsia-200',
+  AC: 'text-violet-200',
+};
 
 const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
   CP: 'ring-orange-400/50 hover:bg-orange-500/20 text-orange-100',
