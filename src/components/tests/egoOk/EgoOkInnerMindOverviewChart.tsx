@@ -23,34 +23,41 @@ function gapBarClass(band: InnerMindAnalysisRow['band']): string {
   return 'bg-rose-500';
 }
 
+/** 푸터 순위 블록 — 제목·자아 기호 동일 크기 */
+const INNER_MIND_RANK_LINE_CLASS =
+  'text-[15px] font-bold leading-none tracking-tight tabular-nums';
+/** 티어 사이 구분(›) — 기호만 한 단계 크게 */
+const INNER_MIND_RANK_CHEVRON_CLASS =
+  'inline-flex min-w-[0.85rem] items-center justify-center px-0.5 text-[19px] font-normal leading-none text-slate-400/95';
+
 function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
   const tiers = buildInnerMindGapRankTiers(rows);
   const chainLabel = tiers.map((t) => t.rows.map((r) => r.egoShort).join(' = ')).join(' > ');
   return (
     <div
-      className="border-t border-white/10 pt-2"
+      className="border-t border-white/10 pt-2.5"
       aria-label={`적용% 크기 순 ${chainLabel}`}
     >
-      <p className="text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/95">
-        적용% 크기 순
-      </p>
-      <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1 gap-y-1.5 text-center leading-snug">
+      <p className={`text-center text-slate-300/95 ${INNER_MIND_RANK_LINE_CLASS}`}>적용% 크기 순</p>
+      <p
+        className={`mt-2 flex flex-wrap items-center justify-center gap-y-0.5 text-center ${INNER_MIND_RANK_LINE_CLASS}`}
+      >
         {tiers.map((tier, tierIndex) => (
           <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center">
             {tierIndex > 0 ? (
-              <span className="px-1.5 text-sm font-light text-slate-400/90" aria-hidden>
+              <span className={INNER_MIND_RANK_CHEVRON_CLASS} aria-hidden>
                 ›
               </span>
             ) : null}
             {tier.rows.map((row, rowIndex) => (
               <span key={row.egoId} className="inline-flex items-center">
                 {rowIndex > 0 ? (
-                  <span className="px-1 text-xs font-medium text-slate-500" aria-hidden>
+                  <span className={`px-0.5 text-slate-500/90 ${INNER_MIND_RANK_LINE_CLASS}`} aria-hidden>
                     =
                   </span>
                 ) : null}
                 <span
-                  className="font-mono text-sm font-bold tracking-[0.06em] drop-shadow-sm"
+                  className={`font-mono drop-shadow-sm ${INNER_MIND_RANK_LINE_CLASS}`}
                   style={{ color: PLUS243_EGO_ID_COLOR[row.egoId] }}
                 >
                   {row.egoShort}
@@ -61,6 +68,41 @@ function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
         ))}
       </p>
     </div>
+  );
+}
+
+function InnerMindGapLegendRow() {
+  const dot = 'inline-block h-[7px] w-[7px] shrink-0 rounded-full';
+  const item = 'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap';
+  const sep = 'shrink-0 px-px text-[10px] font-bold leading-none text-slate-500/80';
+  return (
+    <p className="flex max-w-full flex-nowrap items-center justify-center gap-x-px text-[10px] font-semibold leading-none tabular-nums">
+      <span className={`${item} text-emerald-200/95`}>
+        <span className={`${dot} bg-emerald-500`} aria-hidden />
+        {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하
+      </span>
+      <span className={sep} aria-hidden>
+        ·
+      </span>
+      <span className={`${item} text-sky-200/95`}>
+        <span className={`${dot} bg-sky-500`} aria-hidden />
+        {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}%
+      </span>
+      <span className={sep} aria-hidden>
+        ·
+      </span>
+      <span className={`${item} text-amber-200/95`}>
+        <span className={`${dot} bg-amber-500`} aria-hidden />
+        {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}%
+      </span>
+      <span className={sep} aria-hidden>
+        ·
+      </span>
+      <span className={`${item} text-rose-200/95`}>
+        <span className={`${dot} bg-rose-500`} aria-hidden />
+        {INNER_MIND_GAP_PCT_URGENT_MIN}%+
+      </span>
+    </p>
   );
 }
 
@@ -118,34 +160,8 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
           </OverviewBarPlot>
         </div>
       </div>
-      <footer className="border-t border-slate-600/50 bg-gradient-to-b from-slate-700/95 to-slate-800 px-3 pb-3 pt-2.5">
-        <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[11px] font-semibold leading-snug sm:text-xs">
-          <span className="inline-flex items-center gap-1.5 text-emerald-200/95">
-            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
-            {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하
-          </span>
-          <span className="shrink-0 text-sm text-slate-500/90" aria-hidden>
-            ·
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-sky-200/95">
-            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" aria-hidden />
-            {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}%
-          </span>
-          <span className="shrink-0 text-sm text-slate-500/90" aria-hidden>
-            ·
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-amber-200/95">
-            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
-            {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}%
-          </span>
-          <span className="shrink-0 text-sm text-slate-500/90" aria-hidden>
-            ·
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-rose-200/95">
-            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500" aria-hidden />
-            {INNER_MIND_GAP_PCT_URGENT_MIN}%+
-          </span>
-        </p>
+      <footer className="border-t border-slate-600/50 bg-gradient-to-b from-slate-700/95 to-slate-800 px-2 pb-3 pt-2">
+        <InnerMindGapLegendRow />
         <InnerMindGapRankStrip rows={rows} />
       </footer>
     </div>
