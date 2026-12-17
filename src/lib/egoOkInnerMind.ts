@@ -20,9 +20,52 @@ const PAIRS: { egoId: EgoOkScaleScore['id']; okId: OkScaleId; egoShort: string; 
   { egoId: 'AC', okId: 'I-', egoShort: 'AC', okShort: 'I−' },
 ];
 
-/** 겉·속 동일 수준: |차이| ≤ 4 · 상세 해석: |차이| ≥ 5 */
+/** 겉·속 동일 수준(점수): |차이| ≤ 4 · 상세 해석(점수): |차이| ≥ 5 — UI 보조 */
 export const INNER_MIND_ALIGNED_MAX = 4;
 export const INNER_MIND_NOTABLE_MIN = 5;
+
+/** 속마음 분석 주 구간 — |속−겉| ÷ (겉+속) × 100 */
+export const INNER_MIND_GAP_PCT_ALIGNED_MAX = 10;
+export const INNER_MIND_GAP_PCT_NOTICE_MIN = 11;
+export const INNER_MIND_GAP_PCT_NOTICE_MAX = 17;
+export const INNER_MIND_GAP_PCT_URGENT_MIN = 18;
+
+export type InnerMindGapBand = 'aligned' | 'notice' | 'urgent';
+
+export type InnerMindGapPctRule = {
+  band: InnerMindGapBand;
+  label: string;
+  rangeLabel: string;
+  counselHint: string;
+};
+
+export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
+  {
+    band: 'aligned',
+    label: '동일 수준',
+    rangeLabel: `${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하`,
+    counselHint: '겉·속이 맞음 — 균형 유지와 강점 확인',
+  },
+  {
+    band: 'notice',
+    label: '차이 주의',
+    rangeLabel: `${INNER_MIND_GAP_PCT_NOTICE_MIN}%~${INNER_MIND_GAP_PCT_NOTICE_MAX}%`,
+    counselHint: '역할 기대·겉맞춤 부담을 가볍게 점검',
+  },
+  {
+    band: 'urgent',
+    label: '강한 불일치',
+    rangeLabel: `${INNER_MIND_GAP_PCT_URGENT_MIN}% 이상`,
+    counselHint: '우선 상담 — 강도 조절·속마음 인정 대화',
+  },
+];
+
+/** |속−겉| ÷ (겉 점수+속 점수) × 100 (반올림) */
+export function innerMindGapPercent(egoScore: number, okScore: number, absGap: number): number {
+  const total = egoScore + okScore;
+  if (total <= 0) return 0;
+  return Math.round((absGap / total) * 100);
+}
 
 function pairCopy(egoShort: string, okShort: string, okMinusEgo: number): { summary: string; caution: string } {
   const abs = Math.abs(okMinusEgo);
@@ -54,8 +97,6 @@ export function formatInnerMindDiff(okMinusEgo: number): string {
   return `${okMinusEgo >= 0 ? '+' : ''}${okMinusEgo}`;
 }
 
-export type InnerMindGapBand = 'aligned' | 'notice' | 'urgent';
-
 const INNER_MIND_EGO_LABEL: Partial<Record<EgoOkScaleScore['id'], string>> = {
   CP: '비판적 부모',
   NP: '양육적 부모',
@@ -65,6 +106,8 @@ const INNER_MIND_EGO_LABEL: Partial<Record<EgoOkScaleScore['id'], string>> = {
 
 export type InnerMindAnalysisRow = InnerMindPair & {
   absGap: number;
+  /** 겉+속 합 대비 차이 % */
+  gapPct: number;
   band: InnerMindGapBand;
   bandLabel: string;
   egoLabel: string;
@@ -72,11 +115,11 @@ export type InnerMindAnalysisRow = InnerMindPair & {
   counselPoints: string[];
 };
 
-function classifyInnerMindBand(absGap: number): { band: InnerMindGapBand; bandLabel: string } {
-  if (absGap <= INNER_MIND_ALIGNED_MAX) {
+function classifyInnerMindBand(gapPct: number): { band: InnerMindGapBand; bandLabel: string } {
+  if (gapPct <= INNER_MIND_GAP_PCT_ALIGNED_MAX) {
     return { band: 'aligned', bandLabel: '동일 수준' };
   }
-  if (absGap >= 6) {
+  if (gapPct >= INNER_MIND_GAP_PCT_URGENT_MIN) {
     return { band: 'urgent', bandLabel: '강한 불일치' };
   }
   return { band: 'notice', bandLabel: '차이 주의' };
@@ -98,10 +141,10 @@ function innerMindWatchAndCounsel(
   if (okMinusEgo > 0) {
     const watch = [
       `밖에서는 ${egoShort}를 덜 쓰는데 속(${okShort})이 더 높아 미묘한 불만·찜찜함이 남기 쉽습니다.`,
-      absGap >= 6 ? '스탬프·스트레스가 누적되면 예민 반응으로 이어질 수 있습니다.' : '',
+      band === 'urgent' ? '스탬프·스트레스가 누적되면 예민 반응으로 이어질 수 있습니다.' : '',
     ].filter(Boolean);
     const counsel =
-      absGap >= 6
+      band === 'urgent'
         ? [
             '역할 기대를 낮추고 속마음을 인정하는 대화(감정·욕구 명명)를 먼저 합니다.',
             '겉으로 과하게 맞춘 뒤 쉬는 패턴이 있는지 일상 장면을 함께 봅니다.',
@@ -111,10 +154,10 @@ function innerMindWatchAndCounsel(
   }
   const watch = [
     `겉(${egoShort})이 속(${okShort})보다 높아 의도·직업상 역할 연기가 피로로 남기 쉽습니다.`,
-    absGap >= 6 ? '억누른 속마음이 한 번에 터지지 않는지 표정·톤 변화를 봅니다.' : '',
+    band === 'urgent' ? '억누른 속마음이 한 번에 터지지 않는지 표정·톤 변화를 봅니다.' : '',
   ].filter(Boolean);
   const counsel =
-    absGap >= 6
+    band === 'urgent'
       ? [
           '강도·빈도를 조절하고 위임·거절 연습을 구체적으로 정합니다.',
           '속에 맞는 작은 행동을 일정에 넣어 겉맞춤만 하지 않도록 합니다.',
@@ -126,7 +169,8 @@ function innerMindWatchAndCounsel(
 export function buildInnerMindAnalysisRows(pairs: InnerMindPair[]): InnerMindAnalysisRow[] {
   return pairs.map((pair) => {
     const absGap = Math.abs(pair.okMinusEgo);
-    const { band, bandLabel } = classifyInnerMindBand(absGap);
+    const gapPct = innerMindGapPercent(pair.egoScore, pair.okScore, absGap);
+    const { band, bandLabel } = classifyInnerMindBand(gapPct);
     const { watchSignals, counselPoints } = innerMindWatchAndCounsel(
       pair.egoShort,
       pair.okShort,
@@ -137,6 +181,7 @@ export function buildInnerMindAnalysisRows(pairs: InnerMindPair[]): InnerMindAna
     return {
       ...pair,
       absGap,
+      gapPct,
       band,
       bandLabel,
       egoLabel: INNER_MIND_EGO_LABEL[pair.egoId] ?? pair.egoShort,
@@ -155,10 +200,10 @@ export function innerMindBandTone(band: InnerMindGapBand): string {
 export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): string {
   const alertRows = rows.filter((row) => row.band !== 'aligned');
   if (alertRows.length === 0) {
-    return 'CP·NP·FC·AC 네 쌍 모두 |차이| 4 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.';
+    return `CP·NP·FC·AC 네 쌍 모두 차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.`;
   }
-  const peak = [...alertRows].sort((a, b) => b.absGap - a.absGap)[0]!;
-  return `겉·속 차이 5점 이상 ${alertRows.length}쌍입니다. 가장 큰 축은 ${peak.egoShort}↔${peak.okShort}(차이 ${formatInnerMindDiff(peak.okMinusEgo)})이며, ${peak.bandLabel} 구간으로 상담에서 우선 짚을 주제입니다.`;
+  const peak = [...alertRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
+  return `차이 ${INNER_MIND_GAP_PCT_NOTICE_MIN}% 이상 ${alertRows.length}쌍입니다. 가장 큰 축은 ${peak.egoShort}↔${peak.okShort}(차이 ${formatInnerMindDiff(peak.okMinusEgo)}, ${peak.gapPct}%)이며 ${peak.bandLabel} 구간으로 상담에서 우선 짚을 주제입니다.`;
 }
 
 export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: OkScaleId; raw: number }[]): InnerMindPair[] {

@@ -13,8 +13,8 @@ import {
   buildInnerMindOverviewSummary,
   formatInnerMindDiff,
   innerMindBandTone,
-  INNER_MIND_ALIGNED_MAX,
-  INNER_MIND_NOTABLE_MIN,
+  INNER_MIND_GAP_PCT_NOTICE_MIN,
+  INNER_MIND_GAP_PCT_RULES,
   type InnerMindAnalysisRow,
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
@@ -50,7 +50,9 @@ function InnerMindAnalysisRow({ row, index }: { row: InnerMindAnalysisRow; index
           <span className="ml-1.5 font-normal text-slate-400">{row.egoLabel}</span>
           <span className="mx-1.5 text-slate-600">↔</span>
           <span className="font-mono text-fuchsia-200/95">{row.okShort}</span>
-          <span className={`ml-2 text-xs font-semibold ${innerMindBandTone(row.band)}`}>{row.bandLabel}</span>
+          <span className={`ml-2 text-xs font-semibold ${innerMindBandTone(row.band)}`}>
+            {row.bandLabel} ({row.gapPct}%)
+          </span>
         </p>
         <p className="mt-1 text-xs text-slate-400 sm:text-sm">
           겉(이고){' '}
@@ -65,7 +67,7 @@ function InnerMindAnalysisRow({ row, index }: { row: InnerMindAnalysisRow; index
               needsCare ? 'text-amber-200/95' : 'text-emerald-300/90'
             }`}
           >
-            {formatInnerMindDiff(row.okMinusEgo)}
+            {formatInnerMindDiff(row.okMinusEgo)} ({row.gapPct}%)
           </span>
         </p>
 
@@ -121,16 +123,26 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
                 <p>{overview}</p>
               </InnerMindHeroCard>
               <InnerMindHeroCard title="해석 기준">
-                <p>
-                  같은 축에서 |속−겉|이 {INNER_MIND_ALIGNED_MAX}점 이하면 동일 수준으로 봅니다.{' '}
-                  {INNER_MIND_NOTABLE_MIN}점부터 차이 주의, 6점 이상은 강한 불일치로 우선 상담합니다.
+                <p className="mb-2">
+                  차이 % = |속−겉| ÷ (겉+속) × 100. 아래 구간으로 동일 수준·주의·우선 상담을 구분합니다.
                 </p>
+                <ul className="list-inside list-disc space-y-1 text-sm text-slate-300 sm:text-[15px]">
+                  {INNER_MIND_GAP_PCT_RULES.map((rule) => (
+                    <li key={rule.band}>
+                      <span className={`font-semibold ${innerMindBandTone(rule.band)}`}>{rule.rangeLabel}</span>
+                      <span className="text-slate-500"> · </span>
+                      {rule.label}
+                      <span className="text-slate-500"> — </span>
+                      {rule.counselHint}
+                    </li>
+                  ))}
+                </ul>
               </InnerMindHeroCard>
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard title="주의 포인트">
                   <p>
-                    차이 {INNER_MIND_NOTABLE_MIN}점 이상 {alertRows.length}쌍 · 가장 큼 {peak.egoShort}↔
-                    {peak.okShort} ({formatInnerMindDiff(peak.okMinusEgo)})
+                    차이 {INNER_MIND_GAP_PCT_NOTICE_MIN}% 이상 {alertRows.length}쌍 · 가장 큼 {peak.egoShort}↔
+                    {peak.okShort} ({formatInnerMindDiff(peak.okMinusEgo)}, {peak.gapPct}%)
                   </p>
                 </InnerMindHeroCard>
               ) : (

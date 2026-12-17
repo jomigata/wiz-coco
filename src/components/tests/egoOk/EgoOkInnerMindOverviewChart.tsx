@@ -1,9 +1,13 @@
 'use client';
 
 import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
-import { INNER_MIND_ALIGNED_MAX, type InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
+import {
+  INNER_MIND_GAP_PCT_ALIGNED_MAX,
+  INNER_MIND_GAP_PCT_URGENT_MIN,
+  type InnerMindAnalysisRow,
+} from '@/lib/egoOkInnerMind';
 
-const GAP_SCALE_MAX = 15;
+const GAP_PCT_SCALE_MAX = 30;
 
 function gapBarClass(band: InnerMindAnalysisRow['band']): string {
   if (band === 'aligned') return 'bg-emerald-500';
@@ -29,19 +33,19 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         <div className="relative space-y-2.5">
           <div
             className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-emerald-600/75"
-            style={{ left: `${(INNER_MIND_ALIGNED_MAX / GAP_SCALE_MAX) * 100}%` }}
+            style={{ left: `${(INNER_MIND_GAP_PCT_ALIGNED_MAX / GAP_PCT_SCALE_MAX) * 100}%` }}
             aria-hidden
           />
           <p
             className="pointer-events-none absolute -top-0.5 z-10 -translate-x-1/2 text-[9px] font-semibold text-emerald-800"
-            style={{ left: `${(INNER_MIND_ALIGNED_MAX / GAP_SCALE_MAX) * 100}%` }}
+            style={{ left: `${(INNER_MIND_GAP_PCT_ALIGNED_MAX / GAP_PCT_SCALE_MAX) * 100}%` }}
           >
-            4
+            {INNER_MIND_GAP_PCT_ALIGNED_MAX}%
           </p>
           {rows.map((row) => {
-            const pct = Math.min(100, Math.round((row.absGap / GAP_SCALE_MAX) * 100));
+            const barPct = Math.min(100, Math.round((row.gapPct / GAP_PCT_SCALE_MAX) * 100));
             return (
-              <div key={row.egoId} className="grid grid-cols-[2.25rem_1fr_2.75rem] items-center gap-2">
+              <div key={row.egoId} className="grid grid-cols-[2.25rem_1fr_3.5rem] items-center gap-2">
                 <span
                   className="font-mono text-xs font-bold"
                   style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.egoId] }}
@@ -51,11 +55,11 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                 <div className="relative h-3 overflow-hidden rounded-full bg-[#e7ebf2] ring-1 ring-slate-500/25">
                   <div
                     className={`h-full rounded-full ${gapBarClass(row.band)}`}
-                    style={{ width: `${pct}%` }}
+                    style={{ width: `${barPct}%` }}
                   />
                 </div>
                 <span
-                  className={`text-right text-xs font-bold tabular-nums ${
+                  className={`text-right text-[11px] font-bold leading-tight tabular-nums ${
                     row.band === 'aligned'
                       ? 'text-emerald-700'
                       : row.band === 'notice'
@@ -64,13 +68,14 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                   }`}
                 >
                   {row.absGap}
+                  <span className="block text-[10px] font-semibold">({row.gapPct}%)</span>
                 </span>
               </div>
             );
           })}
         </div>
         <p className="mt-3 text-[10px] leading-snug text-slate-600">
-          막대 = |속−겉| 점수 · 4 이하 권장
+          막대 = 차이 % · {INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하 권장 · {INNER_MIND_GAP_PCT_URGENT_MIN}%↑ 강한 불일치
         </p>
       </div>
     </div>
