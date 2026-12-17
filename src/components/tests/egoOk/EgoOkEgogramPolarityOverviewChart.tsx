@@ -1,9 +1,7 @@
 'use client';
 
+import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
 import type { EgogramNegativeBand, EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
-
-const RESULTS_VIS_TITLE =
-  'bg-white/[0.03] px-3 py-2.5 text-sm font-bold leading-snug text-slate-100 sm:text-base';
 
 function negativeBarClass(band: EgogramNegativeBand): string {
   if (band === 'within40') return 'bg-emerald-500';
@@ -12,46 +10,52 @@ function negativeBarClass(band: EgogramNegativeBand): string {
   return 'bg-rose-500';
 }
 
+/** 8번(AC) `Plus243FocusChart`와 동일한 밝은 카드 톤 */
 export default function EgoOkEgogramPolarityOverviewChart({ rows }: { rows: EgogramPolarityRow[] }) {
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-white/10 bg-black/15">
-      <p className={`${RESULTS_VIS_TITLE} flex items-center gap-2`}>
+    <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
+      <p className="flex items-center gap-2 text-sm font-bold leading-snug text-slate-800">
         <span
-          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-rose-500/20 text-xs font-black leading-none text-rose-300"
+          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-rose-500/15 text-xs font-black leading-none text-rose-700"
           aria-hidden
         >
           ◈
         </span>
         <span>5자아 부정 %</span>
       </p>
-      <div className="mx-3 border-b border-white/15" />
-      <div className="px-3 py-3 sm:px-4 sm:py-4">
+      <div className="mt-2 border-b border-slate-500/25" />
+      <div className="pt-3">
         <div className="relative space-y-2.5">
           <div
-            className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-emerald-400/70"
+            className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-emerald-600/75"
             style={{ left: '40%' }}
             aria-hidden
           />
           <p
-            className="pointer-events-none absolute -top-0.5 z-10 -translate-x-1/2 text-[9px] font-semibold text-emerald-300/90"
+            className="pointer-events-none absolute -top-0.5 z-10 -translate-x-1/2 text-[9px] font-semibold text-emerald-800"
             style={{ left: '40%' }}
           >
             40%
           </p>
           {rows.map((row) => (
             <div key={row.id} className="grid grid-cols-[2.25rem_1fr_2.5rem] items-center gap-2">
-              <span className="font-mono text-xs font-bold text-slate-200">{row.id}</span>
-              <div className="relative h-3 overflow-hidden rounded-full bg-slate-800/90 ring-1 ring-white/10">
+              <span
+                className="font-mono text-xs font-bold"
+                style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.id] }}
+              >
+                {row.id}
+              </span>
+              <div className="relative h-3 overflow-hidden rounded-full bg-[#e7ebf2] ring-1 ring-slate-500/25">
                 <div
                   className={`h-full rounded-full ${negativeBarClass(row.band)}`}
                   style={{ width: `${Math.min(100, row.negativePct)}%` }}
                 />
               </div>
-              <span className="text-right text-xs font-bold tabular-nums text-rose-200/95">{row.negativePct}%</span>
+              <span className="text-right text-xs font-bold tabular-nums text-rose-700">{row.negativePct}%</span>
             </div>
           ))}
         </div>
-        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500">
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
           <span className="flex items-center gap-1">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" /> ≤40 권장
           </span>
