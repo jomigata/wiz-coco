@@ -50,6 +50,117 @@ function pairCopy(egoShort: string, okShort: string, okMinusEgo: number): { summ
   };
 }
 
+export function formatInnerMindDiff(okMinusEgo: number): string {
+  return `${okMinusEgo >= 0 ? '+' : ''}${okMinusEgo}`;
+}
+
+export type InnerMindGapBand = 'aligned' | 'notice' | 'urgent';
+
+const INNER_MIND_EGO_LABEL: Partial<Record<EgoOkScaleScore['id'], string>> = {
+  CP: '비판적 부모',
+  NP: '양육적 부모',
+  FC: '자유로운 아이',
+  AC: '순응하는 아이',
+};
+
+export type InnerMindAnalysisRow = InnerMindPair & {
+  absGap: number;
+  band: InnerMindGapBand;
+  bandLabel: string;
+  egoLabel: string;
+  watchSignals: string[];
+  counselPoints: string[];
+};
+
+function classifyInnerMindBand(absGap: number): { band: InnerMindGapBand; bandLabel: string } {
+  if (absGap <= INNER_MIND_ALIGNED_MAX) {
+    return { band: 'aligned', bandLabel: '동일 수준' };
+  }
+  if (absGap >= 6) {
+    return { band: 'urgent', bandLabel: '강한 불일치' };
+  }
+  return { band: 'notice', bandLabel: '차이 주의' };
+}
+
+function innerMindWatchAndCounsel(
+  egoShort: string,
+  okShort: string,
+  okMinusEgo: number,
+  absGap: number,
+  band: InnerMindGapBand,
+): { watchSignals: string[]; counselPoints: string[] } {
+  if (band === 'aligned') {
+    return {
+      watchSignals: ['겉(이고)과 속(오케이)이 비슷해 이 축에서 역할·스트레스 갈등이 적은 편입니다.'],
+      counselPoints: ['지금 균형이 잘 맞는다고 말해 주고, 유지에 도움이 되는 행동을 한 가지 짚습니다.'],
+    };
+  }
+  if (okMinusEgo > 0) {
+    const watch = [
+      `밖에서는 ${egoShort}를 덜 쓰는데 속(${okShort})이 더 높아 미묘한 불만·찜찜함이 남기 쉽습니다.`,
+      absGap >= 6 ? '스탬프·스트레스가 누적되면 예민 반응으로 이어질 수 있습니다.' : '',
+    ].filter(Boolean);
+    const counsel =
+      absGap >= 6
+        ? [
+            '역할 기대를 낮추고 속마음을 인정하는 대화(감정·욕구 명명)를 먼저 합니다.',
+            '겉으로 과하게 맞춘 뒤 쉬는 패턴이 있는지 일상 장면을 함께 봅니다.',
+          ]
+        : ['I-메시지·짧은 휴식으로 겉맞춤 부담을 한 단계 낮춥니다.'];
+    return { watchSignals: watch, counselPoints: counsel };
+  }
+  const watch = [
+    `겉(${egoShort})이 속(${okShort})보다 높아 의도·직업상 역할 연기가 피로로 남기 쉽습니다.`,
+    absGap >= 6 ? '억누른 속마음이 한 번에 터지지 않는지 표정·톤 변화를 봅니다.' : '',
+  ].filter(Boolean);
+  const counsel =
+    absGap >= 6
+      ? [
+          '강도·빈도를 조절하고 위임·거절 연습을 구체적으로 정합니다.',
+          '속에 맞는 작은 행동을 일정에 넣어 겉맞춤만 하지 않도록 합니다.',
+        ]
+      : ['속마음과 맞는 작은 행동을 이번 주에 하나 정해 봅니다.'];
+  return { watchSignals: watch, counselPoints: counsel };
+}
+
+export function buildInnerMindAnalysisRows(pairs: InnerMindPair[]): InnerMindAnalysisRow[] {
+  return pairs.map((pair) => {
+    const absGap = Math.abs(pair.okMinusEgo);
+    const { band, bandLabel } = classifyInnerMindBand(absGap);
+    const { watchSignals, counselPoints } = innerMindWatchAndCounsel(
+      pair.egoShort,
+      pair.okShort,
+      pair.okMinusEgo,
+      absGap,
+      band,
+    );
+    return {
+      ...pair,
+      absGap,
+      band,
+      bandLabel,
+      egoLabel: INNER_MIND_EGO_LABEL[pair.egoId] ?? pair.egoShort,
+      watchSignals,
+      counselPoints,
+    };
+  });
+}
+
+export function innerMindBandTone(band: InnerMindGapBand): string {
+  if (band === 'aligned') return 'text-emerald-300/95';
+  if (band === 'notice') return 'text-amber-300/95';
+  return 'text-rose-300/95';
+}
+
+export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): string {
+  const alertRows = rows.filter((row) => row.band !== 'aligned');
+  if (alertRows.length === 0) {
+    return 'CP·NP·FC·AC 네 쌍 모두 |차이| 4 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.';
+  }
+  const peak = [...alertRows].sort((a, b) => b.absGap - a.absGap)[0]!;
+  return `겉·속 차이 5점 이상 ${alertRows.length}쌍입니다. 가장 큰 축은 ${peak.egoShort}↔${peak.okShort}(차이 ${formatInnerMindDiff(peak.okMinusEgo)})이며, ${peak.bandLabel} 구간으로 상담에서 우선 짚을 주제입니다.`;
+}
+
 export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: OkScaleId; raw: number }[]): InnerMindPair[] {
   const egoById = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const okById = Object.fromEntries(okgram.map((s) => [s.id, s.raw]));

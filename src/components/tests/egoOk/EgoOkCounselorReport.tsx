@@ -29,9 +29,9 @@ import {
 } from '@/lib/egogram243Plus';
 import {
   buildInnerMindPairs,
-  INNER_MIND_ALIGNED_MAX,
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
+import EgoOkInnerMindPanel from '@/components/tests/egoOk/EgoOkInnerMindPanel';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
 import {
   isDeficitStage,
@@ -1412,74 +1412,6 @@ function OkDivergingAxisRow({
   );
 }
 
-const INNER_MIND_PLOT_MAX = 50;
-
-function formatInnerMindDiff(okMinusEgo: number): string {
-  return `${okMinusEgo >= 0 ? '+' : ''}${okMinusEgo}`;
-}
-
-function InnerMindDualBarChart({ pairs }: { pairs: InnerMindPair[] }) {
-  const plotH = 160;
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-400">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-sm bg-gradient-to-t from-sky-700 to-sky-400" />
-          겉마음 (이고)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-sm bg-gradient-to-t from-fuchsia-700 to-fuchsia-400" />
-          속마음 (오케이)
-        </span>
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {pairs.map((p) => {
-          const egoH = Math.max(6, (p.egoScore / INNER_MIND_PLOT_MAX) * plotH);
-          const okH = Math.max(6, (p.okScore / INNER_MIND_PLOT_MAX) * plotH);
-          const aligned = Math.abs(p.okMinusEgo) <= INNER_MIND_ALIGNED_MAX;
-          const diffLabel = formatInnerMindDiff(p.okMinusEgo);
-          return (
-            <article
-              key={p.egoId}
-              className={`rounded-xl p-3 ring-1 ${
-                aligned ? 'bg-sky-500/10 ring-sky-400/20' : 'bg-amber-500/10 ring-amber-400/25'
-              }`}
-            >
-              <p className="text-center font-mono text-xs font-bold text-white">{diffLabel}</p>
-              <p className="mt-0.5 text-center text-[10px] text-slate-500">속 − 겉</p>
-              <div
-                className="relative mt-2 flex items-end justify-center gap-3 border-b border-white/15 pb-1"
-                style={{ height: plotH + 8 }}
-              >
-                <div className="flex w-[2.35rem] flex-col items-center">
-                  <span className="mb-1 font-mono text-[10px] tabular-nums text-sky-200">{p.egoScore}</span>
-                  <div
-                    className="w-full rounded-t-md bg-gradient-to-t from-sky-700/90 to-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.25)]"
-                    style={{ height: egoH }}
-                    title={`겉 ${p.egoShort}`}
-                  />
-                  <span className="mt-1.5 text-[10px] font-semibold text-sky-200/90">{p.egoShort}</span>
-                  <span className="text-[9px] text-slate-500">겉</span>
-                </div>
-                <div className="flex w-[2.35rem] flex-col items-center">
-                  <span className="mb-1 font-mono text-[10px] tabular-nums text-fuchsia-200">{p.okScore}</span>
-                  <div
-                    className="w-full rounded-t-md bg-gradient-to-t from-fuchsia-800/90 to-fuchsia-400 shadow-[0_0_12px_rgba(232,121,249,0.2)]"
-                    style={{ height: okH }}
-                    title={`속 ${p.okShort}`}
-                  />
-                  <span className="mt-1.5 text-[10px] font-semibold text-fuchsia-200/90">{p.okShort}</span>
-                  <span className="text-[9px] text-slate-500">속</span>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export default function EgoOkCounselorReport({
   report,
   clientInfo,
@@ -1713,6 +1645,28 @@ export default function EgoOkCounselorReport({
         ),
       },
       {
+        id: 'inner',
+        label: '속마음 분석',
+        short: '속마음',
+        description: '겉(이고)·속(오케이) 차이 · 쌍별 상담 포인트',
+        panel: (
+          <SectionCard
+            compact
+            headerClassName="border-b border-white/10 px-4 py-3.5 sm:px-5 sm:py-4"
+            title={
+              <div className="min-w-0">
+                <p className="text-xs font-semibold tracking-wide text-white/75">
+                  이고그램 {String(egoOkReportSectionNumber('inner') ?? 10).padStart(2, '0')}
+                </p>
+                <p className="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">속마음 분석</p>
+              </div>
+            }
+          >
+            <EgoOkInnerMindPanel pairs={innerMindPairs} />
+          </SectionCard>
+        ),
+      },
+      {
         id: 'scale-90',
         label: '이고그램 특징',
         short: '이고',
@@ -1789,38 +1743,6 @@ export default function EgoOkCounselorReport({
                   ))}
                 </ul>
               </ReportInsightBlock>
-            </div>
-          </SectionCard>
-        ),
-      },
-      {
-        id: 'inner',
-        label: '나의 속마음',
-        short: '속마음',
-        panel: (
-          <SectionCard
-            compact
-            title="나의 속마음"
-            subtitle="겉마음(이고) vs 속마음(오케이) · |차이| 4 이하 동일 · 5 이상 상세"
-          >
-            <InnerMindDualBarChart pairs={innerMindPairs} />
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {innerMindPairs.map((pair) => {
-                const aligned = Math.abs(pair.okMinusEgo) <= INNER_MIND_ALIGNED_MAX;
-                return (
-                  <ReportInsightBlock
-                    key={pair.egoId}
-                    tone={aligned ? 'sky' : 'amber'}
-                    compact
-                    title={`${pair.egoShort} · (속마음) = ${formatInnerMindDiff(pair.okMinusEgo)}`}
-                  >
-                    <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{pair.summary}</p>
-                    {!aligned && pair.caution ? (
-                      <p className="mt-2 text-xs leading-relaxed text-amber-50/90 sm:text-sm">{pair.caution}</p>
-                    ) : null}
-                  </ReportInsightBlock>
-                );
-              })}
             </div>
           </SectionCard>
         ),

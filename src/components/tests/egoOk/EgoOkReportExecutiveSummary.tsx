@@ -427,7 +427,7 @@ export default function EgoOkReportExecutiveSummary({
           </ul>
         </SummaryShell>
 
-        <SummaryShell title="나의 속마음" targetTabId="inner">
+        <SummaryShell title="속마음 분석" targetTabId="inner">
           <MiniInnerMindStrip pairs={innerMindPairs} />
           <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
             겉(이고)과 속(오케이) 차이 |4| 이하면 잘 맞음 · 5 이상이면 해당 탭에서 상세 해석
