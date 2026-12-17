@@ -20,7 +20,7 @@ const PAIRS: { egoId: EgoOkScaleScore['id']; okId: OkScaleId; egoShort: string; 
   { egoId: 'AC', okId: 'I-', egoShort: 'AC', okShort: 'I−' },
 ];
 
-/** 겉·속 동일 수준(점수): |차이| ≤ 4 · 상세 해석(점수): |차이| ≥ 5 — UI 보조 */
+/** @deprecated 점수 차이 임계 — 차트 레거시. 해석·UI는 gapPct 규칙만 사용 */
 export const INNER_MIND_ALIGNED_MAX = 4;
 export const INNER_MIND_NOTABLE_MIN = 5;
 
@@ -77,12 +77,12 @@ export const INNER_MIND_SIGN_LEGEND: readonly {
   {
     sign: '+',
     headline: '속마음이 더 큼',
-    detail: '오케이(속) 점수가 이고그램(겉)보다 높을 때 붙는 표시입니다.',
+    detail: '오케이(속)이 더 클 때 차이 % 앞에 +가 붙습니다 (겉+속 합 대비).',
   },
   {
     sign: '−',
     headline: '겉모습이 더 큼',
-    detail: '이고그램(겉) 점수가 오케이(속)보다 높을 때 붙는 표시입니다.',
+    detail: '이고그램(겉)이 더 클 때 차이 % 앞에 −가 붙습니다 (겉+속 합 대비).',
   },
 ];
 
@@ -107,33 +107,58 @@ export function innerMindGapPercent(egoScore: number, okScore: number, absGap: n
   return Math.round((absGap / total) * 100);
 }
 
-function pairCopy(egoShort: string, okShort: string, okMinusEgo: number): { summary: string; caution: string } {
-  const abs = Math.abs(okMinusEgo);
-  if (abs <= INNER_MIND_ALIGNED_MAX) {
+function pairCopy(
+  egoShort: string,
+  okShort: string,
+  okMinusEgo: number,
+  gapPct: number,
+  band: InnerMindGapBand,
+  bandLabel: string,
+): { summary: string; caution: string } {
+  const pctSigned = formatInnerMindGapPct(okMinusEgo, gapPct);
+  const pctPlain = `${gapPct}%`;
+  const alignedCap = `${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하`;
+
+  if (band === 'aligned') {
+    if (gapPct === 0 || okMinusEgo === 0) {
+      return {
+        summary: `겉(${egoShort})과 속(${okShort})의 차이는 ${pctPlain}로, ${alignedCap} 동일 수준입니다.`,
+        caution: '',
+      };
+    }
+    const lead =
+      okMinusEgo > 0
+        ? `속(${okShort})이 겉(${egoShort}) 쪽이 조금 더 크지만, 차이는 ${pctSigned}에 그칩니다.`
+        : `겉(${egoShort})이 속(${okShort}) 쪽이 조금 더 크지만, 차이는 ${pctSigned}에 그칩니다.`;
     return {
-      summary: `겉(${egoShort})이 속(${okShort})보다 ${abs}점 차이로 겉과 속이 동일 수준입니다.`,
+      summary: `${lead} ${alignedCap} 동일 수준으로 볼 수 있습니다.`,
       caution: '',
     };
   }
+
   if (okMinusEgo > 0) {
     return {
-      summary: `속마음(${okShort})이 겉(${egoShort})보다 ${abs}점 높습니다. 밖으로는 ${egoShort}를 덜 쓰는데 안에서는 ${okShort}가 더 강해, 찜찜함·피로가 남을 수 있습니다.`,
+      summary:
+        `속마음(${okShort})이 겉(${egoShort})보다 큽니다(차이 ${pctSigned}, ${bandLabel}). ` +
+        `밖으로는 ${egoShort}를 덜 쓰는데 안에서는 ${okShort}가 더 강해, 찜찜함·피로가 남을 수 있습니다.`,
       caution:
-        abs >= 6
+        band === 'urgent' || band === 'notice'
           ? '스트레스·스탬프가 쌓이기 쉬우니 역할 기대를 줄이고 속마음을 인정하는 대화가 필요합니다.'
           : 'I-메시지·휴식으로 겉맞춤 부담을 낮추세요.',
     };
   }
   return {
-    summary: `겉(${egoShort})이 속(${okShort})보다 ${abs}점 높습니다. 의도·직업상 ${egoShort} 행동을 더 보이지만 속마음과 어긋나 스트레스·스탬프가 남을 수 있습니다.`,
+    summary:
+      `겉(${egoShort})이 속(${okShort})보다 큽니다(차이 ${pctSigned}, ${bandLabel}). ` +
+      `의도·직업상 ${egoShort} 행동을 더 보이지만 속마음과 어긋나 스트레스·스탬프가 남을 수 있습니다.`,
     caution:
-      abs >= 6
+      band === 'urgent' || band === 'notice'
         ? '과한 겉맞춤이 폭발적 표출로 이어질 수 있어 강도 조절·위임이 필요합니다.'
         : '속마음과 맞추는 작은 행동을 일정에 넣어 보세요.',
   };
 }
 
-/** 점수 차이(겉·속) — 크기만 절댓값 */
+/** @deprecated 점수 차이 — UI는 gapPct만 사용 */
 export function formatInnerMindDiff(okMinusEgo: number): string {
   return `${Math.abs(okMinusEgo)}`;
 }
@@ -173,9 +198,10 @@ function innerMindWatchAndCounsel(
   egoShort: string,
   okShort: string,
   okMinusEgo: number,
-  absGap: number,
+  gapPct: number,
   band: InnerMindGapBand,
 ): { watchSignals: string[]; counselPoints: string[] } {
+  const gapLabel = formatInnerMindGapPct(okMinusEgo, gapPct);
   if (band === 'aligned') {
     return {
       watchSignals: ['겉(이고)과 속(오케이)이 비슷해 이 축에서 역할·스트레스 갈등이 적은 편입니다.'],
@@ -185,8 +211,8 @@ function innerMindWatchAndCounsel(
   if (band === 'mild') {
     const mildWatch =
       okMinusEgo > 0
-        ? `속(${okShort})이 겉(${egoShort})보다 조금 높아, 가끔 찜찜함이 스칠 수 있습니다.`
-        : `겉(${egoShort})이 속(${okShort})보다 조금 높아, 가벼운 역할 피로가 있을 수 있습니다.`;
+        ? `속(${okShort})이 겉(${egoShort})보다 조금 높습니다(차이 ${gapLabel}). 가끔 찜찜함이 스칠 수 있습니다.`
+        : `겉(${egoShort})이 속(${okShort})보다 조금 높습니다(차이 ${gapLabel}). 가벼운 역할 피로가 있을 수 있습니다.`;
     return {
       watchSignals: [mildWatch],
       counselPoints: ['한 주 일상에서 겉맞춤 장면이 있었는지 짧게 묻고, 부담이 없으면 넘어갑니다.'],
@@ -194,7 +220,7 @@ function innerMindWatchAndCounsel(
   }
   if (okMinusEgo > 0) {
     const watch = [
-      `밖에서는 ${egoShort}를 덜 쓰는데 속(${okShort})이 더 높아 미묘한 불만·찜찜함이 남기 쉽습니다.`,
+      `밖에서는 ${egoShort}를 덜 쓰는데 속(${okShort})이 더 높습니다(차이 ${gapLabel}). 미묘한 불만·찜찜함이 남기 쉽습니다.`,
       band === 'urgent' ? '스탬프·스트레스가 누적되면 예민 반응으로 이어질 수 있습니다.' : '',
     ].filter(Boolean);
     const counsel =
@@ -207,7 +233,7 @@ function innerMindWatchAndCounsel(
     return { watchSignals: watch, counselPoints: counsel };
   }
   const watch = [
-    `겉(${egoShort})이 속(${okShort})보다 높아 의도·직업상 역할 연기가 피로로 남기 쉽습니다.`,
+    `겉(${egoShort})이 속(${okShort})보다 높습니다(차이 ${gapLabel}). 의도·직업상 역할 연기가 피로로 남기 쉽습니다.`,
     band === 'urgent' ? '억누른 속마음이 한 번에 터지지 않는지 표정·톤 변화를 봅니다.' : '',
   ].filter(Boolean);
   const counsel =
@@ -225,15 +251,25 @@ export function buildInnerMindAnalysisRows(pairs: InnerMindPair[]): InnerMindAna
     const absGap = Math.abs(pair.okMinusEgo);
     const gapPct = innerMindGapPercent(pair.egoScore, pair.okScore, absGap);
     const { band, bandLabel } = classifyInnerMindBand(gapPct);
+    const { summary, caution } = pairCopy(
+      pair.egoShort,
+      pair.okShort,
+      pair.okMinusEgo,
+      gapPct,
+      band,
+      bandLabel,
+    );
     const { watchSignals, counselPoints } = innerMindWatchAndCounsel(
       pair.egoShort,
       pair.okShort,
       pair.okMinusEgo,
-      absGap,
+      gapPct,
       band,
     );
     return {
       ...pair,
+      summary,
+      caution,
       absGap,
       gapPct,
       band,
@@ -268,7 +304,10 @@ export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: Ok
     const egoScore = egoById[egoId]?.raw ?? 0;
     const okScore = okById[okId] ?? 0;
     const okMinusEgo = okScore - egoScore;
-    const { summary, caution } = pairCopy(egoShort, okShort, okMinusEgo);
+    const absGap = Math.abs(okMinusEgo);
+    const gapPct = innerMindGapPercent(egoScore, okScore, absGap);
+    const { band, bandLabel } = classifyInnerMindBand(gapPct);
+    const { summary, caution } = pairCopy(egoShort, okShort, okMinusEgo, gapPct, band, bandLabel);
     return {
       egoId,
       okId,

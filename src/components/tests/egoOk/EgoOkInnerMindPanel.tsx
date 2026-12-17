@@ -12,7 +12,6 @@ import {
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindOverviewSummary,
-  formatInnerMindDiff,
   formatInnerMindGapPct,
   formatInnerMindPeakEgoLabel,
   innerMindBandTone,
@@ -134,13 +133,13 @@ function InnerMindAnalysisRow({
           속(오케이){' '}
           <span className="font-medium tabular-nums text-fuchsia-300/90">{row.okScore}점</span>
           <span className="text-slate-600"> · </span>
-          차이{' '}
+          차이(합 대비){' '}
           <span
             className={`font-semibold tabular-nums ${
               needsCare ? 'text-amber-200/95' : 'text-emerald-300/90'
             }`}
           >
-            {formatInnerMindDiff(row.okMinusEgo)} ({formatInnerMindGapPct(row.okMinusEgo, row.gapPct)})
+            {formatInnerMindGapPct(row.okMinusEgo, row.gapPct)}
           </span>
         </p>
 
