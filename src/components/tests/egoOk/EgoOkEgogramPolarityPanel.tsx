@@ -8,6 +8,7 @@ import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRi
 import {
   EgoOkScaleOrdinalBadge,
   SCALE_COPY_TEXT,
+  SCALE_COPY_TEXT_COMPACT,
   ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
@@ -25,10 +26,18 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
   '주의 포인트': 'text-rose-300',
 };
 
-function PolarityInsightCard({ title, children }: { title: string; children: ReactNode }) {
+function PolarityInsightCard({
+  title,
+  children,
+  compact = false,
+}: {
+  title: string;
+  children: ReactNode;
+  compact?: boolean;
+}) {
   const titleClass = POLARITY_CARD_TITLE[title] ?? 'text-slate-300';
   return (
-    <ScaleGraphSideCard title={title} titleClassName={titleClass}>
+    <ScaleGraphSideCard compact={compact} title={title} titleClassName={titleClass}>
       {children}
     </ScaleGraphSideCard>
   );
@@ -41,35 +50,49 @@ function cautionLinesForRow(row: EgogramPolarityRow): string[] {
   return row.cautions.filter((line) => !/^부정 \d+%/.test(line) && !line.includes('5지선다'));
 }
 
-function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index: number }) {
+function EgoPolarityAnalysisRow({
+  row,
+  index,
+  compact = false,
+}: {
+  row: EgogramPolarityRow;
+  index: number;
+  compact?: boolean;
+}) {
   const needsCare = row.band !== 'within40';
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
   const cautionLines = cautionLinesForRow(row);
+  const bodyLead = compact ? 'text-sm leading-snug text-slate-300' : 'text-sm leading-relaxed text-slate-300 sm:text-[15px]';
+  const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
   return (
     <li
-      className={`flex items-start gap-2.5 border-t border-white/10 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4 ${
+      className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
         priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
       }`}
     >
-      <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
-      <div className="min-w-0 flex-1 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-        <p className="text-sm font-semibold text-slate-100 sm:text-base">
+      <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} compact={compact} />
+      <div className={`min-w-0 flex-1 ${bodyLead}`}>
+        <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
           {row.id}
           <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
           <span className={`ml-2 text-xs font-semibold ${negativeBandTone(row.band)}`}>{row.bandLabel}</span>
         </p>
-        <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+        <p className={`text-xs text-slate-400 ${compact ? 'mt-0.5 leading-snug' : 'mt-1 sm:text-sm'}`}>
           긍정 <span className="font-medium text-sky-300/90 tabular-nums">{row.positivePct}%</span>
           <span className="text-slate-600"> · </span>
           <PolarityShareRich pole="부정" pct={row.negativePct} raw={row.negativeRaw} />
         </p>
 
-        <div className="mt-3 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5">
+        <div
+          className={`rounded-lg border border-white/10 bg-black/20 ${
+            compact ? 'mt-2 space-y-2 px-2.5 py-2' : 'mt-3 space-y-2.5 px-3 py-2.5'
+          }`}
+        >
           <div>
             <p className="text-[11px] font-semibold tracking-wide text-emerald-200/90">긍정 기능</p>
-            <ul className="mt-1 list-inside list-disc text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+            <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
               {row.strengths.map((line) => (
                 <li key={line.slice(0, 28)}>{line}</li>
               ))}
@@ -79,7 +102,7 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
             <>
               <div>
                 <p className="text-[11px] font-semibold tracking-wide text-amber-200/90">주의 신호</p>
-                <ul className="mt-1 list-inside list-disc text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
                   {cautionLines.map((line) => (
                     <li key={line.slice(0, 28)}>{line}</li>
                   ))}
@@ -87,7 +110,7 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
               </div>
               <div>
                 <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">대책</p>
-                <ul className="mt-1 list-inside list-disc text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
                   {row.remedies.map((line) => (
                     <li key={line.slice(0, 28)}>{line}</li>
                   ))}
@@ -95,7 +118,9 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
               </div>
             </>
           ) : (
-            <p className="text-sm leading-relaxed text-emerald-200/90 sm:text-[15px]">{cautionLines[0]}</p>
+            <p className={compact ? 'text-sm leading-snug text-emerald-200/90' : 'text-sm leading-relaxed text-emerald-200/90 sm:text-[15px]'}>
+              {cautionLines[0]}
+            </p>
           )}
         </div>
       </div>
@@ -108,35 +133,48 @@ function orderPolarityRows(rows: EgogramPolarityRow[]): EgogramPolarityRow[] {
   return EGO_SCALE_PATTERN_ORDER.flatMap((id) => (byId[id] ? [byId[id]!] : []));
 }
 
-export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkScaleScore[] }) {
+export default function EgoOkEgogramPolarityPanel({
+  egogram,
+  compactTab = false,
+}: {
+  egogram: EgoOkScaleScore[];
+  compactTab?: boolean;
+}) {
   const rows = orderPolarityRows(buildEgogramPolarityRows(egogram));
   const overview = buildEgogramPolarityOverviewSummary(egogram);
   const alertRows = rows.filter((row) => row.band !== 'within40');
   const peak = [...rows].sort((a, b) => b.negativePct - a.negativePct)[0];
+  const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
 
   return (
     <>
       <div className="mx-auto w-full max-w-[753px]">
-        <ReportInsightBlock tone="indigo" compact>
-          <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4">
+        <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
+          <div
+            className={
+              compactTab
+                ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+            }
+          >
             <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0 lg:shrink-0">
               <EgoOkEgogramPolarityOverviewChart rows={rows} />
             </div>
-            <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
-              <PolarityInsightCard title="한눈 요약">
+            <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
+              <PolarityInsightCard compact={compactTab} title="한눈 요약">
                 <PolarityInsightRich text={overview} />
               </PolarityInsightCard>
-              <PolarityInsightCard title="해석 기준">
+              <PolarityInsightCard compact={compactTab} title="해석 기준">
                 <PolarityInsightRich text="부정 40% 이하가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다. 특히 51% 이상은 '강한 주의'가 요청됩니다." />
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (
-                <PolarityInsightCard title="주의 포인트">
+                <PolarityInsightCard compact={compactTab} title="주의 포인트">
                   <PolarityInsightRich
                     text={`부정 41% 이상 ${alertRows.length}개 자아 · 가장 높음 ${peak.id} ${peak.negativePct}%`}
                   />
                 </PolarityInsightCard>
               ) : (
-                <PolarityInsightCard title="주의 포인트">
+                <PolarityInsightCard compact={compactTab} title="주의 포인트">
                   <PolarityInsightRich text="5자아 모두 부정 40% 이하 — 9단계·강점 유지를 중심으로 보면 됩니다." />
                 </PolarityInsightCard>
               )}
@@ -145,14 +183,20 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
         </ReportInsightBlock>
       </div>
 
-      <div className="mx-auto mt-4 w-full max-w-[753px]">
-        <ReportInsightBlock tone="sky" className="overflow-hidden">
-          <div className="grid gap-5">
-            <section className="space-y-3">
-              <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>자아별 부정성 분석</p>
+      <div className={`mx-auto w-full max-w-[753px] ${compactTab ? 'mt-2' : 'mt-4'}`}>
+        <ReportInsightBlock
+          tone="sky"
+          compact={compactTab}
+          className={compactTab ? 'overflow-hidden !p-2.5' : 'overflow-hidden'}
+        >
+          <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
+            <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
+              <p className={`${compactTab ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
+                자아별 부정성 분석
+              </p>
               <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
                 {rows.map((row, index) => (
-                  <EgoPolarityAnalysisRow key={row.id} row={row} index={index} />
+                  <EgoPolarityAnalysisRow key={row.id} row={row} index={index} compact={compactTab} />
                 ))}
               </ol>
             </section>

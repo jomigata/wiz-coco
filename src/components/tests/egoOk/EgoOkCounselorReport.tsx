@@ -137,11 +137,11 @@ function SectionCard({
     <section
       className={
         compact
-          ? 'mx-auto flex w-full max-w-[753px] flex-col gap-3'
+          ? 'mx-auto flex w-full max-w-[753px] flex-col gap-2'
           : 'rounded-2xl border-2 border-white bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-indigo-950/80 p-6 shadow-xl shadow-black/30'
       }
     >
-      {pageTitle ? <EgoOkReportTabPageHeader title={pageTitle} /> : null}
+      {pageTitle ? <EgoOkReportTabPageHeader title={pageTitle} compact={compact} /> : null}
       {showLegacyHeader ? (
         <header className={headerClassName ?? (compact ? 'border-b border-white/10 pb-2' : 'mb-5 border-b border-white pb-4')}>
           {typeof title === 'string' ? (
@@ -429,20 +429,23 @@ function Plus243ScaleSideBlocks({
   egogram,
   status,
   traits,
+  compact = false,
 }: {
   scaleId: EgoScaleId;
   egogram: EgoOkScaleScore[];
   status: string;
   traits: string;
+  compact?: boolean;
 }) {
   const hasStatus = Boolean(status.trim());
   const hasTraits = Boolean(traits.trim());
   if (!hasStatus && !hasTraits) return null;
   const stageBadge = <Plus243ScaleStageBadge scaleId={scaleId} egogram={egogram} />;
   return (
-    <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
+    <div className={`flex min-w-0 w-full flex-1 flex-col ${compact ? 'gap-2' : 'gap-2.5'}`}>
       {hasStatus ? (
         <ScaleGraphSideCard
+          compact={compact}
           title="지금 상태"
           titleClassName={SCALE_SIDE_TITLE_CLASS['지금 상태']}
           underTitle={stageBadge}
@@ -451,7 +454,7 @@ function Plus243ScaleSideBlocks({
         </ScaleGraphSideCard>
       ) : null}
       {hasTraits ? (
-        <ScaleGraphSideCard title="특징" titleClassName={SCALE_SIDE_TITLE_CLASS.특징}>
+        <ScaleGraphSideCard compact={compact} title="특징" titleClassName={SCALE_SIDE_TITLE_CLASS.특징}>
           <Plus243KeyText text={traits} />
         </ScaleGraphSideCard>
       ) : null}
@@ -485,6 +488,7 @@ function InterpretationArticles({
   pattern243Plus,
   basicPattern = '',
   layout = 'default',
+  compact = false,
 }: {
   sectionOrder: readonly string[];
   sections: Record<string, string>;
@@ -495,9 +499,11 @@ function InterpretationArticles({
   variant?: 'default' | 'pattern-cross';
   /** CP~AC 분석 탭: 그래프 옆 2블록 요약 */
   layout?: 'default' | 'scale-blocks';
+  /** 4~10 탭: 종합 해석과 동일한 여백·글자 축소 */
+  compact?: boolean;
 }) {
   return (
-    <div className="grid gap-3">
+    <div className={compact ? 'grid gap-2' : 'grid gap-3'}>
       {sectionOrder.map((key, index) => {
         const text = sections[key];
         const label = sectionLabels[key] || `섹션 ${key}`;
@@ -519,13 +525,21 @@ function InterpretationArticles({
         if (layout === 'scale-blocks' && scaleId && egogram) {
           const scaleNotes = consolidatePlus243ScaleNotes(noteGroups);
           return (
-            <div key={key} className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4">
+            <div
+              key={key}
+              className={
+                compact
+                  ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                  : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+              }
+            >
               {chartColumn}
               <Plus243ScaleSideBlocks
                 scaleId={scaleId}
                 egogram={egogram}
                 status={scaleNotes.status}
                 traits={scaleNotes.traits}
+                compact={compact}
               />
             </div>
           );
@@ -1627,8 +1641,8 @@ export default function EgoOkCounselorReport({
         description: `${tab.short} 243+ 해석과 이고그램 특징`,
         panel: (
           <SectionCard compact pageTitle={tab.label}>
-            <div className="mx-auto w-full max-w-[753px] space-y-4">
-              <ReportInsightBlock tone="indigo" compact>
+            <div className="mx-auto w-full max-w-[753px] space-y-2">
+              <ReportInsightBlock tone="indigo" compact className="!p-2.5">
                 <InterpretationArticles
                   sectionOrder={[tab.key]}
                   sections={plus243Sections.sections}
@@ -1636,9 +1650,10 @@ export default function EgoOkCounselorReport({
                   egogram={report.egogram}
                   pattern243Plus={report.pattern243Plus}
                   layout="scale-blocks"
+                  compact
                 />
               </ReportInsightBlock>
-              <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} />
+              <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} compact />
             </div>
           </SectionCard>
         ),
@@ -1650,7 +1665,7 @@ export default function EgoOkCounselorReport({
         description: '긍정·부정 % · 자아별 주의·대책',
         panel: (
           <SectionCard compact pageTitle="부정성 분석">
-            <EgoOkEgogramPolarityPanel egogram={report.egogram} />
+            <EgoOkEgogramPolarityPanel egogram={report.egogram} compactTab />
           </SectionCard>
         ),
       },
@@ -1661,7 +1676,7 @@ export default function EgoOkCounselorReport({
         description: '겉(이고)·속(오케이) 차이 · 쌍별 상담 포인트',
         panel: (
           <SectionCard compact pageTitle="속마음 분석">
-            <EgoOkInnerMindPanel pairs={innerMindPairs} />
+            <EgoOkInnerMindPanel pairs={innerMindPairs} compactTab />
           </SectionCard>
         ),
       },

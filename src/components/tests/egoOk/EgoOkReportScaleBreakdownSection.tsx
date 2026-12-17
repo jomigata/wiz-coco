@@ -397,6 +397,9 @@ function EgogramLinkageTable({
 /** 연계 이고그램·요약·CP~AC 분석 본문 공통 글자 크기 */
 export const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
 
+/** 종합 해석·4~10 탭 압축 본문 */
+export const SCALE_COPY_TEXT_COMPACT = 'text-sm leading-snug';
+
 /** 그래프 우측 카드·종합/부정성 탭 — 작은 라벨 + 본문 (HeroSideCard·자아별 부정성과 동일) */
 export const SCALE_SIDE_CARD_LABEL = 'text-[11px] font-semibold tracking-wide';
 export const SCALE_SIDE_CARD_BODY =
@@ -415,9 +418,11 @@ export const SCALE_SUBSECTION_TITLE = `font-semibold ${SCALE_COPY_TEXT} text-sla
 export function EgoOkScaleOrdinalBadge({
   n,
   tone = 'neutral',
+  compact = false,
 }: {
   n: number;
   tone?: 'neutral' | 'caution' | 'priority';
+  compact?: boolean;
 }) {
   const numberClass =
     tone === 'priority'
@@ -425,9 +430,10 @@ export function EgoOkScaleOrdinalBadge({
       : tone === 'caution'
         ? 'bg-amber-500/15 text-amber-50 ring-amber-400/30'
         : 'bg-white/10 text-slate-100 ring-white/15';
+  const sizeClass = compact ? 'h-6 w-6 text-xs' : 'h-7 w-7 text-sm';
   return (
     <span
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${numberClass}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-md font-bold ring-1 ${sizeClass} ${numberClass}`}
       aria-label={`${n}번`}
     >
       {n}
@@ -440,32 +446,23 @@ export function ScaleGraphSideCard({
   titleClassName = 'text-indigo-200/90',
   underTitle,
   children,
-  dense,
+  compact = false,
 }: {
   title: string;
   titleClassName?: string;
   underTitle?: ReactNode;
   children: ReactNode;
-  /** 종합 해석 탭 — 9단계 표와 동일 밀도 */
-  dense?: boolean;
+  compact?: boolean;
 }) {
+  const pad = compact ? 'px-2.5 py-2' : 'px-3 py-3 sm:px-4 sm:py-3.5';
+  const bodyClass = compact
+    ? 'text-sm leading-snug text-slate-300 [word-break:keep-all]'
+    : SCALE_SIDE_CARD_BODY;
   return (
-    <div
-      className={
-        dense
-          ? 'w-full rounded-lg border border-white/15 bg-black/25 px-2.5 py-2'
-          : 'w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5'
-      }
-    >
+    <div className={`w-full rounded-lg border border-white/15 bg-black/25 ${pad}`}>
       <p className={`${SCALE_SIDE_CARD_LABEL} ${titleClassName}`}>{title}</p>
-      {underTitle ? <div className={dense ? 'mt-1' : 'mt-1.5'}>{underTitle}</div> : null}
-      <div
-        className={`${dense ? 'mt-1.5' : 'mt-2'} text-slate-200 ${
-          dense ? 'text-sm leading-snug text-slate-300' : SCALE_SIDE_CARD_BODY
-        }`}
-      >
-        {children}
-      </div>
+      {underTitle ? <div className={compact ? 'mt-1' : 'mt-1.5'}>{underTitle}</div> : null}
+      <div className={`text-slate-200 ${compact ? 'mt-1' : 'mt-2'} ${bodyClass}`}>{children}</div>
     </div>
   );
 }
@@ -920,11 +917,13 @@ export function EgoOkScalePoster({
   scaleId,
   report,
   anchorRef,
+  compact = false,
 }: {
   index?: number;
   scaleId: EgoScaleId;
   report: EgoOkReport;
   anchorRef?: (el: HTMLElement | null) => void;
+  compact?: boolean;
 }) {
   const scale = report.egogram.find((s) => s.id === scaleId)!;
   const entry = report.pattern243Plus.byScale[scaleId];
@@ -933,21 +932,27 @@ export function EgoOkScalePoster({
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
   const overview = buildEgoScaleOverviewContent(scaleId, scale, entry, peers);
+  const titleText = compact ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
+  const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
   return (
     <div ref={anchorRef} id={`ego-ok-scale-${scaleId}`}>
-      <ReportInsightBlock tone="sky" className="overflow-hidden">
-      <div className="grid gap-5">
-        <section className="space-y-3">
-          <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>
+      <ReportInsightBlock
+        tone="sky"
+        compact={compact}
+        className={compact ? 'overflow-hidden !p-2.5' : 'overflow-hidden'}
+      >
+      <div className={compact ? 'grid gap-2' : 'grid gap-5'}>
+        <section className={compact ? 'space-y-1.5' : 'space-y-3'}>
+          <p className={`${compact ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
             {scaleId} ({EGO_ENERGY_DISPLAY_NAMES[scaleId]}) 요약
           </p>
           <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
             {overview.blocks.map((block, blockIndex) => (
               <li
                 key={block.title}
-                className="flex items-start gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4"
+                className={`flex items-start first:border-t-0 ${rowPad}`}
               >
-                <EgoOkScaleOrdinalBadge n={blockIndex + 1} />
+                <EgoOkScaleOrdinalBadge n={blockIndex + 1} compact={compact} />
                 <div className="min-w-0 flex-1">
                   <ScaleNoteBlock
                     title={block.title}

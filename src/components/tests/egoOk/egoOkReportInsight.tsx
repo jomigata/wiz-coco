@@ -69,7 +69,7 @@ export function ReportInsightBlock({
       {title ? (
         <h3 className={`text-sm font-semibold ${TITLE[tone]}`}>{title}</h3>
       ) : null}
-      <div className={title ? 'mt-2' : undefined}>{children}</div>
+      <div className={title ? (compact ? 'mt-1.5' : 'mt-2') : undefined}>{children}</div>
     </article>
   );
 }
