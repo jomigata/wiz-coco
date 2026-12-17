@@ -8,7 +8,7 @@
 
 | 실행 방법 | 보존 규칙 |
 |-----------|-----------|
-| **매일 04:00 KST** (`cron: 0 19 * * *`) | 저장소 전체 최신 **10건** (`global`, keep=10) — Actions **All workflows** 목록이 대략 10개 수준 |
+| **매일 04:00·16:00 KST** (`cron: 0 19 * * *`, `0 7 * * *`) | 저장소 전체 최신 **10건** (`global`, keep=10) — Actions **All workflows** 목록이 대략 10개 수준 |
 | **Run workflow** (수동) | 기본값 동일: **global**, keep=**10** (mode·keep 변경 가능) |
 
 수동 실행: [Actions → 🧹 Prune Actions runs → Run workflow](https://github.com/jomigata/wiz-coco/actions/workflows/prune-actions-runs.yml)
@@ -17,7 +17,7 @@
 
 - 스케줄 워크플로는 **기본 브랜치(`main`)** 에 있는 YAML 기준으로 GitHub가 실행합니다.
 - 저장소가 오랫동안 비활성일 때 GitHub가 스케줄을 지연할 수 있습니다. push·수동 Run이 있으면 다시 정상화되는 경우가 많습니다.
-- 정책상 **하루 1회**만 돌도록 cron은 한 줄만 둡니다. 목록이 다시 불어나면 Actions에서 **Run workflow** 로 즉시 정리할 수 있습니다.
+- **하루 2회**(04:00·16:00 KST) 스케줄입니다. 목록이 다시 불어나면 Actions에서 **Run workflow** 로 즉시 정리할 수 있습니다.
 
 ## 로컬 한 번에 정리
 

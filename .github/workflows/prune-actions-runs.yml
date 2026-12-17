@@ -3,8 +3,9 @@ name: 🧹 Prune Actions runs
 
 on:
   schedule:
-    # 매일 04:00 KST (전일 19:00 UTC) — 저장소 Actions 목록 최신 10건만 유지
+    # 04:00·16:00 KST — 저장소 전체 Actions 목록 최신 10건만 유지 (global)
     - cron: '0 19 * * *'
+    - cron: '0 7 * * *'
   workflow_dispatch:
     inputs:
       keep:
