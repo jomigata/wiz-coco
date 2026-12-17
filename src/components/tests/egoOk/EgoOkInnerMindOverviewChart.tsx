@@ -31,26 +31,26 @@ function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
       className="border-t border-white/10 pt-2"
       aria-label={`적용% 크기 순 ${chainLabel}`}
     >
-      <p className="text-center text-[8px] font-semibold uppercase tracking-[0.16em] text-slate-400/95">
+      <p className="text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/95">
         적용% 크기 순
       </p>
-      <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-0.5 gap-y-1 text-center leading-none">
+      <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1 gap-y-1.5 text-center leading-snug">
         {tiers.map((tier, tierIndex) => (
           <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center">
             {tierIndex > 0 ? (
-              <span className="px-1 text-[11px] font-light text-slate-500/90" aria-hidden>
+              <span className="px-1.5 text-sm font-light text-slate-400/90" aria-hidden>
                 ›
               </span>
             ) : null}
             {tier.rows.map((row, rowIndex) => (
               <span key={row.egoId} className="inline-flex items-center">
                 {rowIndex > 0 ? (
-                  <span className="px-0.5 text-[10px] font-medium text-slate-500" aria-hidden>
+                  <span className="px-1 text-xs font-medium text-slate-500" aria-hidden>
                     =
                   </span>
                 ) : null}
                 <span
-                  className="font-mono text-[11px] font-bold tracking-[0.08em] drop-shadow-sm"
+                  className="font-mono text-sm font-bold tracking-[0.06em] drop-shadow-sm"
                   style={{ color: PLUS243_EGO_ID_COLOR[row.egoId] }}
                 >
                   {row.egoShort}
@@ -118,31 +118,31 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
           </OverviewBarPlot>
         </div>
       </div>
-      <footer className="border-t border-slate-600/50 bg-gradient-to-b from-slate-700/95 to-slate-800 px-3 pb-2.5 pt-2.5">
-        <p className="flex flex-nowrap items-center justify-center gap-x-1 text-center text-[9px] font-medium leading-snug">
-          <span className="inline-flex items-center gap-1 text-emerald-200/90">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+      <footer className="border-t border-slate-600/50 bg-gradient-to-b from-slate-700/95 to-slate-800 px-3 pb-3 pt-2.5">
+        <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[11px] font-semibold leading-snug sm:text-xs">
+          <span className="inline-flex items-center gap-1.5 text-emerald-200/95">
+            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
             {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하
           </span>
-          <span className="shrink-0 text-slate-500" aria-hidden>
+          <span className="shrink-0 text-sm text-slate-500/90" aria-hidden>
             ·
           </span>
-          <span className="inline-flex items-center gap-1 text-sky-200/90">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden />
+          <span className="inline-flex items-center gap-1.5 text-sky-200/95">
+            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" aria-hidden />
             {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}%
           </span>
-          <span className="shrink-0 text-slate-500" aria-hidden>
+          <span className="shrink-0 text-sm text-slate-500/90" aria-hidden>
             ·
           </span>
-          <span className="inline-flex items-center gap-1 text-amber-200/90">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden />
+          <span className="inline-flex items-center gap-1.5 text-amber-200/95">
+            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
             {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}%
           </span>
-          <span className="shrink-0 text-slate-500" aria-hidden>
+          <span className="shrink-0 text-sm text-slate-500/90" aria-hidden>
             ·
           </span>
-          <span className="inline-flex items-center gap-1 text-rose-200/90">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden />
+          <span className="inline-flex items-center gap-1.5 text-rose-200/95">
+            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500" aria-hidden />
             {INNER_MIND_GAP_PCT_URGENT_MIN}%+
           </span>
         </p>
