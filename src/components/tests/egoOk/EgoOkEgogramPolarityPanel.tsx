@@ -19,6 +19,12 @@ import {
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
+import {
+  EGO_OK_REPORT_READABLE_BODY,
+  EGO_OK_REPORT_READABLE_BODY_COMPACT,
+  EgoOkReportInsightSectionLabel,
+  EgoOkReportReadableLines,
+} from '@/components/tests/egoOk/egoOkReportReadable';
 
 const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -43,43 +49,6 @@ function PolarityInsightCard({
   );
 }
 
-const POLARITY_SECTION_LABEL: Record<'strengths' | 'caution' | 'remedy', string> = {
-  strengths: 'text-emerald-200',
-  caution: 'text-amber-200',
-  remedy: 'text-indigo-200',
-};
-
-function PolaritySectionLabel({
-  tone,
-  children,
-}: {
-  tone: keyof typeof POLARITY_SECTION_LABEL;
-  children: ReactNode;
-}) {
-  return (
-    <p className={`text-xs font-semibold tracking-wide ${POLARITY_SECTION_LABEL[tone]}`}>{children}</p>
-  );
-}
-
-/** list-inside 대신 — 긴 문장 줄바꿈·들여쓰기 정렬 */
-function PolarityDetailLines({ lines, compact = false }: { lines: string[]; compact?: boolean }) {
-  const body =
-    'text-sm text-slate-100 [word-break:keep-all] ' + (compact ? 'leading-snug' : 'leading-relaxed');
-  return (
-    <ul className={`mt-1.5 space-y-2 ${body}`}>
-      {lines.map((line) => (
-        <li key={line.slice(0, 36)} className="flex gap-2.5">
-          <span
-            aria-hidden
-            className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300/85 ${compact ? 'mt-[0.45rem]' : 'mt-2'}`}
-          />
-          <span className="min-w-0 flex-1">{line}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function cautionLinesForRow(row: EgogramPolarityRow): string[] {
   if (row.band === 'within40') {
     return row.cautions[0] ? [row.cautions[0]] : [];
@@ -100,7 +69,7 @@ function EgoPolarityAnalysisRow({
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
   const cautionLines = cautionLinesForRow(row);
-  const bodyLead = compact ? 'text-sm leading-snug text-slate-300' : 'text-sm leading-relaxed text-slate-300 sm:text-[15px]';
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
   return (
@@ -128,28 +97,22 @@ function EgoPolarityAnalysisRow({
           }`}
         >
           <div>
-            <PolaritySectionLabel tone="strengths">긍정 기능</PolaritySectionLabel>
-            <PolarityDetailLines lines={row.strengths} compact={compact} />
+            <EgoOkReportInsightSectionLabel tone="strengths">긍정 기능</EgoOkReportInsightSectionLabel>
+            <EgoOkReportReadableLines lines={row.strengths} compact={compact} />
           </div>
           {needsCare ? (
             <>
               <div className="border-t border-white/10 pt-2.5">
-                <PolaritySectionLabel tone="caution">주의 신호</PolaritySectionLabel>
-                <PolarityDetailLines lines={cautionLines} compact={compact} />
+                <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
+                <EgoOkReportReadableLines lines={cautionLines} compact={compact} />
               </div>
               <div className="border-t border-white/10 pt-2.5">
-                <PolaritySectionLabel tone="remedy">대책</PolaritySectionLabel>
-                <PolarityDetailLines lines={row.remedies} compact={compact} />
+                <EgoOkReportInsightSectionLabel tone="remedy">대책</EgoOkReportInsightSectionLabel>
+                <EgoOkReportReadableLines lines={row.remedies} compact={compact} />
               </div>
             </>
           ) : (
-            <p
-              className={
-                compact
-                  ? 'mt-1.5 text-sm leading-snug text-slate-100 [word-break:keep-all]'
-                  : 'mt-1.5 text-sm leading-relaxed text-slate-100 [word-break:keep-all]'
-              }
-            >
+            <p className={`mt-1.5 ${bodyLead}`}>
               {cautionLines[0]}
             </p>
           )}
@@ -193,20 +156,28 @@ export default function EgoOkEgogramPolarityPanel({
             </div>
             <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
               <PolarityInsightCard compact={compactTab} title="한눈 요약">
-                <PolarityInsightRich text={overview} />
+                <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+                  <PolarityInsightRich text={overview} />
+                </p>
               </PolarityInsightCard>
               <PolarityInsightCard compact={compactTab} title="해석 기준">
-                <PolarityInsightRich text="부정 40% 이하가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다. 특히 51% 이상은 '강한 주의'가 요청됩니다." />
+                <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+                  <PolarityInsightRich text="부정 40% 이하가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다. 특히 51% 이상은 '강한 주의'가 요청됩니다." />
+                </p>
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (
                 <PolarityInsightCard compact={compactTab} title="주의 포인트">
-                  <PolarityInsightRich
-                    text={`부정 41% 이상 ${alertRows.length}개 자아 · 가장 높음 ${peak.id} ${peak.negativePct}%`}
-                  />
+                  <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+                    <PolarityInsightRich
+                      text={`부정 41% 이상 ${alertRows.length}개 자아 · 가장 높음 ${peak.id} ${peak.negativePct}%`}
+                    />
+                  </p>
                 </PolarityInsightCard>
               ) : (
                 <PolarityInsightCard compact={compactTab} title="주의 포인트">
-                  <PolarityInsightRich text="5자아 모두 부정 40% 이하 — 9단계·강점 유지를 중심으로 보면 됩니다." />
+                  <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+                    <PolarityInsightRich text="5자아 모두 부정 40% 이하 — 9단계·강점 유지를 중심으로 보면 됩니다." />
+                  </p>
                 </PolarityInsightCard>
               )}
             </div>

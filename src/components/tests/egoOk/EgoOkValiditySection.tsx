@@ -13,6 +13,7 @@ import {
   egoOkValidityJudgmentAccentClass,
   egoOkValidityStatusPillClass,
 } from '@/lib/egoOkValidityStatusStyle';
+import { EGO_OK_REPORT_READABLE_BODY_COMPACT } from '@/components/tests/egoOk/egoOkReportReadable';
 
 function trafficDot(overall: ValidityTraffic): string {
   if (overall === 'normal') return '●';
@@ -74,7 +75,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
 function ValidityStatusApplicationGuide() {
   return (
     <div className="mt-3 w-full space-y-1 rounded-lg bg-white/5 px-2.5 py-2 text-[11px] leading-snug text-slate-400 ring-1 ring-white/10 sm:text-xs sm:leading-relaxed">
-      <p className="text-xs font-semibold text-slate-300 sm:text-[13px]">판정 적용 안내</p>
+      <p className="text-xs font-semibold text-slate-100 sm:text-[13px]">판정 적용 안내</p>
       <ul className="space-y-1">
         {VALIDITY_STATUS_APPLICATION_ITEMS.map((item) => (
           <li key={item.kind}>
@@ -84,7 +85,7 @@ function ValidityStatusApplicationGuide() {
                 <span className="font-normal text-slate-500"> · </span>
               </span>
             ) : null}
-            <span className="text-slate-400">{item.body}</span>
+            <span className="text-slate-200">{item.body}</span>
           </li>
         ))}
       </ul>
@@ -112,10 +113,8 @@ function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
             {trafficDot(validity.overall)} {validity.overallTitle}
           </span>
         </p>
-        <p className="text-xs leading-snug text-slate-300 sm:text-sm sm:leading-relaxed">
-          {validityOverallBlurb(validity)}
-        </p>
-        <p className="text-xs leading-snug text-slate-400 [word-break:keep-all] sm:text-sm sm:leading-relaxed">
+        <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>{validityOverallBlurb(validity)}</p>
+        <p className={`mt-1 ${EGO_OK_REPORT_READABLE_BODY_COMPACT} text-slate-200`}>
           - {VALIDITY_ANY_INVALID_RETEST_NOTICE}
         </p>
       </div>

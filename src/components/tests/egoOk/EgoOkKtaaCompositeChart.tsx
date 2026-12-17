@@ -201,7 +201,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
     'overflow-hidden rounded-xl bg-indigo-500/10 text-slate-50 ring-1 ring-indigo-400/25 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)]',
   header: 'border-b border-white/15 bg-indigo-500/15 px-4 py-3 sm:px-5',
   title: 'text-base font-bold tracking-tight text-white sm:text-lg',
-  legendMuted: 'text-slate-300',
+  legendMuted: 'text-slate-200',
   legendChip:
     'rounded-md bg-emerald-500/20 px-1.5 py-0.5 font-medium text-emerald-100 ring-1 ring-emerald-400/35',
   trait:
@@ -213,7 +213,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge:
     'rounded-md border border-indigo-300/40 bg-white/[0.06] font-bold text-indigo-200',
   footer:
-    'mx-3 mb-3 rounded-lg bg-white/5 px-3 py-2.5 text-[11px] leading-relaxed text-slate-300 ring-1 ring-white/10 sm:px-4 sm:text-xs',
+    'mx-3 mb-3 rounded-lg bg-white/5 px-3 py-2.5 text-[11px] leading-relaxed text-slate-100 ring-1 ring-white/10 sm:px-4 sm:text-xs [word-break:keep-all]',
   zone: {
     bottom: '#3a342e',
     middle: '#2a323d',

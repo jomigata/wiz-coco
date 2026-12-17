@@ -24,6 +24,7 @@ import {
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { buildEgogramPolarityCounselTopics } from '@/lib/egoOkEgogramPolarity';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
+import { EGO_OK_REPORT_READABLE_BODY_COMPACT } from '@/components/tests/egoOk/egoOkReportReadable';
 
 /** 타당도 탭 차트·판정과 동일 계열 (#34d399 · #facc15 · #ef4444) */
 function meterCellClass(stage: number, index: number): string {
@@ -338,12 +339,12 @@ function TopicCard({
           </p>
         ) : null}
         {topic.evidence ? (
-          <p className={`text-slate-400 ${compact ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed sm:text-[15px]'} text-sm`}>
+          <p className={`text-slate-200 ${compact ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed'} text-sm [word-break:keep-all]`}>
             <Plus243CounselTopicText variant="body" text={topic.evidence} />
           </p>
         ) : null}
         {topic.counsel ? (
-          <p className={`text-slate-300 ${compact ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed sm:text-[15px]'} text-sm`}>
+          <p className={`${BRIEF_COMPACT_BODY} ${compact ? 'mt-1' : 'mt-2'}`}>
             <span className="text-[11px] font-semibold tracking-wide text-slate-500">상담 포인트</span>
             <span className="text-slate-600"> · </span>
             <Plus243CounselTopicText variant="body" text={topic.counsel} />
@@ -355,7 +356,7 @@ function TopicCard({
 }
 
 /** 9단계 표 본문과 동일 — 종합 해석 탭 압축용 */
-const BRIEF_COMPACT_BODY = 'text-sm leading-snug text-slate-200';
+const BRIEF_COMPACT_BODY = EGO_OK_REPORT_READABLE_BODY_COMPACT;
 
 export default function EgoOkPlus243CounselBriefPanel({
   egogram,
@@ -400,7 +401,7 @@ export default function EgoOkPlus243CounselBriefPanel({
         className={compact ? '!p-2.5' : undefined}
         title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
       >
-        <p className={`${compact ? 'mb-1.5 leading-snug' : 'mb-3 leading-relaxed sm:text-base'} text-sm text-slate-400`}>
+        <p className={`${compact ? 'mb-1.5 leading-snug' : 'mb-3 leading-relaxed'} text-sm text-slate-200 [word-break:keep-all]`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">

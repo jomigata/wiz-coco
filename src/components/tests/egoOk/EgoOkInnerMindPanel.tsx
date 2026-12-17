@@ -21,6 +21,12 @@ import {
   type InnerMindAnalysisRow,
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
+import {
+  EGO_OK_REPORT_READABLE_BODY,
+  EGO_OK_REPORT_READABLE_BODY_COMPACT,
+  EgoOkReportInsightSectionLabel,
+  EgoOkReportReadableLines,
+} from '@/components/tests/egoOk/egoOkReportReadable';
 
 const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -60,7 +66,7 @@ function InnerMindAnalysisRow({
   const needsCare = row.band !== 'aligned';
   const badgeTone =
     row.band === 'urgent' ? 'priority' : row.band === 'notice' || row.band === 'mild' ? 'caution' : 'neutral';
-  const bodyLead = compact ? 'text-sm leading-snug text-slate-300' : 'text-sm leading-relaxed text-slate-300 sm:text-[15px]';
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
   return (
@@ -104,37 +110,27 @@ function InnerMindAnalysisRow({
         </p>
 
         <div
-          className={`rounded-lg border border-white/10 bg-black/20 ${
-            compact ? 'mt-2 space-y-2 px-2.5 py-2' : 'mt-3 space-y-2.5 px-3 py-2.5'
+          className={`rounded-lg border border-white/15 bg-slate-950/45 ${
+            compact ? 'mt-2 space-y-2.5 px-2.5 py-2.5' : 'mt-3 space-y-3 px-3 py-3'
           }`}
         >
           <div>
-            <p className="text-[11px] font-semibold tracking-wide text-emerald-200/90">한 줄 해석</p>
-            <p className={`mt-1 ${bodyLead}`}>{row.summary}</p>
+            <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
+            <p className={`mt-1.5 ${bodyLead}`}>{row.summary}</p>
           </div>
           {needsCare ? (
             <>
-              <div>
-                <p className="text-[11px] font-semibold tracking-wide text-amber-200/90">주의 신호</p>
-                <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
-                  {row.watchSignals.map((line) => (
-                    <li key={line.slice(0, 32)}>{line}</li>
-                  ))}
-                </ul>
+              <div className="border-t border-white/10 pt-2.5">
+                <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
+                <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} />
               </div>
-              <div>
-                <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">상담 포인트</p>
-                <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
-                  {row.counselPoints.map((line) => (
-                    <li key={line.slice(0, 32)}>{line}</li>
-                  ))}
-                </ul>
+              <div className="border-t border-white/10 pt-2.5">
+                <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
+                <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} />
               </div>
             </>
           ) : (
-            <p className={compact ? 'text-sm leading-snug text-emerald-200/90' : 'text-sm leading-relaxed text-emerald-200/90 sm:text-[15px]'}>
-              {row.counselPoints[0]}
-            </p>
+            <p className={`mt-1.5 ${bodyLead}`}>{row.counselPoints[0]}</p>
           )}
         </div>
       </div>
@@ -171,7 +167,9 @@ export default function EgoOkInnerMindPanel({
             </div>
             <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
               <InnerMindHeroCard compact={compactTab} title="한눈 요약">
-                <p>{overview}</p>
+                <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+                  {overview}
+                </p>
               </InnerMindHeroCard>
               <InnerMindHeroCard compact={compactTab} title="해석 기준">
                 <p className={`text-[11px] leading-snug ${compactTab ? 'mb-1' : 'mb-2 sm:text-xs'}`}>
@@ -197,21 +195,23 @@ export default function EgoOkInnerMindPanel({
                       <span className="shrink-0 text-slate-500" aria-hidden>
                         ·
                       </span>
-                      <span className="min-w-0 text-slate-400">{rule.counselHint}</span>
+                      <span className="min-w-0 text-slate-200">{rule.counselHint}</span>
                     </li>
                   ))}
                 </ul>
               </InnerMindHeroCard>
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
-                  <p>
+                  <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
                     차이 {INNER_MIND_GAP_PCT_MILD_MIN}% 이상 {alertRows.length}쌍 · 가장 큼{' '}
                     {formatInnerMindPeakEgoLabel(peak)}
                   </p>
                 </InnerMindHeroCard>
               ) : (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
-                  <p>네 쌍 모두 동일 수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다.</p>
+                  <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+                    네 쌍 모두 동일 수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다.
+                  </p>
                 </InnerMindHeroCard>
               )}
             </div>

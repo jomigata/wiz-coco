@@ -30,6 +30,10 @@ import {
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
+import {
+  EGO_OK_REPORT_READABLE_BODY,
+  EGO_OK_REPORT_READABLE_BODY_COMPACT,
+} from '@/components/tests/egoOk/egoOkReportReadable';
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
@@ -402,8 +406,7 @@ export const SCALE_COPY_TEXT_COMPACT = 'text-sm leading-snug';
 
 /** 그래프 우측 카드·종합/부정성 탭 — 작은 라벨 + 본문 (HeroSideCard·자아별 부정성과 동일) */
 export const SCALE_SIDE_CARD_LABEL = 'text-[11px] font-semibold tracking-wide';
-export const SCALE_SIDE_CARD_BODY =
-  'text-sm leading-relaxed text-slate-300 sm:text-[15px] [word-break:keep-all]';
+export const SCALE_SIDE_CARD_BODY = EGO_OK_REPORT_READABLE_BODY;
 
 /** 요약 포스터 블록 제목 (특성·상담 포인트 등) */
 export const SCALE_BLOCK_TITLE = 'text-sm font-semibold leading-snug sm:text-base';
@@ -412,9 +415,9 @@ export const SCALE_BLOCK_TITLE = 'text-sm font-semibold leading-snug sm:text-bas
 export const SCALE_BLOCK_TITLE_COMPACT = 'text-sm font-semibold leading-snug';
 
 /** 요약 포스터 본문 줄 */
-export const SCALE_BLOCK_BODY = 'text-sm leading-relaxed text-slate-300 sm:text-[15px]';
+export const SCALE_BLOCK_BODY = EGO_OK_REPORT_READABLE_BODY;
 
-export const SCALE_BLOCK_BODY_COMPACT = 'text-sm leading-snug text-slate-300';
+export const SCALE_BLOCK_BODY_COMPACT = EGO_OK_REPORT_READABLE_BODY_COMPACT;
 
 /** @deprecated 그래프 우측은 SCALE_SIDE_CARD_LABEL 사용 */
 export const SCALE_SUBSECTION_TITLE = `font-semibold ${SCALE_COPY_TEXT} text-slate-300`;
@@ -460,11 +463,9 @@ export function ScaleGraphSideCard({
   compact?: boolean;
 }) {
   const pad = compact ? 'px-2.5 py-2' : 'px-3 py-3 sm:px-4 sm:py-3.5';
-  const bodyClass = compact
-    ? 'text-sm leading-snug text-slate-300 [word-break:keep-all]'
-    : SCALE_SIDE_CARD_BODY;
+  const bodyClass = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : SCALE_SIDE_CARD_BODY;
   return (
-    <div className={`w-full rounded-lg border border-white/15 bg-black/25 ${pad}`}>
+    <div className={`w-full rounded-lg border border-white/15 bg-slate-950/45 ${pad}`}>
       <p className={`${SCALE_SIDE_CARD_LABEL} ${titleClassName}`}>{title}</p>
       {underTitle ? <div className={compact ? 'mt-1' : 'mt-1.5'}>{underTitle}</div> : null}
       <div className={`text-slate-200 ${compact ? 'mt-1' : 'mt-2'} ${bodyClass}`}>{children}</div>
