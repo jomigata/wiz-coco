@@ -60,7 +60,7 @@ WizCoCo 상담사·내담자 보고서, CST/통합 척도, 자율치료·243+ �
 
 ## 3. 출력 포맷 · UI
 
-1. **243+ 표기:** 알파벳(A/B/C) + **굵은 단계 숫자** — 숫자 색: 1~3 `#7dd3fc`, 4~6 `#34d399`, 7~9 `#f472b6` (`plus243StageDigitColor`). 컴ponent: `src/components/tests/egoOk/Plus243Display.tsx`
+1. **243+ 표기:** 알파벳(A/B/C) + **굵은 단계 숫자** — 숫자 색: 1~3 `#7dd3fc`, 4~6 `#34d399`, 7~9 A계통 `#fb923c` (`plus243StageDigitColor`). 컴ponent: `src/components/tests/egoOk/Plus243Display.tsx`
 2. **성격특성:** 「종합 성격특성」— 단계 나열 생략, **특성·잘 쓰일 때·주의·곡선(Contour)·역동·복합 장단점** (`egoOkTraitOverviewSummary.ts`)
 3. **보고서 구조:** [1] 프로파일 개요 [2] 5자아 심층 [3] CP-NP·FC-AC·A [4] 실천 3가지 (A 난이도 반영)
 

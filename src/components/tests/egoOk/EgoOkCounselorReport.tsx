@@ -33,6 +33,7 @@ import {
 } from '@/lib/egoOkInnerMind';
 import EgoOkInnerMindPanel from '@/components/tests/egoOk/EgoOkInnerMindPanel';
 import { buildPlus243InterpretationSections } from '@/lib/egoOkPlus243Interpretation';
+import { joinReportNoteLines } from '@/lib/egoOkReportProseFormat';
 import {
   isDeficitStage,
   isExcessStage,
@@ -91,6 +92,7 @@ import {
   Plus243KeyText,
   Plus243StageExponentMark,
 } from '@/components/tests/egoOk/Plus243Display';
+import { EgoOkReportFormattedProse } from '@/components/tests/egoOk/egoOkReportReadable';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
@@ -305,19 +307,7 @@ function groupPlus243Notes(key: string, lines: string[]) {
 }
 
 function mergeNoteLines(lines: string[]): string {
-  const sentences = lines
-    .flatMap((line) => line.split(/(?<=[.。])\s+/))
-    .map((part) => part.trim().replace(/[.。]$/, ''))
-    .filter(Boolean);
-  if (sentences.length <= 1) return sentences[0] ? `${sentences[0]}.` : '';
-  const compact = sentences.join(' ');
-  if (compact.length <= 64) {
-    const last = sentences[sentences.length - 1]!;
-    const head = sentences.slice(0, -1).join(', ');
-    return `${head}, 그리고 ${last}.`;
-  }
-  const mid = Math.max(1, Math.ceil(sentences.length / 2));
-  return `${sentences.slice(0, mid).join(', ')}. ${sentences.slice(mid).join(', ')}.`;
+  return joinReportNoteLines(lines);
 }
 
 function mergeConsecutiveNoteItems(
@@ -460,12 +450,12 @@ function Plus243ScaleSideBlocks({
           titleClassName={SCALE_SIDE_TITLE_CLASS['지금 상태']}
           underTitle={stageBadge}
         >
-          <Plus243KeyText text={status} />
+          <EgoOkReportFormattedProse text={status} compact={compact} />
         </ScaleGraphSideCard>
       ) : null}
       {hasTraits ? (
         <ScaleGraphSideCard compact={compact} title="특징" titleClassName={SCALE_SIDE_TITLE_CLASS.특징}>
-          <Plus243KeyText text={traits} />
+          <EgoOkReportFormattedProse text={traits} compact={compact} />
         </ScaleGraphSideCard>
       ) : null}
     </div>
@@ -831,7 +821,7 @@ type EgogramRadarRow = {
   bottomTrait: string;
 };
 
-const EGOGRAM_RADAR_PINK = '#f472b6';
+const EGOGRAM_RADAR_PEAK = plus243StageDigitColor(9);
 const EGOGRAM_RADAR_OK_RED = '#ef4444';
 /** 합계 눈금 0~50. 243+ 플러스 4~6단계(9단계 점수표 24~36점) */
 const EGOGRAM_RADAR_SCORE_MAX = 50;
@@ -895,9 +885,9 @@ function EgogramRadarScaleTick({
   if (!row) return null;
   const { scale, score } = row;
   const isHighlight = peakScaleIds.includes(scale as EgoScaleId);
-  const peakPink = EGOGRAM_RADAR_PINK;
-  const titleFill = isHighlight ? peakPink : '#94a3b8';
-  const scoreFill = isHighlight ? peakPink : '#64748b';
+  const peakColor = EGOGRAM_RADAR_PEAK;
+  const titleFill = isHighlight ? peakColor : '#94a3b8';
+  const scoreFill = isHighlight ? peakColor : '#64748b';
   const anchor = textAnchor as 'middle' | 'start' | 'end' | 'inherit' | undefined;
   /** 12시 A축 — SVG 상단 clip 방지(그래프 크기는 RadarChart margin·outerRadius로 유지) */
   const isTopAxis = scale === 'A';
@@ -1010,8 +1000,8 @@ function EgogramFiveScaleRadarChart({
         if (resolvedPeakIds.includes(payload.scale as EgoScaleId)) {
           return (
             <g pointerEvents="none">
-              <circle cx={cx} cy={cy} r={9} fill={EGOGRAM_RADAR_PINK} fillOpacity={0.35} />
-              <circle cx={cx} cy={cy} r={6.5} fill={EGOGRAM_RADAR_PINK} stroke="#ffffff" strokeWidth={2.5} />
+              <circle cx={cx} cy={cy} r={9} fill={EGOGRAM_RADAR_PEAK} fillOpacity={0.35} />
+              <circle cx={cx} cy={cy} r={6.5} fill={EGOGRAM_RADAR_PEAK} stroke="#ffffff" strokeWidth={2.5} />
             </g>
           );
         }

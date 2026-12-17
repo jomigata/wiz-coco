@@ -65,18 +65,22 @@ export function plus243TierToAscii(tier: Plus243Tier): string {
   return formatPlus243PatternLabel(tier);
 }
 
-/** 1~3 하늘 · 4~6 녹색 · 7~9 분홍 */
+/** A 계통(7~9단계) — 패턴 글자·숫자 색 */
+export const PLUS243_STAGE_COLOR_A_BAND = '#fb923c';
+export const PLUS243_STAGE_COLOR_A_BAND_ON_LIGHT = '#ea580c';
+
+/** 1~3 하늘 · 4~6 녹색 · 7~9 주황(A 계통) */
 export function plus243StageDigitColor(stage: Plus243Stage): string {
   if (stage <= 3) return '#7dd3fc';
   if (stage <= 6) return '#34d399';
-  return '#f472b6';
+  return PLUS243_STAGE_COLOR_A_BAND;
 }
 
 /** 밝은 차트·카드 위 단계 글자 (대비 강화) */
 export function plus243StageDigitColorOnLight(stage: Plus243Stage): string {
   if (stage <= 3) return '#0369a1';
   if (stage <= 6) return '#047857';
-  return '#be185d';
+  return PLUS243_STAGE_COLOR_A_BAND_ON_LIGHT;
 }
 
 /** 243+ 지수: 1·4·8 → −, 2·5·7 → ○, 3·6·9 → + */
