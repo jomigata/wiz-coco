@@ -133,7 +133,7 @@ function InnerMindAnalysisRow({
           속(오케이){' '}
           <span className="font-medium tabular-nums text-fuchsia-300/90">{row.okScore}점</span>
           <span className="text-slate-600"> · </span>
-          차이(합 대비){' '}
+          적용%{' '}
           <span
             className={`font-semibold tabular-nums ${
               needsCare ? 'text-amber-200/95' : 'text-emerald-300/90'
@@ -214,7 +214,7 @@ export default function EgoOkInnerMindPanel({
                 <p
                   className={`${compactTab ? 'mb-1 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-xs font-semibold text-violet-200/90 sm:text-[13px]`}
                 >
-                  차이 크기(%) 구간
+                  적용% 구간
                 </p>
                 <ul className={`text-xs leading-snug ${compactTab ? 'space-y-1' : 'space-y-1.5 sm:text-[13px]'}`}>
                   {INNER_MIND_GAP_PCT_RULES.map((rule) => (
