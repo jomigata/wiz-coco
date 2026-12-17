@@ -63,11 +63,12 @@ const KTAA_INFographic = {
   indigoSoft: KTAA_VALIDITY_PALETTE.indigo,
 } as const;
 
-/** 이고 막대 — 단색 2분할 (그라데이션 없음) */
-const EGO_NEG_COLOR = '#c27a1a';
-const EGO_POS_COLOR = '#3b6ea8';
-/** 오케이 그램 연결선·점 — 타당도 무효(빨강) 계열 */
-const OK_LINE_COLOR = KTAA_VALIDITY_PALETTE.red;
+/** 이고 막대 — 단색 2분할 (기존 대비 약간 연한 톤) */
+const EGO_NEG_COLOR = '#d4944a';
+const EGO_POS_COLOR = '#5c8ec0';
+/** 오케이그램 합계 라벨 바탕·연결선·점 테두리 */
+const OK_LINE_COLOR = '#fb923c';
+const OK_BOX_FILL = '#ea580c';
 /** 점 안쪽 — 순백 유지 */
 const OK_DOT_INNER_FILL = '#ffffff';
 /** 243+ 4~6단계 권장 구간 (합계 0~50 눈금) */
@@ -181,7 +182,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   egoBoxFill: KTAA_INFographic.indigo,
   egoBoxText: '#ffffff',
   ok: OK_LINE_COLOR,
-  okBoxFill: KTAA_INFographic.goldenrodDeep,
+  okBoxFill: OK_BOX_FILL,
   okBoxText: '#ffffff',
   dotFill: OK_DOT_INNER_FILL,
   dotStroke: OK_LINE_COLOR,
@@ -238,16 +239,16 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   egoBoxFill: KTAA_VALIDITY_PALETTE.indigoDeep,
   egoBoxText: '#ffffff',
   ok: OK_LINE_COLOR,
-  okBoxFill: '#b91c1c',
+  okBoxFill: OK_BOX_FILL,
   okBoxText: '#ffffff',
   dotFill: OK_DOT_INNER_FILL,
   dotStroke: OK_LINE_COLOR,
   segNegText: '#fff7ed',
   segNegStroke: '#7c2d12',
-  segNegBg: 'rgb(194 122 26 / 0.35)',
+  segNegBg: 'rgb(212 148 74 / 0.35)',
   segPosText: '#eff6ff',
   segPosStroke: '#1e3a5f',
-  segPosBg: 'rgb(59 110 168 / 0.35)',
+  segPosBg: 'rgb(92 142 192 / 0.35)',
   recommended: KTAA_VALIDITY_PALETTE.emerald,
 };
 
