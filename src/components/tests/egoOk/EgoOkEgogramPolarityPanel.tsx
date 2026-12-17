@@ -82,7 +82,7 @@ function EgoPolarityAnalysisRow({
         <p className={`text-xs text-slate-400 ${compact ? 'mt-0.5 leading-snug' : 'mt-1 sm:text-sm'}`}>
           긍정 <span className="font-medium text-sky-300/90 tabular-nums">{row.positivePct}%</span>
           <span className="text-slate-600"> · </span>
-          <PolarityShareRich pole="부정" pct={row.negativePct} raw={row.negativeRaw} />
+          <PolarityShareRich pole="부정" pct={row.negativePct} raw={row.negativeRaw} showScore={false} />
         </p>
 
         <div

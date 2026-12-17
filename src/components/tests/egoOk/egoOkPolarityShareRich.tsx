@@ -11,15 +11,18 @@ export type PolarityShareSegment =
 
 const POLE_SHARE_RE = /(긍정|부정) (\d+)%\((\d+)점\)/g;
 
-/** `부정 56%(20점)` 형태 — %만 색, `(N점)`은 흰색 */
+/** `부정 56%` 또는 `부정 56%(20점)` — %만 색, 점수는 선택 */
 export function PolarityShareRich({
   pole,
   pct,
   raw,
+  showScore = true,
 }: {
   pole: '긍정' | '부정';
   pct: number;
   raw: number;
+  /** 부정성 탭 등 — %만 표시 */
+  showScore?: boolean;
 }) {
   return (
     <>
@@ -27,7 +30,9 @@ export function PolarityShareRich({
       <span className="tabular-nums" style={{ color: POLE_PCT_COLOR[pole] }}>
         {pct}%
       </span>
-      <span className="text-[0.82em] text-white tabular-nums align-baseline">({raw}점)</span>
+      {showScore ? (
+        <span className="text-[0.82em] text-white tabular-nums align-baseline">({raw}점)</span>
+      ) : null}
     </>
   );
 }
