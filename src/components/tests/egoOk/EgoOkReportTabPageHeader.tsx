@@ -1,11 +1,20 @@
 'use client';
 
-/** 탭 패널 최상단 — KTAA 라벨 + 구분선 + 메인 타이틀 (종합 그래프 탭과 동일) */
-export default function EgoOkReportTabPageHeader({ title }: { title: string }) {
+import { formatEgoOkSectionTitle } from '@/components/tests/egoOk/egoOkReportTabNav';
+
+/** 탭 패널 최상단 — 번호(1~) + 타이틀 + 구분선 (요약·20장은 번호 없음) */
+export default function EgoOkReportTabPageHeader({
+  title,
+  sectionNo,
+}: {
+  title: string;
+  sectionNo?: number;
+}) {
   return (
     <header className="border-b border-white/15 pb-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">KTAA</p>
-      <h2 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">{title}</h2>
+      <h2 className="text-lg font-bold tracking-tight text-white sm:text-xl">
+        {formatEgoOkSectionTitle(sectionNo, title)}
+      </h2>
     </header>
   );
 }
