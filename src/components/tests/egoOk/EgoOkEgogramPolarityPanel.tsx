@@ -43,6 +43,43 @@ function PolarityInsightCard({
   );
 }
 
+const POLARITY_SECTION_LABEL: Record<'strengths' | 'caution' | 'remedy', string> = {
+  strengths: 'text-emerald-200',
+  caution: 'text-amber-200',
+  remedy: 'text-indigo-200',
+};
+
+function PolaritySectionLabel({
+  tone,
+  children,
+}: {
+  tone: keyof typeof POLARITY_SECTION_LABEL;
+  children: ReactNode;
+}) {
+  return (
+    <p className={`text-xs font-semibold tracking-wide ${POLARITY_SECTION_LABEL[tone]}`}>{children}</p>
+  );
+}
+
+/** list-inside 대신 — 긴 문장 줄바꿈·들여쓰기 정렬 */
+function PolarityDetailLines({ lines, compact = false }: { lines: string[]; compact?: boolean }) {
+  const body =
+    'text-sm text-slate-100 [word-break:keep-all] ' + (compact ? 'leading-snug' : 'leading-relaxed');
+  return (
+    <ul className={`mt-1.5 space-y-2 ${body}`}>
+      {lines.map((line) => (
+        <li key={line.slice(0, 36)} className="flex gap-2.5">
+          <span
+            aria-hidden
+            className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300/85 ${compact ? 'mt-[0.45rem]' : 'mt-2'}`}
+          />
+          <span className="min-w-0 flex-1">{line}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function cautionLinesForRow(row: EgogramPolarityRow): string[] {
   if (row.band === 'within40') {
     return row.cautions[0] ? [row.cautions[0]] : [];
@@ -86,39 +123,33 @@ function EgoPolarityAnalysisRow({
         </p>
 
         <div
-          className={`rounded-lg border border-white/10 bg-black/20 ${
-            compact ? 'mt-2 space-y-2 px-2.5 py-2' : 'mt-3 space-y-2.5 px-3 py-2.5'
+          className={`rounded-lg border border-white/15 bg-slate-950/45 ${
+            compact ? 'mt-2 space-y-2.5 px-2.5 py-2.5' : 'mt-3 space-y-3 px-3 py-3'
           }`}
         >
           <div>
-            <p className="text-[11px] font-semibold tracking-wide text-emerald-200/90">긍정 기능</p>
-            <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
-              {row.strengths.map((line) => (
-                <li key={line.slice(0, 28)}>{line}</li>
-              ))}
-            </ul>
+            <PolaritySectionLabel tone="strengths">긍정 기능</PolaritySectionLabel>
+            <PolarityDetailLines lines={row.strengths} compact={compact} />
           </div>
           {needsCare ? (
             <>
-              <div>
-                <p className="text-[11px] font-semibold tracking-wide text-amber-200/90">주의 신호</p>
-                <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
-                  {cautionLines.map((line) => (
-                    <li key={line.slice(0, 28)}>{line}</li>
-                  ))}
-                </ul>
+              <div className="border-t border-white/10 pt-2.5">
+                <PolaritySectionLabel tone="caution">주의 신호</PolaritySectionLabel>
+                <PolarityDetailLines lines={cautionLines} compact={compact} />
               </div>
-              <div>
-                <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">대책</p>
-                <ul className={`mt-1 list-inside list-disc ${bodyLead}`}>
-                  {row.remedies.map((line) => (
-                    <li key={line.slice(0, 28)}>{line}</li>
-                  ))}
-                </ul>
+              <div className="border-t border-white/10 pt-2.5">
+                <PolaritySectionLabel tone="remedy">대책</PolaritySectionLabel>
+                <PolarityDetailLines lines={row.remedies} compact={compact} />
               </div>
             </>
           ) : (
-            <p className={compact ? 'text-sm leading-snug text-emerald-200/90' : 'text-sm leading-relaxed text-emerald-200/90 sm:text-[15px]'}>
+            <p
+              className={
+                compact
+                  ? 'mt-1.5 text-sm leading-snug text-slate-100 [word-break:keep-all]'
+                  : 'mt-1.5 text-sm leading-relaxed text-slate-100 [word-break:keep-all]'
+              }
+            >
               {cautionLines[0]}
             </p>
           )}
