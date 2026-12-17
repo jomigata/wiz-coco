@@ -6,6 +6,7 @@ import {
   OverviewBarPlot,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
+  formatInnerMindGapPct,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
   INNER_MIND_GAP_PCT_MILD_MAX,
   INNER_MIND_GAP_PCT_NOTICE_MIN,
@@ -67,7 +68,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                         : 'text-rose-700'
                 }`}
               >
-                {row.gapPct}%
+                {formatInnerMindGapPct(row.okMinusEgo, row.gapPct)}
               </span>
             </div>
           ))}

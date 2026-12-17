@@ -12,6 +12,7 @@ import {
   buildInnerMindAnalysisRows,
   buildInnerMindOverviewSummary,
   formatInnerMindDiff,
+  formatInnerMindGapPct,
   formatInnerMindPeakEgoLabel,
   innerMindBandTone,
   INNER_MIND_GAP_PCT_MILD_MIN,
@@ -59,7 +60,7 @@ function InnerMindAnalysisRow({ row, index }: { row: InnerMindAnalysisRow; index
           <span className="mx-1.5 text-slate-600">↔</span>
           <span className="font-mono text-fuchsia-200/95">{row.okShort}</span>
           <span className={`ml-2 text-xs font-semibold ${innerMindBandTone(row.band)}`}>
-            {row.bandLabel} ({row.gapPct}%)
+            {row.bandLabel} ({formatInnerMindGapPct(row.okMinusEgo, row.gapPct)})
           </span>
         </p>
         <p className="mt-1 text-xs text-slate-400 sm:text-sm">
@@ -75,7 +76,7 @@ function InnerMindAnalysisRow({ row, index }: { row: InnerMindAnalysisRow; index
               needsCare ? 'text-amber-200/95' : 'text-emerald-300/90'
             }`}
           >
-            {formatInnerMindDiff(row.okMinusEgo)} ({row.gapPct}%)
+            {formatInnerMindDiff(row.okMinusEgo)} ({formatInnerMindGapPct(row.okMinusEgo, row.gapPct)})
           </span>
         </p>
 

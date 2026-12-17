@@ -68,9 +68,19 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
   },
 ];
 
+/**
+ * 차이 % 표기 — 이고(겉)가 크면 +, 오케이(속)가 크면 −
+ * (gapPct는 크기만; 부호는 okMinusEgo = 속−겉 로 결정)
+ */
+export function formatInnerMindGapPct(okMinusEgo: number, gapPct: number): string {
+  if (gapPct === 0 || okMinusEgo === 0) return `${gapPct}%`;
+  if (okMinusEgo > 0) return `-${gapPct}%`;
+  return `+${gapPct}%`;
+}
+
 /** 주의 포인트 — 예: FC 자아(+18%) */
 export function formatInnerMindPeakEgoLabel(row: InnerMindAnalysisRow): string {
-  return `${row.egoShort} 자아(+${row.gapPct}%)`;
+  return `${row.egoShort} 자아(${formatInnerMindGapPct(row.okMinusEgo, row.gapPct)})`;
 }
 
 /** |속−겉| ÷ (겉 점수+속 점수) × 100 (반올림) */
