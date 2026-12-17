@@ -1592,7 +1592,7 @@ export default function EgoOkCounselorReport({
         panel: (
           <article className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
             <EgoOkReportTabPageHeader title="종합 결과 그래프" />
-            <ReportInsightBlock tone="indigo" compact>
+            <ReportInsightBlock tone="indigo" compact className="!bg-transparent !p-0 !shadow-none !ring-0">
               <EgoOkKtaaCompositeChart
                 columns={report.compositeChart}
                 gender={chartGender}

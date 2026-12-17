@@ -194,7 +194,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
 /** 상담사 리포트 — 타당도·종합 해석과 동일 톤 */
 const KTAA_THEME_DARK: KtaaChartTheme = {
   shell:
-    'overflow-hidden rounded-xl border border-indigo-400/25 bg-indigo-500/10 text-slate-50',
+    'overflow-hidden rounded-xl bg-indigo-500/10 text-slate-50 ring-1 ring-indigo-400/25 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)]',
   header: 'border-b border-white/15 bg-indigo-500/15 px-4 py-3 sm:px-5',
   title: 'text-base font-bold tracking-tight text-white sm:text-lg',
   legendMuted: 'text-slate-300',
@@ -209,7 +209,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   codeBadge:
     'rounded-md border border-indigo-300/40 bg-white/[0.06] font-bold text-indigo-200',
   footer:
-    'mx-4 mb-5 rounded-xl border border-white/12 bg-black/25 px-4 py-3.5 text-[11px] leading-relaxed text-slate-200 sm:px-5 sm:text-xs',
+    'mx-3 mb-3 rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 text-[11px] leading-relaxed text-slate-200 sm:px-4 sm:text-xs',
   zone: {
     bottom: '#3a342e',
     middle: '#2a323d',
@@ -356,8 +356,8 @@ function isClientGenderProvided(genderInput: string | undefined): boolean {
   return g.length > 0 && g !== '—' && g !== '-';
 }
 
-/** 플롯만 80% — 상·하 척도 HTML 라벨(`KtaaPlotLabelColumns`) 높이는 유지 */
-const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2 * 0.8);
+/** 플롯 80% + 안쪽 프레임 제거로 줄인 상·하 여백만큼 추가 축소 */
+const CHART_PLOT_HEIGHT_PX = Math.round(680 * (2 / 3) * 1.2 * 0.8) - 18;
 const CHART_PLOT_HEIGHT_COMPACT_PX = 168;
 
 const Y_TICKS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
@@ -377,13 +377,13 @@ const CHART_MARGIN = {
   bottom: CHART_EDGE_MARGIN,
 };
 
-/** 상·하 척도명 ↔ 플롯 테두리 HTML 간격 (동일 px) */
-const TRAIT_LABEL_PLOT_GAP_PX = 6;
+/** 상·하 척도명 ↔ 플롯 간격 (바깥 테두리 1줄만 — 안쪽 SVG 프레임 없음) */
+const TRAIT_LABEL_PLOT_GAP_PX = 3;
 const TRAIT_LABEL_PLOT_GAP_TOP = { paddingBottom: TRAIT_LABEL_PLOT_GAP_PX };
 const TRAIT_LABEL_PLOT_GAP_BOTTOM = { paddingTop: TRAIT_LABEL_PLOT_GAP_PX };
-const BOTTOM_TRAIT_TO_CODE_GAP = 'pt-2.5';
-/** 하단 footer(mb-5)와 맞춤 — 상단 척도명(비판적·과보호 등) 위 여백 */
-const TOP_TRAIT_LABEL_OUTER_GAP = 'pt-5';
+const BOTTOM_TRAIT_TO_CODE_GAP = 'pt-1.5';
+/** 상단 척도명 — 외곽 사각 테두리에 맞춤 */
+const TOP_TRAIT_LABEL_OUTER_GAP = 'pt-2';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
 
@@ -540,33 +540,11 @@ function createKtaaPlotBackground(displayGender: EgoOkGender, theme: KtaaChartTh
             x2={left + k * colW}
             y2={top + height}
             stroke={theme.frame}
-            strokeWidth={1}
+            strokeWidth={2}
           />
         ))}
         </g>
       </g>
-    );
-  };
-}
-
-function createKtaaPlotFrameBorder(theme: KtaaChartTheme) {
-  return function KtaaPlotFrameBorder(props: {
-    offset?: { left: number; top: number; width: number; height: number };
-  }) {
-    const { offset } = props;
-    if (!offset?.width) return null;
-    const { left, top, width, height } = offset;
-    return (
-      <rect
-        x={left}
-        y={top}
-        width={width}
-        height={height}
-        fill="none"
-        stroke={theme.frame}
-        strokeWidth={1}
-        shapeRendering="crispEdges"
-      />
     );
   };
 }
@@ -1243,7 +1221,7 @@ export default function EgoOkKtaaCompositeChart({
   const theme = ktaaChartTheme(chartTone);
   const shellClass =
     !compact && !showHeader && chartTone === 'dark'
-      ? 'overflow-hidden rounded-xl border border-white/12 bg-black/25 text-slate-50'
+      ? 'overflow-hidden rounded-xl border border-white/15 bg-black/25 text-slate-50'
       : theme.shell;
   const plotHeightPx = compact ? CHART_PLOT_HEIGHT_COMPACT_PX : CHART_PLOT_HEIGHT_PX;
   const yAxisWidth = compact ? 22 : Y_AXIS_WIDTH;
@@ -1265,7 +1243,6 @@ export default function EgoOkKtaaCompositeChart({
     () => createKtaaPlotBackground(backgroundGender, theme),
     [backgroundGender, theme],
   );
-  const PlotFrameLayer = useMemo(() => createKtaaPlotFrameBorder(theme), [theme]);
   const recommendedLine = {
     stroke: theme.recommended,
     strokeDasharray: '7 5',
@@ -1342,8 +1319,7 @@ export default function EgoOkKtaaCompositeChart({
               padding={{ top: 0, bottom: 0 }}
               ticks={yTicks}
               tick={{ fill: theme.axisTick, fontSize: compact ? 8 : 11, fontWeight: 600 }}
-              axisLine={false}
-              tickLine={false}
+              axisLine={{ stroke: theme.axisLine }}
               width={yAxisWidth}
             />
             <XAxis
@@ -1354,7 +1330,6 @@ export default function EgoOkKtaaCompositeChart({
             />
             <Customized component={EgoSolidBarsLayer} />
             <Customized component={OkGramOverlayLayer} />
-            <Customized component={PlotFrameLayer} />
             <Customized component={OkEgoSumLabelsLayer} />
             <Customized component={EgoSegmentLabelsLayer} />
             <Customized
@@ -1379,7 +1354,7 @@ export default function EgoOkKtaaCompositeChart({
 
       <KtaaPlotLabelColumns
         plotBox={plotBox}
-        className={compact ? 'px-0.5 pb-1 pt-0.5' : `pb-2 ${BOTTOM_TRAIT_TO_CODE_GAP}`}
+        className={compact ? 'px-0.5 pb-1 pt-0.5' : `pb-1.5 ${BOTTOM_TRAIT_TO_CODE_GAP}`}
       >
         {columns.map((col, index) => (
           <div
