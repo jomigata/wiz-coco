@@ -558,11 +558,10 @@ function EgogramLinkageCounselList({
 }) {
   return (
     <div className="space-y-3">
-      {items.map((item) => (
-        <div
-          key={item.peerId}
-          className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
-        >
+      {items.map((item, index) => (
+        <div key={item.peerId} className="flex items-start gap-2.5 sm:gap-3">
+          <EgoOkScaleOrdinalBadge n={index + 1} />
+          <div className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5">
           <p className={`${SCALE_SIDE_CARD_LABEL} text-sky-200/90`}>
             {selfId} ↔ {item.peerId}
           </p>
@@ -578,6 +577,7 @@ function EgogramLinkageCounselList({
               <RichEgogramText text={item.counsel} />
             </span>
           </ScaleNoteLine>
+          </div>
         </div>
       ))}
       <EgogramLinkageRecommendedOrder selfId={selfId} steps={recommendedOrder} />
