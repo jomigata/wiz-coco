@@ -105,17 +105,9 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
   );
 }
 
-function HeroSideCard({
-  title,
-  children,
-  dense,
-}: {
-  title: string;
-  children: ReactNode;
-  dense?: boolean;
-}) {
+function HeroSideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <ScaleGraphSideCard title={title} titleClassName="text-indigo-200/90" dense={dense}>
+    <ScaleGraphSideCard title={title} titleClassName="text-indigo-200/90">
       {children}
     </ScaleGraphSideCard>
   );
@@ -183,7 +175,7 @@ function EnergyLineBlock({
   );
 }
 
-function EnergyExtremeSideCard({ scales, dense }: { scales: CounselScaleRow[]; dense?: boolean }) {
+function EnergyExtremeSideCard({ scales, compact = false }: { scales: CounselScaleRow[]; compact?: boolean }) {
   const groups = counselEnergyExtremeScaleGroups(scales);
   const { weak: flatWeakNote } = counselEnergyExtremeLines(scales);
   const lowLabels = counselRelativeLowEnergyLabel(
@@ -193,8 +185,8 @@ function EnergyExtremeSideCard({ scales, dense }: { scales: CounselScaleRow[]; d
   if (groups.flatStage != null) {
     const note = flatWeakNote?.replace(/^[^:]+:\s*/, '') ?? '';
     return (
-      <HeroSideCard title={lowLabels.cardTitle} dense={dense}>
-        <p className="text-slate-200">
+      <HeroSideCard title={lowLabels.cardTitle}>
+        <p className={compact ? BRIEF_COMPACT_BODY : 'text-slate-200'}>
           <span className="font-semibold text-emerald-300">5자아 </span>
           <Plus243KeyText text={`${groups.flatStage}단계`} />
           <EnergyLineMeta text={recommendedBandMeta()} />
@@ -215,8 +207,8 @@ function EnergyExtremeSideCard({ scales, dense }: { scales: CounselScaleRow[]; d
   const weak = weakEnergyParts(groups.weaks);
 
   return (
-    <HeroSideCard title={lowLabels.cardTitle} dense={dense}>
-      <div className={`flex flex-col ${dense ? 'gap-1' : 'gap-2'}`}>
+    <HeroSideCard title={lowLabels.cardTitle}>
+      <div className={`flex flex-col ${compact ? 'gap-1' : 'gap-2'}`}>
         <EnergyLineBlock label="주력" labelClass="text-emerald-300" core={peak.core} meta={peak.meta} />
         <EnergyLineBlock
           label={lowLabels.lineLabel}
@@ -232,26 +224,28 @@ function EnergyExtremeSideCard({ scales, dense }: { scales: CounselScaleRow[]; d
 function ChartHeroSummaryColumn({
   patternCard,
   scales,
-  dense,
+  compact = false,
 }: {
   patternCard: ReturnType<typeof counselBriefPatternCard>;
   scales: CounselScaleRow[];
-  dense?: boolean;
+  compact?: boolean;
 }) {
   return (
-    <div className={`flex min-w-0 w-full flex-1 flex-col ${dense ? 'gap-1.5' : 'gap-2.5'}`}>
-      <HeroSideCard title="패턴 한줄 요약" dense={dense}>
-        <p>
+    <div className={`flex min-w-0 w-full flex-1 flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
+      <HeroSideCard title="패턴 한줄 요약">
+        <p className={compact ? BRIEF_COMPACT_BODY : undefined}>
           <Plus243KeyText text={patternCard.situation} />
         </p>
-        <p className={`border-t border-white/10 text-slate-200 ${dense ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'}`}>
+        <p
+          className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${compact ? BRIEF_COMPACT_BODY : ''}`}
+        >
           <span className="text-[11px] font-semibold tracking-wide text-indigo-200/90">상담 방향</span>
-          <span className={dense ? 'mt-0.5 block' : 'mt-1 block'}>
+          <span className="mt-1 block">
             <Plus243KeyText text={patternCard.counselFocus} />
           </span>
         </p>
       </HeroSideCard>
-      <EnergyExtremeSideCard scales={scales} dense={dense} />
+      <EnergyExtremeSideCard compact={compact} scales={scales} />
     </div>
   );
 }
@@ -265,12 +259,12 @@ function TopicCard({
   topic,
   index,
   priority: priorityOverride,
-  dense,
+  compact = false,
 }: {
   topic: CounselTopic;
   index: number;
   priority?: boolean;
-  dense?: boolean;
+  compact?: boolean;
 }) {
   const priority = priorityOverride ?? counselTopicIsPriority(topic);
   const badgeTone = priority ? 'priority' : 'neutral';
@@ -278,35 +272,29 @@ function TopicCard({
 
   return (
     <li
-      className={`flex items-start gap-2 border-t border-white/10 first:border-t-0 sm:gap-2.5 ${
-        dense ? 'px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'
-      } ${rowClass}`}
+      className={`flex items-start border-t border-white/10 first:border-t-0 ${rowClass} ${
+        compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'
+      }`}
     >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
       <div className="min-w-0 flex-1">
-        <p className={`font-semibold text-slate-100 ${dense ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
+        <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
           <Plus243CounselTopicText variant="title" text={topic.title} />
         </p>
         {topic.label ? (
           <p
-            className={`font-medium tracking-wide text-slate-400 ${
-              dense ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-xs sm:text-sm'
-            }`}
+            className={`font-medium tracking-wide text-slate-400 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-xs sm:text-sm'}`}
           >
             <Plus243CounselTopicText variant="label" text={topic.label} />
           </p>
         ) : null}
         {topic.evidence ? (
-          <p
-            className={`text-sm text-slate-400 ${dense ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed sm:text-[15px]'}`}
-          >
+          <p className={`text-slate-400 ${compact ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed sm:text-[15px]'} text-sm`}>
             <Plus243CounselTopicText variant="body" text={topic.evidence} />
           </p>
         ) : null}
         {topic.counsel ? (
-          <p
-            className={`text-sm text-slate-300 ${dense ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed sm:text-[15px]'}`}
-          >
+          <p className={`text-slate-300 ${compact ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed sm:text-[15px]'} text-sm`}>
             <span className="text-[11px] font-semibold tracking-wide text-slate-500">상담 포인트</span>
             <span className="text-slate-600"> · </span>
             <Plus243CounselTopicText variant="body" text={topic.counsel} />
@@ -317,66 +305,63 @@ function TopicCard({
   );
 }
 
+/** 9단계 표 본문과 동일 — 종합 해석 탭 압축용 */
+const BRIEF_COMPACT_BODY = 'text-sm leading-snug text-slate-200';
+
 export default function EgoOkPlus243CounselBriefPanel({
   egogram,
   chart,
   basicPattern = '',
-  dense,
+  variant = 'full',
 }: {
   egogram: EgoOkScaleScore[];
   chart?: ReactNode;
   /** 43/44 기본 형태명 — 스타일 한줄 요약 가중치에 사용 */
   basicPattern?: string;
-  /** 종합 해석 탭 — 제목·여백 축소, 9단계 표와 동일 글자 크기 */
-  dense?: boolean;
+  /** 종합 해석 탭: 한눈에·주제만, 여백·글자 축소 */
+  variant?: 'full' | 'compactSummary';
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
   const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
-  const insightPad = dense ? '!p-2.5' : undefined;
-  const blockGap = dense ? 'space-y-2' : 'space-y-3';
-  const chartRowGap = dense
-    ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
-    : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4';
+
+  const compact = variant === 'compactSummary';
 
   return (
-    <div className={blockGap}>
+    <div className={compact ? 'space-y-2' : 'space-y-3'}>
       <ReportInsightBlock
+        compact={compact}
         tone="indigo"
-        compact
-        className={insightPad}
-        title={
-          dense ? undefined : (
-            <span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>
-          )
-        }
+        className={compact ? '!p-2.5' : undefined}
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
       >
-        <div className={chartRowGap}>
+        <div
+          className={`flex w-full flex-col items-stretch lg:flex-row lg:items-center ${compact ? 'gap-2 lg:gap-3' : 'gap-4 lg:gap-4'}`}
+        >
           {chart ? (
             <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
           ) : null}
-          <ChartHeroSummaryColumn patternCard={patternCard} scales={brief.scales} dense={dense} />
+          <ChartHeroSummaryColumn compact={compact} patternCard={patternCard} scales={brief.scales} />
         </div>
       </ReportInsightBlock>
 
       <ReportInsightBlock
+        compact={compact}
         tone="sky"
-        compact
-        className={insightPad}
-        title={
-          dense ? undefined : (
-            <span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>
-          )
-        }
+        className={compact ? '!p-2.5' : undefined}
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
       >
-        {!dense ? (
-          <p className="mb-3 text-sm leading-relaxed text-slate-400 sm:text-base">
-            검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
-          </p>
-        ) : null}
+        <p className={`${compact ? 'mb-1.5 leading-snug' : 'mb-3 leading-relaxed sm:text-base'} text-sm text-slate-400`}>
+          검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
+        </p>
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {brief.topics.map((topic, index) => (
-            <TopicCard key={`stage-${topic.title}-${topic.label}`} topic={topic} index={index} dense={dense} />
+            <TopicCard
+              key={`stage-${topic.title}-${topic.label}`}
+              topic={topic}
+              index={index}
+              compact={compact}
+            />
           ))}
           {polarityTopics.map((topic, index) => (
             <TopicCard
@@ -384,19 +369,22 @@ export default function EgoOkPlus243CounselBriefPanel({
               topic={topic}
               index={brief.topics.length + index}
               priority={topic.priority}
-              dense={dense}
+              compact={compact}
             />
           ))}
         </ol>
       </ReportInsightBlock>
 
+      {!compact ? (
       <ReportInsightBlock
         tone="emerald"
         title={<span className="text-base font-bold tracking-tight sm:text-lg">9단계 위치</span>}
       >
         <ScaleTable rows={brief.scales} />
       </ReportInsightBlock>
+      ) : null}
 
+      {!compact ? (
       <ReportInsightBlock
         tone="indigo"
         title={<span className="text-base font-bold tracking-tight sm:text-lg">자아 사이 영향</span>}
@@ -432,6 +420,7 @@ export default function EgoOkPlus243CounselBriefPanel({
           </table>
         </div>
       </ReportInsightBlock>
+      ) : null}
     </div>
   );
 }
