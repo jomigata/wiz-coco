@@ -11,6 +11,7 @@ const GAP_PCT_SCALE_MAX = 30;
 
 function gapBarClass(band: InnerMindAnalysisRow['band']): string {
   if (band === 'aligned') return 'bg-emerald-500';
+  if (band === 'mild') return 'bg-sky-500';
   if (band === 'notice') return 'bg-amber-500';
   return 'bg-rose-500';
 }
@@ -62,9 +63,11 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                   className={`text-right text-[11px] font-bold leading-tight tabular-nums ${
                     row.band === 'aligned'
                       ? 'text-emerald-700'
-                      : row.band === 'notice'
-                        ? 'text-amber-800'
-                        : 'text-rose-700'
+                      : row.band === 'mild'
+                        ? 'text-sky-800'
+                        : row.band === 'notice'
+                          ? 'text-amber-800'
+                          : 'text-rose-700'
                   }`}
                 >
                   {row.absGap}
@@ -75,7 +78,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
           })}
         </div>
         <p className="mt-3 text-[10px] leading-snug text-slate-600">
-          막대 = 차이 % · {INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하 권장 · {INNER_MIND_GAP_PCT_URGENT_MIN}%↑ 강한 불일치
+          막대 = 차이 % · {INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하 동일 · {INNER_MIND_GAP_PCT_URGENT_MIN}%↑ 강한 불일치
         </p>
       </div>
     </div>

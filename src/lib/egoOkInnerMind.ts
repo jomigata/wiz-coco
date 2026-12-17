@@ -24,13 +24,15 @@ const PAIRS: { egoId: EgoOkScaleScore['id']; okId: OkScaleId; egoShort: string; 
 export const INNER_MIND_ALIGNED_MAX = 4;
 export const INNER_MIND_NOTABLE_MIN = 5;
 
-/** 속마음 분석 주 구간 — |속−겉| ÷ (겉+속) × 100 */
-export const INNER_MIND_GAP_PCT_ALIGNED_MAX = 10;
+/** 속마음 분석 주 구간 — gapPct(겉+속 합 대비 |속−겉| %) */
+export const INNER_MIND_GAP_PCT_ALIGNED_MAX = 5;
+export const INNER_MIND_GAP_PCT_MILD_MIN = 6;
+export const INNER_MIND_GAP_PCT_MILD_MAX = 10;
 export const INNER_MIND_GAP_PCT_NOTICE_MIN = 11;
 export const INNER_MIND_GAP_PCT_NOTICE_MAX = 17;
 export const INNER_MIND_GAP_PCT_URGENT_MIN = 18;
 
-export type InnerMindGapBand = 'aligned' | 'notice' | 'urgent';
+export type InnerMindGapBand = 'aligned' | 'mild' | 'notice' | 'urgent';
 
 export type InnerMindGapPctRule = {
   band: InnerMindGapBand;
@@ -44,19 +46,25 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
     band: 'aligned',
     label: '동일 수준',
     rangeLabel: `${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하`,
-    counselHint: '겉·속이 맞음 — 균형 유지와 강점 확인',
+    counselHint: '균형 유지와 강점 확인',
+  },
+  {
+    band: 'mild',
+    label: '조금 주의',
+    rangeLabel: `${INNER_MIND_GAP_PCT_MILD_MIN}%~${INNER_MIND_GAP_PCT_MILD_MAX}%`,
+    counselHint: '미세한 겉맞춤·피로 신호를 가볍게 확인',
   },
   {
     band: 'notice',
-    label: '차이 주의',
+    label: '주의',
     rangeLabel: `${INNER_MIND_GAP_PCT_NOTICE_MIN}%~${INNER_MIND_GAP_PCT_NOTICE_MAX}%`,
-    counselHint: '역할 기대·겉맞춤 부담을 가볍게 점검',
+    counselHint: '역할 기대·겉맞춤 부담을 상담 주제로 다룸',
   },
   {
     band: 'urgent',
     label: '강한 불일치',
     rangeLabel: `${INNER_MIND_GAP_PCT_URGENT_MIN}% 이상`,
-    counselHint: '우선 상담 — 강도 조절·속마음 인정 대화',
+    counselHint: '우선 상담, 강도 조절·속마음 인정 대화',
   },
 ];
 
@@ -119,10 +127,13 @@ function classifyInnerMindBand(gapPct: number): { band: InnerMindGapBand; bandLa
   if (gapPct <= INNER_MIND_GAP_PCT_ALIGNED_MAX) {
     return { band: 'aligned', bandLabel: '동일 수준' };
   }
-  if (gapPct >= INNER_MIND_GAP_PCT_URGENT_MIN) {
-    return { band: 'urgent', bandLabel: '강한 불일치' };
+  if (gapPct <= INNER_MIND_GAP_PCT_MILD_MAX) {
+    return { band: 'mild', bandLabel: '조금 주의' };
   }
-  return { band: 'notice', bandLabel: '차이 주의' };
+  if (gapPct <= INNER_MIND_GAP_PCT_NOTICE_MAX) {
+    return { band: 'notice', bandLabel: '주의' };
+  }
+  return { band: 'urgent', bandLabel: '강한 불일치' };
 }
 
 function innerMindWatchAndCounsel(
@@ -136,6 +147,16 @@ function innerMindWatchAndCounsel(
     return {
       watchSignals: ['겉(이고)과 속(오케이)이 비슷해 이 축에서 역할·스트레스 갈등이 적은 편입니다.'],
       counselPoints: ['지금 균형이 잘 맞는다고 말해 주고, 유지에 도움이 되는 행동을 한 가지 짚습니다.'],
+    };
+  }
+  if (band === 'mild') {
+    const mildWatch =
+      okMinusEgo > 0
+        ? `속(${okShort})이 겉(${egoShort})보다 조금 높아, 가끔 찜찜함이 스칠 수 있습니다.`
+        : `겉(${egoShort})이 속(${okShort})보다 조금 높아, 가벼운 역할 피로가 있을 수 있습니다.`;
+    return {
+      watchSignals: [mildWatch],
+      counselPoints: ['한 주 일상에서 겉맞춤 장면이 있었는지 짧게 묻고, 부담이 없으면 넘어갑니다.'],
     };
   }
   if (okMinusEgo > 0) {
@@ -193,6 +214,7 @@ export function buildInnerMindAnalysisRows(pairs: InnerMindPair[]): InnerMindAna
 
 export function innerMindBandTone(band: InnerMindGapBand): string {
   if (band === 'aligned') return 'text-emerald-300/95';
+  if (band === 'mild') return 'text-sky-300/95';
   if (band === 'notice') return 'text-amber-300/95';
   return 'text-rose-300/95';
 }
@@ -203,7 +225,7 @@ export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): str
     return `CP·NP·FC·AC 네 쌍 모두 차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.`;
   }
   const peak = [...alertRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
-  return `차이 ${INNER_MIND_GAP_PCT_NOTICE_MIN}% 이상 ${alertRows.length}쌍입니다. 가장 큰 축은 ${peak.egoShort}↔${peak.okShort}(차이 ${formatInnerMindDiff(peak.okMinusEgo)}, ${peak.gapPct}%)이며 ${peak.bandLabel} 구간으로 상담에서 우선 짚을 주제입니다.`;
+  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍입니다. 가장 큰 축은 ${peak.egoShort}↔${peak.okShort}(차이 ${formatInnerMindDiff(peak.okMinusEgo)}, ${peak.gapPct}%)이며 ${peak.bandLabel} 구간으로 상담에서 우선 짚을 주제입니다.`;
 }
 
 export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: OkScaleId; raw: number }[]): InnerMindPair[] {

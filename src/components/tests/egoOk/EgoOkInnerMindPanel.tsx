@@ -13,7 +13,7 @@ import {
   buildInnerMindOverviewSummary,
   formatInnerMindDiff,
   innerMindBandTone,
-  INNER_MIND_GAP_PCT_NOTICE_MIN,
+  INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
   type InnerMindAnalysisRow,
   type InnerMindPair,
@@ -35,12 +35,19 @@ function InnerMindHeroCard({ title, children }: { title: string; children: React
 
 function InnerMindAnalysisRow({ row, index }: { row: InnerMindAnalysisRow; index: number }) {
   const needsCare = row.band !== 'aligned';
-  const badgeTone = row.band === 'urgent' ? 'priority' : row.band === 'notice' ? 'caution' : 'neutral';
+  const badgeTone =
+    row.band === 'urgent' ? 'priority' : row.band === 'notice' || row.band === 'mild' ? 'caution' : 'neutral';
 
   return (
     <li
       className={`flex items-start gap-2.5 border-t border-white/10 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4 ${
-        row.band === 'urgent' ? 'bg-rose-950/15' : row.band === 'notice' ? 'bg-white/[0.03]' : ''
+        row.band === 'urgent'
+          ? 'bg-rose-950/15'
+          : row.band === 'notice'
+            ? 'bg-white/[0.03]'
+            : row.band === 'mild'
+              ? 'bg-sky-950/10'
+              : ''
       }`}
     >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
@@ -108,7 +115,7 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
   const rows = buildInnerMindAnalysisRows(pairs);
   const overview = buildInnerMindOverviewSummary(rows);
   const alertRows = rows.filter((row) => row.band !== 'aligned');
-  const peak = [...rows].sort((a, b) => b.absGap - a.absGap)[0];
+  const peak = [...rows].sort((a, b) => b.gapPct - a.gapPct)[0];
 
   return (
     <>
@@ -123,9 +130,6 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
                 <p>{overview}</p>
               </InnerMindHeroCard>
               <InnerMindHeroCard title="해석 기준">
-                <p className="mb-2">
-                  차이 % = |속−겉| ÷ (겉+속) × 100. 아래 구간으로 동일 수준·주의·우선 상담을 구분합니다.
-                </p>
                 <ul className="list-inside list-disc space-y-1 text-sm text-slate-300 sm:text-[15px]">
                   {INNER_MIND_GAP_PCT_RULES.map((rule) => (
                     <li key={rule.band}>
@@ -141,7 +145,7 @@ export default function EgoOkInnerMindPanel({ pairs }: { pairs: InnerMindPair[] 
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard title="주의 포인트">
                   <p>
-                    차이 {INNER_MIND_GAP_PCT_NOTICE_MIN}% 이상 {alertRows.length}쌍 · 가장 큼 {peak.egoShort}↔
+                    차이 {INNER_MIND_GAP_PCT_MILD_MIN}% 이상 {alertRows.length}쌍 · 가장 큼 {peak.egoShort}↔
                     {peak.okShort} ({formatInnerMindDiff(peak.okMinusEgo)}, {peak.gapPct}%)
                   </p>
                 </InnerMindHeroCard>
