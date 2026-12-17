@@ -58,6 +58,20 @@ export type EgogramPolarityLikertExplain = {
   scaleContext: string;
 };
 
+/** 긍·부정을 함께 쓸 때 — % 먼저, 괄호 안 합계 점수 */
+export function formatEgogramPoleSharePhrase(
+  pole: '긍정' | '부정',
+  pct: number,
+  raw: number,
+): string {
+  return `${pole} ${pct}%(${raw}점)`;
+}
+
+/** 막대 옆 +/− 축약 — 예: +44%(16점) */
+export function formatEgogramPoleShareSigned(sign: '+' | '−', pct: number, raw: number): string {
+  return `${sign}${pct}%(${raw}점)`;
+}
+
 /** 긍·부정 %와 원점수에 대한 Likert 기준 설명 */
 export function explainEgogramPolarityLikert(
   scaleId: EgoScaleId,
@@ -72,11 +86,11 @@ export function explainEgogramPolarityLikert(
     scaleContext: `${scaleId}: 긍정 문항은 ${hint.positive}, 부정 문항은 ${hint.negative}을 가리킵니다.`,
     positivePctExplain:
       total > 0
-        ? `긍정 ${positivePct}% — 긍정 5문항 합 ${positiveRaw}점이 전체 ${total}점 중 차지하는 비중입니다. 높을수록 긍정 진술에 동의(그렇다 쪽)가 많습니다.`
+        ? `${formatEgogramPoleSharePhrase('긍정', positivePct, positiveRaw)} — 전체 ${total}점 중 비중입니다. 높을수록 긍정 진술에 동의(그렇다 쪽)가 많습니다.`
         : '긍정 % — 응답 데이터 없음',
     negativePctExplain:
       total > 0
-        ? `부정 ${negativePct}% — 부정 5문항 합 ${negativeRaw}점의 비중입니다. 높을수록 부정 진술에 동의가 많아, ${scaleId}의 주의·대책 구간 해석에 반영됩니다.`
+        ? `${formatEgogramPoleSharePhrase('부정', negativePct, negativeRaw)} — 높을수록 부정 진술에 동의가 많아, ${scaleId}의 주의·대책 구간 해석에 반영됩니다.`
         : '부정 % — 응답 데이터 없음',
   };
 }

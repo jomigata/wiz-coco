@@ -7,6 +7,10 @@ import {
   type EgogramNegativeBand,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
+import {
+  formatEgogramPoleSharePhrase,
+  formatEgogramPoleShareSigned,
+} from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 function PolarityBar({ row }: { row: EgogramPolarityRow }) {
@@ -15,7 +19,8 @@ function PolarityBar({ row }: { row: EgogramPolarityRow }) {
       <div className="flex items-center justify-between text-xs">
         <span className="font-mono font-semibold text-slate-200">{row.id}</span>
         <span className="tabular-nums text-slate-400">
-          +{row.positiveRaw} ({row.positivePct}%) · −{row.negativeRaw} ({row.negativePct}%)
+          {formatEgogramPoleShareSigned('+', row.positivePct, row.positiveRaw)} ·{' '}
+          {formatEgogramPoleShareSigned('−', row.negativePct, row.negativeRaw)}
         </span>
       </div>
       <div className="flex h-3 overflow-hidden rounded-full bg-slate-800/80 ring-1 ring-white/10">
@@ -86,10 +91,10 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
                   <tr key={row.id}>
                     <td className="py-2 font-mono font-semibold text-white">{row.id}</td>
                     <td className="py-2 text-right tabular-nums">
-                      {row.positiveRaw} ({row.positivePct}%)
+                      {row.positivePct}%({row.positiveRaw}점)
                     </td>
                     <td className="py-2 text-right tabular-nums">
-                      {row.negativeRaw} ({row.negativePct}%)
+                      {row.negativePct}%({row.negativeRaw}점)
                     </td>
                     <td className="py-2 text-right tabular-nums text-amber-100/90">{row.negativePct}%</td>
                   </tr>

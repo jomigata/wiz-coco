@@ -1,4 +1,8 @@
-import { explainEgogramPolarityLikert, likertLabelForValue } from '@/lib/egoOkLikertInterpretation';
+import {
+  explainEgogramPolarityLikert,
+  formatEgogramPoleSharePhrase,
+  likertLabelForValue,
+} from '@/lib/egoOkLikertInterpretation';
 
 describe('egoOkLikertInterpretation', () => {
   it('maps likert values to UI labels', () => {
@@ -11,9 +15,12 @@ describe('egoOkLikertInterpretation', () => {
 
   it('explains polarity pct from raw sums', () => {
     const ex = explainEgogramPolarityLikert('CP', 20, 10, 67, 33);
-    expect(ex.positivePctExplain).toContain('67%');
-    expect(ex.positivePctExplain).toContain('20');
-    expect(ex.negativePctExplain).toContain('33%');
+    expect(ex.positivePctExplain).toContain('67%(20점)');
+    expect(ex.negativePctExplain).toContain('33%(10점)');
     expect(ex.scaleContext).toContain('CP');
+  });
+
+  it('formats pole share with percent before points in parens', () => {
+    expect(formatEgogramPoleSharePhrase('부정', 56, 20)).toBe('부정 56%(20점)');
   });
 });

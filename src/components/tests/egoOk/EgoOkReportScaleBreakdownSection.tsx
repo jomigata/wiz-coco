@@ -13,6 +13,7 @@ import {
   type Plus243ScaleEntry,
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
+import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
 import {
   buildEgoScaleOverviewContent,
   linkageCounselOrderMarker,
@@ -717,11 +718,11 @@ function CompositionDonut({
       <ul className="space-y-1.5 text-sm leading-relaxed text-slate-200 sm:text-base">
         <li className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
-          긍정 {pos}점 · {posPct}%
+          {formatEgogramPoleSharePhrase('긍정', posPct, pos)}
         </li>
         <li className="flex items-center gap-2 font-semibold" style={{ color: EGO_NEG_LEGEND_COLOR }}>
           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: EGO_NEG_LEGEND_COLOR }} />
-          부정 {neg}점 · {negPct}%
+          {formatEgogramPoleSharePhrase('부정', negPct, neg)}
         </li>
         <li className="flex items-center gap-2 font-semibold text-rose-300">
           <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
