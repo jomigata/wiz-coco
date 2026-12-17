@@ -473,18 +473,32 @@ const SCALE_NOTE_TONE = {
 function ScaleNoteBlock({
   title,
   tone = 'general',
+  embedded = false,
   children,
 }: {
   title: string;
   tone?: keyof typeof SCALE_NOTE_TONE;
+  /** 번호 목록 안 — 바깥 카드 테두리 생략 */
+  embedded?: boolean;
   children: ReactNode;
 }) {
+  const shell = embedded
+    ? 'min-w-0'
+    : 'min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5';
   return (
-    <section className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
+    <section className={shell}>
       <h4 className={`${SCALE_BLOCK_TITLE} ${SCALE_NOTE_TONE[tone]}`}>
         <RichEgogramText text={title} />
       </h4>
-      <div className={`mt-2 space-y-2 ${SCALE_BLOCK_BODY}`}>{children}</div>
+      <div
+        className={
+          embedded
+            ? `mt-2 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 ${SCALE_BLOCK_BODY}`
+            : `mt-2 space-y-2 ${SCALE_BLOCK_BODY}`
+        }
+      >
+        {children}
+      </div>
     </section>
   );
 }
@@ -885,28 +899,38 @@ export function EgoOkScalePoster({
       <ReportInsightBlock tone="sky" className="overflow-hidden">
       <div className="grid gap-5">
         <section className="space-y-3">
-          <PosterSectionTitle no="01" ko="요약" />
-          {overview.blocks.map((block) => (
-            <ScaleNoteBlock
-              key={block.title}
-              title={block.title}
-              tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
-            >
-              {block.linkageCounsel ? (
-                <EgogramLinkageCounselList
-                  selfId={block.linkageCounsel.selfId}
-                  items={block.linkageCounsel.items}
-                  recommendedOrder={block.linkageCounsel.recommendedOrder}
-                />
-              ) : (
-                block.lines.map((line) => (
-                  <ScaleNoteLine key={line}>
-                    <RichEgogramText text={line} />
-                  </ScaleNoteLine>
-                ))
-              )}
-            </ScaleNoteBlock>
-          ))}
+          <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>요약</p>
+          <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
+            {overview.blocks.map((block, blockIndex) => (
+              <li
+                key={block.title}
+                className="flex items-start gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4"
+              >
+                <EgoOkScaleOrdinalBadge n={blockIndex + 1} />
+                <div className="min-w-0 flex-1">
+                  <ScaleNoteBlock
+                    title={block.title}
+                    tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
+                    embedded
+                  >
+                    {block.linkageCounsel ? (
+                      <EgogramLinkageCounselList
+                        selfId={block.linkageCounsel.selfId}
+                        items={block.linkageCounsel.items}
+                        recommendedOrder={block.linkageCounsel.recommendedOrder}
+                      />
+                    ) : (
+                      block.lines.map((line) => (
+                        <ScaleNoteLine key={line}>
+                          <RichEgogramText text={line} />
+                        </ScaleNoteLine>
+                      ))
+                    )}
+                  </ScaleNoteBlock>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
       </div>
       </ReportInsightBlock>

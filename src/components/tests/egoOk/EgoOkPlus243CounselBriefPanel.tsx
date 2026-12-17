@@ -18,7 +18,10 @@ import {
   PLUS243_RECOMMENDED_STAGE_MIN,
 } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
-import { ScaleGraphSideCard } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
+import {
+  EgoOkScaleOrdinalBadge,
+  ScaleGraphSideCard,
+} from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { buildEgogramPolarityCounselTopics } from '@/lib/egoOkEgogramPolarity';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 
@@ -258,22 +261,14 @@ function TopicCard({
   priority?: boolean;
 }) {
   const priority = priorityOverride ?? counselTopicIsPriority(topic);
-  const numberClass = priority
-    ? 'bg-rose-500/20 text-rose-50 ring-rose-400/35'
-    : 'bg-white/10 text-slate-100 ring-white/15';
+  const badgeTone = priority ? 'priority' : 'neutral';
   const rowClass = priority ? 'bg-rose-950/15' : '';
 
   return (
     <li
-      className={`flex flex-col gap-2 border-t border-white/10 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-4 sm:px-4 ${rowClass}`}
+      className={`flex items-start gap-2.5 border-t border-white/10 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4 ${rowClass}`}
     >
-      <div className="flex min-w-[5.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-        <span
-          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${numberClass}`}
-        >
-          {index + 1}
-        </span>
-      </div>
+      <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-slate-100 sm:text-base">
           <Plus243CounselTopicText variant="title" text={topic.title} />

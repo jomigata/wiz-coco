@@ -75,7 +75,6 @@ import EgoOkReportScaleBreakdownSection, {
   EgoOkScaleResultCharts,
   SCALE_COPY_TEXT,
   ScaleGraphSideCard,
-  EgoOkScaleOrdinalBadge,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
 import EgoOkReportTraitOverviewSection from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
@@ -1677,21 +1676,18 @@ export default function EgoOkCounselorReport({
               </p>
             }
           >
-            <div className="mx-auto flex w-full max-w-[753px] items-start gap-2.5 sm:gap-3">
-              <EgoOkScaleOrdinalBadge n={index + 1} />
-              <div className="min-w-0 flex-1 space-y-4">
-                <ReportInsightBlock tone="indigo" compact>
-                  <InterpretationArticles
-                    sectionOrder={[tab.key]}
-                    sections={plus243Sections.sections}
-                    sectionLabels={plus243Sections.sectionLabels}
-                    egogram={report.egogram}
-                    pattern243Plus={report.pattern243Plus}
-                    layout="scale-blocks"
-                  />
-                </ReportInsightBlock>
-                <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} />
-              </div>
+            <div className="mx-auto w-full max-w-[753px] space-y-4">
+              <ReportInsightBlock tone="indigo" compact>
+                <InterpretationArticles
+                  sectionOrder={[tab.key]}
+                  sections={plus243Sections.sections}
+                  sectionLabels={plus243Sections.sectionLabels}
+                  egogram={report.egogram}
+                  pattern243Plus={report.pattern243Plus}
+                  layout="scale-blocks"
+                />
+              </ReportInsightBlock>
+              <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} />
             </div>
           </SectionCard>
         ),
