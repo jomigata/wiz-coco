@@ -36,7 +36,7 @@ const SCALE_POLE_HINT: Record<EgoScaleId, { positive: string; negative: string }
   },
   NP: {
     positive: '돌봄·격려·공감 NP',
-    negative: '과보호·희생·거절 guilt NP',
+    negative: '과보호·희생·거절 죄책감 NP',
   },
   A: {
     positive: '사실·분석·중재 A',
