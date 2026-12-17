@@ -5,6 +5,7 @@ import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRic
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   EgoOkScaleOrdinalBadge,
   SCALE_COPY_TEXT,
@@ -113,7 +114,7 @@ function EgoPolarityAnalysisRow({
             </>
           ) : (
             <p className={`mt-1.5 ${bodyLead}`}>
-              {cautionLines[0]}
+              <Plus243KeyText text={cautionLines[0]} />
             </p>
           )}
         </div>

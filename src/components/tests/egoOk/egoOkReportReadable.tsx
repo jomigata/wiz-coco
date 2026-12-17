@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
 /** 본문 줄간 — compact도 snug 대신 최소 1.55 */
 export const EGO_OK_REPORT_READABLE_LEADING = 'leading-[1.65]';
@@ -48,7 +49,9 @@ export function EgoOkReportReadableLines({
             aria-hidden
             className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${compact ? 'mt-[0.55rem]' : 'mt-[0.65rem]'}`}
           />
-          <span className="min-w-0 flex-1">{line}</span>
+          <span className="min-w-0 flex-1">
+            <Plus243KeyText text={line} />
+          </span>
         </li>
       ))}
     </ul>

@@ -10,6 +10,8 @@
  * 6. 상담 주의 구: 주의·개입, 주의·비판 (문장 내 고정 표현만)
  *
  * 강조하지 않음: 일반 어휘(돌봄, 에너지, 협조, 확인, 활용 등), 구두점만 있는 토큰
+ *
+ * 문장당 최대 2개만 색 적용: `egoOkReportAccentRender.tsx`
  */
 
 import type { EgoScaleId } from '@/lib/egoOkScoring';
@@ -76,6 +78,22 @@ export function egoOkReportAccentEgogramToken(token: string): string | undefined
     return EGO_OK_REPORT_ACCENT.stage;
   }
   if (token === '주의·개입' || token === '주의·비판') return EGO_OK_REPORT_ACCENT.band.caution;
+  if (token === '긍정·부정') return EGO_OK_REPORT_ACCENT.positive;
+  if (token === '비판·통제' || token === '비판·제약') return EGO_OK_REPORT_ACCENT.negative;
+  if (token === '돌봄·격려' || token === '배려·돌봄') return EGO_OK_REPORT_ACCENT.positive;
+  if (token === '위축·반발') return EGO_OK_REPORT_ACCENT.band.caution;
+  if (token === '강점 활용' || token === '강점') return EGO_OK_REPORT_ACCENT.band.ok;
+  if (token === '권장' || token === '부족' || token === '과잉' || token === '매우 낮음') {
+    return egoOkReportAccentPlus243Band(token);
+  }
+  if (token === '주의') return EGO_OK_REPORT_ACCENT.band.caution;
+  return undefined;
+}
+
+function egoOkReportAccentPlus243Band(token: string): string | undefined {
+  if (token === '권장' || token === '유지') return EGO_OK_REPORT_ACCENT.band.ok;
+  if (token === '부족' || token === '매우 낮음') return EGO_OK_REPORT_ACCENT.band.mild;
+  if (token === '과잉' || token === '주의' || token === '급선무') return EGO_OK_REPORT_ACCENT.band.alert;
   return undefined;
 }
 

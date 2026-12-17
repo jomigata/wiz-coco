@@ -27,6 +27,7 @@ import {
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
 const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -116,7 +117,9 @@ function InnerMindAnalysisRow({
         >
           <div>
             <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
-            <p className={`mt-1.5 ${bodyLead}`}>{row.summary}</p>
+            <p className={`mt-1.5 ${bodyLead}`}>
+              <Plus243KeyText text={row.summary} />
+            </p>
           </div>
           {needsCare ? (
             <>
@@ -130,7 +133,9 @@ function InnerMindAnalysisRow({
               </div>
             </>
           ) : (
-            <p className={`mt-1.5 ${bodyLead}`}>{row.counselPoints[0]}</p>
+            <p className={`mt-1.5 ${bodyLead}`}>
+              <Plus243KeyText text={row.counselPoints[0]} />
+            </p>
           )}
         </div>
       </div>

@@ -36,6 +36,7 @@ import {
   EGO_OK_REPORT_READABLE_LEADING_COMPACT,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { egoOkReportAccentEgogramToken } from '@/components/tests/egoOk/egoOkReportTextAccent';
+import { renderReportTextWithAccentCap } from '@/components/tests/egoOk/egoOkReportAccentRender';
 
 const BAR_OK_POS = '#fdba74';
 const BAR_OK_NEG = '#f87171';
@@ -681,19 +682,9 @@ function softTone(token: string): string | undefined {
 
 function RichEgogramTextTokens({ text }: { text: string }) {
   if (!text) return null;
-  const parts = text.split(EGO_SOFT_TOKEN);
   return (
     <>
-      {parts.map((part, index) => {
-        const color = softTone(part);
-        return color ? (
-          <span key={`${index}-${part}`} className="font-medium" style={{ color }}>
-            {part}
-          </span>
-        ) : (
-          <span key={`${index}-${part}`}>{part}</span>
-        );
-      })}
+      {renderReportTextWithAccentCap(text, EGO_SOFT_TOKEN, softTone, { keyPrefix: 'e' })}
     </>
   );
 }

@@ -20,6 +20,7 @@ import {
   EGO_OK_REPORT_ACCENT,
   plus243KeyAccentPaletteDark,
 } from '@/components/tests/egoOk/egoOkReportTextAccent';
+import { renderReportTextWithAccentCap } from '@/components/tests/egoOk/egoOkReportAccentRender';
 
 function exponentHeavyStyle(
   color: string,
@@ -445,18 +446,10 @@ export function Plus243KeyText({
   onLight?: boolean;
 }) {
   const palette = onLight ? PLUS243_KEY_TONE_LIGHT : PLUS243_KEY_TONE_DARK;
-  const parts = text.split(PLUS243_KEY_TOKEN);
   return (
     <>
-      {parts.map((part, index) => {
-        const color = plus243KeyTone(part, palette);
-        return color ? (
-          <span key={`${index}-${part}`} className="font-medium" style={{ color }}>
-            {part}
-          </span>
-        ) : (
-          <span key={`${index}-${part}`}>{part}</span>
-        );
+      {renderReportTextWithAccentCap(text, PLUS243_KEY_TOKEN, (token) => plus243KeyTone(token, palette), {
+        keyPrefix: 'k',
       })}
     </>
   );
@@ -506,25 +499,14 @@ function renderTopicSpans(
   tone: (token: string) => string | undefined,
   quoteClass?: string,
 ) {
-  const parts = text.split(tokenRe);
-  return parts.map((part, index) => {
-    if (!part) return null;
-    if (quoteClass && part.startsWith('「')) {
-      return (
-        <span key={`${index}-q`} className={quoteClass}>
-          {part}
-        </span>
-      );
-    }
-    const color = tone(part);
-    return color ? (
-      <span key={`${index}-${part}`} className="font-medium" style={{ color }}>
-        {part}
+  if (quoteClass && text.startsWith('「')) {
+    return (
+      <span className={quoteClass}>
+        {renderReportTextWithAccentCap(text, tokenRe, tone, { keyPrefix: 'tq' })}
       </span>
-    ) : (
-      <span key={`${index}-${part}`}>{part}</span>
     );
-  });
+  }
+  return renderReportTextWithAccentCap(text, tokenRe, tone, { keyPrefix: 't' });
 }
 
 export function Plus243CounselTopicText({
