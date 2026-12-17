@@ -150,9 +150,6 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
           <div className="grid gap-5">
             <section className="space-y-3">
               <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>자아별 부정성 분석</p>
-              <p className={`text-slate-400 ${SCALE_COPY_TEXT}`}>
-                CP → NP → A → FC → AC 순으로 긍정 기능·주의·대책을 정리했습니다.
-              </p>
               <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
                 {rows.map((row, index) => (
                   <EgoPolarityAnalysisRow key={row.id} row={row} index={index} />
