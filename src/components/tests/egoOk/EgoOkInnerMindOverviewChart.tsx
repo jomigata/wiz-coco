@@ -3,6 +3,7 @@
 import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
 import {
   INNER_MIND_GAP_BAR_VISUAL_SCALE,
+  OVERVIEW_BAR_CHART_ROW_CLASS,
   OverviewBarPlot,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
@@ -23,44 +24,48 @@ function gapBarClass(band: InnerMindAnalysisRow['band']): string {
   return 'bg-rose-500';
 }
 
+/** 막대 트랙 바로 아래 — 차트 카드(#cfd6e3)·트랙(#e7ebf2) 톤 */
 function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
   const tiers = buildInnerMindGapRankTiers(rows);
+  const chainLabel = tiers.map((t) => t.rows.map((r) => r.egoShort).join(' = ')).join(' > ');
   return (
-    <div
-      className="mt-2.5 rounded-lg border border-slate-500/20 bg-white/45 px-2.5 py-2 ring-1 ring-inset ring-white/60"
-      aria-label={`적용% 크기 순 ${tiers
-        .map((t) => t.rows.map((r) => r.egoShort).join(' = '))
-        .join(' > ')}`}
-    >
-      <p className="text-center text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500/90">
-        적용% 크기 순
-      </p>
-      <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-center leading-none">
-        {tiers.map((tier, tierIndex) => (
-          <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center">
-            {tierIndex > 0 ? (
-              <span className="px-1 font-light text-slate-400/90" aria-hidden>
-                ›
-              </span>
-            ) : null}
-            {tier.rows.map((row, rowIndex) => (
-              <span key={row.egoId} className="inline-flex items-center">
-                {rowIndex > 0 ? (
-                  <span className="px-0.5 text-[10px] font-medium text-slate-400" aria-hidden>
-                    =
-                  </span>
-                ) : null}
-                <span
-                  className="font-mono text-[11px] font-bold tracking-[0.06em]"
-                  style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.egoId] }}
-                >
-                  {row.egoShort}
+    <div className={`${OVERVIEW_BAR_CHART_ROW_CLASS} mt-0.5`}>
+      <span aria-hidden />
+      <div
+        className="rounded-md border border-slate-500/25 bg-[#e7ebf2] px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+        aria-label={`적용% 크기 순 ${chainLabel}`}
+      >
+        <p className="text-center text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-600/90">
+          적용% 크기 순
+        </p>
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-x-0.5 gap-y-0.5 text-center leading-none">
+          {tiers.map((tier, tierIndex) => (
+            <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center">
+              {tierIndex > 0 ? (
+                <span className="px-0.5 text-[10px] font-normal text-slate-500/80" aria-hidden>
+                  ›
                 </span>
-              </span>
-            ))}
-          </span>
-        ))}
-      </p>
+              ) : null}
+              {tier.rows.map((row, rowIndex) => (
+                <span key={row.egoId} className="inline-flex items-center">
+                  {rowIndex > 0 ? (
+                    <span className="px-0.5 text-[10px] font-medium text-slate-500/70" aria-hidden>
+                      =
+                    </span>
+                  ) : null}
+                  <span
+                    className="font-mono text-[11px] font-bold tracking-[0.06em]"
+                    style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.egoId] }}
+                  >
+                    {row.egoShort}
+                  </span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </p>
+      </div>
+      <span aria-hidden />
     </div>
   );
 }
@@ -117,7 +122,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
           ))}
         </OverviewBarPlot>
         <InnerMindGapRankStrip rows={rows} />
-        <p className="mt-3 flex flex-nowrap items-center justify-center gap-x-1 text-center text-[9px] font-medium leading-snug">
+        <p className="mt-2.5 flex flex-nowrap items-center justify-center gap-x-1 text-center text-[9px] font-medium leading-snug">
           <span className="inline-flex items-center gap-1 text-emerald-800">
             <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
             {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하
