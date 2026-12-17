@@ -276,13 +276,16 @@ export function polarityRowCounselSnippet(row: EgogramPolarityRow): string {
   return tierLine ?? row.remedies[0] ?? '';
 }
 
-const POLARITY_TOPIC_SCALE_NAME: Record<EgoScaleId, string> = {
-  CP: '규칙·책임(CP)',
-  NP: '돌봄·격려(NP)',
-  A: '생각·판단(A)',
-  FC: '표현·즐거움(FC)',
-  AC: '배려·맞춤(AC)',
+const POLARITY_TOPIC_TRAIT_SHORT: Record<EgoScaleId, string> = {
+  CP: '규칙·책임',
+  NP: '돌봄·격려',
+  A: '생각·판단',
+  FC: '표현·즐거움',
+  AC: '배려·맞춤',
 };
+
+/** 종합 해석 상담 주제 — 부정 % 이 값 이상만 카드 표시 */
+export const POLARITY_COUNSEL_TOPIC_MIN_NEGATIVE_PCT = 56;
 
 const BAND_TOPIC_SHORT: Record<EgogramNegativeBand, string> = {
   within40: '권장',
@@ -305,17 +308,19 @@ export type EgogramPolarityCounselTopic = {
 export function buildEgogramPolarityCounselTopics(
   egogram: EgoOkScaleScore[],
 ): EgogramPolarityCounselTopic[] {
-  return buildEgogramPolarityCounselFocusRows(egogram).map((row) => {
-    const caution = polarityRowCounselSnippet(row);
-    const remedy = row.remedies[0] ?? '';
-    return {
-      title: `${POLARITY_TOPIC_SCALE_NAME[row.id]} 부정성 주의`,
-      label: `${row.id} 부정 ${row.negativePct}% · ${BAND_TOPIC_SHORT[row.band]}`,
-      evidence: caution,
-      counsel: remedy,
-      priority: NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 3,
-    };
-  });
+  return buildEgogramPolarityCounselFocusRows(egogram)
+    .filter((row) => row.negativePct >= POLARITY_COUNSEL_TOPIC_MIN_NEGATIVE_PCT)
+    .map((row) => {
+      const caution = polarityRowCounselSnippet(row);
+      const remedy = row.remedies[0] ?? '';
+      return {
+        title: `부정성(${row.id}) 주의 - ${POLARITY_TOPIC_TRAIT_SHORT[row.id]}`,
+        label: `${row.id} 부정 ${row.negativePct}% · ${BAND_TOPIC_SHORT[row.band]}`,
+        evidence: caution,
+        counsel: remedy,
+        priority: true,
+      };
+    });
 }
 
 export function buildEgogramPolarityOverviewSummary(egogram: EgoOkScaleScore[]): string {
