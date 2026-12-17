@@ -18,15 +18,6 @@ import {
 } from '@/lib/egoOkEgogramPolarity';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 
-function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
-  return (
-    <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>
-      <span className="mr-2 tabular-nums text-sky-300">{no}</span>
-      {ko}
-    </p>
-  );
-}
-
 const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
   '해석 기준': 'text-violet-300',
@@ -61,17 +52,15 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
 
   return (
     <li
-      className={`flex flex-col gap-2 border-t border-white/10 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-4 sm:px-4 ${
+      className={`flex items-start gap-2.5 border-t border-white/10 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4 ${
         priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
       }`}
     >
-      <div className="flex min-w-[5.5rem] shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
-        <span
-          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${numberClass}`}
-        >
-          {index + 1}
-        </span>
-      </div>
+      <span
+        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${numberClass}`}
+      >
+        {index + 1}
+      </span>
       <div className="min-w-0 flex-1 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
         <p className="text-sm font-semibold text-slate-100 sm:text-base">
           {row.id}
@@ -167,7 +156,7 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
         <ReportInsightBlock tone="sky" className="overflow-hidden">
           <div className="grid gap-5">
             <section className="space-y-3">
-              <PosterSectionTitle no="01" ko="자아별 부정성 분석" />
+              <p className={`mb-2 font-semibold text-slate-100 ${SCALE_COPY_TEXT}`}>자아별 부정성 분석</p>
               <p className={`text-slate-400 ${SCALE_COPY_TEXT}`}>
                 CP → NP → A → FC → AC 순으로 긍정 기능·주의·대책을 정리했습니다.
               </p>
