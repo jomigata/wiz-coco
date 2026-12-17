@@ -119,10 +119,10 @@ export default function EgoOkCounselorReportTabShell({
         className={`fixed inset-x-0 ${fixedTopClass} z-50 ${EGO_OK_REPORT_TAB_BAR}`}
         aria-label="검사 결과 섹션"
       >
-        <div className="relative mx-auto w-full max-w-[min(100%,112rem)] px-3 py-2.5 sm:px-4">
+        <div className="relative mx-auto w-full max-w-[min(100%,112rem)] px-2 py-1.5 sm:px-3">
           <div
             ref={tabScrollRef}
-            className="flex items-stretch gap-2 overflow-x-auto sm:gap-2 [scrollbar-width:thin]"
+            className="flex items-stretch gap-1 overflow-x-auto [scrollbar-width:thin]"
           >
             {tabs.map((tab) => {
             const isActive = tab.id === activeId;
@@ -140,10 +140,10 @@ export default function EgoOkCounselorReportTabShell({
                 onMouseEnter={() => onTabEnter(tab.id)}
                 aria-current={isActive ? 'true' : undefined}
                 title={tab.description ?? tab.label}
-                className={`group relative min-h-[2.75rem] shrink-0 rounded-[0.65rem] px-3 py-2 text-left transition-[border-color,background,box-shadow,color] duration-200 ease-out sm:min-w-[7.25rem] sm:flex-1 sm:px-3.5 ${shell}`}
+                className={`group relative min-h-[2.125rem] w-max max-w-[11rem] shrink-0 rounded-md px-2 py-1 text-left transition-[border-color,background,box-shadow,color] duration-200 ease-out sm:max-w-none sm:px-2.5 sm:py-1.5 ${shell}`}
               >
                 <span
-                  className={`block truncate text-[13px] font-bold leading-snug sm:text-sm ${
+                  className={`block whitespace-nowrap text-[11px] font-bold leading-tight sm:text-xs ${
                     isActive ? 'text-white' : isPreview ? 'text-white/95' : 'text-slate-500 group-hover:text-slate-300'
                   }`}
                 >
