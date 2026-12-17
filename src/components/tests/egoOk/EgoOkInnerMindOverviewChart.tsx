@@ -33,7 +33,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         >
           ◈
         </span>
-        <span>겉·속 차이</span>
+        <span>겉·속마음 차이</span>
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
       <div className="pt-3">
