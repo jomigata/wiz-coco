@@ -381,15 +381,21 @@ function consolidatePlus243ScaleNotes(
   };
 }
 
-function Plus243PatternUnderChart({ plus }: { plus: Pattern243Plus }) {
+function Plus243PatternUnderChart({ plus, compact = false }: { plus: Pattern243Plus; compact?: boolean }) {
   return (
     <Pattern243PlusCode
       plus={plus}
-      className="text-lg font-semibold tracking-wide text-white"
-      letterClassName="!text-lg font-semibold leading-none"
+      className={
+        compact
+          ? 'text-base font-semibold tracking-wide text-white'
+          : 'text-lg font-semibold tracking-wide text-white'
+      }
+      letterClassName={
+        compact ? '!text-base font-semibold leading-none' : '!text-lg font-semibold leading-none'
+      }
       colorLetterByStage
       exponentOnDarkPanel
-      exponentSize="md"
+      exponentSize={compact ? 'sm' : 'md'}
     />
   );
 }
@@ -404,16 +410,20 @@ function plus243ScaleBandShortLabel(stage: Plus243Stage): string {
 function Plus243ScaleStageBadge({
   scaleId,
   egogram,
+  compact = false,
 }: {
   scaleId: EgoScaleId;
   egogram: EgoOkScaleScore[];
+  compact?: boolean;
 }) {
   const scale = egogram.find((s) => s.id === scaleId);
   if (!scale) return null;
   const stage = rawScoreToPlus243Tier(scale.raw).stage;
   const badgeText = `${scaleId} ${stage}단계 · ${plus243ScaleBandShortLabel(stage)}`;
   return (
-    <p className="text-xs font-semibold leading-snug tracking-wide text-slate-100 sm:text-sm">
+    <p
+      className={`text-xs font-semibold leading-snug tracking-wide text-slate-100 ${compact ? '' : 'sm:text-sm'}`}
+    >
       <Plus243KeyText text={badgeText} />
     </p>
   );
@@ -440,7 +450,7 @@ function Plus243ScaleSideBlocks({
   const hasStatus = Boolean(status.trim());
   const hasTraits = Boolean(traits.trim());
   if (!hasStatus && !hasTraits) return null;
-  const stageBadge = <Plus243ScaleStageBadge scaleId={scaleId} egogram={egogram} />;
+  const stageBadge = <Plus243ScaleStageBadge scaleId={scaleId} egogram={egogram} compact={compact} />;
   return (
     <div className={`flex min-w-0 w-full flex-1 flex-col ${compact ? 'gap-2' : 'gap-2.5'}`}>
       {hasStatus ? (
@@ -517,9 +527,13 @@ function InterpretationArticles({
         const noteGroups = groupPlus243Notes(key, details.length ? details : lines);
         const chartColumn =
           egogram ? (
-            <div className="flex w-[16.75rem] max-w-full shrink-0 flex-col items-center gap-2">
+            <div
+              className={`flex w-[16.75rem] max-w-full shrink-0 flex-col items-center ${compact ? 'gap-1.5' : 'gap-2'}`}
+            >
               <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform={key === '6'} />
-              {pattern243Plus ? <Plus243PatternUnderChart plus={pattern243Plus} /> : null}
+              {pattern243Plus ? (
+                <Plus243PatternUnderChart plus={pattern243Plus} compact={compact && layout === 'scale-blocks'} />
+              ) : null}
             </div>
           ) : null;
         if (layout === 'scale-blocks' && scaleId && egogram) {

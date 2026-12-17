@@ -408,8 +408,13 @@ export const SCALE_SIDE_CARD_BODY =
 /** 요약 포스터 블록 제목 (특성·상담 포인트 등) */
 export const SCALE_BLOCK_TITLE = 'text-sm font-semibold leading-snug sm:text-base';
 
+/** 종합 해석(3번)·4~8 탭 압축 */
+export const SCALE_BLOCK_TITLE_COMPACT = 'text-sm font-semibold leading-snug';
+
 /** 요약 포스터 본문 줄 */
 export const SCALE_BLOCK_BODY = 'text-sm leading-relaxed text-slate-300 sm:text-[15px]';
+
+export const SCALE_BLOCK_BODY_COMPACT = 'text-sm leading-snug text-slate-300';
 
 /** @deprecated 그래프 우측은 SCALE_SIDE_CARD_LABEL 사용 */
 export const SCALE_SUBSECTION_TITLE = `font-semibold ${SCALE_COPY_TEXT} text-slate-300`;
@@ -486,27 +491,35 @@ function ScaleNoteBlock({
   title,
   tone = 'general',
   embedded = false,
+  compact = false,
   children,
 }: {
   title: string;
   tone?: keyof typeof SCALE_NOTE_TONE;
   /** 번호 목록 안 — 바깥 카드 테두리 생략 */
   embedded?: boolean;
+  compact?: boolean;
   children: ReactNode;
 }) {
+  const titleClass = compact ? SCALE_BLOCK_TITLE_COMPACT : SCALE_BLOCK_TITLE;
+  const bodyClass = compact ? SCALE_BLOCK_BODY_COMPACT : SCALE_BLOCK_BODY;
   const shell = embedded
     ? 'min-w-0'
-    : 'min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5';
+    : compact
+      ? 'min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-2.5 py-2'
+      : 'min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5';
   return (
     <section className={shell}>
-      <h4 className={`${SCALE_BLOCK_TITLE} ${SCALE_NOTE_TONE[tone]}`}>
+      <h4 className={`${titleClass} ${SCALE_NOTE_TONE[tone]}`}>
         <RichEgogramText text={title} />
       </h4>
       <div
         className={
           embedded
-            ? `mt-2 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 ${SCALE_BLOCK_BODY}`
-            : `mt-2 space-y-2 ${SCALE_BLOCK_BODY}`
+            ? compact
+              ? `mt-1.5 space-y-1.5 rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 ${bodyClass}`
+              : `mt-2 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 ${bodyClass}`
+            : `mt-2 space-y-2 ${bodyClass}`
         }
       >
         {children}
@@ -515,10 +528,14 @@ function ScaleNoteBlock({
   );
 }
 
-function ScaleNoteLine({ children }: { children: ReactNode }) {
+function ScaleNoteLine({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
+  const bodyClass = compact ? SCALE_BLOCK_BODY_COMPACT : SCALE_BLOCK_BODY;
   return (
-    <div className={`flex gap-2 text-slate-200 ${SCALE_BLOCK_BODY}`}>
-      <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
+    <div className={`flex gap-1.5 text-slate-200 ${bodyClass}`}>
+      <span
+        aria-hidden
+        className={`h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80 ${compact ? 'mt-[0.35rem]' : 'mt-[0.55rem]'}`}
+      />
       <span>{children}</span>
     </div>
   );
@@ -527,14 +544,26 @@ function ScaleNoteLine({ children }: { children: ReactNode }) {
 function EgogramLinkageRecommendedOrder({
   selfId,
   steps,
+  compact = false,
 }: {
   selfId: EgoScaleId;
   steps: EgogramLinkageCounselOrderStep[];
+  compact?: boolean;
 }) {
   if (steps.length === 0) return null;
   return (
-    <section className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/25 px-3 py-2">
-      <p className="text-xs font-normal leading-relaxed text-slate-300 sm:text-sm">
+    <section
+      className={`rounded-xl border border-amber-500/30 bg-amber-950/25 ${
+        compact ? 'mt-2 px-2.5 py-1.5' : 'mt-4 px-3 py-2'
+      }`}
+    >
+      <p
+        className={
+          compact
+            ? 'text-xs font-normal leading-snug text-slate-300'
+            : 'text-xs font-normal leading-relaxed text-slate-300 sm:text-sm'
+        }
+      >
         <span className="text-amber-200/90">추천 상담 순서</span>
         <span className="mx-2 text-slate-500" aria-hidden>
           |
@@ -568,7 +597,15 @@ const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
   AC: '#c4b5fd',
 };
 
-function LinkagePeerPairTitle({ selfId, peerId }: { selfId: EgoScaleId; peerId: EgoScaleId }) {
+function LinkagePeerPairTitle({
+  selfId,
+  peerId,
+  compact = false,
+}: {
+  selfId: EgoScaleId;
+  peerId: EgoScaleId;
+  compact?: boolean;
+}) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0 leading-snug">
       <span className={`${SCALE_SIDE_CARD_LABEL} text-slate-400`}>{selfId}</span>
@@ -576,7 +613,7 @@ function LinkagePeerPairTitle({ selfId, peerId }: { selfId: EgoScaleId; peerId: 
         ↔
       </span>
       <span
-        className="text-sm font-bold tracking-wide sm:text-base"
+        className={compact ? 'text-sm font-bold tracking-wide' : 'text-sm font-bold tracking-wide sm:text-base'}
         style={{ color: LINKAGE_PEER_SCALE_COLOR[peerId] }}
       >
         {peerId}
@@ -589,26 +626,32 @@ function EgogramLinkageCounselList({
   selfId,
   items,
   recommendedOrder,
+  compact = false,
 }: {
   selfId: EgoScaleId;
   items: EgogramLinkageCounselItem[];
   recommendedOrder: EgogramLinkageCounselOrderStep[];
+  compact?: boolean;
 }) {
   return (
-    <div className="space-y-3">
+    <div className={compact ? 'space-y-2' : 'space-y-3'}>
       {items.map((item) => (
         <div
           key={item.peerId}
-          className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
+          className={
+            compact
+              ? 'rounded-lg border border-white/10 bg-black/20 px-2.5 py-2'
+              : 'rounded-lg border border-white/10 bg-black/20 px-3 py-2.5'
+          }
         >
-          <LinkagePeerPairTitle selfId={selfId} peerId={item.peerId} />
-          <ScaleNoteLine>
+          <LinkagePeerPairTitle compact={compact} selfId={selfId} peerId={item.peerId} />
+          <ScaleNoteLine compact={compact}>
             <span>
               <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
               <RichEgogramText text={item.impact} />
             </span>
           </ScaleNoteLine>
-          <ScaleNoteLine>
+          <ScaleNoteLine compact={compact}>
             <span>
               <span className={`${SCALE_SIDE_CARD_LABEL} text-amber-200/90`}>조언 </span>
               <RichEgogramText text={item.counsel} />
@@ -616,7 +659,7 @@ function EgogramLinkageCounselList({
           </ScaleNoteLine>
         </div>
       ))}
-      <EgogramLinkageRecommendedOrder selfId={selfId} steps={recommendedOrder} />
+      <EgogramLinkageRecommendedOrder compact={compact} selfId={selfId} steps={recommendedOrder} />
     </div>
   );
 }
@@ -958,16 +1001,18 @@ export function EgoOkScalePoster({
                     title={block.title}
                     tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
                     embedded
+                    compact={compact}
                   >
                     {block.linkageCounsel ? (
                       <EgogramLinkageCounselList
+                        compact={compact}
                         selfId={block.linkageCounsel.selfId}
                         items={block.linkageCounsel.items}
                         recommendedOrder={block.linkageCounsel.recommendedOrder}
                       />
                     ) : (
                       block.lines.map((line) => (
-                        <ScaleNoteLine key={line}>
+                        <ScaleNoteLine key={line} compact={compact}>
                           <RichEgogramText text={line} />
                         </ScaleNoteLine>
                       ))
