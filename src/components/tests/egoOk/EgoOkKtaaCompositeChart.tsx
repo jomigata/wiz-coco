@@ -114,6 +114,8 @@ type KtaaChartTheme = {
   grid: string;
   axisTick: string;
   axisLine: string;
+  /** 막대 플롯 바깥 사각(상·하 라벨 사이) */
+  plotOutline: string;
   frame: string;
   egoNeg: string;
   egoPos: string;
@@ -163,6 +165,7 @@ const KTAA_THEME_LIGHT: KtaaChartTheme = {
   grid: '#e2e8f0',
   axisTick: '#475569',
   axisLine: '#94a3b8',
+  plotOutline: 'rgb(71 85 105 / 0.55)',
   frame: '#64748b',
   egoNeg: EGO_NEG_COLOR,
   egoPos: EGO_POS_COLOR,
@@ -219,6 +222,7 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   grid: 'rgb(255 255 255 / 0.08)',
   axisTick: '#e2e8f0',
   axisLine: 'rgb(148 163 184 / 0.45)',
+  plotOutline: 'rgb(255 255 255 / 0.55)',
   frame: 'rgb(129 140 248 / 0.35)',
   egoNeg: EGO_NEG_COLOR,
   egoPos: EGO_POS_COLOR,
@@ -382,8 +386,8 @@ const TRAIT_LABEL_PLOT_GAP_PX = 3;
 const TRAIT_LABEL_PLOT_GAP_TOP = { paddingBottom: TRAIT_LABEL_PLOT_GAP_PX };
 const TRAIT_LABEL_PLOT_GAP_BOTTOM = { paddingTop: TRAIT_LABEL_PLOT_GAP_PX };
 const BOTTOM_TRAIT_TO_CODE_GAP = 'pt-1.5';
-/** 상단 척도명 — 외곽 사각 테두리에 맞춤 */
-const TOP_TRAIT_LABEL_OUTER_GAP = 'pt-2';
+/** 상단 척도명 위 여백 — 외곽 테두리와 라벨 사이 */
+const TOP_TRAIT_LABEL_OUTER_GAP = 'pt-4';
 
 type KtaaPlotBox = { left: number; top: number; width: number; height: number };
 
@@ -544,6 +548,16 @@ function createKtaaPlotBackground(displayGender: EgoOkGender, theme: KtaaChartTh
           />
         ))}
         </g>
+        <rect
+          x={left}
+          y={top}
+          width={width}
+          height={height}
+          fill="none"
+          stroke={theme.plotOutline}
+          strokeWidth={1.5}
+          pointerEvents="none"
+        />
       </g>
     );
   };
