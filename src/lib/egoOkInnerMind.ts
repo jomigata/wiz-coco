@@ -68,6 +68,24 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
   },
 ];
 
+/** 그래프·표의 +/− 기호 뜻 — 해석 기준 카드 */
+export const INNER_MIND_SIGN_LEGEND: readonly {
+  sign: '+' | '−';
+  headline: string;
+  detail: string;
+}[] = [
+  {
+    sign: '+',
+    headline: '속마음이 더 큼',
+    detail: '오케이(속) 점수가 이고그램(겉)보다 높을 때 붙는 표시입니다.',
+  },
+  {
+    sign: '−',
+    headline: '겉모습이 더 큼',
+    detail: '이고그램(겉) 점수가 오케이(속)보다 높을 때 붙는 표시입니다.',
+  },
+];
+
 /**
  * 차이 % 표기 — 속(오케이)이 크면 +, 겉(이고)이 크면 − (gapPct는 크기만)
  */

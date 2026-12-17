@@ -18,12 +18,14 @@ import {
   innerMindBandTone,
   INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
+  INNER_MIND_SIGN_LEGEND,
   type InnerMindAnalysisRow,
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
 import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
+  EgoOkReportAccentBody,
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
@@ -34,6 +36,38 @@ const HERO_CARD_TITLE: Record<string, string> = {
   '해석 기준': 'text-violet-300',
   '주의 포인트': 'text-rose-300',
 };
+
+function InnerMindSignLegend({ compact }: { compact?: boolean }) {
+  const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  const gap = compact ? 'space-y-2' : 'space-y-2.5';
+  return (
+    <ul className={`${gap} ${body} m-0 list-none p-0`}>
+      {INNER_MIND_SIGN_LEGEND.map((row) => {
+        const isPlus = row.sign === '+';
+        const signClass = isPlus
+          ? 'bg-fuchsia-500/15 text-fuchsia-200 ring-fuchsia-400/25'
+          : 'bg-sky-500/15 text-sky-200 ring-sky-400/25';
+        const headlineClass = isPlus ? 'text-fuchsia-100' : 'text-sky-100';
+        return (
+          <li key={row.sign} className="flex gap-2.5">
+            <span
+              aria-hidden
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${signClass}`}
+            >
+              {row.sign}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className={`m-0 text-sm font-semibold leading-snug ${headlineClass}`}>{row.headline}</p>
+              <p className={`m-0 mt-0.5 ${compact ? 'text-xs leading-[1.45]' : 'text-[13px] leading-[1.5]'} text-slate-200`}>
+                <EgoOkReportAccentBody text={row.detail} compact={compact} />
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function InnerMindHeroCard({
   title,
@@ -173,22 +207,15 @@ export default function EgoOkInnerMindPanel({
             <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
               <InnerMindHeroCard compact={compactTab} title="한눈 요약">
                 <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                  <Plus243KeyText text={overview} />
+                  {overview}
                 </p>
               </InnerMindHeroCard>
               <InnerMindHeroCard compact={compactTab} title="해석 기준">
-                <p className={`text-[11px] leading-snug ${compactTab ? 'mb-1' : 'mb-2 sm:text-xs'}`}>
-                  <span className="font-bold text-fuchsia-200">+</span>
-                  <span className="text-fuchsia-200/90"> 속 에너지</span>
-                  <span className="text-slate-500">(</span>
-                  <span className="font-semibold text-fuchsia-300">오케이</span>
-                  <span className="text-slate-400">)가 더 큼</span>
-                  <span className="text-slate-500"> · </span>
-                  <span className="font-bold text-sky-200">−</span>
-                  <span className="text-sky-200/90"> 겉 에너지</span>
-                  <span className="text-slate-500">(</span>
-                  <span className="font-semibold text-sky-300">이고</span>
-                  <span className="text-slate-400">)가 더 큼</span>
+                <InnerMindSignLegend compact={compactTab} />
+                <p
+                  className={`${compactTab ? 'mb-1 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-xs font-semibold text-violet-200/90 sm:text-[13px]`}
+                >
+                  차이 크기(%) 구간
                 </p>
                 <ul className={`text-xs leading-snug ${compactTab ? 'space-y-1' : 'space-y-1.5 sm:text-[13px]'}`}>
                   {INNER_MIND_GAP_PCT_RULES.map((rule) => (
@@ -200,9 +227,7 @@ export default function EgoOkInnerMindPanel({
                       <span className="shrink-0 text-slate-500" aria-hidden>
                         ·
                       </span>
-                      <span className="min-w-0">
-                        <Plus243KeyText text={rule.counselHint} />
-                      </span>
+                      <span className="min-w-0 text-slate-200">{rule.counselHint}</span>
                     </li>
                   ))}
                 </ul>
@@ -210,15 +235,14 @@ export default function EgoOkInnerMindPanel({
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
                   <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                    <Plus243KeyText
-                      text={`차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 · 가장 큼 ${formatInnerMindPeakEgoLabel(peak)}`}
-                    />
+                    차이 {INNER_MIND_GAP_PCT_MILD_MIN}% 이상 {alertRows.length}쌍 · 가장 큼{' '}
+                    {formatInnerMindPeakEgoLabel(peak)}
                   </p>
                 </InnerMindHeroCard>
               ) : (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
                   <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                    <Plus243KeyText text="네 쌍 모두 동일 수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다." />
+                    네 쌍 모두 동일 수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다.
                   </p>
                 </InnerMindHeroCard>
               )}
