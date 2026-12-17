@@ -51,22 +51,20 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
       {rows.map((row, index) => (
         <li
           key={row.id}
-          className="flex items-center gap-2 px-3 py-2 sm:gap-2.5 sm:px-3.5"
+          className="grid grid-cols-[1.5rem_5.25rem_2.75rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:gap-x-2.5 sm:px-3.5"
         >
           <ValidityIndicatorOrdinal n={index + 1} />
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-            <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-xs font-semibold leading-tight text-white sm:text-sm">{row.shortLabel}</span>
-              <span
-                className={`inline-flex items-center rounded-md px-1.5 py-px text-[10px] font-bold leading-none ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
-              >
-                {statusKo(row.status)}
-              </span>
-            </div>
-            <div className="min-w-0 flex-1 text-xs leading-snug sm:text-sm sm:leading-relaxed">
-              <p className="text-slate-200">{row.purpose}</p>
-            </div>
+          <span className="text-xs font-semibold leading-tight text-white sm:text-sm">{row.shortLabel}</span>
+          <div className="flex justify-end">
+            <span
+              className={`inline-flex items-center rounded-md px-1.5 py-px text-[10px] font-bold leading-none ring-1 ${egoOkValidityStatusPillClass(row.status)}`}
+            >
+              {statusKo(row.status)}
+            </span>
           </div>
+          <p className="col-span-4 text-xs leading-snug text-slate-200 sm:col-span-1 sm:text-sm sm:leading-relaxed">
+            {row.purpose}
+          </p>
         </li>
       ))}
     </ul>
