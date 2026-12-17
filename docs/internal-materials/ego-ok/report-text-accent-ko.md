@@ -15,7 +15,7 @@
 
 - 일반 본문: `leading-[1.65]`
 - compact 탭: `leading-[1.55]` (snug 사용 안 함)
-- 목록 항목 간: `space-y-2.5` ~ `space-y-3`
+- **불릿 목록**(행동 지침 등): `leading-[1.5]` / compact `leading-[1.45]` · 항목 간 `space-y-2` / compact `space-y-1.5`
 
 ## 강조색 (다크 패널)
 
