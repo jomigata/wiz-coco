@@ -64,8 +64,19 @@ export function formatEgoOkSectionTitle(sectionNo: number | undefined, title: st
   return `${sectionNo}. ${title}`;
 }
 
+const EGO_SCALE_TAB_MENU_LABEL: Partial<Record<EgoOkReportTabId, string>> = {
+  'cp-analysis': 'CP 자아',
+  'np-analysis': 'NP 자아',
+  'a-analysis': 'A 자아',
+  'fc-analysis': 'FC 자아',
+  'ac-analysis': 'AC 자아',
+  polarity: '부정성',
+};
+
 /** 탭 바에 쓰는 짧은 제목 (패널 헤더 문구와 다를 수 있음) */
 export function egoOkReportTabMenuLabel(tabId: string, panelTitle: string): string {
   if (tabId === 'ktaa') return '그래프';
+  const scaleMenu = EGO_SCALE_TAB_MENU_LABEL[tabId as EgoOkReportTabId];
+  if (scaleMenu) return scaleMenu;
   return panelTitle;
 }
