@@ -134,7 +134,10 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
     <>
       <div className="mx-auto w-full max-w-[753px]">
         <ReportInsightBlock tone="indigo" compact>
-          <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
+          <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4">
+            <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0 lg:shrink-0">
+              <EgoOkEgogramPolarityOverviewChart rows={rows} />
+            </div>
             <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
               <PolarityInsightCard title="한눈 요약">
                 <PolarityInsightRich text={overview} />
@@ -153,9 +156,6 @@ export default function EgoOkEgogramPolarityPanel({ egogram }: { egogram: EgoOkS
                   <PolarityInsightRich text="5자아 모두 부정 40% 이하 — 9단계·강점 유지를 중심으로 보면 됩니다." />
                 </PolarityInsightCard>
               )}
-            </div>
-            <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0 lg:shrink-0">
-              <EgoOkEgogramPolarityOverviewChart rows={rows} />
             </div>
           </div>
         </ReportInsightBlock>

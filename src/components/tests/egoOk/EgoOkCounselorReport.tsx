@@ -516,7 +516,7 @@ function InterpretationArticles({
         if (layout === 'scale-blocks' && scaleId && egogram) {
           const scaleNotes = consolidatePlus243ScaleNotes(noteGroups);
           return (
-            <div key={key} className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
+            <div key={key} className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4">
               {chartColumn}
               <Plus243ScaleSideBlocks
                 scaleId={scaleId}

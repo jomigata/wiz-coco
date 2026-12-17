@@ -322,7 +322,7 @@ export default function EgoOkPlus243CounselBriefPanel({
         tone="indigo"
         title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
       >
-        <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4">
+        <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4">
           {chart ? (
             <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
           ) : null}
