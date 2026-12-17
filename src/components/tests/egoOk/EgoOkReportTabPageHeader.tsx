@@ -1,20 +1,21 @@
 'use client';
 
-import { formatEgoOkSectionTitle } from '@/components/tests/egoOk/egoOkReportTabNav';
-
-/** 탭 패널 최상단 — 번호(1~) + 타이틀 + 구분선 (요약·20장은 번호 없음) */
-export default function EgoOkReportTabPageHeader({
-  title,
-  sectionNo,
-}: {
-  title: string;
-  sectionNo?: number;
-}) {
+/** 탭 패널 최상단 — 번호 없음 · 입체 사각 프레임 타이틀 */
+export default function EgoOkReportTabPageHeader({ title }: { title: string }) {
   return (
-    <header className="border-b border-white/15 pb-3">
-      <h2 className="text-lg font-bold tracking-tight text-white sm:text-xl">
-        {formatEgoOkSectionTitle(sectionNo, title)}
-      </h2>
+    <header className="pb-1">
+      <div
+        className="relative overflow-hidden rounded-xl border border-white/[0.14] bg-gradient-to-b from-slate-400/10 via-slate-900/40 to-slate-950/70 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.35),0_8px_28px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.06]"
+        role="presentation"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.07)_0%,transparent_42%,transparent_58%,rgba(0,0,0,0.12)_100%)]"
+          aria-hidden
+        />
+        <h2 className="relative text-center text-base font-bold tracking-wide text-white/95 [text-shadow:0_1px_2px_rgba(0,0,0,0.45)] sm:text-lg">
+          {title}
+        </h2>
+      </div>
     </header>
   );
 }

@@ -117,7 +117,6 @@ function ThreeLevelBadge({ level }: { level: string }) {
 
 function SectionCard({
   pageTitle,
-  pageTabId,
   title,
   subtitle,
   children,
@@ -126,8 +125,6 @@ function SectionCard({
 }: {
   /** 패널 메인 타이틀 (설정 시 기본 title 헤더 생략) */
   pageTitle?: string;
-  /** 있으면 헤더에 1. 타당도 형식 번호 부여 */
-  pageTabId?: string;
   title?: ReactNode;
   subtitle?: React.ReactNode;
   children: React.ReactNode;
@@ -144,12 +141,7 @@ function SectionCard({
           : 'rounded-2xl border-2 border-white bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-indigo-950/80 p-6 shadow-xl shadow-black/30'
       }
     >
-      {pageTitle ? (
-        <EgoOkReportTabPageHeader
-          title={pageTitle}
-          sectionNo={pageTabId ? egoOkReportSectionNumber(pageTabId) : undefined}
-        />
-      ) : null}
+      {pageTitle ? <EgoOkReportTabPageHeader title={pageTitle} /> : null}
       {showLegacyHeader ? (
         <header className={headerClassName ?? (compact ? 'border-b border-white/10 pb-2' : 'mb-5 border-b border-white pb-4')}>
           {typeof title === 'string' ? (
@@ -1582,12 +1574,12 @@ export default function EgoOkCounselorReport({
         short: '타당도',
         panel: report.validity ? (
           <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
-            <EgoOkReportTabPageHeader sectionNo={egoOkReportSectionNumber('validity')} title="타당도" />
+            <EgoOkReportTabPageHeader title="타당도" />
             <EgoOkValiditySection validity={report.validity} embedded />
           </div>
         ) : (
           <div className="mx-auto w-full max-w-[753px]">
-            <EgoOkReportTabPageHeader sectionNo={egoOkReportSectionNumber('validity')} title="타당도" />
+            <EgoOkReportTabPageHeader title="타당도" />
             <p className="mt-3 text-sm text-slate-400">타당도 프로파일 없음</p>
           </div>
         ),
@@ -1599,7 +1591,7 @@ export default function EgoOkCounselorReport({
         description: '이고·오케이 전체 결과 그래프',
         panel: (
           <article className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
-            <EgoOkReportTabPageHeader sectionNo={egoOkReportSectionNumber('ktaa')} title="종합 결과 그래프" />
+            <EgoOkReportTabPageHeader title="종합 결과 그래프" />
             <ReportInsightBlock tone="indigo" compact>
               <EgoOkKtaaCompositeChart
                 columns={report.compositeChart}
@@ -1619,7 +1611,7 @@ export default function EgoOkCounselorReport({
         short: '종합',
         description: LABEL_PLUS243_PATTERN_EVAL,
         panel: (
-          <SectionCard compact pageTabId="plus243" pageTitle="종합 해석">
+          <SectionCard compact pageTitle="종합 해석">
             <InterpretationArticles
               sectionOrder={plus243SectionOrder}
               sections={plus243Sections.sections}
@@ -1637,7 +1629,7 @@ export default function EgoOkCounselorReport({
         short: tab.short,
         description: `${tab.short} 243+ 해석과 이고그램 특징`,
         panel: (
-          <SectionCard compact pageTabId={tab.id} pageTitle={tab.label}>
+          <SectionCard compact pageTitle={tab.label}>
             <div className="mx-auto w-full max-w-[753px] space-y-4">
               <ReportInsightBlock tone="indigo" compact>
                 <InterpretationArticles
@@ -1660,7 +1652,7 @@ export default function EgoOkCounselorReport({
         short: '부정성',
         description: '긍정·부정 % · 자아별 주의·대책',
         panel: (
-          <SectionCard compact pageTabId="polarity" pageTitle="부정성 분석">
+          <SectionCard compact pageTitle="부정성 분석">
             <EgoOkEgogramPolarityPanel egogram={report.egogram} />
           </SectionCard>
         ),
@@ -1671,7 +1663,7 @@ export default function EgoOkCounselorReport({
         short: '속마음',
         description: '겉(이고)·속(오케이) 차이 · 쌍별 상담 포인트',
         panel: (
-          <SectionCard compact pageTabId="inner" pageTitle="속마음 분석">
+          <SectionCard compact pageTitle="속마음 분석">
             <EgoOkInnerMindPanel pairs={innerMindPairs} />
           </SectionCard>
         ),
@@ -1684,7 +1676,6 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            pageTabId="scale-90"
             pageTitle="이고그램 특징"
             subtitle={`243패턴·${LABEL_PLUS243_PATTERN}과 긍·부 비교. 자아별 블록은 4~8 분석 탭 하단에 있습니다.`}
           >
@@ -1700,7 +1691,6 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            pageTabId="trait-overview"
             pageTitle="전체적인 성격특성"
             subtitle="이고·오케이·243+를 통합한 성격 윤곽과 척도별 요약"
           >
@@ -1721,7 +1711,6 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            pageTabId="self-help"
             pageTitle="자율치료 및 대책"
             subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
           >
@@ -1736,7 +1725,6 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard
             compact
-            pageTabId="ok-life"
             pageTitle="오케이그램 · 인생태도"
             subtitle={
               <span>
