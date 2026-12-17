@@ -20,8 +20,11 @@ import {
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EgoOkScaleOrdinalBadge,
-  ScaleGraphSideCard,
+  SCALE_SIDE_CARD_LABEL,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
+
+/** 9단계 위치 테이블 본문(`text-sm text-slate-200`)과 동일 */
+const BRIEF_STAGE_TABLE_BODY = 'text-sm leading-snug text-slate-200';
 import { buildEgogramPolarityCounselTopics } from '@/lib/egoOkEgogramPolarity';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 
@@ -107,9 +110,10 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
 
 function HeroSideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <ScaleGraphSideCard title={title} titleClassName="text-indigo-200/90">
-      {children}
-    </ScaleGraphSideCard>
+    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-2.5 py-2">
+      <p className={`${SCALE_SIDE_CARD_LABEL} text-indigo-200/90`}>{title}</p>
+      <div className={`mt-1 ${BRIEF_STAGE_TABLE_BODY}`}>{children}</div>
+    </div>
   );
 }
 
@@ -208,7 +212,7 @@ function EnergyExtremeSideCard({ scales }: { scales: CounselScaleRow[] }) {
 
   return (
     <HeroSideCard title={lowLabels.cardTitle}>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <EnergyLineBlock label="주력" labelClass="text-emerald-300" core={peak.core} meta={peak.meta} />
         <EnergyLineBlock
           label={lowLabels.lineLabel}
@@ -229,14 +233,14 @@ function ChartHeroSummaryColumn({
   scales: CounselScaleRow[];
 }) {
   return (
-    <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
+    <div className="flex min-w-0 w-full flex-1 flex-col gap-1.5">
       <HeroSideCard title="패턴 한줄 요약">
         <p>
           <Plus243KeyText text={patternCard.situation} />
         </p>
-        <p className="mt-2 border-t border-white/10 pt-2 text-slate-200">
-          <span className="text-[11px] font-semibold tracking-wide text-indigo-200/90">상담 방향</span>
-          <span className="mt-1 block">
+        <p className="mt-1 border-t border-white/10 pt-1.5">
+          <span className={`${SCALE_SIDE_CARD_LABEL} text-indigo-200/90`}>상담 방향</span>
+          <span className="mt-0.5 block">
             <Plus243KeyText text={patternCard.counselFocus} />
           </span>
         </p>
@@ -266,26 +270,26 @@ function TopicCard({
 
   return (
     <li
-      className={`flex items-start gap-2.5 border-t border-white/10 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4 ${rowClass}`}
+      className={`flex items-start gap-2 border-t border-white/10 px-2.5 py-2 first:border-t-0 sm:px-3 ${rowClass}`}
     >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-slate-100 sm:text-base">
+        <p className={`font-semibold text-slate-100 ${BRIEF_STAGE_TABLE_BODY}`}>
           <Plus243CounselTopicText variant="title" text={topic.title} />
         </p>
         {topic.label ? (
-          <p className="mt-1 text-xs font-medium tracking-wide text-slate-400 sm:text-sm">
+          <p className="mt-0.5 text-xs font-medium leading-snug tracking-wide text-slate-400">
             <Plus243CounselTopicText variant="label" text={topic.label} />
           </p>
         ) : null}
         {topic.evidence ? (
-          <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+          <p className={`mt-1 leading-snug text-slate-400 ${BRIEF_STAGE_TABLE_BODY}`}>
             <Plus243CounselTopicText variant="body" text={topic.evidence} />
           </p>
         ) : null}
         {topic.counsel ? (
-          <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-            <span className="text-[11px] font-semibold tracking-wide text-slate-500">상담 포인트</span>
+          <p className={`mt-1 leading-snug text-slate-300 ${BRIEF_STAGE_TABLE_BODY}`}>
+            <span className={`${SCALE_SIDE_CARD_LABEL} text-slate-500`}>상담 포인트</span>
             <span className="text-slate-600"> · </span>
             <Plus243CounselTopicText variant="body" text={topic.counsel} />
           </p>
@@ -310,12 +314,14 @@ export default function EgoOkPlus243CounselBriefPanel({
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <ReportInsightBlock
+        compact
         tone="indigo"
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
+        className="!p-2.5 [&>h3]:!text-sm [&>h3]:!font-bold [&>div]:!mt-1.5"
+        title="한눈에 읽는 해석"
       >
-        <div className="flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4">
+        <div className="flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-start lg:gap-3">
           {chart ? (
             <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
           ) : null}
@@ -324,13 +330,15 @@ export default function EgoOkPlus243CounselBriefPanel({
       </ReportInsightBlock>
 
       <ReportInsightBlock
+        compact
         tone="sky"
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
+        className="!p-2.5 [&>h3]:!text-sm [&>h3]:!font-bold [&>div]:!mt-1.5"
+        title="상담에 꼭 필요한 주제"
       >
-        <p className="mb-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+        <p className={`mb-1.5 leading-snug text-slate-400 ${BRIEF_STAGE_TABLE_BODY}`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
-        <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
+        <ol className="divide-y divide-white/10 rounded-lg border border-white/10 bg-black/15">
           {brief.topics.map((topic, index) => (
             <TopicCard key={`stage-${topic.title}-${topic.label}`} topic={topic} index={index} />
           ))}

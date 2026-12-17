@@ -575,11 +575,7 @@ function InterpretationArticles({
         );
         if (key === '6' && egogram) {
           return (
-            <article key={key} className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
-              <header className="border-b border-white/15 pb-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300/90">종합 해석</p>
-                <h3 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">{label}</h3>
-              </header>
+            <article key={key} className="mx-auto flex w-full max-w-[753px] flex-col gap-2">
               <EgoOkPlus243CounselBriefPanel
                 egogram={egogram}
                 basicPattern={basicPattern}
