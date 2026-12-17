@@ -247,7 +247,7 @@ const LOWER_MEASURES: Record<EgoScaleId, string[]> = {
     '9단계에서 8→7→6단계로 인접 계단만 목표로 낮춥니다.',
   ],
   AC: [
-    '『멋대로 해』『손해 본다』 등 AC 억압·독단 언어를 줄입니다.',
+    '『멋대로 해』, 『손해 본다』 등 AC 억압·독단 언어를 줄입니다.',
     '방약무인·완고·타인 감정 무시 태도를 줄이고, 잘못을 시인합니다.',
     '과한 자기비하·『어차피 나 같은 것은』 말 대신 구체적 요청을 연습합니다.',
     '불평만 쌓지 않고, 선 긋기·거절을 A 자아로 문장화합니다.',
@@ -434,8 +434,11 @@ export function buildPlus243StageGuidance(
       );
     } else {
       lines.push(
-        `${head} 권장: 한 단계 올려도 아직 부족 구간일 수 있습니다. 조금씩 4~6단계를 향해 가세요. ${block.raiseMeasures.slice(0, 3).join(' · ')}`,
+        `${head} 권장: 한 단계 올려도 아직 부족 구간일 수 있습니다. 조금씩 4~6단계를 향해 가세요.`,
       );
+      for (const measure of block.raiseMeasures.slice(0, 3)) {
+        lines.push(`• ${measure}`);
+      }
     }
     return lines;
   }
@@ -453,8 +456,11 @@ export function buildPlus243StageGuidance(
       );
     } else {
       lines.push(
-        `${head} 권장: 한 단계 내려도 아직 과잉일 수 있습니다. 조금씩 4~6단계를 향해 가세요. ${block.lowerMeasures.slice(0, 3).join(' · ')}`,
+        `${head} 권장: 한 단계 내려도 아직 과잉일 수 있습니다. 조금씩 4~6단계를 향해 가세요.`,
       );
+      for (const measure of block.lowerMeasures.slice(0, 3)) {
+        lines.push(`• ${measure}`);
+      }
     }
     if (stage < 9 && next <= 9) {
       const bNext = getManualNineStageBlock(scaleId, next);

@@ -2,6 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import {
+  normalizeReportProse,
+  parseReportProseStructure,
+} from '@/lib/egoOkReportProseFormat';
 
 /** 본문 줄간 — compact도 snug 대신 최소 1.55 */
 export const EGO_OK_REPORT_READABLE_LEADING = 'leading-[1.65]';
@@ -31,40 +35,87 @@ export function EgoOkReportInsightSectionLabel({
   );
 }
 
-/** list-inside 불릿 대신 — 긴 설명 줄바꿈 정렬 */
-/** 탭 1~10 설명 본문 — 문장 단위 강조 규칙 적용 */
-export function EgoOkReportAccentBody({
+/** 진단 문단 + 행동 불릿 분리 렌더 */
+export function EgoOkReportFormattedProse({
   text,
   onLight = false,
+  compact = false,
+  className = '',
 }: {
   text: string;
   onLight?: boolean;
+  compact?: boolean;
+  className?: string;
 }) {
-  return <Plus243KeyText text={text} onLight={onLight} />;
+  const { diagnosis, bullets } = parseReportProseStructure(text);
+  const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  const gap = compact ? 'space-y-2' : 'space-y-2.5';
+
+  if (!bullets.length) {
+    const flat = diagnosis || normalizeReportProse(text);
+    return (
+      <span className={className}>
+        <Plus243KeyText text={flat} onLight={onLight} />
+      </span>
+    );
+  }
+
+  return (
+    <div className={`${gap} ${className}`}>
+      {diagnosis ? (
+        <p className={`${body} m-0`}>
+          <Plus243KeyText text={diagnosis} onLight={onLight} />
+        </p>
+      ) : null}
+      <EgoOkReportReadableLines
+        lines={bullets}
+        compact={compact}
+        className="mt-0"
+      />
+    </div>
+  );
+}
+
+/** 탭 1~10 설명 본문 — 가독성 정규화 + 문장 단위 강조 */
+export function EgoOkReportAccentBody({
+  text,
+  onLight = false,
+  compact = false,
+}: {
+  text: string;
+  onLight?: boolean;
+  compact?: boolean;
+}) {
+  return <EgoOkReportFormattedProse text={text} onLight={onLight} compact={compact} />;
 }
 
 export function EgoOkReportReadableLines({
   lines,
   compact = false,
+  className = '',
 }: {
   lines: string[];
   compact?: boolean;
+  className?: string;
 }) {
   const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const gap = compact ? 'space-y-2.5' : 'space-y-3';
   return (
-    <ul className={`mt-2 ${gap} ${body}`}>
-      {lines.map((line) => (
-        <li key={line.slice(0, 36)} className="flex gap-2.5">
-          <span
-            aria-hidden
-            className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${compact ? 'mt-[0.55rem]' : 'mt-[0.65rem]'}`}
-          />
-          <span className="min-w-0 flex-1">
-            <Plus243KeyText text={line} />
-          </span>
-        </li>
-      ))}
+    <ul className={`mt-2 ${gap} ${body} ${className}`.trim()}>
+      {lines.map((line) => {
+        const normalized = normalizeReportProse(line);
+        return (
+          <li key={normalized.slice(0, 48)} className="flex gap-2.5">
+            <span
+              aria-hidden
+              className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${compact ? 'mt-[0.55rem]' : 'mt-[0.65rem]'}`}
+            />
+            <span className="min-w-0 flex-1">
+              <Plus243KeyText text={normalized} />
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

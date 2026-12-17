@@ -1,6 +1,15 @@
 # 이고-오케 상담 리포트 (탭 1~10) — 본문·강조 규칙
 
-구현: `src/components/tests/egoOk/egoOkReportTextAccent.ts`, `egoOkReportAccentRender.tsx`, `egoOkReportReadable.tsx`
+구현: `egoOkReportTextAccent.ts`, `egoOkReportAccentRender.tsx`, `egoOkReportReadable.tsx`, `src/lib/egoOkReportProseFormat.ts`
+
+## 본문 가독성 후처리 (4규칙)
+
+1. **문장부호**: 종결 어미 뒤 `,` → `.` · `입니다, 그리고` → 문장 분리
+2. **가운뎃점**: 단어 연결(환상·회피)은 유지 · 나열용 `, ·` / `· 행동`은 줄바꿈 + 불릿(`EgoOkReportReadableLines`)
+3. **공백·겹괄호**: 연속 공백 1칸 · `『A』 『B』` → `『A』, 『B』`
+4. **구조**: `parseReportProseStructure` → 진단 문단 + 행동 불릿 (`EgoOkReportFormattedProse`)
+
+데이터: `joinReportNoteLines` · `buildPlus243StageGuidance`의 실천 항목은 `•` 별도 줄.
 
 ## 줄간격
 

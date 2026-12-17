@@ -21,6 +21,7 @@ import {
   plus243KeyAccentPaletteDark,
 } from '@/components/tests/egoOk/egoOkReportTextAccent';
 import { renderReportTextWithAccentCap } from '@/components/tests/egoOk/egoOkReportAccentRender';
+import { normalizeReportProse } from '@/lib/egoOkReportProseFormat';
 
 function exponentHeavyStyle(
   color: string,
@@ -450,9 +451,10 @@ export function Plus243KeyText({
   onLight?: boolean;
 }) {
   const palette = onLight ? PLUS243_KEY_TONE_LIGHT : PLUS243_KEY_TONE_DARK;
+  const prose = normalizeReportProse(text).replace(/\n+/g, ' ');
   return (
     <>
-      {renderReportTextWithAccentCap(text, PLUS243_KEY_TOKEN, (token) => plus243KeyTone(token, palette), {
+      {renderReportTextWithAccentCap(prose, PLUS243_KEY_TOKEN, (token) => plus243KeyTone(token, palette), {
         keyPrefix: 'k',
       })}
     </>
