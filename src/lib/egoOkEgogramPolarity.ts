@@ -271,6 +271,56 @@ export function buildEgogramPolarityCounselFocusRows(egogram: EgoOkScaleScore[])
     });
 }
 
+export function polarityRowCounselSnippet(row: EgogramPolarityRow): string {
+  const tierLine = row.cautions.find((line) => !/^부정 \d+%/.test(line) && !line.includes('5지선다'));
+  return tierLine ?? row.remedies[0] ?? '';
+}
+
+export type EgogramPolarityCounselBriefNote = {
+  headline: string;
+  items: { id: EgoScaleId; negativePct: number; comment: string }[];
+};
+
+/** 종합 해석 「상담에 꼭 필요한 주제」용 — 주의 자아만 짧게 */
+export function buildEgogramPolarityCounselBriefNote(
+  egogram: EgoOkScaleScore[],
+): EgogramPolarityCounselBriefNote {
+  const focus = buildEgogramPolarityCounselFocusRows(egogram);
+  if (!focus.length) {
+    return {
+      headline:
+        '5자아 모두 부정 40% 이하 — 부정 진술 동의가 적어, 9단계·강점 유지를 중심으로 보면 됩니다.',
+      items: [],
+    };
+  }
+  const strongCount = focus.filter((row) => NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 3).length;
+  return {
+    headline: strongCount
+      ? `부정 41% 이상 ${focus.length}개 자아, 그중 강한 주의 이상 ${strongCount}개입니다.`
+      : `부정 41% 이상 ${focus.length}개 자아 — 아래 순서로 짧게 점검하세요.`,
+    items: focus.map((row) => ({
+      id: row.id,
+      negativePct: row.negativePct,
+      comment: polarityRowCounselSnippet(row),
+    })),
+  };
+}
+
+export function buildEgogramPolarityOverviewSummary(egogram: EgoOkScaleScore[]): string {
+  const rows = buildEgogramPolarityRows(egogram);
+  const focus = rows.filter((row) => row.band !== 'within40');
+  if (!focus.length) {
+    return '5지선다 부정 진술 동의는 5자아 모두 40% 이하(권장)입니다. 9단계 상담과 함께 각 자아의 긍정 기능·강점 유지를 보면 됩니다.';
+  }
+  const peak = [...rows].sort((a, b) => b.negativePct - a.negativePct)[0]!;
+  const strongCount = focus.filter((row) => NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 3).length;
+  const strongPart = strongCount ? ` 그중 강한 주의 이상 ${strongCount}곳이며,` : '';
+  return (
+    `5자아 중 부정 41% 이상이 ${focus.length}곳입니다.${strongPart} 가장 높은 부정 비율은 ` +
+    `${peak.id} ${peak.negativePct}%입니다. 아래에서 주의·관심 자아와 5자아 상세 해석을 순서대로 확인하세요.`
+  );
+}
+
 export function negativeBandTone(band: EgogramNegativeBand): string {
   switch (band) {
     case 'within40':

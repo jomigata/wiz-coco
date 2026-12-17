@@ -18,7 +18,7 @@ import {
   PLUS243_RECOMMENDED_STAGE_MIN,
 } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
-import EgoOkPlus243PolarityCounselBlock from '@/components/tests/egoOk/EgoOkPlus243PolarityCounselBlock';
+import { buildEgogramPolarityCounselBriefNote } from '@/lib/egoOkEgogramPolarity';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 
 /** 타당도 탭 차트·판정과 동일 계열 (#34d399 · #facc15 · #ef4444) */
@@ -250,6 +250,43 @@ function counselTopicIsPriority(topic: CounselTopic): boolean {
   return /매우 낮음|과잉/.test(hay);
 }
 
+function PolarityTopicsNote({ egogram }: { egogram: EgoOkScaleScore[] }) {
+  const note = buildEgogramPolarityCounselBriefNote(egogram);
+
+  if (!note.items.length) {
+    return (
+      <p className="mb-3 rounded-xl border border-emerald-500/20 bg-emerald-950/20 px-3 py-2.5 text-sm leading-relaxed text-slate-300 sm:px-4">
+        <span className="font-semibold text-emerald-200/95">부정성</span>
+        <span className="text-slate-500"> · </span>
+        {note.headline}
+      </p>
+    );
+  }
+
+  return (
+    <div className="mb-3 rounded-xl border border-rose-500/25 bg-rose-950/15 px-3 py-3 sm:px-4">
+      <p className="text-sm font-semibold text-rose-200/95">부정성 — 주의할 자아</p>
+      <p className="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">{note.headline}</p>
+      <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+        {note.items.map((item) => (
+          <li key={item.id} className="flex gap-2">
+            <span className="shrink-0 font-mono text-xs font-bold text-slate-200 sm:text-sm">{item.id}</span>
+            <span className="min-w-0">
+              <span className="font-semibold tabular-nums text-rose-300/95">부정 {item.negativePct}%</span>
+              {item.comment ? (
+                <>
+                  <span className="text-slate-600"> — </span>
+                  {item.comment}
+                </>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function TopicCard({ topic, index }: { topic: CounselTopic; index: number }) {
   const priority = counselTopicIsPriority(topic);
   const numberClass = priority
@@ -328,6 +365,7 @@ export default function EgoOkPlus243CounselBriefPanel({
         <p className="mb-3 text-sm leading-relaxed text-slate-400 sm:text-base">
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
+        <PolarityTopicsNote egogram={egogram} />
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {brief.topics.map((topic, index) => (
             <TopicCard key={`${topic.title}-${topic.label}`} topic={topic} index={index} />
@@ -377,8 +415,6 @@ export default function EgoOkPlus243CounselBriefPanel({
           </table>
         </div>
       </ReportInsightBlock>
-
-      <EgoOkPlus243PolarityCounselBlock egogram={egogram} />
     </div>
   );
 }

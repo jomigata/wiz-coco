@@ -1832,7 +1832,7 @@ export default function EgoOkCounselorReport({
           <SectionCard
             compact
             title="이고그램-부정성"
-            subtitle="5지선다 동의 합 → 긍정/부정 % · 부정 40% 기준 · 6단계 구간 해석"
+            subtitle="종합 해석과 같은 구성 — 한눈 요약 · 비율 표 · 주의 자아 · 5자아 상세"
           >
             <EgoOkEgogramPolarityPanel egogram={report.egogram} />
           </SectionCard>
