@@ -397,8 +397,39 @@ function EgogramLinkageTable({
 /** 연계 이고그램·요약·CP~AC 분석 본문 공통 글자 크기 */
 export const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
 
-/** 요약 안 특성·상담 포인트 등 소제목 (지금 상태·특징 타이틀과 동일) */
+/** 그래프 우측 카드·종합/부정성 탭 — 작은 라벨 + 본문 (HeroSideCard·자아별 부정성과 동일) */
+export const SCALE_SIDE_CARD_LABEL = 'text-[11px] font-semibold tracking-wide';
+export const SCALE_SIDE_CARD_BODY =
+  'text-sm leading-relaxed text-slate-300 sm:text-[15px] [word-break:keep-all]';
+
+/** 요약 포스터 블록 제목 (특성·상담 포인트 등) */
+export const SCALE_BLOCK_TITLE = 'text-sm font-semibold leading-snug sm:text-base';
+
+/** 요약 포스터 본문 줄 */
+export const SCALE_BLOCK_BODY = 'text-sm leading-relaxed text-slate-300 sm:text-[15px]';
+
+/** @deprecated 그래프 우측은 SCALE_SIDE_CARD_LABEL 사용 */
 export const SCALE_SUBSECTION_TITLE = `font-semibold ${SCALE_COPY_TEXT} text-slate-300`;
+
+export function ScaleGraphSideCard({
+  title,
+  titleClassName = 'text-indigo-200/90',
+  underTitle,
+  children,
+}: {
+  title: string;
+  titleClassName?: string;
+  underTitle?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
+      <p className={`${SCALE_SIDE_CARD_LABEL} ${titleClassName}`}>{title}</p>
+      {underTitle ? <div className="mt-1.5">{underTitle}</div> : null}
+      <div className={`mt-2 text-slate-200 ${SCALE_SIDE_CARD_BODY}`}>{children}</div>
+    </div>
+  );
+}
 
 function PosterSectionTitle({ no, ko }: { no: string; ko: string }) {
   return (
@@ -426,17 +457,17 @@ function ScaleNoteBlock({
 }) {
   return (
     <section className="min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5">
-      <h4 className={`font-semibold ${SCALE_COPY_TEXT} ${SCALE_NOTE_TONE[tone]}`}>
+      <h4 className={`${SCALE_BLOCK_TITLE} ${SCALE_NOTE_TONE[tone]}`}>
         <RichEgogramText text={title} />
       </h4>
-      <div className="mt-1.5 space-y-1.5">{children}</div>
+      <div className={`mt-2 space-y-2 ${SCALE_BLOCK_BODY}`}>{children}</div>
     </section>
   );
 }
 
 function ScaleNoteLine({ children }: { children: ReactNode }) {
   return (
-    <div className={`flex gap-2 text-slate-200 ${SCALE_COPY_TEXT}`}>
+    <div className={`flex gap-2 text-slate-200 ${SCALE_BLOCK_BODY}`}>
       <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80" />
       <span>{children}</span>
     </div>
@@ -494,18 +525,18 @@ function EgogramLinkageCounselList({
           key={item.peerId}
           className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
         >
-          <p className={`font-semibold text-sky-200 ${SCALE_COPY_TEXT}`}>
+          <p className={`${SCALE_SIDE_CARD_LABEL} text-sky-200/90`}>
             {selfId} ↔ {item.peerId}
           </p>
           <ScaleNoteLine>
             <span>
-              <span className="font-semibold text-rose-200/90">주의 </span>
+              <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
               <RichEgogramText text={item.impact} />
             </span>
           </ScaleNoteLine>
           <ScaleNoteLine>
             <span>
-              <span className="font-semibold text-amber-200/90">조언 </span>
+              <span className={`${SCALE_SIDE_CARD_LABEL} text-amber-200/90`}>조언 </span>
               <RichEgogramText text={item.counsel} />
             </span>
           </ScaleNoteLine>

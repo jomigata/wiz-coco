@@ -74,7 +74,7 @@ import EgoOkReportScaleBreakdownSection, {
   EgoOkScalePoster,
   EgoOkScaleResultCharts,
   SCALE_COPY_TEXT,
-  SCALE_SUBSECTION_TITLE,
+  ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
 import EgoOkReportTraitOverviewSection from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
@@ -399,31 +399,16 @@ function Plus243ScaleStageBadge({
   const stage = rawScoreToPlus243Tier(scale.raw).stage;
   const badgeText = `${scaleId} ${stage}단계 · ${plus243ScaleBandShortLabel(stage)}`;
   return (
-    <p className={`font-semibold leading-snug tracking-wide ${SCALE_COPY_TEXT}`}>
+    <p className="text-xs font-semibold leading-snug tracking-wide text-slate-100 sm:text-sm">
       <Plus243KeyText text={badgeText} />
     </p>
   );
 }
 
-function Plus243ScaleInsightCard({
-  title,
-  underTitle,
-  children,
-}: {
-  title: string;
-  underTitle?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
-      <p className={SCALE_SUBSECTION_TITLE}>{title}</p>
-      {underTitle ? <div className="mt-1.5">{underTitle}</div> : null}
-      <div className={`mt-2 text-slate-200 [word-break:keep-all] ${SCALE_COPY_TEXT}`}>
-        {children}
-      </div>
-    </div>
-  );
-}
+const SCALE_SIDE_TITLE_CLASS: Record<string, string> = {
+  '지금 상태': 'text-sky-300',
+  특징: 'text-violet-300',
+};
 
 function Plus243ScaleSideBlocks({
   scaleId,
@@ -443,14 +428,18 @@ function Plus243ScaleSideBlocks({
   return (
     <div className="flex min-w-0 w-full flex-1 flex-col gap-2.5">
       {hasStatus ? (
-        <Plus243ScaleInsightCard title="지금 상태" underTitle={stageBadge}>
+        <ScaleGraphSideCard
+          title="지금 상태"
+          titleClassName={SCALE_SIDE_TITLE_CLASS['지금 상태']}
+          underTitle={stageBadge}
+        >
           <Plus243KeyText text={status} />
-        </Plus243ScaleInsightCard>
+        </ScaleGraphSideCard>
       ) : null}
       {hasTraits ? (
-        <Plus243ScaleInsightCard title="특징">
+        <ScaleGraphSideCard title="특징" titleClassName={SCALE_SIDE_TITLE_CLASS.특징}>
           <Plus243KeyText text={traits} />
-        </Plus243ScaleInsightCard>
+        </ScaleGraphSideCard>
       ) : null}
     </div>
   );

@@ -18,6 +18,7 @@ import {
   PLUS243_RECOMMENDED_STAGE_MIN,
 } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
+import { ScaleGraphSideCard } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { buildEgogramPolarityCounselTopics } from '@/lib/egoOkEgogramPolarity';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 
@@ -103,12 +104,9 @@ function ScaleTable({ rows }: { rows: CounselScaleRow[] }) {
 
 function HeroSideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
-      <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">{title}</p>
-      <div className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-[15px] [word-break:keep-all]">
-        {children}
-      </div>
-    </div>
+    <ScaleGraphSideCard title={title} titleClassName="text-indigo-200/90">
+      {children}
+    </ScaleGraphSideCard>
   );
 }
 

@@ -5,7 +5,10 @@ import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRic
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
-import { SCALE_COPY_TEXT } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
+import {
+  SCALE_COPY_TEXT,
+  ScaleGraphSideCard,
+} from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import {
   buildEgogramPolarityOverviewSummary,
@@ -33,10 +36,9 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
 function PolarityInsightCard({ title, children }: { title: string; children: ReactNode }) {
   const titleClass = POLARITY_CARD_TITLE[title] ?? 'text-slate-300';
   return (
-    <div className="w-full rounded-lg border border-white/15 bg-black/25 px-3 py-3 sm:px-4 sm:py-3.5">
-      <p className={`font-semibold ${titleClass} ${SCALE_COPY_TEXT}`}>{title}</p>
-      <div className={`mt-2 text-slate-200 [word-break:keep-all] ${SCALE_COPY_TEXT}`}>{children}</div>
-    </div>
+    <ScaleGraphSideCard title={title} titleClassName={titleClass}>
+      {children}
+    </ScaleGraphSideCard>
   );
 }
 
@@ -85,7 +87,7 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
         <div className="mt-3 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5">
           <div>
             <p className="text-[11px] font-semibold tracking-wide text-emerald-200/90">긍정 기능</p>
-            <ul className="mt-1 list-inside list-disc text-slate-300">
+            <ul className="mt-1 list-inside list-disc text-sm leading-relaxed text-slate-300 sm:text-[15px]">
               {row.strengths.map((line) => (
                 <li key={line.slice(0, 28)}>{line}</li>
               ))}
@@ -95,7 +97,7 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
             <>
               <div>
                 <p className="text-[11px] font-semibold tracking-wide text-amber-200/90">주의 신호</p>
-                <ul className="mt-1 list-inside list-disc text-slate-300">
+                <ul className="mt-1 list-inside list-disc text-sm leading-relaxed text-slate-300 sm:text-[15px]">
                   {cautionLines.map((line) => (
                     <li key={line.slice(0, 28)}>{line}</li>
                   ))}
@@ -103,7 +105,7 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
               </div>
               <div>
                 <p className="text-[11px] font-semibold tracking-wide text-indigo-200/90">대책</p>
-                <ul className="mt-1 list-inside list-disc text-slate-300">
+                <ul className="mt-1 list-inside list-disc text-sm leading-relaxed text-slate-300 sm:text-[15px]">
                   {row.remedies.map((line) => (
                     <li key={line.slice(0, 28)}>{line}</li>
                   ))}
@@ -111,7 +113,7 @@ function EgoPolarityAnalysisRow({ row, index }: { row: EgogramPolarityRow; index
               </div>
             </>
           ) : (
-            <p className="text-emerald-200/90">{cautionLines[0]}</p>
+            <p className="text-sm leading-relaxed text-emerald-200/90 sm:text-[15px]">{cautionLines[0]}</p>
           )}
         </div>
       </div>
