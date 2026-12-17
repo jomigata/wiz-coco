@@ -105,6 +105,28 @@ export function formatInnerMindGapPct(okMinusEgo: number, gapPct: number): strin
   return `-${gapPct}%`;
 }
 
+/** UI용 — 부호와 숫자 분리 (+ 속↑, − 겉↑) */
+export function splitInnerMindGapPct(
+  okMinusEgo: number,
+  gapPct: number,
+): { sign: '+' | '−' | null; gapPct: number } {
+  if (gapPct === 0 || okMinusEgo === 0) return { sign: null, gapPct };
+  if (okMinusEgo > 0) return { sign: '+', gapPct };
+  return { sign: '−', gapPct };
+}
+
+/** 적용% 방향 부호 — + 주황, − 파랑 (Tailwind) */
+export const INNER_MIND_GAP_SIGN_CLASS = {
+  plus: {
+    onLight: 'text-orange-600',
+    onDark: 'text-orange-400',
+  },
+  minus: {
+    onLight: 'text-sky-700',
+    onDark: 'text-sky-400',
+  },
+} as const;
+
 export type InnerMindAppliedGapBreakdown = {
   /** 상담·구간 판정에 쓰는 적용% (0~100) */
   appliedPct: number;

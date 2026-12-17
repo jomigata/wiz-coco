@@ -1,6 +1,7 @@
 import {
   buildInnerMindGapRankTiers,
   formatInnerMindGapRankChain,
+  splitInnerMindGapPct,
   computeInnerMindAppliedGap,
   innerMindGapPercent,
   type InnerMindAnalysisRow,
@@ -21,6 +22,12 @@ describe('inner mind applied gap %', () => {
 
   it('returns zero when aligned', () => {
     expect(computeInnerMindAppliedGap(30, 30).appliedPct).toBe(0);
+  });
+
+  it('splits signed gap pct for UI', () => {
+    expect(splitInnerMindGapPct(3, 12)).toEqual({ sign: '+', gapPct: 12 });
+    expect(splitInnerMindGapPct(-2, 8)).toEqual({ sign: '−', gapPct: 8 });
+    expect(splitInnerMindGapPct(0, 0)).toEqual({ sign: null, gapPct: 0 });
   });
 });
 

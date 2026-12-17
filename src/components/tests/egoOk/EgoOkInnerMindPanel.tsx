@@ -2,6 +2,11 @@
 
 import type { ReactNode } from 'react';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
+import {
+  InnerMindGapPctLabel,
+  InnerMindSignHighlightProse,
+} from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import { INNER_MIND_GAP_SIGN_CLASS } from '@/lib/egoOkInnerMind';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EgoOkScaleOrdinalBadge,
@@ -12,7 +17,6 @@ import {
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindOverviewSummary,
-  formatInnerMindGapPct,
   formatInnerMindPeakEgoLabel,
   innerMindBandTone,
   INNER_MIND_GAP_PCT_MILD_MIN,
@@ -44,21 +48,23 @@ function InnerMindSignLegend({ compact }: { compact?: boolean }) {
       {INNER_MIND_SIGN_LEGEND.map((row) => {
         const isPlus = row.sign === '+';
         const signClass = isPlus
-          ? 'bg-fuchsia-500/15 text-fuchsia-200 ring-fuchsia-400/25'
-          : 'bg-sky-500/15 text-sky-200 ring-sky-400/25';
-        const headlineClass = isPlus ? 'text-fuchsia-100' : 'text-sky-100';
+          ? `bg-orange-500/15 ring-orange-400/30 ${INNER_MIND_GAP_SIGN_CLASS.plus.onDark}`
+          : `bg-sky-500/15 ring-sky-400/30 ${INNER_MIND_GAP_SIGN_CLASS.minus.onDark}`;
+        const headlineClass = isPlus ? 'text-orange-100' : 'text-sky-100';
         return (
           <li key={row.sign} className="flex gap-2.5">
             <span
               aria-hidden
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ring-1 ${signClass}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xl font-black leading-none ring-1 ${signClass}`}
             >
               {row.sign}
             </span>
             <div className="min-w-0 flex-1">
               <p className={`m-0 text-sm font-semibold leading-snug ${headlineClass}`}>{row.headline}</p>
-              <p className={`m-0 mt-0.5 ${compact ? 'text-xs leading-[1.45]' : 'text-[13px] leading-[1.5]'} text-slate-200`}>
-                <EgoOkReportAccentBody text={row.detail} compact={compact} />
+              <p
+                className={`m-0 mt-0.5 ${compact ? 'text-xs leading-[1.45]' : 'text-[13px] leading-[1.5]'} text-slate-200`}
+              >
+                <InnerMindSignHighlightProse text={row.detail} tone="onDark" />
               </p>
             </div>
           </li>
@@ -122,8 +128,16 @@ function InnerMindAnalysisRow({
           <span className="ml-1.5 font-normal text-slate-400">{row.egoLabel}</span>
           <span className="mx-1.5 text-slate-600">↔</span>
           <span className="font-mono text-fuchsia-200/95">{row.okShort}</span>
-          <span className={`ml-2 text-xs font-semibold ${innerMindBandTone(row.band)}`}>
-            {row.bandLabel} ({formatInnerMindGapPct(row.okMinusEgo, row.gapPct)})
+          <span className={`ml-2 inline-flex items-baseline gap-0.5 text-xs font-semibold ${innerMindBandTone(row.band)}`}>
+            {row.bandLabel} (
+            <InnerMindGapPctLabel
+              okMinusEgo={row.okMinusEgo}
+              gapPct={row.gapPct}
+              tone="onDark"
+              valueClassName="text-xs font-semibold tabular-nums"
+              className="inline-flex items-baseline gap-px"
+            />
+            )
           </span>
         </p>
         <p className={`text-xs text-slate-400 ${compact ? 'mt-0.5 leading-snug' : 'mt-1 sm:text-sm'}`}>
@@ -134,13 +148,15 @@ function InnerMindAnalysisRow({
           <span className="font-medium tabular-nums text-fuchsia-300/90">{row.okScore}점</span>
           <span className="text-slate-600"> · </span>
           적용%{' '}
-          <span
-            className={`font-semibold tabular-nums ${
+          <InnerMindGapPctLabel
+            okMinusEgo={row.okMinusEgo}
+            gapPct={row.gapPct}
+            tone="onDark"
+            valueClassName={`font-semibold tabular-nums ${
               needsCare ? 'text-amber-200/95' : 'text-emerald-300/90'
             }`}
-          >
-            {formatInnerMindGapPct(row.okMinusEgo, row.gapPct)}
-          </span>
+            className="inline-flex items-baseline gap-px"
+          />
         </p>
 
         <div

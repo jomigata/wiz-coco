@@ -7,7 +7,6 @@ import {
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
   buildInnerMindGapRankTiers,
-  formatInnerMindGapPct,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
   INNER_MIND_GAP_PCT_MILD_MAX,
   INNER_MIND_GAP_PCT_NOTICE_MIN,
@@ -15,6 +14,7 @@ import {
   INNER_MIND_GAP_PCT_URGENT_MIN,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
+import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 
 function gapBarClass(band: InnerMindAnalysisRow['band']): string {
   if (band === 'aligned') return 'bg-emerald-500';
@@ -26,9 +26,9 @@ function gapBarClass(band: InnerMindAnalysisRow['band']): string {
 /** 푸터 순위 블록 — 제목·자아 기호 동일 크기 */
 const INNER_MIND_RANK_LINE_CLASS =
   'text-[15px] font-bold leading-none tracking-tight tabular-nums';
-/** 티어 사이 구분(›) — 기호만 한 단계 크게 */
+/** 티어 사이 구분(›) — 자아 글자(15px)와 수직 중앙 정렬 */
 const INNER_MIND_RANK_CHEVRON_CLASS =
-  'inline-flex min-w-[0.85rem] items-center justify-center px-0.5 text-[19px] font-normal leading-none text-slate-400/95';
+  'inline-flex shrink-0 items-center justify-center self-center px-0.5 text-[26px] font-medium leading-none text-slate-400/95';
 
 function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
   const tiers = buildInnerMindGapRankTiers(rows);
@@ -43,7 +43,7 @@ function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
         className={`mt-2 flex flex-wrap items-center justify-center gap-y-0.5 text-center ${INNER_MIND_RANK_LINE_CLASS}`}
       >
         {tiers.map((tier, tierIndex) => (
-          <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center">
+          <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center justify-center">
             {tierIndex > 0 ? (
               <span className={INNER_MIND_RANK_CHEVRON_CLASS} aria-hidden>
                 ›
@@ -142,8 +142,11 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                     }}
                   />
                 </div>
-                <span
-                  className={`text-right text-xs font-bold tabular-nums ${
+                <InnerMindGapPctLabel
+                  okMinusEgo={row.okMinusEgo}
+                  gapPct={row.gapPct}
+                  tone="onLight"
+                  valueClassName={`text-xs font-bold tabular-nums ${
                     row.band === 'aligned'
                       ? 'text-emerald-700'
                       : row.band === 'mild'
@@ -152,9 +155,8 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                           ? 'text-amber-800'
                           : 'text-rose-700'
                   }`}
-                >
-                  {formatInnerMindGapPct(row.okMinusEgo, row.gapPct)}
-                </span>
+                  className="inline-flex w-full items-baseline justify-end gap-px text-right"
+                />
               </div>
             ))}
           </OverviewBarPlot>
