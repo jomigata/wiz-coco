@@ -547,6 +547,32 @@ function EgogramLinkageRecommendedOrder({
   );
 }
 
+/** 연계 쌍 — 상대 자아만 크기·색 강조 (부정성 히어로 카드와 동일 계열) */
+const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
+  CP: '#fb7185',
+  NP: '#34d399',
+  A: '#7dd3fc',
+  FC: '#fbbf24',
+  AC: '#c4b5fd',
+};
+
+function LinkagePeerPairTitle({ selfId, peerId }: { selfId: EgoScaleId; peerId: EgoScaleId }) {
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0 leading-snug">
+      <span className={`${SCALE_SIDE_CARD_LABEL} text-slate-400`}>{selfId}</span>
+      <span className="text-[11px] text-slate-500" aria-hidden>
+        ↔
+      </span>
+      <span
+        className="text-sm font-bold tracking-wide sm:text-base"
+        style={{ color: LINKAGE_PEER_SCALE_COLOR[peerId] }}
+      >
+        {peerId}
+      </span>
+    </p>
+  );
+}
+
 function EgogramLinkageCounselList({
   selfId,
   items,
@@ -558,17 +584,12 @@ function EgogramLinkageCounselList({
 }) {
   return (
     <div className="space-y-3">
-      {items.map((item, index) => (
+      {items.map((item) => (
         <div
           key={item.peerId}
           className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5"
         >
-          <p className={SCALE_SIDE_CARD_LABEL}>
-            <span className="mr-1 tabular-nums font-semibold text-white">{linkageCounselOrderMarker(index)}</span>
-            <span className="text-slate-400">{selfId}</span>
-            <span className="text-slate-600"> ↔ </span>
-            <span className={`font-semibold ${EGO_SCALE_ACCENT_TEXT[item.peerId]}`}>{item.peerId}</span>
-          </p>
+          <LinkagePeerPairTitle selfId={selfId} peerId={item.peerId} />
           <ScaleNoteLine>
             <span>
               <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
@@ -1012,14 +1033,6 @@ function OkAxisTraitBlock({
     </ReportInsightBlock>
   );
 }
-
-const EGO_SCALE_ACCENT_TEXT: Record<EgoScaleId, string> = {
-  CP: 'text-orange-200',
-  NP: 'text-emerald-200',
-  A: 'text-sky-200',
-  FC: 'text-fuchsia-200',
-  AC: 'text-violet-200',
-};
 
 const EGO_QUICK_NAV_RING: Record<EgoScaleId, string> = {
   CP: 'ring-orange-400/50 hover:bg-orange-500/20 text-orange-100',
