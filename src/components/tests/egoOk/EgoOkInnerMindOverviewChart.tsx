@@ -72,30 +72,32 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
             </div>
           ))}
         </OverviewBarPlot>
-        <div className="mt-3 space-y-1 text-center text-[10px] font-medium leading-snug">
-          <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+        <div className="mt-3 space-y-1.5 text-center text-[10px] font-medium leading-snug">
+          <p className="flex items-center justify-center gap-x-1.5">
             <span className="inline-flex items-center gap-1 text-emerald-800">
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
               ≤{INNER_MIND_GAP_PCT_ALIGNED_MAX}% 동일수준
             </span>
-            <span className="text-slate-400" aria-hidden>
+            <span className="shrink-0 text-slate-400" aria-hidden>
               ·
             </span>
             <span className="inline-flex items-center gap-1 text-sky-800">
-              <span className="inline-block h-2 w-2 rounded-full bg-sky-500" aria-hidden />
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden />
               {INNER_MIND_GAP_PCT_ALIGNED_MAX + 1}~{INNER_MIND_GAP_PCT_MILD_MAX}% 조금 주의
             </span>
-            <span className="text-slate-400" aria-hidden>
-              ·
-            </span>
+          </p>
+          <p className="flex items-center justify-center gap-x-1.5">
             <span className="inline-flex items-center gap-1 text-amber-900">
-              <span className="inline-block h-2 w-2 rounded-full bg-amber-500" aria-hidden />
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden />
               {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}% 주의
             </span>
-          </p>
-          <p className="inline-flex items-center justify-center gap-1 text-rose-800">
-            <span className="inline-block h-2 w-2 rounded-full bg-rose-500" aria-hidden />
-            {INNER_MIND_GAP_PCT_URGENT_MIN}%+ 강한 불일치
+            <span className="shrink-0 text-slate-400" aria-hidden>
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1 text-rose-800">
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden />
+              {INNER_MIND_GAP_PCT_URGENT_MIN}%+ 강한 불일치
+            </span>
           </p>
         </div>
       </div>
