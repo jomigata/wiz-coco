@@ -18,6 +18,7 @@ import {
   PLUS243_RECOMMENDED_STAGE_MIN,
 } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
+import EgoOkPlus243PolarityCounselBlock from '@/components/tests/egoOk/EgoOkPlus243PolarityCounselBlock';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 
 /** 타당도 탭 차트·판정과 동일 계열 (#34d399 · #facc15 · #ef4444) */
@@ -376,6 +377,8 @@ export default function EgoOkPlus243CounselBriefPanel({
           </table>
         </div>
       </ReportInsightBlock>
+
+      <EgoOkPlus243PolarityCounselBlock egogram={egogram} />
     </div>
   );
 }

@@ -252,6 +252,25 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
   });
 }
 
+const NEGATIVE_BAND_ATTENTION_RANK: Record<EgogramNegativeBand, number> = {
+  within40: 0,
+  '41-45': 1,
+  '46-50': 2,
+  '51-55': 3,
+  '56-60': 4,
+  over60: 5,
+};
+
+/** 상담 시 주의·관심이 필요한 자아 — 부정 41% 이상, 부정 %·구간 강도 순 */
+export function buildEgogramPolarityCounselFocusRows(egogram: EgoOkScaleScore[]): EgogramPolarityRow[] {
+  return buildEgogramPolarityRows(egogram)
+    .filter((row) => row.band !== 'within40')
+    .sort((a, b) => {
+      if (b.negativePct !== a.negativePct) return b.negativePct - a.negativePct;
+      return NEGATIVE_BAND_ATTENTION_RANK[b.band] - NEGATIVE_BAND_ATTENTION_RANK[a.band];
+    });
+}
+
 export function negativeBandTone(band: EgogramNegativeBand): string {
   switch (band) {
     case 'within40':
