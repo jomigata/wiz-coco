@@ -1523,13 +1523,18 @@ export default function EgoOkCounselorReport({
     [report.pattern243Plus, report.egogram, chartGender],
   );
   const plus243SectionOrder = ['6'] as const;
-  const plus243ScaleTabs = [
-    { id: EGO_OK_SCALE_ANALYSIS_TAB.CP, key: '1', scaleId: 'CP' as const, label: 'CP 분석', short: 'CP' },
-    { id: EGO_OK_SCALE_ANALYSIS_TAB.NP, key: '2', scaleId: 'NP' as const, label: 'NP 분석', short: 'NP' },
-    { id: EGO_OK_SCALE_ANALYSIS_TAB.A, key: '3', scaleId: 'A' as const, label: 'A 분석', short: 'A' },
-    { id: EGO_OK_SCALE_ANALYSIS_TAB.FC, key: '4', scaleId: 'FC' as const, label: 'FC 분석', short: 'FC' },
-    { id: EGO_OK_SCALE_ANALYSIS_TAB.AC, key: '5', scaleId: 'AC' as const, label: 'AC 분석', short: 'AC' },
-  ];
+  const plus243ScaleTabs = (
+    [
+      { id: EGO_OK_SCALE_ANALYSIS_TAB.CP, key: '1', scaleId: 'CP' as const, short: 'CP' },
+      { id: EGO_OK_SCALE_ANALYSIS_TAB.NP, key: '2', scaleId: 'NP' as const, short: 'NP' },
+      { id: EGO_OK_SCALE_ANALYSIS_TAB.A, key: '3', scaleId: 'A' as const, short: 'A' },
+      { id: EGO_OK_SCALE_ANALYSIS_TAB.FC, key: '4', scaleId: 'FC' as const, short: 'FC' },
+      { id: EGO_OK_SCALE_ANALYSIS_TAB.AC, key: '5', scaleId: 'AC' as const, short: 'AC' },
+    ] as const
+  ).map((tab) => ({
+    ...tab,
+    label: `${tab.scaleId} 자아 분석`,
+  }));
   const reportTabs = useMemo((): CounselorReportTab[] => {
     const tabs: CounselorReportTab[] = [
       {
