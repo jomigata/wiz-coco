@@ -32,6 +32,17 @@ export function EgoOkReportInsightSectionLabel({
 }
 
 /** list-inside 불릿 대신 — 긴 설명 줄바꿈 정렬 */
+/** 탭 1~10 설명 본문 — 문장 단위 강조 규칙 적용 */
+export function EgoOkReportAccentBody({
+  text,
+  onLight = false,
+}: {
+  text: string;
+  onLight?: boolean;
+}) {
+  return <Plus243KeyText text={text} onLight={onLight} />;
+}
+
 export function EgoOkReportReadableLines({
   lines,
   compact = false,

@@ -376,7 +376,7 @@ export function Plus243TierToken({ tier, className }: { tier: Plus243Tier; class
 
 /** 해석 문장에서 자아·특성·단계·구간 등 핵심 단어만 색으로 구분 (긴 구문 우선) */
 const PLUS243_KEY_TOKEN =
-  /(비판적 부모|양육적 부모|성인 자아|자유로운 아이|순응하는 아이|AC 억압·독단 언어|CP 억압·독단 언어|「[^」]+」|구체적 요청|잘못을 시인|자기주장|죄책감·자기비하|욕구불만·불안|협조·타협|규칙 준수|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|규칙과 책임|원칙과 책임|비판과 통제|돌봄과 격려|배려와 격려|사실과 계획|표현과 즐거움|자발적인 표현|충동과 즉흥|협력과 경청|머리로 먼저 결론|맞추는 힘|자기 욕구|(?:CP|NP|FC|AC|A) [가-힣][가-힣·]{1,18}|CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|권장 구간|권장|부족|과잉|주의|유지|급선무|한 단계|매우 낮음|올리기|내리기|키우기)/g;
+  /(「[^」]+」|AC 억압 · 독단|억압 · 독단|구체적 요청|스트레스 누적|비판적 부모|양육적 부모|성인 자아|자유로운 아이|순응하는 아이|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|규칙과 책임|원칙과 책임|비판과 통제|돌봄과 격려|배려와 격려|사실과 계획|표현과 즐거움|자발적인 표현|충동과 즉흥|협력과 경청|머리로 먼저 결론|맞추는 힘|자기 욕구|과민|불평|CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|권장 구간|권장|부족|과잉|주의|유지|급선무|한 단계|매우 낮음|올리기|내리기|키우기)/g;
 
 type Plus243KeyPalette = {
   cp: string;
@@ -425,14 +425,10 @@ const FC_TRAITS = new Set([
 const AC_TRAITS = new Set(['AC', '순응하는 아이', '배려·맞춤', '협력과 경청', '맞추는 힘', '자기 욕구']);
 
 function plus243KeyTone(token: string, palette: Plus243KeyPalette): string | undefined {
-  if (token.startsWith('「') && token.endsWith('」')) return palette.ac;
-  if (token.startsWith('AC ') || token === 'AC 억압·독단 언어') return palette.ac;
-  if (token.startsWith('CP ')) return palette.cp;
-  if (token.startsWith('NP ')) return palette.np;
-  if (token.startsWith('FC ')) return palette.fc;
-  if (token.startsWith('A ') && token !== 'A') return palette.a;
-  if (token === '구체적 요청' || token === '잘못을 시인' || token === '자기주장') return palette.ok;
-  if (token === '죄책감·자기비하' || token === '욕구불만·불안') return palette.high;
+  if (token.startsWith('「')) return palette.ac;
+  if (token === '구체적 요청') return palette.a;
+  if (token === 'AC 억압 · 독단' || token === '억압 · 독단') return palette.high;
+  if (token === '과민' || token === '불평' || token === '스트레스 누적') return palette.high;
   if (CP_TRAITS.has(token)) return palette.cp;
   if (NP_TRAITS.has(token)) return palette.np;
   if (A_TRAITS.has(token)) return palette.a;

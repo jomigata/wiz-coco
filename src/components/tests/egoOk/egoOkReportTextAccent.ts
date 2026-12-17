@@ -11,7 +11,7 @@
  *
  * 강조하지 않음: 일반 어휘(돌봄, 에너지, 협조, 확인, 활용 등), 구두점만 있는 토큰
  *
- * 문장당 강조 개수(자동): 짧은 문장 1 · 보통 2 · 긴 문장 3 (`egoOkReportAccentRender.tsx`)
+ * 문장당 1~3개(길이·간격·위치 연속 규칙): `egoOkReportAccentRender.tsx`
  */
 
 import type { EgoScaleId } from '@/lib/egoOkScoring';
@@ -87,16 +87,6 @@ export function egoOkReportAccentEgogramToken(token: string): string | undefined
     return egoOkReportAccentPlus243Band(token);
   }
   if (token === '주의') return EGO_OK_REPORT_ACCENT.band.caution;
-  if (token.startsWith('「') && token.endsWith('」')) return EGO_OK_REPORT_ACCENT.scale.AC;
-  if (token.startsWith('AC ') || token === 'AC 억압·독단 언어') return EGO_OK_REPORT_ACCENT.scale.AC;
-  if (token.startsWith('CP ')) return EGO_OK_REPORT_ACCENT.scale.CP;
-  if (token.startsWith('NP ')) return EGO_OK_REPORT_ACCENT.scale.NP;
-  if (token.startsWith('FC ')) return EGO_OK_REPORT_ACCENT.scale.FC;
-  if (token.startsWith('A ') && token.length > 2) return EGO_OK_REPORT_ACCENT.scale.A;
-  if (token === '구체적 요청' || token === '잘못을 시인' || token === '자기주장') return EGO_OK_REPORT_ACCENT.band.ok;
-  if (token === '죄책감·자기비하' || token === '욕구불만·불안' || token === '협조·타협' || token === '규칙 준수') {
-    return EGO_OK_REPORT_ACCENT.scale.AC;
-  }
   return undefined;
 }
 
