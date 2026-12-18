@@ -26,9 +26,9 @@ function gapBarClass(band: InnerMindAnalysisRow['band']): string {
 /** 푸터 순위 블록 — 제목·자아 기호 동일 크기 */
 const INNER_MIND_RANK_LINE_CLASS =
   'text-[15px] font-bold leading-none tracking-tight tabular-nums';
-/** 티어 사이 구분(›) — 자아 글자(15px)와 수직 중앙 정렬 */
+/** 티어 사이 구분(›) — 15px 자아 라벨과 한 줄·광학 중앙 */
 const INNER_MIND_RANK_CHEVRON_CLASS =
-  'inline-flex shrink-0 items-center justify-center self-center px-0.5 text-[26px] font-medium leading-none text-slate-400/95';
+  'inline-flex h-[15px] shrink-0 items-center justify-center px-1.5 text-[17px] font-semibold leading-[15px] text-slate-400/95';
 
 function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
   const tiers = buildInnerMindGapRankTiers(rows);
@@ -36,14 +36,14 @@ function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
   return (
     <div
       className="border-t border-white/10 pt-2.5"
-      aria-label={`적용% 크기 순 ${chainLabel}`}
+      aria-label={`% 크기 순 ${chainLabel}`}
     >
-      <p className={`text-center text-slate-300/95 ${INNER_MIND_RANK_LINE_CLASS}`}>적용% 크기 순</p>
+      <p className={`text-center text-slate-300/95 ${INNER_MIND_RANK_LINE_CLASS}`}>% 크기 순</p>
       <p
         className={`mt-2 flex flex-wrap items-center justify-center gap-y-0.5 text-center ${INNER_MIND_RANK_LINE_CLASS}`}
       >
         {tiers.map((tier, tierIndex) => (
-          <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center justify-center">
+          <span key={`${tier.gapPct}-${tierIndex}`} className="inline-flex items-center">
             {tierIndex > 0 ? (
               <span className={INNER_MIND_RANK_CHEVRON_CLASS} aria-hidden>
                 ›
@@ -52,7 +52,7 @@ function InnerMindGapRankStrip({ rows }: { rows: InnerMindAnalysisRow[] }) {
             {tier.rows.map((row, rowIndex) => (
               <span key={row.egoId} className="inline-flex items-center">
                 {rowIndex > 0 ? (
-                  <span className={`px-0.5 text-slate-500/90 ${INNER_MIND_RANK_LINE_CLASS}`} aria-hidden>
+                  <span className={`px-1 text-slate-500/90 ${INNER_MIND_RANK_LINE_CLASS}`} aria-hidden>
                     =
                   </span>
                 ) : null}
