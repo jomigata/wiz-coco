@@ -47,6 +47,10 @@ const INNER_MIND_PAIR_LINK_CLASS =
 /** CP·NP·U+·U− 등 쌍 코드 — 동일 글자 크기(모노 제거) */
 const INNER_MIND_PAIR_ID_CLASS = 'text-sm font-bold leading-none tracking-wide sm:text-base';
 
+const INNER_MIND_METRIC_SEP = 'mx-2 shrink-0 font-bold leading-none text-slate-400/90 select-none';
+const INNER_MIND_METRIC_STRIP =
+  'inline-flex max-w-full flex-wrap items-baseline rounded-md bg-slate-950/55 px-2.5 py-1 ring-1 ring-white/10';
+
 function InnerMindSignLegend({ compact }: { compact?: boolean }) {
   const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const gap = compact ? 'space-y-2' : 'space-y-2.5';
@@ -118,11 +122,11 @@ function InnerMindAnalysisRow({
     <li
       className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
         row.band === 'urgent'
-          ? 'bg-rose-950/15'
+          ? 'bg-rose-950/10'
           : row.band === 'notice'
-            ? 'bg-white/[0.03]'
+            ? 'bg-white/[0.02]'
             : row.band === 'mild'
-              ? 'bg-sky-950/10'
+              ? 'bg-sky-950/5'
               : ''
       }`}
     >
@@ -142,23 +146,32 @@ function InnerMindAnalysisRow({
           </span>
           <span className={`${INNER_MIND_PAIR_ID_CLASS} text-fuchsia-200/95`}>{row.okShort}</span>
         </p>
-        <p className={`text-xs text-slate-400 ${compact ? 'mt-0.5 leading-snug' : 'mt-1 sm:text-sm'}`}>
-          겉({row.egoShort}){' '}
-          <span className="font-medium tabular-nums text-sky-300/90">{row.egoScore}점</span>
-          <span className="text-slate-600"> · </span>
-          속({row.okShort}){' '}
-          <span className="font-medium tabular-nums text-fuchsia-300/90">{row.okScore}점</span>
-          <span className="text-slate-600"> · </span>
-          차이%{' '}
-          <InnerMindGapPctLabel
-            okMinusEgo={row.okMinusEgo}
-            gapPct={row.gapPct}
-            tone="onDark"
-            valueClassName={`font-semibold tabular-nums ${
-              needsCare ? 'text-amber-200/95' : 'text-emerald-300/90'
-            }`}
-            className="inline-flex items-baseline gap-px"
-          />
+        <p className={compact ? 'mt-1.5' : 'mt-2'}>
+          <span
+            className={`${INNER_MIND_METRIC_STRIP} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+          >
+            <span className="text-slate-200">겉({row.egoShort})</span>{' '}
+            <span className="font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+            <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+              ·
+            </span>
+            <span className="text-slate-200">속({row.okShort})</span>{' '}
+            <span className="font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+            <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+              ·
+            </span>
+            <span className="text-slate-200">차이(</span>
+            <InnerMindGapPctLabel
+              okMinusEgo={row.okMinusEgo}
+              gapPct={row.gapPct}
+              tone="onDark"
+              valueClassName={`font-semibold tabular-nums ${
+                needsCare ? 'text-amber-100/95' : 'text-emerald-200/95'
+              }`}
+              className="inline-flex items-baseline gap-px"
+            />
+            <span className="text-slate-200">)</span>
+          </span>
         </p>
 
         <div
