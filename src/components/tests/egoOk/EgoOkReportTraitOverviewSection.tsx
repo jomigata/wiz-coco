@@ -89,26 +89,25 @@ export default function EgoOkReportTraitOverviewSection({
         }
       >
         <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:gap-4">
-          <div className="flex min-w-0 flex-1 items-start rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:py-3.5">
-            <Pattern243PlusLead
-              plus={report.pattern243Plus}
-              patternCode={report.patternCode}
-              theme="dark"
-              exponentSize="lg"
-            />
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div className="rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:py-3.5">
+              <Pattern243PlusLead
+                plus={report.pattern243Plus}
+                patternCode={report.patternCode}
+                theme="dark"
+                exponentSize="lg"
+              />
+            </div>
+            <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
+              <EgoOkReportAccentBody text={integrated.composite} compact />
+            </p>
           </div>
           <TraitOverviewEgogramBarChart egogram={report.egogram} />
         </div>
-        <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+        <div className="mt-3 border-t border-white/10 pt-3">
           <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
             <span className="font-semibold text-slate-100">에너지 사용 </span>
             <span className="text-slate-200">{formatEnergyLineWith243Plus(peakEgograms, lowEgograms)}</span>
-          </p>
-          <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-            <span className="font-semibold text-slate-100">인생태도 </span>
-            <span className="text-indigo-200">{report.lifePosition.kind}</span>
-            <span className="text-slate-500"> — </span>
-            <span className="text-slate-200">{report.lifePosition.summary}</span>
           </p>
         </div>
       </ReportInsightBlock>
@@ -118,9 +117,6 @@ export default function EgoOkReportTraitOverviewSection({
         tone="sky"
         title={<span className="text-sm font-bold tracking-tight sm:text-base">종합 성격특성</span>}
       >
-        <p className={`mb-3 ${EGO_OK_REPORT_READABLE_BODY_COMPACT}`}>
-          <EgoOkReportAccentBody text={integrated.contour} compact />
-        </p>
         <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {integrated.scaleBlocks.map((block, index) => (
             <li
@@ -140,18 +136,6 @@ export default function EgoOkReportTraitOverviewSection({
             </li>
           ))}
         </ul>
-        <p className={`mt-3 ${EGO_OK_REPORT_READABLE_BODY_COMPACT}`}>
-          <EgoOkReportAccentBody text={integrated.composite} compact />
-        </p>
-        {integrated.dynamics.length > 0 ? (
-          <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-slate-300">
-            {integrated.dynamics.map((line) => (
-              <li key={line.slice(0, 36)}>
-                <EgoOkReportAccentBody text={line} compact />
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </ReportInsightBlock>
     </div>
   );

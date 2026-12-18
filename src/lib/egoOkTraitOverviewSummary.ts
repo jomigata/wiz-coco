@@ -1,10 +1,7 @@
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import { buildEgogramContourSummary } from '@/lib/egoOkEgogramContour';
 import { buildEgogramPolarityRows, type EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
-import {
-  buildCounselorPairAndAdultGuidance,
-  getManualNineStageBlock,
-} from '@/lib/egogramManualNineStage';
+import { getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 import type { Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { plus243StageBand, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { egoPolaritySharePercents } from '@/lib/egoOkScaleTraitNarrative';
@@ -232,8 +229,6 @@ export function buildIntegratedTraitSections(report: EgoOkReport): IntegratedTra
     };
   });
 
-  const pairLines = buildCounselorPairAndAdultGuidance(report.egogram).slice(0, 4);
-
   const composite = [
     buildEgogramContourSummary(report.egogram),
     `오케이그램 인생태도 「${report.lifePosition.kind}」 — ${report.lifePosition.summary}`,
@@ -244,7 +239,7 @@ export function buildIntegratedTraitSections(report: EgoOkReport): IntegratedTra
   return {
     contour: buildEgogramContourSummary(report.egogram),
     scaleBlocks,
-    dynamics: pairLines,
+    dynamics: [],
     composite,
   };
 }
