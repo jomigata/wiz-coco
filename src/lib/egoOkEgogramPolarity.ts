@@ -61,7 +61,7 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   {
     band: '46-50',
     negativePctRange: '46~50%',
-    label: '주의요함',
+    label: '주의 요함',
     meaning: '부정·제약 쪽 자아상이 절반에 가까움',
   },
   {

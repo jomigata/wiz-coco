@@ -48,7 +48,7 @@ export type InnerMindGapBand = 'aligned' | 'mild' | 'notice' | 'urgent';
 export const INNER_MIND_GAP_BAND_LABEL: Record<InnerMindGapBand, string> = {
   aligned: '동일수준',
   mild: '조금주의',
-  notice: '주의요함',
+  notice: '주의 요함',
   urgent: '강한 불일치',
 };
 
