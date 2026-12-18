@@ -49,7 +49,7 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   {
     band: 'within40',
     negativePctRange: '0~40%',
-    label: '권장',
+    label: '권장 구간',
     meaning: '긍정 진술 동의가 상대적으로 많음',
   },
   {
@@ -61,7 +61,7 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   {
     band: '46-50',
     negativePctRange: '46~50%',
-    label: '주의',
+    label: '주의요함',
     meaning: '부정·제약 쪽 자아상이 절반에 가까움',
   },
   {
