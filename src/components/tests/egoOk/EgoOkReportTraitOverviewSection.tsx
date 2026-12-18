@@ -1,11 +1,7 @@
 'use client';
 
-import { Pattern243PlusCode } from '@/components/tests/egoOk/Plus243Display';
-import { Pattern243PlusInline, Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
-import {
-  Plus243ChartPatternAlphabetStrip,
-  Plus243FocusChart,
-} from '@/components/tests/egoOk/Plus243FocusChart';
+import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
+import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
@@ -18,6 +14,15 @@ import {
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 const TRAIT_TAB_SHELL = 'mx-auto w-full max-w-[753px]';
+
+/** 종합 해석 탭 막대 그래프와 동일 — 탭 1 우측용 복사본(그래프만) */
+function TraitOverviewEgogramBarChart({ egogram }: { egogram: EgoOkReport['egogram'] }) {
+  return (
+    <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center sm:mx-0">
+      <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
+    </div>
+  );
+}
 
 function TraitScaleOrdinal({ n }: { n: number }) {
   return (
@@ -35,14 +40,12 @@ export default function EgoOkReportTraitOverviewSection({
   report,
   peakEgograms,
   lowEgograms,
-  formLabel,
 }: {
   report: EgoOkReport;
   peakEgograms: EgoOkScaleScore[];
   lowEgograms: EgoOkScaleScore[];
   formLabel: string;
 }) {
-  const patternLine = report.pattern243.basicPattern?.trim();
   const integrated = buildIntegratedTraitSections(report);
 
   return (
@@ -56,50 +59,20 @@ export default function EgoOkReportTraitOverviewSection({
         }
       >
         <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:gap-4">
-          <div className="min-w-0 flex-1 space-y-2 rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:py-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-200/90">
-              243+ 플러스 패턴
-            </p>
+          <div className="flex min-w-0 flex-1 items-start rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:py-3.5">
             <Pattern243PlusLead
               plus={report.pattern243Plus}
               patternCode={report.patternCode}
               theme="dark"
               exponentSize="lg"
             />
-            <div className="pt-1">
-              <Pattern243PlusCode
-                plus={report.pattern243Plus}
-                className="text-base font-semibold tracking-wide text-white"
-                letterClassName="!text-base font-semibold leading-none"
-                colorLetterByStage
-                exponentOnDarkPanel
-                exponentSize="sm"
-              />
-            </div>
-            {patternLine ? (
-              <p className={`${EGO_OK_REPORT_READABLE_BODY_COMPACT} text-slate-200`}>{patternLine}</p>
-            ) : null}
-            {formLabel && formLabel !== '—' ? (
-              <p className="text-sm text-slate-400">{formLabel}</p>
-            ) : null}
           </div>
-          <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center gap-2 sm:mx-0">
-            <Plus243FocusChart egogram={report.egogram} focusIds={[]} uniform />
-            <Plus243ChartPatternAlphabetStrip egogram={report.egogram} />
-          </div>
+          <TraitOverviewEgogramBarChart egogram={report.egogram} />
         </div>
         <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
           <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
             <span className="font-semibold text-slate-100">에너지 사용 </span>
             <span className="text-slate-200">{formatEnergyLineWith243Plus(peakEgograms, lowEgograms)}</span>
-            <span className="mt-1.5 block">
-              <Pattern243PlusInline
-                plus={report.pattern243Plus}
-                patternCode={report.patternCode}
-                prefix="243+"
-                theme="dark"
-              />
-            </span>
           </p>
           <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
             <span className="font-semibold text-slate-100">인생태도 </span>
