@@ -78,13 +78,21 @@ function firstObservationalSentence(lines: string[]): string {
   return (line.trim().split(/[.。]/)[0] ?? line).trim();
 }
 
-/** 「…합니다」 문장을 「…하는 모습」 등으로 바꿔 뒤에 「이 두드러진다」를 붙일 수 있게 함 */
+/** 평서문 끝을 「…모습」 형태로 바꿔 「이 두드러진다」 등과 이어 붙임 */
 function snippetToNominalClause(snippet: string): string {
   const s = snippet.trim();
   if (!s) return '';
-  if (/합니다$/.test(s)) return s.replace(/합니다$/, '하는 모습');
-  if (/습니다$/.test(s)) return s.replace(/습니다$/, '는 모습');
-  if (/한다$/.test(s)) return s.replace(/한다$/, '는 모습');
+  const rules: [RegExp, string][] = [
+    [/할 수 있습니다$/, '할 수 있는 모습'],
+    [/줍니다$/, '주는 모습'],
+    [/돕니다$/, '돕는 모습'],
+    [/합니다$/, '하는 모습'],
+    [/습니다$/, '는 모습'],
+    [/한다$/, '는 모습'],
+  ];
+  for (const [re, repl] of rules) {
+    if (re.test(s)) return s.replace(re, repl);
+  }
   return s;
 }
 
@@ -126,7 +134,7 @@ export function buildTraitScaleIntegratedNarrative(
   if (balanced) {
     const posPart = posClause || `${scale.id}의 긍정적 면`;
     const negPart = negClause || `${scale.id}의 부정적 면`;
-    manifest = `긍정·부정 비율이 비슷합니다. 긍정적으로는 ${posPart}이 보일 수 있고, 부정적으로는 ${negPart}도 함께 나타날 수 있습니다.`;
+    manifest = `긍정·부정 비율이 비슷합니다. 긍정적으로는 ${posPart}이 나타날 수 있으며, 부정적으로는 ${negPart}도 함께 나타날 수 있습니다.`;
     if (core && !posSentence && !negClause) {
       manifest = `${core} ${manifest}`;
     }
