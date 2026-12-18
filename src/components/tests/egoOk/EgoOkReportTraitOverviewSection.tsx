@@ -98,9 +98,19 @@ export default function EgoOkReportTraitOverviewSection({
                 exponentSize="lg"
               />
             </div>
-            <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-              <EgoOkReportAccentBody text={integrated.overviewSummary} compact />
-            </p>
+            <div className="flex flex-col gap-2.5 sm:gap-3">
+              {(
+                [
+                  integrated.overviewBlocks.parentRelation,
+                  integrated.overviewBlocks.thoughtExpression,
+                  integrated.overviewBlocks.adaptationOutlook,
+                ] as const
+              ).map((paragraph, index) => (
+                <p key={index} className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
+                  <EgoOkReportAccentBody text={paragraph} compact />
+                </p>
+              ))}
+            </div>
           </div>
           <TraitOverviewEgogramBarChart egogram={report.egogram} />
         </div>
