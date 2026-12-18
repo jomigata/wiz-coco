@@ -39,6 +39,54 @@ const BAND_LABEL: Record<EgogramNegativeBand, string> = {
   over60: '부정 60% 초과 (즉시 개입 권고)',
 };
 
+/** 부정성 탭 해석 기준 표 — 자아별 긍·부정 5문항 합(각 5~25점) 비율 */
+export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
+  band: EgogramNegativeBand;
+  negativePctRange: string;
+  label: string;
+  meaning: string;
+}[] = [
+  {
+    band: 'within40',
+    negativePctRange: '0~40%',
+    label: '권장',
+    meaning: '긍정 진술 동의가 상대적으로 많음',
+  },
+  {
+    band: '41-45',
+    negativePctRange: '41~45%',
+    label: '경미 주의',
+    meaning: '부정 진술 비중이 조금 높아짐',
+  },
+  {
+    band: '46-50',
+    negativePctRange: '46~50%',
+    label: '주의',
+    meaning: '부정·제약 쪽 자아상이 절반에 가까움',
+  },
+  {
+    band: '51-55',
+    negativePctRange: '51~55%',
+    label: '강한 주의',
+    meaning: '부정 진술이 긍정보다 우세',
+  },
+  {
+    band: '56-60',
+    negativePctRange: '56~60%',
+    label: '고강도 주의',
+    meaning: '부정 반응이 뚜렷히 많음',
+  },
+  {
+    band: 'over60',
+    negativePctRange: '61% 이상',
+    label: '즉시 개입 권고',
+    meaning: '부정 진술이 압도적으로 많음',
+  },
+];
+
+export const EGOGRAM_POLARITY_SCORE_NOTE =
+  '자아(CP~AC)마다 긍정 5문항·부정 5문항(각 1~5점). 합은 긍정 5~25점·부정 5~25점이며, 부정 % = 부정 합 ÷ (긍정 합 + 부정 합) × 100(반올림), 긍정 % = 100 − 부정 %.';
+
 export function classifyEgogramNegativePct(negativePct: number): EgogramNegativeBand {
   if (negativePct <= 40) return 'within40';
   if (negativePct <= 45) return '41-45';

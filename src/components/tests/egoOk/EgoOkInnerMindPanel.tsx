@@ -20,8 +20,12 @@ import {
   formatInnerMindPeakEgoLabel,
   innerMindBandTone,
   type InnerMindGapBand,
+  INNER_MIND_GAP_BAND_LABEL,
   INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
+  INNER_MIND_GAP_REFERENCE_EXAMPLES,
+  INNER_MIND_SCORE_MAX,
+  INNER_MIND_SCORE_MIN,
   INNER_MIND_SIGN_LEGEND,
   type InnerMindAnalysisRow,
   type InnerMindPair,
@@ -64,6 +68,71 @@ function innerMindBandVerdictChip(band: InnerMindGapBand): string {
   if (band === 'mild') return `${base} bg-sky-500/20 text-sky-100 ring-sky-300/40`;
   if (band === 'notice') return `${base} bg-amber-500/20 text-amber-50 ring-amber-300/45`;
   return `${base} bg-rose-500/20 text-rose-100 ring-rose-300/45`;
+}
+
+function InnerMindCriteriaTableShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-white/10 bg-black/25 ring-1 ring-white/5">
+      {children}
+    </div>
+  );
+}
+
+function InnerMindGapCriteriaTable({ compact }: { compact?: boolean }) {
+  const cell = compact ? 'px-2 py-1 text-[10px] sm:text-[11px]' : 'px-2.5 py-1.5 text-[11px] sm:text-xs';
+  const head = `${cell} font-semibold text-slate-400`;
+  return (
+    <InnerMindCriteriaTableShell>
+      <table className="w-full border-collapse text-left">
+        <thead>
+          <tr className="border-b border-white/10 bg-white/[0.04]">
+            <th className={head}>차이%</th>
+            <th className={head}>판정</th>
+            <th className={head}>참고</th>
+          </tr>
+        </thead>
+        <tbody>
+          {INNER_MIND_GAP_PCT_RULES.map((rule) => (
+            <tr key={rule.band} className="border-b border-white/5 last:border-0">
+              <td className={`${cell} font-mono font-semibold tabular-nums ${innerMindBandTone(rule.band)}`}>
+                {rule.rangeLabel}
+              </td>
+              <td className={`${cell} font-semibold text-white`}>{rule.label}</td>
+              <td className={`${cell} text-slate-300`}>{rule.counselHint}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={`border-t border-white/10 px-2.5 py-2 text-slate-400 ${compact ? 'text-[10px]' : 'text-[11px]'} leading-snug`}>
+        겉(이고)·속(오케이) 척도 합 각 <span className="font-mono text-slate-300">{INNER_MIND_SCORE_MIN}~{INNER_MIND_SCORE_MAX}점</span>
+        . 차이%는 |속−겉| 점수 차이에 <span className="text-slate-300">평균 에너지 가중</span>을 곱한 값(0~100)입니다.
+      </p>
+      <table className="w-full border-collapse border-t border-white/10 text-left">
+        <thead>
+          <tr className="bg-white/[0.03]">
+            <th className={head}>겉 점</th>
+            <th className={head}>속 점</th>
+            <th className={head}>차이점</th>
+            <th className={head}>→ 차이%</th>
+            <th className={head}>구간</th>
+          </tr>
+        </thead>
+        <tbody>
+          {INNER_MIND_GAP_REFERENCE_EXAMPLES.map((ex) => (
+            <tr key={`${ex.egoScore}-${ex.okScore}`} className="border-t border-white/5">
+              <td className={`${cell} font-mono tabular-nums text-slate-200`}>{ex.egoScore}</td>
+              <td className={`${cell} font-mono tabular-nums text-slate-200`}>{ex.okScore}</td>
+              <td className={`${cell} font-mono tabular-nums text-slate-300`}>{ex.gapPoints}</td>
+              <td className={`${cell} font-mono font-semibold tabular-nums ${innerMindBandTone(ex.band)}`}>
+                {ex.gapPct}%
+              </td>
+              <td className={`${cell} text-slate-300`}>{INNER_MIND_GAP_BAND_LABEL[ex.band]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </InnerMindCriteriaTableShell>
+  );
 }
 
 function InnerMindSignLegend({ compact }: { compact?: boolean }) {
@@ -256,26 +325,11 @@ export default function EgoOkInnerMindPanel({
               <InnerMindHeroCard compact={compactTab} title="해석 기준">
                 <InnerMindSignLegend compact={compactTab} />
                 <p
-                  className={`${compactTab ? 'mb-1 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-sm font-semibold text-violet-200/90`}
+                  className={`${compactTab ? 'mb-1.5 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-sm font-semibold text-violet-200/90`}
                 >
                   차이% 구간
                 </p>
-                <ul
-                  className={`${compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY} ${compactTab ? 'space-y-1' : 'space-y-1.5'}`}
-                >
-                  {INNER_MIND_GAP_PCT_RULES.map((rule) => (
-                    <li key={rule.band} className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-                      <span className={`shrink-0 font-semibold tabular-nums ${innerMindBandTone(rule.band)}`}>
-                        {rule.rangeLabel}
-                      </span>
-                      <span className="shrink-0 font-bold text-white">{rule.label}</span>
-                      <span className="shrink-0 text-slate-500" aria-hidden>
-                        ·
-                      </span>
-                      <span className="min-w-0 text-slate-200">{rule.counselHint}</span>
-                    </li>
-                  ))}
-                </ul>
+                <InnerMindGapCriteriaTable compact={compactTab} />
               </InnerMindHeroCard>
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">

@@ -16,6 +16,8 @@ import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import {
   buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
+  EGOGRAM_POLARITY_INTERPRETATION_RULES,
+  EGOGRAM_POLARITY_SCORE_NOTE,
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
@@ -32,6 +34,38 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
   '해석 기준': 'text-violet-300',
   '주의 포인트': 'text-rose-300',
 };
+
+function PolarityInterpretationCriteriaTable({ compact }: { compact?: boolean }) {
+  const cell = compact ? 'px-2 py-1 text-[10px] sm:text-[11px]' : 'px-2.5 py-1.5 text-[11px] sm:text-xs';
+  const head = `${cell} font-semibold text-slate-400`;
+  return (
+    <div className="overflow-hidden rounded-lg border border-white/10 bg-black/25 ring-1 ring-white/5">
+      <table className="w-full border-collapse text-left">
+        <thead>
+          <tr className="border-b border-white/10 bg-white/[0.04]">
+            <th className={head}>부정 %</th>
+            <th className={head}>구간</th>
+            <th className={head}>의미</th>
+          </tr>
+        </thead>
+        <tbody>
+          {EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => (
+            <tr key={rule.band} className="border-b border-white/5 last:border-0">
+              <td className={`${cell} font-mono font-semibold tabular-nums ${negativeBandTone(rule.band)}`}>
+                {rule.negativePctRange}
+              </td>
+              <td className={`${cell} font-semibold text-white`}>{rule.label}</td>
+              <td className={`${cell} text-slate-300`}>{rule.meaning}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={`border-t border-white/10 px-2.5 py-2 leading-snug text-slate-400 ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
+        {EGOGRAM_POLARITY_SCORE_NOTE}
+      </p>
+    </div>
+  );
+}
 
 function PolarityInsightCard({
   title,
@@ -162,9 +196,7 @@ export default function EgoOkEgogramPolarityPanel({
                 </p>
               </PolarityInsightCard>
               <PolarityInsightCard compact={compactTab} title="해석 기준">
-                <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                  <PolarityInsightRich text="부정 40% 이하가 권장이며, 41%부터 구간별 주의·대책 강도가 높아집니다. 특히 51% 이상은 '강한 주의'가 요청됩니다." />
-                </p>
+                <PolarityInterpretationCriteriaTable compact={compactTab} />
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (
                 <PolarityInsightCard compact={compactTab} title="주의 포인트">
