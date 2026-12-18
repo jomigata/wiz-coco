@@ -307,6 +307,32 @@ export function bothDeficitRaisePriorityLine(leftId: EgoScaleId, rightId: EgoSca
   return `${leftId}와 ${rightId} 에너지가 모두 낮은 편(1~3단계)입니다. 서로 영향을 주고받을 힘이 약하므로, 높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.`;
 }
 
+function stageBandPlainKo(stage: number): string {
+  if (isDeficitStage(stage)) return '낮은 편';
+  if (isExcessStage(stage)) return '높은 편';
+  return '권장 구간';
+}
+
+/** CP 과잉 주의 「CP·AC 함께 높음」— 실제 CP·AC 단계로만 설명 */
+function cpAcTogetherHighCautionLine(stages: EgogramStageMap, originalLine: string): string {
+  const cp = stages.CP;
+  const ac = stages.AC;
+  if (cp == null || ac == null) return originalLine;
+  if (isExcessStage(cp) && isExcessStage(ac)) {
+    return (
+      `비판적 부모(CP)는 ${cp}단계, 순응하는 아이(AC)는 ${ac}단계로 둘 다 높습니다. ` +
+      `오래 참다가 한때 감정이나 반응이 크게 터질 수 있습니다.`
+    );
+  }
+  if (isExcessStage(cp)) {
+    return (
+      `비판적 부모(CP)는 ${cp}단계로 높고, 순응하는 아이(AC)는 ${ac}단계(${stageBandPlainKo(ac)})입니다. ` +
+      `참다가 폭발하는 조합보다, 지금은 CP의 비판·통제가 과하게 실리는 쪽이 먼저 해당됩니다.`
+    );
+  }
+  return '';
+}
+
 /** 상대 척도 가정(높다/낮다)이 실제 단계와 어긋나는 문장을 규정에 맞게 고친다. */
 export function adaptCrossScaleCautionLines(
   lines: readonly string[],
@@ -369,14 +395,10 @@ export function adaptCrossScaleCautionLines(
       }
     }
     if (line.includes('CP·AC가 함께 높으면')) {
-      const cp = stages.CP;
-      const ac = stages.AC;
-      if (cp != null && ac != null && (!isExcessStage(cp) || !isExcessStage(ac))) {
-        return 'CP·AC가 모두 과잉이 아닐 때는 억압 후 폭발 조합보다, 각 척도의 실제 단계를 먼저 확인합니다.';
-      }
+      return cpAcTogetherHighCautionLine(stages, line);
     }
     return line;
-  });
+  }).filter((line) => line.trim().length > 0);
 }
 
 /**
