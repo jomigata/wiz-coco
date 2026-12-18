@@ -9,7 +9,10 @@ import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportAccentBody,
 } from '@/components/tests/egoOk/egoOkReportReadable';
-import { buildIntegratedTraitSections } from '@/lib/egoOkTraitOverviewSummary';
+import {
+  buildIntegratedTraitSections,
+  TRAIT_OVERVIEW_FINAL_BLOCK_LABELS,
+} from '@/lib/egoOkTraitOverviewSummary';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 const TRAIT_TAB_SHELL = 'mx-auto w-full max-w-[753px]';
@@ -101,14 +104,18 @@ export default function EgoOkReportTraitOverviewSection({
             <div className="flex flex-col gap-2.5 sm:gap-3">
               {(
                 [
-                  integrated.overviewBlocks.parentRelation,
-                  integrated.overviewBlocks.thoughtExpression,
-                  integrated.overviewBlocks.adaptationOutlook,
+                  integrated.overviewBlocks.strengths,
+                  integrated.overviewBlocks.weaknesses,
                 ] as const
               ).map((paragraph, index) => (
-                <p key={index} className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-                  <EgoOkReportAccentBody text={paragraph} compact />
-                </p>
+                <div key={index} className="space-y-1">
+                  <p className="text-[11px] font-semibold tracking-wide text-sky-200/90 sm:text-xs">
+                    {TRAIT_OVERVIEW_FINAL_BLOCK_LABELS[index]}
+                  </p>
+                  <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
+                    <EgoOkReportAccentBody text={paragraph} compact />
+                  </p>
+                </div>
               ))}
             </div>
           </div>

@@ -202,34 +202,49 @@ function extractTraitDescriptorPhrase(scaleId: EgoScaleId, trait: string): strin
 }
 
 /**
- * 전체 성격특성 상단 3블록 (모든 검사 결과 동일 규칙)
+ * 1차 3블록 → 최종 2블록(장점·단점, 각 2문장) 파이프라인
  *
- * 1) parentRelation — 비판적 부모 · 양육적 부모
- *    trait(단계) + 긍·부정 강점·주의에서 핵심 특성 단어 2~3개 → 자아당 완결 1문장
- * 2) thoughtExpression — 성인 · 자유아이 — 동일
- * 3) adaptationOutlook — 순응하는 아이 1문장 + 인생태도(kind·요약) 1문장
+ * Phase1-1: 이고그램 곡선 + 비판적·양육적 부모 특성 키워드 (자아명 없이 연결)
+ * Phase1-2: 성인 자아만 — 「그리고 …」
+ * Phase1-3: 자유·순응 아이 — 「마지막으로 …」「그리고 …(주의)」
+ *
+ * Final 장점: 부모·성인 긍정 키워드 1문장 + 자유·순응 긍정 1문장
+ * Final 단점: 부모·성인 주의 키워드 1문장 + 자유·순응 주의 1문장
  */
-export const TRAIT_OVERVIEW_HEAD_BLOCK_LABELS = [
-  '기준과 돌봄',
-  '판단과 표현',
-  '맞춤과 태도',
-] as const;
+export const TRAIT_OVERVIEW_FINAL_BLOCK_LABELS = ['장점', '단점'] as const;
+
+export type TraitOverviewPhase1Blocks = {
+  parentAndContour: string;
+  adult: string;
+  children: string;
+};
 
 export type TraitOverviewHeadBlocks = {
-  parentRelation: string;
-  thoughtExpression: string;
-  adaptationOutlook: string;
+  strengths: string;
+  weaknesses: string;
+  phase1: TraitOverviewPhase1Blocks;
+};
+
+type ScaleTraitPack = {
+  scaleId: EgoScaleId;
+  band: ReturnType<typeof plus243StageBand>;
+  balanced: boolean;
+  posLean: boolean;
+  negLean: boolean;
+  baseKeywords: string[];
+  posKeywords: string[];
+  negKeywords: string[];
+  traitRaw: string;
 };
 
 function cleanTraitKeywordFragment(fragment: string): string {
   let t = fragment.trim();
-  t = t.replace(/^자기·타인에게\s*/, '');
-  t = t.replace(/에게\s*/, '');
+  t = t.replace(/^자기·타인에게\s*/, '자기·타인에 ');
   t = t.replace(/한 주장을 강요.*/, '');
-  t = t.replace(/(하고|하며|이며|되어).*$/, '');
+  t = t.replace(/(이며|되어)\s*.*/, '');
   t = t.replace(/\s*합니다\.?$/, '');
   t = normalizeTraitDescriptor(t);
-  if (t.length > 18) {
+  if (t.length > 22) {
     t = phraseKernel(t);
   }
   return t.trim();
@@ -247,121 +262,390 @@ function joinTraitKeywordsNatural(keywords: string[]): string {
   return k.join('·');
 }
 
-function extractTraitKeywords(
-  scaleId: EgoScaleId,
-  trait: string,
-  strengthLines: string[],
-  cautionLines: string[],
-  band: ReturnType<typeof plus243StageBand>,
-  posPct: number,
-  negPct: number,
-  polarityRow: EgogramPolarityRow,
-): string[] {
+function dedupeKeywords(words: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const w of words) {
+    const key = w.replace(/\s/g, '');
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(w);
+  }
+  return out;
+}
+
+function keywordsFromTraitText(scaleId: EgoScaleId, trait: string): string[] {
   const base = extractTraitDescriptorPhrase(scaleId, trait);
   const seeds: string[] = [];
-
   if (base.includes('·')) {
     for (const part of base.split('·')) {
       const k = cleanTraitKeywordFragment(part);
       if (k) seeds.push(k);
     }
   } else {
-    const head = (base.split(/하고|하며|이며/)[0] ?? base).trim();
+    const head = (base.split(/하고|하며/)[0] ?? base).trim();
     if (head) seeds.push(cleanTraitKeywordFragment(head));
   }
-
-  const balanced = Math.abs(posPct - negPct) <= TRAIT_POLARITY_GAP_PCT;
-  const posSn = phraseKernel(positiveSnippet(strengthLines, polarityRow.strengths));
-  const negSn = phraseKernel(negativeSnippet(scaleId, band, cautionLines));
-
-  if (!balanced && posPct > negPct && posSn) {
-    seeds.push(cleanTraitKeywordFragment(posSn));
-  } else if (!balanced && negPct > posPct && negSn) {
-    seeds.push(cleanTraitKeywordFragment(negSn));
-  }
-
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const s of seeds) {
-    const key = s.replace(/\s/g, '');
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    out.push(s);
-    if (out.length >= 3) break;
-  }
-  return out;
+  return dedupeKeywords(seeds).slice(0, 4);
 }
 
-function buildEgoTraitSentence(
-  scale: EgoOkScaleScore,
-  trait: string,
+function keywordsFromPolarityLines(
+  scaleId: EgoScaleId,
+  band: ReturnType<typeof plus243StageBand>,
   strengthLines: string[],
   cautionLines: string[],
   polarityRow: EgogramPolarityRow,
-  plusEntry: Plus243ScaleEntry,
-): string {
-  const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
-  const band = plus243StageBand(plusEntry.tier.stage);
-  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
-  const keywords = extractTraitKeywords(
-    scale.id,
-    trait,
-    strengthLines,
-    cautionLines,
-    band,
-    posPct,
-    negPct,
-    polarityRow,
-  );
-  const label = joinTraitKeywordsNatural(keywords);
-  const balanced = Math.abs(posPct - negPct) <= TRAIT_POLARITY_GAP_PCT;
-
-  if (band === 'deficit') {
-    if (label) {
-      return `${name}에는 ${label}한 기질이 잠재해 있으나, 이번에는 그 힘이 약해 일상에서 잘 드러나지 않을 수 있습니다.`;
+  side: 'pos' | 'neg',
+): string[] {
+  const sn =
+    side === 'pos'
+      ? phraseKernel(positiveSnippet(strengthLines, polarityRow.strengths))
+      : phraseKernel(negativeSnippet(scaleId, band, cautionLines));
+  if (!sn) return [];
+  const seeds: string[] = [];
+  if (sn.includes('·')) {
+    for (const part of sn.split('·')) {
+      const k = cleanTraitKeywordFragment(part);
+      if (k) seeds.push(k);
     }
-    return `${name}의 특성은 이번에는 약하게 잡혀, 평소보다 덜 드러날 수 있습니다.`;
+  } else {
+    seeds.push(cleanTraitKeywordFragment(sn));
   }
-
-  if (!label) {
-    return `${name}의 특성은 검사 단계에 맞게 무난한 강도로 나타날 수 있습니다.`;
-  }
-
-  if (balanced) {
-    return `${name}에서는 ${label}한 특성이 긍정과 부정 양면에서 함께 나타날 수 있습니다.`;
-  }
-  if (posPct > negPct) {
-    return `${name}에서는 ${label}한 면이 비교적 또렷하게 드러납니다.`;
-  }
-  return `${name}에서는 ${label}한 면이 강하게 나타날 수 있어, 쓰임새를 살피면 균형에 도움이 됩니다.`;
+  return dedupeKeywords(seeds).slice(0, 4);
 }
 
-function egoTraitSentenceForScale(
+function buildScaleTraitPack(
   report: EgoOkReport,
   scaleBlocks: IntegratedTraitSection['scaleBlocks'],
   polarityById: Record<EgoScaleId, EgogramPolarityRow>,
   scaleId: EgoScaleId,
-): string {
+): ScaleTraitPack {
   const b = scaleBlocks.find((x) => x.id === scaleId)!;
   const scale = report.egogram.find((s) => s.id === scaleId)!;
-  const tier = rawScoreToPlus243Tier(scale.raw);
-  const block = getManualNineStageBlock(scaleId, tier.stage);
-  return buildEgoTraitSentence(
-    scale,
-    block.trait,
-    block.strengths.filter(Boolean),
-    block.cautions.filter(Boolean),
-    polarityById[scaleId],
-    b.plusEntry,
-  );
+  const block = getManualNineStageBlock(scaleId, rawScoreToPlus243Tier(scale.raw).stage);
+  const band = plus243StageBand(b.plusEntry.tier.stage);
+  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+  const balanced = Math.abs(posPct - negPct) <= TRAIT_POLARITY_GAP_PCT;
+  const strengthLines = block.strengths.filter(Boolean);
+  const cautionLines = block.cautions.filter(Boolean);
+
+  return {
+    scaleId,
+    band,
+    balanced,
+    posLean: !balanced && posPct > negPct,
+    negLean: !balanced && negPct > posPct,
+    baseKeywords: keywordsFromTraitText(scaleId, block.trait),
+    posKeywords: keywordsFromPolarityLines(
+      scaleId,
+      band,
+      strengthLines,
+      cautionLines,
+      polarityById[scaleId],
+      'pos',
+    ),
+    negKeywords: keywordsFromPolarityLines(
+      scaleId,
+      band,
+      strengthLines,
+      cautionLines,
+      polarityById[scaleId],
+      'neg',
+    ),
+    traitRaw: block.trait,
+  };
 }
 
-function lifePositionBrief(summary: string): string {
-  const t = summary.replace(/\s+/g, ' ').trim();
-  const dot = t.indexOf('.');
-  if (dot > 40 && dot < 160) return t.slice(0, dot + 1);
-  if (t.length <= 140) return t;
-  return `${t.slice(0, 137).trim()}…`;
+function subjectParticleKo(phrase: string): '이' | '가' {
+  const hangul = phrase.replace(/[^가-힣]/g, '');
+  if (!hangul.length) return '이';
+  const jong = (hangul.charCodeAt(hangul.length - 1) - 0xac00) % 28;
+  return jong === 0 ? '가' : '이';
+}
+
+function traitListToAdjectiveTail(keywords: string[]): string {
+  return joinTraitKeywordsNatural(dedupeKeywords(keywords));
+}
+
+function cpParentClause(cp: ScaleTraitPack): string {
+  const trait = extractTraitDescriptorPhrase('CP', cp.traitRaw);
+  if (/엄격|비판/.test(trait)) {
+    return '자기·타인에 엄격하고';
+  }
+  const label = traitListToAdjectiveTail(cp.baseKeywords);
+  return label ? `${label}하고` : '';
+}
+
+function npParentTail(np: ScaleTraitPack): string {
+  const words = dedupeKeywords([
+    ...np.baseKeywords,
+    ...(np.negLean ? np.negKeywords : []),
+    ...(np.posLean ? np.posKeywords : []),
+    ...(np.balanced ? [...np.posKeywords, ...np.negKeywords] : []),
+  ]).slice(0, 4);
+  const label = traitListToAdjectiveTail(words);
+  if (!label) return '';
+  return `${label}${subjectParticleKo(label)} 강하게 나타날 수 있습니다`;
+}
+
+function buildPhase1ParentAndContour(
+  contour: string,
+  cp: ScaleTraitPack,
+  np: ScaleTraitPack,
+): string {
+  const contourLine =
+    contour && contour !== '복합형'
+      ? `이고그램의 곡선은 ${contour}에 가깝습니다.`
+      : '이고그램의 곡선은 이번 점수 분포를 반영합니다.';
+  const cpClause = cpParentClause(cp);
+  const npTail = npParentTail(np);
+  if (cpClause && npTail) {
+    return `${contourLine} ${cpClause}, ${npTail}.`;
+  }
+  if (cpClause) {
+    return `${contourLine} ${cpClause.replace(/하고$/, '한')} 면이 나타날 수 있습니다.`;
+  }
+  if (npTail) {
+    return `${contourLine} ${npTail}.`;
+  }
+  return contourLine;
+}
+
+function adultManifestPhrase(pack: ScaleTraitPack): string {
+  const chunks: string[] = [];
+  const negTrait = extractTraitDescriptorPhrase('A', pack.traitRaw);
+  if (/무감정|기계|차갑/.test(negTrait) || pack.negLean || pack.balanced) {
+    const neg = dedupeKeywords([
+      ...pack.baseKeywords.filter((w) => /무감정|기계|냉정|차갑/.test(w)),
+      ...pack.negKeywords,
+    ]);
+    if (neg.length) {
+      chunks.push(`${traitListToAdjectiveTail(neg)}적으로 보여서 상대가 차갑게 느끼`);
+    } else if (/무감정|기계/.test(negTrait)) {
+      chunks.push('무감정·기계적으로 보여서 상대가 차갑게 느끼');
+    }
+  }
+  const pos = dedupeKeywords([...pack.posKeywords]);
+  if (pos.length) {
+    chunks.push(traitListToAdjectiveTail(pos));
+  } else if (/논리|효율|합리|계획|이성/.test(extractTraitDescriptorPhrase('A', pack.traitRaw))) {
+    chunks.push('업무·의사결정에서 논리와 효율을 중시');
+  }
+  if (!chunks.length) {
+    const base = traitListToAdjectiveTail(pack.baseKeywords);
+    if (base) chunks.push(base);
+  }
+  if (chunks.length === 1) {
+    const only = chunks[0]!;
+    if (only.endsWith('느끼') || only.includes('중시')) return only.endsWith('한') ? only : `${only}한`;
+    return only.endsWith('한') ? only : `${only}한`;
+  }
+  const [first, second] = chunks;
+  const head = first!.endsWith('느끼') ? first! : `${first}한`;
+  const tail = second!.includes('중시')
+    ? second!.endsWith('한')
+      ? second!
+      : `${second}한`
+    : second!.endsWith('한')
+      ? second!
+      : `${second}한`;
+  return `${head}거나 ${tail}`;
+}
+
+function buildPhase1Adult(pack: ScaleTraitPack): string {
+  if (pack.band === 'deficit') {
+    return '그리고 성인 자아의 판단·계획 특성은 이번에는 약하게 잡혀 덜 드러날 수 있습니다.';
+  }
+  const phrase = adultManifestPhrase(pack);
+  if (!phrase) {
+    return '그리고 성인 자아에서는 상황에 맞게 판단하는 면이 무난하게 나타날 수 있습니다.';
+  }
+  return `그리고 ${phrase} 면이 비교적 또렷하게 드러납니다.`;
+}
+
+function ensureJeongTraits(keywords: string[]): string[] {
+  return keywords.map((w) => {
+    if (w.endsWith('적')) return w;
+    if (/(창조|자발|적극|순응|타협|협조)/.test(w)) return `${w}적`;
+    return w;
+  });
+}
+
+function buildPhase1Children(fc: ScaleTraitPack, ac: ScaleTraitPack): string {
+  const fcPos = traitListToAdjectiveTail(
+    ensureJeongTraits(
+      dedupeKeywords([
+        ...fc.baseKeywords,
+        ...(fc.posLean || fc.balanced ? fc.posKeywords : []),
+      ]),
+    ),
+  );
+  const acPos = traitListToAdjectiveTail(
+    ensureJeongTraits(
+      dedupeKeywords([
+        ...ac.baseKeywords,
+        ...(ac.posLean || ac.balanced ? ac.posKeywords : []),
+      ]),
+    ),
+  );
+
+  const s1 =
+    fcPos && acPos
+      ? `마지막으로 ${fcPos} 특성과 ${acPos} 특성이 비교적 또렷하게 드러납니다.`
+      : fcPos
+        ? `마지막으로 ${fcPos} 특성이 비교적 또렷하게 드러납니다.`
+        : acPos
+          ? `마지막으로 ${acPos} 특성이 비교적 또렷하게 드러납니다.`
+          : '';
+
+  const fcNeg = traitListToAdjectiveTail(
+    dedupeKeywords([
+      ...fc.negKeywords,
+      ...(fc.negLean || fc.balanced ? keywordsFromTraitText('FC', fc.traitRaw).filter((w) =>
+        /충동|자기중심|무책임|제멋/.test(w),
+      ) : []),
+    ]),
+  );
+  const s2 = fcNeg ? `그리고 ${fcNeg}로 보이기도 하며, 함께 나타날 수 있습니다.` : '';
+
+  return [s1, s2].filter(Boolean).join(' ');
+}
+
+function pickPositiveKeywords(...packs: ScaleTraitPack[]): string[] {
+  const out: string[] = [];
+  for (const p of packs) {
+    if (p.band === 'deficit') continue;
+    out.push(...p.posKeywords);
+    if (p.balanced || p.posLean) out.push(...p.baseKeywords);
+  }
+  return dedupeKeywords(out).slice(0, 6);
+}
+
+function pickNegativeKeywords(...packs: ScaleTraitPack[]): string[] {
+  const out: string[] = [];
+  for (const p of packs) {
+    if (p.band === 'deficit') continue;
+    out.push(...p.negKeywords);
+    if (p.negLean) out.push(...p.baseKeywords);
+    if (p.balanced) out.push(...p.negKeywords);
+  }
+  return dedupeKeywords(out).slice(0, 6);
+}
+
+function buildFinalStrengths(
+  contour: string,
+  cp: ScaleTraitPack,
+  np: ScaleTraitPack,
+  a: ScaleTraitPack,
+  fc: ScaleTraitPack,
+  ac: ScaleTraitPack,
+): string {
+  const contourBit =
+    contour && contour !== '복합형'
+      ? `이고그램의 곡선은 ${contour}에 가깝습니다.`
+      : '이고그램의 곡선은 이번 결과를 잘 보여 줍니다.';
+
+  const cpBit = cpParentClause(cp).replace(/하고$/, '');
+  const npWarm = traitListToAdjectiveTail(
+    dedupeKeywords([
+      ...np.baseKeywords.filter((w) => /모성|온화|돕|동정/.test(w)),
+      ...pickPositiveKeywords(np),
+    ]),
+  );
+
+  const parentPhrase =
+    cpBit && npWarm
+      ? `${cpBit}고, ${npWarm}하게 돌보는`
+      : cpBit
+        ? `${cpBit}고 기준을 세우는`
+        : npWarm
+          ? `${npWarm}하게 돌보는`
+          : `${traitListToAdjectiveTail(pickPositiveKeywords(cp, np))}한`;
+
+  const sentence1 = `${contourBit} ${parentPhrase} 면이 살아 있습니다.`;
+
+  const adultPos = traitListToAdjectiveTail(dedupeKeywords([...pickPositiveKeywords(a), ...a.posKeywords]));
+  const childPos = traitListToAdjectiveTail(
+    ensureJeongTraits(dedupeKeywords([...pickPositiveKeywords(fc, ac)])),
+  );
+
+  let sentence2 = '';
+  if (adultPos && childPos) {
+    sentence2 = `${adultPos}하게 판단하고 ${childPos}하게 표현하는 면이 함께 드러납니다.`;
+  } else if (childPos) {
+    sentence2 = `${childPos} 특성이 비교적 또렷하게 드러납니다.`;
+  } else if (adultPos) {
+    sentence2 = `${adultPos}하게 일을 처리하려는 면이 비교적 또렷하게 드러납니다.`;
+  }
+
+  return [sentence1, sentence2].filter(Boolean).join(' ');
+}
+
+function buildFinalWeaknesses(
+  cp: ScaleTraitPack,
+  np: ScaleTraitPack,
+  a: ScaleTraitPack,
+  fc: ScaleTraitPack,
+  ac: ScaleTraitPack,
+): string {
+  const parentNeg = traitListToAdjectiveTail(
+    dedupeKeywords([
+      ...pickNegativeKeywords(cp, np),
+      ...(np.negLean ? np.negKeywords : []),
+      ...(cp.negLean ? cp.negKeywords : []),
+    ]),
+  );
+  const adultNeg = traitListToAdjectiveTail(dedupeKeywords([...pickNegativeKeywords(a), ...a.negKeywords]));
+
+  let sentence1 = '';
+  if (parentNeg && adultNeg) {
+    sentence1 = `${parentNeg}한 경향이나 ${adultNeg}하게 느껴지는 면을 살피면 좋습니다.`;
+  } else if (parentNeg) {
+    sentence1 = `${parentNeg}한 경향이 강하게 나타날 수 있어 균형을 돕습니다.`;
+  } else if (adultNeg) {
+    sentence1 = `${adultNeg}하게 느껴지는 면이 나타날 수 있어 따뜻함을 더하면 좋습니다.`;
+  }
+
+  const childNeg = traitListToAdjectiveTail(
+    dedupeKeywords([...pickNegativeKeywords(fc, ac), ...fc.negKeywords, ...ac.negKeywords]),
+  );
+
+  const sentence2 = childNeg
+    ? `또 ${childNeg}로 보이기도 하며, 함께 조율하면 도움이 됩니다.`
+    : '';
+
+  return [sentence1, sentence2].filter(Boolean).join(' ');
+}
+
+function buildAllScaleTraitPacks(
+  report: EgoOkReport,
+  scaleBlocks: IntegratedTraitSection['scaleBlocks'],
+  polarityById: Record<EgoScaleId, EgogramPolarityRow>,
+) {
+  return {
+    CP: buildScaleTraitPack(report, scaleBlocks, polarityById, 'CP'),
+    NP: buildScaleTraitPack(report, scaleBlocks, polarityById, 'NP'),
+    A: buildScaleTraitPack(report, scaleBlocks, polarityById, 'A'),
+    FC: buildScaleTraitPack(report, scaleBlocks, polarityById, 'FC'),
+    AC: buildScaleTraitPack(report, scaleBlocks, polarityById, 'AC'),
+  };
+}
+
+export function buildTraitOverviewPhase1Blocks(
+  report: EgoOkReport,
+  scaleBlocks: IntegratedTraitSection['scaleBlocks'],
+): TraitOverviewPhase1Blocks {
+  const polarityById = Object.fromEntries(
+    buildEgogramPolarityRows(report.egogram).map((r) => [r.id, r]),
+  ) as Record<EgoScaleId, EgogramPolarityRow>;
+  const packs = buildAllScaleTraitPacks(report, scaleBlocks, polarityById);
+  const contour = egogramContourShortLabel(report.egogram);
+
+  return {
+    parentAndContour: buildPhase1ParentAndContour(contour, packs.CP, packs.NP),
+    adult: buildPhase1Adult(packs.A),
+    children: buildPhase1Children(packs.FC, packs.AC),
+  };
 }
 
 export function buildTraitOverviewHeadBlocks(
@@ -371,29 +655,18 @@ export function buildTraitOverviewHeadBlocks(
   const polarityById = Object.fromEntries(
     buildEgogramPolarityRows(report.egogram).map((r) => [r.id, r]),
   ) as Record<EgoScaleId, EgogramPolarityRow>;
-
-  const cp = egoTraitSentenceForScale(report, scaleBlocks, polarityById, 'CP');
-  const np = egoTraitSentenceForScale(report, scaleBlocks, polarityById, 'NP');
+  const packs = buildAllScaleTraitPacks(report, scaleBlocks, polarityById);
   const contour = egogramContourShortLabel(report.egogram);
-  const contourLead =
-    contour && contour !== '복합형' ? `오케이그램 곡선은 ${contour}에 가깝습니다. ` : '';
+  const phase1 = buildTraitOverviewPhase1Blocks(report, scaleBlocks);
 
-  const parentRelation = `${contourLead}${cp} ${np}`.replace(/\s+/g, ' ').trim();
-
-  const a = egoTraitSentenceForScale(report, scaleBlocks, polarityById, 'A');
-  const fc = egoTraitSentenceForScale(report, scaleBlocks, polarityById, 'FC');
-  const thoughtExpression = `${a} ${fc}`.replace(/\s+/g, ' ').trim();
-
-  const ac = egoTraitSentenceForScale(report, scaleBlocks, polarityById, 'AC');
-  const life = lifePositionBrief(report.lifePosition.summary);
-  const adaptationOutlook = life
-    ? `${ac} 인생 태도는 「${report.lifePosition.kind}」에 가깝고, ${life}`
-    : `${ac}`.replace(/\s+/g, ' ').trim();
-
-  return { parentRelation, thoughtExpression, adaptationOutlook };
+  return {
+    strengths: buildFinalStrengths(contour, packs.CP, packs.NP, packs.A, packs.FC, packs.AC),
+    weaknesses: buildFinalWeaknesses(packs.CP, packs.NP, packs.A, packs.FC, packs.AC),
+    phase1,
+  };
 }
 
-/** 3블록을 줄바꿈으로 이은 문자열 (레거시·텍스트 export) */
+/** 최종 2블록 텍스트 (레거시·export) */
 export function buildTraitOverviewHeadSummary(
   report: EgoOkReport,
   _peakEgograms: EgoOkScaleScore[],
@@ -401,9 +674,7 @@ export function buildTraitOverviewHeadSummary(
   scaleBlocks: IntegratedTraitSection['scaleBlocks'],
 ): string {
   const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
-  return [blocks.parentRelation, blocks.thoughtExpression, blocks.adaptationOutlook]
-    .filter(Boolean)
-    .join('\n\n');
+  return [blocks.strengths, blocks.weaknesses].filter(Boolean).join('\n\n');
 }
 
 export function formatEnergyLineWith243Plus(
