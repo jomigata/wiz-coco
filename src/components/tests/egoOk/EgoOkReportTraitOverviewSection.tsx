@@ -35,23 +35,23 @@ function TraitScalePlus243Meta({
 }) {
   return (
     <span
-      className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md border border-sky-200/90 bg-sky-50/95 px-2 py-1 text-[10px] font-medium leading-snug text-slate-600 shadow-sm ring-1 ring-sky-100/80 sm:gap-x-2 sm:text-[11px]"
+      className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md border border-sky-300/25 bg-sky-400/12 px-2 py-1 text-[10px] font-medium leading-snug text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-sky-400/20 sm:gap-x-2 sm:text-[11px]"
       title={`${LABEL_PLUS243_PATTERN} ${plusEntry.tier.label} · ${plusEntry.tier.stage}단계 · ${raw}점`}
     >
-      <span className="text-slate-600">{LABEL_PLUS243_PATTERN}</span>
-      <span className="inline-flex items-baseline gap-1 border-l border-sky-200/80 pl-1.5 sm:pl-2">
+      <span className="text-slate-400">{LABEL_PLUS243_PATTERN}</span>
+      <span className="inline-flex items-baseline gap-1 border-l border-sky-300/20 pl-1.5 sm:pl-2">
         <Plus243ScaleEntryGlyph
           entry={plusEntry}
           exponentSize="sm"
           colorLetterByStage
-          onLightPanel
+          exponentOnDarkPanel
           letterClassName="text-sm font-bold"
         />
-        <span className="tabular-nums font-semibold text-sky-800">{plusEntry.tier.stage}단계</span>
-        <span className="text-slate-400" aria-hidden>
+        <span className="tabular-nums font-semibold text-sky-200">{plusEntry.tier.stage}단계</span>
+        <span className="text-slate-500" aria-hidden>
           ·
         </span>
-        <span className="tabular-nums font-semibold text-slate-800">{raw}점</span>
+        <span className="tabular-nums font-semibold text-slate-100">{raw}점</span>
       </span>
     </span>
   );
