@@ -598,12 +598,6 @@ function InterpretationArticles({
                 variant="compactSummary"
                 egogram={egogram}
                 basicPattern={basicPattern}
-                chart={
-                  <div className="flex w-full flex-col items-center gap-2">
-                    <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
-                    {pattern243Plus ? <Plus243PatternUnderChart plus={pattern243Plus} /> : null}
-                  </div>
-                }
               />
             </article>
           );
@@ -1589,18 +1583,15 @@ export default function EgoOkCounselorReport({
         short: '성격',
         description: '243 패턴 · 에너지 · CST 2차원 참고',
         panel: (
-          <SectionCard
-            compact
-            pageTitle="전체적인 성격특성"
-            subtitle="이고·오케이·243+를 통합한 성격 윤곽과 척도별 요약"
-          >
+          <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
+            <EgoOkReportTabPageHeader title="전체적인 성격특성" />
             <EgoOkReportTraitOverviewSection
               report={report}
               peakEgograms={peakEgograms}
               lowEgograms={lowEgograms}
               formLabel={formLabel}
             />
-          </SectionCard>
+          </div>
         ),
       },
       {
