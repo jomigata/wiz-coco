@@ -9,7 +9,7 @@ type InnerMindGapPctTone = keyof typeof INNER_MIND_GAP_SIGN_CLASS.plus;
 
 const GAP_SIGN_GLYPH_CLASS = 'inline-block text-[15px] font-black leading-none';
 
-/** 차트·목록 — 적용% 부호는 주황(+)/파랑(−), 숫자는 `valueClassName` */
+/** 차트·목록 — 차이% 부호는 주황(+)/파랑(−), 숫자는 `valueClassName` */
 export function InnerMindGapPctLabel({
   okMinusEgo,
   gapPct,

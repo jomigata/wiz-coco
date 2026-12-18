@@ -25,7 +25,7 @@ export const INNER_MIND_ALIGNED_MAX = 4;
 export const INNER_MIND_NOTABLE_MIN = 5;
 
 /**
- * 이고·오케이 척도 합(10~50) — 적용% 에너지 가중 기준점
+ * 이고·오케이 척도 합(10~50) — 차이% 에너지 가중 기준점
  * @see docs/internal-materials/ego-ok/inner-mind-applied-pct-ko.md
  */
 export const INNER_MIND_SCORE_MIN = 10;
@@ -34,7 +34,7 @@ export const INNER_MIND_MEAN_ENERGY_MID =
   (INNER_MIND_SCORE_MIN + INNER_MIND_SCORE_MAX) / 2;
 export const INNER_MIND_MEAN_ENERGY_SPREAD = INNER_MIND_SCORE_MAX - INNER_MIND_SCORE_MIN;
 
-/** 속마음 분석 주 구간 — 적용%(가중 평균 에너지 기준) */
+/** 속마음 분석 주 구간 — 차이%(가중 평균 에너지 기준) */
 export const INNER_MIND_GAP_PCT_ALIGNED_MAX = 5;
 export const INNER_MIND_GAP_PCT_MILD_MIN = 6;
 export const INNER_MIND_GAP_PCT_MILD_MAX = 10;
@@ -87,17 +87,17 @@ export const INNER_MIND_SIGN_LEGEND: readonly {
   {
     sign: '+',
     headline: '속마음이 더 큼',
-    detail: '오케이(속)이 더 클 때 적용% 앞에 +가 붙습니다.',
+    detail: '오케이(속)이 더 클 때 차이% 앞에 +가 붙습니다.',
   },
   {
     sign: '−',
     headline: '겉모습이 더 큼',
-    detail: '이고그램(겉)이 더 클 때 적용% 앞에 −가 붙습니다.',
+    detail: '이고그램(겉)이 더 클 때 차이% 앞에 −가 붙습니다.',
   },
 ];
 
 /**
- * 적용% 표기 — 속(오케이)이 크면 +, 겉(이고)이 크면 − (숫자는 크기만)
+ * 차이% 표기 — 속(오케이)이 크면 +, 겉(이고)이 크면 − (숫자는 크기만)
  */
 export function formatInnerMindGapPct(okMinusEgo: number, gapPct: number): string {
   if (gapPct === 0 || okMinusEgo === 0) return `${gapPct}%`;
@@ -115,7 +115,7 @@ export function splitInnerMindGapPct(
   return { sign: '−', gapPct };
 }
 
-/** 적용% 방향 부호 — + 주황, − 파랑 (Tailwind) */
+/** 차이% 방향 부호 — + 주황, − 파랑 (Tailwind) */
 export const INNER_MIND_GAP_SIGN_CLASS = {
   plus: {
     onLight: 'text-orange-600',
@@ -128,7 +128,7 @@ export const INNER_MIND_GAP_SIGN_CLASS = {
 } as const;
 
 export type InnerMindAppliedGapBreakdown = {
-  /** 상담·구간 판정에 쓰는 적용% (0~100) */
+  /** 상담·구간 판정에 쓰는 차이% (0~100) */
   appliedPct: number;
   /** (겉+속)/2 */
   meanEnergy: number;
@@ -145,8 +145,8 @@ function innerMindLevelWeight(meanEnergy: number): number {
 }
 
 /**
- * 속마음 **적용%** — 평균 에너지 대비 차이에 수준 가중을 곱함.
- * 같은 1점도 겉·속이 낮으면 적용%가 크고, 둘 다 높으면 작게 나옵니다.
+ * 속마음 **차이%** — 평균 에너지 대비 차이에 수준 가중을 곱함.
+ * 같은 1점도 겉·속이 낮으면 차이%가 크고, 둘 다 높으면 작게 나옵니다.
  */
 export function computeInnerMindAppliedGap(
   egoScore: number,
@@ -169,7 +169,7 @@ export function formatInnerMindPeakEgoLabel(row: InnerMindAnalysisRow): string {
   return `${row.egoShort} 자아(${formatInnerMindGapPct(row.okMinusEgo, row.gapPct)})`;
 }
 
-/** 속마음 적용% (구간·문안·차트 공통) */
+/** 속마음 차이% (구간·문안·차트 공통) */
 export function innerMindGapPercent(egoScore: number, okScore: number, absGap: number): number {
   return computeInnerMindAppliedGap(egoScore, okScore, absGap).appliedPct;
 }
@@ -183,8 +183,8 @@ function pairCopy(
   bandLabel: string,
 ): { summary: string; caution: string } {
   const pctSigned = formatInnerMindGapPct(okMinusEgo, gapPct);
-  const pctPlain = `적용 ${gapPct}%`;
-  const alignedCap = `적용 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하`;
+  const pctPlain = `차이 ${gapPct}%`;
+  const alignedCap = `차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하`;
 
   if (band === 'aligned') {
     if (gapPct === 0 || okMinusEgo === 0) {
@@ -358,10 +358,10 @@ export function innerMindBandTone(band: InnerMindGapBand): string {
 export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): string {
   const alertRows = rows.filter((row) => row.band !== 'aligned');
   if (alertRows.length === 0) {
-    return `CP·NP·FC·AC 네 쌍 모두 적용 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.`;
+    return `CP·NP·FC·AC 네 쌍 모두 차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하로 겉·속이 맞습니다. 역할 피로보다 현재 균형을 유지하는 대화가 적합합니다.`;
   }
   const peak = [...alertRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
-  return `적용 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 · 가장 큼 ${formatInnerMindPeakEgoLabel(peak)} · ${peak.bandLabel}`;
+  return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 · 가장 큼 ${formatInnerMindPeakEgoLabel(peak)} · ${peak.bandLabel}`;
 }
 
 const INNER_MIND_RANK_EGO_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'FC', 'AC'];
@@ -371,7 +371,7 @@ export type InnerMindGapRankTier = {
   rows: InnerMindAnalysisRow[];
 };
 
-/** 적용% 크기 순(+/− 무시) — 동순위는 CP → NP → FC → AC */
+/** 차이% 크기 순(+/− 무시) — 동순위는 CP → NP → FC → AC */
 export function buildInnerMindGapRankTiers(rows: InnerMindAnalysisRow[]): InnerMindGapRankTier[] {
   const order = (id: EgoOkScaleScore['id']) => INNER_MIND_RANK_EGO_ORDER.indexOf(id);
   const sorted = [...rows].sort((a, b) => b.gapPct - a.gapPct || order(a.egoId) - order(b.egoId));

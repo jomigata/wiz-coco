@@ -145,7 +145,7 @@ function InnerMindAnalysisRow({
           속(오케이){' '}
           <span className="font-medium tabular-nums text-fuchsia-300/90">{row.okScore}점</span>
           <span className="text-slate-600"> · </span>
-          적용%{' '}
+          차이%{' '}
           <InnerMindGapPctLabel
             okMinusEgo={row.okMinusEgo}
             gapPct={row.gapPct}
@@ -228,7 +228,7 @@ export default function EgoOkInnerMindPanel({
                 <p
                   className={`${compactTab ? 'mb-1 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-sm font-semibold text-violet-200/90`}
                 >
-                  적용% 구간
+                  차이% 구간
                 </p>
                 <ul
                   className={`${compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY} ${compactTab ? 'space-y-1' : 'space-y-1.5'}`}
