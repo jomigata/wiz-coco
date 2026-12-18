@@ -47,9 +47,9 @@ export type InnerMindGapBand = 'aligned' | 'mild' | 'notice' | 'urgent';
 /** 속마음 차이% 구간 판정 — UI·문안 공통 */
 export const INNER_MIND_GAP_BAND_LABEL: Record<InnerMindGapBand, string> = {
   aligned: '동일수준',
-  mild: '조금 주의요함',
+  mild: '조금주의',
   notice: '주의요함',
-  urgent: '강한 불일치요함',
+  urgent: '강한 불일치',
 };
 
 export type InnerMindGapPctRule = {
