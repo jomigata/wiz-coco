@@ -61,9 +61,7 @@ function InnerMindSignLegend({ compact }: { compact?: boolean }) {
             </span>
             <div className="min-w-0 flex-1">
               <p className={`m-0 text-sm font-semibold leading-snug ${headlineClass}`}>{row.headline}</p>
-              <p
-                className={`m-0 mt-0.5 ${compact ? 'text-xs leading-[1.45]' : 'text-[13px] leading-[1.5]'} text-slate-200`}
-              >
+              <p className={`m-0 mt-1 ${body}`}>
                 <InnerMindSignHighlightProse text={row.detail} tone="onDark" />
               </p>
             </div>
@@ -228,11 +226,13 @@ export default function EgoOkInnerMindPanel({
               <InnerMindHeroCard compact={compactTab} title="해석 기준">
                 <InnerMindSignLegend compact={compactTab} />
                 <p
-                  className={`${compactTab ? 'mb-1 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-xs font-semibold text-violet-200/90 sm:text-[13px]`}
+                  className={`${compactTab ? 'mb-1 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-sm font-semibold text-violet-200/90`}
                 >
                   적용% 구간
                 </p>
-                <ul className={`text-xs leading-snug ${compactTab ? 'space-y-1' : 'space-y-1.5 sm:text-[13px]'}`}>
+                <ul
+                  className={`${compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY} ${compactTab ? 'space-y-1' : 'space-y-1.5'}`}
+                >
                   {INNER_MIND_GAP_PCT_RULES.map((rule) => (
                     <li key={rule.band} className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
                       <span className={`shrink-0 font-semibold tabular-nums ${innerMindBandTone(rule.band)}`}>
