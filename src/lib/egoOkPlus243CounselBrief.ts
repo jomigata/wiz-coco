@@ -66,6 +66,10 @@ export type Plus243CounselBrief = {
 /** @deprecated use EGO_PATTERN_TRAIT_LABEL — C–B–A 상호작용 모듈과 동일 라벨 */
 const PATTERN_TRAIT = EGO_PATTERN_TRAIT_LABEL;
 
+/** A 과잉 — 상담 주제 카드에만 쓰는 전체 문장 (표·musts와 중복하지 않음) */
+const A_EXCESS_TOPIC_COUNSEL =
+  '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼내고, 성인 자아(A)는 한 단계만 낮춥니다.';
+
 const PLAIN_NAME: Record<EgoScaleId, string> = {
   CP: '규칙·책임(CP)',
   NP: '돌봄·격려(NP)',
@@ -116,7 +120,7 @@ const TALK: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   A: {
     low: '문제와 목표를 한 문장으로 적어 보고, 생각·판단을 한 단계만 키우는 연습을 합니다.',
     mid: '다른 자아를 바꾸기 전에 「무엇을 먼저 할지」를 한 줄로 정리하는 습관을 유지합니다.',
-    high: '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼내고, 생각·판단을 한 단계만 낮춥니다.',
+    high: A_EXCESS_TOPIC_COUNSEL,
   },
   FC: {
     low: '「언제 마음이 막히는지」「작은 즐거움을 어디에 둘지」를 말해 보고, 표현·즐거움을 한 단계만 키웁니다.',
@@ -203,7 +207,7 @@ function adultRow(stage: number): CounselPairRow {
     attention = true;
   } else if (isExcessStage(stage)) {
     influence = '성인 자아(A)가 머리로 먼저 결론을 내면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
-    counsel = '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼내고, 성인 자아(A)는 한 단계만 낮춥니다.';
+    counsel = '감정·상대 마음을 먼저 말한 뒤, 성인 자아(A)는 한 단계만 낮춥니다.';
     attention = true;
   }
   return {
@@ -225,6 +229,10 @@ function topicFromScale(row: CounselScaleRow, title: string): CounselTopic {
   };
 }
 
+function adultPairTopicActive(pairs: CounselPairRow[]): boolean {
+  return pairs.some((pair) => pair.id === 'A' && pair.attention);
+}
+
 function topicFromPair(pair: CounselPairRow): CounselTopic {
   const title =
     pair.id === 'A'
@@ -232,12 +240,20 @@ function topicFromPair(pair: CounselPairRow): CounselTopic {
       : pair.id === 'CP-NP'
         ? '규칙·책임(CP)과 돌봄·격려(NP)의 균형'
         : '표현·즐거움(FC)과 배려·맞춤(AC)의 균형';
+  const counsel =
+    pair.id === 'A' && isExcessStageFromPair(pair) ? A_EXCESS_TOPIC_COUNSEL : pair.counsel;
   return {
     title,
     label: pair.stages,
     evidence: pair.influence,
-    counsel: pair.counsel,
+    counsel,
   };
+}
+
+function isExcessStageFromPair(pair: CounselPairRow): boolean {
+  const m = /A\s+(\d+)/.exec(pair.stages);
+  if (!m) return false;
+  return isExcessStage(Number(m[1]));
 }
 
 function buildMusts(scales: CounselScaleRow[], pairs: CounselPairRow[]): CounselMustItem[] {
@@ -294,7 +310,15 @@ function buildMusts(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counsel
       if (!pair.attention) continue;
       musts.push({
         title: `${pair.title} 영향`,
-        lines: [{ label: pair.stages, text: `${pair.influence} ${pair.counsel}` }],
+        lines: [
+          {
+            label: pair.stages,
+            text:
+              pair.id === 'A'
+                ? pair.influence
+                : `${pair.influence} ${pair.counsel}`,
+          },
+        ],
       });
     }
   }
@@ -343,13 +367,18 @@ function buildTopics(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counse
     return topics;
   }
 
+  const skipAScaleTopic = adultPairTopicActive(pairs);
+
   for (const row of urgent) {
+    if (skipAScaleTopic && row.id === 'A') continue;
     topics.push(topicFromScale(row, `${PLAIN_NAME[row.id]} 먼저 키우기`));
   }
   for (const row of raise) {
+    if (skipAScaleTopic && row.id === 'A') continue;
     topics.push(topicFromScale(row, `${PLAIN_NAME[row.id]} 한 단계 올리기`));
   }
   for (const row of lower) {
+    if (skipAScaleTopic && row.id === 'A') continue;
     topics.push(topicFromScale(row, `${PLAIN_NAME[row.id]} 한 단계 내리기`));
   }
 
