@@ -30,15 +30,49 @@ export function traitObservationOnly(trait: string): string {
   return t.trim();
 }
 
-function observationalTraitLines(lines: string[]): string {
-  return lines
-    .map((l) => l.trim())
-    .filter((l) => l && !TRAIT_COUNSEL_LINE.test(l))
-    .slice(0, 2)
-    .join(' ');
+function pickFirstObservationalLine(lines: string[]): string {
+  for (const line of lines) {
+    const t = line.trim();
+    if (t && !TRAIT_COUNSEL_LINE.test(t)) return t;
+  }
+  return '';
 }
 
-/** 검사 수치·단계·긍·부정 %만으로 나타날 수 있는 특성을 서술합니다 (대책·조언 없음). */
+/** 문장 속에 넣기 쉽게 첫 절만 짧게 */
+function phraseKernel(line: string): string {
+  if (!line) return '';
+  let t = (line.trim().split(/[.。]/)[0] ?? line).trim();
+  t = t.replace(/\s*할 수 있습니다\.?\s*$/, '');
+  t = t.replace(/\s*습니다\.?\s*$/, '');
+  if (t.length > 44) {
+    const comma = t.search(/[,，]/);
+    if (comma > 10) t = t.slice(0, comma);
+  }
+  return t;
+}
+
+function negativeSnippet(
+  scaleId: EgoScaleId,
+  band: ReturnType<typeof plus243StageBand>,
+  cautionLines: string[],
+): string {
+  const picked = phraseKernel(pickFirstObservationalLine(cautionLines));
+  if (picked) return picked;
+  if (band !== 'excess') {
+    const excessBlock = getManualNineStageBlock(scaleId, 8);
+    const fromTrait = phraseKernel(traitObservationOnly(excessBlock.trait));
+    if (fromTrait) return fromTrait.replace(new RegExp(`^${scaleId}가\\s*`), '').replace(/^지나치면\s*/, '');
+    const fromExcess = phraseKernel(pickFirstObservationalLine(excessBlock.cautions));
+    if (fromExcess) return fromExcess;
+  }
+  return '';
+}
+
+function positiveSnippet(strengthLines: string[], polarityStrengths: string[]): string {
+  return phraseKernel(pickFirstObservationalLine([...strengthLines, ...polarityStrengths]));
+}
+
+/** 검사 수치·단계·긍·부정 % — 2~3문장, 특성 위주·간결 (대책 없음). */
 export function buildTraitScaleIntegratedNarrative(
   scale: EgoOkScaleScore,
   trait: string,
@@ -52,60 +86,42 @@ export function buildTraitScaleIntegratedNarrative(
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   const balanced = Math.abs(posPct - negPct) <= TRAIT_POLARITY_GAP_PCT;
 
-  const inspect = `이번 검사 ${scale.id}(${name})는 ${tier.stage}단계 ${tier.label}, 합 ${scale.raw}점이며 긍정 ${posPct}%·부정 ${negPct}%입니다.`;
-
-  let energyManifest: string;
-  if (band === 'deficit') {
-    energyManifest = `에너지가 낮아 이 자아 특성은 긍정·부정 비율과 관계없이 겉으로 잘 드러나지 않거나 약하게 보일 수 있습니다.`;
-  } else if (band === 'excess') {
-    energyManifest = `에너지가 높아 ${scale.id} 특성이 일상에서 뚜렷하게 나타날 가능성이 큽니다.`;
-  } else {
-    energyManifest = `에너지가 중간 구간이라 ${scale.id} 특성이 상황에 맞게 보통 강도로 나타날 수 있습니다.`;
-  }
-
-  const coreTrait = traitObservationOnly(trait);
-  const positiveTraits = observationalTraitLines([
-    ...strengthLines,
-    ...polarityRow.strengths,
-  ]);
-  const negativeTraits = observationalTraitLines(cautionLines);
-
-  const parts = [inspect, energyManifest];
-  if (coreTrait) parts.push(coreTrait);
+  const head = `이번 검사 ${scale.id}(${name})는 ${tier.stage}단계 ${tier.label}, 합 ${scale.raw}점, 긍정 ${posPct}%·부정 ${negPct}%입니다.`;
 
   if (band === 'deficit') {
-    return { body: parts.join(' ') };
+    const brief = traitObservationOnly(trait);
+    const body = brief
+      ? `${head} 에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다. ${brief}`
+      : `${head} 에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다.`;
+    return { body };
   }
 
+  const energy =
+    band === 'excess'
+      ? `에너지가 높아 ${scale.id} 특성이 뚜렷하게 나타날 수 있습니다.`
+      : `에너지가 중간 수준이라 ${scale.id} 특성이 상황에 맞게 적당한 강도로 나타날 수 있습니다.`;
+
+  const core = traitObservationOnly(trait);
+  const pos = positiveSnippet(strengthLines, polarityRow.strengths);
+  const neg = negativeSnippet(scale.id, band, cautionLines);
+
+  let manifest: string;
   if (balanced) {
-    parts.push(
-      `긍정·부정 비율이 비슷해 ${scale.id} 특성이 긍정·부정 양쪽으로 모두 나타날 수 있습니다.`,
-    );
-    if (positiveTraits) {
-      parts.push(`긍정적으로 사용할 때 나타나기 쉬운 면은 ${positiveTraits}`);
-    }
-    if (negativeTraits) {
-      parts.push(`부정적으로 사용할 경우 나타나기 쉬운 면은 ${negativeTraits}`);
+    const posPart = pos || phraseKernel(core) || `${scale.id}의 긍정 진술에 해당하는 면`;
+    const negPart = neg || `${scale.id}의 부정 진술에 해당하는 면`;
+    manifest = `긍정·부정 비율이 비슷해, ${posPart} 같은 긍정적 면이 나타날 수 있으나, ${negPart} 같은 부정적 면도 함께 나타날 수 있습니다.`;
+    if (core && !pos && !neg) {
+      manifest = `${core} ${manifest}`;
     }
   } else if (posPct > negPct) {
-    parts.push(`긍정 ${posPct}%가 부정 ${negPct}%보다 높아, ${scale.id} 특성은 긍정적으로 나타날 가능성이 큽니다.`);
-    if (positiveTraits) {
-      parts.push(`긍정적으로 사용할 때 ${positiveTraits}`);
-    }
-    if (negativeTraits) {
-      parts.push(`부정적으로 사용할 경우에는 ${negativeTraits}`);
-    }
+    manifest = `긍정 ${posPct}%가 더 높아 ${pos || phraseKernel(core) || '긍정 진술에 해당하는 특성'}이 긍정적으로 두드러질 수 있습니다.`;
+    if (neg) manifest += ` 부정적으로는 ${neg}도 보일 수 있습니다.`;
   } else {
-    parts.push(`부정 ${negPct}%가 긍정 ${posPct}%보다 높아, ${scale.id} 특성은 부정적으로 나타날 가능성이 큽니다.`);
-    if (negativeTraits) {
-      parts.push(`부정적으로 사용할 경우 ${negativeTraits}`);
-    }
-    if (positiveTraits) {
-      parts.push(`긍정적으로 사용할 때는 ${positiveTraits}`);
-    }
+    manifest = `부정 ${negPct}%가 더 높아 ${neg || phraseKernel(core) || '부정 진술에 해당하는 특성'}이 부정적으로 두드러질 수 있습니다.`;
+    if (pos) manifest += ` 긍정적으로는 ${pos}도 함께 나타날 수 있습니다.`;
   }
 
-  return { body: parts.join(' ') };
+  return { body: `${head} ${energy} ${manifest}`.replace(/\s+/g, ' ').trim() };
 }
 
 function buildTraitPolaritySynthesis(egogram: EgoOkScaleScore[]): string {
@@ -116,18 +132,16 @@ function buildTraitPolaritySynthesis(egogram: EgoOkScaleScore[]): string {
   const parts: string[] = [];
   if (positiveLean.length) {
     parts.push(
-      `긍정 진술 비율이 더 높은 자아: ${positiveLean.map((r) => `${r.id}(긍정 ${r.positivePct}%)`).join(' · ')} — 위 자아는 긍정적으로 나타나는 특성 묘사가 검사 결과와 잘 맞습니다.`,
+      `긍정 비율이 높은 자아: ${positiveLean.map((r) => r.id).join(' · ')}.`,
     );
   }
   if (negativeLean.length) {
     parts.push(
-      `부정 진술 비율이 더 높은 자아: ${negativeLean.map((r) => `${r.id}(부정 ${r.negativePct}%)`).join(' · ')} — 위 자아는 부정적으로 나타나는 특성 묘사가 두드러집니다.`,
+      `부정 비율이 높은 자아: ${negativeLean.map((r) => r.id).join(' · ')}.`,
     );
   }
   if (!parts.length) {
-    parts.push(
-      '다섯 자아 모두 긍정·부정 비율이 비슷하면, 각 자아의 243+ 단계(에너지)에 따라 특성이 실리는 강도가 달라지고 긍·부정 양쪽 묘사가 함께 적용될 수 있습니다.',
-    );
+    parts.push('다섯 자아 모두 긍·부정 비율이 비슷해, 단계(에너지)에 따라 실리는 강도만 달라집니다.');
   }
   return parts.join(' ');
 }
