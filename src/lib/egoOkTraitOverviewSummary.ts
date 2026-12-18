@@ -464,11 +464,24 @@ function buildPhase1Adult(pack: ScaleTraitPack): string {
 }
 
 function ensureJeongTraits(keywords: string[]): string[] {
-  return keywords.map((w) => {
-    if (w.endsWith('적')) return w;
-    if (/(창조|자발|적극|순응|타협|협조)/.test(w)) return `${w}적`;
-    return w;
-  });
+  return keywords
+    .filter((w) => w.length <= 10 && !/[가이]?\s*강하고|하며|합니다/.test(w))
+    .map((w) => {
+      if (w.endsWith('적')) return w;
+      if (/^(창조|자발|적극|순응|타협|협조)$/.test(w)) return `${w}적`;
+      return w;
+    });
+}
+
+function normalizeCooperationKeywords(words: string[]): string[] {
+  const canon = ['순응', '타협', '협조'] as const;
+  const found = new Set<string>();
+  for (const w of words) {
+    for (const c of canon) {
+      if (w.includes(c)) found.add(c);
+    }
+  }
+  return canon.filter((c) => found.has(c));
 }
 
 function buildPhase1Children(fc: ScaleTraitPack, ac: ScaleTraitPack): string {
@@ -600,12 +613,17 @@ function freeChildStrengthClause(
 }
 
 function adaptChildStrengthClause(pack: ScaleTraitPack): string {
-  const words = filterForStrengthKeywords([
-    ...pack.posKeywords,
-    ...pack.baseKeywords,
-  ]).filter((w) => /순응|타협|협조/.test(w));
-  if (words.length) {
-    return `${traitListToAdjectiveTail(ensureJeongTraits(words))}하며 관계를 맞추려는`;
+  const hits = normalizeCooperationKeywords(
+    filterForStrengthKeywords([...pack.posKeywords, ...pack.baseKeywords]),
+  );
+  if (hits.length >= 3) {
+    return '순응·타협·협조로 주변과 잘 맞추';
+  }
+  if (hits.length === 2) {
+    return `${hits.join('·')}하며 주변과 맞추`;
+  }
+  if (hits.length === 1) {
+    return `${hits[0]}하며 관계를 맞추`;
   }
   return '';
 }
@@ -614,8 +632,21 @@ function stripStrengthTail(clause: string): string {
   return clause
     .replace(/\s*하려는$/, '')
     .replace(/\s*하려 하는$/, '')
+    .replace(/\s*맞추려는$/, '')
+    .replace(/\s*하며 관계를 맞추려(?:는)?$/, '')
     .replace(/\s*하는$/, '')
     .trim();
+}
+
+/** 표현·관계 절 끝맺음 — 「맞추려는하려」 같은 중복 방지 */
+function polishExpressStem(stem: string): string {
+  const s = stem.trim();
+  if (!s) return '';
+  if (/하는$/.test(s)) return s;
+  if (/맞추$/.test(s)) return `${s}려 하는`;
+  if (/하려는$/.test(s)) return s.replace(/하려는$/, '하려 하는');
+  if (/주려 함$/.test(s)) return s.replace(/주려 함$/, '주려 하는');
+  return `${s}하려 하는`;
 }
 
 function composeStrengthSecondSentence(
@@ -627,21 +658,24 @@ function composeStrengthSecondSentence(
 
   let expressStem = '';
   if (freeChild && adaptChild) {
-    expressStem = `${stripStrengthTail(freeChild)}하고 ${stripStrengthTail(adaptChild)}`;
+    const fc = stripStrengthTail(freeChild);
+    expressStem = fc ? `${fc}하며, ${adaptChild}` : adaptChild;
   } else if (freeChild) {
     expressStem = stripStrengthTail(freeChild);
   } else if (adaptChild) {
-    expressStem = stripStrengthTail(adaptChild);
+    expressStem = adaptChild;
   }
 
-  if (adultStem && expressStem) {
-    return `또 ${adultStem}하려는 면과, ${expressStem}하려 하는 면이 함께 드러납니다.`;
+  const expressPolished = polishExpressStem(expressStem);
+
+  if (adultStem && expressPolished) {
+    return `또 ${adultStem}하려는 면과, ${expressPolished} 면이 함께 드러납니다.`;
   }
   if (adultStem) {
     return `또 ${adultStem}하려는 면이 비교적 또렷하게 드러납니다.`;
   }
-  if (expressStem) {
-    return `또 ${expressStem}하려 하는 면이 비교적 또렷하게 드러납니다.`;
+  if (expressPolished) {
+    return `또 ${expressPolished} 면이 비교적 또렷하게 드러납니다.`;
   }
   return '';
 }
