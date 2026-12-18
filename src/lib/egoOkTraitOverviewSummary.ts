@@ -51,18 +51,75 @@ function phraseKernel(line: string): string {
   return t;
 }
 
+function scaleStageAndBand(report: EgoOkReport, id: EgoScaleId) {
+  const scale = report.egogram.find((s) => s.id === id)!;
+  const stage = rawScoreToPlus243Tier(scale.raw).stage;
+  return { stage, band: plus243StageBand(stage) };
+}
+
+/** 매뉴얼 주의 문장 중 「다른 자아가 낮으면」 등 **현재 점수에 해당할 때만** 사용 */
+export function cautionAppliesToResult(
+  line: string,
+  ownerScaleId: EgoScaleId,
+  report: EgoOkReport,
+): boolean {
+  const t = line.trim();
+  const bandOf = (id: EgoScaleId) => scaleStageAndBand(report, id).band;
+  const stageOf = (id: EgoScaleId) => scaleStageAndBand(report, id).stage;
+
+  if (/FC가\s+낮으면/i.test(t)) return bandOf('FC') === 'deficit';
+  if (/FC가\s+높으면/i.test(t)) return bandOf('FC') === 'excess';
+  if (/AC가\s+낮으면/i.test(t)) return bandOf('AC') === 'deficit';
+  if (/CP가\s+높은데\s+NP가\s+낮으면/i.test(t)) {
+    return bandOf('CP') !== 'deficit' && bandOf('NP') === 'deficit';
+  }
+  if (/AC·CP가\s+높으면/i.test(t)) {
+    return bandOf('AC') !== 'deficit' && bandOf('CP') !== 'deficit';
+  }
+  if (/AC가\s+낮으면.*FC가\s+높으면/i.test(t)) {
+    return bandOf('AC') === 'deficit' && bandOf('FC') === 'excess';
+  }
+
+  const stageRule = /(\d+)단계\s*이상이면/.exec(t);
+  if (stageRule) return stageOf(ownerScaleId) >= Number(stageRule[1]);
+
+  if (new RegExp(`^${ownerScaleId}가\\s+낮으면`).test(t)) return bandOf(ownerScaleId) === 'deficit';
+  if (new RegExp(`^${ownerScaleId}가\\s+(?:지나치면|과하면)`).test(t)) {
+    return bandOf(ownerScaleId) === 'excess';
+  }
+
+  if (/(?:CP|NP|A|FC|AC)가\s+(?:낮으면|높으면|높은데|과하면|지나치면)/i.test(t)) {
+    return false;
+  }
+
+  return true;
+}
+
+export function filterApplicableCautions(
+  cautionLines: string[],
+  ownerScaleId: EgoScaleId,
+  report: EgoOkReport,
+): string[] {
+  return cautionLines.filter((line) => cautionAppliesToResult(line, ownerScaleId, report));
+}
+
 function negativeSnippet(
   scaleId: EgoScaleId,
   band: ReturnType<typeof plus243StageBand>,
   cautionLines: string[],
+  report?: EgoOkReport,
 ): string {
-  const picked = phraseKernel(pickFirstObservationalLine(cautionLines));
+  const lines = report ? filterApplicableCautions(cautionLines, scaleId, report) : cautionLines;
+  const picked = phraseKernel(pickFirstObservationalLine(lines));
   if (picked) return picked;
   if (band !== 'excess') {
     const excessBlock = getManualNineStageBlock(scaleId, 8);
     const fromTrait = phraseKernel(traitObservationOnly(excessBlock.trait));
     if (fromTrait) return fromTrait.replace(new RegExp(`^${scaleId}가\\s*`), '').replace(/^지나치면\s*/, '');
-    const fromExcess = phraseKernel(pickFirstObservationalLine(excessBlock.cautions));
+    const excessCautions = report
+      ? filterApplicableCautions(excessBlock.cautions.filter(Boolean), scaleId, report)
+      : excessBlock.cautions;
+    const fromExcess = phraseKernel(pickFirstObservationalLine(excessCautions));
     if (fromExcess) return fromExcess;
   }
   return '';
@@ -103,6 +160,7 @@ export function buildTraitScaleIntegratedNarrative(
   strengthLines: string[],
   cautionLines: string[],
   polarityRow: EgogramPolarityRow,
+  report?: EgoOkReport,
 ): TraitScaleIntegratedNarrative {
   const tier = rawScoreToPlus243Tier(scale.raw);
   const band = plus243StageBand(tier.stage);
@@ -128,7 +186,9 @@ export function buildTraitScaleIntegratedNarrative(
   const core = traitObservationOnly(trait);
   const posSentence = firstObservationalSentence([...strengthLines, ...polarityRow.strengths]);
   const posClause = snippetToNominalClause(posSentence || phraseKernel(core));
-  const negClause = snippetToNominalClause(negativeSnippet(scale.id, band, cautionLines));
+  const negClause = snippetToNominalClause(
+    negativeSnippet(scale.id, band, cautionLines, report),
+  );
 
   let manifest: string;
   if (balanced) {
@@ -296,11 +356,12 @@ function keywordsFromPolarityLines(
   cautionLines: string[],
   polarityRow: EgogramPolarityRow,
   side: 'pos' | 'neg',
+  report?: EgoOkReport,
 ): string[] {
   const sn =
     side === 'pos'
       ? phraseKernel(positiveSnippet(strengthLines, polarityRow.strengths))
-      : phraseKernel(negativeSnippet(scaleId, band, cautionLines));
+      : phraseKernel(negativeSnippet(scaleId, band, cautionLines, report));
   if (!sn) return [];
   const seeds: string[] = [];
   if (sn.includes('·')) {
@@ -351,6 +412,7 @@ function buildScaleTraitPack(
       cautionLines,
       polarityById[scaleId],
       'neg',
+      report,
     ),
     traitRaw: block.trait,
   };
@@ -746,38 +808,83 @@ function buildFinalStrengths(
   return [sentence1, sentence2].filter(Boolean).join(' ');
 }
 
+function declarativeWeaknessFromCaution(line: string): string {
+  let t = line.trim();
+  if (/낮으면|높은데|높으면|지나치면/.test(t)) return '';
+  t = t.replace(/^\d+단계\s*이상이면\s*/, '');
+  t = t.replace(/.*빠지면\s*/, '');
+  t = (t.split(/[.。]/)[0] ?? t).trim();
+  t = normalizeTraitDescriptor(t);
+  if (!t || /(?:CP|NP|A|FC|AC)가/.test(t)) return '';
+  return cleanTraitKeywordFragment(t);
+}
+
+function weaknessTraitDescriptors(
+  pack: ScaleTraitPack,
+  report: EgoOkReport,
+  cautionLines: string[],
+): string[] {
+  if (pack.band === 'deficit') return [];
+
+  const words: string[] = [];
+
+  if (pack.band === 'excess' && (pack.negLean || pack.balanced)) {
+    words.push(...keywordsFromTraitText(pack.scaleId, pack.traitRaw));
+  }
+
+  for (const line of filterApplicableCautions(cautionLines, pack.scaleId, report)) {
+    const d = declarativeWeaknessFromCaution(line);
+    if (d) words.push(d);
+  }
+
+  if (pack.negLean) {
+    words.push(...pack.negKeywords.filter((w) => !/낮으면|높으면|회사인간/.test(w)));
+  }
+
+  return dedupeKeywords(
+    words.filter((w) => w.length > 0 && !/^(?:CP|NP|A|FC|AC)/.test(w) && !/낮으면/.test(w)),
+  ).slice(0, 4);
+}
+
+function manualCautions(report: EgoOkReport, scaleId: EgoScaleId): string[] {
+  const scale = report.egogram.find((s) => s.id === scaleId)!;
+  return getManualNineStageBlock(scaleId, rawScoreToPlus243Tier(scale.raw).stage).cautions.filter(
+    Boolean,
+  );
+}
+
 function buildFinalWeaknesses(
   cp: ScaleTraitPack,
   np: ScaleTraitPack,
   a: ScaleTraitPack,
   fc: ScaleTraitPack,
   ac: ScaleTraitPack,
+  report: EgoOkReport,
 ): string {
-  const parentNeg = traitListToAdjectiveTail(
-    dedupeKeywords([
-      ...pickNegativeKeywords(cp, np),
-      ...(np.negLean ? np.negKeywords : []),
-      ...(cp.negLean ? cp.negKeywords : []),
-    ]),
-  );
-  const adultNeg = traitListToAdjectiveTail(dedupeKeywords([...pickNegativeKeywords(a), ...a.negKeywords]));
+  const parentKw = dedupeKeywords([
+    ...weaknessTraitDescriptors(cp, report, manualCautions(report, 'CP')),
+    ...weaknessTraitDescriptors(np, report, manualCautions(report, 'NP')),
+  ]);
+  const adultKw = weaknessTraitDescriptors(a, report, manualCautions(report, 'A'));
+  const childKw = dedupeKeywords([
+    ...weaknessTraitDescriptors(fc, report, manualCautions(report, 'FC')),
+    ...weaknessTraitDescriptors(ac, report, manualCautions(report, 'AC')),
+  ]);
+
+  const parentLabel = traitListToAdjectiveTail(parentKw);
+  const adultLabel = traitListToAdjectiveTail(adultKw);
 
   let sentence1 = '';
-  if (parentNeg && adultNeg) {
-    sentence1 = `${parentNeg}한 경향이나 ${adultNeg}하게 느껴지는 면을 살피면 좋습니다.`;
-  } else if (parentNeg) {
-    sentence1 = `${parentNeg}한 경향이 강하게 나타날 수 있어 균형을 돕습니다.`;
-  } else if (adultNeg) {
-    sentence1 = `${adultNeg}하게 느껴지는 면이 나타날 수 있어 따뜻함을 더하면 좋습니다.`;
+  if (parentLabel && adultLabel) {
+    sentence1 = `이번 검사에서는 ${parentLabel}한 경향과 ${adultLabel}한 면이 함께 나타날 수 있습니다.`;
+  } else if (adultLabel) {
+    sentence1 = `이번 검사에서는 ${adultLabel}한 면이 나타날 수 있습니다.`;
+  } else if (parentLabel) {
+    sentence1 = `이번 검사에서는 ${parentLabel}한 경향이 나타날 수 있습니다.`;
   }
 
-  const childNeg = traitListToAdjectiveTail(
-    dedupeKeywords([...pickNegativeKeywords(fc, ac), ...fc.negKeywords, ...ac.negKeywords]),
-  );
-
-  const sentence2 = childNeg
-    ? `또 ${childNeg}로 보이기도 하며, 함께 조율하면 도움이 됩니다.`
-    : '';
+  const childLabel = traitListToAdjectiveTail(childKw);
+  const sentence2 = childLabel ? `또 ${childLabel}한 모습으로도 보일 수 있습니다.` : '';
 
   return [sentence1, sentence2].filter(Boolean).join(' ');
 }
@@ -835,7 +942,7 @@ export function buildTraitOverviewHeadBlocks(
       polarityById,
       report,
     ),
-    weaknesses: buildFinalWeaknesses(packs.CP, packs.NP, packs.A, packs.FC, packs.AC),
+    weaknesses: buildFinalWeaknesses(packs.CP, packs.NP, packs.A, packs.FC, packs.AC, report),
     phase1,
   };
 }
@@ -904,6 +1011,7 @@ export function buildIntegratedTraitSections(
         strengthLines,
         cautionLines,
         polarityRow,
+        report,
       ),
       raw: s.raw,
       plusEntry: report.pattern243Plus.byScale[s.id],
