@@ -116,7 +116,7 @@ const TALK: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   A: {
     low: '문제와 목표를 한 문장으로 적어 보고, 생각·판단을 한 단계만 키우는 연습을 합니다.',
     mid: '다른 자아를 바꾸기 전에 「무엇을 먼저 할지」를 한 줄로 정리하는 습관을 유지합니다.',
-    high: '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼낸 뒤, 생각·판단을 한 단계만 낮춥니다.',
+    high: '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼내고, 생각·판단을 한 단계만 낮춥니다.',
   },
   FC: {
     low: '「언제 마음이 막히는지」「작은 즐거움을 어디에 둘지」를 말해 보고, 표현·즐거움을 한 단계만 키웁니다.',
@@ -203,7 +203,7 @@ function adultRow(stage: number): CounselPairRow {
     attention = true;
   } else if (isExcessStage(stage)) {
     influence = '성인 자아(A)가 머리로 먼저 결론을 내면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
-    counsel = '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼낸 다음, 성인 자아(A)는 한 단계만 낮춥니다.';
+    counsel = '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼내고, 성인 자아(A)는 한 단계만 낮춥니다.';
     attention = true;
   }
   return {
