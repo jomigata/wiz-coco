@@ -72,6 +72,22 @@ function positiveSnippet(strengthLines: string[], polarityStrengths: string[]): 
   return phraseKernel(pickFirstObservationalLine([...strengthLines, ...polarityStrengths]));
 }
 
+function firstObservationalSentence(lines: string[]): string {
+  const line = pickFirstObservationalLine(lines);
+  if (!line) return '';
+  return (line.trim().split(/[.。]/)[0] ?? line).trim();
+}
+
+/** 「…합니다」 문장을 「…하는 모습」 등으로 바꿔 뒤에 「이 두드러진다」를 붙일 수 있게 함 */
+function snippetToNominalClause(snippet: string): string {
+  const s = snippet.trim();
+  if (!s) return '';
+  if (/합니다$/.test(s)) return s.replace(/합니다$/, '하는 모습');
+  if (/습니다$/.test(s)) return s.replace(/습니다$/, '는 모습');
+  if (/한다$/.test(s)) return s.replace(/한다$/, '는 모습');
+  return s;
+}
+
 /** 검사 수치·단계·긍·부정 % — 2~3문장, 특성 위주·간결 (대책 없음). */
 export function buildTraitScaleIntegratedNarrative(
   scale: EgoOkScaleScore,
@@ -102,23 +118,32 @@ export function buildTraitScaleIntegratedNarrative(
       : `에너지가 중간 수준이라 ${scale.id} 특성이 상황에 맞게 적당한 강도로 나타날 수 있습니다.`;
 
   const core = traitObservationOnly(trait);
-  const pos = positiveSnippet(strengthLines, polarityRow.strengths);
-  const neg = negativeSnippet(scale.id, band, cautionLines);
+  const posSentence = firstObservationalSentence([...strengthLines, ...polarityRow.strengths]);
+  const posClause = snippetToNominalClause(posSentence || phraseKernel(core));
+  const negClause = snippetToNominalClause(negativeSnippet(scale.id, band, cautionLines));
 
   let manifest: string;
   if (balanced) {
-    const posPart = pos || phraseKernel(core) || `${scale.id}의 긍정 진술에 해당하는 면`;
-    const negPart = neg || `${scale.id}의 부정 진술에 해당하는 면`;
-    manifest = `긍정·부정 비율이 비슷해, ${posPart} 같은 긍정적 면이 나타날 수 있으나, ${negPart} 같은 부정적 면도 함께 나타날 수 있습니다.`;
-    if (core && !pos && !neg) {
+    const posPart = posClause || `${scale.id}의 긍정적 면`;
+    const negPart = negClause || `${scale.id}의 부정적 면`;
+    manifest = `긍정·부정 비율이 비슷합니다. 긍정적으로는 ${posPart}이 보일 수 있고, 부정적으로는 ${negPart}도 함께 나타날 수 있습니다.`;
+    if (core && !posSentence && !negClause) {
       manifest = `${core} ${manifest}`;
     }
   } else if (posPct > negPct) {
-    manifest = `긍정 ${posPct}%가 더 높아 ${pos || phraseKernel(core) || '긍정 진술에 해당하는 특성'}이 긍정적으로 두드러질 수 있습니다.`;
-    if (neg) manifest += ` 부정적으로는 ${neg}도 보일 수 있습니다.`;
+    manifest = posClause
+      ? `긍정 ${posPct}%가 부정 ${negPct}%보다 높습니다. 긍정적으로는 ${posClause}이 두드러질 수 있습니다.`
+      : `긍정 ${posPct}%가 부정 ${negPct}%보다 높아 ${scale.id} 특성이 긍정적으로 나타날 수 있습니다.`;
+    if (negClause) {
+      manifest += ` 부정적으로는 ${negClause}도 함께 보일 수 있습니다.`;
+    }
   } else {
-    manifest = `부정 ${negPct}%가 더 높아 ${neg || phraseKernel(core) || '부정 진술에 해당하는 특성'}이 부정적으로 두드러질 수 있습니다.`;
-    if (pos) manifest += ` 긍정적으로는 ${pos}도 함께 나타날 수 있습니다.`;
+    manifest = negClause
+      ? `부정 ${negPct}%가 긍정 ${posPct}%보다 높습니다. 부정적으로는 ${negClause}이 두드러질 수 있습니다.`
+      : `부정 ${negPct}%가 긍정 ${posPct}%보다 높아 ${scale.id} 특성이 부정적으로 나타날 수 있습니다.`;
+    if (posClause) {
+      manifest += ` 긍정적으로는 ${posClause}도 함께 나타날 수 있습니다.`;
+    }
   }
 
   return { body: `${head} ${energy} ${manifest}`.replace(/\s+/g, ' ').trim() };
