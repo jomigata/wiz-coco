@@ -24,7 +24,6 @@ export type IntegratedTraitSection = {
     strength: string;
     caution: string;
     raw: number;
-    pattern243: string;
     plusEntry: Plus243ScaleEntry;
   }[];
   dynamics: string[];
@@ -43,7 +42,6 @@ export function buildIntegratedTraitSections(report: EgoOkReport): IntegratedTra
       strength: block.strengths.filter(Boolean).slice(0, 2).join(' '),
       caution: block.cautions.filter(Boolean).slice(0, 2).join(' '),
       raw: s.raw,
-      pattern243: s.threeLevel,
       plusEntry: report.pattern243Plus.byScale[s.id],
     };
   });
