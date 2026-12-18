@@ -1,9 +1,12 @@
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
-import { buildEgogramContourSummary } from '@/lib/egoOkEgogramContour';
+import {
+  buildEgogramContourSummary,
+  egogramContourShortLabel,
+} from '@/lib/egoOkEgogramContour';
 import { buildEgogramPolarityRows, type EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
 import { getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 import type { Plus243ScaleEntry } from '@/lib/egogram243Plus';
-import { plus243StageBand, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { EGO_SCALE_PATTERN_ORDER, plus243StageBand, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { egoPolaritySharePercents } from '@/lib/egoOkScaleTraitNarrative';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -176,6 +179,72 @@ function buildTraitPolaritySynthesis(egogram: EgoOkScaleScore[]): string {
   return parts.join(' ');
 }
 
+function traitPlainKernel(scaleId: EgoScaleId, trait: string): string {
+  let t = traitObservationOnly(trait);
+  t = t.replace(new RegExp(`^${scaleId}가\\s*`), '');
+  t = t.replace(new RegExp(`${scaleId}가\\s*`, 'g'), `${EGO_ENERGY_DISPLAY_NAMES[scaleId]}는 `);
+  return phraseKernel(t) || t;
+}
+
+function scalePlainSummaryClause(
+  scale: EgoOkScaleScore,
+  plusEntry: Plus243ScaleEntry,
+  trait: string,
+): string {
+  const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
+  const pat = plusEntry.tier.label;
+  const band = plus243StageBand(plusEntry.tier.stage);
+  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+
+  const energy =
+    band === 'excess' ? '에너지가 강하게 실리고' : band === 'deficit' ? '에너지가 약해' : '에너지가 무난한 편이며';
+
+  let tone = '긍정·부정 양면이 함께 보이는';
+  if (posPct > negPct + TRAIT_POLARITY_GAP_PCT) tone = '긍정적으로 쓰이는';
+  else if (negPct > posPct + TRAIT_POLARITY_GAP_PCT) tone = '부정적으로 쓰이기 쉬운';
+
+  const kernel = traitPlainKernel(scale.id, trait);
+  return `${name}(${pat})는 ${energy}, ${tone} 축으로 ${kernel}`;
+}
+
+/** 전체 성격특성 상단 — 243+ 패턴 글자(A+, B− 등) 중심, CP·단계·% 없이 자아별 요약 */
+export function buildTraitOverviewHeadSummary(
+  report: EgoOkReport,
+  peakEgograms: EgoOkScaleScore[],
+  lowEgograms: EgoOkScaleScore[],
+  scaleBlocks: IntegratedTraitSection['scaleBlocks'],
+): string {
+  const patternChain = EGO_SCALE_PATTERN_ORDER.map(
+    (id) => report.pattern243Plus.byScale[id].tier.label,
+  ).join('·');
+
+  const contour = egogramContourShortLabel(report.egogram);
+
+  const peakTxt = peakEgograms
+    .map((s) => `${EGO_ENERGY_DISPLAY_NAMES[s.id]}(${report.pattern243Plus.byScale[s.id].tier.label})`)
+    .join(' · ');
+  const lowTxt = lowEgograms
+    .map((s) => `${EGO_ENERGY_DISPLAY_NAMES[s.id]}(${report.pattern243Plus.byScale[s.id].tier.label})`)
+    .join(' · ');
+
+  const perEgo = scaleBlocks
+    .map((b) => {
+      const scale = report.egogram.find((s) => s.id === b.id)!;
+      return scalePlainSummaryClause(scale, b.plusEntry, b.trait);
+    })
+    .join(' ');
+
+  return [
+    `243+ 패턴은 ${patternChain}이고, 그래프 곡선은 ${contour}에 가깝습니다.`,
+    `에너지가 많이 쓰이는 쪽은 ${peakTxt}, 상대적으로 적은 쪽은 ${lowTxt}입니다.`,
+    `오케이그램 인생태도는 「${report.lifePosition.kind}」이며, ${report.lifePosition.summary}`,
+    perEgo,
+    '에너지가 한곳에 몰리거나 잠시 쉬는 상태일 수 있으나, 결함이라기보다 조율·재배치의 대상으로 이해하면 됩니다.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 export function formatEnergyLineWith243Plus(
   peakEgograms: EgoOkScaleScore[],
   lowEgograms: EgoOkScaleScore[],
@@ -197,9 +266,14 @@ export type IntegratedTraitSection = {
   }[];
   dynamics: string[];
   composite: string;
+  overviewSummary: string;
 };
 
-export function buildIntegratedTraitSections(report: EgoOkReport): IntegratedTraitSection {
+export function buildIntegratedTraitSections(
+  report: EgoOkReport,
+  peakEgograms: EgoOkScaleScore[] = [],
+  lowEgograms: EgoOkScaleScore[] = [],
+): IntegratedTraitSection {
   const polarityById = Object.fromEntries(
     buildEgogramPolarityRows(report.egogram).map((r) => [r.id, r]),
   ) as Record<EgoScaleId, EgogramPolarityRow>;
@@ -236,11 +310,27 @@ export function buildIntegratedTraitSections(report: EgoOkReport): IntegratedTra
     '에너지는 한곳에 과몰입되거나 잠시 쉬는 상태일 수 있으며, 이는 고치려는 결함이라기보다 재배치·조율의 대상으로 이해하는 것이 도움이 됩니다.',
   ].join(' ');
 
+  const peak =
+    peakEgograms.length > 0
+      ? peakEgograms
+      : (() => {
+          const max = Math.max(...report.egogram.map((s) => s.raw));
+          return report.egogram.filter((s) => s.raw === max);
+        })();
+  const low =
+    lowEgograms.length > 0
+      ? lowEgograms
+      : (() => {
+          const min = Math.min(...report.egogram.map((s) => s.raw));
+          return report.egogram.filter((s) => s.raw === min);
+        })();
+
   return {
     contour: buildEgogramContourSummary(report.egogram),
     scaleBlocks,
     dynamics: [],
     composite,
+    overviewSummary: buildTraitOverviewHeadSummary(report, peak, low, scaleBlocks),
   };
 }
 

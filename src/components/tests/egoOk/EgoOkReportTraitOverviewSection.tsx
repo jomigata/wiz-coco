@@ -9,7 +9,7 @@ import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportAccentBody,
 } from '@/components/tests/egoOk/egoOkReportReadable';
-import { buildIntegratedTraitSections, formatEnergyLineWith243Plus } from '@/lib/egoOkTraitOverviewSummary';
+import { buildIntegratedTraitSections } from '@/lib/egoOkTraitOverviewSummary';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 const TRAIT_TAB_SHELL = 'mx-auto w-full max-w-[753px]';
@@ -76,7 +76,7 @@ export default function EgoOkReportTraitOverviewSection({
   lowEgograms: EgoOkScaleScore[];
   formLabel: string;
 }) {
-  const integrated = buildIntegratedTraitSections(report);
+  const integrated = buildIntegratedTraitSections(report, peakEgograms, lowEgograms);
 
   return (
     <div className={`flex flex-col gap-3 ${TRAIT_TAB_SHELL}`}>
@@ -99,16 +99,10 @@ export default function EgoOkReportTraitOverviewSection({
               />
             </div>
             <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-              <EgoOkReportAccentBody text={integrated.composite} compact />
+              <EgoOkReportAccentBody text={integrated.overviewSummary} compact />
             </p>
           </div>
           <TraitOverviewEgogramBarChart egogram={report.egogram} />
-        </div>
-        <div className="mt-3 border-t border-white/10 pt-3">
-          <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-            <span className="font-semibold text-slate-100">에너지 사용 </span>
-            <span className="text-slate-200">{formatEnergyLineWith243Plus(peakEgograms, lowEgograms)}</span>
-          </p>
         </div>
       </ReportInsightBlock>
 
