@@ -81,5 +81,5 @@ export function buildEgogramContourSummary(egogram: EgoOkScaleScore[]): string {
   const label = CONTOUR_LABEL[kind];
   const peak = [...egogram].sort((a, b) => b.raw - a.raw)[0]!;
   const low = [...egogram].sort((a, b) => a.raw - b.raw)[0]!;
-  return `그래프의 곡선은 ${label}에 가깝습니다. 상대적으로 ${peak.id} 에너지가 두드러지고 ${low.id}는 여유가 있어, 일상에서는 ${peak.label} 쪽 행동이 먼저 드러나기 쉽습니다.`;
+  return `그래프의 곡선은 ${label}에 가깝습니다. 상대적으로 ${peak.id} 에너지가 두드러지고 ${low.id} 에너지는 낮은 편이어, 일상에서는 ${peak.label} 쪽 행동이 먼저 드러나기 쉽습니다.`;
 }
