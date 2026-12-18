@@ -1,7 +1,9 @@
 'use client';
 
+import { Plus243ScaleEntryGlyph } from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
+import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
@@ -21,6 +23,43 @@ function TraitOverviewEgogramBarChart({ egogram }: { egogram: EgoOkReport['egogr
     <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center sm:mx-0">
       <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
     </div>
+  );
+}
+
+function TraitScalePlus243Meta({
+  pattern243,
+  plusEntry,
+  raw,
+}: {
+  pattern243: string;
+  plusEntry: Plus243ScaleEntry;
+  raw: number;
+}) {
+  return (
+    <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[11px] font-medium leading-snug text-slate-400 sm:text-xs">
+      <span>
+        243패턴 <span className="font-mono font-bold text-slate-300">{pattern243}</span>
+      </span>
+      <span className="text-slate-600" aria-hidden>
+        ·
+      </span>
+      <span className="inline-flex flex-wrap items-baseline gap-1">
+        <span className="sr-only">{LABEL_PLUS243_PATTERN}</span>
+        <span aria-hidden>243+</span>
+        <Plus243ScaleEntryGlyph
+          entry={plusEntry}
+          exponentSize="sm"
+          colorLetterByStage
+          exponentOnDarkPanel
+          letterClassName="text-sm font-bold"
+        />
+        <span className="tabular-nums text-sky-300/95">{plusEntry.tier.stage}단계</span>
+        <span className="text-slate-600" aria-hidden>
+          ·
+        </span>
+        <span className="tabular-nums text-slate-300">{raw}점</span>
+      </span>
+    </span>
   );
 }
 
@@ -99,7 +138,14 @@ export default function EgoOkReportTraitOverviewSection({
             >
               <TraitScaleOrdinal n={index + 1} />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="text-xs font-semibold leading-tight text-white sm:text-sm">{block.title}</p>
+                <div>
+                  <p className="text-xs font-semibold leading-tight text-white sm:text-sm">{block.title}</p>
+                  <TraitScalePlus243Meta
+                    pattern243={block.pattern243}
+                    plusEntry={block.plusEntry}
+                    raw={block.raw}
+                  />
+                </div>
                 <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
                   {block.trait}
                 </p>

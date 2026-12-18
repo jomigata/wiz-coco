@@ -4,6 +4,7 @@ import {
   buildCounselorPairAndAdultGuidance,
   getManualNineStageBlock,
 } from '@/lib/egogramManualNineStage';
+import type { Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
@@ -16,7 +17,16 @@ export function formatEnergyLineWith243Plus(
 
 export type IntegratedTraitSection = {
   contour: string;
-  scaleBlocks: { id: string; title: string; trait: string; strength: string; caution: string }[];
+  scaleBlocks: {
+    id: string;
+    title: string;
+    trait: string;
+    strength: string;
+    caution: string;
+    raw: number;
+    pattern243: string;
+    plusEntry: Plus243ScaleEntry;
+  }[];
   dynamics: string[];
   composite: string;
 };
@@ -32,6 +42,9 @@ export function buildIntegratedTraitSections(report: EgoOkReport): IntegratedTra
       trait: block.trait,
       strength: block.strengths.filter(Boolean).slice(0, 2).join(' '),
       caution: block.cautions.filter(Boolean).slice(0, 2).join(' '),
+      raw: s.raw,
+      pattern243: s.threeLevel,
+      plusEntry: report.pattern243Plus.byScale[s.id],
     };
   });
 
