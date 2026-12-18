@@ -17,7 +17,6 @@ import {
   buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
-  EGOGRAM_POLARITY_SCORE_NOTE,
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
@@ -60,9 +59,6 @@ function PolarityInterpretationCriteriaTable({ compact }: { compact?: boolean })
           ))}
         </tbody>
       </table>
-      <p className={`border-t border-white/10 px-2.5 py-2 leading-snug text-slate-400 ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
-        {EGOGRAM_POLARITY_SCORE_NOTE}
-      </p>
     </div>
   );
 }

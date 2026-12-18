@@ -84,9 +84,6 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   },
 ];
 
-export const EGOGRAM_POLARITY_SCORE_NOTE =
-  '자아(CP~AC)마다 긍정 5문항·부정 5문항(각 1~5점). 합은 긍정 5~25점·부정 5~25점이며, 부정 % = 부정 합 ÷ (긍정 합 + 부정 합) × 100(반올림), 긍정 % = 100 − 부정 %.';
-
 export function classifyEgogramNegativePct(negativePct: number): EgogramNegativeBand {
   if (negativePct <= 40) return 'within40';
   if (negativePct <= 45) return '41-45';
