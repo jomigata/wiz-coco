@@ -12,6 +12,7 @@ import {
 import {
   buildIntegratedTraitSections,
   formatEnergyLineWith243Plus,
+  type TraitScalePolarityEmphasis,
 } from '@/lib/egoOkTraitOverviewSummary';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
@@ -56,6 +57,12 @@ function TraitScalePlus243Meta({
     </span>
   );
 }
+
+const TRAIT_NARRATIVE_LEAD: Record<TraitScalePolarityEmphasis, string> = {
+  positive: 'font-semibold text-emerald-300',
+  negative: 'font-semibold text-amber-300',
+  balanced: 'font-semibold text-sky-300',
+};
 
 function TraitScaleOrdinal({ n }: { n: number }) {
   return (
@@ -137,15 +144,11 @@ export default function EgoOkReportTraitOverviewSection({
                   <TraitScalePlus243Meta plusEntry={block.plusEntry} raw={block.raw} />
                 </p>
                 <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
-                  {block.trait}
-                </p>
-                <p className="text-xs leading-snug text-slate-300 sm:text-sm">
-                  <span className="font-semibold text-emerald-300">잘 쓰일 때 </span>
-                  {block.strength || '—'}
-                </p>
-                <p className="text-xs leading-snug text-slate-300 sm:text-sm">
-                  <span className="font-semibold text-amber-300">주의할 때 </span>
-                  {block.caution || '—'}
+                  <span className={TRAIT_NARRATIVE_LEAD[block.narrative.emphasis]}>
+                    {block.narrative.leadLabel}
+                  </span>
+                  <span className="text-slate-500"> — </span>
+                  {block.narrative.body}
                 </p>
               </div>
             </li>
