@@ -40,6 +40,10 @@ const HERO_CARD_TITLE: Record<string, string> = {
   '주의 포인트': 'text-rose-300',
 };
 
+/** 쌍별 분석 제목 — 겉·속 연결 화살표 */
+const INNER_MIND_PAIR_LINK_CLASS =
+  'mx-1.5 inline-flex shrink-0 items-center justify-center rounded-md bg-slate-700/80 px-2 py-0.5 text-[15px] font-bold leading-none tracking-tight text-violet-100 ring-1 ring-violet-300/45 sm:mx-2 sm:text-base';
+
 function InnerMindSignLegend({ compact }: { compact?: boolean }) {
   const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const gap = compact ? 'space-y-2' : 'space-y-2.5';
@@ -121,10 +125,16 @@ function InnerMindAnalysisRow({
     >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} compact={compact} />
       <div className={`min-w-0 flex-1 ${bodyLead}`}>
-        <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
-          {row.egoShort}
-          <span className="ml-1.5 font-normal text-slate-400">{row.egoLabel}</span>
-          <span className="mx-1.5 text-slate-600">↔</span>
+        <p
+          className={`flex flex-wrap items-center gap-x-0 gap-y-0.5 font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}
+        >
+          <span>
+            {row.egoShort}
+            <span className="ml-1.5 font-normal text-slate-400">{row.egoLabel}</span>
+          </span>
+          <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
+            ↔
+          </span>
           <span className="font-mono text-fuchsia-200/95">{row.okShort}</span>
         </p>
         <p className={`text-xs text-slate-400 ${compact ? 'mt-0.5 leading-snug' : 'mt-1 sm:text-sm'}`}>
