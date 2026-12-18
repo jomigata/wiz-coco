@@ -179,67 +179,154 @@ function buildTraitPolaritySynthesis(egogram: EgoOkScaleScore[]): string {
   return parts.join(' ');
 }
 
-function traitPlainKernel(scaleId: EgoScaleId, trait: string): string {
+function normalizeTraitDescriptor(s: string): string {
+  return s
+    .replace(/\s*으로 보일 수 있(고|으며).*$/i, '')
+    .replace(/\s*로 보이(며|고).*$/i, '')
+    .replace(/\s*하기도 합니다\.?$/i, '')
+    .replace(/\s*할 수 있습니다\.?$/i, '')
+    .replace(/\s*합니다\.?$/i, '')
+    .replace(/\s*쉬우므로.*$/i, '')
+    .replace(/\s*므로.*$/i, '')
+    .trim();
+}
+
+/** 매뉴얼 trait 첫 절 — 엄격함·온화함 등 관찰 가능한 특성만 */
+function extractTraitDescriptorPhrase(scaleId: EgoScaleId, trait: string): string {
   let t = traitObservationOnly(trait);
   t = t.replace(new RegExp(`^${scaleId}가\\s*`), '');
-  t = t.replace(new RegExp(`${scaleId}가\\s*`, 'g'), `${EGO_ENERGY_DISPLAY_NAMES[scaleId]}는 `);
-  return phraseKernel(t) || t;
+  t = t.replace(/^권장 구간\([^)]+\)(?:을 넘어 높아지면| 상단~과잉 쪽이면)\s*/, '');
+  t = t.replace(/^(?:낮으면|지나치면|중심을 넘으면)\s*/, '');
+  const first = (t.split(/[,，]/)[0] ?? t).trim();
+  return normalizeTraitDescriptor(first);
 }
 
-function scalePlainSummaryClause(
+function polishTraitCoreForFlow(seg: string): string {
+  let c = seg.trim();
+  if (!c) return '';
+  c = c.replace(/\s*하고\s*$/, '').replace(/\s*하며\s*$/, '').replace(/\s*하는\s*$/, '');
+  if (c.includes('·')) {
+    const bits = c.split('·').map((b) => b.trim()).filter(Boolean);
+    c = bits
+      .map((b, i) => {
+        if (i === 0) return b;
+        if (/적$|한$|함$/.test(b)) return b.replace(/함$/, '한');
+        return b;
+      })
+      .join('이고 ');
+  }
+  return c;
+}
+
+function buildEgoTraitFlowSegment(
   scale: EgoOkScaleScore,
-  plusEntry: Plus243ScaleEntry,
   trait: string,
+  strengthLines: string[],
+  cautionLines: string[],
+  polarityRow: EgogramPolarityRow,
+  plusEntry: Plus243ScaleEntry,
 ): string {
-  const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
-  const pat = plusEntry.tier.label;
   const band = plus243StageBand(plusEntry.tier.stage);
+  const base = extractTraitDescriptorPhrase(scale.id, trait);
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+  const balanced = Math.abs(posPct - negPct) <= TRAIT_POLARITY_GAP_PCT;
 
-  const energy =
-    band === 'excess' ? '에너지가 강하게 실리고' : band === 'deficit' ? '에너지가 약해' : '에너지가 무난한 편이며';
+  const posClause = snippetToNominalClause(positiveSnippet(strengthLines, polarityRow.strengths));
+  const negClause = snippetToNominalClause(negativeSnippet(scale.id, band, cautionLines));
 
-  let tone = '긍정·부정 양면이 함께 보이는';
-  if (posPct > negPct + TRAIT_POLARITY_GAP_PCT) tone = '긍정적으로 쓰이는';
-  else if (negPct > posPct + TRAIT_POLARITY_GAP_PCT) tone = '부정적으로 쓰이기 쉬운';
+  if (band === 'deficit') {
+    if (!base) return '';
+    return `평소 잘 드러나지 않더라도 ${polishTraitCoreForFlow(base)}`;
+  }
 
-  const kernel = traitPlainKernel(scale.id, trait);
-  return `${name}(${pat})는 ${energy}, ${tone} 축으로 ${kernel}`;
+  if (balanced) {
+    if (posClause && negClause) {
+      return `${polishTraitCoreForFlow(posClause.replace(/ 모습$/, ''))}이면서 ${polishTraitCoreForFlow(negClause.replace(/ 모습$/, ''))}도 함께`;
+    }
+    return polishTraitCoreForFlow(base || posClause.replace(/ 모습$/, '') || negClause.replace(/ 모습$/, ''));
+  }
+
+  if (posPct > negPct) {
+    const main = polishTraitCoreForFlow(
+      posClause.replace(/ 모습$/, '') || base || negClause.replace(/ 모습$/, ''),
+    );
+    if (negClause && negClause !== posClause) {
+      return `${main}이면서 ${polishTraitCoreForFlow(negClause.replace(/ 모습$/, ''))}도 겹칠 수 있는`;
+    }
+    return main;
+  }
+
+  const main = polishTraitCoreForFlow(
+    negClause.replace(/ 모습$/, '') || base || posClause.replace(/ 모습$/, ''),
+  );
+  if (posClause && posClause !== negClause) {
+    return `${main}이면서 ${polishTraitCoreForFlow(posClause.replace(/ 모습$/, ''))}도 남아 있는`;
+  }
+  return main;
 }
 
-/** 전체 성격특성 상단 — 243+ 패턴 글자(A+, B− 등) 중심, CP·단계·% 없이 자아별 요약 */
+function stemBeforeAnd(core: string): string {
+  const c = core.trim();
+  if (!c) return '';
+  if (c.endsWith('적')) return `${c}이`;
+  if (c.endsWith('함')) return c.replace(/함$/, '한');
+  return c;
+}
+
+function joinEgoTraitFlowSegments(segments: string[]): string {
+  const cores = segments.map((s) => s.trim()).filter(Boolean);
+  if (!cores.length) return '';
+  if (cores.length === 1) {
+    return `전반적으로 ${cores[0]} 성향이 성격을 이룹니다.`;
+  }
+  const head = cores.slice(0, -1).map(stemBeforeAnd).join('고, ');
+  const tail = cores[cores.length - 1]!;
+  return `전반적으로 ${head}고, ${tail} 모습이 자연스럽게 이어집니다.`;
+}
+
+function lifePositionBrief(summary: string): string {
+  const t = summary.replace(/\s+/g, ' ').trim();
+  const dot = t.indexOf('.');
+  if (dot > 40 && dot < 160) return t.slice(0, dot + 1);
+  if (t.length <= 140) return t;
+  return `${t.slice(0, 137).trim()}…`;
+}
+
+/** 전체 성격특성 상단 — 다섯 자아 특성을 한 문단으로 부드럽게 연결 (코드·단계·% 없음) */
 export function buildTraitOverviewHeadSummary(
   report: EgoOkReport,
-  peakEgograms: EgoOkScaleScore[],
-  lowEgograms: EgoOkScaleScore[],
+  _peakEgograms: EgoOkScaleScore[],
+  _lowEgograms: EgoOkScaleScore[],
   scaleBlocks: IntegratedTraitSection['scaleBlocks'],
 ): string {
-  const patternChain = EGO_SCALE_PATTERN_ORDER.map(
-    (id) => report.pattern243Plus.byScale[id].tier.label,
-  ).join('·');
+  const polarityById = Object.fromEntries(
+    buildEgogramPolarityRows(report.egogram).map((r) => [r.id, r]),
+  ) as Record<EgoScaleId, EgogramPolarityRow>;
+
+  const segments = EGO_SCALE_PATTERN_ORDER.map((id) => {
+    const b = scaleBlocks.find((x) => x.id === id)!;
+    const scale = report.egogram.find((s) => s.id === id)!;
+    const tier = rawScoreToPlus243Tier(scale.raw);
+    const block = getManualNineStageBlock(id, tier.stage);
+    return buildEgoTraitFlowSegment(
+      scale,
+      block.trait,
+      block.strengths.filter(Boolean),
+      block.cautions.filter(Boolean),
+      polarityById[id],
+      b.plusEntry,
+    );
+  });
 
   const contour = egogramContourShortLabel(report.egogram);
-
-  const peakTxt = peakEgograms
-    .map((s) => `${EGO_ENERGY_DISPLAY_NAMES[s.id]}(${report.pattern243Plus.byScale[s.id].tier.label})`)
-    .join(' · ');
-  const lowTxt = lowEgograms
-    .map((s) => `${EGO_ENERGY_DISPLAY_NAMES[s.id]}(${report.pattern243Plus.byScale[s.id].tier.label})`)
-    .join(' · ');
-
-  const perEgo = scaleBlocks
-    .map((b) => {
-      const scale = report.egogram.find((s) => s.id === b.id)!;
-      return scalePlainSummaryClause(scale, b.plusEntry, b.trait);
-    })
-    .join(' ');
+  const flow = joinEgoTraitFlowSegments(segments);
+  const life = lifePositionBrief(report.lifePosition.summary);
+  const contourLead =
+    contour && contour !== '복합형' ? `${contour}에 가까운 성격으로, ` : '';
 
   return [
-    `243+ 패턴은 ${patternChain}이고, 그래프 곡선은 ${contour}에 가깝습니다.`,
-    `에너지가 많이 쓰이는 쪽은 ${peakTxt}, 상대적으로 적은 쪽은 ${lowTxt}입니다.`,
-    `오케이그램 인생태도는 「${report.lifePosition.kind}」이며, ${report.lifePosition.summary}`,
-    perEgo,
-    '에너지가 한곳에 몰리거나 잠시 쉬는 상태일 수 있으나, 결함이라기보다 조율·재배치의 대상으로 이해하면 됩니다.',
+    contourLead + flow,
+    life ? `인생 태도는 「${report.lifePosition.kind}」에 가깝고, ${life}` : '',
   ]
     .filter(Boolean)
     .join(' ');
