@@ -115,7 +115,7 @@ export default function EgoOkReportTraitOverviewSection({
       <ReportInsightBlock
         compact
         tone="sky"
-        title={<span className="text-sm font-bold tracking-tight sm:text-base">종합 성격특성</span>}
+        title={<span className="text-sm font-bold tracking-tight sm:text-base">자아별 성격특성</span>}
       >
         <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {integrated.scaleBlocks.map((block, index) => (
