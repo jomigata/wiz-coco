@@ -86,20 +86,6 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
   },
 ];
 
-/** 해석 기준 카드 — 점수·차이% 예시 (g=1점 차이) */
-export const INNER_MIND_GAP_REFERENCE_EXAMPLES: readonly {
-  egoScore: number;
-  okScore: number;
-  gapPoints: number;
-  gapPct: number;
-  band: InnerMindGapBand;
-}[] = [
-  { egoScore: 40, okScore: 41, gapPoints: 1, gapPct: 2, band: 'aligned' },
-  { egoScore: 25, okScore: 26, gapPoints: 1, gapPct: 4, band: 'aligned' },
-  { egoScore: 18, okScore: 20, gapPoints: 2, gapPct: 9, band: 'mild' },
-  { egoScore: 11, okScore: 12, gapPoints: 1, gapPct: 13, band: 'notice' },
-];
-
 /** 그래프·표의 +/− 기호 뜻 — 해석 기준 카드 */
 export const INNER_MIND_SIGN_LEGEND: readonly {
   sign: '+' | '−';

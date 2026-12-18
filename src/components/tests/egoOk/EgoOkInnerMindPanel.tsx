@@ -20,10 +20,8 @@ import {
   formatInnerMindPeakEgoLabel,
   innerMindBandTone,
   type InnerMindGapBand,
-  INNER_MIND_GAP_BAND_LABEL,
   INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
-  INNER_MIND_GAP_REFERENCE_EXAMPLES,
   INNER_MIND_SIGN_LEGEND,
   type InnerMindAnalysisRow,
   type InnerMindPair,
@@ -97,30 +95,6 @@ function InnerMindGapCriteriaTable({ compact }: { compact?: boolean }) {
               </td>
               <td className={`${cell} font-semibold text-white`}>{rule.label}</td>
               <td className={`${cell} text-slate-300`}>{rule.counselHint}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <table className="w-full border-collapse border-t border-white/10 text-left">
-        <thead>
-          <tr className="bg-white/[0.03]">
-            <th className={head}>겉 점</th>
-            <th className={head}>속 점</th>
-            <th className={head}>차이점</th>
-            <th className={head}>→ 차이%</th>
-            <th className={head}>구간</th>
-          </tr>
-        </thead>
-        <tbody>
-          {INNER_MIND_GAP_REFERENCE_EXAMPLES.map((ex) => (
-            <tr key={`${ex.egoScore}-${ex.okScore}`} className="border-t border-white/5">
-              <td className={`${cell} font-mono tabular-nums text-slate-200`}>{ex.egoScore}</td>
-              <td className={`${cell} font-mono tabular-nums text-slate-200`}>{ex.okScore}</td>
-              <td className={`${cell} font-mono tabular-nums text-slate-300`}>{ex.gapPoints}</td>
-              <td className={`${cell} font-mono font-semibold tabular-nums ${innerMindBandTone(ex.band)}`}>
-                {ex.gapPct}%
-              </td>
-              <td className={`${cell} text-slate-300`}>{INNER_MIND_GAP_BAND_LABEL[ex.band]}</td>
             </tr>
           ))}
         </tbody>
