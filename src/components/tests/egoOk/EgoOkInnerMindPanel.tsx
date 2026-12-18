@@ -126,23 +126,12 @@ function InnerMindAnalysisRow({
           <span className="ml-1.5 font-normal text-slate-400">{row.egoLabel}</span>
           <span className="mx-1.5 text-slate-600">↔</span>
           <span className="font-mono text-fuchsia-200/95">{row.okShort}</span>
-          <span className={`ml-2 inline-flex items-baseline gap-0.5 text-xs font-semibold ${innerMindBandTone(row.band)}`}>
-            {row.bandLabel} (
-            <InnerMindGapPctLabel
-              okMinusEgo={row.okMinusEgo}
-              gapPct={row.gapPct}
-              tone="onDark"
-              valueClassName="text-xs font-semibold tabular-nums"
-              className="inline-flex items-baseline gap-px"
-            />
-            )
-          </span>
         </p>
         <p className={`text-xs text-slate-400 ${compact ? 'mt-0.5 leading-snug' : 'mt-1 sm:text-sm'}`}>
-          겉(이고){' '}
+          겉({row.egoShort}){' '}
           <span className="font-medium tabular-nums text-sky-300/90">{row.egoScore}점</span>
           <span className="text-slate-600"> · </span>
-          속(오케이){' '}
+          속({row.okShort}){' '}
           <span className="font-medium tabular-nums text-fuchsia-300/90">{row.okScore}점</span>
           <span className="text-slate-600"> · </span>
           차이%{' '}
