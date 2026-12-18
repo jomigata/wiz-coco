@@ -34,20 +34,25 @@ function TraitScalePlus243Meta({
   raw: number;
 }) {
   return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5 text-[11px] font-medium leading-snug text-slate-400 sm:text-xs">
-      <span>{LABEL_PLUS243_PATTERN}</span>
-      <Plus243ScaleEntryGlyph
-        entry={plusEntry}
-        exponentSize="sm"
-        colorLetterByStage
-        exponentOnDarkPanel
-        letterClassName="text-sm font-bold"
-      />
-      <span className="tabular-nums text-sky-300/95">{plusEntry.tier.stage}단계</span>
-      <span className="text-slate-600" aria-hidden>
-        ·
+    <span
+      className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md border border-white/10 bg-slate-950/50 px-2 py-1 text-[10px] font-medium leading-snug text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ring-1 ring-white/5 sm:gap-x-2 sm:text-[11px]"
+      title={`${LABEL_PLUS243_PATTERN} ${plusEntry.tier.label} · ${plusEntry.tier.stage}단계 · ${raw}점`}
+    >
+      <span className="text-slate-500">{LABEL_PLUS243_PATTERN}</span>
+      <span className="inline-flex items-baseline gap-1 border-l border-white/10 pl-1.5 sm:pl-2">
+        <Plus243ScaleEntryGlyph
+          entry={plusEntry}
+          exponentSize="sm"
+          colorLetterByStage
+          exponentOnDarkPanel
+          letterClassName="text-sm font-bold"
+        />
+        <span className="tabular-nums font-semibold text-sky-300/95">{plusEntry.tier.stage}단계</span>
+        <span className="text-slate-600" aria-hidden>
+          ·
+        </span>
+        <span className="tabular-nums font-semibold text-slate-200">{raw}점</span>
       </span>
-      <span className="tabular-nums text-slate-300">{raw}점</span>
     </span>
   );
 }
@@ -127,7 +132,7 @@ export default function EgoOkReportTraitOverviewSection({
             >
               <TraitScaleOrdinal n={index + 1} />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs leading-tight sm:text-sm">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs leading-tight sm:text-sm">
                   <span className="font-semibold text-white">{block.title}</span>
                   <TraitScalePlus243Meta plusEntry={block.plusEntry} raw={block.raw} />
                 </p>
