@@ -511,14 +511,139 @@ function buildPhase1Children(fc: ScaleTraitPack, ac: ScaleTraitPack): string {
   return [s1, s2].filter(Boolean).join(' ');
 }
 
+const STRENGTH_EXCLUDE_WORD =
+  /무감정|기계|차갑|냉정|비판|엄격|과보호|과잉|충동|자기중심|무책임|제멋|방임|억압/;
+
+/** 장점 문장용 — 부정·주의 단어와 긴 원문 조각 제거 */
+function filterForStrengthKeywords(words: string[]): string[] {
+  return dedupeKeywords(words).filter((w) => {
+    if (!w.trim()) return false;
+    if (STRENGTH_EXCLUDE_WORD.test(w)) return false;
+    if (w.length > 16 && /(습니다|합니다|느껴|보여)/.test(w)) return false;
+    return true;
+  });
+}
+
 function pickPositiveKeywords(...packs: ScaleTraitPack[]): string[] {
   const out: string[] = [];
   for (const p of packs) {
     if (p.band === 'deficit') continue;
-    out.push(...p.posKeywords);
-    if (p.balanced || p.posLean) out.push(...p.baseKeywords);
+    out.push(...filterForStrengthKeywords(p.posKeywords));
+    if (p.balanced || p.posLean) {
+      out.push(...filterForStrengthKeywords(p.baseKeywords));
+    }
   }
   return dedupeKeywords(out).slice(0, 6);
+}
+
+/** 강점 원문 한 줄 → 「…하려는」 절 (장점 전용) */
+function toStrengthModifyingClause(sentence: string, scaleId?: EgoScaleId): string {
+  let t = sentence.trim();
+  if (!t || STRENGTH_EXCLUDE_WORD.test(t)) return '';
+  if (scaleId) {
+    t = t.replace(new RegExp(`^${scaleId}가\\s*`), '');
+  }
+  t = (t.split(/[.。]/)[0] ?? t).trim();
+  t = t.replace(/\s*할 수 있습니다\.?$/, '');
+  t = t.replace(/\s*합니다\.?$/, '');
+  t = t.replace(/\s*줍니다\.?$/, '주려 함');
+  t = t.replace(/\s*돕니다\.?$/, '돕려 함');
+  if (/주려 함$/.test(t)) return t.replace(/주려 함$/, '주려 하는');
+  if (/(하려는|하는|하려 함)$/.test(t)) return t.replace(/하려 함$/, '하려는');
+  const kernel = phraseKernel(t);
+  if (!kernel || STRENGTH_EXCLUDE_WORD.test(kernel)) return '';
+  if (kernel.length > 36) return `${kernel.slice(0, 34)}…하려는`;
+  return `${kernel}하려는`;
+}
+
+function adultStrengthClause(
+  pack: ScaleTraitPack,
+  strengthLines: string[],
+  polarityRow: EgogramPolarityRow,
+): string {
+  const fromLine = toStrengthModifyingClause(
+    firstObservationalSentence([...strengthLines, ...polarityRow.strengths]),
+    'A',
+  );
+  if (fromLine) return fromLine;
+
+  if (/논리|효율|합리|계획|이성|결단/.test(extractTraitDescriptorPhrase('A', pack.traitRaw))) {
+    return '업무와 의사결정에서 논리와 효율을 중시하려는';
+  }
+
+  const pos = filterForStrengthKeywords([...pack.posKeywords]);
+  if (pos.length) {
+    return `${traitListToAdjectiveTail(pos)}하게 판단하려는`;
+  }
+  return '';
+}
+
+function freeChildStrengthClause(
+  pack: ScaleTraitPack,
+  strengthLines: string[],
+  polarityRow: EgogramPolarityRow,
+): string {
+  const fromLine = toStrengthModifyingClause(
+    firstObservationalSentence([...strengthLines, ...polarityRow.strengths]),
+    'FC',
+  );
+  if (fromLine) return fromLine;
+
+  const words = filterForStrengthKeywords([
+    ...pack.posKeywords,
+    ...(pack.posLean || pack.balanced ? pack.baseKeywords : []),
+  ]).filter((w) => /자발|적극|창조|개방|즐|표현/.test(w));
+  if (words.length) {
+    return `${traitListToAdjectiveTail(ensureJeongTraits(words))}하게 표현하려는`;
+  }
+  return '';
+}
+
+function adaptChildStrengthClause(pack: ScaleTraitPack): string {
+  const words = filterForStrengthKeywords([
+    ...pack.posKeywords,
+    ...pack.baseKeywords,
+  ]).filter((w) => /순응|타협|협조/.test(w));
+  if (words.length) {
+    return `${traitListToAdjectiveTail(ensureJeongTraits(words))}하며 관계를 맞추려는`;
+  }
+  return '';
+}
+
+function stripStrengthTail(clause: string): string {
+  return clause
+    .replace(/\s*하려는$/, '')
+    .replace(/\s*하려 하는$/, '')
+    .replace(/\s*하는$/, '')
+    .trim();
+}
+
+function composeStrengthSecondSentence(
+  adult: string,
+  freeChild: string,
+  adaptChild: string,
+): string {
+  const adultStem = stripStrengthTail(adult);
+
+  let expressStem = '';
+  if (freeChild && adaptChild) {
+    expressStem = `${stripStrengthTail(freeChild)}하고 ${stripStrengthTail(adaptChild)}`;
+  } else if (freeChild) {
+    expressStem = stripStrengthTail(freeChild);
+  } else if (adaptChild) {
+    expressStem = stripStrengthTail(adaptChild);
+  }
+
+  if (adultStem && expressStem) {
+    return `또 ${adultStem}하려는 면과, ${expressStem}하려 하는 면이 함께 드러납니다.`;
+  }
+  if (adultStem) {
+    return `또 ${adultStem}하려는 면이 비교적 또렷하게 드러납니다.`;
+  }
+  if (expressStem) {
+    return `또 ${expressStem}하려 하는 면이 비교적 또렷하게 드러납니다.`;
+  }
+  return '';
 }
 
 function pickNegativeKeywords(...packs: ScaleTraitPack[]): string[] {
@@ -539,6 +664,8 @@ function buildFinalStrengths(
   a: ScaleTraitPack,
   fc: ScaleTraitPack,
   ac: ScaleTraitPack,
+  polarityById: Record<EgoScaleId, EgogramPolarityRow>,
+  report: EgoOkReport,
 ): string {
   const contourBit =
     contour && contour !== '복합형'
@@ -564,19 +691,23 @@ function buildFinalStrengths(
 
   const sentence1 = `${contourBit} ${parentPhrase} 면이 살아 있습니다.`;
 
-  const adultPos = traitListToAdjectiveTail(dedupeKeywords([...pickPositiveKeywords(a), ...a.posKeywords]));
-  const childPos = traitListToAdjectiveTail(
-    ensureJeongTraits(dedupeKeywords([...pickPositiveKeywords(fc, ac)])),
-  );
+  const aScale = report.egogram.find((s) => s.id === 'A')!;
+  const fcScale = report.egogram.find((s) => s.id === 'FC')!;
+  const aBlock = getManualNineStageBlock('A', rawScoreToPlus243Tier(aScale.raw).stage);
+  const fcBlock = getManualNineStageBlock('FC', rawScoreToPlus243Tier(fcScale.raw).stage);
 
-  let sentence2 = '';
-  if (adultPos && childPos) {
-    sentence2 = `${adultPos}하게 판단하고 ${childPos}하게 표현하는 면이 함께 드러납니다.`;
-  } else if (childPos) {
-    sentence2 = `${childPos} 특성이 비교적 또렷하게 드러납니다.`;
-  } else if (adultPos) {
-    sentence2 = `${adultPos}하게 일을 처리하려는 면이 비교적 또렷하게 드러납니다.`;
-  }
+  const adultClause = adultStrengthClause(
+    a,
+    aBlock.strengths.filter(Boolean),
+    polarityById.A,
+  );
+  const fcClause = freeChildStrengthClause(
+    fc,
+    fcBlock.strengths.filter(Boolean),
+    polarityById.FC,
+  );
+  const acClause = adaptChildStrengthClause(ac);
+  const sentence2 = composeStrengthSecondSentence(adultClause, fcClause, acClause);
 
   return [sentence1, sentence2].filter(Boolean).join(' ');
 }
@@ -660,7 +791,16 @@ export function buildTraitOverviewHeadBlocks(
   const phase1 = buildTraitOverviewPhase1Blocks(report, scaleBlocks);
 
   return {
-    strengths: buildFinalStrengths(contour, packs.CP, packs.NP, packs.A, packs.FC, packs.AC),
+    strengths: buildFinalStrengths(
+      contour,
+      packs.CP,
+      packs.NP,
+      packs.A,
+      packs.FC,
+      packs.AC,
+      polarityById,
+      report,
+    ),
     weaknesses: buildFinalWeaknesses(packs.CP, packs.NP, packs.A, packs.FC, packs.AC),
     phase1,
   };
