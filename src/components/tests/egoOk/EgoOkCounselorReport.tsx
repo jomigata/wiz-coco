@@ -74,7 +74,7 @@ import {
   EGO_OK_SCALE_ANALYSIS_TAB,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import EgoOkReportExecutiveSummary from '@/components/tests/egoOk/EgoOkReportExecutiveSummary';
-import EgoOkReportScaleBreakdownSection, {
+import {
   EgoOkScalePoster,
   EgoOkScaleResultCharts,
   SCALE_COPY_TEXT,
@@ -1584,6 +1584,26 @@ export default function EgoOkCounselorReport({
         ),
       },
       {
+        id: 'trait-overview',
+        label: '전체적인 성격특성',
+        short: '성격',
+        description: '243 패턴 · 에너지 · CST 2차원 참고',
+        panel: (
+          <SectionCard
+            compact
+            pageTitle="전체적인 성격특성"
+            subtitle="이고·오케이·243+를 통합한 성격 윤곽과 척도별 요약"
+          >
+            <EgoOkReportTraitOverviewSection
+              report={report}
+              peakEgograms={peakEgograms}
+              lowEgograms={lowEgograms}
+              formLabel={formLabel}
+            />
+          </SectionCard>
+        ),
+      },
+      {
         id: 'validity',
         label: '타당도',
         short: '타당도',
@@ -1685,56 +1705,6 @@ export default function EgoOkCounselorReport({
         ),
       },
       {
-        id: 'scale-90',
-        label: '이고그램 특징',
-        short: '이고',
-        description: '이고그램·오케이그램 점수와 해석 요약',
-        panel: (
-          <SectionCard
-            compact
-            pageTitle="이고그램 특징"
-            subtitle={`243패턴·${LABEL_PLUS243_PATTERN}과 긍·부 비교. 자아별 블록은 4~8 분석 탭 하단에 있습니다.`}
-          >
-            <EgoOkReportScaleBreakdownSection report={report} embedded />
-          </SectionCard>
-        ),
-      },
-      {
-        id: 'trait-overview',
-        label: '전체적인 성격특성',
-        short: '성격',
-        description: '243 패턴 · 에너지 · CST 2차원 참고',
-        panel: (
-          <SectionCard
-            compact
-            pageTitle="전체적인 성격특성"
-            subtitle="이고·오케이·243+를 통합한 성격 윤곽과 척도별 요약"
-          >
-            <EgoOkReportTraitOverviewSection
-              report={report}
-              peakEgograms={peakEgograms}
-              lowEgograms={lowEgograms}
-              formLabel={formLabel}
-            />
-          </SectionCard>
-        ),
-      },
-      {
-        id: 'self-help',
-        label: '자율치료 및 대책',
-        short: '대책',
-        description: '상담사 개입 · 내담자 자율 실천 (9단계 기준)',
-        panel: (
-          <SectionCard
-            compact
-            pageTitle="자율치료 및 대책"
-            subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
-          >
-            <EgoOkSelfHelpTherapyPanel egogram={report.egogram} />
-          </SectionCard>
-        ),
-      },
-      {
         id: 'ok-life',
         label: '오케이그램 · 인생태도',
         short: '오케이',
@@ -1766,6 +1736,21 @@ export default function EgoOkCounselorReport({
                 </ul>
               </ReportInsightBlock>
             </div>
+          </SectionCard>
+        ),
+      },
+      {
+        id: 'self-help',
+        label: '자율치료 및 대책',
+        short: '대책',
+        description: '상담사 개입 · 내담자 자율 실천 (9단계 기준)',
+        panel: (
+          <SectionCard
+            compact
+            pageTitle="자율치료 및 대책"
+            subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
+          >
+            <EgoOkSelfHelpTherapyPanel egogram={report.egogram} />
           </SectionCard>
         ),
       },

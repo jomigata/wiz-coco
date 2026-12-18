@@ -26,6 +26,7 @@ export function useEgoOkReportTabNav(): EgoOkReportTabNav | null {
 /** cover(종합 요약) 제외 — 탭 순서와 동일한 일련번호 */
 export const EGO_OK_REPORT_TAB_IDS = [
   'cover',
+  'trait-overview',
   'validity',
   'ktaa',
   'plus243',
@@ -36,10 +37,8 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'ac-analysis',
   'polarity',
   'inner',
-  'scale-90',
-  'trait-overview',
-  'self-help',
   'ok-life',
+  'self-help',
 ] as const;
 
 export const EGO_OK_SCALE_ANALYSIS_TAB = {
