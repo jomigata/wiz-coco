@@ -287,7 +287,7 @@ export default function EgoOkInnerMindPanel({
               ) : (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
                   <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                    네 쌍 모두 동일 수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다.
+                    네 쌍 모두 동일수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다.
                   </p>
                 </InnerMindHeroCard>
               )}

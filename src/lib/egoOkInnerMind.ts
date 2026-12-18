@@ -44,6 +44,14 @@ export const INNER_MIND_GAP_PCT_URGENT_MIN = 18;
 
 export type InnerMindGapBand = 'aligned' | 'mild' | 'notice' | 'urgent';
 
+/** 속마음 차이% 구간 판정 — UI·문안 공통 */
+export const INNER_MIND_GAP_BAND_LABEL: Record<InnerMindGapBand, string> = {
+  aligned: '동일수준',
+  mild: '조금 주의요함',
+  notice: '주의요함',
+  urgent: '강한 불일치요함',
+};
+
 export type InnerMindGapPctRule = {
   band: InnerMindGapBand;
   label: string;
@@ -54,25 +62,25 @@ export type InnerMindGapPctRule = {
 export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
   {
     band: 'aligned',
-    label: '동일 수준',
+    label: INNER_MIND_GAP_BAND_LABEL.aligned,
     rangeLabel: `${INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하`,
     counselHint: '겉·속 균형과 강점을 이어 가기',
   },
   {
     band: 'mild',
-    label: '조금 주의',
+    label: INNER_MIND_GAP_BAND_LABEL.mild,
     rangeLabel: `${INNER_MIND_GAP_PCT_MILD_MIN}~${INNER_MIND_GAP_PCT_MILD_MAX}%`,
     counselHint: '가벼운 겉맞춤인지 짧게 확인하기',
   },
   {
     band: 'notice',
-    label: '주의',
+    label: INNER_MIND_GAP_BAND_LABEL.notice,
     rangeLabel: `${INNER_MIND_GAP_PCT_NOTICE_MIN}~${INNER_MIND_GAP_PCT_NOTICE_MAX}%`,
     counselHint: '역할 부담·겉맞춤을 상담 주제로',
   },
   {
     band: 'urgent',
-    label: '강한 불일치',
+    label: INNER_MIND_GAP_BAND_LABEL.urgent,
     rangeLabel: `${INNER_MIND_GAP_PCT_URGENT_MIN}%+`,
     counselHint: '우선 상담하고 표현 강도 낮추기',
   },
@@ -189,7 +197,7 @@ function pairCopy(
   if (band === 'aligned') {
     if (gapPct === 0 || okMinusEgo === 0) {
       return {
-        summary: `겉(${egoShort})과 속(${okShort})의 차이는 ${pctPlain}로, ${alignedCap} 동일 수준입니다.`,
+        summary: `겉(${egoShort})과 속(${okShort})의 차이는 ${pctPlain}로, ${alignedCap} ${INNER_MIND_GAP_BAND_LABEL.aligned}입니다.`,
         caution: '',
       };
     }
@@ -198,7 +206,7 @@ function pairCopy(
         ? `속(${okShort})이 겉(${egoShort}) 쪽이 조금 더 크지만, 차이는 ${pctSigned}에 그칩니다.`
         : `겉(${egoShort})이 속(${okShort}) 쪽이 조금 더 크지만, 차이는 ${pctSigned}에 그칩니다.`;
     return {
-      summary: `${lead} ${alignedCap} 동일 수준으로 볼 수 있습니다.`,
+      summary: `${lead} ${alignedCap} ${INNER_MIND_GAP_BAND_LABEL.aligned}으로 볼 수 있습니다.`,
       caution: '',
     };
   }
@@ -250,15 +258,15 @@ export type InnerMindAnalysisRow = InnerMindPair & {
 
 function classifyInnerMindBand(gapPct: number): { band: InnerMindGapBand; bandLabel: string } {
   if (gapPct <= INNER_MIND_GAP_PCT_ALIGNED_MAX) {
-    return { band: 'aligned', bandLabel: '동일 수준' };
+    return { band: 'aligned', bandLabel: INNER_MIND_GAP_BAND_LABEL.aligned };
   }
   if (gapPct <= INNER_MIND_GAP_PCT_MILD_MAX) {
-    return { band: 'mild', bandLabel: '조금 주의' };
+    return { band: 'mild', bandLabel: INNER_MIND_GAP_BAND_LABEL.mild };
   }
   if (gapPct <= INNER_MIND_GAP_PCT_NOTICE_MAX) {
-    return { band: 'notice', bandLabel: '주의' };
+    return { band: 'notice', bandLabel: INNER_MIND_GAP_BAND_LABEL.notice };
   }
-  return { band: 'urgent', bandLabel: '강한 불일치' };
+  return { band: 'urgent', bandLabel: INNER_MIND_GAP_BAND_LABEL.urgent };
 }
 
 function innerMindWatchAndCounsel(
