@@ -19,6 +19,7 @@ import {
   buildInnerMindOverviewSummary,
   formatInnerMindPeakEgoLabel,
   innerMindBandTone,
+  type InnerMindGapBand,
   INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
   INNER_MIND_SIGN_LEGEND,
@@ -48,8 +49,22 @@ const INNER_MIND_PAIR_LINK_CLASS =
 const INNER_MIND_PAIR_ID_CLASS = 'text-sm font-bold leading-none tracking-wide sm:text-base';
 
 const INNER_MIND_METRIC_SEP = 'mx-2 shrink-0 font-bold leading-none text-slate-400/90 select-none';
-const INNER_MIND_METRIC_STRIP =
-  'inline-flex max-w-full flex-wrap items-baseline rounded-md bg-slate-950/55 px-2.5 py-1 ring-1 ring-white/10';
+
+function innerMindMetricStripShell(band: InnerMindGapBand): string {
+  const base = 'inline-flex max-w-full flex-wrap items-center gap-y-0.5 rounded-md px-2.5 py-1.5 ring-1';
+  if (band === 'aligned') return `${base} bg-emerald-950/25 ring-emerald-400/30`;
+  if (band === 'mild') return `${base} bg-sky-950/30 ring-sky-400/28`;
+  if (band === 'notice') return `${base} bg-amber-950/22 ring-amber-400/32`;
+  return `${base} bg-rose-950/28 ring-rose-400/35`;
+}
+
+function innerMindBandVerdictChip(band: InnerMindGapBand): string {
+  const base = 'rounded-md px-2 py-0.5 text-xs font-bold leading-snug ring-1 sm:text-[13px]';
+  if (band === 'aligned') return `${base} bg-emerald-500/20 text-emerald-100 ring-emerald-300/40`;
+  if (band === 'mild') return `${base} bg-sky-500/20 text-sky-100 ring-sky-300/40`;
+  if (band === 'notice') return `${base} bg-amber-500/20 text-amber-50 ring-amber-300/45`;
+  return `${base} bg-rose-500/20 text-rose-100 ring-rose-300/45`;
+}
 
 function InnerMindSignLegend({ compact }: { compact?: boolean }) {
   const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
@@ -119,17 +134,7 @@ function InnerMindAnalysisRow({
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
   return (
-    <li
-      className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
-        row.band === 'urgent'
-          ? 'bg-rose-950/10'
-          : row.band === 'notice'
-            ? 'bg-white/[0.02]'
-            : row.band === 'mild'
-              ? 'bg-sky-950/5'
-              : ''
-      }`}
-    >
+    <li className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad}`}>
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} compact={compact} />
       <div className={`min-w-0 flex-1 ${bodyLead}`}>
         <p
@@ -148,29 +153,37 @@ function InnerMindAnalysisRow({
         </p>
         <p className={compact ? 'mt-1.5' : 'mt-2'}>
           <span
-            className={`${INNER_MIND_METRIC_STRIP} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+            className={`${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
           >
-            <span className="text-slate-200">겉({row.egoShort})</span>{' '}
-            <span className="font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className="text-slate-100">겉({row.egoShort})</span>
+              <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+            </span>
             <span className={INNER_MIND_METRIC_SEP} aria-hidden>
               ·
             </span>
-            <span className="text-slate-200">속({row.okShort})</span>{' '}
-            <span className="font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className="text-slate-100">속({row.okShort})</span>
+              <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+            </span>
             <span className={INNER_MIND_METRIC_SEP} aria-hidden>
               ·
             </span>
-            <span className="text-slate-200">차이(</span>
-            <InnerMindGapPctLabel
-              okMinusEgo={row.okMinusEgo}
-              gapPct={row.gapPct}
-              tone="onDark"
-              valueClassName={`font-semibold tabular-nums ${
-                needsCare ? 'text-amber-100/95' : 'text-emerald-200/95'
-              }`}
-              className="inline-flex items-baseline gap-px"
-            />
-            <span className="text-slate-200">)</span>
+            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className="text-slate-100">차이(</span>
+              <InnerMindGapPctLabel
+                okMinusEgo={row.okMinusEgo}
+                gapPct={row.gapPct}
+                tone="onDark"
+                valueClassName={`font-semibold tabular-nums ${innerMindBandTone(row.band)}`}
+                className="inline-flex items-baseline gap-px"
+              />
+              <span className="text-slate-100">)</span>
+            </span>
+            <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+              ·
+            </span>
+            <span className={innerMindBandVerdictChip(row.band)}>{row.bandLabel}</span>
           </span>
         </p>
 
