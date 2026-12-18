@@ -24,8 +24,6 @@ import {
   INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
   INNER_MIND_GAP_REFERENCE_EXAMPLES,
-  INNER_MIND_SCORE_MAX,
-  INNER_MIND_SCORE_MIN,
   INNER_MIND_SIGN_LEGEND,
   type InnerMindAnalysisRow,
   type InnerMindPair,
@@ -103,10 +101,6 @@ function InnerMindGapCriteriaTable({ compact }: { compact?: boolean }) {
           ))}
         </tbody>
       </table>
-      <p className={`border-t border-white/10 px-2.5 py-2 text-slate-400 ${compact ? 'text-[10px]' : 'text-[11px]'} leading-snug`}>
-        겉(이고)·속(오케이) 척도 합 각 <span className="font-mono text-slate-300">{INNER_MIND_SCORE_MIN}~{INNER_MIND_SCORE_MAX}점</span>
-        . 차이%는 |속−겉| 점수 차이에 <span className="text-slate-300">평균 에너지 가중</span>을 곱한 값(0~100)입니다.
-      </p>
       <table className="w-full border-collapse border-t border-white/10 text-left">
         <thead>
           <tr className="bg-white/[0.03]">
