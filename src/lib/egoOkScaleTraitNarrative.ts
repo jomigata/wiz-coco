@@ -331,11 +331,6 @@ export function linkageCounselOrderMarker(index: number): string {
   return LINKAGE_ORDER_MARKERS[index] ?? '·';
 }
 
-/** 추천 상담 순서 — 연계 쌍 자아 표기 (`CP↔` 대신 `A 와 CP`, 상대 자아를 앞에) */
-export function formatLinkageCounselOrderEgoLabel(selfId: EgoScaleId, peerId: EgoScaleId): string {
-  return `${peerId} 와 ${selfId}`;
-}
-
 export type EgoScaleOverviewBlock = {
   title: string;
   lines: string[];
@@ -649,7 +644,10 @@ function peerOrderIndex(peerId: EgoScaleId): number {
   return EGO_SCALE_PATTERN_ORDER.indexOf(peerId);
 }
 
-/** 상담 순서 줄 — 주의 유형별 짧은 타이틀 */
+/**
+ * 상담 순서 줄 — 탭 자아(selfId)는 생략하고, 연계 상대(peerId) + 주의 유형만 표시.
+ * @see docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md §추천 상담 순서
+ */
 function linkageCounselShortTitle(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
@@ -662,19 +660,29 @@ function linkageCounselShortTitle(
   const higherId = selfStage >= peerStage ? selfId : peerId;
 
   if (selfTone === 'negHigh' && peerTone === 'negHigh') {
-    return gap >= 2 ? `과잉 맞물림·${higherId} 우세` : '과잉 맞물림';
+    if (gap >= 2) {
+      return higherId === selfId ? '과잉 맞물림·단계 우세' : `과잉 맞물림·${higherId} 우세`;
+    }
+    return '과잉 맞물림';
   }
   if (selfTone === 'negHigh' || peerTone === 'negHigh') {
     const highId = selfTone === 'negHigh' ? selfId : peerId;
-    if (selfTone === 'negLow' || peerTone === 'negLow') return `${highId} 과잉×부족`;
-    return `${highId} 과잉 영향`;
+    if (selfTone === 'negLow' || peerTone === 'negLow') {
+      return highId === selfId ? '과잉×부족' : `${peerId} 과잉×부족`;
+    }
+    return highId === selfId ? '과잉 영향' : `${peerId} 과잉`;
   }
   if (selfTone === 'negLow' && peerTone === 'negLow') return '이중 부족·에너지 회복';
   if (selfTone === 'negLow' || peerTone === 'negLow') {
     const lowId = selfTone === 'negLow' ? selfId : peerId;
-    return `${lowId} 부족 보완`;
+    return lowId === selfId ? '부족 보완' : `${peerId} 부족 보완`;
   }
-  return gap >= 2 ? `권장 구간·${higherId} ${gap}단계 차` : '권장 구간·장면 조율';
+  if (gap >= 2) {
+    return higherId === selfId
+      ? `권장 구간·${gap}단계 차`
+      : `권장 구간·${peerId} ${gap}단계 높음`;
+  }
+  return '권장 구간·장면 조율';
 }
 
 /** 하단 주의사항(impact) 긴급도 순 → 추천 상담 순서 */

@@ -1,7 +1,6 @@
 import {
   buildEgogramLinkageCounselItems,
   buildEgogramLinkageCounselRecommendedOrder,
-  formatLinkageCounselOrderEgoLabel,
   type EgoScalePeerStage,
 } from '@/lib/egoOkScaleTraitNarrative';
 
@@ -17,7 +16,6 @@ describe('egogram linkage counsel order', () => {
     const order = buildEgogramLinkageCounselRecommendedOrder(items);
     expect(order[0]?.peerId).toBe('A');
     expect(order[0]?.shortTitle).toContain('과잉');
-    expect(formatLinkageCounselOrderEgoLabel('CP', 'A')).toBe('A 와 CP');
     expect(order).toHaveLength(4);
   });
 
@@ -40,5 +38,18 @@ describe('egogram linkage counsel order', () => {
     const np = items.find((i) => i.peerId === 'NP');
     expect(np?.counsel).toContain('NP의 기분과 입장을 짧게 되돌려 말해 보세요');
     expect(np?.counsel).not.toContain('되물어');
+  });
+
+  it('short titles omit tab ego name when self is the excess side', () => {
+    const peers: EgoScalePeerStage[] = [
+      { id: 'NP', stage: 5 },
+      { id: 'A', stage: 8 },
+      { id: 'FC', stage: 5 },
+      { id: 'AC', stage: 5 },
+    ];
+    const items = buildEgogramLinkageCounselItems('CP', 8, peers);
+    const npItem = items.find((i) => i.peerId === 'NP');
+    expect(npItem?.shortTitle).toBe('과잉 영향');
+    expect(npItem?.shortTitle).not.toContain('CP');
   });
 });

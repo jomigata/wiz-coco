@@ -545,10 +545,21 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
+/** 연계 순서·쌍 — 상대 자아 색 (부정성 히어로 카드와 동일 계열) */
+const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
+  CP: '#fb7185',
+  NP: '#34d399',
+  A: '#7dd3fc',
+  FC: '#fbbf24',
+  AC: '#c4b5fd',
+};
+
 function EgogramLinkageRecommendedOrder({
+  selfId,
   steps,
   compact = false,
 }: {
+  selfId: EgoScaleId;
   steps: EgogramLinkageCounselOrderStep[];
   compact?: boolean;
 }) {
@@ -567,6 +578,7 @@ function EgogramLinkageRecommendedOrder({
         }
       >
         <span className="text-amber-200/90">추천 상담 순서</span>
+        <span className="ml-1 text-slate-500">({selfId} 탭 기준)</span>
         <span className="mx-2 text-slate-500" aria-hidden>
           |
         </span>
@@ -578,22 +590,20 @@ function EgogramLinkageRecommendedOrder({
               </span>
             ) : null}
             <span className="text-amber-300/95">{linkageCounselOrderMarker(index)}</span>
-            <span className="ml-0.5 text-slate-200">{step.shortTitle}</span>
+            <span
+              className="ml-1 font-semibold tracking-wide"
+              style={{ color: LINKAGE_PEER_SCALE_COLOR[step.peerId] }}
+            >
+              {step.peerId}
+            </span>
+            <span className="text-slate-500"> · </span>
+            <span className="text-slate-200">{step.shortTitle}</span>
           </span>
         ))}
       </p>
     </section>
   );
 }
-
-/** 연계 쌍 — 상대 자아만 크기·색 강조 (부정성 히어로 카드와 동일 계열) */
-const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
-  CP: '#fb7185',
-  NP: '#34d399',
-  A: '#7dd3fc',
-  FC: '#fbbf24',
-  AC: '#c4b5fd',
-};
 
 function LinkagePeerPairTitle({
   selfId,
@@ -657,7 +667,7 @@ function EgogramLinkageCounselList({
           </ScaleNoteLine>
         </div>
       ))}
-      <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
+      <EgogramLinkageRecommendedOrder compact={compact} selfId={selfId} steps={recommendedOrder} />
     </div>
   );
 }
