@@ -674,7 +674,7 @@ function linkageNegativeCounselPair(
     const pull = otherTone === 'pos' ? ` ${otherId}의 건설적 면이 ${LINKAGE_PULLED_NEG[otherId]} 쪽으로 밀릴 수 있습니다.` : ` ${otherId}는 이미 약한 편이라 ${highId}의 부정적 특성을 더 크게 받아들이기 쉽습니다.`;
     return {
       impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — ${highId}의 과잉 부정 특성이 ${otherId}(${otherStage}단계)에 스며들기 쉽습니다.${pull}`,
-      counsel: `${highId}는 결론·비판 전에 한 박자 쉬고, ${otherId}의 기분·입장을 한 문장으로 확인하십시오.`,
+      counsel: `${highId}는 결론·비판 전에 한 박자 쉬고, ${otherId}의 기분·입장을 한마디로 되짚어 보십시오.`,
     };
   }
 
