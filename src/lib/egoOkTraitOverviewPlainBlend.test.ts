@@ -58,6 +58,31 @@ describe('trait overview plain blend', () => {
     expect(sanitizeTraitOverviewPlainText('CP 7단계 긍정 58% 이고그램')).toBe('긍정');
   });
 
+  it('very low energy pattern uses minimal-impact copy', () => {
+    const egogram = [
+      mockScale('CP', 12, 8, 7),
+      mockScale('NP', 12, 7, 8),
+      mockScale('A', 14, 8, 8),
+      mockScale('FC', 12, 7, 7),
+      mockScale('AC', 12, 7, 8),
+    ];
+    const report = mockReport(egogram);
+    const scaleBlocks = egogram.map((s) => ({
+      id: s.id,
+      title: s.id,
+      trait: '',
+      strength: '',
+      caution: '',
+      narrative: { body: '' },
+      raw: s.raw,
+      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern: '' },
+    }));
+    const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
+    expect(blocks.strengths).toMatch(/에너지가 매우 낮아|낮아 일상에서/);
+    expect(blocks.weaknesses).toMatch(/영향이 작아|에너지가 낮을 때/);
+    expect(blocks.strengths).not.toMatch(/을 쓰려는|하는 려는|·\s*려는/);
+  });
+
   it('head blocks avoid scores and egogram terms', () => {
     const egogram = [
       mockScale('CP', 38, 18, 14),
