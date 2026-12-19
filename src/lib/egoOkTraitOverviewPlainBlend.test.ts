@@ -1,6 +1,7 @@
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { buildTraitOverviewHeadBlocks } from '@/lib/egoOkTraitOverviewSummary';
 import { sanitizeTraitOverviewPlainText } from '@/lib/egoOkTraitOverviewPlainBlend';
+import { applyEgoOkReportPlainWording, softenPlainMiddotEnumerations } from '@/lib/egoOkReportPlainWording';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 function mockScale(id: EgoScaleId, raw: number, pos: number, neg: number): EgoOkScaleScore {
@@ -56,6 +57,13 @@ const FORBIDDEN_IN_PLAIN =
 describe('trait overview plain blend', () => {
   it('strips jargon from sanitized text', () => {
     expect(sanitizeTraitOverviewPlainText('CP 7단계 긍정 58% 이고그램')).toBe('긍정');
+  });
+
+  it('softens middot enumerations for plain trait copy', () => {
+    expect(softenPlainMiddotEnumerations('거절할 때 죄책감·남을 기쁘게 하려는 태도가')).toMatch(
+      /죄책감이 커지거나 남을/,
+    );
+    expect(applyEgoOkReportPlainWording('서로를 잠깐씩 끌어당기며')).toBe('서로를 잠깐씩 끌어당기며');
   });
 
   it('very low energy pattern uses minimal-impact copy', () => {

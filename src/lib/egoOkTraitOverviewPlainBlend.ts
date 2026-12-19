@@ -226,7 +226,7 @@ function collectPairRelationClauses(report: EgoOkReport, energy: EnergyProfile):
     pushClause(
       strengths,
       pairW * parentActive * 0.9,
-      '원칙·책임과 따뜻함이 비슷한 높이로 맞물려, 서로를 잠깐씩 끌어당리며 안정감을 줍니다.',
+      '원칙·책임과 따뜻함이 비슷한 높이로 맞물려, 서로를 잠깐씩 끌어당기며 안정감을 줍니다.',
       energy,
     );
   }
@@ -264,7 +264,7 @@ function collectPairRelationClauses(report: EgoOkReport, energy: EnergyProfile):
     pushClause(
       strengths,
       pairW * childActive * 0.85,
-      '즐거움과 협조가 비슷한 높이로 맞물려, 서로를 잠깐씩 끌어당리며 관계가 부드럽게 이어집니다.',
+      '즐거움과 협조가 비슷한 높이로 맞물려, 서로를 잠깐씩 끌어당기며 관계가 부드럽게 이어집니다.',
       energy,
     );
   }

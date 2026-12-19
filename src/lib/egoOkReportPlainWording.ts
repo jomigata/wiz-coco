@@ -21,6 +21,30 @@ const CP_PLAIN_REPLACEMENTS: [RegExp, string][] = [
   [/기준이\s*약해/g, '규칙 감각이 약해'],
 ];
 
+/** 장·단점 등 — 「A·B」 나열을 이어 주는 말로 (죄책감·남을 … 등) */
+const MIDDOT_TO_PLAIN: [RegExp, string][] = [
+  [/죄책감·남을 기쁘게 하려는/g, '죄책감이 커지거나 남을 기쁘게 하려는'],
+  [/과순응·자기비하가/g, '과하게 맞추거나 자기를 깎아내리는 태도가'],
+  [/과순응·자기비하/g, '과하게 맞추거나 자기를 깎아내리는'],
+  [/불균형·의존적/g, '불균형하고 의존적으로'],
+  [/과보호·과개입/g, '과하게 보호하거나 지나치게 끼어드는'],
+  [/억압·희생/g, '억누르거나 희생하는'],
+  [/감정 회피·거리두기/g, '감정을 피하거나 거리두는'],
+  [/감정 단절·무관심/g, '감정이 끊기거나 무관심해지는'],
+  [/통제·잔소리/g, '통제나 잔소리'],
+  [/충동·지름길/g, '충동이나 지름길'],
+  [/수동·우울감/g, '수동적으로 굳거나 우울감'],
+];
+
+export function softenPlainMiddotEnumerations(text: string): string {
+  if (!text) return text;
+  let out = text;
+  for (const [re, rep] of MIDDOT_TO_PLAIN) {
+    out = out.replace(re, rep);
+  }
+  return out;
+}
+
 /** 화면에 노출하기 전 CP 맥락 「기준」 치환 */
 export function applyEgoOkReportPlainWording(text: string): string {
   if (!text) return text;
@@ -28,7 +52,7 @@ export function applyEgoOkReportPlainWording(text: string): string {
   for (const [re, rep] of CP_PLAIN_REPLACEMENTS) {
     out = out.replace(re, rep);
   }
-  return out;
+  return softenPlainMiddotEnumerations(out);
 }
 
 /** 작업·대체 기록용 (내담자 결과 카피) */

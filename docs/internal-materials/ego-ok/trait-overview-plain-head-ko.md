@@ -13,6 +13,7 @@
 
 - 완전한 **문장** 2~3개(마침표). `·`로 형용사를 이어 붙이지 않음
 - **쉬운 말**: CP·부모 축 성격 설명에서 「기준」 대신 **원칙·책임**, **규칙과 약속**, **규칙 감각** (`egoOkReportPlainWording.ts` · 최종 출력에 `applyEgoOkReportPlainWording`)
+- **가운뎃점 나열**: 「죄책감·남을 …」처럼 **·로만 이어 붙이지 않음** — `softenPlainMiddotEnumerations`로 **이거나·과** 등 문장 연결
 - 금지: 자아 코드, %, 점, 단계, 243, 이고/오케이그램, N형, 깨진 조각(「려는」「을 쓰려는」「로 고정」)
 - `isValidClause` + `sanitizeTraitOverviewPlainText` 통과
 
