@@ -182,6 +182,7 @@ const LINKAGE_ATTENTION_PHRASES = [
   '협조가 약하고 불안으로 새는',
   '약하고 불안으로 새는',
   '표현이 닫히고 위축되는',
+  '위축·표현 폐쇄',
   '닫히고 위축되는',
   '규칙과 책임이 느슨한',
   '냉정하거나 돌봄이 부족한',
@@ -670,11 +671,6 @@ function EgogramLinkageCounselList({
               <RichEgogramText text={item.counsel} />
             </span>
           </ScaleNoteLine>
-          {item.counselNote ? (
-            <ScaleNoteLine compact={compact}>
-              <span className="text-xs leading-relaxed text-slate-500 sm:text-sm">{item.counselNote}</span>
-            </ScaleNoteLine>
-          ) : null}
         </div>
       ))}
       <EgogramLinkageRecommendedOrder compact={compact} selfId={selfId} steps={recommendedOrder} />

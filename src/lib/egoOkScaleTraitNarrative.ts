@@ -512,9 +512,17 @@ const LINKAGE_PULLED_NEG: Record<EgoScaleId, string> = {
   CP: '규칙과 책임이 느슨한 면',
   NP: '냉정하거나 돌봄이 부족한 면',
   A: '판단이 즉흥적이고 일관성이 부족한 면',
-  FC: '표현이 닫히고 위축되는 면',
+  FC: '위축·표현 폐쇄 면',
   AC: '협조가 약하고 불안으로 새는 면',
 };
+
+/** 과잉 쪽이 권장 구간 상대에 줄 때 — 「건설적 면이 ~면」 조합이 문법적으로 맞게 */
+function linkagePulledFromPositiveLine(otherId: EgoScaleId): string {
+  if (otherId === 'FC') {
+    return ` ${otherId}의 건설적 면이 줄어들고, 표현이 닫히고 위축되는 쪽으로 밀릴 수 있습니다.`;
+  }
+  return ` ${otherId}의 건설적 면이 ${LINKAGE_PULLED_NEG[otherId]} 쪽으로 밀릴 수 있습니다.`;
+}
 
 type LinkageTone = 'pos' | 'negLow' | 'negHigh';
 
@@ -780,7 +788,10 @@ function linkageNegativeCounselPair(
     const otherStage = highId === selfId ? peerStage : selfStage;
     const otherTone = highId === selfId ? peerTone : selfTone;
     const highStage = highId === selfId ? selfStage : peerStage;
-    const pull = otherTone === 'pos' ? ` ${otherId}의 건설적 면이 ${LINKAGE_PULLED_NEG[otherId]} 쪽으로 밀릴 수 있습니다.` : ` ${otherId}는 이미 약한 편이라 ${highId}의 부정적 특성을 더 크게 받아들이기 쉽습니다.`;
+    const pull =
+      otherTone === 'pos'
+        ? linkagePulledFromPositiveLine(otherId)
+        : ` ${otherId}는 이미 약한 편이라 ${highId}의 부정적 특성을 더 크게 받아들이기 쉽습니다.`;
     const excessLead =
       highStage >= 7
         ? ` ${highId}는 ${linkageStageTrait(highId, highStage)}`
