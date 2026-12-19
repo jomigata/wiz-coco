@@ -1,0 +1,87 @@
+import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { buildTraitOverviewHeadBlocks } from '@/lib/egoOkTraitOverviewSummary';
+import { sanitizeTraitOverviewPlainText } from '@/lib/egoOkTraitOverviewPlainBlend';
+import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+
+function mockScale(id: EgoScaleId, raw: number, pos: number, neg: number): EgoOkScaleScore {
+  return {
+    id,
+    label: id,
+    raw,
+    max: 50,
+    min: 10,
+    threeLevel: 'B',
+    fiveLevel: 'C',
+    positiveRaw: pos,
+    negativeRaw: neg,
+    negativePercent: Math.round((neg / (pos + neg)) * 100),
+  };
+}
+
+function mockReport(egogram: EgoOkScaleScore[]): EgoOkReport {
+  const byScale = Object.fromEntries(
+    egogram.map((s) => [s.id, { tier: rawScoreToPlus243Tier(s.raw), pattern: '' }]),
+  ) as EgoOkReport['pattern243Plus']['byScale'];
+  return {
+    itemBankId: 'test',
+    patternCode: 'test',
+    pattern243Plus: { codeAscii: '', codeLabel: '', byScale, groups: {} as EgoOkReport['pattern243Plus']['groups'] },
+    pattern243: {
+      basicPattern: '',
+      sections: {},
+      sectionLabels: {},
+      missing: true,
+      reportNo: null,
+    },
+    egogram,
+    okgram: [
+      { id: 'U+', raw: 22, max: 50, min: 10 },
+      { id: 'U-', raw: 18, max: 50, min: 10 },
+      { id: 'I+', raw: 24, max: 50, min: 10 },
+      { id: 'I-', raw: 16, max: 50, min: 10 },
+    ],
+    okDifference: { uDiff: 4, iDiff: 8, uGrade: 'C', iGrade: 'B' },
+    lifePosition: { uAxis: 4, iAxis: 8, kind: '자타긍정', summary: '' },
+    nonContinuityPercent: 0,
+    nonContinuityPenalty: 0,
+    plus243: { cpNpSum: 0, cpNpLevel: 'B', aSum: 0, aLevel: 'B', fcAcSum: 0, fcAcLevel: 'B' },
+    answeredCount: 90,
+    compositeChart: [],
+  };
+}
+
+const FORBIDDEN_IN_PLAIN =
+  /(?:\b(?:CP|NP|FC|AC)\b|\d+%|\d+점|\d+단계|이고그램|오케이그램|243|N형|V형|M형|평탄형|복합형)/;
+
+describe('trait overview plain blend', () => {
+  it('strips jargon from sanitized text', () => {
+    expect(sanitizeTraitOverviewPlainText('CP 7단계 긍정 58% 이고그램')).toBe('긍정');
+  });
+
+  it('head blocks avoid scores and egogram terms', () => {
+    const egogram = [
+      mockScale('CP', 38, 18, 14),
+      mockScale('NP', 30, 20, 16),
+      mockScale('A', 34, 22, 18),
+      mockScale('FC', 28, 19, 15),
+      mockScale('AC', 32, 17, 20),
+    ];
+    const report = mockReport(egogram);
+    const scaleBlocks = egogram.map((s) => ({
+      id: s.id,
+      title: s.id,
+      trait: '',
+      strength: '',
+      caution: '',
+      narrative: { body: '' },
+      raw: s.raw,
+      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern: '' },
+    }));
+    const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
+    expect(blocks.strengths.length).toBeGreaterThan(20);
+    expect(blocks.weaknesses.length).toBeGreaterThan(20);
+    expect(blocks.strengths).not.toMatch(FORBIDDEN_IN_PLAIN);
+    expect(blocks.weaknesses).not.toMatch(FORBIDDEN_IN_PLAIN);
+    expect(blocks.strengths).not.toMatch(/이번 검사/);
+  });
+});
