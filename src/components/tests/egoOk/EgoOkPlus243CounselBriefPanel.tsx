@@ -380,12 +380,7 @@ export default function EgoOkPlus243CounselBriefPanel({
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
-      <ReportInsightBlock
-        compact={compact}
-        tone="indigo"
-        className={compact ? '!p-2.5' : undefined}
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">한눈에 읽는 해석</span>}
-      >
+      <ReportInsightBlock compact={compact} tone="indigo" className={compact ? '!p-2.5' : undefined}>
         <div
           className={`flex w-full flex-col items-stretch lg:flex-row lg:items-center ${compact ? 'gap-2 lg:gap-3' : 'gap-4 lg:gap-4'}`}
         >

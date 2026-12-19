@@ -593,7 +593,7 @@ function InterpretationArticles({
         );
         if (key === '6' && egogram) {
           return (
-            <article key={key} className="mx-auto flex w-full max-w-[753px] flex-col">
+            <article key={key} className="flex w-full flex-col">
               <EgoOkPlus243CounselBriefPanel
                 variant="compactSummary"
                 egogram={egogram}
@@ -1643,7 +1643,7 @@ export default function EgoOkCounselorReport({
         short: '종합',
         description: LABEL_PLUS243_PATTERN_EVAL,
         panel: (
-          <div className="mx-auto w-full max-w-[753px]">
+          <SectionCard compact pageTitle="종합 해석">
             <InterpretationArticles
               sectionOrder={plus243SectionOrder}
               sections={plus243Sections.sections}
@@ -1652,7 +1652,7 @@ export default function EgoOkCounselorReport({
               pattern243Plus={report.pattern243Plus}
               basicPattern={report.pattern243?.basicPattern ?? ''}
             />
-          </div>
+          </SectionCard>
         ),
       },
       ...plus243ScaleTabs.map((tab, index) => ({
