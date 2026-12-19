@@ -551,11 +551,9 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
 }
 
 function EgogramLinkageRecommendedOrder({
-  selfId,
   steps,
   compact = false,
 }: {
-  selfId: EgoScaleId;
   steps: EgogramLinkageCounselOrderStep[];
   compact?: boolean;
 }) {
@@ -574,7 +572,6 @@ function EgogramLinkageRecommendedOrder({
         }
       >
         <span className="text-amber-200/90">추천 상담 순서</span>
-        <span className="ml-1 text-slate-500">({selfId} 탭 기준)</span>
         <span className="mx-2 text-slate-500" aria-hidden>
           |
         </span>
@@ -672,7 +669,7 @@ function EgogramLinkageCounselList({
           </ScaleNoteLine>
         </div>
       ))}
-      <EgogramLinkageRecommendedOrder compact={compact} selfId={selfId} steps={recommendedOrder} />
+      <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
     </div>
   );
 }
