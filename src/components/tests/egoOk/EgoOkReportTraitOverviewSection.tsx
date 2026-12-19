@@ -57,6 +57,29 @@ function TraitScalePlus243Meta({
   );
 }
 
+function TraitScaleProsConsBody({ body }: { body: string }) {
+  const match = body.match(/^장점:\s*(.+?)\.\s*단점:\s*(.+?)\.?\s*$/);
+  if (!match) {
+    return (
+      <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+        <EgoOkReportAccentBody text={body} compact />
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-1 text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+      <p>
+        <span className="mr-1 font-semibold text-emerald-200/95">장점</span>
+        <EgoOkReportAccentBody text={match[1]!} compact />
+      </p>
+      <p>
+        <span className="mr-1 font-semibold text-rose-200/95">단점</span>
+        <EgoOkReportAccentBody text={match[2]!} compact />
+      </p>
+    </div>
+  );
+}
+
 function TraitScaleOrdinal({ n }: { n: number }) {
   return (
     <span
@@ -140,9 +163,7 @@ export default function EgoOkReportTraitOverviewSection({
                   <span className="font-semibold text-white">{block.title}</span>
                   <TraitScalePlus243Meta plusEntry={block.plusEntry} raw={block.raw} />
                 </p>
-                <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
-                  <EgoOkReportAccentBody text={block.narrative.body} compact />
-                </p>
+                <TraitScaleProsConsBody body={block.narrative.body} />
               </div>
             </li>
           ))}

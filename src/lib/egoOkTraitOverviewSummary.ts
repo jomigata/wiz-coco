@@ -3,7 +3,11 @@ import {
   buildEgogramContourSummary,
   egogramContourShortLabel,
 } from '@/lib/egoOkEgogramContour';
-import { buildEgogramPolarityRows, type EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
+import {
+  buildEgogramPolarityRows,
+  polarityRowCounselSnippet,
+  type EgogramPolarityRow,
+} from '@/lib/egoOkEgogramPolarity';
 import { getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 import type { Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { plus243StageBand, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
@@ -153,7 +157,117 @@ function snippetToNominalClause(snippet: string): string {
   return s;
 }
 
-/** 검사 수치·단계·긍·부정 % — 2~3문장, 특성 위주·간결 (대책 없음). */
+const TRAIT_PLAIN_AREA: Record<EgoScaleId, string> = {
+  CP: '원칙과 기준',
+  NP: '돌봄과 온기',
+  A: '판단과 계획',
+  FC: '표현과 활력',
+  AC: '배려와 협조',
+};
+
+/** 자아별 성격특성 본문 — 수치·%·이고·오케이·자아 코드 금지 */
+export function toPlainTraitOverviewLanguage(text: string): string {
+  let t = text.trim();
+  const replacements: [RegExp, string][] = [
+    [/비판적\s*부모/g, '원칙적인 면'],
+    [/양육적\s*부모/g, '돌봄의 면'],
+    [/자유로운\s*아이/g, '자유로운 표현'],
+    [/순응하는\s*아이/g, '맞추는 마음'],
+    [/성인\s*(?:자아|기능)?/g, '이성적인 판단'],
+    [/이고그램/g, '성격'],
+    [/오케이그램/g, '대인 태도'],
+    [/243\+?/g, ''],
+    [/\b(?:CP|NP|FC|AC)\b/g, ''],
+    [/\d+%|\d+점|\d+단계/g, ''],
+    [/5지선다/g, ''],
+    [/긍·?부정/g, '밝은 면과 어두운 면'],
+    [/부정\s*진술|긍정\s*진술/g, ''],
+  ];
+  for (const [re, repl] of replacements) {
+    t = t.replace(re, repl);
+  }
+  t = t.replace(/\s{2,}/g, ' ').replace(/\s+([,.])/g, '$1').trim();
+  return t;
+}
+
+function traitStrengthClause(
+  scaleId: EgoScaleId,
+  band: ReturnType<typeof plus243StageBand>,
+  trait: string,
+  strengthLines: string[],
+  polarityRow: EgogramPolarityRow,
+  posLean: boolean,
+): string {
+  const manual = phraseKernel(positiveSnippet(strengthLines, polarityRow.strengths));
+  const polarity = phraseKernel(polarityRow.strengths[0] ?? '');
+  const descriptor = extractTraitDescriptorPhrase(scaleId, trait);
+  let core = manual || polarity || descriptor || TRAIT_PLAIN_AREA[scaleId];
+
+  if (band === 'deficit') {
+    const dim = phraseKernel(pickFirstObservationalLine(strengthLines));
+    core = dim || '조용히 상황을 지켜볼 수 있는 여지';
+    return toPlainTraitOverviewLanguage(`평소 드러나지 않아도 ${core}는 남아 있습니다`);
+  }
+  if (band === 'excess') {
+    const lead = posLean ? '힘이 강하게 실릴 때' : '힘이 세게 올라갈 때';
+    return toPlainTraitOverviewLanguage(`${lead} ${core}이 잘 살아납니다`);
+  }
+  if (posLean) {
+    return toPlainTraitOverviewLanguage(`밝은 면이 두드러져 ${core}이 돋보입니다`);
+  }
+  return toPlainTraitOverviewLanguage(`적당한 강도로 ${core}이 쓰이기 쉽습니다`);
+}
+
+function traitWeaknessClause(
+  scaleId: EgoScaleId,
+  band: ReturnType<typeof plus243StageBand>,
+  trait: string,
+  cautionLines: string[],
+  polarityRow: EgogramPolarityRow,
+  report: EgoOkReport | undefined,
+  negLean: boolean,
+  balanced: boolean,
+): string {
+  const applicable = report ? filterApplicableCautions(cautionLines, scaleId, report) : cautionLines;
+  const fromManual = phraseKernel(pickFirstObservationalLine(applicable));
+  let fromPolarity = polarityRowCounselSnippet(polarityRow);
+  fromPolarity = phraseKernel(fromPolarity);
+
+  if (polarityRow.band === 'within40' && !fromManual) {
+    fromPolarity =
+      phraseKernel(
+        negativeSnippet(scaleId, band, cautionLines, report),
+      ) || '';
+  }
+
+  let core = fromManual || fromPolarity;
+  if (!core && band === 'deficit') {
+    core = phraseKernel(traitObservationOnly(trait)) || '평소에는 약해 기회를 놓치기 쉽습니다';
+    return toPlainTraitOverviewLanguage(core);
+  }
+  if (!core) {
+    core =
+      phraseKernel(
+        pickFirstObservationalLine(
+          getManualNineStageBlock(scaleId, 8).cautions.filter(Boolean),
+        ),
+      ) || `${TRAIT_PLAIN_AREA[scaleId]}이 과해지면 부담이 커질 수 있습니다`;
+  }
+
+  if (band === 'excess' || negLean) {
+    return toPlainTraitOverviewLanguage(
+      negLean ? `${core}` : `과하게 올라가면 ${core.replace(/\.$/, '')} 수 있습니다`,
+    );
+  }
+  if (balanced) {
+    return toPlainTraitOverviewLanguage(`어두운 면도 비슷한 비중으로 ${core.replace(/\.$/, '')} 때가 있습니다`);
+  }
+  return toPlainTraitOverviewLanguage(core);
+}
+
+/**
+ * 자아별 성격특성 — 243+ 합·극성·에너지·부정성 장단을 반영하되 수치·전문 용어 없이 장·단점 두 문장.
+ */
 export function buildTraitScaleIntegratedNarrative(
   scale: EgoOkScaleScore,
   trait: string,
@@ -164,57 +278,32 @@ export function buildTraitScaleIntegratedNarrative(
 ): TraitScaleIntegratedNarrative {
   const tier = rawScoreToPlus243Tier(scale.raw);
   const band = plus243StageBand(tier.stage);
-  const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   const balanced = Math.abs(posPct - negPct) <= TRAIT_POLARITY_GAP_PCT;
+  const posLean = !balanced && posPct > negPct;
+  const negLean = !balanced && negPct > posPct;
 
-  const head = `이번 검사 ${scale.id}(${name})는 ${tier.stage}단계 ${tier.label}, 합 ${scale.raw}점, 긍정 ${posPct}%·부정 ${negPct}%입니다.`;
-
-  if (band === 'deficit') {
-    const brief = traitObservationOnly(trait);
-    const body = brief
-      ? `${head} 에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다. ${brief}`
-      : `${head} 에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다.`;
-    return { body };
-  }
-
-  const energy =
-    band === 'excess'
-      ? `에너지가 높아 ${scale.id} 특성이 뚜렷하게 나타날 수 있습니다.`
-      : `에너지가 중간 수준이라 ${scale.id} 특성이 상황에 맞게 적당한 강도로 나타날 수 있습니다.`;
-
-  const core = traitObservationOnly(trait);
-  const posSentence = firstObservationalSentence([...strengthLines, ...polarityRow.strengths]);
-  const posClause = snippetToNominalClause(posSentence || phraseKernel(core));
-  const negClause = snippetToNominalClause(
-    negativeSnippet(scale.id, band, cautionLines, report),
+  const strength = traitStrengthClause(
+    scale.id,
+    band,
+    trait,
+    strengthLines,
+    polarityRow,
+    posLean,
+  );
+  const weakness = traitWeaknessClause(
+    scale.id,
+    band,
+    trait,
+    cautionLines,
+    polarityRow,
+    report,
+    negLean,
+    balanced,
   );
 
-  let manifest: string;
-  if (balanced) {
-    const posPart = posClause || `${scale.id}의 긍정적 면`;
-    const negPart = negClause || `${scale.id}의 부정적 면`;
-    manifest = `긍정·부정 비율이 비슷합니다. 긍정적으로는 ${posPart}이 나타날 수 있으며, 부정적으로는 ${negPart}도 함께 나타날 수 있습니다.`;
-    if (core && !posSentence && !negClause) {
-      manifest = `${core} ${manifest}`;
-    }
-  } else if (posPct > negPct) {
-    manifest = posClause
-      ? `긍정 ${posPct}%가 부정 ${negPct}%보다 높습니다. 긍정적으로는 ${posClause}이 두드러질 수 있습니다.`
-      : `긍정 ${posPct}%가 부정 ${negPct}%보다 높아 ${scale.id} 특성이 긍정적으로 나타날 수 있습니다.`;
-    if (negClause) {
-      manifest += ` 부정적으로는 ${negClause}도 함께 보일 수 있습니다.`;
-    }
-  } else {
-    manifest = negClause
-      ? `부정 ${negPct}%가 긍정 ${posPct}%보다 높습니다. 부정적으로는 ${negClause}이 두드러질 수 있습니다.`
-      : `부정 ${negPct}%가 긍정 ${posPct}%보다 높아 ${scale.id} 특성이 부정적으로 나타날 수 있습니다.`;
-    if (posClause) {
-      manifest += ` 긍정적으로는 ${posClause}도 함께 나타날 수 있습니다.`;
-    }
-  }
-
-  return { body: `${head} ${energy} ${manifest}`.replace(/\s+/g, ' ').trim() };
+  const body = `장점: ${strength}. 단점: ${weakness}.`.replace(/\s+/g, ' ').trim();
+  return { body: toPlainTraitOverviewLanguage(body) };
 }
 
 function buildTraitPolaritySynthesis(egogram: EgoOkScaleScore[]): string {
