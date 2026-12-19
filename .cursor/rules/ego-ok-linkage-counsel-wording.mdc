@@ -14,4 +14,4 @@ alwaysApply: false
 - 듣기 = **`○○의 말을 끝까지 듣고, 중간에 끊지 마세요`** (`A는 말을 듣고`·`A가 말할 수 있게` 금지).
 - UI에 **특성 단어–자아 라벨 줄**(예: `비판-CP`) 추가·복원 금지.
 - 과잉 쌍 **주의** 문장은 `linkageDualExcessBody`로 중복 보일러플레이트 없이 유지.
-- **추천 상담 순서**: `CP↔A` 금지 → `formatLinkageCounselOrderEgoLabel` (`A 와 CP`, 상대 자아 먼저).
+- **추천 상담 순서**: `CP↔A` 등 쌍 표기 없이 `shortTitle`만 (`linkageCounselShortTitle`).

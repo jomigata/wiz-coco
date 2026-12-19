@@ -16,7 +16,6 @@ import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import {
   buildEgoScaleOverviewContent,
-  formatLinkageCounselOrderEgoLabel,
   linkageCounselOrderMarker,
   buildOkPairTraitBullets,
   egoPolaritySharePercents,
@@ -546,44 +545,10 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
-/** 연계 자아 라벨 색 — CP~AC 공통 (추천 순서·쌍 타이틀) */
-const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
-  CP: '#fb7185',
-  NP: '#34d399',
-  A: '#7dd3fc',
-  FC: '#fbbf24',
-  AC: '#c4b5fd',
-};
-
-function LinkageOrderEgoPairLabel({
-  selfId,
-  peerId,
-  compact = false,
-}: {
-  selfId: EgoScaleId;
-  peerId: EgoScaleId;
-  compact?: boolean;
-}) {
-  const size = compact ? 'text-xs font-bold tracking-wide' : 'text-xs font-bold tracking-wide sm:text-sm';
-  return (
-    <span className="ml-0.5 inline-flex flex-wrap items-baseline gap-x-0.5">
-      <span className={size} style={{ color: LINKAGE_PEER_SCALE_COLOR[peerId] }}>
-        {peerId}
-      </span>
-      <span className="font-normal text-slate-400">와</span>
-      <span className={size} style={{ color: LINKAGE_PEER_SCALE_COLOR[selfId] }}>
-        {selfId}
-      </span>
-    </span>
-  );
-}
-
 function EgogramLinkageRecommendedOrder({
-  selfId,
   steps,
   compact = false,
 }: {
-  selfId: EgoScaleId;
   steps: EgogramLinkageCounselOrderStep[];
   compact?: boolean;
 }) {
@@ -593,7 +558,6 @@ function EgogramLinkageRecommendedOrder({
       className={`rounded-xl border border-amber-500/30 bg-amber-950/25 ${
         compact ? 'mt-2 px-2.5 py-1.5' : 'mt-4 px-3 py-2'
       }`}
-      aria-label={`추천 상담 순서 ${steps.map((s) => formatLinkageCounselOrderEgoLabel(selfId, s.peerId)).join(', ')}`}
     >
       <p
         className={
@@ -614,15 +578,22 @@ function EgogramLinkageRecommendedOrder({
               </span>
             ) : null}
             <span className="text-amber-300/95">{linkageCounselOrderMarker(index)}</span>
-            <LinkageOrderEgoPairLabel compact={compact} peerId={step.peerId} selfId={selfId} />
-            <span className="text-slate-500"> · </span>
-            <span className="text-slate-200">{step.shortTitle}</span>
+            <span className="ml-0.5 text-slate-200">{step.shortTitle}</span>
           </span>
         ))}
       </p>
     </section>
   );
 }
+
+/** 연계 쌍 — 상대 자아만 크기·색 강조 (부정성 히어로 카드와 동일 계열) */
+const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
+  CP: '#fb7185',
+  NP: '#34d399',
+  A: '#7dd3fc',
+  FC: '#fbbf24',
+  AC: '#c4b5fd',
+};
 
 function LinkagePeerPairTitle({
   selfId,
@@ -686,7 +657,7 @@ function EgogramLinkageCounselList({
           </ScaleNoteLine>
         </div>
       ))}
-      <EgogramLinkageRecommendedOrder compact={compact} selfId={selfId} steps={recommendedOrder} />
+      <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
     </div>
   );
 }
