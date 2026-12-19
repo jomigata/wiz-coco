@@ -331,6 +331,11 @@ export function linkageCounselOrderMarker(index: number): string {
   return LINKAGE_ORDER_MARKERS[index] ?? '·';
 }
 
+/** 추천 상담 순서 — 연계 쌍 자아 표기 (`CP↔` 대신 `A 와 CP`, 상대 자아를 앞에) */
+export function formatLinkageCounselOrderEgoLabel(selfId: EgoScaleId, peerId: EgoScaleId): string {
+  return `${peerId} 와 ${selfId}`;
+}
+
 export type EgoScaleOverviewBlock = {
   title: string;
   lines: string[];

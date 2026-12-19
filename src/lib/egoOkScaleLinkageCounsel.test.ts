@@ -1,6 +1,7 @@
 import {
   buildEgogramLinkageCounselItems,
   buildEgogramLinkageCounselRecommendedOrder,
+  formatLinkageCounselOrderEgoLabel,
   type EgoScalePeerStage,
 } from '@/lib/egoOkScaleTraitNarrative';
 
@@ -16,6 +17,7 @@ describe('egogram linkage counsel order', () => {
     const order = buildEgogramLinkageCounselRecommendedOrder(items);
     expect(order[0]?.peerId).toBe('A');
     expect(order[0]?.shortTitle).toContain('과잉');
+    expect(formatLinkageCounselOrderEgoLabel('CP', 'A')).toBe('A 와 CP');
     expect(order).toHaveLength(4);
   });
 
