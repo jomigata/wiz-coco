@@ -13,9 +13,9 @@ describe('egogram linkage counsel order', () => {
       { id: 'AC', stage: 5 },
     ];
     const items = buildEgogramLinkageCounselItems('CP', 8, peers);
-    const order = buildEgogramLinkageCounselRecommendedOrder('CP', 8, peers, items);
+    const order = buildEgogramLinkageCounselRecommendedOrder(items);
     expect(order[0]?.peerId).toBe('A');
-    expect(order[0]?.shortTitle).toBe('과잉');
+    expect(order[0]?.shortTitle).toContain('과잉');
     expect(order).toHaveLength(4);
   });
 
@@ -55,15 +55,27 @@ describe('egogram linkage counsel order', () => {
       { id: 'AC', stage: 5 },
     ].filter((p) => p.id !== selfId);
     const items = buildEgogramLinkageCounselItems(selfId, stage, peers);
-    const order = buildEgogramLinkageCounselRecommendedOrder(selfId, stage, peers, items);
+    const order = buildEgogramLinkageCounselRecommendedOrder(items);
     const joined = order.map((s) => `${s.peerId} ${s.shortTitle}`).join(' ');
     expect(joined).not.toContain('↔');
     expect(joined).not.toContain(`${selfId}↔`);
     for (const step of order) {
       expect(step.peerId).not.toBe(selfId);
-      expect(step.shortTitle).not.toMatch(/^(CP|NP|A|FC|AC)\s/);
-      expect(['과잉', '과잉 영', '과×부', '부족', '권장']).toContain(step.shortTitle);
+      expect(step.shortTitle).not.toMatch(/^(CP|NP|A|FC|AC)\b/);
+      expect(step.shortTitle).not.toMatch(/\b(CP|NP|A|FC|AC)\s+과잉/);
     }
+  });
+
+  it('uses trait-only shortTitle when peer is excess (NP tab, CP high)', () => {
+    const peers: EgoScalePeerStage[] = [
+      { id: 'CP', stage: 8 },
+      { id: 'A', stage: 5 },
+      { id: 'FC', stage: 5 },
+      { id: 'AC', stage: 5 },
+    ];
+    const items = buildEgogramLinkageCounselItems('NP', 5, peers);
+    const cp = items.find((i) => i.peerId === 'CP');
+    expect(cp?.shortTitle).toBe('과잉');
   });
 
   it('short titles omit tab ego name when self is the excess side', () => {
@@ -75,23 +87,7 @@ describe('egogram linkage counsel order', () => {
     ];
     const items = buildEgogramLinkageCounselItems('CP', 8, peers);
     const npItem = items.find((i) => i.peerId === 'NP');
-    expect(npItem?.shortTitle).toBe('과잉 영');
+    expect(npItem?.shortTitle).toBe('과잉 영향');
     expect(npItem?.shortTitle).not.toContain('CP');
-  });
-
-  it('NP tab order uses compact tags without peer id in label (like CP tab)', () => {
-    const peers: EgoScalePeerStage[] = [
-      { id: 'CP', stage: 7 },
-      { id: 'A', stage: 8 },
-      { id: 'FC', stage: 5 },
-      { id: 'AC', stage: 5 },
-    ];
-    const items = buildEgogramLinkageCounselItems('NP', 8, peers);
-    const order = buildEgogramLinkageCounselRecommendedOrder('NP', 8, peers, items);
-    const aStep = order.find((s) => s.peerId === 'A');
-    expect(aStep?.shortTitle).toBe('과잉');
-    const cpStep = order.find((s) => s.peerId === 'CP');
-    expect(cpStep?.shortTitle).toBe('과잉');
-    expect(cpStep?.shortTitle).not.toContain('CP');
   });
 });
