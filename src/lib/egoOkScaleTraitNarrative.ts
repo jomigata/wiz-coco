@@ -314,6 +314,8 @@ export type EgogramLinkageCounselItem = {
   /** 부정적으로 스며들 수 있는 영향 */
   impact: string;
   counsel: string;
+  /** 조언 바로 아래 — 누가·어떻게 실천하는지 짧은 설명 */
+  counselNote?: string;
   /** 주의사항 긴급도 — 추천 상담 순서 정렬용 */
   priority: number;
   /** 추천 순서 한 줄 타이틀 */
@@ -463,7 +465,14 @@ function linkageCounselBalancedPractice(selfId: EgoScaleId, peerId: EgoScaleId):
 }
 
 function linkageCounselDualExcess(higherId: EgoScaleId, lowerId: EgoScaleId): string {
-  return `먼저 ${higherId}는 말투를 한 단계만 부드럽게 하세요. ${lowerId}의 말을 끝까지 듣고, 중간에 끊지 마세요.`;
+  return `먼저 ${higherId}는 말투를 한 단계만 부드럽게 하세요. ${lowerId} 쪽 이야기가 다 끝날 때까지 조용히 들어 주세요. 가운데 끼어들지 마세요.`;
+}
+
+function linkageCounselDualExcessListenNote(higherId: EgoScaleId, lowerId: EgoScaleId): string {
+  return (
+    `「듣는다」는 ${higherId} 쪽이 강한 때, 대화에서 본인(또는 ${higherId} 쪽으로 말하던 사람)이 상대가 하는 말을 끊지 않고 끝까지 들어 주는 것을 말합니다. ` +
+    `${lowerId}는 말하는 사람 이름이 아니라, 그때 드러나는 ${lowerId} 쪽 표현·말투를 가리킵니다.`
+  );
 }
 
 function linkageCounselDualDeficit(): string {
@@ -703,11 +712,12 @@ export function buildEgogramLinkageCounselItems(
   peers: readonly EgoScalePeerStage[],
 ): EgogramLinkageCounselItem[] {
   return peers.map((peer) => {
-    const { impact, counsel } = linkageNegativeCounselPair(selfId, selfStage, peer.id, peer.stage);
+    const { impact, counsel, counselNote } = linkageNegativeCounselPair(selfId, selfStage, peer.id, peer.stage);
     return {
       peerId: peer.id,
       impact,
       counsel,
+      counselNote,
       priority: linkageCounselPriority(selfStage, peer.stage),
       shortTitle: linkageCounselShortTitle(selfId, selfStage, peer.id, peer.stage),
     };
@@ -719,7 +729,7 @@ function linkageNegativeCounselPair(
   selfStage: Plus243Stage,
   peerId: EgoScaleId,
   peerStage: Plus243Stage,
-): { impact: string; counsel: string } {
+): { impact: string; counsel: string; counselNote?: string } {
   const gap = Math.abs(selfStage - peerStage);
   const selfTone = linkageTone(selfStage);
   const peerTone = linkageTone(peerStage);
@@ -735,6 +745,7 @@ function linkageNegativeCounselPair(
         gap >= 2 ? ` 차이 ${gap}단계로 더 높은 ${higherId} 쪽이 대화를 누를 수 있습니다.` : ''
       }`,
       counsel: linkageCounselDualExcess(higherId, lowerId),
+      counselNote: linkageCounselDualExcessListenNote(higherId, lowerId),
     };
   }
 

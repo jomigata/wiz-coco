@@ -670,6 +670,11 @@ function EgogramLinkageCounselList({
               <RichEgogramText text={item.counsel} />
             </span>
           </ScaleNoteLine>
+          {item.counselNote ? (
+            <ScaleNoteLine compact={compact}>
+              <span className="text-xs leading-relaxed text-slate-500 sm:text-sm">{item.counselNote}</span>
+            </ScaleNoteLine>
+          ) : null}
         </div>
       ))}
       <EgogramLinkageRecommendedOrder compact={compact} selfId={selfId} steps={recommendedOrder} />
