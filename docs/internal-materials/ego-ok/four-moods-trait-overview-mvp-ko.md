@@ -29,7 +29,8 @@
 | 섹션 제목 | **나의 네 가지 모습** |
 | 섹션 부제 | **희·노·애·락으로 보는 나** |
 | 면책 | **※ 기억을 돕는 비유 그림이며, 성격을 단정하지 않습니다.** |
-| 일러스트 (MVP) | `public/ego-ok/four-moods/mood-{hui,nu,ai,le}.jpg` (공통 캐릭터 4컷) |
+| 일러스트 (UI) | `public/ego-ok/four-moods/trait-overview-mind-crew.webp` — **4컷 대신 1장**(마음 크루). 희·노·애·락 **캡션·sceneKey**는 리포트별 유지. |
+| 일러스트 (레거시) | `mood-*.jpg`, `scenes/*.jpg` — sceneKey 파이프라인·폴백용 |
 
 ## 카드 고정 골격 (4종)
 
