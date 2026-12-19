@@ -2,66 +2,41 @@
 
 import {
   buildFourMoodCards,
+  FOUR_MOOD_ILLUSTRATION_SRC,
   FOUR_MOODS_DISCLAIMER,
   FOUR_MOODS_SECTION_SUBTITLE,
   FOUR_MOODS_SECTION_TITLE,
   type FourMoodCard,
-  type FourMoodId,
 } from '@/lib/egoOkFourMoodScenes';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
+import Image from 'next/image';
 
-const MOOD_SURFACE: Record<
-  FourMoodId,
-  { gradient: string; ring: string; badge: string }
-> = {
-  hui: {
-    gradient: 'from-amber-500/35 via-orange-400/20 to-sky-900/40',
-    ring: 'ring-amber-300/25',
-    badge: 'bg-amber-500/90 text-amber-950',
-  },
-  nu: {
-    gradient: 'from-rose-500/30 via-red-400/15 to-slate-900/50',
-    ring: 'ring-rose-300/20',
-    badge: 'bg-rose-500/85 text-rose-950',
-  },
-  ai: {
-    gradient: 'from-violet-500/30 via-indigo-400/15 to-slate-900/50',
-    ring: 'ring-violet-300/20',
-    badge: 'bg-violet-500/85 text-violet-950',
-  },
-  le: {
-    gradient: 'from-emerald-500/30 via-teal-400/15 to-sky-900/40',
-    ring: 'ring-emerald-300/25',
-    badge: 'bg-emerald-500/85 text-emerald-950',
-  },
-};
-
-function MoodCard({ card }: { card: FourMoodCard }) {
-  const surface = MOOD_SURFACE[card.id];
+function MoodTile({ card }: { card: FourMoodCard }) {
+  const src = FOUR_MOOD_ILLUSTRATION_SRC[card.id];
   return (
     <article
-      className="flex min-w-0 flex-col gap-1"
-      title={card.detail}
+      className="flex min-w-0 flex-1 flex-col gap-1"
+      title={`${card.subtitle} — ${card.caption} ${card.detail}`}
       aria-label={`${card.title}, ${card.subtitle}, ${card.caption}`}
     >
-      <div
-        className={`relative aspect-square w-full overflow-hidden rounded-lg bg-gradient-to-br ${surface.gradient} ring-1 ${surface.ring}`}
-      >
+      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-slate-900/80 ring-1 ring-white/15">
+        <Image
+          src={src}
+          alt={`${card.title}(${card.hanja}) — ${card.subtitle}`}
+          fill
+          sizes="(max-width: 640px) 22vw, 160px"
+          className="object-cover"
+        />
         <span
-          className={`absolute left-1.5 top-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-md px-1 text-[11px] font-bold shadow-sm ${surface.badge}`}
+          className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-black/55 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white backdrop-blur-sm"
           aria-hidden
         >
-          {card.hanja}
+          {card.hanja} {card.title}
         </span>
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 px-2 text-center">
-          <span className="text-lg font-bold tracking-tight text-white/90 drop-shadow-sm">
-            {card.title}
-          </span>
-          <span className="text-[9px] font-medium leading-tight text-white/55">일러스트 예정</span>
-        </div>
       </div>
-      <p className="text-[9px] font-semibold leading-tight text-sky-200/80">{card.subtitle}</p>
-      <p className="text-[10px] leading-snug text-slate-200">{card.caption}</p>
+      <p className="line-clamp-2 text-center text-[9px] leading-snug text-slate-300 sm:text-[10px]">
+        {card.caption}
+      </p>
     </article>
   );
 }
@@ -70,25 +45,24 @@ export default function EgoOkTraitFourMoodsPanel({ report }: { report: EgoOkRepo
   const cards = buildFourMoodCards(report);
 
   return (
-    <section
-      className="mt-2 w-[16.75rem] max-w-full"
-      aria-labelledby="trait-four-moods-heading"
-    >
-      <header className="mb-1.5 space-y-0.5">
+    <section className="w-full border-t border-white/10 pt-3" aria-labelledby="trait-four-moods-heading">
+      <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <h3
           id="trait-four-moods-heading"
-          className="text-[11px] font-semibold tracking-wide text-sky-200/95"
+          className="text-[11px] font-semibold tracking-wide text-sky-200/95 sm:text-xs"
         >
           {FOUR_MOODS_SECTION_TITLE}
         </h3>
-        <p className="text-[10px] leading-snug text-slate-400">{FOUR_MOODS_SECTION_SUBTITLE}</p>
+        <p className="text-[10px] text-slate-400">{FOUR_MOODS_SECTION_SUBTITLE}</p>
       </header>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex w-full flex-row items-start gap-1.5 sm:gap-2">
         {cards.map((card) => (
-          <MoodCard key={card.id} card={card} />
+          <MoodTile key={card.id} card={card} />
         ))}
       </div>
-      <p className="mt-2 text-[9px] leading-snug text-slate-500">{FOUR_MOODS_DISCLAIMER}</p>
+      <p className="mt-2 text-center text-[9px] leading-snug text-slate-500 sm:text-left">
+        {FOUR_MOODS_DISCLAIMER}
+      </p>
     </section>
   );
 }

@@ -5,6 +5,16 @@ import type { EgoOkReport, EgoScaleId } from '@/lib/egoOkScoring';
 
 export type FourMoodId = 'hui' | 'nu' | 'ai' | 'le';
 
+/** 희 → 노 → 애 → 락 (가로 1줄 정렬 순서) */
+export const FOUR_MOOD_ORDER: FourMoodId[] = ['hui', 'nu', 'ai', 'le'];
+
+export const FOUR_MOOD_ILLUSTRATION_SRC: Record<FourMoodId, string> = {
+  hui: '/ego-ok/four-moods/mood-hui.jpg',
+  nu: '/ego-ok/four-moods/mood-nu.jpg',
+  ai: '/ego-ok/four-moods/mood-ai.jpg',
+  le: '/ego-ok/four-moods/mood-le.jpg',
+};
+
 export type FourMoodCard = {
   id: FourMoodId;
   hanja: string;
@@ -168,17 +178,24 @@ export function buildFourMoodCards(report: EgoOkReport): FourMoodCard[] {
     { mood: 'le', scores: scoreLe(report, veryLow) },
   ];
 
-  return picks.map(({ mood, scores }) => {
-    const line = pickScene(mood, scores);
-    const frame = FRAME[mood];
-    return {
-      id: mood,
-      ...frame,
-      caption: line.caption,
-      detail: line.detail,
-      sceneKey: line.key,
-    };
-  });
+  const byId = Object.fromEntries(
+    picks.map(({ mood, scores }) => {
+      const line = pickScene(mood, scores);
+      const frame = FRAME[mood];
+      return [
+        mood,
+        {
+          id: mood,
+          ...frame,
+          caption: line.caption,
+          detail: line.detail,
+          sceneKey: line.key,
+        } satisfies FourMoodCard,
+      ];
+    }),
+  ) as Record<FourMoodId, FourMoodCard>;
+
+  return FOUR_MOOD_ORDER.map((id) => byId[id]);
 }
 
 export const FOUR_MOODS_SECTION_TITLE = '나의 네 가지 모습';

@@ -18,20 +18,11 @@ import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 const TRAIT_TAB_SHELL = 'mx-auto w-full max-w-[753px]';
 
-/** 종합 해석 탭 막대 그래프와 동일 — 탭 1 우측(그래프 + 희노애락 MVP) */
-function TraitOverviewEgogramBarChart({
-  egogram,
-  report,
-}: {
-  egogram: EgoOkReport['egogram'];
-  report: EgoOkReport;
-}) {
+/** 종합 해석 탭 막대 그래프와 동일 — 탭 1 우측(그래프만) */
+function TraitOverviewEgogramBarChart({ egogram }: { egogram: EgoOkReport['egogram'] }) {
   return (
-    <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch sm:mx-0">
-      <div className="flex w-full flex-col items-center">
-        <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
-      </div>
-      <EgoOkTraitFourMoodsPanel report={report} />
+    <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center sm:mx-0">
+      <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
     </div>
   );
 }
@@ -129,8 +120,9 @@ export default function EgoOkReportTraitOverviewSection({
               ))}
             </div>
           </div>
-          <TraitOverviewEgogramBarChart egogram={report.egogram} report={report} />
+          <TraitOverviewEgogramBarChart egogram={report.egogram} />
         </div>
+        <EgoOkTraitFourMoodsPanel report={report} />
       </ReportInsightBlock>
 
       <ReportInsightBlock
