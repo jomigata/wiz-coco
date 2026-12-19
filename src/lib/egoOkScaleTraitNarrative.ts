@@ -313,6 +313,8 @@ export type EgogramLinkageCounselItem = {
   peerId: EgoScaleId;
   /** 부정적으로 스며들 수 있는 영향 */
   impact: string;
+  /** 주의 설명에 나온 핵심 단어가 어느 자아인지 — 예: 비판-CP, 논리-A */
+  impactTraitLegend?: string;
   counsel: string;
   /** 주의사항 긴급도 — 추천 상담 순서 정렬용 */
   priority: number;
@@ -359,7 +361,7 @@ const LINKAGE_STAGE_TRAIT: Record<EgoScaleId, readonly string[]> = {
     '책임과 원칙, 규범을 지키려는 면을 유지합니다.',
     '책임과 원칙, 규범을 지키려는 면을 유지합니다.',
     '책임과 원칙, 규범을 지키려는 면을 유지합니다.',
-    '에너지가 높아 비판과 통제가 나타나고, 그 규칙으로 상대에게 계속 영향을 주려고 합니다.',
+    '에너지가 높아 비판과 통제가 나타나며, 규칙으로 상대를 끌려 합니다.',
     '비판과 통제가 더 또렷하고, 상대의 말을 누르려는 면이 지속됩니다.',
     '가장 높은 에너지로 비판과 통제가 경직되고, 규범을 강요하기 쉽습니다.',
   ],
@@ -370,7 +372,7 @@ const LINKAGE_STAGE_TRAIT: Record<EgoScaleId, readonly string[]> = {
     '배려와 격려로 따뜻하게 돌보는 면을 유지합니다.',
     '배려와 격려로 따뜻하게 돌보는 면을 유지합니다.',
     '배려와 격려로 따뜻하게 돌보는 면을 유지합니다.',
-    '에너지가 높아 과하게 챙기고 거절하지 못하는 면으로, 상대에게 계속 영향을 주려고 합니다.',
+    '에너지가 높아 과하게 챙기고 거절하지 못하며, 상대 일을 대신하려 합니다.',
     '과보호와 과잉 개입이 더 또렷하고, 거절하지 못한 채 상대의 일을 대신하려는 면이 지속됩니다.',
     '가장 높은 에너지로 과보호가 크고, 거절이 거의 없으며 상대의 자주성을 빼앗기 쉽습니다.',
   ],
@@ -381,7 +383,7 @@ const LINKAGE_STAGE_TRAIT: Record<EgoScaleId, readonly string[]> = {
     '사실을 듣고 합리적으로 계획하는 면을 유지합니다.',
     '사실을 듣고 합리적으로 계획하는 면을 유지합니다.',
     '사실을 듣고 합리적으로 계획하는 면을 유지합니다.',
-    '에너지가 높아 논리만 앞세워 관계가 차가워지고, 그 판단으로 상대에게 계속 영향을 주려고 합니다.',
+    '에너지가 높아 논리만 앞세워 관계가 차가워지며, 판단으로 상대를 밀어붙이려 합니다.',
     '사실과 효율만 더 또렷하고, 감정과 관계를 뒤로 두는 면이 지속됩니다.',
     '가장 높은 에너지로 판단이 기계적으로 굳고, 상대에게 차갑게 느껴지기 쉽습니다.',
   ],
@@ -392,7 +394,7 @@ const LINKAGE_STAGE_TRAIT: Record<EgoScaleId, readonly string[]> = {
     '자발적으로 표현하고 창의적인 면을 유지합니다.',
     '자발적으로 표현하고 창의적인 면을 유지합니다.',
     '자발적으로 표현하고 창의적인 면을 유지합니다.',
-    '에너지가 높아 충동과 자기중심이 나타나고, 그 즉흥으로 상대에게 계속 영향을 주려고 합니다.',
+    '에너지가 높아 충동과 자기중심이 나타나며, 즉흥으로 상대를 끌려 합니다.',
     '충동과 무책임이 더 또렷하고, 약속과 규칙을 미루는 면이 지속됩니다.',
     '가장 높은 에너지로 제멋대로인 면이 크고, 상대의 기대를 밀치기 쉽습니다.',
   ],
@@ -403,11 +405,78 @@ const LINKAGE_STAGE_TRAIT: Record<EgoScaleId, readonly string[]> = {
     '협력하고 경청하며 규칙을 지키는 면을 유지합니다.',
     '협력하고 경청하며 규칙을 지키는 면을 유지합니다.',
     '협력하고 경청하며 규칙을 지키는 면을 유지합니다.',
-    '에너지가 높아 죄책과 자기속박이 나타나고, 맞추는 쪽으로 계속 영향을 주려고 합니다.',
+    '에너지가 높아 죄책과 자기속박이 나타나며, 맞추는 쪽으로 상대를 끌려 합니다.',
     '죄책과 과한 순응이 더 또렷하고, 자기 욕구를 더 묶는 면이 지속됩니다.',
     '가장 높은 에너지로 자기속박이 크고, 작은 지적에도 부족함으로 받아들이기 쉽습니다.',
   ],
 };
+
+/** 연계 주의 설명 하단 — 핵심 단어 ↔ 자아 라벨 */
+const LINKAGE_TRAIT_TAGS: Record<EgoScaleId, readonly string[]> = {
+  CP: ['비판', '통제', '규칙'],
+  NP: ['과한 돌봄', '거절 어려움', '과보호'],
+  A: ['논리', '차가운 관계', '판단'],
+  FC: ['충동', '자기중심', '즉흥'],
+  AC: ['죄책', '자기속박', '맞춤'],
+};
+
+/** 7~9단계 과잉 — 두 자아를 한 문장에 붙일 때 쓰는 중간 절(앞에 자아 라벨, 뒤에 「으며」 등 연결) */
+const LINKAGE_EXCESS_CORE: Record<EgoScaleId, readonly [string, string, string]> = {
+  CP: [
+    '비판과 통제가 나타나 규칙으로 상대를 끌려 하고',
+    '비판과 통제가 더 또렷해 상대의 말을 누르려 하고',
+    '비판과 통제가 경직되어 규범을 강요하려 하고',
+  ],
+  NP: [
+    '과하게 챙기고 거절하지 못해 상대 일을 대신하려 하고',
+    '과보호와 과잉 개입이 커져 상대의 일을 대신하려 하고',
+    '과보호가 커져 거절 없이 상대 자주성을 빼앗으려 하고',
+  ],
+  A: [
+    '논리만 앞세워 관계가 차가워지며 판단으로 상대를 밀어붙이려 하고',
+    '사실과 효율만 앞세워 감정·관계를 뒤로 미루려 하고',
+    '판단이 기계적으로 굳어 상대에게 차갑게 느껴지려 하고',
+  ],
+  FC: [
+    '충동과 자기중심이 나타나 즉흥으로 상대를 끌려 하고',
+    '충동과 무책임이 커져 약속·규칙을 미루려 하고',
+    '제멋대로인 면이 커져 상대의 기대를 밀치려 하고',
+  ],
+  AC: [
+    '죄책과 자기속박이 나타나 맞추는 쪽으로 상대를 끌려 하고',
+    '죄책과 과한 순응이 커져 자기 욕구를 더 묶으려 하고',
+    '자기속박이 커져 작은 지적도 부족함으로 받아들이려 하고',
+  ],
+};
+
+function linkageExcessCoreClause(id: EgoScaleId, stage: number): string {
+  if (stage < 7 || stage > 9) return linkageStageTrait(id, stage);
+  return LINKAGE_EXCESS_CORE[id][stage - 7];
+}
+
+function formatLinkageTraitLegend(...ids: EgoScaleId[]): string {
+  const out: string[] = [];
+  const seen = new Set<EgoScaleId>();
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    for (const term of LINKAGE_TRAIT_TAGS[id]) {
+      out.push(`${term}-${id}`);
+    }
+  }
+  return out.join(', ');
+}
+
+function linkageDualExcessBody(
+  selfId: EgoScaleId,
+  selfStage: number,
+  peerId: EgoScaleId,
+  peerStage: number,
+): string {
+  const selfCore = linkageExcessCoreClause(selfId, selfStage);
+  const peerCore = linkageExcessCoreClause(peerId, peerStage).replace(/하고$/, '하며');
+  return `에너지가 높아 ${selfId}는 ${selfCore}, ${peerId}는 ${peerCore} 서로에게 그 영향이 겹칠 수 있습니다.`;
+}
 
 /** 높은 에너지에 밀릴 때 긍정 특징이 옮겨 가는 부정 특징. */
 const LINKAGE_PULLED_NEG: Record<EgoScaleId, string> = {
@@ -461,13 +530,14 @@ function linkagePairReading(selfId: EgoScaleId, selfStage: number, peerId: EgoSc
   const peerLow = peerTone === 'negLow';
 
   if (selfHigh && peerHigh) {
+    const body = linkageDualExcessBody(selfId, selfStage, peerId, peerStage);
     const caution =
       gap === 0
-        ? '둘 다 7~9단계의 A패턴이라, 높아진 에너지의 부정적인 특성이 서로에게 계속 영향을 주려 합니다.'
+        ? ''
         : gap >= 2
-          ? `차이가 ${gap}단계라, 더 높은 ${higherId}의 부정적인 특성이 ${lowerId}에도 이어져 특징이 더 과해질 수 있습니다.`
-          : '한 단계 차이지만 둘 다 A패턴이라, 높아진 에너지의 부정적인 특성이 서로 스며들 수 있습니다.';
-    return `${traits} ${caution}`;
+          ? ` 차이 ${gap}단계로 더 높은 ${higherId} 쪽이 대화를 누를 수 있습니다.`
+          : ' 한 단계 차이지만 서로에게 부정적 특성이 스며들 수 있습니다.';
+    return `${body}${caution}`;
   }
 
   if (selfLow && peerLow) {
@@ -623,10 +693,16 @@ export function buildEgogramLinkageCounselItems(
   peers: readonly EgoScalePeerStage[],
 ): EgogramLinkageCounselItem[] {
   return peers.map((peer) => {
-    const { impact, counsel } = linkageNegativeCounselPair(selfId, selfStage, peer.id, peer.stage);
+    const { impact, impactTraitLegend, counsel } = linkageNegativeCounselPair(
+      selfId,
+      selfStage,
+      peer.id,
+      peer.stage,
+    );
     return {
       peerId: peer.id,
       impact,
+      impactTraitLegend,
       counsel,
       priority: linkageCounselPriority(selfStage, peer.stage),
       shortTitle: linkageCounselShortTitle(selfId, selfStage, peer.id, peer.stage),
@@ -639,22 +715,22 @@ function linkageNegativeCounselPair(
   selfStage: Plus243Stage,
   peerId: EgoScaleId,
   peerStage: Plus243Stage,
-): { impact: string; counsel: string } {
+): { impact: string; impactTraitLegend?: string; counsel: string } {
   const gap = Math.abs(selfStage - peerStage);
   const selfTone = linkageTone(selfStage);
   const peerTone = linkageTone(peerStage);
   const higherId = selfStage >= peerStage ? selfId : peerId;
   const lowerId = selfStage >= peerStage ? peerId : selfId;
-  const selfTrait = linkageStageTrait(selfId, selfStage);
-  const peerTrait = linkageStageTrait(peerId, peerStage);
 
   const baseCounsel = `${selfId}와 ${peerId}가 만나는 장면 하나를 짚고, 각자 한 단계만 조율하는 실천을 정하십시오.`;
 
   if (selfTone === 'negHigh' && peerTone === 'negHigh') {
+    const body = linkageDualExcessBody(selfId, selfStage, peerId, peerStage);
     return {
-      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 과잉 쪽이라 부정적 면이 맞물리기 쉽습니다. ${selfTrait} ${peerTrait}${
+      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 과잉 쪽이라 부정적 면이 맞물리기 쉽습니다. ${body}${
         gap >= 2 ? ` 차이 ${gap}단계로 더 높은 ${higherId} 쪽이 대화를 누를 수 있습니다.` : ''
       }`,
+      impactTraitLegend: formatLinkageTraitLegend(selfId, peerId),
       counsel: `먼저 ${higherId}의 말하기 강도를 한 단계만 낮추고, ${lowerId}가 말할 시간을 남기십시오.`,
     };
   }
@@ -671,9 +747,15 @@ function linkageNegativeCounselPair(
     const otherId = highId === selfId ? peerId : selfId;
     const otherStage = highId === selfId ? peerStage : selfStage;
     const otherTone = highId === selfId ? peerTone : selfTone;
+    const highStage = highId === selfId ? selfStage : peerStage;
     const pull = otherTone === 'pos' ? ` ${otherId}의 건설적 면이 ${LINKAGE_PULLED_NEG[otherId]} 쪽으로 밀릴 수 있습니다.` : ` ${otherId}는 이미 약한 편이라 ${highId}의 부정적 특성을 더 크게 받아들이기 쉽습니다.`;
+    const excessLead =
+      highStage >= 7
+        ? ` ${highId}는 ${linkageStageTrait(highId, highStage)}`
+        : '';
     return {
-      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — ${highId}의 과잉 부정 특성이 ${otherId}(${otherStage}단계)에 스며들기 쉽습니다.${pull}`,
+      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — ${highId}의 과잉 부정 특성이 ${otherId}(${otherStage}단계)에 스며들기 쉽습니다.${excessLead}${pull}`,
+      impactTraitLegend: formatLinkageTraitLegend(highId),
       counsel: `${highId}는 결론·비판 전에 한 박자 쉬고, ${otherId}의 기분·입장을 한마디로 되짚어 보십시오.`,
     };
   }
