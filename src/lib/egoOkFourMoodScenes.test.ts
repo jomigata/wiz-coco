@@ -68,7 +68,7 @@ describe('buildFourMoodCards', () => {
       expect(c.caption.length).toBeGreaterThan(8);
       expect(c.sceneKey).toMatch(/^(hui|nu|ai|le)-/);
       expect(c.visualTags.length).toBeGreaterThan(0);
-      expect(c.illustrationSrc).toContain('/ego-ok/four-moods/scenes/');
+      expect(c.illustrationSrc).toContain(`/ego-ok/four-moods/scenes/${c.sceneKey}.jpg`);
     });
   });
 });

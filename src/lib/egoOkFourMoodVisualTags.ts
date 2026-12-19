@@ -458,8 +458,49 @@ export function mergeVisualTags(sceneKey: string, extra: VisualTag[]): VisualTag
   return Array.from(set);
 }
 
-export function resolveSceneIllustrationSrc(sceneKey: string, mood: FourMoodId): string {
-  return `/ego-ok/four-moods/scenes/${sceneKey}.jpg`;
+/** sceneKey별 화면 틴트 — 동일 베이스 jpg일 때도 결과 차이가 보이도록 */
+export const SCENE_FRAME_ACCENT: Record<string, string> = {
+  'hui-fc-express': 'from-amber-400/45 via-orange-500/15 to-sky-950/30',
+  'hui-np-share': 'from-rose-300/35 via-amber-200/10 to-sky-950/25',
+  'hui-a-contained': 'from-sky-400/30 via-slate-500/10 to-slate-950/40',
+  'hui-ac-modest': 'from-violet-300/25 via-slate-400/10 to-slate-950/35',
+  'hui-low-energy': 'from-slate-400/20 via-slate-600/15 to-slate-950/50',
+  'hui-default': 'from-amber-300/30 via-transparent to-slate-950/30',
+  'nu-cp-boundary': 'from-rose-500/40 via-red-900/20 to-slate-950/45',
+  'nu-cp-critic': 'from-red-400/35 via-orange-900/15 to-slate-950/40',
+  'nu-a-cool': 'from-cyan-400/25 via-slate-500/20 to-slate-950/45',
+  'nu-u-skeptic': 'from-slate-500/35 via-violet-900/15 to-slate-950/50',
+  'nu-np-suppress': 'from-amber-600/25 via-rose-900/25 to-slate-950/45',
+  'nu-default': 'from-rose-400/30 via-transparent to-slate-950/35',
+  'ai-ac-hurt': 'from-indigo-500/35 via-violet-900/25 to-slate-950/55',
+  'ai-ac-guilt': 'from-violet-400/30 via-indigo-950/30 to-slate-950/50',
+  'ai-i-low': 'from-blue-400/25 via-indigo-900/20 to-slate-950/50',
+  'ai-fc-muted': 'from-slate-500/35 via-indigo-800/15 to-slate-950/55',
+  'ai-np-tired': 'from-amber-700/20 via-violet-800/25 to-slate-950/50',
+  'ai-default': 'from-indigo-400/28 via-slate-800/20 to-slate-950/45',
+  'le-fc-play': 'from-emerald-400/40 via-teal-500/15 to-sky-950/25',
+  'le-a-calm': 'from-sky-300/25 via-teal-800/15 to-slate-950/40',
+  'le-balanced': 'from-teal-400/30 via-emerald-600/10 to-slate-950/35',
+  'le-np-warm': 'from-amber-200/30 via-emerald-500/15 to-slate-950/30',
+  'le-low-energy': 'from-slate-500/25 via-emerald-900/15 to-slate-950/50',
+  'le-default': 'from-emerald-300/28 via-transparent to-slate-950/35',
+};
+
+export function sceneFrameAccentClass(sceneKey: string, mood: FourMoodId): string {
+  return (
+    SCENE_FRAME_ACCENT[sceneKey] ??
+    ({
+      hui: 'from-amber-300/30 via-transparent to-slate-950/30',
+      nu: 'from-rose-400/30 via-transparent to-slate-950/35',
+      ai: 'from-indigo-400/28 via-transparent to-slate-950/45',
+      le: 'from-emerald-300/28 via-transparent to-slate-950/35',
+    }[mood] as string)
+  );
+}
+
+/** 브라우저·CDN 캐시 구분 + 장면별 URL (내용 교체 시 sceneKey로 갱신) */
+export function resolveSceneIllustrationSrc(sceneKey: string, _mood: FourMoodId): string {
+  return `/ego-ok/four-moods/scenes/${sceneKey}.jpg?v=${encodeURIComponent(sceneKey)}`;
 }
 
 export function resolveSceneIllustrationFallback(mood: FourMoodId): string {

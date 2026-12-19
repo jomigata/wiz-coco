@@ -82,7 +82,7 @@ describe('egoOkFourMoodVisualTags', () => {
     cards.forEach((c) => {
       expect(c.visualTags.length).toBeGreaterThan(0);
       expect(c.layers.expression).toBeTruthy();
-      expect(c.illustrationSrc).toContain(c.sceneKey);
+      expect(c.illustrationSrc).toContain(`/scenes/${c.sceneKey}.jpg`);
     });
     expect(resolveHiddenTraitTag(mockReport(egogram))).toBeTruthy();
   });

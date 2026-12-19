@@ -105,6 +105,18 @@
 
 코드: `resolveSceneIllustrationSrc` · UI `onError` → 폴백.
 
+### 검사 결과가 그림에 반영되는 방식 (현재)
+
+| 반영 항목 | 내담자에게 보이는 것 | 비고 |
+|-----------|---------------------|------|
+| `sceneKey` | `/scenes/{sceneKey}.jpg` URL + **틴트 색**(`SCENE_FRAME_ACCENT`) + **소품 라벨**(layers.props) | 점수·장단점에 따라 24종 중 4개 선택 |
+| 캡션 | 카드 아래 문장 | `buildFourMoodCards` |
+| 숨은 특성 | 모서리 반투명 배지 | `hiddenTraitTag` |
+
+**같은 그림만 보이던 이유**: 24 `sceneKey` 파일이 seed 시 **희·노·애·락 베이스 4장 복사본**이라 픽셀이 동일했음. 로직은 이미 `sceneKey`까지 적용 중이었고, **틴트·소품·캡션**으로 차이를 보이게 함.
+
+**완전히 다른 일러스트**를 원하면: `SCENE_LAYER_BIBLE` 기준으로 **24장 개별 제작** 후 `public/ego-ok/four-moods/scenes/`에 덮어쓰기 (또는 AI·레이어 합성 파이프라인).
+
 ---
 
 ## 장점·단점·숨은 특성 → visualTag → 4컷 (매핑 표 초안)
