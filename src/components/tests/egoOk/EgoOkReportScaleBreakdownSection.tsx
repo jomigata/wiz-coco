@@ -545,7 +545,7 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
-/** 연계 쌍·추천 순서 — 상대(연계) 자아 색 (부정성 히어로 카드와 동일 계열) */
+/** 연계 쌍·추천 순서 — 자아 코드 색 (부정성 히어로 카드와 동일 계열) */
 const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
   CP: '#fb7185',
   NP: '#34d399',
@@ -553,6 +553,35 @@ const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
   FC: '#fbbf24',
   AC: '#c4b5fd',
 };
+
+function linkageOrderEgoPairIds(a: EgoScaleId, b: EgoScaleId): EgoScaleId[] {
+  return [a, b].sort((x, y) => EGO_SCALE_PATTERN_ORDER.indexOf(x) - EGO_SCALE_PATTERN_ORDER.indexOf(y));
+}
+
+function LinkageOrderEgoLabel({ id }: { id: EgoScaleId }) {
+  return (
+    <span className="inline-flex items-baseline whitespace-nowrap">
+      <span className="text-slate-500">자아</span>
+      <span className="font-semibold tracking-wide" style={{ color: LINKAGE_PEER_SCALE_COLOR[id] }}>
+        ({id})
+      </span>
+    </span>
+  );
+}
+
+function LinkageOrderEgoPair({ selfId, peerId }: { selfId: EgoScaleId; peerId: EgoScaleId }) {
+  const ids = linkageOrderEgoPairIds(selfId, peerId);
+  return (
+    <span className="inline-flex flex-wrap items-baseline gap-x-0">
+      {ids.map((id, i) => (
+        <span key={id} className="inline-flex items-baseline">
+          {i > 0 ? <span className="mx-0.5 text-slate-400">와</span> : null}
+          <LinkageOrderEgoLabel id={id} />
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function EgogramLinkageRecommendedOrder({
   selfId,
@@ -564,21 +593,17 @@ function EgogramLinkageRecommendedOrder({
   compact?: boolean;
 }) {
   if (steps.length === 0) return null;
-  const peerLabelClass = compact
-    ? 'text-base font-bold tracking-wide'
-    : 'text-lg font-bold tracking-wide sm:text-xl';
   return (
     <section
       className={`rounded-xl border border-amber-500/30 bg-amber-950/25 ${
         compact ? 'mt-2 px-2.5 py-1.5' : 'mt-4 px-3 py-2'
       }`}
-      aria-label={`${selfId} 탭 기준 추천 상담 순서`}
     >
       <p
         className={
           compact
             ? 'text-xs font-normal leading-snug text-slate-300'
-            : 'text-sm font-normal leading-relaxed text-slate-300 sm:text-base'
+            : 'text-xs font-normal leading-relaxed text-slate-300 sm:text-sm'
         }
       >
         <span className="text-amber-200/90">추천 상담 순서</span>
@@ -586,22 +611,18 @@ function EgogramLinkageRecommendedOrder({
           |
         </span>
         {steps.map((step, index) => (
-          <span key={step.peerId} className="inline-flex flex-wrap items-baseline">
+          <span key={step.peerId} className="inline">
             {index > 0 ? (
               <span className="mx-1.5 text-sm font-bold text-amber-400 sm:text-base" aria-hidden>
                 →
               </span>
             ) : null}
-            <span className="text-sm text-amber-300/95 sm:text-base">{linkageCounselOrderMarker(index)}</span>
-            <span className="sr-only">{selfId}와 </span>
-            <span
-              className={`ml-0.5 ${peerLabelClass}`}
-              style={{ color: LINKAGE_PEER_SCALE_COLOR[step.peerId] }}
-            >
-              {step.peerId}
+            <span className="text-amber-300/95">{linkageCounselOrderMarker(index)}</span>
+            <span className="ml-0.5">
+              <LinkageOrderEgoPair peerId={step.peerId} selfId={selfId} />
             </span>
             <span className="text-slate-500"> · </span>
-            <span className="text-sm text-slate-200 sm:text-base">{step.shortTitle}</span>
+            <span className="text-slate-200">{step.shortTitle}</span>
           </span>
         ))}
       </p>
