@@ -325,9 +325,21 @@ function cpAcTogetherHighCautionLine(stages: EgogramStageMap, originalLine: stri
     );
   }
   if (isExcessStage(cp)) {
+    if (isPlus243RecommendedStage(ac)) {
+      return (
+        `비판적 부모(CP)는 ${cp}단계로 높습니다. ` +
+        `지금은 CP 쪽 비판·통제가 과하게 실리는 패턴에 해당합니다.`
+      );
+    }
+    if (isDeficitStage(ac)) {
+      return (
+        `비판적 부모(CP)는 ${cp}단계로 높고, 순응하는 아이(AC)는 ${ac}단계(${stageBandPlainKo(ac)})입니다. ` +
+        `지금은 CP 쪽 비판·통제가 관계에서 더 잘 드러나는 편입니다.`
+      );
+    }
     return (
-      `비판적 부모(CP)는 ${cp}단계로 높고, 순응하는 아이(AC)는 ${ac}단계(${stageBandPlainKo(ac)})입니다. ` +
-      `참다가 폭발하는 조합보다, 지금은 CP의 비판·통제가 과하게 실리는 쪽이 먼저 해당됩니다.`
+      `비판적 부모(CP)는 ${cp}단계로 높습니다. ` +
+      `지금은 CP 쪽 비판·통제가 과하게 실리는 패턴에 해당합니다.`
     );
   }
   return '';

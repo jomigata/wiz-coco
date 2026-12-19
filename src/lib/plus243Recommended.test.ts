@@ -129,6 +129,15 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(fc).toMatch(/FC ·.*권장:|FC ·.*주의:/);
   });
 
+  it('CP excess with AC in recommended describes CP only (no blow-up contrast)', () => {
+    const stages = { CP: 7 as const, NP: 5 as const, A: 5 as const, FC: 5 as const, AC: 5 as const };
+    const text = buildPlus243StageGuidance('CP', 7, stages).join(' ');
+    expect(text).toMatch(/비판적 부모\(CP\)는 7단계로 높습니다/);
+    expect(text).toMatch(/비판·통제가 과하게 실리는 패턴/);
+    expect(text).not.toMatch(/순응하는 아이\(AC\)는 5단계/);
+    expect(text).not.toMatch(/참다가 폭발/);
+  });
+
   it('both-deficit CP/NP replaces high-vs-low caution with raise-priority', () => {
     const stages = { CP: 1 as const, NP: 1 as const, A: 5 as const, FC: 5 as const, AC: 5 as const };
     const lines = buildPlus243StageGuidance('NP', 1, stages);
