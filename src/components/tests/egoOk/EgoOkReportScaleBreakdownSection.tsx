@@ -13,6 +13,10 @@ import {
   type Plus243ScaleEntry,
 } from '@/lib/egogram243Plus';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
+import {
+  LINKAGE_SCALE_CHIP_COLOR as LINKAGE_PEER_SCALE_COLOR,
+  LinkageImpactRichText,
+} from '@/components/tests/egoOk/egoOkLinkageImpactLead';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import {
   buildEgoScaleOverviewContent,
@@ -546,15 +550,6 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
-/** 연계 순서·쌍 — 상대 자아 색 (부정성 히어로 카드와 동일 계열) */
-const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
-  CP: '#fb7185',
-  NP: '#34d399',
-  A: '#7dd3fc',
-  FC: '#fbbf24',
-  AC: '#c4b5fd',
-};
-
 function EgogramLinkageRecommendedOrder({
   selfId,
   steps,
@@ -662,7 +657,11 @@ function EgogramLinkageCounselList({
           <ScaleNoteLine compact={compact}>
             <span>
               <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
-              <RichEgogramText text={item.impact} />
+              <LinkageImpactRichText
+                impact={item.impact}
+                peerId={item.peerId}
+                renderBody={(body) => <RichEgogramText text={body} />}
+              />
             </span>
           </ScaleNoteLine>
           <ScaleNoteLine compact={compact}>

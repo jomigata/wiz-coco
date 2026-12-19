@@ -1,6 +1,6 @@
 ---
 description: 이고-OK 연계 이고그램 블록 주의·조언 문안 (쉬운 말, 하십시오 금지)
-globs: src/lib/egoOkScaleTraitNarrative.ts,src/components/tests/egoOk/EgoOkReportScaleBreakdownSection.tsx,docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md
+globs: src/lib/egoOkScaleTraitNarrative.ts,src/components/tests/egoOk/EgoOkReportScaleBreakdownSection.tsx,src/components/tests/egoOk/egoOkLinkageImpactLead.tsx,docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md
 alwaysApply: false
 ---
 
