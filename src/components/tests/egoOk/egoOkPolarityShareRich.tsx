@@ -27,7 +27,7 @@ export function PolarityShareRich({
   return (
     <>
       {pole}{' '}
-      <span className="tabular-nums" style={{ color: POLE_PCT_COLOR[pole] }}>
+      <span className="tabular-nums font-bold" style={{ color: POLE_PCT_COLOR[pole] }}>
         {pct}%
       </span>
       {showScore ? (
