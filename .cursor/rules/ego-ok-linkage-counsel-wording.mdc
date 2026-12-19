@@ -10,6 +10,7 @@ alwaysApply: false
 
 - **조언**은 `linkageCounsel*` 함수만 편집 (`linkageCounselBalancedPractice`, `linkageCounselDualExcess`, `linkageCounselDualDeficit`, `linkageCounselOneExcess`, `linkageCounselOneDeficit`).
 - `하십시오` 사용 금지 → `해 보세요` / `해 주세요` / `하면 됩니다`.
-- 「되짚기」= **짧게 되물어 보세요**; 듣기 = **`○○의 말을 끝까지 듣고, 중간에 끊지 마세요`** (`A는 말을 듣고`·`A가 말할 수 있게` 금지 — 전자는 A가 듣는다로 읽힘).
+- 되비추기 = **`○○의 기분과 입장을 짧게 되돌려 말해 보세요`** (`되물어`·`입장에서 되돌아 보세요` 지양).
+- 듣기 = **`○○의 말을 끝까지 듣고, 중간에 끊지 마세요`** (`A는 말을 듣고`·`A가 말할 수 있게` 금지).
 - UI에 **특성 단어–자아 라벨 줄**(예: `비판-CP`) 추가·복원 금지.
 - 과잉 쌍 **주의** 문장은 `linkageDualExcessBody`로 중복 보일러플레이트 없이 유지.

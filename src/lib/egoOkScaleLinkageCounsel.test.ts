@@ -31,4 +31,12 @@ describe('egogram linkage counsel order', () => {
     expect(cpA?.counsel).not.toMatch(/A는 말을 끝까지 듣고/);
     expect(cpA?.counsel).not.toContain('하십시오');
   });
+
+  it('uses plain reflect-back wording for one-sided excess counsel', () => {
+    const peers: EgoScalePeerStage[] = [{ id: 'NP', stage: 5 }];
+    const items = buildEgogramLinkageCounselItems('CP', 8, peers);
+    const np = items.find((i) => i.peerId === 'NP');
+    expect(np?.counsel).toContain('NP의 기분과 입장을 짧게 되돌려 말해 보세요');
+    expect(np?.counsel).not.toContain('되물어');
+  });
 });

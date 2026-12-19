@@ -471,7 +471,7 @@ function linkageCounselDualDeficit(): string {
 }
 
 function linkageCounselOneExcess(highId: EgoScaleId, otherId: EgoScaleId): string {
-  return `${highId}는 결론이나 비판하기 전에 잠깐 멈추고, ${otherId}의 기분과 입장을 짧게 되물어 보세요.`;
+  return `${highId}는 결론이나 비판하기 전에 잠깐 멈추고, ${otherId}의 기분과 입장을 짧게 되돌려 말해 보세요.`;
 }
 
 function linkageCounselOneDeficit(lowId: EgoScaleId, otherId: EgoScaleId): string {
