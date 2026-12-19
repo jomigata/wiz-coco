@@ -463,7 +463,7 @@ function linkageCounselBalancedPractice(selfId: EgoScaleId, peerId: EgoScaleId):
 }
 
 function linkageCounselDualExcess(higherId: EgoScaleId, lowerId: EgoScaleId): string {
-  return `먼저 ${higherId}는 말투를 한 단계만 부드럽게 하세요. ${lowerId} 쪽으로 나오는 말은 끝까지 듣고, 중간에 끊지 마세요.`;
+  return `먼저 ${higherId}는 말투를 한 단계만 부드럽게 하세요. ${lowerId}의 말을 끝까지 듣고, 중간에 끊지 마세요.`;
 }
 
 function linkageCounselDualDeficit(): string {
