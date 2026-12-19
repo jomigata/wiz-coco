@@ -79,6 +79,19 @@ describe('egogram linkage counsel order', () => {
     expect(cp?.shortTitle).toBe('과잉');
   });
 
+  it('balanced counsel includes pair-specific situation example in parentheses', () => {
+    const peers: EgoScalePeerStage[] = [
+      { id: 'CP', stage: 5 },
+      { id: 'A', stage: 5 },
+      { id: 'FC', stage: 5 },
+      { id: 'AC', stage: 5 },
+    ];
+    const items = buildEgogramLinkageCounselItems('NP', 5, peers);
+    const fc = items.find((i) => i.peerId === 'FC');
+    expect(fc?.counsel).toContain('NP와 FC가 실제로 맞닿는 상황 하나를 정한 뒤(예:');
+    expect(fc?.counsel).toContain('챙기려다 놀이·즉흥이 튀어나올 때');
+  });
+
   it('short titles omit tab ego name when self is the excess side', () => {
     const peers: EgoScalePeerStage[] = [
       { id: 'NP', stage: 5 },

@@ -454,12 +454,41 @@ function linkageDualExcessBody(
   return `에너지가 높아 ${selfId}는 ${selfCore}, ${peerId}는 ${peerCore} 서로에게 그 영향이 겹칠 수 있습니다.`;
 }
 
+/** 권장 구간 연계 조언 — 탭 자아·상대 자아 쌍별 상황 예 (괄호) */
+const LINKAGE_BALANCED_SITUATION_EXAMPLE: Record<string, string> = {
+  'CP|NP': '잔소리·규칙과 배려·걱정이 동시에 나올 때',
+  'CP|A': '비판·원칙과 판단·설명만 나올 때',
+  'CP|FC': '지적·규칙과 농담·즉흥이 겹칠 때',
+  'CP|AC': '해야 한다와 맞추기·사과가 겹칠 때',
+  'NP|CP': '챙김·걱정과 잔소리·규칙이 겹칠 때',
+  'NP|A': '돌봄과 차분한 판단만 나올 때',
+  'NP|FC': '챙기려다 놀이·즉흥이 튀어나올 때',
+  'NP|AC': '도움·배려와 맞추기·참기가 겹칠 때',
+  'A|CP': '설명·판단과 비판·통제가 겹칠 때',
+  'A|NP': '논리·계획과 감정·돌봄이 겹칠 때',
+  'A|FC': '이성·계획과 즉흥·놀이가 겹칠 때',
+  'A|AC': '판단·정리와 맞추기·수동이 겹칠 때',
+  'FC|CP': '놀이·즉흥과 잔소리·규칙이 겹칠 때',
+  'FC|NP': '즉흥·표현과 과한 걱정·챙김이 겹칠 때',
+  'FC|A': '즉흥과 냉정한 판단만 나올 때',
+  'FC|AC': '자유로운 표현과 맞추기·참기가 겹칠 때',
+  'AC|CP': '맞추기·순응과 비판·규칙이 겹칠 때',
+  'AC|NP': '참기·협력과 과한 돌봄이 겹칠 때',
+  'AC|A': '맞추기와 논리·설명만 나올 때',
+  'AC|FC': '순응·참기와 즉흥·놀이가 겹칠 때',
+};
+
+function linkageBalancedSituationExample(selfId: EgoScaleId, peerId: EgoScaleId): string {
+  return LINKAGE_BALANCED_SITUATION_EXAMPLE[`${selfId}|${peerId}`] ?? '말이나 행동이 겹친 장면 하나';
+}
+
 /**
  * 연계 블록 「조언」 문안 — 쉬운 말·해요체 통일.
  * @see docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md
  */
 function linkageCounselBalancedPractice(selfId: EgoScaleId, peerId: EgoScaleId): string {
-  return `${selfId}와 ${peerId}가 실제로 맞닿는 상황 하나를 정한 뒤, 각자 한 단계만 조절해 보기로 해 보세요.`;
+  const example = linkageBalancedSituationExample(selfId, peerId);
+  return `${selfId}와 ${peerId}가 실제로 맞닿는 상황 하나를 정한 뒤(예: ${example}), 각자 한 단계만 조절해 보기로 해 보세요.`;
 }
 
 function linkageCounselDualExcess(higherId: EgoScaleId, lowerId: EgoScaleId): string {
