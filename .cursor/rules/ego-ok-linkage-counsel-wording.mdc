@@ -14,4 +14,4 @@ alwaysApply: false
 - 듣기 = **`○○의 말을 끝까지 듣고, 중간에 끊지 마세요`** (`A는 말을 듣고`·`A가 말할 수 있게` 금지).
 - UI에 **특성 단어–자아 라벨 줄**(예: `비판-CP`) 추가·복원 금지.
 - 과잉 쌍 **주의** 문장은 `linkageDualExcessBody`로 중복 보일러플레이트 없이 유지.
-- **추천 상담 순서**: 탭 자아·`↔` 없이 **상대 `peerId` + `shortTitle`** 만; 연계 블록은 **순서 줄을 위에**, 카드는 **`LinkagePeerFocusTitle`(상대만)** · 순서 정렬 (`EgogramLinkageCounselList` — 5~9장 공통).
+- **5~9번 탭(CP~AC)** 연계 UI 통일: 카드(`LinkagePeerPairTitle`)·**추천 상담 순서**(`EgogramLinkageRecommendedOrder`) 모두 탭 자아·`↔` 없이 **상대 `peerId` + shortTitle**.

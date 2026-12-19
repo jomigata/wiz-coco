@@ -40,6 +40,30 @@ describe('egogram linkage counsel order', () => {
     expect(np?.counsel).not.toContain('되물어');
   });
 
+  it.each([
+    ['CP', 8],
+    ['NP', 8],
+    ['A', 8],
+    ['FC', 8],
+    ['AC', 8],
+  ] as const)('tab ego %s uses peer-only recommended order (no ↔)', (selfId, stage) => {
+    const peers: EgoScalePeerStage[] = [
+      { id: 'CP', stage: 5 },
+      { id: 'NP', stage: 5 },
+      { id: 'A', stage: 8 },
+      { id: 'FC', stage: 5 },
+      { id: 'AC', stage: 5 },
+    ].filter((p) => p.id !== selfId);
+    const items = buildEgogramLinkageCounselItems(selfId, stage, peers);
+    const order = buildEgogramLinkageCounselRecommendedOrder(items);
+    const joined = order.map((s) => `${s.peerId} ${s.shortTitle}`).join(' ');
+    expect(joined).not.toContain('↔');
+    expect(joined).not.toContain(`${selfId}↔`);
+    for (const step of order) {
+      expect(step.peerId).not.toBe(selfId);
+    }
+  });
+
   it('short titles omit tab ego name when self is the excess side', () => {
     const peers: EgoScalePeerStage[] = [
       { id: 'NP', stage: 5 },
