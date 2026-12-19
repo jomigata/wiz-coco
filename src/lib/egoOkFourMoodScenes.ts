@@ -1,12 +1,25 @@
 import { classifyEgogramContour } from '@/lib/egoOkEgogramContour';
+import type { FourMoodLayerSpec, HiddenTraitTag, VisualTag } from '@/lib/egoOkFourMoodVisualTags';
+import {
+  hiddenTraitOverlayForMood,
+  mergeVisualTags,
+  resolveHiddenTraitTag,
+  resolveSceneIllustrationFallback,
+  resolveSceneIllustrationSrc,
+  SCENE_LAYER_BIBLE,
+  tagsFromTraitCopy,
+} from '@/lib/egoOkFourMoodVisualTags';
 import { egoPolaritySharePercents } from '@/lib/egoOkScaleTraitNarrative';
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { buildTraitOverviewPlainStrengthsWeaknesses } from '@/lib/egoOkTraitOverviewSummary';
+import type { FourMoodId } from '@/lib/egoOkFourMoodTypes';
+import { FOUR_MOOD_ORDER } from '@/lib/egoOkFourMoodTypes';
 import type { EgoOkReport, EgoScaleId } from '@/lib/egoOkScoring';
 
-export type FourMoodId = 'hui' | 'nu' | 'ai' | 'le';
-
-/** 희 → 노 → 애 → 락 (가로 1줄 정렬 순서) */
-export const FOUR_MOOD_ORDER: FourMoodId[] = ['hui', 'nu', 'ai', 'le'];
+export type { FourMoodId } from '@/lib/egoOkFourMoodTypes';
+export { FOUR_MOOD_ORDER } from '@/lib/egoOkFourMoodTypes';
+export type { FourMoodLayerSpec, HiddenTraitTag, VisualTag } from '@/lib/egoOkFourMoodVisualTags';
+export { SCENE_LAYER_BIBLE, TRAIT_COPY_KEYWORD_TAGS, HIDDEN_TRAIT_OVERLAY } from '@/lib/egoOkFourMoodVisualTags';
 
 export const FOUR_MOOD_ILLUSTRATION_SRC: Record<FourMoodId, string> = {
   hui: '/ego-ok/four-moods/mood-hui.jpg',
@@ -23,6 +36,13 @@ export type FourMoodCard = {
   caption: string;
   detail: string;
   sceneKey: string;
+  /** 장면·장단점·숨은 특성에서 합성된 시각 태그 */
+  visualTags: VisualTag[];
+  layers: FourMoodLayerSpec;
+  /** 전역 1개 — 해당 카드에만 반투명 소품으로 표시 */
+  hiddenTraitTag: HiddenTraitTag;
+  illustrationSrc: string;
+  illustrationFallbackSrc: string;
 };
 
 type SceneLine = { key: string; caption: string; detail: string };
@@ -170,6 +190,9 @@ function scoreLe(report: EgoOkReport, veryLow: boolean): Record<string, number> 
 export function buildFourMoodCards(report: EgoOkReport): FourMoodCard[] {
   const mean = meanStage(report);
   const veryLow = mean < 2.4;
+  const { strengths, weaknesses } = buildTraitOverviewPlainStrengthsWeaknesses(report);
+  const copyTags = tagsFromTraitCopy(strengths, weaknesses);
+  const globalHidden = resolveHiddenTraitTag(report);
 
   const picks: { mood: FourMoodId; scores: Record<string, number> }[] = [
     { mood: 'hui', scores: scoreHui(report, veryLow) },
@@ -182,6 +205,9 @@ export function buildFourMoodCards(report: EgoOkReport): FourMoodCard[] {
     picks.map(({ mood, scores }) => {
       const line = pickScene(mood, scores);
       const frame = FRAME[mood];
+      const bible = SCENE_LAYER_BIBLE[line.key];
+      const visualTags = mergeVisualTags(line.key, copyTags);
+      const hiddenTraitTag = hiddenTraitOverlayForMood(globalHidden, mood);
       return [
         mood,
         {
@@ -190,6 +216,11 @@ export function buildFourMoodCards(report: EgoOkReport): FourMoodCard[] {
           caption: line.caption,
           detail: line.detail,
           sceneKey: line.key,
+          visualTags,
+          layers: bible?.layers ?? SCENE_LAYER_BIBLE[`${mood}-default`]!.layers,
+          hiddenTraitTag,
+          illustrationSrc: resolveSceneIllustrationSrc(line.key, mood),
+          illustrationFallbackSrc: resolveSceneIllustrationFallback(mood),
         } satisfies FourMoodCard,
       ];
     }),

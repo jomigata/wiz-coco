@@ -94,13 +94,99 @@
 2. 그 외 각 상황별 **가중치 상위 sceneKey** 1개 (CP/NP/A/FC/AC 단계, 긍·부%, U±/I±).
 3. 동점 시 우선순위: 희 `fc>np>a>ac`, 노 `cp>a>u->np`, 애 `ac>i->fc>np`, 락 `fc>a>np>balanced`.
 
-## 일러스트 교체 (MVP 이후)
+## 일러스트 경로 (sceneKey 1차 세트)
 
-- 에셋 경로: `public/ego-ok/four-moods/{sceneKey}.webp`
-- `sceneKey` 동일하면 캡션·그림이 항상 짝을 이룸.
-- 스타일 가이드: 단일 캐릭터(성별 중립), 다크 UI에 맞는 중간 채도, 폭력·차별 금지.
+| 우선 | 경로 |
+|------|------|
+| 1 | `public/ego-ok/four-moods/scenes/{sceneKey}.jpg` |
+| 2 (폴백) | `public/ego-ok/four-moods/mood-{hui\|nu\|ai\|le}.jpg` |
+
+시드: `node scripts/seed-ego-ok-four-mood-scenes.mjs` — 베이스 4컷을 24 `sceneKey`로 복사. 장면별 일러스트가 준비되면 **같은 파일명**으로 교체.
+
+코드: `resolveSceneIllustrationSrc` · UI `onError` → 폴백.
+
+---
+
+## 장점·단점·숨은 특성 → visualTag → 4컷 (매핑 표 초안)
+
+### 파이프라인
+
+```text
+buildTraitOverviewPlainStrengthsWeaknesses(report)
+  → tagsFromTraitCopy(장점, 단점)     … 키워드 태그
+buildFourMoodCards(report)
+  → sceneKey (척도·긍부·오케이 가중)
+  → mergeVisualTags(sceneKey, copyTags)
+  → resolveHiddenTraitTag(report)     … 전역 1개
+  → hiddenTraitOverlayForMood(…, 희|노|애|락) … 카드별 반투명 소품
+  → SCENE_LAYER_BIBLE[sceneKey].layers
+```
+
+구현: `egoOkFourMoodVisualTags.ts` · `egoOkFourMoodScenes.ts` · `FourMoodCard` 필드  
+`visualTags`, `layers`, `hiddenTraitTag`, `illustrationSrc`.
+
+### A. 장점·단점 문장 키워드 → visualTag (`TRAIT_COPY_KEYWORD_TAGS`)
+
+| 패턴(요약) | visualTag |
+|------------|-----------|
+| 따뜻·배려·돌봄·격려·나누 | `strength-warmth`, `joy-share` |
+| 규칙·약속·원칙·책임·질서 | `strength-order`, `anger-boundary` |
+| 판단·차분·사실·정리·합리 | `strength-think`, `joy-quiet` |
+| 창의·즐거움·표현·웃음·활력 | `strength-creative`, `leisure-play` |
+| 협력·맞춤·조율·양보 | `strength-cooperate`, `joy-modest` |
+| 에너지 매우 낮·조용·위축 | `energy-low`, `leisure-rest` |
+| 경직·위축·비판·단단·집착 | `weakness-rigid`, `anger-critic` |
+| 자기비하·과순응·부족·자존감 | `weakness-doubt`, `sorrow-guilt` |
+| 지치·소진·떠안·미루 | `weakness-exhaust`, `sorrow-burnout` |
+| 의심·실망·경계 | `weakness-suspicion`, `anger-distance` |
+| 차갑·감정과 놀이 약 | `anger-cool`, `sorrow-muted` |
+
+### B. sceneKey → 기본 visualTag + 레이어 (요약)
+
+전체 24행은 `SCENE_LAYER_BIBLE` 소스와 동일. 열: **표정 · 포즈 · 소품 · 조명 · 거리**.
+
+| sceneKey | visualTag (기본) | 소품 예 |
+|----------|------------------|---------|
+| hui-fc-express | joy-express, strength-creative | 색종이, 창문 |
+| hui-np-share | joy-share, strength-warmth | 음료 두 잔 |
+| hui-a-contained | joy-quiet, strength-think | 체크리스트 |
+| hui-ac-modest | joy-modest, strength-cooperate | 문틈, 꽃 |
+| hui-low-energy | joy-quiet, energy-low | 담요 |
+| hui-default | joy-express | 축하 배너 |
+| nu-cp-boundary | anger-boundary, strength-order | 규칙 카드 |
+| nu-cp-critic | anger-critic, weakness-rigid | 서류 |
+| nu-a-cool | anger-cool, strength-think | 노트북 |
+| nu-u-skeptic | anger-distance, weakness-suspicion | 닫힌 노트 |
+| nu-np-suppress | anger-suppress, weakness-exhaust | 쌓인 서류 |
+| nu-default | anger-boundary | 시계 |
+| ai-ac-hurt | sorrow-withdraw, weakness-exhaust | 빈 의자 |
+| ai-ac-guilt | sorrow-guilt, weakness-doubt | 스마트폰 |
+| ai-i-low | sorrow-self-doubt, weakness-doubt | 거울 |
+| ai-fc-muted | sorrow-muted | 막힌 마이크 실루엣 |
+| ai-np-tired | sorrow-burnout, weakness-exhaust | 도움 스티커 |
+| ai-default | sorrow-withdraw | 비 오는 창 |
+| le-fc-play | leisure-play, strength-creative | 취미 도구 |
+| le-a-calm | leisure-calm, strength-think | 책·차 |
+| le-balanced | leisure-balance | 산책 |
+| le-np-warm | leisure-warm, strength-warmth | 벤치 |
+| le-low-energy | leisure-rest, energy-low | 베개 |
+| le-default | leisure-rest | (여유) |
+
+### C. 숨은 특성 (`hiddenTraitTag`) — 반투명 소품 UI
+
+| hiddenTraitTag | 조건(요약) | UI 라벨 | 주로 붙는 컷 |
+|----------------|------------|---------|----------------|
+| hidden-ac-compliance | AC 3~5단계 + 부정 % ≥52 | 맞춤 | 애, 노, (희) |
+| hidden-np-overgive | NP 3~5 + 부정 % 높음 | 돌봄 | 애 |
+| hidden-cp-sharp | CP 3~5 + 부정 % 높음 | 원칙 | 노 |
+| hidden-fc-blocked | FC 낮음 + 부정 % | 표현 | 락, 애 |
+| hidden-u-cynic | U− 오케이 편차 | 거리 | 노 |
+| hidden-i-insecure | I− 오케이 편차 | 자신감 | 애, 희 |
+| hidden-a-detached | M형 + A↑ 아이↓ | 생각 | 노 |
+
+카드 우측 상단 등 **반투명 배지** (`HIDDEN_TRAIT_OVERLAY`) — 호버 시 `title`로 설명.
 
 ## 상담사·내담자
 
-- 내담자: 카드 **캡션만** 기본 노출.
-- 상담사 확장(후속): `detail` + 내부 `sceneKey` (탭 분리).
+- 내담자: 카드 **캡션 + 일러스트**; 숨은 특성은 **작은 라벨**만.
+- 상담사 확장(후속): `visualTags[]` · `layers` JSON · `sceneKey` (디버그/인쇄).

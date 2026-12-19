@@ -924,6 +924,15 @@ export function buildTraitOverviewPhase1Blocks(
   };
 }
 
+/** 희노애락 일러스트 태그용 — 장점·단점 plain 문단 (전체 결과 반영) */
+export function buildTraitOverviewPlainStrengthsWeaknesses(report: EgoOkReport): {
+  strengths: string;
+  weaknesses: string;
+} {
+  const blocks = buildIntegratedTraitSections(report).overviewBlocks;
+  return { strengths: blocks.strengths, weaknesses: blocks.weaknesses };
+}
+
 export function buildTraitOverviewHeadBlocks(
   report: EgoOkReport,
   scaleBlocks: IntegratedTraitSection['scaleBlocks'],

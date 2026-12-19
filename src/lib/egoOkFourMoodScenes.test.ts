@@ -1,3 +1,4 @@
+import { mergeVisualTags } from '@/lib/egoOkFourMoodVisualTags';
 import { buildFourMoodCards, FOUR_MOODS_SECTION_TITLE } from '@/lib/egoOkFourMoodScenes';
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -58,6 +59,7 @@ describe('buildFourMoodCards', () => {
       mockScale('FC', 23, 15, 12),
       mockScale('AC', 29, 16, 15),
     ];
+    expect(mergeVisualTags('hui-default', [])).toContain('joy-express');
     const cards = buildFourMoodCards(mockReport(egogram));
     expect(cards).toHaveLength(4);
     expect(cards.map((c) => c.title).join('')).toBe('희노애락');
@@ -65,6 +67,8 @@ describe('buildFourMoodCards', () => {
     cards.forEach((c) => {
       expect(c.caption.length).toBeGreaterThan(8);
       expect(c.sceneKey).toMatch(/^(hui|nu|ai|le)-/);
+      expect(c.visualTags.length).toBeGreaterThan(0);
+      expect(c.illustrationSrc).toContain('/ego-ok/four-moods/scenes/');
     });
   });
 });
