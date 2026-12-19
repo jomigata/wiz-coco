@@ -138,6 +138,31 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(text).not.toMatch(/참다가 폭발/);
   });
 
+  it('FC deficit with CP excess and AC recommended mentions FC and CP only', () => {
+    const stages = { CP: 7 as const, NP: 5 as const, A: 5 as const, FC: 2 as const, AC: 5 as const };
+    const text = buildPlus243StageGuidance('FC', 2, stages).join(' ');
+    expect(text).toMatch(/자유로운 아이\(FC\)는 2단계로 낮습니다/);
+    expect(text).toMatch(/CP가 7단계로 높아/);
+    expect(text).not.toMatch(/순응하는 아이\(AC\)는 5단계/);
+    expect(text).not.toMatch(/가정 비교/);
+  });
+
+  it('A excess with FC in recommended skips workaholic trope', () => {
+    const stages = { CP: 5 as const, NP: 5 as const, A: 8 as const, FC: 5 as const, AC: 5 as const };
+    const text = buildPlus243StageGuidance('A', 8, stages).join(' ');
+    expect(text).toMatch(/감정·관계 배려 균형/);
+    expect(text).not.toMatch(/일 중독/);
+  });
+
+  it('NP deficit with CP in recommended does not assume high CP', () => {
+    const stages = { CP: 5 as const, NP: 2 as const, A: 5 as const, FC: 5 as const, AC: 5 as const };
+    const text = buildPlus243StageGuidance('NP', 2, stages).join(' ');
+    expect(text).toMatch(/양육적 부모\(NP\)는 2단계로 낮습니다/);
+    expect(text).toMatch(/NP 에너지를 한 단계 키우/);
+    expect(text).not.toMatch(/CP가 높은데 NP가 낮으면/);
+    expect(text).not.toMatch(/비판적 부모\(CP\)는 5단계/);
+  });
+
   it('both-deficit CP/NP replaces high-vs-low caution with raise-priority', () => {
     const stages = { CP: 1 as const, NP: 1 as const, A: 5 as const, FC: 5 as const, AC: 5 as const };
     const lines = buildPlus243StageGuidance('NP', 1, stages);

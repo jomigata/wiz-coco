@@ -1,0 +1,15 @@
+---
+description: 이고-OK CP~AC 탭 「지금 상태」— 실제 단계만, 불필요한 상대·가정 비교 금지
+globs: src/lib/egogramManualNineStage.ts,src/lib/egoOkPlus243Interpretation.ts,src/components/tests/egoOk/EgoOkCounselorReport.tsx,docs/internal-materials/ego-ok/scale-status-cross-caution-ko.md
+alwaysApply: false
+---
+
+# 지금 상태(243+ 단계 안내) 문안
+
+CP~AC 분석 탭 상단 **지금 상태** 수정 시 **먼저** [scale-status-cross-caution-ko.md](../../docs/internal-materials/ego-ok/scale-status-cross-caution-ko.md) 를 따릅니다.
+
+- 교차 척도 문장은 **`adaptCrossScaleCautionLines`** 및 전용 `*CautionLine` / `*TraitLine` 헬퍼만 편집 (`buildPlus243StageGuidance`에서 `scaleId` 전달).
+- **권장(4~6) 상대**에 `N단계(권장 구간)` 등 **불필요 단계 나열 금지**.
+- **현재 프로필에 없는 패턴**과의 「~보다」 대비 금지 (예: CP 과잉 + AC 권장에 「참다가 폭발」).
+- 가정형 원고 「○ 높은데 △ 낮으면」은 실제 단계가 맞을 때만 팩트 문장, 아니면 **탭 자아 중심** 한 줄로 대체.
+- 회귀 테스트: `src/lib/plus243Recommended.test.ts` 에 대표 프로필 추가.

@@ -313,6 +313,21 @@ function stageBandPlainKo(stage: number): string {
   return '권장 구간';
 }
 
+const SCALE_KO: Record<EgoScaleId, string> = {
+  CP: '비판적 부모(CP)',
+  NP: '양육적 부모(NP)',
+  A: '성인(A)',
+  FC: '자유로운 아이(FC)',
+  AC: '순응하는 아이(AC)',
+};
+
+/**
+ * 지금 상태 문안 — 교차 척도 주의 (규정: docs/internal-materials/ego-ok/scale-status-cross-caution-ko.md)
+ * - 탭(focus) 자아의 실제 단계만 중심으로 쓴다.
+ * - 상대 척도가 권장(4~6)이면 단계·「권장 구간」을 굳이 나열하지 않는다.
+ * - 검사 결과에 없는 패턴(「~보다」「가정 비교」)은 넣지 않는다.
+ */
+
 /** CP 과잉 주의 「CP·AC 함께 높음」— 실제 CP·AC 단계로만 설명 */
 function cpAcTogetherHighCautionLine(stages: EgogramStageMap, originalLine: string): string {
   const cp = stages.CP;
@@ -345,50 +360,118 @@ function cpAcTogetherHighCautionLine(stages: EgogramStageMap, originalLine: stri
   return '';
 }
 
+function npDeficitCpCautionLine(stages: EgogramStageMap): string {
+  const cp = stages.CP;
+  const np = stages.NP;
+  if (np == null || !isDeficitStage(np)) return '';
+  if (cp != null && isExcessStage(cp)) {
+    return (
+      `${SCALE_KO.NP}는 ${np}단계로 낮고, ${SCALE_KO.CP}는 ${cp}단계로 높습니다. ` +
+      `엄격하고 여유·유연성이 없어 보일 수 있습니다.`
+    );
+  }
+  if (cp != null && isDeficitStage(cp)) {
+    return bothDeficitRaisePriorityLine('CP', 'NP');
+  }
+  return `${SCALE_KO.NP}는 ${np}단계로 낮습니다. 먼저 NP 에너지를 한 단계 키우는 것이 중요합니다.`;
+}
+
+function cpDeficitFcCautionLine(stages: EgogramStageMap): string {
+  const cp = stages.CP;
+  const fc = stages.FC;
+  if (cp == null || !isDeficitStage(cp)) return '';
+  if (fc != null && isExcessStage(fc)) {
+    return (
+      `${SCALE_KO.CP}는 ${cp}단계로 낮고, ${SCALE_KO.FC}는 ${fc}단계로 높습니다. ` +
+      `감정대로 행동해 주변이 긴장하기 쉬운 조합입니다.`
+    );
+  }
+  if (fc != null && isDeficitStage(fc)) {
+    return bothDeficitRaisePriorityLine('CP', 'FC');
+  }
+  return `${SCALE_KO.CP}는 ${cp}단계로 낮습니다. 먼저 CP 에너지를 한 단계 키우는 것이 중요합니다.`;
+}
+
+function fcDeficitCpAcCautionLine(stages: EgogramStageMap, originalLine: string): string {
+  const fc = stages.FC;
+  const cp = stages.CP;
+  const ac = stages.AC;
+  if (fc == null || !isDeficitStage(fc)) return originalLine;
+  const cpHigh = cp != null && isExcessStage(cp);
+  const acHigh = ac != null && isExcessStage(ac);
+  if (cpHigh && acHigh) {
+    return (
+      `${SCALE_KO.CP}는 ${cp}단계, ${SCALE_KO.AC}는 ${ac}단계로 둘 다 높고, ${SCALE_KO.FC}는 ${fc}단계로 낮습니다. ` +
+      `CP·AC가 함께 높을 때 FC 쪽 자발·표현이 더 줄고, 억압·스트레스 표현이 늘 수 있습니다.`
+    );
+  }
+  if (cpHigh) {
+    return `${SCALE_KO.FC}는 ${fc}단계로 낮습니다. CP가 ${cp}단계로 높아 자발·표현이 더 줄어들 수 있습니다.`;
+  }
+  if (acHigh) {
+    return `${SCALE_KO.FC}는 ${fc}단계로 낮습니다. AC가 ${ac}단계로 높아 맞추기·억압이 FC 표현을 더 누를 수 있습니다.`;
+  }
+  if (cp != null && isDeficitStage(cp) && ac != null && isDeficitStage(ac)) {
+    return (
+      'FC·AC·CP 에너지가 모두 낮은 편입니다. 서로 영향을 주고받을 힘이 약하므로, ' +
+      '높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.'
+    );
+  }
+  if ((cp != null && isDeficitStage(cp)) || (ac != null && isDeficitStage(ac))) {
+    const peer: EgoScaleId = cp != null && isDeficitStage(cp) ? 'CP' : 'AC';
+    return bothDeficitRaisePriorityLine('FC', peer);
+  }
+  return `${SCALE_KO.FC}는 ${fc}단계로 낮습니다. 먼저 FC 에너지를 한 단계 키우는 것이 중요합니다.`;
+}
+
+function acDeficitFcTraitLine(stages: EgogramStageMap): string {
+  const ac = stages.AC;
+  const fc = stages.FC;
+  if (ac == null || !isDeficitStage(ac)) return '';
+  if (fc != null && isExcessStage(fc)) {
+    return (
+      `${SCALE_KO.AC}는 ${ac}단계로 낮고, ${SCALE_KO.FC}는 ${fc}단계로 높습니다. ` +
+      `자기중심적이거나 자유방종으로 보일 수 있습니다.`
+    );
+  }
+  if (fc != null && isDeficitStage(fc)) {
+    return bothDeficitRaisePriorityLine('AC', 'FC');
+  }
+  return `${SCALE_KO.AC}는 ${ac}단계로 낮습니다. 자기중심적으로 보일 수 있으니 AC 에너지를 한 단계 키우는 것이 중요합니다.`;
+}
+
+function aExcessFcCautionLine(stages: EgogramStageMap): string {
+  const a = stages.A;
+  const fc = stages.FC;
+  if (a == null || !isExcessStage(a)) return '';
+  if (fc != null && isDeficitStage(fc)) {
+    return '성인(A)가 높고 FC가 낮을 때 일에만 몰입하는 경향을 함께 살펴보세요.';
+  }
+  return '성인(A)가 과할 때는 감정·관계 배려 균형을 함께 살펴보세요.';
+}
+
 /** 상대 척도 가정(높다/낮다)이 실제 단계와 어긋나는 문장을 규정에 맞게 고친다. */
 export function adaptCrossScaleCautionLines(
   lines: readonly string[],
   stages?: EgogramStageMap,
+  _focusId?: EgoScaleId,
 ): string[] {
   if (!stages) return [...lines];
   return lines.map((line) => {
     if (line.includes('CP가 높은데 NP가 낮으면')) {
-      const cp = stages.CP;
-      const np = stages.NP;
-      if (cp != null && np != null && isDeficitStage(cp) && isDeficitStage(np)) {
-        return bothDeficitRaisePriorityLine('CP', 'NP');
-      }
-      if (cp != null && !isExcessStage(cp)) {
-        return 'NP가 낮을 때는 CP와의 높낮이 비교보다, 먼저 NP 에너지를 한 단계 키우는 것이 중요합니다.';
-      }
+      const adapted = npDeficitCpCautionLine(stages);
+      if (adapted) return adapted;
     }
     if (line.includes('CP가 낮고 FC가 높으면')) {
-      const cp = stages.CP;
-      const fc = stages.FC;
-      if (cp != null && fc != null && isDeficitStage(cp) && isDeficitStage(fc)) {
-        return bothDeficitRaisePriorityLine('CP', 'FC');
-      }
-      if (fc != null && !isExcessStage(fc)) {
-        return 'CP가 낮을 때는 FC가 높다는 가정 비교보다, 먼저 CP 에너지를 한 단계 키우는 것이 중요합니다.';
-      }
+      const adapted = cpDeficitFcCautionLine(stages);
+      if (adapted) return adapted;
     }
     if (line.includes('AC·CP가 높으면 약한 FC')) {
-      const ac = stages.AC;
-      const cp = stages.CP;
-      const fc = stages.FC;
-      if (
-        fc != null &&
-        isDeficitStage(fc) &&
-        ((ac != null && isDeficitStage(ac)) || (cp != null && isDeficitStage(cp)))
-      ) {
-        if (ac != null && isDeficitStage(ac) && cp != null && isDeficitStage(cp)) {
-          return 'FC·AC·CP 에너지가 모두 낮은 편입니다. 상대가 높다는 비교보다, 먼저 FC 에너지를 한 단계 키우는 것이 중요합니다.';
-        }
-        return 'FC가 낮고 AC·CP도 높지 않을 때는, 억압 비교보다 먼저 FC 에너지를 한 단계 키우는 것이 중요합니다.';
-      }
-      if ((ac != null && isDeficitStage(ac)) || (cp != null && isDeficitStage(cp))) {
-        return 'FC가 낮을 때 AC·CP가 실제로 높지 않으면, 억압·스트레스 비교보다 먼저 FC 에너지를 한 단계 키우는 것이 중요합니다.';
-      }
+      return fcDeficitCpAcCautionLine(stages, line);
+    }
+    if (line.includes('AC가 낮으면') && line.includes('FC가 높으면') && line.includes('자유방종')) {
+      const adapted = acDeficitFcTraitLine(stages);
+      if (adapted) return adapted;
     }
     if (line.includes('AC가 낮으면') && line.includes('FC가 높으면')) {
       const ac = stages.AC;
@@ -396,15 +479,13 @@ export function adaptCrossScaleCautionLines(
       if (ac != null && fc != null && isDeficitStage(ac) && isDeficitStage(fc)) {
         return bothDeficitRaisePriorityLine('AC', 'FC');
       }
-      if (fc != null && !isExcessStage(fc)) {
-        return 'AC가 낮을 때는 FC가 높다는 가정 비교보다, 먼저 AC 에너지를 한 단계 키우는 것이 중요합니다.';
+      if (ac != null && isDeficitStage(ac) && fc != null && !isExcessStage(fc)) {
+        return `${SCALE_KO.AC}는 ${ac}단계로 낮습니다. 먼저 AC 에너지를 한 단계 키우는 것이 중요합니다.`;
       }
     }
     if (line.includes('FC가 낮으면 일 중독')) {
-      const fc = stages.FC;
-      if (fc != null && !isDeficitStage(fc)) {
-        return 'A가 과할 때는 감정·관계 배려 균형을 함께 살피고, FC가 낮지 않다면 일 중독 비유는 제한적으로만 사용합니다.';
-      }
+      const adapted = aExcessFcCautionLine(stages);
+      if (adapted) return adapted;
     }
     if (line.includes('CP·AC가 함께 높으면')) {
       return cpAcTogetherHighCautionLine(stages, line);
@@ -429,7 +510,7 @@ export function buildPlus243StageGuidance(
   const prev = (stage - 1) as Plus243Stage;
   const next = (stage + 1) as Plus243Stage;
   const head = `${scaleId} ·`;
-  const adaptedCautions = adaptCrossScaleCautionLines(block.cautions, stages);
+  const adaptedCautions = adaptCrossScaleCautionLines(block.cautions, stages, scaleId);
 
   if (isPlus243RecommendedStage(stage)) {
     const strengthText = block.strengths.filter(Boolean).slice(0, 2).join(' ');
@@ -438,14 +519,14 @@ export function buildPlus243StageGuidance(
     );
     if (prev === 3) {
       const b = getManualNineStageBlock(scaleId, 3);
-      const downs = adaptCrossScaleCautionLines(b.cautions, stages).filter(Boolean).slice(0, 2).join(' ');
+      const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId).filter(Boolean).slice(0, 2).join(' ');
       lines.push(
         `${head} 주의: 한 단계 내려 3단계(부족)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
       );
     }
     if (next === 7) {
       const b = getManualNineStageBlock(scaleId, 7);
-      const downs = adaptCrossScaleCautionLines(b.cautions, stages).filter(Boolean).slice(0, 2).join(' ');
+      const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId).filter(Boolean).slice(0, 2).join(' ');
       lines.push(
         `${head} 주의: 한 단계 올려 7단계(과잉)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
       );
@@ -499,7 +580,7 @@ export function buildPlus243StageGuidance(
     if (stage < 9 && next <= 9) {
       const bNext = getManualNineStageBlock(scaleId, next);
       const nextCaution =
-        adaptCrossScaleCautionLines(bNext.cautions, stages)[0] ?? bNext.trait;
+        adaptCrossScaleCautionLines(bNext.cautions, stages, scaleId)[0] ?? bNext.trait;
       lines.push(
         `${head} 주의: 한 단계 더 올리면 ${next}단계로 과잉이 더 커집니다. ${nextCaution}`,
       );
@@ -709,7 +790,7 @@ export function buildManualNineStageInsight(
   const tier = rawScoreToPlus243Tier(raw);
   const block = getManualNineStageBlock(scaleId, tier.stage);
   const stageLead = formatTraitStageLead(tier);
-  const adaptedTrait = adaptCrossScaleCautionLines([block.trait], stages)[0] ?? block.trait;
+  const adaptedTrait = adaptCrossScaleCautionLines([block.trait], stages, scaleId)[0] ?? block.trait;
 
   let trait = `${stageLead} ${adaptedTrait}`;
   if (role === 'offRange') {
@@ -730,7 +811,7 @@ export function buildManualNineStageInsight(
     stage: tier.stage,
     trait,
     strengths: [...block.strengths],
-    cautions: adaptCrossScaleCautionLines(cautionsForStage([...block.cautions], tier.stage), stages),
+    cautions: adaptCrossScaleCautionLines(cautionsForStage([...block.cautions], tier.stage), stages, scaleId),
     measures,
   };
 }
