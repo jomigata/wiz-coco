@@ -20,3 +20,7 @@
 ## 연동
 
 `buildTraitOverviewHeadBlocks` → UI `EgoOkReportTraitOverviewSection`
+
+## 희·노·애·락 (MVP)
+
+그래프 우측 하단: [`four-moods-trait-overview-mvp-ko.md`](./four-moods-trait-overview-mvp-ko.md) · `buildFourMoodCards` · `EgoOkTraitFourMoodsPanel`

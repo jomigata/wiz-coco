@@ -2,6 +2,7 @@
 
 import { Plus243ScaleEntryGlyph } from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
+import EgoOkTraitFourMoodsPanel from '@/components/tests/egoOk/EgoOkTraitFourMoodsPanel';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -17,11 +18,20 @@ import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 
 const TRAIT_TAB_SHELL = 'mx-auto w-full max-w-[753px]';
 
-/** 종합 해석 탭 막대 그래프와 동일 — 탭 1 우측용 복사본(그래프만) */
-function TraitOverviewEgogramBarChart({ egogram }: { egogram: EgoOkReport['egogram'] }) {
+/** 종합 해석 탭 막대 그래프와 동일 — 탭 1 우측(그래프 + 희노애락 MVP) */
+function TraitOverviewEgogramBarChart({
+  egogram,
+  report,
+}: {
+  egogram: EgoOkReport['egogram'];
+  report: EgoOkReport;
+}) {
   return (
-    <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center sm:mx-0">
-      <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
+    <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch sm:mx-0">
+      <div className="flex w-full flex-col items-center">
+        <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
+      </div>
+      <EgoOkTraitFourMoodsPanel report={report} />
     </div>
   );
 }
@@ -54,29 +64,6 @@ function TraitScalePlus243Meta({
         <span className="tabular-nums font-semibold text-slate-100">{raw}점</span>
       </span>
     </span>
-  );
-}
-
-function TraitScaleProsConsBody({ body }: { body: string }) {
-  const match = body.match(/^장점:\s*(.+?)\.\s*단점:\s*(.+?)\.?\s*$/);
-  if (!match) {
-    return (
-      <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
-        <EgoOkReportAccentBody text={body} compact />
-      </p>
-    );
-  }
-  return (
-    <div className="space-y-1 text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
-      <p>
-        <span className="mr-1 font-semibold text-emerald-200/95">장점</span>
-        <EgoOkReportAccentBody text={match[1]!} compact />
-      </p>
-      <p>
-        <span className="mr-1 font-semibold text-rose-200/95">단점</span>
-        <EgoOkReportAccentBody text={match[2]!} compact />
-      </p>
-    </div>
   );
 }
 
@@ -142,7 +129,7 @@ export default function EgoOkReportTraitOverviewSection({
               ))}
             </div>
           </div>
-          <TraitOverviewEgogramBarChart egogram={report.egogram} />
+          <TraitOverviewEgogramBarChart egogram={report.egogram} report={report} />
         </div>
       </ReportInsightBlock>
 
@@ -163,7 +150,9 @@ export default function EgoOkReportTraitOverviewSection({
                   <span className="font-semibold text-white">{block.title}</span>
                   <TraitScalePlus243Meta plusEntry={block.plusEntry} raw={block.raw} />
                 </p>
-                <TraitScaleProsConsBody body={block.narrative.body} />
+                <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+                  <EgoOkReportAccentBody text={block.narrative.body} compact />
+                </p>
               </div>
             </li>
           ))}
