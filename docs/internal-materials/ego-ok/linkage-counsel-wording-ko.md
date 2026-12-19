@@ -70,8 +70,8 @@ CP~AC 각 탭 **「연계 이고그램간의 관계」** 블록의 **주의·조
 - **리포트 5~9번 화면**(CP·NP·A·FC·AC 자아 분석 탭)은 동일 UI — `EgoOkScalePoster` · `EgogramLinkageCounselList`.
 - 연계 **각 카드 제목**·**추천 상담 순서** 모두 **그 탭 자아(예: CP)는 빼고**, **연계 상대 자아만** 표시합니다.
 - **`CP↔A`·`self↔peer` 쌍 표기는 쓰지 않습니다.** (`LinkagePeerPairTitle`, `EgogramLinkageRecommendedOrder`, `linkageCounselShortTitle`)
-- 형식 예: `추천 상담 순서 (CP 탭 기준) | ① A · 과잉 맞물림 → ② AC · 과잉 영향 → …`
-- `shortTitle` 에서도 **탭 자아 이름을 반복하지 않습니다** (CP 탭이면 `CP 과잉 영향` → `과잉 영향`, 상대만 과잉이면 `NP 과잉`).
+- 형식 예: `추천 상담 순서 (CP 탭 기준) | ① A · 과잉 → ② AC · 과잉 영 → ③ NP · 과잉 영 → ④ FC · 과잉 영`
+- 순서 줄 라벨(`linkageCounselOrderLabel`)만 쓰는 **짧은 주의 유형** — `과잉` · `과잉 영` · `과×부` · `부족` · `권장` (자아 코드·긴 문구 금지, `① CP · CP 과잉` 같은 **이중 표기 금지**).
 
 ---
 

@@ -645,58 +645,50 @@ function peerOrderIndex(peerId: EgoScaleId): number {
 }
 
 /**
- * 상담 순서 줄 — 탭 자아(selfId)는 생략하고, 연계 상대(peerId) + 주의 유형만 표시.
+ * 추천 상담 순서 한 줄 — peerId는 앞에 따로 쓰이므로 짧은 주의 유형만 (자아 코드 반복 금지).
  * @see docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md §추천 상담 순서
  */
-function linkageCounselShortTitle(
+function linkageCounselOrderLabel(
   selfId: EgoScaleId,
   selfStage: Plus243Stage,
-  peerId: EgoScaleId,
+  _peerId: EgoScaleId,
   peerStage: Plus243Stage,
 ): string {
   const selfTone = linkageTone(selfStage);
   const peerTone = linkageTone(peerStage);
-  const gap = Math.abs(selfStage - peerStage);
-  const higherId = selfStage >= peerStage ? selfId : peerId;
 
-  if (selfTone === 'negHigh' && peerTone === 'negHigh') {
-    if (gap >= 2) {
-      return higherId === selfId ? '과잉 맞물림·단계 우세' : `과잉 맞물림·${higherId} 우세`;
-    }
-    return '과잉 맞물림';
-  }
+  if (selfTone === 'negHigh' && peerTone === 'negHigh') return '과잉';
   if (selfTone === 'negHigh' || peerTone === 'negHigh') {
-    const highId = selfTone === 'negHigh' ? selfId : peerId;
-    if (selfTone === 'negLow' || peerTone === 'negLow') {
-      return highId === selfId ? '과잉×부족' : `${peerId} 과잉×부족`;
-    }
-    return highId === selfId ? '과잉 영향' : `${peerId} 과잉`;
+    if (selfTone === 'negLow' || peerTone === 'negLow') return '과×부';
+    if (selfTone === 'negHigh') return '과잉 영';
+    return '과잉';
   }
-  if (selfTone === 'negLow' && peerTone === 'negLow') return '이중 부족·에너지 회복';
-  if (selfTone === 'negLow' || peerTone === 'negLow') {
-    const lowId = selfTone === 'negLow' ? selfId : peerId;
-    return lowId === selfId ? '부족 보완' : `${peerId} 부족 보완`;
-  }
-  if (gap >= 2) {
-    return higherId === selfId
-      ? `권장 구간·${gap}단계 차`
-      : `권장 구간·${peerId} ${gap}단계 높음`;
-  }
-  return '권장 구간·장면 조율';
+  if (selfTone === 'negLow' && peerTone === 'negLow') return '부족';
+  if (selfTone === 'negLow' || peerTone === 'negLow') return '부족';
+  return '권장';
 }
 
 /** 하단 주의사항(impact) 긴급도 순 → 추천 상담 순서 */
 export function buildEgogramLinkageCounselRecommendedOrder(
+  selfId: EgoScaleId,
+  selfStage: Plus243Stage,
+  peers: readonly EgoScalePeerStage[],
   items: readonly EgogramLinkageCounselItem[],
 ): EgogramLinkageCounselOrderStep[] {
+  const peerStageById = Object.fromEntries(peers.map((p) => [p.id, p.stage])) as Partial<
+    Record<EgoScaleId, Plus243Stage>
+  >;
   const sorted = [...items].sort((a, b) => {
     if (b.priority !== a.priority) return b.priority - a.priority;
     return peerOrderIndex(a.peerId) - peerOrderIndex(b.peerId);
   });
-  return sorted.map((item) => ({
-    peerId: item.peerId,
-    shortTitle: item.shortTitle,
-  }));
+  return sorted.map((item) => {
+    const peerStage = peerStageById[item.peerId] ?? (4 as Plus243Stage);
+    return {
+      peerId: item.peerId,
+      shortTitle: linkageCounselOrderLabel(selfId, selfStage, item.peerId, peerStage),
+    };
+  });
 }
 
 /** 연계 블록 — 자아(self)와 다른 4척도: 부정 영향 + 짧은 상담 주의 */
@@ -712,7 +704,7 @@ export function buildEgogramLinkageCounselItems(
       impact,
       counsel,
       priority: linkageCounselPriority(selfStage, peer.stage),
-      shortTitle: linkageCounselShortTitle(selfId, selfStage, peer.id, peer.stage),
+      shortTitle: linkageCounselOrderLabel(selfId, selfStage, peer.id, peer.stage),
     };
   });
 }
@@ -930,7 +922,12 @@ export function buildEgoScaleOverviewContent(
           return {
             selfId: scaleId,
             items,
-            recommendedOrder: buildEgogramLinkageCounselRecommendedOrder(items),
+            recommendedOrder: buildEgogramLinkageCounselRecommendedOrder(
+              scaleId,
+              entry.tier.stage,
+              peers,
+              items,
+            ),
           };
         })(),
       };
