@@ -1,16 +1,15 @@
 'use client';
 
+import EgoOkMindCrewStage from '@/components/tests/egoOk/EgoOkMindCrewStage';
 import { HIDDEN_TRAIT_OVERLAY } from '@/lib/egoOkFourMoodVisualTags';
 import {
   buildFourMoodCards,
   FOUR_MOODS_DISCLAIMER,
   FOUR_MOODS_SECTION_SUBTITLE,
   FOUR_MOODS_SECTION_TITLE,
-  TRAIT_FOUR_MOODS_HERO_SRC,
   type FourMoodCard,
 } from '@/lib/egoOkFourMoodScenes';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
-import Image from 'next/image';
 import { useMemo } from 'react';
 
 function reportVisualKey(report: EgoOkReport): string {
@@ -69,17 +68,7 @@ export default function EgoOkTraitFourMoodsPanel({ report }: { report: EgoOkRepo
         <p className="text-[10px] text-slate-400">{FOUR_MOODS_SECTION_SUBTITLE}</p>
       </header>
 
-      <div className="relative mb-2 w-full overflow-hidden rounded-lg bg-slate-900/80 ring-1 ring-white/15">
-        <Image
-          src={TRAIT_FOUR_MOODS_HERO_SRC}
-          alt="내 안의 마음 크루 — 희·노·애·락으로 보는 비유 일러스트"
-          width={1600}
-          height={900}
-          unoptimized
-          className="h-auto w-full object-contain"
-          sizes="(max-width: 640px) 100vw, 16.75rem"
-        />
-      </div>
+      <EgoOkMindCrewStage report={report} />
 
       <div className="flex w-full flex-row items-start gap-1.5 sm:gap-2">
         {cards.map((card) => (

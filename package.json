@@ -93,7 +93,8 @@
     "apply:ego-ok-90-revised-to-99": "node scripts/apply-ego-ok-90-revised-to-99-source.mjs",
     "sync:ego-ok-questions": "node scripts/sync-ego-ok-questions.mjs",
     "sync:ego-ok-pattern-reports": "node scripts/sync-ego-ok-pattern-reports.mjs",
-    "sync:ego-ok": "npm run sync:ego-ok-questions"
+    "sync:ego-ok": "npm run sync:ego-ok-questions",
+    "build:ego-ok-mind-crew-assets": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-ego-ok-mind-crew-assets.ps1"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.804.0",

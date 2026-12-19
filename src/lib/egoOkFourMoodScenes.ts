@@ -28,8 +28,8 @@ export const FOUR_MOOD_ILLUSTRATION_SRC: Record<FourMoodId, string> = {
   le: '/ego-ok/four-moods/mood-le.jpg',
 };
 
-/** 전체적인 성격특성 — 희·노·애·락 섹션 공통 일러스트 (4컷 대신 1장) */
-export const TRAIT_FOUR_MOODS_HERO_SRC = '/ego-ok/four-moods/trait-overview-mind-crew.webp';
+/** 전체적인 성격특성 — 5인 마음 크루 첨부 기준 이미지 (폴백용) */
+export const TRAIT_FOUR_MOODS_HERO_SRC = '/ego-ok/four-moods/trait-overview-mind-crew.jpg';
 
 export type FourMoodCard = {
   id: FourMoodId;
