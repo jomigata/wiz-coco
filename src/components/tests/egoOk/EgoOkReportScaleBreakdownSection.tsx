@@ -545,6 +545,15 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
+/** 연계 쌍·추천 순서 — 상대(연계) 자아 색 (부정성 히어로 카드와 동일 계열) */
+const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
+  CP: '#fb7185',
+  NP: '#34d399',
+  A: '#7dd3fc',
+  FC: '#fbbf24',
+  AC: '#c4b5fd',
+};
+
 function EgogramLinkageRecommendedOrder({
   selfId,
   steps,
@@ -555,17 +564,21 @@ function EgogramLinkageRecommendedOrder({
   compact?: boolean;
 }) {
   if (steps.length === 0) return null;
+  const peerLabelClass = compact
+    ? 'text-base font-bold tracking-wide'
+    : 'text-lg font-bold tracking-wide sm:text-xl';
   return (
     <section
       className={`rounded-xl border border-amber-500/30 bg-amber-950/25 ${
         compact ? 'mt-2 px-2.5 py-1.5' : 'mt-4 px-3 py-2'
       }`}
+      aria-label={`${selfId} 탭 기준 추천 상담 순서`}
     >
       <p
         className={
           compact
             ? 'text-xs font-normal leading-snug text-slate-300'
-            : 'text-xs font-normal leading-relaxed text-slate-300 sm:text-sm'
+            : 'text-sm font-normal leading-relaxed text-slate-300 sm:text-base'
         }
       >
         <span className="text-amber-200/90">추천 상담 순서</span>
@@ -573,33 +586,28 @@ function EgogramLinkageRecommendedOrder({
           |
         </span>
         {steps.map((step, index) => (
-          <span key={step.peerId}>
+          <span key={step.peerId} className="inline-flex flex-wrap items-baseline">
             {index > 0 ? (
               <span className="mx-1.5 text-sm font-bold text-amber-400 sm:text-base" aria-hidden>
                 →
               </span>
             ) : null}
-            <span className="text-amber-300/95">{linkageCounselOrderMarker(index)}</span>
-            <span className="ml-0.5 text-sky-200/95">
-              {selfId}↔{step.peerId}
+            <span className="text-sm text-amber-300/95 sm:text-base">{linkageCounselOrderMarker(index)}</span>
+            <span className="sr-only">{selfId}와 </span>
+            <span
+              className={`ml-0.5 ${peerLabelClass}`}
+              style={{ color: LINKAGE_PEER_SCALE_COLOR[step.peerId] }}
+            >
+              {step.peerId}
             </span>
             <span className="text-slate-500"> · </span>
-            <span className="text-slate-200">{step.shortTitle}</span>
+            <span className="text-sm text-slate-200 sm:text-base">{step.shortTitle}</span>
           </span>
         ))}
       </p>
     </section>
   );
 }
-
-/** 연계 쌍 — 상대 자아만 크기·색 강조 (부정성 히어로 카드와 동일 계열) */
-const LINKAGE_PEER_SCALE_COLOR: Record<EgoScaleId, string> = {
-  CP: '#fb7185',
-  NP: '#34d399',
-  A: '#7dd3fc',
-  FC: '#fbbf24',
-  AC: '#c4b5fd',
-};
 
 function LinkagePeerPairTitle({
   selfId,
