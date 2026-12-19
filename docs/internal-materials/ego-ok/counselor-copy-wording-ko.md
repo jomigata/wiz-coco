@@ -16,3 +16,9 @@
 | CP·기준 | **원칙·거절 말하기**, **기준·역할** |
 
 신규 문안 작성·수정 시 `경계` 문자열을 `src/lib/egoOk*.ts`, `egogramManualNineStage.ts` 등에 넣기 전에 위 표를 참고합니다.
+
+## 연계 이고그램간의 관계
+
+**주의·조언** 문안(쉬운 말, `하십시오` 금지, 특성–자아 라벨 줄 없음)은 별도 규칙 문서를 따릅니다.
+
+→ [linkage-counsel-wording-ko.md](./linkage-counsel-wording-ko.md)

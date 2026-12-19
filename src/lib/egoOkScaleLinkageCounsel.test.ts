@@ -19,7 +19,7 @@ describe('egogram linkage counsel order', () => {
     expect(order).toHaveLength(4);
   });
 
-  it('merges dual excess impact without repeated energy clauses and adds trait legend', () => {
+  it('merges dual excess impact without repeated energy clauses', () => {
     const peers: EgoScalePeerStage[] = [{ id: 'A', stage: 7 }];
     const items = buildEgogramLinkageCounselItems('CP', 7, peers);
     const cpA = items.find((i) => i.peerId === 'A');
@@ -27,7 +27,7 @@ describe('egogram linkage counsel order', () => {
     expect(cpA?.impact).toContain('A는');
     expect(cpA?.impact).not.toMatch(/에너지가 높아[\s\S]*에너지가 높아/);
     expect(cpA?.impact).not.toContain('상대에게 계속 영향을 주려고 합니다');
-    expect(cpA?.impactTraitLegend).toContain('비판-CP');
-    expect(cpA?.impactTraitLegend).toContain('논리-A');
+    expect(cpA?.counsel).toContain('끝까지 말할 수 있게');
+    expect(cpA?.counsel).not.toContain('하십시오');
   });
 });

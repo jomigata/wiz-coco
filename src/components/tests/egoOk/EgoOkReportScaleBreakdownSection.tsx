@@ -655,14 +655,6 @@ function EgogramLinkageCounselList({
               <RichEgogramText text={item.impact} />
             </span>
           </ScaleNoteLine>
-          {item.impactTraitLegend ? (
-            <ScaleNoteLine compact={compact}>
-              <span className="text-xs leading-relaxed text-slate-500 sm:text-sm">
-                <span className="text-slate-400">특성 </span>
-                {item.impactTraitLegend}
-              </span>
-            </ScaleNoteLine>
-          ) : null}
           <ScaleNoteLine compact={compact}>
             <span>
               <span className={`${SCALE_SIDE_CARD_LABEL} text-amber-200/90`}>조언 </span>

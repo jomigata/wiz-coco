@@ -313,8 +313,6 @@ export type EgogramLinkageCounselItem = {
   peerId: EgoScaleId;
   /** 부정적으로 스며들 수 있는 영향 */
   impact: string;
-  /** 주의 설명에 나온 핵심 단어가 어느 자아인지 — 예: 비판-CP, 논리-A */
-  impactTraitLegend?: string;
   counsel: string;
   /** 주의사항 긴급도 — 추천 상담 순서 정렬용 */
   priority: number;
@@ -411,15 +409,6 @@ const LINKAGE_STAGE_TRAIT: Record<EgoScaleId, readonly string[]> = {
   ],
 };
 
-/** 연계 주의 설명 하단 — 핵심 단어 ↔ 자아 라벨 */
-const LINKAGE_TRAIT_TAGS: Record<EgoScaleId, readonly string[]> = {
-  CP: ['비판', '통제', '규칙'],
-  NP: ['과한 돌봄', '거절 어려움', '과보호'],
-  A: ['논리', '차가운 관계', '판단'],
-  FC: ['충동', '자기중심', '즉흥'],
-  AC: ['죄책', '자기속박', '맞춤'],
-};
-
 /** 7~9단계 과잉 — 두 자아를 한 문장에 붙일 때 쓰는 중간 절(앞에 자아 라벨, 뒤에 「으며」 등 연결) */
 const LINKAGE_EXCESS_CORE: Record<EgoScaleId, readonly [string, string, string]> = {
   CP: [
@@ -454,19 +443,6 @@ function linkageExcessCoreClause(id: EgoScaleId, stage: number): string {
   return LINKAGE_EXCESS_CORE[id][stage - 7];
 }
 
-function formatLinkageTraitLegend(...ids: EgoScaleId[]): string {
-  const out: string[] = [];
-  const seen = new Set<EgoScaleId>();
-  for (const id of ids) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    for (const term of LINKAGE_TRAIT_TAGS[id]) {
-      out.push(`${term}-${id}`);
-    }
-  }
-  return out.join(', ');
-}
-
 function linkageDualExcessBody(
   selfId: EgoScaleId,
   selfStage: number,
@@ -476,6 +452,30 @@ function linkageDualExcessBody(
   const selfCore = linkageExcessCoreClause(selfId, selfStage);
   const peerCore = linkageExcessCoreClause(peerId, peerStage).replace(/하고$/, '하며');
   return `에너지가 높아 ${selfId}는 ${selfCore}, ${peerId}는 ${peerCore} 서로에게 그 영향이 겹칠 수 있습니다.`;
+}
+
+/**
+ * 연계 블록 「조언」 문안 — 쉬운 말·해요체 통일.
+ * @see docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md
+ */
+function linkageCounselBalancedPractice(selfId: EgoScaleId, peerId: EgoScaleId): string {
+  return `${selfId}와 ${peerId}가 실제로 맞닿는 상황 하나를 정한 뒤, 각자 한 단계만 조절해 보기로 해 보세요.`;
+}
+
+function linkageCounselDualExcess(higherId: EgoScaleId, lowerId: EgoScaleId): string {
+  return `먼저 ${higherId}는 말투를 한 단계만 부드럽게 하고, ${lowerId}가 끝까지 말할 수 있게 잠깐 기다려 주세요.`;
+}
+
+function linkageCounselDualDeficit(): string {
+  return '이번 상담에서는 둘 중 한 자아만 한 단계 키우기로 하고, 나머지는 다음에 이어가면 됩니다.';
+}
+
+function linkageCounselOneExcess(highId: EgoScaleId, otherId: EgoScaleId): string {
+  return `${highId}는 결론이나 비판하기 전에 잠깐 멈추고, ${otherId}의 기분과 입장을 짧게 되물어 보세요.`;
+}
+
+function linkageCounselOneDeficit(lowId: EgoScaleId, otherId: EgoScaleId): string {
+  return `${lowId}를 한 단계만 키우는 작은 실천을 정한 다음, ${otherId}에 무리하게 맞추지 않도록 거리를 두는 연습을 해 보세요.`;
 }
 
 /** 높은 에너지에 밀릴 때 긍정 특징이 옮겨 가는 부정 특징. */
@@ -693,16 +693,10 @@ export function buildEgogramLinkageCounselItems(
   peers: readonly EgoScalePeerStage[],
 ): EgogramLinkageCounselItem[] {
   return peers.map((peer) => {
-    const { impact, impactTraitLegend, counsel } = linkageNegativeCounselPair(
-      selfId,
-      selfStage,
-      peer.id,
-      peer.stage,
-    );
+    const { impact, counsel } = linkageNegativeCounselPair(selfId, selfStage, peer.id, peer.stage);
     return {
       peerId: peer.id,
       impact,
-      impactTraitLegend,
       counsel,
       priority: linkageCounselPriority(selfStage, peer.stage),
       shortTitle: linkageCounselShortTitle(selfId, selfStage, peer.id, peer.stage),
@@ -715,14 +709,14 @@ function linkageNegativeCounselPair(
   selfStage: Plus243Stage,
   peerId: EgoScaleId,
   peerStage: Plus243Stage,
-): { impact: string; impactTraitLegend?: string; counsel: string } {
+): { impact: string; counsel: string } {
   const gap = Math.abs(selfStage - peerStage);
   const selfTone = linkageTone(selfStage);
   const peerTone = linkageTone(peerStage);
   const higherId = selfStage >= peerStage ? selfId : peerId;
   const lowerId = selfStage >= peerStage ? peerId : selfId;
 
-  const baseCounsel = `${selfId}와 ${peerId}가 만나는 장면 하나를 짚고, 각자 한 단계만 조율하는 실천을 정하십시오.`;
+  const baseCounsel = linkageCounselBalancedPractice(selfId, peerId);
 
   if (selfTone === 'negHigh' && peerTone === 'negHigh') {
     const body = linkageDualExcessBody(selfId, selfStage, peerId, peerStage);
@@ -730,15 +724,14 @@ function linkageNegativeCounselPair(
       impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 과잉 쪽이라 부정적 면이 맞물리기 쉽습니다. ${body}${
         gap >= 2 ? ` 차이 ${gap}단계로 더 높은 ${higherId} 쪽이 대화를 누를 수 있습니다.` : ''
       }`,
-      impactTraitLegend: formatLinkageTraitLegend(selfId, peerId),
-      counsel: `먼저 ${higherId}의 말하기 강도를 한 단계만 낮추고, ${lowerId}가 말할 시간을 남기십시오.`,
+      counsel: linkageCounselDualExcess(higherId, lowerId),
     };
   }
 
   if (selfTone === 'negLow' && peerTone === 'negLow') {
     return {
       impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 부족이라 위축·회피가 겹치기 쉽습니다. ${bothDeficitRaisePriorityLine(selfId, peerId)}`,
-      counsel: '둘 중 한 자아만 이번 회기에서 한 단계 키우기로 정하고, 나머지는 다음에 이어가십시오.',
+      counsel: linkageCounselDualDeficit(),
     };
   }
 
@@ -755,8 +748,7 @@ function linkageNegativeCounselPair(
         : '';
     return {
       impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — ${highId}의 과잉 부정 특성이 ${otherId}(${otherStage}단계)에 스며들기 쉽습니다.${excessLead}${pull}`,
-      impactTraitLegend: formatLinkageTraitLegend(highId),
-      counsel: `${highId}는 결론·비판 전에 한 박자 쉬고, ${otherId}의 기분·입장을 한마디로 되짚어 보십시오.`,
+      counsel: linkageCounselOneExcess(highId, otherId),
     };
   }
 
@@ -765,7 +757,7 @@ function linkageNegativeCounselPair(
     const otherId = lowId === selfId ? peerId : selfId;
     return {
       impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — ${lowId}가 부족 구간이라 ${otherId}의 영향을 받으면 ${LINKAGE_PULLED_NEG[lowId]}이 더 도드라질 수 있습니다. 차이 ${gap}단계.`,
-      counsel: `${lowId}를 한 단계만 키우는 작은 실천을 정한 뒤, ${otherId}는 무리하게 맞추지 않도록 거리두기를 연습하십시오.`,
+      counsel: linkageCounselOneDeficit(lowId, otherId),
     };
   }
 

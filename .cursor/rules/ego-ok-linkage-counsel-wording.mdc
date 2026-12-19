@@ -1,0 +1,15 @@
+---
+description: 이고-OK 연계 이고그램 블록 주의·조언 문안 (쉬운 말, 하십시오 금지)
+globs: src/lib/egoOkScaleTraitNarrative.ts,src/components/tests/egoOk/EgoOkReportScaleBreakdownSection.tsx,docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md
+alwaysApply: false
+---
+
+# 연계 이고그램 문안
+
+연계 블록 문구 수정 시 **먼저** [linkage-counsel-wording-ko.md](../../docs/internal-materials/ego-ok/linkage-counsel-wording-ko.md) 를 따릅니다.
+
+- **조언**은 `linkageCounsel*` 함수만 편집 (`linkageCounselBalancedPractice`, `linkageCounselDualExcess`, `linkageCounselDualDeficit`, `linkageCounselOneExcess`, `linkageCounselOneDeficit`).
+- `하십시오` 사용 금지 → `해 보세요` / `해 주세요` / `하면 됩니다`.
+- 「되짚기」= **짧게 되물어 보세요**; 「말할 시간」= **끝까지 말할 수 있게 잠깐 기다려 주세요**.
+- UI에 **특성 단어–자아 라벨 줄**(예: `비판-CP`) 추가·복원 금지.
+- 과잉 쌍 **주의** 문장은 `linkageDualExcessBody`로 중복 보일러플레이트 없이 유지.
