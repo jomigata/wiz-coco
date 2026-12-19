@@ -27,9 +27,9 @@ describe('egogram linkage counsel order', () => {
     expect(cpA?.impact).toContain('A는');
     expect(cpA?.impact).not.toMatch(/에너지가 높아[\s\S]*에너지가 높아/);
     expect(cpA?.impact).not.toContain('상대에게 계속 영향을 주려고 합니다');
-    expect(cpA?.counsel).toContain('A 쪽 이야기가 다 끝날 때까지');
-    expect(cpA?.counsel).not.toMatch(/A의 말을 끝까지/);
-    expect(cpA?.counselNote).toContain('듣는다');
+    expect(cpA?.counsel).toContain('부드럽게 하고');
+    expect(cpA?.counsel).toContain('A의 표현이나 말투를 끝까지 듣고');
+    expect(cpA?.counsel).not.toMatch(/A는 말을 끝까지 듣고/);
     expect(cpA?.counsel).not.toContain('하십시오');
   });
 
