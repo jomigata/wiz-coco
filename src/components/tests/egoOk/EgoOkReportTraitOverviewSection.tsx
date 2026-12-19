@@ -2,7 +2,7 @@
 
 import { Plus243ScaleEntryGlyph } from '@/components/tests/egoOk/Plus243Display';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
-import EgoOkTraitFourMoodsPanel from '@/components/tests/egoOk/EgoOkTraitFourMoodsPanel';
+import EgoOkHeartCrewPanel from '@/components/tests/egoOk/EgoOkHeartCrewPanel';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -122,7 +122,7 @@ export default function EgoOkReportTraitOverviewSection({
           </div>
           <TraitOverviewEgogramBarChart egogram={report.egogram} />
         </div>
-        <EgoOkTraitFourMoodsPanel report={report} />
+        <EgoOkHeartCrewPanel report={report} />
       </ReportInsightBlock>
 
       <ReportInsightBlock
