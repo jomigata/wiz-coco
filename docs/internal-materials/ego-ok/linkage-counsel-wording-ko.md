@@ -4,7 +4,7 @@ CP~AC 각 탭 **「연계 이고그램간의 관계」** 블록의 **주의·조
 
 구현 위치: `src/lib/egoOkScaleTraitNarrative.ts` — 조언은 `linkageCounsel*` 함수만 수정합니다.
 
-**주의** impact 문장 선두는 반드시 `탭자아 N단계 · 상대 N단계 — 본문` 형식으로 생성합니다. UI는 카드 **연계 상대**를 앞에 두고 칩으로 강조합니다(`egoOkLinkageImpactLead.tsx`).
+**주의** impact 문장 선두는 반드시 `탭자아 N단계 · 상대 N단계 — 본문` 형식으로 생성합니다. UI는 카드 **연계 상대**를 앞에 두고, 두 단계를 **한 박스(배경·테두리)** 로 묶어 표시합니다(`egoOkLinkageImpactLead.tsx`).
 
 관련 가이드: [counselor-copy-wording-ko.md](./counselor-copy-wording-ko.md) (경계 등 공통 상담 표기).
 

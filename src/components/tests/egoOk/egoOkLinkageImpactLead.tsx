@@ -14,12 +14,9 @@ export const LINKAGE_SCALE_CHIP_COLOR: Record<EgoScaleId, string> = {
   AC: '#c4b5fd',
 };
 
-function LinkageStageChip({ id, stage }: { id: EgoScaleId; stage: number }) {
+function LinkageStageInline({ id, stage }: { id: EgoScaleId; stage: number }) {
   return (
-    <span
-      className="inline-flex shrink-0 items-baseline gap-0.5 rounded-md border border-white/15 bg-white/[0.08] px-1.5 py-px leading-tight"
-      aria-label={`${id} ${stage}단계`}
-    >
+    <span className="inline-flex shrink-0 items-baseline gap-0.5 leading-tight" aria-label={`${id} ${stage}단계`}>
       <span className="text-[0.95em] font-bold tracking-wide" style={{ color: LINKAGE_SCALE_CHIP_COLOR[id] }}>
         {id}
       </span>
@@ -40,16 +37,20 @@ export function LinkageImpactStageLead({
 }) {
   return (
     <span
-      className={`mr-1 inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 align-baseline ${className ?? ''}`}
+      className={`mr-1 inline-flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 align-baseline ${className ?? ''}`}
     >
-      <LinkageStageChip id={left.id} stage={left.stage} />
-      <span className="select-none text-slate-500/90" aria-hidden>
-        ·
+      <span
+        className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md border border-white/15 bg-white/[0.08] px-2 py-0.5 leading-tight"
+        aria-label={`${left.id} ${left.stage}단계, ${right.id} ${right.stage}단계`}
+      >
+        <LinkageStageInline id={left.id} stage={left.stage} />
+        <span className="select-none text-slate-500/90" aria-hidden>
+          ·
+        </span>
+        <LinkageStageInline id={right.id} stage={right.stage} />
       </span>
-      <LinkageStageChip id={right.id} stage={right.stage} />
       <span className="select-none text-slate-400/90" aria-hidden>
-        {' '}
-        —{' '}
+        —
       </span>
     </span>
   );
