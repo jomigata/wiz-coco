@@ -3,6 +3,7 @@ import type { EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
 import { getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 import { plus243StageBand, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { egoPolaritySharePercents } from '@/lib/egoOkScaleTraitNarrative';
+import { applyEgoOkReportPlainWording } from '@/lib/egoOkReportPlainWording';
 import type { EgoOkReport, EgoScaleId, LifePositionKind, OkScaleId } from '@/lib/egoOkScoring';
 
 type ScoredClause = { score: number; text: string };
@@ -46,6 +47,7 @@ function isValidClause(text: string): boolean {
   if (/을 쓰려는|을 쓰려|하려는\s*·|있습니다한|태도가한|부정\s*·|·\s*·|하는\s+려는/.test(t)) return false;
   if (/^부정$/i.test(t)) return false;
   if (/습니다한|경향이 겹치면 부담/.test(t) && t.length < 12) return false;
+  if (/\s로\s+고정/.test(t) || /^로\s+고정/.test(t)) return false;
   return true;
 }
 
@@ -97,12 +99,12 @@ const POLARITY_CAUTION_CLAUSE: Record<EgoScaleId, string[]> = {
 
 const CONTOUR_PLAIN: Record<EgogramContourKind, { strength: string; weakness: string }> = {
   N: {
-    strength: '기준을 세우고 배려로 관계를 지탱하는 그림이 읽힙니다.',
+    strength: '규칙과 약속을 지키며 배려로 관계를 이어가려는 면이 보입니다.',
     weakness: '결정을 미루거나 모두를 만족시키려다 지칠 여지가 있습니다.',
   },
   'inverted-N': {
     strength: '감정과 표현이 살아 있어 추진력이 느껴집니다.',
-    weakness: '기준과 온기가 약할 때 밀어붙이는 쪽으로 갈 수 있습니다.',
+    weakness: '규칙 감각과 온기가 약할 때 밀어붙이는 쪽으로 갈 수 있습니다.',
   },
   V: {
     strength: '여러 역할을 고르게 쓰려는 균형이 보입니다.',
@@ -126,7 +128,7 @@ const LIFE_STRENGTH: Record<LifePositionKind, string> = {
   자타긅정: '나와 주변을 함께 괜찮다고 받아들이려는 마음이 깔려 있습니다.',
   자타부정: '',
   타인긍정: '남을 믿고 돕는 쪽으로 마음이 기울어 있습니다.',
-  자기긍정: '자기 기준과 자유를 지키려는 태도가 보입니다.',
+  자기긍정: '자기 원칙과 자유를 지키려는 태도가 보입니다.',
 };
 
 const LIFE_WEAKNESS: Record<LifePositionKind, string> = {
@@ -191,52 +193,78 @@ function collectPairRelationClauses(report: EgoOkReport, energy: EnergyProfile):
   const strengths: ScoredClause[] = [];
   const weaknesses: ScoredClause[] = [];
 
-  if (np >= cp + 2 && np >= 4) {
+  const parentGap = np - cp;
+  if (parentGap >= 2 && np >= 4) {
     pushClause(
       strengths,
       pairW * parentActive,
-      '따뜻함과 돌봄이 기준보다 앞서 관계를 부드럽게 만드는 흐름이 있습니다.',
+      '따뜻함과 돌봄이 원칙·책임보다 앞서 관계를 부드럽게 만드는 흐름이 있습니다.',
       energy,
     );
-  }
-  if (cp >= np + 2 && cp >= 4) {
+  } else if (parentGap === 1 && cp >= 4 && np >= 4) {
+    pushClause(
+      strengths,
+      pairW * parentActive * 0.95,
+      '따뜻한 돌봄이 원칙·책임보다 한 걸음 높아, 책임 쪽 말투도 잠깐 부드럽게 끌려 가기 쉽습니다.',
+      energy,
+    );
+  } else if (parentGap <= -2 && cp >= 4) {
     pushClause(
       weaknesses,
       pairW * parentActive,
-      '기준과 비판이 돌봄보다 앞서면 주변이 위축되기 쉽습니다.',
+      '원칙·책임과 비판이 돌봄보다 앞서면 주변이 위축되기 쉽습니다.',
       energy,
     );
-  }
-  if (Math.abs(cp - np) <= 1 && cp >= 4 && np >= 4) {
+  } else if (parentGap === -1 && cp >= 4 && np >= 4) {
+    pushClause(
+      weaknesses,
+      pairW * parentActive * 0.95,
+      '원칙·책임이 따뜻함보다 한 걸음 높아, 돌봄 쪽에도 단단한 말투가 잠깐 스며들기 쉽습니다.',
+      energy,
+    );
+  } else if (parentGap === 0 && cp >= 4 && np >= 4) {
     pushClause(
       strengths,
       pairW * parentActive * 0.9,
-      '기준과 따뜻함이 비슷한 높이로 맞물려 안정감을 줍니다.',
+      '원칙·책임과 따뜻함이 비슷한 높이로 맞물려, 서로를 잠깐씩 끌어당리며 안정감을 줍니다.',
       energy,
     );
   }
 
-  if (fc >= ac + 2 && fc >= 4) {
+  const childGap = fc - ac;
+  if (childGap >= 2 && fc >= 4) {
     pushClause(
       strengths,
       pairW * childActive,
       '표현과 즐거움이 맞춤보다 앞서 활력을 줍니다.',
       energy,
     );
-  }
-  if (ac >= fc + 2 && ac >= 4) {
+  } else if (childGap === 1 && fc >= 4 && ac >= 4) {
+    pushClause(
+      strengths,
+      pairW * childActive * 0.92,
+      '표현과 즐거움이 맞춤보다 한 걸음 높아, 맞추는 쪽도 잠깐 더 가볍게 움직이기 쉽습니다.',
+      energy,
+    );
+  } else if (childGap <= -2 && ac >= 4) {
     pushClause(
       weaknesses,
       pairW * childActive,
       '맞추기와 양보가 표현을 눌러 속마음이 쌓이기 쉽습니다.',
       energy,
     );
-  }
-  if (Math.abs(fc - ac) <= 1 && fc >= 4 && ac >= 4) {
+  } else if (childGap === -1 && fc >= 4 && ac >= 4) {
+    pushClause(
+      weaknesses,
+      pairW * childActive * 0.92,
+      '맞추기가 표현보다 한 걸음 앞서, 즐거움 쪽도 잠깐 눌려 보이기 쉽습니다.',
+      energy,
+    );
+  } else if (childGap === 0 && fc >= 4 && ac >= 4) {
     pushClause(
       strengths,
       pairW * childActive * 0.85,
-      '즐거움과 협조가 함께 있어 관계가 부드럽게 이어집니다.',
+      '즐거움과 협조가 비슷한 높이로 맞물려, 서로를 잠깐씩 끌어당리며 관계가 부드럽게 이어집니다.',
       energy,
     );
   }
@@ -304,6 +332,8 @@ function collectPolarityClauses(
 function cautionPlainFromPolarity(line: string): string {
   let t = (line.trim().split(/[.。]/)[0] ?? line).trim();
   t = t.replace(/부정\s*\d+%.*?입니다\.?/g, '');
+  t = t.replace(/희생형\s*NP\s*로/g, '돌봄만 앞세우는 태도로');
+  t = t.replace(/희생형\s*CP\s*로/g, '규칙만 앞세우는 태도로');
   t = sanitizeTraitOverviewPlainText(t);
   if (!t.endsWith('습니다') && !t.endsWith('요') && !t.endsWith('다')) {
     if (/면|으면/.test(t)) return t.endsWith('.') ? t : `${t}.`;
@@ -478,7 +508,7 @@ export function buildMultidimensionalPlainStrengths(
   const top = mergeTopClauses(candidates, 3);
   const fallback =
     energy.tier === 'veryHigh' ? VERY_HIGH_STRENGTH_FALLBACK : '관계와 일상에서 자신만의 균형을 찾으려는 면이 무난하게 보입니다.';
-  return sanitizeTraitOverviewPlainText(composeParagraph(top, fallback));
+  return applyEgoOkReportPlainWording(sanitizeTraitOverviewPlainText(composeParagraph(top, fallback)));
 }
 
 export function buildMultidimensionalPlainWeaknesses(
@@ -506,5 +536,5 @@ export function buildMultidimensionalPlainWeaknesses(
     energy.tier === 'veryHigh'
       ? VERY_HIGH_WEAKNESS_FALLBACK
       : '스트레스가 쌓이면 평소보다 경직되거나 마음이 닫히는 순간이 있을 수 있어, 숨 고르기와 표현을 챙기면 도움이 됩니다.';
-  return sanitizeTraitOverviewPlainText(composeParagraph(top, fallback));
+  return applyEgoOkReportPlainWording(sanitizeTraitOverviewPlainText(composeParagraph(top, fallback)));
 }

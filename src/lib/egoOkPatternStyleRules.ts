@@ -39,7 +39,7 @@ export const SINGLE_EGO_STYLE_TRAITS: Record<
   CP: {
     deficit: [
       { word: '느슨', polarity: 'caution', note: '규율·책임 에너지 부족' },
-      { word: '방임', polarity: 'caution', note: '기준이 약해 보이기 쉬움' },
+      { word: '방임', polarity: 'caution', note: '규칙 감각이 약해 보이기 쉬움' },
     ],
     normal: [
       { word: '책임', polarity: 'recommend', note: '권장 구간의 규범·원칙' },

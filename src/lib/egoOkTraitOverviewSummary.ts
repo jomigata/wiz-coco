@@ -784,7 +784,7 @@ function buildFinalStrengths(
     cpBit && npWarm
       ? `${cpBit}고, ${npWarm}하게 돌보는`
       : cpBit
-        ? `${cpBit}고 기준을 세우는`
+        ? `${cpBit}고 규칙과 약속을 지키는`
         : npWarm
           ? `${npWarm}하게 돌보는`
           : `${traitListToAdjectiveTail(pickPositiveKeywords(cp, np))}한`;

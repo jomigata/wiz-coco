@@ -80,7 +80,7 @@ const PLAIN_NAME: Record<EgoScaleId, string> = {
 
 const FOCUS: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   CP: {
-    low: '규칙과 책임을 스스로 세우기 어렵고, 기준이 흐려질 수 있습니다.',
+    low: '규칙과 책임을 스스로 세우기 어렵고, 규칙 감각이 흐려질 수 있습니다.',
     mid: '원칙과 책임을 지금 높이로 잘 쓰고 있습니다. 그대로 유지하면 됩니다.',
     high: '비판과 통제가 세져, 관계에서 상대가 위축되기 쉽습니다.',
   },

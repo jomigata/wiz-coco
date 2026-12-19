@@ -21,24 +21,24 @@ export function classifyOkLifePosition(uGap: number, iGap: number): { kind: Life
   if (uPos && iPos) {
     return {
       kind: '자타긍정',
-      summary: '이고그램 기준 타인 축(NP, CP)·자기 축(FC, AC) 모두 긍정 방향입니다.',
+      summary: '이고그램에서 타인 쪽(NP, CP)·자기 쪽(FC, AC) 모두 긍정 방향입니다.',
     };
   }
   if (!uPos && !iPos) {
     return {
       kind: '자타부정',
-      summary: '이고그램 기준 타인·자기 축 모두 부정 방향입니다.',
+      summary: '이고그램에서 타인·자기 축 모두 부정 방향입니다.',
     };
   }
   if (uPos && !iPos) {
     return {
       kind: '타인긍정',
-      summary: '이고그램 기준 타인 축은 긍정, 자기 축은 부정입니다.',
+      summary: '이고그램에서 타인 축은 긍정, 자기 축은 부정입니다.',
     };
   }
   return {
     kind: '자기긍정',
-    summary: '이고그램 기준 타인 축은 부정, 자기 축은 긍정입니다.',
+    summary: '이고그램에서 타인 축은 부정, 자기 축은 긍정입니다.',
   };
 }
 

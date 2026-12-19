@@ -109,4 +109,30 @@ describe('trait overview plain blend', () => {
     expect(blocks.weaknesses).not.toMatch(FORBIDDEN_IN_PLAIN);
     expect(blocks.strengths).not.toMatch(/이번 검사/);
   });
+
+  it('near-tie parent pair avoids 기준 and hints subtle influence', () => {
+    const egogram = [
+      mockScale('CP', 33, 18, 13),
+      mockScale('NP', 34, 20, 12),
+      mockScale('A', 29, 19, 14),
+      mockScale('FC', 23, 15, 12),
+      mockScale('AC', 29, 16, 15),
+    ];
+    const report = mockReport(egogram);
+    const scaleBlocks = egogram.map((s) => ({
+      id: s.id,
+      title: s.id,
+      trait: '',
+      strength: '',
+      caution: '',
+      narrative: { body: '' },
+      raw: s.raw,
+      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern: '' },
+    }));
+    const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
+    const merged = `${blocks.strengths} ${blocks.weaknesses}`;
+    expect(merged).not.toMatch(/기준/);
+    expect(merged).toMatch(/한 걸음|잠깐|비슷한 높이/);
+    expect(blocks.weaknesses).not.toMatch(/로 고정/);
+  });
 });

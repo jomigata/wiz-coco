@@ -15,6 +15,7 @@ import {
   type CounselTopic,
   type Plus243CounselBrief,
 } from '@/lib/egoOkPlus243CounselBrief';
+import { applyEgoOkReportPlainWording } from '@/lib/egoOkReportPlainWording';
 
 export type CounselPageTopic = {
   title: string;
@@ -78,10 +79,14 @@ function cpNpObservablePhenomenon(scales: CounselScaleRow[]): string {
   if ((left === 'high' && right === 'ok') || (left === 'ok' && right === 'high')) {
     const high = left === 'high' ? cp : np;
     const ok = left === 'high' ? np : cp;
-    return `대화·관계에서 ${high.id}(${high.stage}단계) 쪽 기준이나 강조가 먼저 들리고, ${ok.id}(${ok.stage}단계)의 돌봄·격려는 그다음에 따라 붙는 모습으로 보일 수 있습니다.`;
+    return applyEgoOkReportPlainWording(
+      `대화·관계에서 ${high.id}(${high.stage}단계) 쪽 원칙·책임이나 강조가 먼저 들리고, ${ok.id}(${ok.stage}단계)의 돌봄·격려는 그다음에 따라 붙는 모습으로 보일 수 있습니다.`,
+    );
   }
   if (left === 'high' && right === 'high') {
-    return `CP·NP가 모두 과잉 구간이라, 기준·지적과 돌봄·격려가 연달아 강하게 나오는 장면이 잦을 수 있습니다.`;
+    return applyEgoOkReportPlainWording(
+      `CP·NP가 모두 과잉 구간이라, 원칙·책임과 지적, 돌봄·격려가 연달아 강하게 나오는 장면이 잦을 수 있습니다.`,
+    );
   }
   if (left === 'low' && right === 'low') {
     return `CP·NP가 모두 낮아, 규칙을 세우거나 따뜻하게 챙기는 말이 잘 나오지 않고 위축되거나 밀리는 모습이 보일 수 있습니다.`;
@@ -281,7 +286,7 @@ function buildExtendedTopics(scales: CounselScaleRow[]): CounselPageTopic[] {
     isDeficitStage(fc.stage)
   ) {
     extra.push({
-      title: '기준·조율(CP·A)로 FC 키우기',
+      title: '규칙·조율(CP·A)로 FC 키우기',
       label: `CP ${cp.stage} · A ${a.stage} · FC ${fc.stage}`,
       extended: true,
       phenomenon: 'CP와 A가 권장 구간에서 안정적으로 작동해, 변화를 정리할 기반은 있습니다.',

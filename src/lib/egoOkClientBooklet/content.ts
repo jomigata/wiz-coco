@@ -83,8 +83,8 @@ function coach(id: BookletScaleId, raw: number): string {
   const level = bandWord(raw);
   const lines: Record<BookletScaleId, Record<'큼' | '보통' | '작음', string>> = {
     CP: {
-      큼: '기준이 선명합니다. 오늘은 지킬 규칙 하나만 남깁니다.',
-      보통: '필요할 때 기준이 나옵니다. 급할 때만 말이 날카로운지 봅니다.',
+      큼: '지킬 규칙이 분명합니다. 오늘은 지킬 약속 하나만 남깁니다.',
+      보통: '필요할 때 규칙 감각이 나옵니다. 급할 때만 말이 날카로운지 봅니다.',
       작음: '여유가 있습니다. 약속 하나는 시각까지 적습니다.',
     },
     NP: {

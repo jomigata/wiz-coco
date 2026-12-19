@@ -170,10 +170,10 @@ function findings(profile: ClientBookletProfile, rows: PrimaryEgoRow[]): Primary
 
   const parentDynamic =
     cp.raw - np.raw >= 8
-      ? 'CP가 NP보다 분명히 높아 통제·기준이 돌봄보다 앞섭니다. 비판이 보호를 대체하는 부모 자아 역동입니다.'
+      ? 'CP가 NP보다 분명히 높아 통제·규칙이 돌봄보다 앞섭니다. 비판이 보호를 대체하는 부모 자아 역동입니다.'
       : np.raw - cp.raw >= 8
-        ? 'NP가 CP보다 분명히 높아 돌봄이 기준보다 앞섭니다. 선 긋기보다 수용이 먼저 나오는 부모 자아 역동입니다.'
-        : 'CP와 NP 차이가 크지 않아 부모 자아 안에서 기준과 돌봄이 함께 있습니다.';
+        ? 'NP가 CP보다 분명히 높아 돌봄이 원칙·책임보다 앞섭니다. 선 긋기보다 수용이 먼저 나오는 부모 자아 역동입니다.'
+        : 'CP와 NP 차이가 크지 않아 부모 자아 안에서 원칙·책임과 돌봄이 함께 있습니다.';
 
   return [
     {
