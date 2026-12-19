@@ -605,21 +605,19 @@ function EgogramLinkageRecommendedOrder({
   );
 }
 
-function LinkagePeerPairTitle({
-  selfId,
+/** 연계 상세 카드 제목 — 탭 자아(self) 생략, 순서 번호 + 상대 자아만 */
+function LinkagePeerFocusTitle({
   peerId,
+  orderMarker,
   compact = false,
 }: {
-  selfId: EgoScaleId;
   peerId: EgoScaleId;
+  orderMarker?: string;
   compact?: boolean;
 }) {
   return (
-    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0 leading-snug">
-      <span className={`${SCALE_SIDE_CARD_LABEL} text-slate-400`}>{selfId}</span>
-      <span className="text-[11px] text-slate-500" aria-hidden>
-        ↔
-      </span>
+    <p className="flex flex-wrap items-baseline gap-x-1 gap-y-0 leading-snug">
+      {orderMarker ? <span className="text-amber-300/95">{orderMarker}</span> : null}
       <span
         className={compact ? 'text-sm font-bold tracking-wide' : 'text-sm font-bold tracking-wide sm:text-base'}
         style={{ color: LINKAGE_PEER_SCALE_COLOR[peerId] }}
@@ -641,33 +639,46 @@ function EgogramLinkageCounselList({
   recommendedOrder: EgogramLinkageCounselOrderStep[];
   compact?: boolean;
 }) {
+  const orderIndexByPeer = new Map(recommendedOrder.map((step, index) => [step.peerId, index]));
+  const sortedItems = [...items].sort((a, b) => {
+    const ia = orderIndexByPeer.get(a.peerId) ?? 99;
+    const ib = orderIndexByPeer.get(b.peerId) ?? 99;
+    if (ia !== ib) return ia - ib;
+    return a.peerId.localeCompare(b.peerId);
+  });
+
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
-      {items.map((item) => (
-        <div
-          key={item.peerId}
-          className={
-            compact
-              ? 'rounded-lg border border-white/10 bg-black/20 px-2.5 py-2'
-              : 'rounded-lg border border-white/10 bg-black/20 px-3 py-2.5'
-          }
-        >
-          <LinkagePeerPairTitle compact={compact} selfId={selfId} peerId={item.peerId} />
-          <ScaleNoteLine compact={compact}>
-            <span>
-              <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
-              <RichEgogramText text={item.impact} />
-            </span>
-          </ScaleNoteLine>
-          <ScaleNoteLine compact={compact}>
-            <span>
-              <span className={`${SCALE_SIDE_CARD_LABEL} text-amber-200/90`}>조언 </span>
-              <RichEgogramText text={item.counsel} />
-            </span>
-          </ScaleNoteLine>
-        </div>
-      ))}
       <EgogramLinkageRecommendedOrder compact={compact} selfId={selfId} steps={recommendedOrder} />
+      {sortedItems.map((item) => {
+        const orderIndex = orderIndexByPeer.get(item.peerId);
+        const orderMarker =
+          orderIndex != null ? linkageCounselOrderMarker(orderIndex) : undefined;
+        return (
+          <div
+            key={item.peerId}
+            className={
+              compact
+                ? 'rounded-lg border border-white/10 bg-black/20 px-2.5 py-2'
+                : 'rounded-lg border border-white/10 bg-black/20 px-3 py-2.5'
+            }
+          >
+            <LinkagePeerFocusTitle compact={compact} orderMarker={orderMarker} peerId={item.peerId} />
+            <ScaleNoteLine compact={compact}>
+              <span>
+                <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
+                <RichEgogramText text={item.impact} />
+              </span>
+            </ScaleNoteLine>
+            <ScaleNoteLine compact={compact}>
+              <span>
+                <span className={`${SCALE_SIDE_CARD_LABEL} text-amber-200/90`}>조언 </span>
+                <RichEgogramText text={item.counsel} />
+              </span>
+            </ScaleNoteLine>
+          </div>
+        );
+      })}
     </div>
   );
 }
