@@ -80,6 +80,8 @@ describe('trait overview plain blend', () => {
     const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
     expect(blocks.strengths).toMatch(/에너지가 매우 낮아|낮아 일상에서/);
     expect(blocks.weaknesses).toMatch(/영향이 작아|에너지가 낮을 때/);
+    expect(blocks.weaknesses).toMatch(/사람과 자신을 바라보는 마음가짐/);
+    expect(blocks.weaknesses).not.toMatch(/쪽 성향/);
     expect(blocks.strengths).not.toMatch(/을 쓰려는|하는 려는|·\s*려는/);
   });
 
