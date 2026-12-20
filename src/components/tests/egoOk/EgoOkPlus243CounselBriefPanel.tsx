@@ -287,20 +287,17 @@ function ChartHeroSummaryColumn({
           <Plus243KeyText text={patternCard.situation} />
         </p>
         {patternCard.formDetailLines?.length ? (
-          <ul
-            className={`space-y-1 border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
+          <div
+            className={`space-y-1.5 border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
               compact ? BRIEF_COMPACT_BODY : 'text-sm leading-snug sm:text-[15px] sm:leading-relaxed'
             }`}
           >
             {patternCard.formDetailLines.map((line) => (
-              <li key={line} className="flex gap-2">
-                <span aria-hidden className="mt-[0.45rem] h-1 w-1 shrink-0 rounded-full bg-sky-300/80" />
-                <span>
-                  <Plus243KeyText text={line} />
-                </span>
-              </li>
+              <p key={line}>
+                <Plus243KeyText text={line} />
+              </p>
             ))}
-          </ul>
+          </div>
         ) : null}
         <p
           className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${compact ? BRIEF_COMPACT_BODY : ''}`}

@@ -17,7 +17,7 @@ describe('egoOkPatternWording', () => {
     expect(formatPattern44DisplayName('자폐증형 / (FC결핍형)')).toBe('FC 결핍형');
   });
 
-  it('builds form detail bullets without scores or codes', () => {
+  it('builds form detail prose (1–3 sentences) without scores or codes', () => {
     const sample = {
       label: 'CP',
       max: 50,
@@ -37,8 +37,11 @@ describe('egoOkPatternWording', () => {
     })) as EgoOkScaleScore[];
     const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: 'FC 결핍형' });
     expect(lines.length).toBeGreaterThan(0);
+    expect(lines.length).toBeLessThanOrEqual(3);
     const joined = lines.join(' ');
     expect(joined).not.toMatch(/[0-9%]/);
+    expect(joined).not.toMatch(/주력:|강점:|주의:/);
     expect(joined).toMatch(/감정·표현/);
+    expect(lines[0]).toMatch(/입니다\.?$/);
   });
 });
