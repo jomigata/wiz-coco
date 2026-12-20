@@ -14,7 +14,7 @@ function counselorEvidenceBlocks(blocks: ValidityScaleEvidenceBlock[]): Validity
 function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-[10px] font-semibold tracking-wide text-slate-400 sm:text-[11px]">{title}</p>
+      <p className="mb-1.5 text-xs font-semibold tracking-wide text-slate-400 sm:text-sm">{title}</p>
       {children}
     </div>
   );
@@ -33,7 +33,7 @@ export function EgoOkValidityCounselorInlineDetail({
       id={`validity-detail-${row.id}`}
       className="scroll-mt-24 rounded-lg border border-sky-400/35 bg-sky-950/25 px-2.5 py-2.5 ring-1 ring-sky-400/20 sm:px-3 sm:py-3"
     >
-      <p className="mb-2 text-[10px] leading-snug text-slate-400 sm:text-[11px]">
+      <p className="mb-2 text-xs leading-snug text-slate-400 sm:text-sm">
         <span className="font-semibold text-sky-200/90">{detail.fullLabel}</span>
         <span className="text-slate-500"> · </span>
         {detail.scoringDetailLine}
@@ -43,10 +43,10 @@ export function EgoOkValidityCounselorInlineDetail({
         <div className="space-y-2">
           {counselorEvidenceBlocks(row.evidence).map((block) => (
             <div key={block.heading} className="rounded-lg bg-white/[0.04] px-2.5 py-2 ring-1 ring-white/10">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:text-xs">
                 {block.heading}
               </p>
-              <p className="text-[11px] leading-relaxed sm:text-xs">
+              <p className="text-xs leading-relaxed sm:text-sm">
                 <EgoOkValidityEvidenceParts parts={block.parts} />
               </p>
             </div>
@@ -59,20 +59,20 @@ export function EgoOkValidityCounselorInlineDetail({
               {detail.itemRows.map((item) => (
                 <li key={item.no} className="space-y-1 px-2.5 py-2">
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                    <span className="text-[10px] font-bold text-sky-200">문항 {item.no}</span>
+                    <span className="text-xs font-bold text-sky-200 sm:text-[13px]">문항 {item.no}</span>
                     {item.answerChoiceLabel != null ? (
                       <>
-                        <span className="text-[10px] font-semibold tabular-nums text-white">
+                        <span className="text-xs font-semibold tabular-nums text-white sm:text-[13px]">
                           선택 {item.answerChoiceLabel}
                         </span>
-                        <span className="text-[10px] text-slate-500" aria-hidden>
+                        <span className="text-xs text-slate-500" aria-hidden>
                           ·
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-xs text-slate-400 sm:text-[13px]">
                           기준 <span className="text-slate-300">{item.criterionRule}</span>
                         </span>
                         <span
-                          className={`rounded px-1.5 py-px text-[9px] font-bold ring-1 ${
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ring-1 sm:text-[11px] ${
                             item.withinCriterion
                               ? 'bg-emerald-500/15 text-emerald-200 ring-emerald-400/35'
                               : 'bg-amber-500/20 text-amber-100 ring-amber-400/35'
@@ -82,10 +82,10 @@ export function EgoOkValidityCounselorInlineDetail({
                         </span>
                       </>
                     ) : (
-                      <span className="text-[10px] text-slate-500">응답 기록 없음</span>
+                      <span className="text-xs text-slate-500 sm:text-[13px]">응답 기록 없음</span>
                     )}
                   </div>
-                  <p className="text-[11px] leading-snug text-slate-200">{item.text}</p>
+                  <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">{item.text}</p>
                 </li>
               ))}
             </ul>
@@ -100,8 +100,8 @@ export function EgoOkValidityCounselorInlineDetail({
                   key={`${pair.a}-${pair.b}`}
                   className="rounded-lg border border-white/10 bg-black/15 px-2.5 py-2"
                 >
-                  <p className="text-[10px] font-semibold text-violet-200">{pair.theme}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px]">
+                  <p className="text-xs font-semibold text-violet-200 sm:text-sm">{pair.theme}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-[13px]">
                       {pair.answerA != null && pair.answerB != null ? (
                         <>
                           <span className="tabular-nums text-slate-300">
@@ -118,7 +118,7 @@ export function EgoOkValidityCounselorInlineDetail({
                         기준 <span className="text-slate-300">양쪽 모두 4점 이상이면 불일치</span>
                       </span>
                       <span
-                        className={`rounded px-1 py-px text-[9px] font-bold ring-1 ${
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ring-1 sm:text-[11px] ${
                           pair.mismatch
                             ? 'bg-amber-500/20 text-amber-100 ring-amber-400/35'
                             : 'bg-emerald-500/15 text-emerald-200 ring-emerald-400/35'
@@ -127,10 +127,10 @@ export function EgoOkValidityCounselorInlineDetail({
                         {pair.mismatch ? '불일치' : '일치'}
                       </span>
                     </div>
-                  <p className="mt-1 text-[10px] leading-snug text-slate-300">
+                  <p className="mt-1 text-xs leading-snug text-slate-300 sm:text-sm sm:leading-relaxed">
                     <span className="text-slate-500">{pair.a}.</span> {pair.aText}
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-snug text-slate-300">
+                  <p className="mt-0.5 text-xs leading-snug text-slate-300 sm:text-sm sm:leading-relaxed">
                     <span className="text-slate-500">{pair.b}.</span> {pair.bText}
                   </p>
                 </li>
