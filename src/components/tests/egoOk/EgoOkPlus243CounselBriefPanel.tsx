@@ -319,12 +319,12 @@ function counselTopicHeadline(title: string): string {
   );
 }
 
-function CounselPointToggleLabel() {
+function CounselPointSectionToggle({ open }: { open: boolean }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200">
       상담포인트
       <span className="text-[10px] leading-none text-indigo-300/90" aria-hidden>
-        ▼
+        {open ? '▲' : '▼'}
       </span>
     </span>
   );
@@ -341,21 +341,13 @@ function CounselPointLeadBadge() {
 function TopicCard({
   topic,
   index,
-  topicKey,
-  expanded,
-  onHoverTopic,
-  onHoverTopicEnd,
-  onClickTopic,
+  showAllCounsel,
   priority: priorityOverride,
   compact = false,
 }: {
   topic: CounselTopic;
   index: number;
-  topicKey: string;
-  expanded: boolean;
-  onHoverTopic: (key: string) => void;
-  onHoverTopicEnd: () => void;
-  onClickTopic: (key: string) => void;
+  showAllCounsel: boolean;
   priority?: boolean;
   compact?: boolean;
 }) {
@@ -363,49 +355,32 @@ function TopicCard({
   const badgeTone = priority ? 'priority' : 'neutral';
   const rowClass = priority ? 'bg-rose-950/15' : '';
   const hasCounsel = Boolean(topic.counsel?.trim());
+  const expanded = showAllCounsel && hasCounsel;
   const headline = counselTopicHeadline(topic.title);
   const evidenceLine = topic.evidence?.trim() ?? '';
 
   return (
     <li
-      className={`border-t border-white/10 first:border-t-0 ${rowClass} ${
-        hasCounsel ? 'cursor-pointer hover:bg-white/[0.04]' : ''
-      } ${expanded ? 'bg-white/[0.06]' : ''}`}
-      onMouseEnter={() => hasCounsel && onHoverTopic(topicKey)}
-      onMouseLeave={() => hasCounsel && onHoverTopicEnd()}
-      onClick={() => hasCounsel && onClickTopic(topicKey)}
-      onKeyDown={(event) => {
-        if (!hasCounsel) return;
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onClickTopic(topicKey);
-        }
-      }}
-      role={hasCounsel ? 'button' : undefined}
-      tabIndex={hasCounsel ? 0 : undefined}
-      aria-expanded={hasCounsel ? expanded : undefined}
+      className={`border-t border-white/10 first:border-t-0 ${rowClass} ${expanded ? 'bg-white/[0.06]' : ''}`}
     >
       <div
         className={`flex items-start ${compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'}`}
       >
         <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
         <div className="min-w-0 flex-1">
-          <div className={`flex items-start justify-between gap-2 ${compact ? 'gap-1.5' : ''}`}>
-            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span
+              className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}
+            >
+              <Plus243CounselTopicText variant="title" text={headline} />
+            </span>
+            {topic.label ? (
               <span
-                className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}
+                className={`font-medium tracking-wide text-violet-300/90 ${compact ? 'text-xs leading-snug' : 'text-xs sm:text-sm'}`}
               >
-                <Plus243CounselTopicText variant="title" text={headline} />
+                <Plus243CounselTopicText variant="label" text={topic.label} />
               </span>
-              {topic.label ? (
-                <span
-                  className={`font-medium tracking-wide text-violet-300/90 ${compact ? 'text-xs leading-snug' : 'text-xs sm:text-sm'}`}
-                >
-                  <Plus243CounselTopicText variant="label" text={topic.label} />
-                </span>
-              ) : null}
-            </div>
-            {hasCounsel && !expanded ? <CounselPointToggleLabel /> : null}
+            ) : null}
           </div>
           {evidenceLine ? (
             <p
@@ -452,22 +427,9 @@ export default function EgoOkPlus243CounselBriefPanel({
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
-  const [pinnedTopicKey, setPinnedTopicKey] = useState<string | null>(null);
-  const [hoverTopicKey, setHoverTopicKey] = useState<string | null>(null);
-  const expandedTopicKey = hoverTopicKey ?? pinnedTopicKey;
-
-  const handleTopicHover = (key: string) => {
-    setHoverTopicKey(key);
-  };
-
-  const handleTopicHoverEnd = () => {
-    setHoverTopicKey(null);
-  };
-
-  const handleTopicClick = (key: string) => {
-    setPinnedTopicKey((prev) => (prev === key ? null : key));
-    setHoverTopicKey(null);
-  };
+  const [allCounselExpanded, setAllCounselExpanded] = useState(false);
+  const allTopics = [...brief.topics, ...polarityTopics];
+  const hasAnyCounselTopic = allTopics.some((topic) => topic.counsel?.trim());
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
@@ -486,45 +448,46 @@ export default function EgoOkPlus243CounselBriefPanel({
         compact={compact}
         tone="sky"
         className={compact ? '!p-2.5' : undefined}
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
+        title={
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>
+            {hasAnyCounselTopic ? (
+              <button
+                type="button"
+                className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+                aria-expanded={allCounselExpanded}
+                aria-label={allCounselExpanded ? '모든 상담 포인트 닫기' : '모든 상담 포인트 열기'}
+                onClick={() => setAllCounselExpanded((open) => !open)}
+              >
+                <CounselPointSectionToggle open={allCounselExpanded} />
+              </button>
+            ) : null}
+          </div>
+        }
       >
         <p className={`${compact ? 'mb-2' : 'mb-3'} ${BRIEF_TOPIC_INTRO}`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-          {brief.topics.map((topic, index) => {
-            const topicKey = `stage-${topic.title}-${topic.label}`;
-            return (
-              <TopicCard
-                key={topicKey}
-                topicKey={topicKey}
-                topic={topic}
-                index={index}
-                expanded={expandedTopicKey === topicKey}
-                onHoverTopic={handleTopicHover}
-                onHoverTopicEnd={handleTopicHoverEnd}
-                onClickTopic={handleTopicClick}
-                compact={compact}
-              />
-            );
-          })}
-          {polarityTopics.map((topic, index) => {
-            const topicKey = `polarity-${topic.label}-${topic.title}`;
-            return (
-              <TopicCard
-                key={topicKey}
-                topicKey={topicKey}
-                topic={topic}
-                index={brief.topics.length + index}
-                expanded={expandedTopicKey === topicKey}
-                onHoverTopic={handleTopicHover}
-                onHoverTopicEnd={handleTopicHoverEnd}
-                onClickTopic={handleTopicClick}
-                priority={topic.priority}
-                compact={compact}
-              />
-            );
-          })}
+          {brief.topics.map((topic, index) => (
+            <TopicCard
+              key={`stage-${topic.title}-${topic.label}`}
+              topic={topic}
+              index={index}
+              showAllCounsel={allCounselExpanded}
+              compact={compact}
+            />
+          ))}
+          {polarityTopics.map((topic, index) => (
+            <TopicCard
+              key={`polarity-${topic.label}-${topic.title}`}
+              topic={topic}
+              index={brief.topics.length + index}
+              showAllCounsel={allCounselExpanded}
+              priority={topic.priority}
+              compact={compact}
+            />
+          ))}
         </ol>
       </ReportInsightBlock>
 
