@@ -6,8 +6,8 @@ import {
   rawScoreToPlus243Tier,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
-import { buildPatternFormDetailLines } from '@/lib/egoOkPatternFormDetail';
-import { buildPatternFormTypeOpening, buildPatternStyleOpening } from '@/lib/egoOkPatternStyleLead';
+import { matchBestPattern44, pattern44FormTraitSentence } from '@/lib/egoOkPattern44Match';
+import { buildPatternStyleTraitOpening, resolvePatternFormDisplayName } from '@/lib/egoOkPatternStyleLead';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 import { buildEgogramPairInfluence, EGO_PATTERN_TRAIT_LABEL } from '@/lib/egoOkCbaInteraction';
 
@@ -401,13 +401,23 @@ function buildTopics(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counse
   return topics;
 }
 
+export type CounselBriefFormReference = {
+  heading: string;
+  lines: string[];
+};
+
 export type CounselBriefPatternCard = {
-  /** 패턴·상황 (주력/취약 자아·단계는 별도 카드) */
+  /** A — 검사 윤곽 (주력·낮은 쪽 + 단계·구간) */
   situation: string;
   counselFocus: string;
-  /** 44형 한줄 아래 — 형태 특징 + 에너지·관계가 다를 때 보조 설명 */
-  formDetailLines?: string[];
+  /** B — 243+ 성격 한 줄 + 실측 FOCUS (과잉·부족 우선) */
+  profileTraitLines?: string[];
+  /** 접힌 교재 44형 참고 (실측과 어긋날 수 있음) */
+  formReference?: CounselBriefFormReference;
 };
+
+/** @deprecated profileTraitLines 사용 */
+export type CounselBriefPatternCardLegacy = CounselBriefPatternCard & { formDetailLines?: string[] };
 
 export type CounselEnergyScaleGroups = {
   peaks: CounselScaleRow[];
@@ -436,111 +446,191 @@ function highLowScaleGroups(scales: CounselScaleRow[]): {
   return { highs, lows, allSameStage };
 }
 
-/** 44형이면 형태 한 줄만, 아니면 기존처럼 상황 문구를 이어 붙임 */
-function counselBriefSituationLine(
-  egogram: readonly EgoOkScaleScore[],
-  scales: readonly CounselScaleRow[],
-  basicPattern: string,
-  suffix: string,
-): string {
-  const formLine = buildPatternFormTypeOpening(egogram, basicPattern);
-  if (formLine) return formLine;
-  const lead = buildPatternStyleOpening(egogram, scales, basicPattern);
-  return suffix ? `${lead} ${suffix}` : lead;
+function actionSortKey(action: CounselBriefAction): number {
+  const order: CounselBriefAction[] = ['raise-urgent', 'lower-urgent', 'raise', 'lower', 'hold'];
+  return order.indexOf(action);
 }
 
-/** 그래프 우측 상단 카드 — 패턴·상담 방향만 (주력/취약 수치 제외) */
+function outlineScaleChunk(rows: CounselScaleRow[]): string {
+  if (!rows.length) return '—';
+  const stage = rows[0]!.stage;
+  const band = rows[0]!.bandLabel;
+  const bandSuffix = band === '권장' ? '권장' : band;
+  const label =
+    rows.length > 1
+      ? rows.map((row) => PLAIN_NAME[row.id]).join('·')
+      : PLAIN_NAME[rows[0]!.id];
+  const tie = rows.length > 1 ? '·동일 높이' : '';
+  return `${label}(${stage}단계·${bandSuffix}${tie})`;
+}
+
+/** 상담 카드 첫 줄 — 실측 주력·낮은 쪽 윤곽 */
+export function counselBriefProfileOutlineLine(scales: CounselScaleRow[]): string {
+  const groups = counselEnergyExtremeScaleGroups(scales);
+  if (groups.flatStage != null) {
+    const stage = groups.flatStage;
+    const band = scales[0]?.bandLabel ?? '권장';
+    const bandSuffix = band === '권장' ? '권장' : band;
+    const allExcess = scales.every((row) => isExcessStage(row.stage));
+    const allDeficit = scales.every((row) => isDeficitStage(row.stage));
+    if (allExcess) {
+      return `다섯 자아가 모두 ${stage}단계(${bandSuffix})로 같은 높이의 과잉입니다.`;
+    }
+    if (allDeficit) {
+      return `다섯 자아가 모두 ${stage}단계(${bandSuffix})로 같은 높이의 부족입니다.`;
+    }
+    return `다섯 자아가 모두 ${stage}단계(${bandSuffix})로 높낮이 차가 없습니다.`;
+  }
+  const lowLabel = counselRelativeLowEnergyLabel(groups.weaks).lineLabel;
+  return `주력은 ${outlineScaleChunk(groups.peaks)}이고, ${lowLabel}은 ${outlineScaleChunk(groups.weaks)}입니다.`;
+}
+
+/** 상담 카드 본문 — B 혼합 (스타일 한 줄 + FOCUS) */
+export function counselBriefProfileTraitLines(
+  scales: CounselScaleRow[],
+  egogram: readonly EgoOkScaleScore[],
+  basicPattern: string,
+): string[] {
+  const lines: string[] = [];
+  const styleLine = buildPatternStyleTraitOpening(egogram, scales, basicPattern);
+  if (styleLine.trim()) lines.push(styleLine);
+
+  const allUrgent = scales.every((row) => row.action === 'raise-urgent');
+  const allDeficit = scales.every((row) => row.action === 'raise-urgent' || row.action === 'raise');
+  const allOk = scales.every((row) => row.action === 'hold');
+
+  if (allUrgent) {
+    lines.push('다섯 자아가 모두 매우 낮아, 높낮이 비교보다 한 단계씩 키우는 실천부터 정하는 상담이 맞습니다.');
+    return lines.slice(0, 3);
+  }
+  if (allDeficit) {
+    lines.push('다섯 자아가 권장보다 낮아, 과잉으로 보지 않고 부족한 축부터 한 단계씩 키우는 상담이 맞습니다.');
+    return lines.slice(0, 3);
+  }
+  if (allOk) {
+    lines.push('다섯 자아가 권장 구간 안에 있어, 급한 조정보다 유지와 한 단계 미세 조정이 맞습니다.');
+    return lines.slice(0, 3);
+  }
+
+  const actionable = scales
+    .filter((row) => row.action !== 'hold')
+    .sort((a, b) => actionSortKey(a.action) - actionSortKey(b.action));
+
+  for (const row of actionable.slice(0, styleLine.trim() ? 2 : 3)) {
+    lines.push(`${PLAIN_NAME[row.id]} — ${row.focus}`);
+  }
+
+  return lines.slice(0, 3);
+}
+
+/** 접힌 「교재 형태 참고」 — 44형 narrative는 여기만 */
+export function counselBriefFormReference(
+  egogram: readonly EgoOkScaleScore[],
+  basicPattern: string,
+): CounselBriefFormReference | null {
+  const formName = resolvePatternFormDisplayName(egogram, basicPattern).trim();
+  if (!formName) return null;
+
+  const match = matchBestPattern44(egogram);
+  const confident = match.confident && match.name.length > 0;
+  const heading = confident
+    ? `교재 형태 참고 · ${formName}`
+    : `유사 형태 참고 · ${formName}`;
+
+  const lines: string[] = [];
+  lines.push(
+    confident
+      ? '교재 44형 중 이 검사 그래프와 가장 가까운 형태 이름입니다. 아래는 전형 설명이며, 실측과 다를 수 있습니다.'
+      : '실측과 완전히 맞지 않을 수 있는 참고용 형태 이름입니다. 전형 설명만 참고하세요.',
+  );
+  const trait = pattern44FormTraitSentence(formName);
+  if (trait) lines.push(trait);
+
+  return { heading, lines };
+}
+
+function attachProfileBrief(
+  scales: CounselScaleRow[],
+  egogram: readonly EgoOkScaleScore[],
+  basicPattern: string,
+  counselFocus: string,
+): CounselBriefPatternCard {
+  const profileTraitLines = counselBriefProfileTraitLines(scales, egogram, basicPattern);
+  return {
+    situation: counselBriefProfileOutlineLine(scales),
+    counselFocus,
+    profileTraitLines: profileTraitLines.length ? profileTraitLines : undefined,
+    formReference: counselBriefFormReference(egogram, basicPattern) ?? undefined,
+  };
+}
+
+/** 그래프 우측 상단 카드 — 검사 윤곽·실측 특성·상담 방향 (주력/취약 수치는 하단 카드) */
 export function counselBriefPatternCard(
   scales: CounselScaleRow[],
   egogram: readonly EgoOkScaleScore[],
   basicPattern = '',
 ): CounselBriefPatternCard {
-  const formDetailLines = buildPatternFormDetailLines({
-    egogram,
-    basicPattern,
-  });
-  const attachDetails = (card: Omit<CounselBriefPatternCard, 'formDetailLines'>): CounselBriefPatternCard => ({
-    ...card,
-    formDetailLines: formDetailLines.length ? formDetailLines : undefined,
-  });
   const { allSameStage } = highLowScaleGroups(scales);
   const allUrgent = scales.every((row) => row.action === 'raise-urgent');
   const allDeficit = scales.every((row) => row.action === 'raise-urgent' || row.action === 'raise');
   const allOk = scales.every((row) => row.action === 'hold');
 
   if (allUrgent) {
-    return attachDetails({
-      situation: counselBriefSituationLine(
-        egogram,
-        scales,
-        basicPattern,
-        '다섯 자아가 모두 1~2단계로 매우 낮습니다.',
-      ),
-      counselFocus: '상담에서는 높낮이 비교보다 「한 단계씩 키우기」를 먼저 다룹니다.',
-    });
+    return attachProfileBrief(
+      scales,
+      egogram,
+      basicPattern,
+      '상담에서는 높낮이 비교보다 「한 단계씩 키우기」를 먼저 다룹니다.',
+    );
   }
   if (allDeficit) {
-    return attachDetails({
-      situation: counselBriefSituationLine(
-        egogram,
-        scales,
-        basicPattern,
-        '다섯 자아가 모두 권장보다 낮습니다.',
-      ),
-      counselFocus: '「과잉」으로 보지 않고 부족한 쪽부터 한 단계씩 키우는 상담이 맞습니다.',
-    });
+    return attachProfileBrief(
+      scales,
+      egogram,
+      basicPattern,
+      '「과잉」으로 보지 않고 부족한 쪽부터 한 단계씩 키우는 상담이 맞습니다.',
+    );
   }
   if (allOk) {
-    return attachDetails({
-      situation: counselBriefSituationLine(
-        egogram,
-        scales,
-        basicPattern,
-        '다섯 자아가 권장(4~6단계) 안에 있습니다.',
-      ),
-      counselFocus: '급히 바꾸기보다 잘 쓰는 특성을 유지하고, 원하는 부분만 한 단계 안에서 맞춥니다.',
-    });
+    return attachProfileBrief(
+      scales,
+      egogram,
+      basicPattern,
+      '급히 바꾸기보다 잘 쓰는 특성을 유지하고, 원하는 부분만 한 단계 안에서 맞춥니다.',
+    );
   }
   if (allSameStage) {
-    const stage = scales[0]!.stage;
     const allExcess = scales.every((row) => isExcessStage(row.stage));
     const allDeficitOnly = scales.every((row) => isDeficitStage(row.stage));
     if (allExcess) {
-      return attachDetails({
-        situation: counselBriefSituationLine(
-          egogram,
-          scales,
-          basicPattern,
-          `다섯 자아가 모두 ${stage}단계로 같은 높이의 과잉입니다.`,
-        ),
-        counselFocus: '높은 쪽·낮은 쪽을 나누기 어렵고, 과한 축을 한 단계씩 내리는 주제를 우선합니다.',
-      });
+      return attachProfileBrief(
+        scales,
+        egogram,
+        basicPattern,
+        '높은 쪽·낮은 쪽을 나누기 어렵고, 과한 축을 한 단계씩 내리는 주제를 우선합니다.',
+      );
     }
     if (allDeficitOnly) {
-      return attachDetails({
-        situation: counselBriefSituationLine(
-          egogram,
-          scales,
-          basicPattern,
-          `다섯 자아가 모두 ${stage}단계로 같은 높이의 부족입니다.`,
-        ),
-        counselFocus: '주력·취약 비교보다, 키울 축을 하나 골라 한 단계만 올리는 실천을 먼저 정합니다.',
-      });
-    }
-    return attachDetails({
-      situation: counselBriefSituationLine(
-        egogram,
+      return attachProfileBrief(
         scales,
+        egogram,
         basicPattern,
-        `다섯 자아가 모두 ${stage}단계로 높낮이 차가 없습니다.`,
-      ),
-      counselFocus: '급히 바꾸기보다, 맞추고 싶은 특성 하나만 한 단계 안에서 조정합니다.',
-    });
+        '주력·취약 비교보다, 키울 축을 하나 골라 한 단계만 올리는 실천을 먼저 정합니다.',
+      );
+    }
+    return attachProfileBrief(
+      scales,
+      egogram,
+      basicPattern,
+      '급히 바꾸기보다, 맞추고 싶은 특성 하나만 한 단계 안에서 조정합니다.',
+    );
   }
-  return attachDetails({
-    situation: counselBriefSituationLine(egogram, scales, basicPattern, ''),
-    counselFocus: '약한 쪽을 키우거나 과한 쪽을 한 단계만 낮추는 주제를 우선으로 다룹니다.',
-  });
+  return attachProfileBrief(
+    scales,
+    egogram,
+    basicPattern,
+    '약한 쪽을 키우거나 과한 쪽을 한 단계만 낮추는 주제를 우선으로 다룹니다.',
+  );
 }
 
 /**
@@ -625,25 +715,23 @@ function summaryWhenAllStagesEqual(
   egogram: readonly EgoOkScaleScore[],
   basicPattern: string,
 ): string {
-  const lead = buildPatternStyleOpening(egogram, scales, basicPattern);
+  const traitLead = buildPatternStyleTraitOpening(egogram, scales, basicPattern);
   const stage = scales[0]!.stage;
   const allExcess = scales.every((row) => isExcessStage(row.stage));
   const allDeficit = scales.every((row) => isDeficitStage(row.stage));
+  const outline = counselBriefProfileOutlineLine(scales);
   if (allExcess) {
     return (
-      `${lead} 다섯 자아가 모두 ${stage}단계로 같은 높이의 과잉입니다. ` +
-      `높은 쪽·낮은 쪽을 나누기 어렵고, 상담에서는 과한 축을 한 단계씩 내리는 주제를 우선합니다.`
+      `${outline} ${traitLead} 높은 쪽·낮은 쪽을 나누기 어렵고, 상담에서는 과한 축을 한 단계씩 내리는 주제를 우선합니다.`
     );
   }
   if (allDeficit) {
     return (
-      `${lead} 다섯 자아가 모두 ${stage}단계로 같은 높이의 부족입니다. ` +
-      `주력·취약 비교보다, 키울 축을 하나 골라 한 단계만 올리는 실천을 먼저 정합니다.`
+      `${outline} ${traitLead} 주력·취약 비교보다, 키울 축을 하나 골라 한 단계만 올리는 실천을 먼저 정합니다.`
     );
   }
   return (
-    `${lead} 다섯 자아가 모두 ${stage}단계로 높낮이 차가 없습니다. ` +
-    `상담에서는 급히 바꾸기보다, 내담자가 맞추고 싶은 특성 하나만 한 단계 안에서 조정합니다.`
+    `${outline} ${traitLead} 상담에서는 급히 바꾸기보다, 내담자가 맞추고 싶은 특성 하나만 한 단계 안에서 조정합니다.`
   );
 }
 
@@ -662,7 +750,8 @@ function buildSummary(
     if (row.stage === acc[0]!.stage) acc.push(row);
     return acc;
   }, []);
-  const lead = buildPatternStyleOpening(egogram, scales, basicPattern);
+  const outline = counselBriefProfileOutlineLine(scales);
+  const traitLead = buildPatternStyleTraitOpening(egogram, scales, basicPattern);
   const highText = highs.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
   const lowText = lows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
   const allUrgent = scales.every((row) => row.action === 'raise-urgent');
@@ -670,13 +759,13 @@ function buildSummary(
   const allOk = scales.every((row) => row.action === 'hold');
 
   if (allUrgent) {
-    return `${lead} 다섯 자아가 모두 1~2단계로 매우 낮아, 상담에서는 높낮이 비교보다 「한 단계씩 키우기」를 먼저 다룹니다.`;
+    return `${outline} ${traitLead} 상담에서는 높낮이 비교보다 「한 단계씩 키우기」를 먼저 다룹니다.`;
   }
   if (allDeficit) {
-    return `${lead} 다섯 자아가 모두 권장보다 낮아, 「과잉」으로 보지 않고 부족한 쪽부터 한 단계씩 키우는 상담이 맞습니다.`;
+    return `${outline} ${traitLead} 「과잉」으로 보지 않고 부족한 쪽부터 한 단계씩 키우는 상담이 맞습니다.`;
   }
   if (allOk) {
-    return `${lead} 다섯 자아가 권장(4~6단계) 안에 있어, 상담에서는 급히 바꾸기보다 잘 쓰는 특성을 유지하고 원하는 부분만 한 단계 안에서 맞춥니다.`;
+    return `${outline} ${traitLead} 상담에서는 급히 바꾸기보다 잘 쓰는 특성을 유지하고 원하는 부분만 한 단계 안에서 맞춥니다.`;
   }
   const allSameStage =
     scales.length >= 5 && highs.length === scales.length && lows.length === scales.length;
@@ -684,7 +773,7 @@ function buildSummary(
     return summaryWhenAllStagesEqual(scales, egogram, basicPattern);
   }
   return (
-    `${lead} ` +
+    `${outline} ${traitLead} ` +
     `가장 잘 쓰는 에너지는 ${highText}이고, 상대적으로 약한 쪽은 ${lowText}입니다. ` +
     `상담에서는 약한 쪽을 키우거나 과한 쪽을 한 단계만 낮추는 주제를 우선으로 다룹니다.`
   );

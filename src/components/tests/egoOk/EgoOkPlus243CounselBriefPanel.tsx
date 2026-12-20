@@ -282,22 +282,40 @@ function ChartHeroSummaryColumn({
 }) {
   return (
     <div className={`flex min-w-0 w-full flex-1 flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
-      <HeroSideCard title="패턴 한줄 요약">
+      <HeroSideCard title="이 검사의 윤곽">
         <p className={compact ? BRIEF_COMPACT_BODY : undefined}>
           <Plus243KeyText text={patternCard.situation} />
         </p>
-        {patternCard.formDetailLines?.length ? (
+        {patternCard.profileTraitLines?.length ? (
           <div
             className={`space-y-1.5 border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
               compact ? BRIEF_COMPACT_BODY : 'text-sm leading-snug sm:text-[15px] sm:leading-relaxed'
             }`}
           >
-            {patternCard.formDetailLines.map((line) => (
+            {patternCard.profileTraitLines.map((line) => (
               <p key={line}>
                 <Plus243KeyText text={line} />
               </p>
             ))}
           </div>
+        ) : null}
+        {patternCard.formReference ? (
+          <details
+            className={`border-t border-white/10 text-slate-300 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
+              compact ? BRIEF_COMPACT_BODY : 'text-xs leading-snug sm:text-sm sm:leading-relaxed'
+            }`}
+          >
+            <summary className="cursor-pointer select-none font-semibold text-slate-400 hover:text-slate-200">
+              {patternCard.formReference.heading}
+            </summary>
+            <div className="mt-1.5 space-y-1.5 pl-0.5 text-slate-400">
+              {patternCard.formReference.lines.map((line) => (
+                <p key={line}>
+                  <Plus243KeyText text={line} />
+                </p>
+              ))}
+            </div>
+          </details>
         ) : null}
         <p
           className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${compact ? BRIEF_COMPACT_BODY : ''}`}
