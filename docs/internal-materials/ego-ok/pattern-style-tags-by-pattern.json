@@ -336,7 +336,7 @@
       ]
     },
     {
-      "name": "자폐증형 / (FC결핍형)",
+      "name": "FC 결핍형 / (FC결핍형)",
       "comparison": "(CP=NP=A=AC) > FC",
       "dominant": "CP,NP,A,AC",
       "styleTags": [

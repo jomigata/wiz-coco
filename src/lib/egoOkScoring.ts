@@ -15,6 +15,7 @@ import {
   type EgoOkMbtiEstimate,
 } from '@/lib/egoOkMbtiEstimate';
 import { computeEgoOkValidityProfile, type EgoOkValidityProfile } from '@/lib/egoOkValidity';
+import { sanitizeEgoOkPatternCopy } from '@/lib/egoOkPatternWording';
 import patternSource from '../../docs/internal-materials/ego-ok/patterns-243-reports.json';
 
 export type EgoOkGender = 'male' | 'female';
@@ -386,7 +387,10 @@ export function computeEgoOkReport(
     missingCodes?: string[];
   };
   const hit = bank.items.find((item) => item.code === patternCode);
-  const basicPattern = resolveReportBasicPatternName(egogram, hit?.basicPattern ?? '');
+  const basicPattern = resolveReportBasicPatternName(
+    egogram,
+    sanitizeEgoOkPatternCopy(hit?.basicPattern ?? ''),
+  );
   const pattern44 = matchBestPattern44(egogram);
   const missing =
     !pattern44.confident && !hit?.basicPattern?.trim() && (!hit || (bank.missingCodes || []).includes(patternCode));
@@ -428,7 +432,12 @@ export function computeEgoOkReport(
     pattern243Plus,
     pattern243: {
       basicPattern,
-      sections: hit?.sections ?? {},
+      sections: Object.fromEntries(
+        Object.entries(hit?.sections ?? {}).map(([key, value]) => [
+          key,
+          sanitizeEgoOkPatternCopy(value),
+        ]),
+      ),
       sectionLabels: bank.sectionLabels ?? {},
       missing,
       reportNo: hit?.no ?? null,

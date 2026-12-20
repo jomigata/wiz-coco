@@ -11,6 +11,7 @@ import {
 } from '@/lib/egogram243Plus';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import patterns44Source from '../../docs/internal-materials/ego-ok/patterns-44.json';
+import { sanitizeEgoOkPatternCopy } from '@/lib/egoOkPatternWording';
 
 export type NineStageScaleProfile = {
   letters: Record<EgoScaleId, Plus243Letter>;
@@ -100,7 +101,7 @@ export function formatPattern44DisplayName(
   fullName: string,
   _egogram?: readonly EgoOkScaleScore[],
 ): string {
-  return primaryPattern44Title(fullName);
+  return sanitizeEgoOkPatternCopy(primaryPattern44Title(fullName));
 }
 
 /** 올A/올B/올C·중용형 등 5척도 동일 밴드 — C+ 한 척도만 있어도 올B 아님 */
