@@ -37,11 +37,10 @@ describe('egoOkPatternWording', () => {
     })) as EgoOkScaleScore[];
     const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: 'FC 결핍형' });
     expect(lines.length).toBeGreaterThan(0);
-    expect(lines.length).toBeLessThanOrEqual(3);
+    expect(lines.length).toBeLessThanOrEqual(2);
     const joined = lines.join(' ');
     expect(joined).not.toMatch(/[0-9%]/);
-    expect(joined).not.toMatch(/주력:|강점:|주의:/);
     expect(joined).toMatch(/감정·표현/);
-    expect(lines[0]).toMatch(/입니다\.?$/);
+    expect(joined).toMatch(/이름은 같아도/);
   });
 });

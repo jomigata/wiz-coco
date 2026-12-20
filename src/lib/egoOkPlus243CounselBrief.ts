@@ -8,7 +8,6 @@ import {
 } from '@/lib/egogram243Plus';
 import { buildPatternFormDetailLines } from '@/lib/egoOkPatternFormDetail';
 import { buildPatternStyleOpening } from '@/lib/egoOkPatternStyleLead';
-import type { LifePositionKind } from '@/lib/egoOkScoring';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 import { buildEgogramPairInfluence, EGO_PATTERN_TRAIT_LABEL } from '@/lib/egoOkCbaInteraction';
 
@@ -442,13 +441,12 @@ export function counselBriefPatternCard(
   scales: CounselScaleRow[],
   egogram: readonly EgoOkScaleScore[],
   basicPattern = '',
-  options?: { lifePositionKind?: LifePositionKind },
 ): CounselBriefPatternCard {
   const styleLead = () => buildPatternStyleOpening(egogram, scales, basicPattern);
   const formDetailLines = buildPatternFormDetailLines({
     egogram,
     basicPattern,
-    lifePositionKind: options?.lifePositionKind,
+    scales,
   });
   const attachDetails = (card: Omit<CounselBriefPatternCard, 'formDetailLines'>): CounselBriefPatternCard => ({
     ...card,
