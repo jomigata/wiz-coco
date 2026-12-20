@@ -21,6 +21,7 @@
 
 - 변경 전: `전체적으로 자폐증형 형태의 사람입니다.`
 - 변경 후: `전체적으로 FC 결핍형 형태의 사람입니다.`
-- 44형·뱅크 형태명 + 상세 입력 시:  
-  `전체적으로 FC 결핍형 형태의 사람입니다. (AAACA · B+·B+·B·C+·B · CP 우세 · 인생태도 타인+·자기− · 오케이 U+·I− · CP부정42%)`  
-  — `buildPatternFormOpeningDetailParen` / `buildPatternFormTypeOpening(..., detail)`
+
+## 44형 한줄 아래 세부 (종합 해석)
+
+44형 형태명이 한줄에 붙으면, 바로 아래에 `buildPattern44FormDetailLines` 결과를 bullet로 표시한다 (243+ 코드·단계·앞서는 자아·오케이·부정%·뉘앙스).

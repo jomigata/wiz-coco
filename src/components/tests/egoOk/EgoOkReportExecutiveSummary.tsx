@@ -28,7 +28,10 @@ import { EGO_OK_LIKERT_SCALE_ONE_LINER, EGO_OK_POLARITY_FORMULA } from '@/lib/eg
 import { buildCounselorPairAndAdultGuidance } from '@/lib/egogramManualNineStage';
 import { INNER_MIND_ALIGNED_MAX, type InnerMindPair } from '@/lib/egoOkInnerMind';
 import { formatEgogramEnergyHeadline } from '@/lib/egogramEnergyStageComments';
-import { buildPlus243CounselBrief } from '@/lib/egoOkPlus243CounselBrief';
+import {
+  buildCounselBriefFormDetailLines,
+  buildPlus243CounselBrief,
+} from '@/lib/egoOkPlus243CounselBrief';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import EgoOkReportCstBridgeSection from '@/components/tests/egoOk/EgoOkReportCstBridgeSection';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
@@ -274,9 +277,13 @@ export default function EgoOkReportExecutiveSummary({
   const pairGuidance = buildCounselorPairAndAdultGuidance(report.egogram);
   const polarityRows = buildEgogramPolarityRows(report.egogram);
   const polarityAlert = polarityRows.filter((r) => r.band !== 'within40').length;
-  const plus243Brief = buildPlus243CounselBrief(
+  const plus243BasicPattern = report.pattern243?.basicPattern ?? '';
+  const plus243Brief = buildPlus243CounselBrief(report.egogram, plus243BasicPattern);
+  const patternFormDetails = buildCounselBriefFormDetailLines(
     report.egogram,
-    report.pattern243?.basicPattern ?? '',
+    plus243BasicPattern,
+    report.patternCode,
+    report.lifePosition,
   );
 
   return (
@@ -374,6 +381,15 @@ export default function EgoOkReportExecutiveSummary({
           <p className="mb-2 text-xs leading-relaxed text-slate-700">
             <Plus243KeyText text={plus243Brief.summary} onLight />
           </p>
+          {patternFormDetails.length > 0 ? (
+            <ul className="mb-2 space-y-0.5 border-b border-slate-100 pb-2 text-[11px] leading-snug text-slate-600">
+              {patternFormDetails.map((line) => (
+                <li key={line}>
+                  <Plus243KeyText text={line} onLight />
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <ul className="space-y-1.5">
             {plus243Brief.topics.slice(0, 3).map((topic) => (
               <li key={`${topic.title}-${topic.label}`} className="text-xs leading-relaxed text-slate-600">

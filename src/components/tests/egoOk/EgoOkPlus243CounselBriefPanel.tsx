@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import type { EgoOkScaleScore, LifePositionKind } from '@/lib/egoOkScoring';
-import type { PatternFormOpeningDetailInput } from '@/lib/egoOkPatternStyleLead';
 import {
   buildPlus243CounselBrief,
   counselBriefPatternCard,
@@ -287,6 +286,17 @@ function ChartHeroSummaryColumn({
         <p className={compact ? BRIEF_COMPACT_BODY : undefined}>
           <Plus243KeyText text={patternCard.situation} />
         </p>
+        {patternCard.formDetailLines.length > 0 ? (
+          <ul
+            className={`mt-1.5 space-y-1 border-t border-white/10 pt-1.5 text-slate-300 ${compact ? BRIEF_COMPACT_BODY : 'text-xs leading-snug sm:text-sm sm:leading-relaxed'}`}
+          >
+            {patternCard.formDetailLines.map((line) => (
+              <li key={line}>
+                <Plus243KeyText text={line} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p
           className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${compact ? BRIEF_COMPACT_BODY : ''}`}
         >
@@ -365,8 +375,7 @@ export default function EgoOkPlus243CounselBriefPanel({
   chart,
   basicPattern = '',
   patternCode = '',
-  lifePositionKind,
-  okgram,
+  lifePosition,
   variant = 'full',
 }: {
   egogram: EgoOkScaleScore[];
@@ -374,22 +383,16 @@ export default function EgoOkPlus243CounselBriefPanel({
   /** 43/44 기본 형태명 — 스타일 한줄 요약 가중치에 사용 */
   basicPattern?: string;
   patternCode?: string;
-  lifePositionKind?: LifePositionKind;
-  okgram?: PatternFormOpeningDetailInput['okgram'];
+  lifePosition?: { kind: LifePositionKind; summary?: string };
   /** 종합 해석 탭: 전 섹션 표시, 여백·글자 축소 */
   variant?: 'full' | 'compactSummary';
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
   const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
-  const openingDetail: PatternFormOpeningDetailInput | undefined = patternCode
-    ? { patternCode, lifePositionKind, okgram }
-    : undefined;
-  const patternCard = counselBriefPatternCard(
-    brief.scales,
-    egogram,
-    basicPattern,
-    openingDetail,
-  );
+  const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern, {
+    patternCode,
+    lifePosition,
+  });
 
   const compact = variant === 'compactSummary';
 

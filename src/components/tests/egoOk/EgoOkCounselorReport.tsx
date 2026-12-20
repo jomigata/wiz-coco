@@ -488,8 +488,7 @@ function InterpretationArticles({
   pattern243Plus,
   basicPattern = '',
   patternCode = '',
-  lifePositionKind,
-  okgram,
+  lifePosition,
   layout = 'default',
   compact = false,
 }: {
@@ -500,8 +499,7 @@ function InterpretationArticles({
   pattern243Plus?: Pattern243Plus;
   basicPattern?: string;
   patternCode?: string;
-  lifePositionKind?: EgoOkReport['lifePosition']['kind'];
-  okgram?: EgoOkReport['okgram'];
+  lifePosition?: EgoOkReport['lifePosition'];
   variant?: 'default' | 'pattern-cross';
   /** CP~AC 분석 탭: 그래프 옆 2블록 요약 */
   layout?: 'default' | 'scale-blocks';
@@ -605,8 +603,7 @@ function InterpretationArticles({
                 egogram={egogram}
                 basicPattern={basicPattern}
                 patternCode={patternCode}
-                lifePositionKind={lifePositionKind}
-                okgram={okgram}
+                lifePosition={lifePosition}
                 chart={
                   <div className="flex w-full flex-col items-center gap-2">
                     <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
@@ -1664,8 +1661,7 @@ export default function EgoOkCounselorReport({
               pattern243Plus={report.pattern243Plus}
               basicPattern={report.pattern243?.basicPattern ?? ''}
               patternCode={report.patternCode}
-              lifePositionKind={report.lifePosition.kind}
-              okgram={report.okgram}
+              lifePosition={report.lifePosition}
             />
           </SectionCard>
         ),
