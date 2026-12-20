@@ -5,7 +5,10 @@ import {
   buildValidityCounselorScaleDetails,
   type ValidityCounselorScaleDetail,
 } from '@/lib/egoOkValidityCounselorDetail';
-import type { ValidityScaleId } from '@/lib/egoOkValidityDisplay';
+import type {
+  ValidityScaleEvidenceBlock,
+  ValidityScaleId,
+} from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile } from '@/lib/egoOkValidity';
 import { egoOkValidityStatusPillClass } from '@/lib/egoOkValidityStatusStyle';
 import { forwardRef, useMemo, type ReactNode } from 'react';
@@ -14,6 +17,12 @@ function statusKo(status: 'normal' | 'caution' | 'invalid'): string {
   if (status === 'normal') return '정상';
   if (status === 'caution') return '주의';
   return '무효';
+}
+
+const COUNSELOR_EVIDENCE_HEADINGS = new Set(['검사 구성', '이번 결과', '해석']);
+
+function counselorEvidenceBlocks(blocks: ValidityScaleEvidenceBlock[]): ValidityScaleEvidenceBlock[] {
+  return blocks.filter((block) => COUNSELOR_EVIDENCE_HEADINGS.has(block.heading));
 }
 
 function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
@@ -64,10 +73,8 @@ function DetailCard({
 
       {expanded ? (
         <div className="space-y-3 border-t border-white/10 px-3 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5">
-          <p className="text-[11px] leading-relaxed text-slate-300 sm:text-xs">{detail.bankOverview}</p>
-
           <div className="space-y-2">
-            {row.evidence.map((block) => (
+            {counselorEvidenceBlocks(row.evidence).map((block) => (
               <div key={block.heading} className="rounded-lg bg-white/[0.04] px-2.5 py-2 ring-1 ring-white/10">
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                   {block.heading}
@@ -78,12 +85,6 @@ function DetailCard({
               </div>
             ))}
           </div>
-
-          {detail.counselorNote ? (
-            <DetailBlock title="상담 시 참고">
-              <p className="text-[11px] leading-relaxed text-slate-200 sm:text-xs">{detail.counselorNote}</p>
-            </DetailBlock>
-          ) : null}
 
           {detail.itemRows.length > 0 ? (
             <DetailBlock title={`관련 문항 (${detail.itemRows.length}개)`}>
@@ -107,9 +108,6 @@ function DetailCard({
                       ) : null}
                     </div>
                     <p className="text-[11px] leading-snug text-slate-200">{item.text}</p>
-                    {item.flagNote ? (
-                      <p className="text-[10px] text-amber-200/90">{item.flagNote}</p>
-                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -176,8 +174,8 @@ const EgoOkValidityCounselorDetailPanel = forwardRef<HTMLDivElement, EgoOkValidi
             지표 상세 (상담사)
           </h3>
           <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-            채점 기준·문항 구성·이번 응답·VRIN 쌍을 확인합니다. 위 요약의 「상세보기」를 누르면 해당
-            지표가 펼쳐집니다.
+            검사 구성·종합 결과·해석과 관련 문항·VRIN 쌍을 확인합니다. 위 요약의 「상세보기」를 누르면
+            해당 지표가 펼쳐집니다.
           </p>
         </header>
         <div className="space-y-2">

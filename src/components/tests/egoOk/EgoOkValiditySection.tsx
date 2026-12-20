@@ -75,14 +75,14 @@ function ValidityScaleList({
               {statusKo(row.status)}
             </span>
           </div>
-          <div className="col-span-4 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:pl-5">
-            <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+          <div className="col-span-4 flex min-w-0 items-start justify-between gap-2 sm:col-span-1 sm:pl-5">
+            <p className="min-w-0 flex-1 text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
               <EgoOkReportAccentBody text={row.purpose} />
             </p>
             <button
               type="button"
               onClick={() => onOpenDetail(row.id)}
-              className="self-start rounded-md border border-sky-400/35 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200 transition hover:bg-sky-500/20 sm:text-[11px]"
+              className="shrink-0 rounded-md border border-sky-400/35 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200 transition hover:bg-sky-500/20 sm:text-[11px]"
             >
               상세보기
             </button>
