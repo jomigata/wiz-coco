@@ -58,21 +58,32 @@ export function EgoOkValidityCounselorInlineDetail({
             <ul className="divide-y divide-white/10 rounded-lg border border-white/10">
               {detail.itemRows.map((item) => (
                 <li key={item.no} className="space-y-1 px-2.5 py-2">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                     <span className="text-[10px] font-bold text-sky-200">문항 {item.no}</span>
-                    <span className="text-[9px] text-slate-500">{item.scaleType}</span>
-                    {item.answerRaw != null ? (
-                      <span className="text-[10px] tabular-nums text-slate-300">
-                        선택 {item.answerRaw}번 · 반영 {item.answerPoints}점
-                      </span>
+                    {item.answerChoiceLabel != null ? (
+                      <>
+                        <span className="text-[10px] font-semibold tabular-nums text-white">
+                          선택 {item.answerChoiceLabel}
+                        </span>
+                        <span className="text-[10px] text-slate-500" aria-hidden>
+                          ·
+                        </span>
+                        <span className="text-[10px] text-slate-400">
+                          기준 <span className="text-slate-300">{item.criterionRule}</span>
+                        </span>
+                        <span
+                          className={`rounded px-1.5 py-px text-[9px] font-bold ring-1 ${
+                            item.withinCriterion
+                              ? 'bg-emerald-500/15 text-emerald-200 ring-emerald-400/35'
+                              : 'bg-amber-500/20 text-amber-100 ring-amber-400/35'
+                          }`}
+                        >
+                          {item.withinCriterion ? '해당 없음' : '해당'}
+                        </span>
+                      </>
                     ) : (
                       <span className="text-[10px] text-slate-500">응답 기록 없음</span>
                     )}
-                    {item.flagged ? (
-                      <span className="rounded bg-amber-500/20 px-1 py-px text-[9px] font-semibold text-amber-200 ring-1 ring-amber-400/30">
-                        기준 해당
-                      </span>
-                    ) : null}
                   </div>
                   <p className="text-[11px] leading-snug text-slate-200">{item.text}</p>
                 </li>
@@ -90,16 +101,32 @@ export function EgoOkValidityCounselorInlineDetail({
                   className="rounded-lg border border-white/10 bg-black/15 px-2.5 py-2"
                 >
                   <p className="text-[10px] font-semibold text-violet-200">{pair.theme}</p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    {pair.mismatch ? (
-                      <span className="font-semibold text-amber-300">불일치</span>
-                    ) : (
-                      <span className="font-semibold text-emerald-300">일치</span>
-                    )}
-                    {pair.answerA != null && pair.answerB != null
-                      ? ` · ${pair.a}번(${pair.answerA}점) ↔ ${pair.b}번(${pair.answerB}점)`
-                      : null}
-                  </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px]">
+                      {pair.answerA != null && pair.answerB != null ? (
+                        <>
+                          <span className="tabular-nums text-slate-300">
+                            {pair.a}번 선택 {pair.answerA}점 · {pair.b}번 선택 {pair.answerB}점
+                          </span>
+                          <span className="text-slate-500" aria-hidden>
+                            ·
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-slate-500">응답 기록 없음</span>
+                      )}
+                      <span className="text-slate-400">
+                        기준 <span className="text-slate-300">양쪽 모두 4점 이상이면 불일치</span>
+                      </span>
+                      <span
+                        className={`rounded px-1 py-px text-[9px] font-bold ring-1 ${
+                          pair.mismatch
+                            ? 'bg-amber-500/20 text-amber-100 ring-amber-400/35'
+                            : 'bg-emerald-500/15 text-emerald-200 ring-emerald-400/35'
+                        }`}
+                      >
+                        {pair.mismatch ? '불일치' : '일치'}
+                      </span>
+                    </div>
                   <p className="mt-1 text-[10px] leading-snug text-slate-300">
                     <span className="text-slate-500">{pair.a}.</span> {pair.aText}
                   </p>

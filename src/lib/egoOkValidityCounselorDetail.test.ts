@@ -18,7 +18,10 @@ describe('egoOkValidityCounselorDetail', () => {
     const imc = details.find((d) => d.row.id === 'imc');
     expect(imc?.itemRows).toHaveLength(2);
     expect(imc?.itemRows[0]?.text.length).toBeGreaterThan(4);
-    expect(imc?.itemRows.some((r) => r.flagged)).toBe(true);
+    const imcHit = imc?.itemRows.find((r) => r.no === 38);
+    expect(imcHit?.answerChoiceLabel).toMatch(/2점/);
+    expect(imcHit?.withinCriterion).toBe(false);
+    expect(imcHit?.criterionRule).toContain('3점 이하');
     const vrin = details.find((d) => d.row.id === 'vrin');
     expect(vrin?.vrinPairs).toHaveLength(5);
     expect(vrin?.vrinPairs[0]?.aText).toMatch(/\S/);

@@ -1,5 +1,5 @@
 import { EGO_OK_QUESTIONS } from '@/data/egoOkQuestions';
-import { likertToItemPoints } from '@/lib/egoOkScoring';
+import { EGO_OK_LIKERT_OPTIONS } from '@/lib/egoOkLikert';
 import type { EgoOkValidityProfile } from '@/lib/egoOkValidity';
 import {
   buildValidityScaleDisplayRows,
@@ -11,12 +11,14 @@ import { VALIDITY_SCALE_LABELS } from '@/lib/egoOkValidity';
 export type ValidityCounselorItemRow = {
   no: number;
   text: string;
-  scaleType: string;
-  /** 리커트 원응답 (1~5), 없으면 null */
+  /** 5지선다 1~5, 없으면 null */
   answerRaw: number | null;
-  answerPoints: number | null;
-  flagged: boolean;
-  flagNote?: string;
+  /** 예: 4점(B) */
+  answerChoiceLabel: string | null;
+  /** 예: 3점 이하일 때 해당 */
+  criterionRule: string;
+  /** 기준에 걸리지 않음(통과) */
+  withinCriterion: boolean;
 };
 
 export type ValidityCounselorVrinPairRow = {
@@ -50,9 +52,17 @@ function questionText(no: number): string {
   return EGO_OK_QUESTIONS.find((q) => q.no === no)?.text.replace(/\n/g, ' ').trim() ?? `${no}번`;
 }
 
-function questionScaleType(no: number): string {
-  return EGO_OK_QUESTIONS.find((q) => q.no === no)?.scaleType ?? '—';
+export function formatValidityLikertChoice(raw: number): string {
+  const v = Math.round(raw);
+  const opt = EGO_OK_LIKERT_OPTIONS.find((o) => o.value === v);
+  return opt ? `${v}점(${opt.letter})` : `${v}점`;
 }
+
+const CRITERION_RULE: Record<'imc' | 'lie' | 'infreq', string> = {
+  imc: '3점 이하일 때 해당',
+  lie: '2점 이하일 때 해당',
+  infreq: '3점 이상일 때 해당',
+};
 
 const BANK_OVERVIEW: Record<ValidityScaleId, string> = {
   imc: '99문항 검사 중 IMC(반응 성실도) 전용 타당도 문항으로, 누구나 겪을 법한 일상·정서 경험을 지나치게 부정(1~3점)했는지 봅니다. 집중·무성의·주의 반응 탐지에 쓰입니다.',
@@ -66,14 +76,6 @@ function scoringDetailLine(id: ValidityScaleId, validity: EgoOkValidityProfile):
   if (id === 'lie') return validity.lie.detail;
   if (id === 'infreq') return validity.infreq.detail;
   return validity.vrin.detail;
-}
-
-function flagNoteForItem(id: ValidityScaleId, no: number, flagged: boolean): string | undefined {
-  if (!flagged) return undefined;
-  if (id === 'imc') return 'IMC 기준: 3점 이하(보편 경험 과도 부정)';
-  if (id === 'lie') return 'L 기준: 2점 이하(흔한 감정·경험 부인)';
-  if (id === 'infreq') return 'F 기준: 3점 이상(비현실·과장 동의)';
-  return undefined;
 }
 
 function buildItemRows(
@@ -95,17 +97,19 @@ function buildItemRows(
     flaggedSet = new Set(validity.infreq.flaggedItemNos);
   }
 
+  const criterionRule =
+    id === 'imc' || id === 'lie' || id === 'infreq' ? CRITERION_RULE[id] : '—';
+
   return itemNos.map((no) => {
     const raw = answerByNo(answers, no);
     const flagged = flaggedSet.has(no);
     return {
       no,
       text: questionText(no),
-      scaleType: questionScaleType(no),
       answerRaw: raw ?? null,
-      answerPoints: raw !== undefined ? likertToItemPoints(raw) : null,
-      flagged,
-      flagNote: flagNoteForItem(id, no, flagged),
+      answerChoiceLabel: raw !== undefined ? formatValidityLikertChoice(raw) : null,
+      criterionRule,
+      withinCriterion: raw !== undefined ? !flagged : false,
     };
   });
 }
