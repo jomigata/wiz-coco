@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import {
   buildPlus243CounselBrief,
@@ -308,48 +308,77 @@ function counselTopicIsPriority(topic: CounselTopic): boolean {
 function TopicCard({
   topic,
   index,
+  topicKey,
+  expanded,
+  onActivate,
   priority: priorityOverride,
   compact = false,
 }: {
   topic: CounselTopic;
   index: number;
+  topicKey: string;
+  expanded: boolean;
+  onActivate: (key: string) => void;
   priority?: boolean;
   compact?: boolean;
 }) {
   const priority = priorityOverride ?? counselTopicIsPriority(topic);
   const badgeTone = priority ? 'priority' : 'neutral';
   const rowClass = priority ? 'bg-rose-950/15' : '';
+  const hasDetails = Boolean(topic.evidence?.trim() || topic.counsel?.trim());
 
   return (
     <li
-      className={`flex items-start border-t border-white/10 first:border-t-0 ${rowClass} ${
-        compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'
-      }`}
+      className={`border-t border-white/10 first:border-t-0 ${rowClass} ${
+        hasDetails ? 'cursor-pointer hover:bg-white/[0.04]' : ''
+      } ${expanded ? 'bg-white/[0.06]' : ''}`}
+      onMouseEnter={() => hasDetails && onActivate(topicKey)}
+      onClick={() => hasDetails && onActivate(topicKey)}
+      onKeyDown={(event) => {
+        if (!hasDetails) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onActivate(topicKey);
+        }
+      }}
+      role={hasDetails ? 'button' : undefined}
+      tabIndex={hasDetails ? 0 : undefined}
+      aria-expanded={hasDetails ? expanded : undefined}
     >
-      <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
-      <div className="min-w-0 flex-1">
-        <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
-          <Plus243CounselTopicText variant="title" text={topic.title} />
-        </p>
-        {topic.label ? (
-          <p
-            className={`font-medium tracking-wide text-slate-400 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-xs sm:text-sm'}`}
-          >
-            <Plus243CounselTopicText variant="label" text={topic.label} />
+      <div
+        className={`flex items-start ${compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'}`}
+      >
+        <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
+        <div className="min-w-0 flex-1">
+          <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
+            <Plus243CounselTopicText variant="title" text={topic.title} />
           </p>
-        ) : null}
-        {topic.evidence ? (
-          <p className={`text-slate-200 ${compact ? 'mt-1 leading-snug' : 'mt-2 leading-relaxed'} text-sm [word-break:keep-all]`}>
-            <Plus243CounselTopicText variant="body" text={topic.evidence} />
-          </p>
-        ) : null}
-        {topic.counsel ? (
-          <p className={`${BRIEF_COMPACT_BODY} ${compact ? 'mt-1' : 'mt-2'}`}>
-            <span className="text-[11px] font-semibold tracking-wide text-slate-500">상담 포인트</span>
-            <span className="text-slate-600"> · </span>
-            <Plus243CounselTopicText variant="body" text={topic.counsel} />
-          </p>
-        ) : null}
+          {topic.label ? (
+            <p
+              className={`font-medium tracking-wide text-slate-400 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-xs sm:text-sm'}`}
+            >
+              <Plus243CounselTopicText variant="label" text={topic.label} />
+            </p>
+          ) : null}
+          {expanded && hasDetails ? (
+            <div
+              className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} space-y-1.5 text-sm leading-snug [word-break:keep-all] sm:leading-relaxed`}
+            >
+              {topic.evidence ? (
+                <p>
+                  <Plus243CounselTopicText variant="body" text={topic.evidence} />
+                </p>
+              ) : null}
+              {topic.counsel ? (
+                <p className={BRIEF_COMPACT_BODY}>
+                  <span className="text-[11px] font-semibold tracking-wide text-slate-500">상담 포인트</span>
+                  <span className="text-slate-600"> · </span>
+                  <Plus243CounselTopicText variant="body" text={topic.counsel} />
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
     </li>
   );
@@ -377,6 +406,7 @@ export default function EgoOkPlus243CounselBriefPanel({
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
+  const [activeTopicKey, setActiveTopicKey] = useState<string | null>(null);
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
@@ -400,24 +430,39 @@ export default function EgoOkPlus243CounselBriefPanel({
         <p className={`${compact ? 'mb-2' : 'mb-3'} ${BRIEF_TOPIC_INTRO}`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
-        <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-          {brief.topics.map((topic, index) => (
-            <TopicCard
-              key={`stage-${topic.title}-${topic.label}`}
-              topic={topic}
-              index={index}
-              compact={compact}
-            />
-          ))}
-          {polarityTopics.map((topic, index) => (
-            <TopicCard
-              key={`polarity-${topic.label}`}
-              topic={topic}
-              index={brief.topics.length + index}
-              priority={topic.priority}
-              compact={compact}
-            />
-          ))}
+        <ol
+          className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15"
+          onMouseLeave={() => setActiveTopicKey(null)}
+        >
+          {brief.topics.map((topic, index) => {
+            const topicKey = `stage-${topic.title}-${topic.label}`;
+            return (
+              <TopicCard
+                key={topicKey}
+                topicKey={topicKey}
+                topic={topic}
+                index={index}
+                expanded={activeTopicKey === topicKey}
+                onActivate={setActiveTopicKey}
+                compact={compact}
+              />
+            );
+          })}
+          {polarityTopics.map((topic, index) => {
+            const topicKey = `polarity-${topic.label}-${topic.title}`;
+            return (
+              <TopicCard
+                key={topicKey}
+                topicKey={topicKey}
+                topic={topic}
+                index={brief.topics.length + index}
+                expanded={activeTopicKey === topicKey}
+                onActivate={setActiveTopicKey}
+                priority={topic.priority}
+                compact={compact}
+              />
+            );
+          })}
         </ol>
       </ReportInsightBlock>
 
