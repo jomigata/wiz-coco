@@ -387,7 +387,7 @@ export default function EgoOkPlus243CounselBriefPanel({
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
   const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
-  const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern, brief.topics);
+  const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
 

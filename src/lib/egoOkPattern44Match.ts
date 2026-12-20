@@ -11,6 +11,7 @@ import {
 } from '@/lib/egogram243Plus';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import patterns44Source from '../../docs/internal-materials/ego-ok/patterns-44.json';
+import patternStyleTagsSource from '../../docs/internal-materials/ego-ok/pattern-style-tags-by-pattern.json';
 import { sanitizeEgoOkPatternCopy } from '@/lib/egoOkPatternWording';
 
 export type NineStageScaleProfile = {
@@ -72,19 +73,107 @@ export function pattern44FormTraitSentence(formDisplayName: string): string | nu
 
 /** 종합 해석 — 형태 기본 특성만 1~2줄 (짧게) */
 export function pattern44FormTraitBriefLines(formDisplayName: string): string[] {
-  const hit = findPattern44ByDisplayName(formDisplayName);
-  if (!hit?.summary) return [];
-  const body = softenPattern44SummaryClause(hit.summary).replace(/\.$/, '');
-  const commaParts = body.split(/,\s*/).map((p) => p.trim()).filter(Boolean);
-  if (commaParts.length >= 2 && commaParts[0]!.length <= 95) {
-    const second = commaParts[1]!.replace(/\.$/, '');
-    return [
-      `「${formDisplayName}」은 ${commaParts[0]}.`,
-      `${second.length > 95 ? `${second.slice(0, 92)}…` : second}.`,
-    ].slice(0, 2);
+  return pattern44FormTraitGarlandLines(formDisplayName).slice(0, 2);
+}
+
+const SCALE_GARLAND: Record<EgoScaleId, string> = {
+  CP: 'CP 책임·원칙',
+  NP: 'NP 돌봄·배려',
+  A: 'A 이성·판단',
+  FC: 'FC 감정·표현',
+  AC: 'AC 순응·협조',
+};
+
+const STYLE_TAGS_BY_FORM = new Map(
+  (patternStyleTagsSource.patterns as { name: string; styleTags?: string[] }[]).map((p) => [
+    formatPattern44DisplayName(p.name),
+    p.styleTags ?? [],
+  ]),
+);
+
+function patternTraitLevelGroups(pattern: (typeof PATTERN44_LIST)[number]): {
+  high: EgoScaleId[];
+  low: EgoScaleId[];
+} {
+  const high: EgoScaleId[] = [];
+  const low: EgoScaleId[] = [];
+  const domParts = new Set(
+    (pattern.dominant ?? '')
+      .split(/[,·]/)
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+  for (const id of EGO_SCALE_PATTERN_ORDER) {
+    const lv = pattern.levels[id]?.trim() ?? '';
+    if (lv === 'C') low.push(id);
+    else if (lv === 'A' || lv === '>all') high.push(id);
+    else if (domParts.has(id) && !low.includes(id)) high.push(id);
   }
-  const short = body.length > 105 ? `${body.slice(0, 102).trim()}…` : body;
-  return [`「${formDisplayName}」은 ${short}.`];
+  if (!low.length) {
+    const cmp = (pattern as { comparison?: string }).comparison ?? '';
+    if (/> ?FC/.test(cmp) || cmp.includes(') > FC')) low.push('FC');
+    if (/> ?CP/.test(cmp)) low.push('CP');
+    if (/> ?NP/.test(cmp)) low.push('NP');
+    if (/> ?A/.test(cmp) || cmp.includes('> A')) low.push('A');
+    if (/> ?AC/.test(cmp)) low.push('AC');
+  }
+  const uniq = <T extends string>(arr: T[]) => Array.from(new Set(arr));
+  return { high: uniq(high), low: uniq(low) };
+}
+
+function joinGarland(ids: EgoScaleId[]): string {
+  return ids.map((id) => SCALE_GARLAND[id]).join(', ');
+}
+
+function styleTagPhrase(formDisplayName: string, focusIds: EgoScaleId[]): string {
+  const tags = STYLE_TAGS_BY_FORM.get(formDisplayName) ?? [];
+  if (!tags.length) return '';
+  const picked = tags.slice(0, 4).join('·');
+  if (!focusIds.length) return picked;
+  const anchor = focusIds[0]!;
+  return `${SCALE_GARLAND[anchor]} 쪽 ${picked}`;
+}
+
+/** 44형 특징 1~3줄 — 자아 기호(CP 등)와 역할어로 갈라 표기(Plus243KeyText) */
+export function pattern44FormTraitGarlandLines(formDisplayName: string): string[] {
+  const hit = findPattern44ByDisplayName(formDisplayName);
+  if (!hit) return [];
+
+  const { high, low } = patternTraitLevelGroups(hit);
+  const lines: string[] = [];
+  const summary = hit.summary ? softenPattern44SummaryClause(hit.summary).replace(/\.$/, '') : '';
+
+  if (high.length && low.length) {
+    lines.push(
+      `「${formDisplayName}」은 ${joinGarland(high)} 쪽이 살아 있고, ${joinGarland(low)} 쪽이 막혀 보이기 쉬운 형입니다.`,
+    );
+  } else if (high.length) {
+    lines.push(`「${formDisplayName}」은 ${joinGarland(high)} 쪽이 앞서는 형입니다.`);
+  } else if (low.length) {
+    lines.push(`「${formDisplayName}」은 ${joinGarland(low)} 쪽이 부족하거나 막힌 형입니다.`);
+  } else {
+    lines.push(`「${formDisplayName}」은 이름이 가리키는 자아 결이 두드러지는 형입니다.`);
+  }
+
+  const tagLine = styleTagPhrase(formDisplayName, low.length ? low : high);
+  if (tagLine) {
+    lines.push(`특징적으로 ${tagLine}한 면이 읽힙니다.`);
+  }
+
+  if (summary) {
+    const tail =
+      summary.length > 88
+        ? summary.includes(',')
+          ? summary.split(/,\s*/).slice(-1)[0]!
+          : summary.slice(-88)
+        : summary;
+    const cleaned = tail.replace(/\.$/, '').trim();
+    if (cleaned && !lines.some((l) => l.includes(cleaned.slice(0, 20)))) {
+      lines.push(`${cleaned}.`);
+    }
+  }
+
+  return lines.slice(0, 3);
 }
 
 const LETTER_ORDER: Record<Plus243Letter, number> = { C: 0, B: 1, A: 2 };
