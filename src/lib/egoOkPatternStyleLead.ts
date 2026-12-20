@@ -1,6 +1,11 @@
 ﻿import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { CounselScaleRow } from '@/lib/egoOkPlus243CounselBrief';
 import { formatPattern44DisplayName } from '@/lib/egoOkPattern44Match';
+import {
+  buildPatternFormOpeningDetailParen,
+  shouldAppendPatternFormOpeningDetail,
+  type PatternFormOpeningDetailInput,
+} from '@/lib/egoOkPatternFormOpeningDetail';
 import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import { resolveEgogramFormLabel } from '@/lib/egoOkFormPattern';
 import {
@@ -390,10 +395,14 @@ export function resolvePatternFormDisplayName(
 export function buildPatternFormTypeOpening(
   egogram: readonly EgoOkScaleScore[],
   basicPattern = '',
+  detail?: PatternFormOpeningDetailInput,
 ): string {
   const name = resolvePatternFormDisplayName(egogram, basicPattern);
   if (!name) return '';
-  return `전체적으로 ${name} 형태의 사람입니다.`;
+  const base = `전체적으로 ${name} 형태의 사람입니다.`;
+  if (!detail || !shouldAppendPatternFormOpeningDetail(egogram, basicPattern)) return base;
+  const paren = buildPatternFormOpeningDetailParen(egogram, detail);
+  return paren ? `${base} (${paren})` : base;
 }
 
 /** 형태명이 없을 때만 243+ 성격 단어(괄호 근거) 한줄 */
@@ -409,8 +418,11 @@ export function buildPatternStyleOpening(
   egogram: readonly EgoOkScaleScore[],
   scales?: readonly CounselScaleRow[],
   basicPattern = '',
+  detail?: PatternFormOpeningDetailInput,
 ): string {
-  const formLine = buildPatternFormTypeOpening(egogram, basicPattern);
+  const formLine = buildPatternFormTypeOpening(egogram, basicPattern, detail);
   if (formLine) return formLine;
   return buildPatternStyleTraitOpening(egogram, scales, basicPattern);
 }
+
+export type { PatternFormOpeningDetailInput } from '@/lib/egoOkPatternFormOpeningDetail';

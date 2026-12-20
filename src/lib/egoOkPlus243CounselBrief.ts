@@ -6,7 +6,10 @@ import {
   rawScoreToPlus243Tier,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
-import { buildPatternStyleOpening } from '@/lib/egoOkPatternStyleLead';
+import {
+  buildPatternStyleOpening,
+  type PatternFormOpeningDetailInput,
+} from '@/lib/egoOkPatternStyleLead';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 import { buildEgogramPairInfluence, EGO_PATTERN_TRAIT_LABEL } from '@/lib/egoOkCbaInteraction';
 
@@ -438,8 +441,9 @@ export function counselBriefPatternCard(
   scales: CounselScaleRow[],
   egogram: readonly EgoOkScaleScore[],
   basicPattern = '',
+  detail?: PatternFormOpeningDetailInput,
 ): CounselBriefPatternCard {
-  const styleLead = () => buildPatternStyleOpening(egogram, scales, basicPattern);
+  const styleLead = () => buildPatternStyleOpening(egogram, scales, basicPattern, detail);
   const { allSameStage } = highLowScaleGroups(scales);
   const allUrgent = scales.every((row) => row.action === 'raise-urgent');
   const allDeficit = scales.every((row) => row.action === 'raise-urgent' || row.action === 'raise');
@@ -571,8 +575,9 @@ function summaryWhenAllStagesEqual(
   scales: CounselScaleRow[],
   egogram: readonly EgoOkScaleScore[],
   basicPattern: string,
+  detail?: PatternFormOpeningDetailInput,
 ): string {
-  const lead = buildPatternStyleOpening(egogram, scales, basicPattern);
+  const lead = buildPatternStyleOpening(egogram, scales, basicPattern, detail);
   const stage = scales[0]!.stage;
   const allExcess = scales.every((row) => isExcessStage(row.stage));
   const allDeficit = scales.every((row) => isDeficitStage(row.stage));
@@ -598,6 +603,7 @@ function buildSummary(
   scales: CounselScaleRow[],
   egogram: readonly EgoOkScaleScore[],
   basicPattern = '',
+  detail?: PatternFormOpeningDetailInput,
 ): string {
   const highs = scales.reduce<CounselScaleRow[]>((acc, row) => {
     if (!acc.length || row.stage > acc[0]!.stage) return [row];
@@ -609,7 +615,7 @@ function buildSummary(
     if (row.stage === acc[0]!.stage) acc.push(row);
     return acc;
   }, []);
-  const lead = buildPatternStyleOpening(egogram, scales, basicPattern);
+  const lead = buildPatternStyleOpening(egogram, scales, basicPattern, detail);
   const highText = highs.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
   const lowText = lows.map((row) => `${row.id}(${row.stage}단계)`).join(' · ');
   const allUrgent = scales.every((row) => row.action === 'raise-urgent');
@@ -628,7 +634,7 @@ function buildSummary(
   const allSameStage =
     scales.length >= 5 && highs.length === scales.length && lows.length === scales.length;
   if (allSameStage) {
-    return summaryWhenAllStagesEqual(scales, egogram, basicPattern);
+    return summaryWhenAllStagesEqual(scales, egogram, basicPattern, detail);
   }
   return (
     `${lead} ` +

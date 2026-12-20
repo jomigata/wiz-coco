@@ -21,3 +21,6 @@
 
 - 변경 전: `전체적으로 자폐증형 형태의 사람입니다.`
 - 변경 후: `전체적으로 FC 결핍형 형태의 사람입니다.`
+- 44형·뱅크 형태명 + 상세 입력 시:  
+  `전체적으로 FC 결핍형 형태의 사람입니다. (AAACA · B+·B+·B·C+·B · CP 우세 · 인생태도 타인+·자기− · 오케이 U+·I− · CP부정42%)`  
+  — `buildPatternFormOpeningDetailParen` / `buildPatternFormTypeOpening(..., detail)`

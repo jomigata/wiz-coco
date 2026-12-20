@@ -1,7 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
+import type { EgoOkScaleScore, LifePositionKind } from '@/lib/egoOkScoring';
+import type { PatternFormOpeningDetailInput } from '@/lib/egoOkPatternStyleLead';
 import {
   buildPlus243CounselBrief,
   counselBriefPatternCard,
@@ -363,18 +364,32 @@ export default function EgoOkPlus243CounselBriefPanel({
   egogram,
   chart,
   basicPattern = '',
+  patternCode = '',
+  lifePositionKind,
+  okgram,
   variant = 'full',
 }: {
   egogram: EgoOkScaleScore[];
   chart?: ReactNode;
   /** 43/44 기본 형태명 — 스타일 한줄 요약 가중치에 사용 */
   basicPattern?: string;
+  patternCode?: string;
+  lifePositionKind?: LifePositionKind;
+  okgram?: PatternFormOpeningDetailInput['okgram'];
   /** 종합 해석 탭: 전 섹션 표시, 여백·글자 축소 */
   variant?: 'full' | 'compactSummary';
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
   const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
-  const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
+  const openingDetail: PatternFormOpeningDetailInput | undefined = patternCode
+    ? { patternCode, lifePositionKind, okgram }
+    : undefined;
+  const patternCard = counselBriefPatternCard(
+    brief.scales,
+    egogram,
+    basicPattern,
+    openingDetail,
+  );
 
   const compact = variant === 'compactSummary';
 
