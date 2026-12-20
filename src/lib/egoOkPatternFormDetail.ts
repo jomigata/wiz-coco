@@ -1,28 +1,15 @@
 /**
- * 44형 「전체적으로 ○○ 형태의 사람입니다」 바로 아래 부가 설명
- * 1) 형태 스타일·특징 한 줄  2) 전체 에너지 대비 이 형이 드러나는 정도 (1~2문장)
+ * 44형 「전체적으로 ○○ 형태의 사람입니다」 아래 2·3번째 줄
+ * — (2) 형태명 기본 특징 (3) B가 아닌 A/C 에너지일 때 전형이 흐려지는 점
  */
 import {
   EGO_SCALE_PATTERN_ORDER,
-  isPlus243RecommendedStage,
   rawScoreToPlus243Tier,
-  type Plus243Letter,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
-import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import type { CounselScaleRow } from '@/lib/egoOkPlus243CounselBrief';
-import {
-  buildNineStageScaleProfile,
-  formatPattern44DisplayName,
-  lookupPattern44ByDisplayName,
-  matchBestPattern44,
-} from '@/lib/egoOkPattern44Match';
-import {
-  pickSalientStyleTraits,
-  scorePatternStyleTraits,
-} from '@/lib/egoOkPatternStyleRules';
+import { buildNineStageScaleProfile, pattern44FormTraitSentence } from '@/lib/egoOkPattern44Match';
 import { buildPatternFormTypeOpening, resolvePatternFormDisplayName } from '@/lib/egoOkPatternStyleLead';
-import { isDeficitStage, isExcessStage } from '@/lib/egogramManualNineStage';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 const SCALE_ROLE_KO: Record<EgoScaleId, string> = {
@@ -33,14 +20,33 @@ const SCALE_ROLE_KO: Record<EgoScaleId, string> = {
   AC: '순응·협조',
 };
 
-const LETTER_ORDER: Record<Plus243Letter, number> = { C: 0, B: 1, A: 2 };
+const LOW_C_NOTE: Record<EgoScaleId, string> = {
+  CP: '책임·원칙이 약해 보이거나 무절제로 읽힐 수 있고',
+  NP: '돌봄·배려가 약해 관계가 차갑게 느껴질 수 있으며',
+  A: '이성·판단이 흐려져 현실 감각이 약해질 수 있고',
+  FC: '감정·표현이 막혀 위축·건조하게 보일 수 있으며',
+  AC: '순응·협조가 약해 협력이 어색할 수 있고',
+};
 
-function letterDistance(a: Plus243Letter, b: Plus243Letter): number {
-  return Math.abs(LETTER_ORDER[a] - LETTER_ORDER[b]);
+const HIGH_A_NOTE: Record<EgoScaleId, string> = {
+  CP: '책임·원칙이 세져 통제·비판이 앞설 수 있고',
+  NP: '돌봄·배려가 과해 부담을 줄 수 있으며',
+  A: '이성·판단이 앞서 감정·관계를 놓치기 쉽고',
+  FC: '감정·표현이 튀어 즉흥·충동이 커질 수 있으며',
+  AC: '순응·협조가 과해 자기 목소리가 묻힐 수 있고',
+};
+
+function joinRoles(ids: EgoScaleId[]): string {
+  return ids.map((id) => SCALE_ROLE_KO[id]).join('·');
 }
 
 function stageRecord(egogram: readonly EgoOkScaleScore[]): Record<EgoScaleId, Plus243Stage> {
-  return buildNineStageScaleProfile(egogram).stages;
+  return Object.fromEntries(
+    EGO_SCALE_PATTERN_ORDER.map((id) => {
+      const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
+      return [id, rawScoreToPlus243Tier(raw).stage];
+    }),
+  ) as Record<EgoScaleId, Plus243Stage>;
 }
 
 export type PatternFocal = { id: EgoScaleId; kind: 'deficit' | 'excess' };
@@ -59,153 +65,84 @@ export function parsePatternFormFocal(basicPattern: string): PatternFocal | null
   return null;
 }
 
-function digestPatternSummary(summary: string): string {
-  const cleaned = summary
-    .replace(/\([A-Z]{2}[+\-]\)/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const first = cleaned.split(/[./]/)[0]?.trim() ?? cleaned;
-  if (first.length <= 96) return first;
-  return `${first.slice(0, 93)}…`;
-}
-
-function joinTraitWords(egogram: readonly EgoOkScaleScore[], take = 2): string {
-  const salient = pickSalientStyleTraits(scorePatternStyleTraits(egogram), 4);
-  const words = salient.map((t) => t.word).filter(Boolean).slice(0, take);
-  return words.join('·');
-}
-
 function allScalesRecommended(scales?: readonly CounselScaleRow[]): boolean {
   return Boolean(scales?.length === 5 && scales.every((row) => row.action === 'hold'));
 }
 
-type OverallEnergy = 'low' | 'recommended' | 'high' | 'mixed';
-
-function overallEnergyKind(
-  egogram: readonly EgoOkScaleScore[],
-  scales?: readonly CounselScaleRow[],
-): OverallEnergy {
-  const stages = EGO_SCALE_PATTERN_ORDER.map((id) => stageRecord(egogram)[id]);
-  const mean = stages.reduce((a, b) => a + b, 0) / stages.length;
-  const spread = Math.max(...stages) - Math.min(...stages);
-  if (allScalesRecommended(scales) && spread <= 3) return 'recommended';
-  if (mean <= 3.4) return 'low';
-  if (mean >= 6.6) return 'high';
-  if (spread >= 4) return 'mixed';
-  if (stages.every((s) => isPlus243RecommendedStage(s))) return 'recommended';
-  return 'mixed';
-}
-
-function patternProfileFitRatio(egogram: readonly EgoOkScaleScore[], formName: string): number {
-  const entry = lookupPattern44ByDisplayName(formName);
-  if (!entry) return 0.65;
-  const profile = buildNineStageScaleProfile(egogram);
-  let match = 0;
-  let total = 0;
-  for (const id of EGO_SCALE_PATTERN_ORDER) {
-    const exp = entry.levels[id]?.trim();
-    if (exp === 'A' || exp === 'B' || exp === 'C') {
-      total += 1;
-      const actual = profile.letters[id];
-      if (actual === exp) match += 1;
-      else if (letterDistance(actual, exp) === 1) match += 0.45;
-    }
+function buildTraitSentence(formName: string, basicPattern: string): string {
+  const fromBank = pattern44FormTraitSentence(formName);
+  if (fromBank) {
+    const trimmed = fromBank.trim();
+    if (/[.?!…]$/.test(trimmed) || /다$/.test(trimmed)) return trimmed;
+    return `${trimmed}입니다.`;
   }
-  if (total > 0) return match / total;
-  const alt = matchBestPattern44(egogram);
-  if (alt.name && formatPattern44DisplayName(alt.name) === formName) return 0.7;
-  return 0.5;
-}
 
-/** 2번째 줄 — 형태가 가리키는 스타일·특징 */
-function buildFormStyleLine(formName: string, egogram: readonly EgoOkScaleScore[]): string {
-  const entry = lookupPattern44ByDisplayName(formName);
-  if (entry?.summary?.trim()) {
-    const digest = digestPatternSummary(entry.summary);
-    return `「${formName}」은 ${digest} 특징을 가진 형태에 가깝습니다.`;
+  const focal = parsePatternFormFocal(basicPattern);
+  if (focal?.kind === 'deficit') {
+    const role = SCALE_ROLE_KO[focal.id];
+    return `「${formName}」의 기본 특징은 ${role}이 다른 축보다 부족해, 막히거나 위축되어 보이기 쉬운 유형입니다.`;
   }
-  const traits = joinTraitWords(egogram, 3);
-  if (traits) {
-    return `「${formName}」은 전형적으로 ${traits}한 스타일이 두드러지는 형태입니다.`;
+  if (focal?.kind === 'excess') {
+    const role = SCALE_ROLE_KO[focal.id];
+    return `「${formName}」의 기본 특징은 ${role}이 다른 축보다 과해, 일상에서 먼저 튀어 보이기 쉬운 유형입니다.`;
   }
-  const contour = egogramContourShortLabel([...egogram]);
-  return `「${formName}」은 ${contour !== '복합형' ? `${contour} ` : ''}그래프 결이 말해 주는 형태입니다.`;
+  return `「${formName}」은 이름이 가리키는 대로, 검사 그래프에서 두드러지는 자아 쪽 성향이 먼저 드러나는 유형입니다.`;
 }
 
-function stageOf(
-  egogram: readonly EgoOkScaleScore[],
-  id: EgoScaleId,
-  scales?: readonly CounselScaleRow[],
-): Plus243Stage {
-  return scales?.find((s) => s.id === id)?.stage ?? stageRecord(egogram)[id];
+function polishIssuePhrase(text: string): string {
+  return text.replace(/으며$/, '음').replace(/고$/, '음').replace(/음$/, '');
 }
 
-/** 3번째 줄(들) — 전체 에너지와 형태의 정합·왜곡 */
-function buildFormEnergyLines(
+function buildBandCaveatSentence(
   formName: string,
   egogram: readonly EgoOkScaleScore[],
   basicPattern: string,
   scales?: readonly CounselScaleRow[],
-): string[] {
-  const fit = patternProfileFitRatio(egogram, formName);
-  const tone = overallEnergyKind(egogram, scales);
-  const focal = parsePatternFormFocal(basicPattern.trim());
-  const lines: string[] = [];
+): string {
+  const { letters } = buildNineStageScaleProfile(egogram);
+  const cIds = EGO_SCALE_PATTERN_ORDER.filter((id) => letters[id] === 'C');
+  const aIds = EGO_SCALE_PATTERN_ORDER.filter((id) => letters[id] === 'A');
+  const allB = EGO_SCALE_PATTERN_ORDER.every((id) => letters[id] === 'B');
+  const allHold = allScalesRecommended(scales);
+  const focal = parsePatternFormFocal(basicPattern);
 
-  if (fit >= 0.75) {
-    if (tone === 'recommended') {
-      lines.push(
-        `지금 다섯 자아 에너지가 권장에 가깝고 형태와도 잘 맞아, 「${formName}」이 말하는 성격이 비교적 그대로 드러나기 쉽습니다.`,
-      );
-    } else if (tone === 'low') {
-      lines.push(
-        `형태는 「${formName}」이지만 전체 에너지가 낮아, 같은 형이라도 평소 기대보다 위축·막힌 쪽으로 더 강하게 보일 수 있습니다.`,
-      );
-    } else if (tone === 'high') {
-      lines.push(
-        `전체 에너지가 높은 편이라, 「${formName}」이라도 과하거나 날카롭게 비칠 수 있습니다.`,
-      );
-    } else {
-      lines.push(
-        `에너지 높낮이는 형태와 맞는 편이나 척도별 차이가 있어, 한 축만 유난히 튀어 다르게 느껴질 수 있습니다.`,
-      );
-    }
-  } else if (fit < 0.45) {
-    lines.push(
-      `실제 에너지 그림은 「${formName}」 전형과 꽤 달라, 이름과 다르게 다른 형에 가깝게 비칠 수 있습니다.`,
-    );
-    if (tone === 'mixed') {
-      lines.push(
-        `척도마다 높낮이 차가 커서, 한 가지 형으로만 단정하기보다 에너지 차이를 함께 보는 것이 좋습니다.`,
-      );
-    }
-  } else {
-    lines.push(
-      `에너지는 「${formName}」과 부분적으로만 맞아, 형태 이름대로 보이는 면과 어긋나는 축이 함께 섞일 수 있습니다.`,
-    );
+  if (allB) {
+    return `검사상 다섯 자아가 권장(B)에 가까워, 위에서 말한 「${formName}」의 특징이 비교적 그대로 드러날 수 있습니다.`;
   }
 
-  if (lines.length >= 2) return lines.slice(0, 2);
-
-  if (focal) {
+  if (allHold && cIds.length === 0 && aIds.length === 0 && focal?.kind === 'deficit') {
     const role = SCALE_ROLE_KO[focal.id];
-    const stage = stageOf(egogram, focal.id, scales);
-    if (focal.kind === 'deficit' && !isDeficitStage(stage) && allScalesRecommended(scales)) {
-      lines.push(
-        `${role}은 다른 자아보다 조금 낮아 이 이름이 붙었을 뿐, 실질적으로 크게 부족한 수준은 아닙니다.`,
-      );
-    } else if (focal.kind === 'excess' && !isExcessStage(stage) && allScalesRecommended(scales)) {
-      lines.push(
-        `${role}은 다른 자아보다 조금 높아 이 이름이 붙었을 뿐, 실질적으로 과한 수준은 아닙니다.`,
-      );
-    } else if (isDeficitStage(stage) && focal.kind === 'deficit') {
-      lines.push(`특히 ${role} 에너지가 권장보다 낮아, 형태 특징이 일상에서 약하게 나올 수 있습니다.`);
-    } else if (isExcessStage(stage) && focal.kind === 'excess') {
-      lines.push(`특히 ${role} 에너지가 권장보다 높아, 형태 특징이 과하게 튀어 보일 수 있습니다.`);
-    }
+    return `이런 특징을 가졌지만, 실제 에너지는 권장(B)에 가깝고 ${role}만 상대적으로 낮아, 전형적인 결핍만큼 크게 부족하진 않을 수 있습니다.`;
   }
 
-  return lines.slice(0, 2);
+  const bandBits: string[] = [];
+  if (cIds.length) bandBits.push(`낮은(C)인 ${joinRoles(cIds)}`);
+  if (aIds.length) bandBits.push(`높은(A)인 ${joinRoles(aIds)}`);
+
+  const issueBits: string[] = [];
+  for (const id of cIds.slice(0, 2)) {
+    issueBits.push(polishIssuePhrase(LOW_C_NOTE[id]));
+  }
+  for (const id of aIds.slice(0, 2)) {
+    issueBits.push(polishIssuePhrase(HIGH_A_NOTE[id]));
+  }
+
+  if (!bandBits.length) {
+    const stages = stageRecord(egogram);
+    const spread = Math.max(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id])) -
+      Math.min(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
+    if (spread <= 2 && allHold) {
+      return `에너지가 권장(B)에 가깝게 모여 있어, 「${formName}」의 특징이 대체로 잘 맞을 수 있습니다.`;
+    }
+    return `에너지 높낮이가 형태 이름과 어긋나면 「${formName}」의 전형적인 모습이 일부만 보일 수 있습니다.`;
+  }
+
+  const issueTail =
+    issueBits.length > 0
+      ? `${issueBits.join(', ')} 같은 어려움이 겹치기 쉽습니다.`
+      : '낮은(C)·높은(A) 쪽 부작용을 함께 보는 것이 좋습니다.';
+
+  return `이런 특징을 가졌지만, ${bandBits.join(', ')} 등 B가 아닌 구간 때문에 「${formName}」의 기본 모습이 모두 나타나지 않을 수 있으며, ${issueTail}`;
 }
 
 export type PatternFormDetailInput = {
@@ -214,9 +151,7 @@ export type PatternFormDetailInput = {
   scales?: readonly CounselScaleRow[];
 };
 
-/**
- * 44형 한줄일 때만 — [스타일 특징 1문장, 에너지 정합 1~2문장] (최대 3줄)
- */
+/** 44형 한줄일 때 2·3번째 문장 (최대 2줄) */
 export function buildPatternFormDetailLines({
   egogram,
   basicPattern = '',
@@ -228,8 +163,8 @@ export function buildPatternFormDetailLines({
   const formName = resolvePatternFormDisplayName(egogram, basicPattern).trim();
   if (!formName) return [];
 
-  const styleLine = buildFormStyleLine(formName, egogram);
-  const energyLines = buildFormEnergyLines(formName, egogram, basicPattern, scales);
-
-  return [styleLine, ...energyLines].slice(0, 3);
+  return [
+    buildTraitSentence(formName, basicPattern.trim()),
+    buildBandCaveatSentence(formName, egogram, basicPattern.trim(), scales),
+  ];
 }

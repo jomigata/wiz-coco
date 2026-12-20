@@ -34,7 +34,41 @@ const PATTERN44_LIST = patterns44Source.patterns as readonly {
   name: string;
   dominant: string;
   levels: Partial<Record<EgoScaleId, string>>;
+  summary?: string;
 }[];
+
+function findPattern44ByDisplayName(displayName: string) {
+  const needle = displayName.trim();
+  if (!needle) return undefined;
+  return PATTERN44_LIST.find((p) => formatPattern44DisplayName(p.name) === needle);
+}
+
+function softenPattern44SummaryClause(summary: string): string {
+  const clause = summary.split('/')[0]?.trim() || summary.trim();
+  return sanitizeEgoOkPatternCopy(
+    clause
+      .replace(/\s*\([A-Z]{2}[-+]\)/g, '')
+      .replace(/감정표현/g, '감정·표현')
+      .replace(/책임감이나 사명감/g, '책임·원칙')
+      .replace(/합리성/g, '이성·판단')
+      .replace(/마음씀씀이/g, '순응·협조')
+      .replace(/인정\s*\(/g, '돌봄·배려 (')
+      .replace(/\s{2,}/g, ' '),
+  );
+}
+
+/** 종합 해석 2번째 줄 — 44형 자료 요약을 한 문장으로 */
+export function pattern44FormTraitSentence(formDisplayName: string): string | null {
+  const hit = findPattern44ByDisplayName(formDisplayName);
+  if (!hit?.summary) return null;
+  let body = softenPattern44SummaryClause(hit.summary);
+  if (body.length > 140) {
+    const cut = body.slice(0, 137);
+    const last = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf(','), cut.lastIndexOf(' '));
+    body = (last > 60 ? cut.slice(0, last) : cut).trim() + '…';
+  }
+  return `「${formDisplayName}」의 기본 특징은 ${body}`;
+}
 
 const LETTER_ORDER: Record<Plus243Letter, number> = { C: 0, B: 1, A: 2 };
 
@@ -231,21 +265,6 @@ export function matchBestPattern44(egogram: readonly EgoOkScaleScore[]): Pattern
 /** @deprecated matchBestPattern44 사용 */
 export function matchBestPattern44Name(egogram: readonly EgoOkScaleScore[]): string {
   return matchBestPattern44(egogram).name;
-}
-
-export type Pattern44SheetEntry = (typeof PATTERN44_LIST)[number] & { summary?: string };
-
-/** 화면 표기명(예: FC 결핍형)으로 44 시트 항목 조회 */
-export function lookupPattern44ByDisplayName(displayName: string): Pattern44SheetEntry | null {
-  const key = displayName.trim();
-  if (!key) return null;
-  for (const pattern of PATTERN44_LIST) {
-    if (formatPattern44DisplayName(pattern.name) === key) return pattern as Pattern44SheetEntry;
-  }
-  for (const pattern of PATTERN44_LIST) {
-    if (primaryPattern44Title(pattern.name) === key) return pattern as Pattern44SheetEntry;
-  }
-  return null;
 }
 
 /** 리포트 basicPattern: 44형(표시명) → 243 뱅크(표시 정제) — `…에 해당` 체인 없음 */

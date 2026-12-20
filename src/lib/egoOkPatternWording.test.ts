@@ -57,28 +57,26 @@ describe('egoOkPatternWording', () => {
     expect(parsePatternFormFocal('FC 결핍형')).toEqual({ id: 'FC', kind: 'deficit' });
   });
 
-  it('builds style line plus energy lines for absolute FC deficit', () => {
+  it('builds trait line and A/C caveat when FC deficit has low C energy', () => {
     const eg = egFromRaw({ CP: 38, NP: 37, A: 36, FC: 18, AC: 35 });
     const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: 'FC 결핍형' });
-    expect(lines.length).toBeGreaterThanOrEqual(2);
-    expect(lines.length).toBeLessThanOrEqual(3);
-    expect(lines[0]).toMatch(/특징|스타일/);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/기본 특징/);
+    expect(lines[1]).toMatch(/B가 아닌|낮은\(C\)|높은\(A\)/);
     const joined = lines.join(' ');
     expect(joined).not.toMatch(/[0-9%]/);
-    expect(joined).toMatch(/「FC 결핍형」/);
-    expect(joined).toMatch(/에너지|드러나/);
+    expect(joined).toMatch(/감정·표현/);
   });
 
-  it('explains relative FC deficit when all scales are in recommended band', () => {
+  it('third line notes relative deficit when all scales are recommended', () => {
     const eg = egFromRaw({ CP: 30, NP: 30, A: 30, FC: 27, AC: 30 });
     const lines = buildPatternFormDetailLines({
       egogram: eg,
       basicPattern: 'FC 결핍형',
       scales: holdScales(eg),
     });
-    expect(lines.length).toBeGreaterThan(0);
-    const joined = lines.join(' ');
-    expect(joined).toMatch(/「FC 결핍형」/);
-    expect(joined).toMatch(/권장|크게 부족한|에너지/);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/기본 특징/);
+    expect(lines[1]).toMatch(/권장\(B\)|상대적/);
   });
 });

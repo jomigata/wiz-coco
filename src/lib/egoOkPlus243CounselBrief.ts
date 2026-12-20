@@ -405,7 +405,7 @@ export type CounselBriefPatternCard = {
   /** 패턴·상황 (주력/취약 자아·단계는 별도 카드) */
   situation: string;
   counselFocus: string;
-  /** 44형 「… 형태의 사람」 한줄 아래 부가 설명 (1~2문장) */
+  /** 44형 한줄 아래 2·3번째 문장 (기본 특징 + A/C 에너지 예외) */
   formDetailLines?: string[];
 };
 
