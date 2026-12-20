@@ -109,6 +109,74 @@ const SCALE_INLINE: Record<EgoScaleId, string> = {
   AC: '순응(AC)',
 };
 
+/** 형태 전형과 실제 검사 밴드가 다를 때 — 척도별로 드러나는 행동·관계 특성 */
+const ACTUAL_EXAM_SNIPPET: Record<EgoScaleId, { deficit: string; normal: string; excess: string }> = {
+  CP: {
+    deficit: '규칙·책임이 약해 무절제로 보일 수 있음',
+    normal: '원칙·책임이 권장에 가까움',
+    excess: '비판·통제가 세져 상대가 위축되기 쉬움',
+  },
+  NP: {
+    deficit: '돌봄·격려가 비어 관계가 차갑게 느껴질 수 있음',
+    normal: '배려·격려가 권장에 가까움',
+    excess: '챙김이 과해 부담을 줄 수 있음',
+  },
+  A: {
+    deficit: '사실·계획으로 정리하기가 약함',
+    normal: '이성·판단이 권장에 가까움',
+    excess: '머리로 먼저 결론 내어 감정을 놓치기 쉬움',
+  },
+  FC: {
+    deficit: '표현·즐거움이 잘 나오지 않아 닫혀 보일 수 있음',
+    normal: '표현과 즐거움이 어느 정도 살아 있음',
+    excess: '충동·즉흥이 커져 관계가 흔들리기 쉬움',
+  },
+  AC: {
+    deficit: '협력·경청이 약해 관계가 잘 이어지지 않을 수 있음',
+    normal: '순응·협력이 권장에 가까움',
+    excess: '맞추는 힘이 과해 자기 욕구를 말하기 어려움',
+  },
+};
+
+function actualExamTraitSnippet(id: EgoScaleId, stage: Plus243Stage): string {
+  const copy = ACTUAL_EXAM_SNIPPET[id];
+  if (isDeficitStage(stage)) return copy.deficit;
+  if (isExcessStage(stage)) return copy.excess;
+  return copy.normal;
+}
+
+function mismatchPriority(
+  hit: (typeof PATTERN44_LIST)[number],
+  id: EgoScaleId,
+  letters: Record<EgoScaleId, Plus243Letter>,
+  stages: Record<EgoScaleId, Plus243Stage>,
+  focal: ReturnType<typeof parseBasicPatternFocal>,
+): number {
+  const exp = hit.levels[id]?.trim();
+  if (exp !== 'A' && exp !== 'B' && exp !== 'C') return 0;
+  let priority = letterDistance(exp as Plus243Letter, letters[id]);
+  if (focal?.id === id) {
+    if (focal.kind === 'deficit' && !isDeficitStage(stages[id])) priority = Math.max(priority, 1);
+    if (focal.kind === 'excess' && !isExcessStage(stages[id])) priority = Math.max(priority, 1);
+  }
+  return priority;
+}
+
+function collectPatternEnergyMismatches(
+  hit: (typeof PATTERN44_LIST)[number],
+  letters: Record<EgoScaleId, Plus243Letter>,
+  stages: Record<EgoScaleId, Plus243Stage>,
+  focal: ReturnType<typeof parseBasicPatternFocal>,
+): EgoScaleId[] {
+  const ranked = EGO_SCALE_PATTERN_ORDER.map((id) => ({
+    id,
+    priority: mismatchPriority(hit, id, letters, stages, focal),
+  }))
+    .filter((x) => x.priority >= 1)
+    .sort((a, b) => b.priority - a.priority);
+  return ranked.map((x) => x.id);
+}
+
 function parseBasicPatternFocal(basicPattern: string): { id: EgoScaleId; kind: 'deficit' | 'excess' } | null {
   const compact = basicPattern.replace(/\s+/g, '');
   const m = compact.match(/^(CP|NP|A|FC|AC)(결핍|과잉)/);
@@ -150,36 +218,11 @@ export function pattern44FormEnergyMismatchLine(
     return '다만 실제 검사에서는 다섯 자아 에너지가 권장에 가까워, 위 형태 설명만큼 전반적으로 막히거나 부족하지 않을 수 있습니다.';
   }
   if (uniformA && actualAllDeficit) {
-    return '다만 실제 검사에서는 에너지가 전반적으로 낮게 나와, 위에서 말한 과한·높은 형태 특징이 그대로 드러나기 어려울 수 있습니다.';
-  }
-
-  const strongerThanTypical = new Set<EgoScaleId>();
-  const weakerThanTypical = new Set<EgoScaleId>();
-
-  for (const id of expectedLow) {
-    if (letters[id] === 'B' || letters[id] === 'A') strongerThanTypical.add(id);
-  }
-  for (const id of expectedHigh) {
-    if (letters[id] === 'B' || letters[id] === 'C') weakerThanTypical.add(id);
-  }
-
-  for (const id of EGO_SCALE_PATTERN_ORDER) {
-    const exp = hit.levels[id]?.trim();
-    if (exp !== 'A' && exp !== 'B' && exp !== 'C') continue;
-    const expected = exp as Plus243Letter;
-    if (letterDistance(expected, letters[id]) >= 2) {
-      if (LETTER_ORDER[letters[id]] > LETTER_ORDER[expected]) strongerThanTypical.add(id);
-      else weakerThanTypical.add(id);
-    }
+    return '다만 실제 검사에서는 다섯 자아가 전반적으로 부족해, 비판·통제나 과한 돌봄처럼 형태 설명의 높은 면이 그대로 드러나기 어려울 수 있습니다.';
   }
 
   const focal = parseBasicPatternFocal(basicPattern);
-  if (focal?.kind === 'deficit' && isPlus243RecommendedStage(stages[focal.id])) {
-    strongerThanTypical.add(focal.id);
-  }
-  if (focal?.kind === 'excess' && isPlus243RecommendedStage(stages[focal.id])) {
-    weakerThanTypical.add(focal.id);
-  }
+  const mismatchedIds = collectPatternEnergyMismatches(hit, letters, stages, focal);
 
   const minStage = Math.min(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
   const lowestIds = EGO_SCALE_PATTERN_ORDER.filter((id) => stages[id] === minStage);
@@ -187,9 +230,11 @@ export function pattern44FormEnergyMismatchLine(
     expectedLow.length === 1 &&
     lowestIds.length === 1 &&
     !expectedLow.includes(lowestIds[0]!) &&
-    minStage <= 4
+    minStage <= 4 &&
+    mismatchedIds.length <= 1
   ) {
-    return `다만 실제 그래프에서는 ${SCALE_INLINE[lowestIds[0]!]} 쪽이 가장 낮고, 형태 이름의 ${SCALE_INLINE[expectedLow[0]!]} 전형과는 결이 다를 수 있습니다.`;
+    const lowId = lowestIds[0]!;
+    return `다만 실제 검사에서는 ${SCALE_INLINE[lowId]}이 가장 낮아 ${actualExamTraitSnippet(lowId, stages[lowId])}, 형태 이름이 강조하는 ${SCALE_INLINE[expectedLow[0]!]} 전형과는 결이 다를 수 있습니다.`;
   }
 
   const spread = Math.max(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id])) - minStage;
@@ -197,19 +242,13 @@ export function pattern44FormEnergyMismatchLine(
     return null;
   }
 
-  const parts: string[] = [];
-  const strong = Array.from(strongerThanTypical).slice(0, 2);
-  const weak = Array.from(weakerThanTypical).slice(0, 2);
-  if (strong.length) {
-    parts.push(`${strong.map((id) => SCALE_INLINE[id]).join(', ')} 쪽이 형태 전형보다 살아 있음`);
-  }
-  if (weak.length) {
-    parts.push(`${weak.map((id) => SCALE_INLINE[id]).join(', ')} 쪽이 전형보다 더 낮음`);
-  }
+  if (!mismatchedIds.length) return null;
 
-  if (!parts.length) return null;
+  const clauses = mismatchedIds.slice(0, 3).map((id) => {
+    return `${SCALE_INLINE[id]}은 ${actualExamTraitSnippet(id, stages[id])}`;
+  });
 
-  return `다만 실제 검사의 에너지 양·자아 관계상 ${parts.join(', ')} 등으로, 위 형태 특징이 모두 그대로 나타나지 않을 수 있습니다.`;
+  return `다만 실제 검사에서는 ${clauses.join(', ')} 등으로, 위 형태 특징과 다른 면이 함께 보일 수 있습니다.`;
 }
 
 /** 종합 해석 — 형태 기본 특성 한 문단 */

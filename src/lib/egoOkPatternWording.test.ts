@@ -62,8 +62,19 @@ describe('egoOkPatternWording', () => {
     const eg = egFromRaw({ CP: 30, NP: 30, A: 30, FC: 27, AC: 30 });
     const mismatch = pattern44FormEnergyMismatchLine('원시인형', eg, '원시인형');
     expect(mismatch).toMatch(/권장/);
+    expect(mismatch).not.toMatch(/형태 전형보다/);
     const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: '원시인형' });
     expect(lines.length).toBe(2);
     expect(lines[1]).toMatch(/다만/);
+  });
+
+  it('describes FC deficit form mismatch with actual exam traits not abstract comparison', () => {
+    const eg = egFromRaw({ CP: 40, NP: 17, A: 40, FC: 30, AC: 40 });
+    const mismatch = pattern44FormEnergyMismatchLine('FC 결핍형', eg, 'FC 결핍형');
+    expect(mismatch).toMatch(/다만 실제 검사에서는/);
+    expect(mismatch).toMatch(/감정·표현\(FC\)은 표현과 즐거움이 어느 정도 살아 있음/);
+    expect(mismatch).toMatch(/정\(NP\)은 돌봄·격려가 비어/);
+    expect(mismatch).not.toMatch(/형태 전형보다/);
+    expect(mismatch).not.toMatch(/에너지 양·자아 관계상/);
   });
 });
