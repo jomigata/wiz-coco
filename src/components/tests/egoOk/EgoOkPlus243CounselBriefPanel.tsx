@@ -305,12 +305,28 @@ function counselTopicIsPriority(topic: CounselTopic): boolean {
   return /매우 낮음|과잉/.test(hay);
 }
 
+/** 제목에서 「한 단계 내리기」「의 균형」 등 행동 접미사를 떼어 윗줄 헤드라인만 남김 */
+function counselTopicHeadline(title: string): string {
+  return (
+    title
+      .replace(/\s+한 단계 내리기$/, '')
+      .replace(/\s+한 단계 올리기$/, '')
+      .replace(/\s+먼저 키우기$/, '')
+      .replace(/\s+한 단계씩 키우기$/, '')
+      .replace(/의 균형$/, '')
+      .replace(/로 조율하기$/, '')
+      .trim() || title
+  );
+}
+
 function TopicCard({
   topic,
   index,
   topicKey,
   expanded,
-  onActivate,
+  onHoverTopic,
+  onHoverTopicEnd,
+  onClickTopic,
   priority: priorityOverride,
   compact = false,
 }: {
@@ -318,32 +334,37 @@ function TopicCard({
   index: number;
   topicKey: string;
   expanded: boolean;
-  onActivate: (key: string) => void;
+  onHoverTopic: (key: string) => void;
+  onHoverTopicEnd: () => void;
+  onClickTopic: (key: string) => void;
   priority?: boolean;
   compact?: boolean;
 }) {
   const priority = priorityOverride ?? counselTopicIsPriority(topic);
   const badgeTone = priority ? 'priority' : 'neutral';
   const rowClass = priority ? 'bg-rose-950/15' : '';
-  const hasDetails = Boolean(topic.evidence?.trim() || topic.counsel?.trim());
+  const hasCounsel = Boolean(topic.counsel?.trim());
+  const headline = counselTopicHeadline(topic.title);
+  const evidenceLine = topic.evidence?.trim() ?? '';
 
   return (
     <li
       className={`border-t border-white/10 first:border-t-0 ${rowClass} ${
-        hasDetails ? 'cursor-pointer hover:bg-white/[0.04]' : ''
+        hasCounsel ? 'cursor-pointer hover:bg-white/[0.04]' : ''
       } ${expanded ? 'bg-white/[0.06]' : ''}`}
-      onMouseEnter={() => hasDetails && onActivate(topicKey)}
-      onClick={() => hasDetails && onActivate(topicKey)}
+      onMouseEnter={() => hasCounsel && onHoverTopic(topicKey)}
+      onMouseLeave={() => hasCounsel && onHoverTopicEnd()}
+      onClick={() => hasCounsel && onClickTopic(topicKey)}
       onKeyDown={(event) => {
-        if (!hasDetails) return;
+        if (!hasCounsel) return;
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          onActivate(topicKey);
+          onClickTopic(topicKey);
         }
       }}
-      role={hasDetails ? 'button' : undefined}
-      tabIndex={hasDetails ? 0 : undefined}
-      aria-expanded={hasDetails ? expanded : undefined}
+      role={hasCounsel ? 'button' : undefined}
+      tabIndex={hasCounsel ? 0 : undefined}
+      aria-expanded={hasCounsel ? expanded : undefined}
     >
       <div
         className={`flex items-start ${compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'}`}
@@ -351,31 +372,34 @@ function TopicCard({
         <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
         <div className="min-w-0 flex-1">
           <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
-            <Plus243CounselTopicText variant="title" text={topic.title} />
+            <Plus243CounselTopicText variant="title" text={headline} />
           </p>
+          {evidenceLine ? (
+            <p
+              className={`text-slate-200 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-sm leading-snug'} [word-break:keep-all] sm:leading-relaxed`}
+            >
+              <Plus243CounselTopicText variant="body" text={evidenceLine} />
+            </p>
+          ) : null}
           {topic.label ? (
             <p
-              className={`font-medium tracking-wide text-slate-400 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-xs sm:text-sm'}`}
+              className={`font-medium tracking-wide text-violet-300/90 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-xs sm:text-sm'}`}
             >
               <Plus243CounselTopicText variant="label" text={topic.label} />
             </p>
           ) : null}
-          {expanded && hasDetails ? (
+          {expanded && hasCounsel ? (
             <div
-              className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} space-y-1.5 text-sm leading-snug [word-break:keep-all] sm:leading-relaxed`}
+              className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} text-sm leading-snug [word-break:keep-all] sm:leading-relaxed`}
             >
-              {topic.evidence ? (
-                <p>
-                  <Plus243CounselTopicText variant="body" text={topic.evidence} />
-                </p>
-              ) : null}
-              {topic.counsel ? (
-                <p className={BRIEF_COMPACT_BODY}>
-                  <span className="text-[11px] font-semibold tracking-wide text-slate-500">상담 포인트</span>
-                  <span className="text-slate-600"> · </span>
-                  <Plus243CounselTopicText variant="body" text={topic.counsel} />
-                </p>
-              ) : null}
+              <p className={BRIEF_COMPACT_BODY}>
+                <Plus243CounselTopicText variant="body" text={topic.counsel} />
+              </p>
+              <div className="mt-2 flex justify-end">
+                <span className="inline-flex items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200">
+                  상담포인트 →
+                </span>
+              </div>
             </div>
           ) : null}
         </div>
@@ -406,7 +430,22 @@ export default function EgoOkPlus243CounselBriefPanel({
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
-  const [activeTopicKey, setActiveTopicKey] = useState<string | null>(null);
+  const [pinnedTopicKey, setPinnedTopicKey] = useState<string | null>(null);
+  const [hoverTopicKey, setHoverTopicKey] = useState<string | null>(null);
+  const expandedTopicKey = hoverTopicKey ?? pinnedTopicKey;
+
+  const handleTopicHover = (key: string) => {
+    setHoverTopicKey(key);
+  };
+
+  const handleTopicHoverEnd = () => {
+    setHoverTopicKey(null);
+  };
+
+  const handleTopicClick = (key: string) => {
+    setPinnedTopicKey((prev) => (prev === key ? null : key));
+    setHoverTopicKey(null);
+  };
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
@@ -430,10 +469,7 @@ export default function EgoOkPlus243CounselBriefPanel({
         <p className={`${compact ? 'mb-2' : 'mb-3'} ${BRIEF_TOPIC_INTRO}`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
-        <ol
-          className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15"
-          onMouseLeave={() => setActiveTopicKey(null)}
-        >
+        <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {brief.topics.map((topic, index) => {
             const topicKey = `stage-${topic.title}-${topic.label}`;
             return (
@@ -442,8 +478,10 @@ export default function EgoOkPlus243CounselBriefPanel({
                 topicKey={topicKey}
                 topic={topic}
                 index={index}
-                expanded={activeTopicKey === topicKey}
-                onActivate={setActiveTopicKey}
+                expanded={expandedTopicKey === topicKey}
+                onHoverTopic={handleTopicHover}
+                onHoverTopicEnd={handleTopicHoverEnd}
+                onClickTopic={handleTopicClick}
                 compact={compact}
               />
             );
@@ -456,8 +494,10 @@ export default function EgoOkPlus243CounselBriefPanel({
                 topicKey={topicKey}
                 topic={topic}
                 index={brief.topics.length + index}
-                expanded={activeTopicKey === topicKey}
-                onActivate={setActiveTopicKey}
+                expanded={expandedTopicKey === topicKey}
+                onHoverTopic={handleTopicHover}
+                onHoverTopicEnd={handleTopicHoverEnd}
+                onClickTopic={handleTopicClick}
                 priority={topic.priority}
                 compact={compact}
               />
