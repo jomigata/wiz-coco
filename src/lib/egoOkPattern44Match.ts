@@ -5,10 +5,12 @@
 import {
   EGO_SCALE_PATTERN_ORDER,
   formatPlus243PatternLabel,
+  isPlus243RecommendedStage,
   rawScoreToPlus243Tier,
   type Plus243Letter,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
+import { isDeficitStage, isExcessStage } from '@/lib/egogramManualNineStage';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import patterns44Source from '../../docs/internal-materials/ego-ok/patterns-44.json';
 import patternStyleTagsSource from '../../docs/internal-materials/ego-ok/pattern-style-tags-by-pattern.json';
@@ -97,6 +99,117 @@ export function pattern44FormTraitNarrativeLine(formDisplayName: string): string
     body = `${body}.`;
   }
   return `「${formDisplayName}」은 ${body}`;
+}
+
+const SCALE_INLINE: Record<EgoScaleId, string> = {
+  CP: '책임감(CP)',
+  NP: '정(NP)',
+  A: '이성·판단(A)',
+  FC: '감정·표현(FC)',
+  AC: '순응(AC)',
+};
+
+function parseBasicPatternFocal(basicPattern: string): { id: EgoScaleId; kind: 'deficit' | 'excess' } | null {
+  const compact = basicPattern.replace(/\s+/g, '');
+  const m = compact.match(/^(CP|NP|A|FC|AC)(결핍|과잉)/);
+  if (m) return { id: m[1] as EgoScaleId, kind: m[2] === '결핍' ? 'deficit' : 'excess' };
+  const spaced = basicPattern.match(/^(CP|NP|A|FC|AC)\s+(결핍|과잉)/);
+  if (spaced) return { id: spaced[1] as EgoScaleId, kind: spaced[2] === '결핍' ? 'deficit' : 'excess' };
+  return null;
+}
+
+/** 형태 설명과 실제 에너지·관계가 어긋날 때 보조 한 줄 */
+export function pattern44FormEnergyMismatchLine(
+  formDisplayName: string,
+  egogram: readonly EgoOkScaleScore[],
+  basicPattern = '',
+): string | null {
+  const hit = findPattern44ByDisplayName(formDisplayName);
+  if (!hit || !egogram.length) return null;
+
+  const profile = buildNineStageScaleProfile(egogram);
+  const { stages, letters } = profile;
+
+  const expectedLow: EgoScaleId[] = [];
+  const expectedHigh: EgoScaleId[] = [];
+  for (const id of EGO_SCALE_PATTERN_ORDER) {
+    const lv = hit.levels[id]?.trim();
+    if (lv === 'C') expectedLow.push(id);
+    if (lv === 'A') expectedHigh.push(id);
+  }
+
+  const uniformC = uniformBandRequired(hit) === 'C';
+  const uniformA = uniformBandRequired(hit) === 'A';
+  const actualAllRecommended = EGO_SCALE_PATTERN_ORDER.every((id) =>
+    isPlus243RecommendedStage(stages[id]),
+  );
+  const actualAllDeficit = EGO_SCALE_PATTERN_ORDER.every((id) => isDeficitStage(stages[id]));
+  const actualAllExcess = EGO_SCALE_PATTERN_ORDER.every((id) => isExcessStage(stages[id]));
+
+  if (uniformC && actualAllRecommended) {
+    return '다만 실제 검사에서는 다섯 자아 에너지가 권장에 가까워, 위 형태 설명만큼 전반적으로 막히거나 부족하지 않을 수 있습니다.';
+  }
+  if (uniformA && actualAllDeficit) {
+    return '다만 실제 검사에서는 에너지가 전반적으로 낮게 나와, 위에서 말한 과한·높은 형태 특징이 그대로 드러나기 어려울 수 있습니다.';
+  }
+
+  const strongerThanTypical = new Set<EgoScaleId>();
+  const weakerThanTypical = new Set<EgoScaleId>();
+
+  for (const id of expectedLow) {
+    if (letters[id] === 'B' || letters[id] === 'A') strongerThanTypical.add(id);
+  }
+  for (const id of expectedHigh) {
+    if (letters[id] === 'B' || letters[id] === 'C') weakerThanTypical.add(id);
+  }
+
+  for (const id of EGO_SCALE_PATTERN_ORDER) {
+    const exp = hit.levels[id]?.trim();
+    if (exp !== 'A' && exp !== 'B' && exp !== 'C') continue;
+    const expected = exp as Plus243Letter;
+    if (letterDistance(expected, letters[id]) >= 2) {
+      if (LETTER_ORDER[letters[id]] > LETTER_ORDER[expected]) strongerThanTypical.add(id);
+      else weakerThanTypical.add(id);
+    }
+  }
+
+  const focal = parseBasicPatternFocal(basicPattern);
+  if (focal?.kind === 'deficit' && isPlus243RecommendedStage(stages[focal.id])) {
+    strongerThanTypical.add(focal.id);
+  }
+  if (focal?.kind === 'excess' && isPlus243RecommendedStage(stages[focal.id])) {
+    weakerThanTypical.add(focal.id);
+  }
+
+  const minStage = Math.min(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
+  const lowestIds = EGO_SCALE_PATTERN_ORDER.filter((id) => stages[id] === minStage);
+  if (
+    expectedLow.length === 1 &&
+    lowestIds.length === 1 &&
+    !expectedLow.includes(lowestIds[0]!) &&
+    minStage <= 4
+  ) {
+    return `다만 실제 그래프에서는 ${SCALE_INLINE[lowestIds[0]!]} 쪽이 가장 낮고, 형태 이름의 ${SCALE_INLINE[expectedLow[0]!]} 전형과는 결이 다를 수 있습니다.`;
+  }
+
+  const spread = Math.max(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id])) - minStage;
+  if (uniformC && actualAllDeficit && spread <= 2) {
+    return null;
+  }
+
+  const parts: string[] = [];
+  const strong = Array.from(strongerThanTypical).slice(0, 2);
+  const weak = Array.from(weakerThanTypical).slice(0, 2);
+  if (strong.length) {
+    parts.push(`${strong.map((id) => SCALE_INLINE[id]).join(', ')} 쪽이 형태 전형보다 살아 있음`);
+  }
+  if (weak.length) {
+    parts.push(`${weak.map((id) => SCALE_INLINE[id]).join(', ')} 쪽이 전형보다 더 낮음`);
+  }
+
+  if (!parts.length) return null;
+
+  return `다만 실제 검사의 에너지 양·자아 관계상 ${parts.join(', ')} 등으로, 위 형태 특징이 모두 그대로 나타나지 않을 수 있습니다.`;
 }
 
 /** 종합 해석 — 형태 기본 특성 한 문단 */

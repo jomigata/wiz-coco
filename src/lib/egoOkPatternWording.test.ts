@@ -1,6 +1,6 @@
 import { buildPatternFormDetailLines } from '@/lib/egoOkPatternFormDetail';
 import { buildPlus243CounselBrief, counselBriefPatternCard } from '@/lib/egoOkPlus243CounselBrief';
-import { pattern44FormTraitNarrativeLine } from '@/lib/egoOkPattern44Match';
+import { pattern44FormEnergyMismatchLine, pattern44FormTraitNarrativeLine } from '@/lib/egoOkPattern44Match';
 import { sanitizeEgoOkPatternCopy } from '@/lib/egoOkPatternWording';
 import { formatPattern44DisplayName } from '@/lib/egoOkPattern44Match';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -52,14 +52,18 @@ describe('egoOkPatternWording', () => {
     const card = counselBriefPatternCard(brief.scales, eg, '원시인형');
     expect(card.situation).toBe('전체적으로 원시인형 형태의 사람입니다.');
     expect(card.situation).not.toMatch(/1~2단계/);
-    const lines = buildPatternFormDetailLines({
-      egogram: eg,
-      basicPattern: '원시인형',
-      scales: brief.scales,
-    });
-    expect(lines).toHaveLength(2);
+    const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: '원시인형' });
+    expect(lines).toHaveLength(1);
     expect(lines[0]).toMatch(/책임감\(CP\)/);
-    expect(lines[1]).toMatch(/권장 구간|권장을 벗어난/);
-    expect(lines[1]).toMatch(/실제로는/);
+    expect(lines.some((l) => l.includes('다만'))).toBe(false);
+  });
+
+  it('adds mismatch note when form is all-C type but energy is in recommended band', () => {
+    const eg = egFromRaw({ CP: 30, NP: 30, A: 30, FC: 27, AC: 30 });
+    const mismatch = pattern44FormEnergyMismatchLine('원시인형', eg, '원시인형');
+    expect(mismatch).toMatch(/권장/);
+    const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: '원시인형' });
+    expect(lines.length).toBe(2);
+    expect(lines[1]).toMatch(/다만/);
   });
 });

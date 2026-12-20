@@ -405,7 +405,7 @@ export type CounselBriefPatternCard = {
   /** 패턴·상황 (주력/취약 자아·단계는 별도 카드) */
   situation: string;
   counselFocus: string;
-  /** 44형 한줄 아래 — 형태 요약 + 권장 밖이면 실제 특성 보탬 */
+  /** 44형 한줄 아래 — 형태 특징 + 에너지·관계가 다를 때 보조 설명 */
   formDetailLines?: string[];
 };
 
@@ -458,7 +458,6 @@ export function counselBriefPatternCard(
   const formDetailLines = buildPatternFormDetailLines({
     egogram,
     basicPattern,
-    scales,
   });
   const attachDetails = (card: Omit<CounselBriefPatternCard, 'formDetailLines'>): CounselBriefPatternCard => ({
     ...card,
