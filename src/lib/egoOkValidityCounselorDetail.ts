@@ -1,5 +1,4 @@
 import { EGO_OK_QUESTIONS } from '@/data/egoOkQuestions';
-import { EGO_OK_LIKERT_OPTIONS } from '@/lib/egoOkLikert';
 import type { EgoOkValidityProfile } from '@/lib/egoOkValidity';
 import {
   buildValidityScaleDisplayRows,
@@ -13,7 +12,7 @@ export type ValidityCounselorItemRow = {
   text: string;
   /** 5지선다 1~5, 없으면 null */
   answerRaw: number | null;
-  /** 예: 4점(B) */
+  /** 예: 4점 */
   answerChoiceLabel: string | null;
   /** 예: 3점 이하일 때 해당 */
   criterionRule: string;
@@ -53,9 +52,7 @@ function questionText(no: number): string {
 }
 
 export function formatValidityLikertChoice(raw: number): string {
-  const v = Math.round(raw);
-  const opt = EGO_OK_LIKERT_OPTIONS.find((o) => o.value === v);
-  return opt ? `${v}점(${opt.letter})` : `${v}점`;
+  return `${Math.round(raw)}점`;
 }
 
 const CRITERION_RULE: Record<'imc' | 'lie' | 'infreq', string> = {

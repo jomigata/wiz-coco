@@ -78,7 +78,7 @@ export function EgoOkValidityCounselorInlineDetail({
                               : 'bg-amber-500/20 text-amber-100 ring-amber-400/35'
                           }`}
                         >
-                          {item.withinCriterion ? '해당 없음' : '해당'}
+                          {item.withinCriterion ? '적합' : '부적합 해당'}
                         </span>
                       </>
                     ) : (
