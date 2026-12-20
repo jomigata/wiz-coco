@@ -1,5 +1,4 @@
 import { buildPatternFormDetailLines } from '@/lib/egoOkPatternFormDetail';
-import { adjustPattern44TraitNarrativeForEgogram } from '@/lib/egoOkPattern44TraitEnergy';
 import { buildPlus243CounselBrief, counselBriefPatternCard } from '@/lib/egoOkPlus243CounselBrief';
 import { pattern44FormTraitNarrativeLine } from '@/lib/egoOkPattern44Match';
 import { sanitizeEgoOkPatternCopy } from '@/lib/egoOkPatternWording';
@@ -37,21 +36,14 @@ describe('egoOkPatternWording', () => {
     expect(formatPattern44DisplayName('원시인형 / (올C형)')).toBe('원시인형');
   });
 
-  it('formats primitive-man narrative with inline scale parentheses when energy is low', () => {
-    const eg = egFromRaw({ CP: 14, NP: 13, A: 16, FC: 13, AC: 13 });
-    const canonical = pattern44FormTraitNarrativeLine('원시인형')!;
-    const line = adjustPattern44TraitNarrativeForEgogram(canonical, '원시인형', eg);
+  it('formats primitive-man narrative with inline scale parentheses', () => {
+    const line = pattern44FormTraitNarrativeLine('원시인형');
+    expect(line).toMatch(/^「원시인형」은/);
     expect(line).toMatch(/책임감\(CP\)이 거의 없으며/);
+    expect(line).toMatch(/정\(NP\)이 없고/);
+    expect(line).toMatch(/지성적\(A\)이지도 않고/);
     expect(line).toMatch(/표현\(FC\)이 전혀 없으면서/);
-  });
-
-  it('softens primitive-man traits when energy is in recommended band', () => {
-    const eg = egFromRaw({ CP: 30, NP: 30, A: 30, FC: 30, AC: 30 });
-    const canonical = pattern44FormTraitNarrativeLine('원시인형')!;
-    const line = adjustPattern44TraitNarrativeForEgogram(canonical, '원시인형', eg);
-    expect(line).toMatch(/권장/);
-    expect(line).not.toMatch(/책임감\(CP\)이 거의 없으며/);
-    expect(line).toMatch(/책임감\(CP\)이 다른 축보다 약한/);
+    expect(line).toMatch(/고집\(AC\)까지 있는/);
   });
 
   it('keeps form-only first line and one narrative below for all-low profile', () => {
@@ -60,16 +52,14 @@ describe('egoOkPatternWording', () => {
     const card = counselBriefPatternCard(brief.scales, eg, '원시인형');
     expect(card.situation).toBe('전체적으로 원시인형 형태의 사람입니다.');
     expect(card.situation).not.toMatch(/1~2단계/);
-    const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: '원시인형' });
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatch(/책임감\(CP\)이 거의 없으며/);
-  });
-
-  it('softens FC deficit narrative when FC is in recommended band', () => {
-    const eg = egFromRaw({ CP: 30, NP: 30, A: 30, FC: 27, AC: 30 });
-    const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: 'FC 결핍형' });
-    expect(lines).toHaveLength(1);
-    expect(lines.join(' ')).toMatch(/권장|상대적|다른 축/);
-    expect(lines.join(' ')).not.toMatch(/전혀 없/);
+    const lines = buildPatternFormDetailLines({
+      egogram: eg,
+      basicPattern: '원시인형',
+      scales: brief.scales,
+    });
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/책임감\(CP\)/);
+    expect(lines[1]).toMatch(/권장 구간|권장을 벗어난/);
+    expect(lines[1]).toMatch(/실제로는/);
   });
 });
