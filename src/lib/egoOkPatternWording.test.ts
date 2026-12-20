@@ -56,13 +56,12 @@ describe('egoOkPatternWording', () => {
     const card = counselBriefPatternCard(brief.scales, eg, '원시인형');
     expect(card.situation).toMatch(/주력은|다섯 자아가 모두/);
     expect(card.situation).not.toMatch(/형태의 사람/);
-    expect(card.formReference?.heading).toMatch(/원시인형/);
     expect(card.profileTraitLines).toBeUndefined();
     const legacyNarrative = buildPatternFormDetailLines({ egogram: eg, basicPattern: '원시인형' });
     expect(legacyNarrative[0]).toMatch(/책임감\(CP\)/);
   });
 
-  it('puts 44 narrative in form reference not hero for recommended-band vs all-C form', () => {
+  it('keeps outline-only hero for recommended-band vs all-C form', () => {
     const eg = egFromRaw({ CP: 30, NP: 30, A: 30, FC: 27, AC: 30 });
     const brief = buildPlus243CounselBrief(eg, '원시인형');
     const card = counselBriefPatternCard(brief.scales, eg, '원시인형');
@@ -80,6 +79,5 @@ describe('egoOkPatternWording', () => {
     expect(outline).toMatch(/주력은/);
     expect(card.situation).not.toMatch(/형태의 사람/);
     expect(card.profileTraitLines).toBeUndefined();
-    expect(card.formReference?.heading).toMatch(/FC 결핍형/);
   });
 });

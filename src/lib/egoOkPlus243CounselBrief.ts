@@ -6,8 +6,7 @@ import {
   rawScoreToPlus243Tier,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
-import { matchBestPattern44, pattern44FormTraitSentence } from '@/lib/egoOkPattern44Match';
-import { buildPatternStyleTraitOpening, resolvePatternFormDisplayName } from '@/lib/egoOkPatternStyleLead';
+import { buildPatternStyleTraitOpening } from '@/lib/egoOkPatternStyleLead';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 import { buildEgogramPairInfluence, EGO_PATTERN_TRAIT_LABEL } from '@/lib/egoOkCbaInteraction';
 
@@ -401,19 +400,12 @@ function buildTopics(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counse
   return topics;
 }
 
-export type CounselBriefFormReference = {
-  heading: string;
-  lines: string[];
-};
-
 export type CounselBriefPatternCard = {
   /** A — 검사 윤곽 (주력·낮은 쪽 + 단계·구간) */
   situation: string;
   counselFocus: string;
   /** @deprecated 카드에는 A 윤곽만 표시 — 상담 필수 주제·표에서 FOCUS 확인 */
   profileTraitLines?: string[];
-  /** 접힌 교재 44형 참고 (실측과 어긋날 수 있음) */
-  formReference?: CounselBriefFormReference;
 };
 
 /** @deprecated profileTraitLines 사용 */
@@ -523,42 +515,15 @@ export function counselBriefProfileTraitLines(
   return lines.slice(0, 3);
 }
 
-/** 접힌 「교재 형태 참고」 — 44형 narrative는 여기만 */
-export function counselBriefFormReference(
-  egogram: readonly EgoOkScaleScore[],
-  basicPattern: string,
-): CounselBriefFormReference | null {
-  const formName = resolvePatternFormDisplayName(egogram, basicPattern).trim();
-  if (!formName) return null;
-
-  const match = matchBestPattern44(egogram);
-  const confident = match.confident && match.name.length > 0;
-  const heading = confident
-    ? `교재 형태 참고 · ${formName}`
-    : `유사 형태 참고 · ${formName}`;
-
-  const lines: string[] = [];
-  lines.push(
-    confident
-      ? '교재 44형 중 이 검사 그래프와 가장 가까운 형태 이름입니다. 아래는 전형 설명이며, 실측과 다를 수 있습니다.'
-      : '실측과 완전히 맞지 않을 수 있는 참고용 형태 이름입니다. 전형 설명만 참고하세요.',
-  );
-  const trait = pattern44FormTraitSentence(formName);
-  if (trait) lines.push(trait);
-
-  return { heading, lines };
-}
-
 function attachProfileBrief(
   scales: CounselScaleRow[],
-  egogram: readonly EgoOkScaleScore[],
-  basicPattern: string,
+  _egogram: readonly EgoOkScaleScore[],
+  _basicPattern: string,
   counselFocus: string,
 ): CounselBriefPatternCard {
   return {
     situation: counselBriefProfileOutlineLine(scales),
     counselFocus,
-    formReference: counselBriefFormReference(egogram, basicPattern) ?? undefined,
   };
 }
 
