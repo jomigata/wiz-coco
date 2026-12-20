@@ -319,12 +319,18 @@ function counselTopicHeadline(title: string): string {
   );
 }
 
-function CounselPointSectionToggle({ open }: { open: boolean }) {
+function CounselPointSectionToggle({ interactive }: { interactive: boolean }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200">
+    <span
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold tracking-wide ${
+        interactive
+          ? 'border-indigo-400/35 bg-indigo-500/10 text-indigo-200'
+          : 'border-slate-500/40 bg-slate-800/60 text-slate-400'
+      }`}
+    >
       상담포인트
-      <span className="text-[10px] leading-none text-indigo-300/90" aria-hidden>
-        {open ? '▲' : '▼'}
+      <span className="text-[10px] leading-none opacity-90" aria-hidden>
+        ▼
       </span>
     </span>
   );
@@ -341,13 +347,21 @@ function CounselPointLeadBadge() {
 function TopicCard({
   topic,
   index,
-  showAllCounsel,
+  expanded,
+  interactive,
+  onHoverTopic,
+  onHoverTopicEnd,
+  onClickTopic,
   priority: priorityOverride,
   compact = false,
 }: {
   topic: CounselTopic;
   index: number;
-  showAllCounsel: boolean;
+  expanded: boolean;
+  interactive: boolean;
+  onHoverTopic: () => void;
+  onHoverTopicEnd: () => void;
+  onClickTopic: () => void;
   priority?: boolean;
   compact?: boolean;
 }) {
@@ -355,13 +369,28 @@ function TopicCard({
   const badgeTone = priority ? 'priority' : 'neutral';
   const rowClass = priority ? 'bg-rose-950/15' : '';
   const hasCounsel = Boolean(topic.counsel?.trim());
-  const expanded = showAllCounsel && hasCounsel;
+  const canInteract = interactive && hasCounsel;
   const headline = counselTopicHeadline(topic.title);
   const evidenceLine = topic.evidence?.trim() ?? '';
 
   return (
     <li
-      className={`border-t border-white/10 first:border-t-0 ${rowClass} ${expanded ? 'bg-white/[0.06]' : ''}`}
+      className={`border-t border-white/10 first:border-t-0 ${rowClass} ${
+        canInteract ? 'cursor-pointer hover:bg-white/[0.04]' : ''
+      } ${expanded ? 'bg-white/[0.06]' : ''}`}
+      onMouseEnter={() => canInteract && onHoverTopic()}
+      onMouseLeave={() => canInteract && onHoverTopicEnd()}
+      onClick={() => canInteract && onClickTopic()}
+      onKeyDown={(event) => {
+        if (!canInteract) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onClickTopic();
+        }
+      }}
+      role={canInteract ? 'button' : undefined}
+      tabIndex={canInteract ? 0 : undefined}
+      aria-expanded={canInteract ? expanded : undefined}
     >
       <div
         className={`flex items-start ${compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'}`}
@@ -427,9 +456,22 @@ export default function EgoOkPlus243CounselBriefPanel({
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
-  const [allCounselExpanded, setAllCounselExpanded] = useState(false);
+  const [topicCounselInteractive, setTopicCounselInteractive] = useState(true);
+  const [pinnedTopicKey, setPinnedTopicKey] = useState<string | null>(null);
+  const [hoverTopicKey, setHoverTopicKey] = useState<string | null>(null);
+  const expandedTopicKey = topicCounselInteractive ? hoverTopicKey ?? pinnedTopicKey : null;
   const allTopics = [...brief.topics, ...polarityTopics];
   const hasAnyCounselTopic = allTopics.some((topic) => topic.counsel?.trim());
+
+  const toggleTopicCounselInteraction = () => {
+    setTopicCounselInteractive((on) => {
+      if (on) {
+        setPinnedTopicKey(null);
+        setHoverTopicKey(null);
+      }
+      return !on;
+    });
+  };
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
@@ -448,46 +490,68 @@ export default function EgoOkPlus243CounselBriefPanel({
         compact={compact}
         tone="sky"
         className={compact ? '!p-2.5' : undefined}
-        title={
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>
-            {hasAnyCounselTopic ? (
-              <button
-                type="button"
-                className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-                aria-expanded={allCounselExpanded}
-                aria-label={allCounselExpanded ? '모든 상담 포인트 닫기' : '모든 상담 포인트 열기'}
-                onClick={() => setAllCounselExpanded((open) => !open)}
-              >
-                <CounselPointSectionToggle open={allCounselExpanded} />
-              </button>
-            ) : null}
-          </div>
-        }
+        title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
       >
-        <p className={`${compact ? 'mb-2' : 'mb-3'} ${BRIEF_TOPIC_INTRO}`}>
+        <p className={`${compact ? 'mb-1.5' : 'mb-2'} ${BRIEF_TOPIC_INTRO}`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
         </p>
+        {hasAnyCounselTopic ? (
+          <div className={`flex justify-end ${compact ? 'mb-2' : 'mb-3'}`}>
+            <button
+              type="button"
+              className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+              aria-pressed={topicCounselInteractive}
+              aria-label={
+                topicCounselInteractive
+                  ? '주제별 상담 포인트 열기 동작 일시 정지'
+                  : '주제별 상담 포인트 열기 동작 다시 사용'
+              }
+              onClick={toggleTopicCounselInteraction}
+            >
+              <CounselPointSectionToggle interactive={topicCounselInteractive} />
+            </button>
+          </div>
+        ) : null}
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-          {brief.topics.map((topic, index) => (
-            <TopicCard
-              key={`stage-${topic.title}-${topic.label}`}
-              topic={topic}
-              index={index}
-              showAllCounsel={allCounselExpanded}
-              compact={compact}
-            />
-          ))}
-          {polarityTopics.map((topic, index) => (
-            <TopicCard
-              key={`polarity-${topic.label}-${topic.title}`}
-              topic={topic}
-              index={brief.topics.length + index}
-              showAllCounsel={allCounselExpanded}
-              priority={topic.priority}
-              compact={compact}
-            />
-          ))}
+          {brief.topics.map((topic, index) => {
+            const topicKey = `stage-${topic.title}-${topic.label}`;
+            return (
+              <TopicCard
+                key={topicKey}
+                topic={topic}
+                index={index}
+                expanded={expandedTopicKey === topicKey}
+                interactive={topicCounselInteractive}
+                onHoverTopic={() => setHoverTopicKey(topicKey)}
+                onHoverTopicEnd={() => setHoverTopicKey(null)}
+                onClickTopic={() => {
+                  setPinnedTopicKey((prev) => (prev === topicKey ? null : topicKey));
+                  setHoverTopicKey(null);
+                }}
+                compact={compact}
+              />
+            );
+          })}
+          {polarityTopics.map((topic, index) => {
+            const topicKey = `polarity-${topic.label}-${topic.title}`;
+            return (
+              <TopicCard
+                key={topicKey}
+                topic={topic}
+                index={brief.topics.length + index}
+                expanded={expandedTopicKey === topicKey}
+                interactive={topicCounselInteractive}
+                onHoverTopic={() => setHoverTopicKey(topicKey)}
+                onHoverTopicEnd={() => setHoverTopicKey(null)}
+                onClickTopic={() => {
+                  setPinnedTopicKey((prev) => (prev === topicKey ? null : topicKey));
+                  setHoverTopicKey(null);
+                }}
+                priority={topic.priority}
+                compact={compact}
+              />
+            );
+          })}
         </ol>
       </ReportInsightBlock>
 
