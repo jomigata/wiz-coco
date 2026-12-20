@@ -70,6 +70,23 @@ export function pattern44FormTraitSentence(formDisplayName: string): string | nu
   return `「${formDisplayName}」의 기본 특징은 ${body}`;
 }
 
+/** 종합 해석 — 형태 기본 특성만 1~2줄 (짧게) */
+export function pattern44FormTraitBriefLines(formDisplayName: string): string[] {
+  const hit = findPattern44ByDisplayName(formDisplayName);
+  if (!hit?.summary) return [];
+  const body = softenPattern44SummaryClause(hit.summary).replace(/\.$/, '');
+  const commaParts = body.split(/,\s*/).map((p) => p.trim()).filter(Boolean);
+  if (commaParts.length >= 2 && commaParts[0]!.length <= 95) {
+    const second = commaParts[1]!.replace(/\.$/, '');
+    return [
+      `「${formDisplayName}」은 ${commaParts[0]}.`,
+      `${second.length > 95 ? `${second.slice(0, 92)}…` : second}.`,
+    ].slice(0, 2);
+  }
+  const short = body.length > 105 ? `${body.slice(0, 102).trim()}…` : body;
+  return [`「${formDisplayName}」은 ${short}.`];
+}
+
 const LETTER_ORDER: Record<Plus243Letter, number> = { C: 0, B: 1, A: 2 };
 
 function idealStageForLetter(letter: Plus243Letter): Plus243Stage {

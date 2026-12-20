@@ -288,26 +288,15 @@ function ChartHeroSummaryColumn({
         </p>
         {patternCard.formDetailLines?.length ? (
           <div
-            className={`space-y-2 border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
+            className={`space-y-1.5 border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
               compact ? BRIEF_COMPACT_BODY : 'text-sm leading-snug sm:text-[15px] sm:leading-relaxed'
             }`}
           >
-            <p>
-              <span className="text-[11px] font-semibold tracking-wide text-sky-200/90">형태 특징</span>
-              <span className="mt-0.5 block">
-                <Plus243KeyText text={patternCard.formDetailLines[0]!} />
-              </span>
-            </p>
-            {patternCard.formDetailLines.length > 1 ? (
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold tracking-wide text-amber-200/90">에너지와 표현</span>
-                {patternCard.formDetailLines.slice(1).map((line) => (
-                  <p key={line} className="mt-0.5">
-                    <Plus243KeyText text={line} />
-                  </p>
-                ))}
-              </div>
-            ) : null}
+            {patternCard.formDetailLines.map((line) => (
+              <p key={line}>
+                <Plus243KeyText text={line} />
+              </p>
+            ))}
           </div>
         ) : null}
         <p
@@ -398,7 +387,7 @@ export default function EgoOkPlus243CounselBriefPanel({
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
   const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
-  const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
+  const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern, brief.topics);
 
   const compact = variant === 'compactSummary';
 
