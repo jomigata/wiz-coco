@@ -286,21 +286,21 @@ function ChartHeroSummaryColumn({
         <p className={compact ? BRIEF_COMPACT_BODY : undefined}>
           <Plus243KeyText text={patternCard.situation} />
         </p>
-        {patternCard.formContextLines?.length ? (
+        {patternCard.formDetailLines?.length ? (
           <ul
-            className={`space-y-0.5 text-slate-300 ${compact ? 'mt-1 text-[11px] leading-snug' : 'mt-1.5 text-xs leading-snug sm:text-[13px]'}`}
+            className={`space-y-1 border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
+              compact ? BRIEF_COMPACT_BODY : 'text-sm leading-snug sm:text-[15px] sm:leading-relaxed'
+            }`}
           >
-            {patternCard.formContextLines.map((line, index) => (
-              <li key={`${index}-${line.slice(0, 24)}`}>
-                <Plus243KeyText text={line} />
+            {patternCard.formDetailLines.map((line) => (
+              <li key={line} className="flex gap-2">
+                <span aria-hidden className="mt-[0.45rem] h-1 w-1 shrink-0 rounded-full bg-sky-300/80" />
+                <span>
+                  <Plus243KeyText text={line} />
+                </span>
               </li>
             ))}
           </ul>
-        ) : null}
-        {patternCard.situationTail ? (
-          <p className={compact ? `mt-1 ${BRIEF_COMPACT_BODY}` : 'mt-1.5 text-sm text-slate-200'}>
-            <Plus243KeyText text={patternCard.situationTail} />
-          </p>
         ) : null}
         <p
           className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${compact ? BRIEF_COMPACT_BODY : ''}`}
@@ -379,7 +379,6 @@ export default function EgoOkPlus243CounselBriefPanel({
   egogram,
   chart,
   basicPattern = '',
-  patternCode = '',
   lifePositionKind,
   variant = 'full',
 }: {
@@ -387,7 +386,6 @@ export default function EgoOkPlus243CounselBriefPanel({
   chart?: ReactNode;
   /** 43/44 기본 형태명 — 스타일 한줄 요약 가중치에 사용 */
   basicPattern?: string;
-  patternCode?: string;
   lifePositionKind?: LifePositionKind;
   /** 종합 해석 탭: 전 섹션 표시, 여백·글자 축소 */
   variant?: 'full' | 'compactSummary';
@@ -395,8 +393,7 @@ export default function EgoOkPlus243CounselBriefPanel({
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
   const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern, {
-    patternCode,
-    lifeKind: lifePositionKind,
+    lifePositionKind,
   });
 
   const compact = variant === 'compactSummary';

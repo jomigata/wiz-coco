@@ -6,11 +6,8 @@ import {
   rawScoreToPlus243Tier,
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
-import {
-  buildPatternFormContextLines,
-  splitPatternSituationByFormLine,
-} from '@/lib/egoOkPatternFormContext';
-import { buildPatternFormTypeOpening, buildPatternStyleOpening } from '@/lib/egoOkPatternStyleLead';
+import { buildPatternFormDetailLines } from '@/lib/egoOkPatternFormDetail';
+import { buildPatternStyleOpening } from '@/lib/egoOkPatternStyleLead';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 import { isDeficitStage, isExcessStage, isUrgentRaiseStage } from '@/lib/egogramManualNineStage';
 import { buildEgogramPairInfluence, EGO_PATTERN_TRAIT_LABEL } from '@/lib/egoOkCbaInteraction';
@@ -408,13 +405,9 @@ function buildTopics(scales: CounselScaleRow[], pairs: CounselPairRow[]): Counse
 export type CounselBriefPatternCard = {
   /** 패턴·상황 (주력/취약 자아·단계는 별도 카드) */
   situation: string;
-  /** 44형 한줄만 (있을 때) */
-  formLine?: string;
-  /** formLine 뒤에 이어지는 상황 문장 */
-  situationTail?: string;
-  /** 44형 선택 시 243+·단계·앞섬·오케이·부정 연계 */
-  formContextLines?: string[];
   counselFocus: string;
+  /** 44형 형태명 한줄일 때 — 점수·코드 없는 세부 특징 */
+  formDetailLines?: string[];
 };
 
 export type CounselEnergyScaleGroups = {
@@ -445,65 +438,41 @@ function highLowScaleGroups(scales: CounselScaleRow[]): {
 }
 
 /** 그래프 우측 상단 카드 — 패턴·상담 방향만 (주력/취약 수치 제외) */
-function enrichPatternCard(
-  card: Omit<CounselBriefPatternCard, 'formLine' | 'situationTail' | 'formContextLines'>,
-  scales: CounselScaleRow[],
-  egogram: readonly EgoOkScaleScore[],
-  basicPattern: string,
-  patternCode: string,
-  lifeKind: LifePositionKind,
-): CounselBriefPatternCard {
-  const formLine = buildPatternFormTypeOpening(egogram, basicPattern);
-  const formContextLines = buildPatternFormContextLines(
-    egogram,
-    scales,
-    basicPattern,
-    patternCode,
-    lifeKind,
-  );
-  if (!formLine || !formContextLines.length) {
-    return card;
-  }
-  const { head, tail } = splitPatternSituationByFormLine(card.situation, formLine);
-  return {
-    ...card,
-    situation: head,
-    formLine,
-    situationTail: tail || undefined,
-    formContextLines,
-  };
-}
-
 export function counselBriefPatternCard(
   scales: CounselScaleRow[],
   egogram: readonly EgoOkScaleScore[],
   basicPattern = '',
-  options?: { patternCode?: string; lifeKind?: LifePositionKind },
+  options?: { lifePositionKind?: LifePositionKind },
 ): CounselBriefPatternCard {
-  const patternCode = options?.patternCode ?? '';
-  const lifeKind = options?.lifeKind ?? '자타긍정';
   const styleLead = () => buildPatternStyleOpening(egogram, scales, basicPattern);
-  const finish = (card: Omit<CounselBriefPatternCard, 'formLine' | 'situationTail' | 'formContextLines'>) =>
-    enrichPatternCard(card, scales, egogram, basicPattern, patternCode, lifeKind);
+  const formDetailLines = buildPatternFormDetailLines({
+    egogram,
+    basicPattern,
+    lifePositionKind: options?.lifePositionKind,
+  });
+  const attachDetails = (card: Omit<CounselBriefPatternCard, 'formDetailLines'>): CounselBriefPatternCard => ({
+    ...card,
+    formDetailLines: formDetailLines.length ? formDetailLines : undefined,
+  });
   const { allSameStage } = highLowScaleGroups(scales);
   const allUrgent = scales.every((row) => row.action === 'raise-urgent');
   const allDeficit = scales.every((row) => row.action === 'raise-urgent' || row.action === 'raise');
   const allOk = scales.every((row) => row.action === 'hold');
 
   if (allUrgent) {
-    return finish({
+    return attachDetails({
       situation: `${styleLead()} 다섯 자아가 모두 1~2단계로 매우 낮습니다.`,
       counselFocus: '상담에서는 높낮이 비교보다 「한 단계씩 키우기」를 먼저 다룹니다.',
     });
   }
   if (allDeficit) {
-    return finish({
+    return attachDetails({
       situation: `${styleLead()} 다섯 자아가 모두 권장보다 낮습니다.`,
       counselFocus: '「과잉」으로 보지 않고 부족한 쪽부터 한 단계씩 키우는 상담이 맞습니다.',
     });
   }
   if (allOk) {
-    return finish({
+    return attachDetails({
       situation: `${styleLead()} 다섯 자아가 권장(4~6단계) 안에 있습니다.`,
       counselFocus: '급히 바꾸기보다 잘 쓰는 특성을 유지하고, 원하는 부분만 한 단계 안에서 맞춥니다.',
     });
@@ -513,23 +482,23 @@ export function counselBriefPatternCard(
     const allExcess = scales.every((row) => isExcessStage(row.stage));
     const allDeficitOnly = scales.every((row) => isDeficitStage(row.stage));
     if (allExcess) {
-      return finish({
+      return attachDetails({
         situation: `${styleLead()} 다섯 자아가 모두 ${stage}단계로 같은 높이의 과잉입니다.`,
         counselFocus: '높은 쪽·낮은 쪽을 나누기 어렵고, 과한 축을 한 단계씩 내리는 주제를 우선합니다.',
       });
     }
     if (allDeficitOnly) {
-      return finish({
+      return attachDetails({
         situation: `${styleLead()} 다섯 자아가 모두 ${stage}단계로 같은 높이의 부족입니다.`,
         counselFocus: '주력·취약 비교보다, 키울 축을 하나 골라 한 단계만 올리는 실천을 먼저 정합니다.',
       });
     }
-    return finish({
+    return attachDetails({
       situation: `${styleLead()} 다섯 자아가 모두 ${stage}단계로 높낮이 차가 없습니다.`,
       counselFocus: '급히 바꾸기보다, 맞추고 싶은 특성 하나만 한 단계 안에서 조정합니다.',
     });
   }
-  return finish({
+  return attachDetails({
     situation: styleLead(),
     counselFocus: '약한 쪽을 키우거나 과한 쪽을 한 단계만 낮추는 주제를 우선으로 다룹니다.',
   });
