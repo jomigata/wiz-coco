@@ -410,7 +410,7 @@ export type CounselBriefPatternCard = {
   /** A — 검사 윤곽 (주력·낮은 쪽 + 단계·구간) */
   situation: string;
   counselFocus: string;
-  /** B — 243+ 성격 한 줄 + 실측 FOCUS (과잉·부족 우선) */
+  /** @deprecated 카드에는 A 윤곽만 표시 — 상담 필수 주제·표에서 FOCUS 확인 */
   profileTraitLines?: string[];
   /** 접힌 교재 44형 참고 (실측과 어긋날 수 있음) */
   formReference?: CounselBriefFormReference;
@@ -555,11 +555,9 @@ function attachProfileBrief(
   basicPattern: string,
   counselFocus: string,
 ): CounselBriefPatternCard {
-  const profileTraitLines = counselBriefProfileTraitLines(scales, egogram, basicPattern);
   return {
     situation: counselBriefProfileOutlineLine(scales),
     counselFocus,
-    profileTraitLines: profileTraitLines.length ? profileTraitLines : undefined,
     formReference: counselBriefFormReference(egogram, basicPattern) ?? undefined,
   };
 }

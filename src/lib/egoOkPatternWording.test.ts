@@ -57,7 +57,7 @@ describe('egoOkPatternWording', () => {
     expect(card.situation).toMatch(/주력은|다섯 자아가 모두/);
     expect(card.situation).not.toMatch(/형태의 사람/);
     expect(card.formReference?.heading).toMatch(/원시인형/);
-    expect(card.profileTraitLines?.some((l) => l.includes('한 단계'))).toBe(true);
+    expect(card.profileTraitLines).toBeUndefined();
     const legacyNarrative = buildPatternFormDetailLines({ egogram: eg, basicPattern: '원시인형' });
     expect(legacyNarrative[0]).toMatch(/책임감\(CP\)/);
   });
@@ -68,7 +68,7 @@ describe('egoOkPatternWording', () => {
     const card = counselBriefPatternCard(brief.scales, eg, '원시인형');
     expect(card.situation).toMatch(/권장/);
     expect(card.situation).not.toMatch(/형태의 사람/);
-    expect(card.profileTraitLines?.some((l) => l.includes('다만'))).toBeFalsy();
+    expect(card.profileTraitLines).toBeUndefined();
     expect(pattern44FormEnergyMismatchLine('원시인형', eg, '원시인형')).toMatch(/다만/);
   });
 
@@ -79,7 +79,7 @@ describe('egoOkPatternWording', () => {
     const outline = counselBriefProfileOutlineLine(brief.scales);
     expect(outline).toMatch(/주력은/);
     expect(card.situation).not.toMatch(/형태의 사람/);
-    expect(card.profileTraitLines?.join(' ')).toMatch(/비판|통제|과잉|돌봄|표현/);
+    expect(card.profileTraitLines).toBeUndefined();
     expect(card.formReference?.heading).toMatch(/FC 결핍형/);
   });
 });

@@ -286,19 +286,6 @@ function ChartHeroSummaryColumn({
         <p className={compact ? BRIEF_COMPACT_BODY : undefined}>
           <Plus243KeyText text={patternCard.situation} />
         </p>
-        {patternCard.profileTraitLines?.length ? (
-          <div
-            className={`space-y-1.5 border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
-              compact ? BRIEF_COMPACT_BODY : 'text-sm leading-snug sm:text-[15px] sm:leading-relaxed'
-            }`}
-          >
-            {patternCard.profileTraitLines.map((line) => (
-              <p key={line}>
-                <Plus243KeyText text={line} />
-              </p>
-            ))}
-          </div>
-        ) : null}
         {patternCard.formReference ? (
           <details
             className={`border-t border-white/10 text-slate-300 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} ${
