@@ -1,10 +1,16 @@
 /**
- * 44형 「… 형태의 사람」 한줄 아래 — 같은 유형명이라도 전체 이고그램에 따라 다른 뉘앙스 (1~2문장)
+ * 44형 「전체적으로 ○○ 형태의 사람입니다」 한줄 아래 부가 설명 (1~2문장)
+ * — 첫 줄에 붙은 형태명을 검사 결과와 대조해, 상대적 vs 실질적 뉘앙스를 덧붙임
  */
-import { EGO_SCALE_PATTERN_ORDER, rawScoreToPlus243Tier, type Plus243Stage } from '@/lib/egogram243Plus';
+import {
+  EGO_SCALE_PATTERN_ORDER,
+  isPlus243RecommendedStage,
+  rawScoreToPlus243Tier,
+  type Plus243Stage,
+} from '@/lib/egogram243Plus';
 import { egogramContourShortLabel } from '@/lib/egoOkEgogramContour';
 import type { CounselScaleRow } from '@/lib/egoOkPlus243CounselBrief';
-import { buildPatternFormTypeOpening } from '@/lib/egoOkPatternStyleLead';
+import { buildPatternFormTypeOpening, resolvePatternFormDisplayName } from '@/lib/egoOkPatternStyleLead';
 import { isDeficitStage, isExcessStage } from '@/lib/egogramManualNineStage';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -32,6 +38,22 @@ const PRACTICAL_LOWER: Record<EgoScaleId, string> = {
   AC: '현실적으로는 맞추느라 삼킨 말을 하나 꺼내 보는 연습이 먼저입니다.',
 };
 
+const PRACTICAL_RELATIVE_DEFICIT: Record<EgoScaleId, string> = {
+  CP: '크게 부족한 수준은 아니므로, 규칙·책임은 지금 균형을 유지한 채 상대적으로 낮은 쪽만 살짝 맞추면 됩니다.',
+  NP: '크게 부족한 수준은 아니므로, 돌봄·격려는 한 단계만 의도적으로 보태도 충분할 때가 많습니다.',
+  A: '크게 부족한 수준은 아니므로, 판단·계획은 급히 키우기보다 지금 높이를 유지하면서 맞추면 됩니다.',
+  FC: '크게 부족한 수준은 아니므로, 즐거움·감정은 한 단계만 살짝 키우고 싶을 때 맞추면 됩니다.',
+  AC: '크게 부족한 수준은 아니므로, 맞춤·협조는 무리 없이 유지한 채 낮은 쪽만 조정하면 됩니다.',
+};
+
+const PRACTICAL_RELATIVE_EXCESS: Record<EgoScaleId, string> = {
+  CP: '실질적으로 과한 수준까지는 아니므로, 통제·비판은 한 박자만 늦추는 정도로도 충분할 때가 많습니다.',
+  NP: '실질적으로 과한 수준까지는 아니므로, 돌봄은 줄이기보다 거리 두기만 먼저 연습해도 됩니다.',
+  A: '실질적 과잉까지는 아니므로, 결론 전에 관계를 한 번 더 확인하는 습관만 보태도 됩니다.',
+  FC: '실질적 과잉까지는 아니므로, 즉흥이 튈 때만 한 단계 살짝 내리면 됩니다.',
+  AC: '실질적 과잉까지는 아니므로, 맞춤은 유지하되 자기 말을 한 문장 꺼내는 연습이 먼저입니다.',
+};
+
 function stageRecord(egogram: readonly EgoOkScaleScore[]): Record<EgoScaleId, Plus243Stage> {
   return Object.fromEntries(
     EGO_SCALE_PATTERN_ORDER.map((id) => {
@@ -57,81 +79,150 @@ export function parsePatternFormFocal(basicPattern: string): PatternFocal | null
   return null;
 }
 
-function kindPhrase(focal: PatternFocal): string {
-  const role = SCALE_ROLE_KO[focal.id];
-  return focal.kind === 'deficit' ? `${role}이 부족한 유형` : `${role}이 과한 유형`;
+function allScalesRecommended(scales?: readonly CounselScaleRow[]): boolean {
+  return Boolean(scales?.length === 5 && scales.every((row) => row.action === 'hold'));
 }
 
-function buildProfileNuanceSentence(
+function stageOf(
   egogram: readonly EgoOkScaleScore[],
+  id: EgoScaleId,
+  scales?: readonly CounselScaleRow[],
+): Plus243Stage {
+  return scales?.find((s) => s.id === id)?.stage ?? stageRecord(egogram)[id];
+}
+
+function buildRelativeDeficitSentences(
+  formName: string,
   focal: PatternFocal,
-): string {
-  const stages = stageRecord(egogram);
+  egogram: readonly EgoOkScaleScore[],
+  scales?: readonly CounselScaleRow[],
+): string[] {
   const role = SCALE_ROLE_KO[focal.id];
+  const stages = stageRecord(egogram);
+  const stage = stageOf(egogram, focal.id, scales);
+  const others = EGO_SCALE_PATTERN_ORDER.filter((id) => id !== focal.id).map((id) => stages[id]);
+  const minOther = Math.min(...others);
+  const isLowest = stages[focal.id] <= minOther;
+  const allHold = allScalesRecommended(scales);
+
+  const lead = allHold
+    ? `「${formName}」은 ${role}이 다른 자아보다 조금 낮아 붙은 이름이며, 검사상 다섯 자아가 권장에 가까워 실질적으로 크게 부족한 편은 아닙니다.`
+    : `「${formName}」은 절대적으로 약한 ${role}이라기보다, 다른 축보다 상대적으로 낮아 붙은 이름에 가깝습니다.`;
+
+  const tail =
+    isLowest && stages[focal.id] < minOther
+      ? `다만 ${role}이 가장 낮은 축이라 일상에서는 막히거나 건조하게 느껴질 수는 있습니다.`
+      : isPlus243RecommendedStage(stage)
+        ? PRACTICAL_RELATIVE_DEFICIT[focal.id]
+        : null;
+
+  return tail ? [lead, tail] : [lead];
+}
+
+function buildAbsoluteDeficitSentences(
+  formName: string,
+  focal: PatternFocal,
+  egogram: readonly EgoOkScaleScore[],
+  scales?: readonly CounselScaleRow[],
+): string[] {
+  const role = SCALE_ROLE_KO[focal.id];
+  const stages = stageRecord(egogram);
   const fStage = stages[focal.id];
   const others = EGO_SCALE_PATTERN_ORDER.filter((id) => id !== focal.id);
   const otherStages = others.map((id) => stages[id]);
   const avgOther = otherStages.reduce((a, b) => a + b, 0) / otherStages.length;
   const gap = avgOther - fStage;
-  const minStage = Math.min(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
-  const isLowest = fStage === minStage;
-  const lows = EGO_SCALE_PATTERN_ORDER.filter((id) => stages[id] === minStage);
   const highsAlive = otherStages.filter((s) => s >= 6).length >= 2;
-  const contour = egogramContourShortLabel([...egogram]);
-  const typeLabel = kindPhrase(focal);
+  const isLowest = fStage === Math.min(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
 
-  if (focal.kind === 'deficit') {
-    if (highsAlive && isLowest && gap >= 2) {
-      return `이름은 같아도 실제로는 다른 자아는 살아 있는데 ${role}만 막혀, ${typeLabel}이라도 일상이 건조하고 딱딱해 보이기 쉽습니다.`;
-    }
-    if (fStage <= 2 && avgOther <= 3.5) {
-      return `이름은 같아도 지금은 ${role}만 약한 게 아니라 다섯 자아가 함께 낮아, ${typeLabel} 전반이 눌린 쪽에 가깝습니다.`;
-    }
-    if (!isLowest && lows.length === 1) {
-      const lowerRole = SCALE_ROLE_KO[lows[0]!];
-      return `이름은 같아도 실제 그래프에서는 ${lowerRole} 쪽이 더 비어 있고, ${role}은 상대적으로만 낮습니다.`;
-    }
-    if (isLowest && gap >= 2) {
-      return `이름은 같아도 ${role}이 다른 자아에 비해 확실히 비어, ${typeLabel}이 말 그대로 표현과 즐거움이 약한 쪽에 가깝습니다.`;
-    }
-    if (contour && contour !== '복합형') {
-      return `이름은 같아도 ${contour} 그래프 안에서는 ${role}이 조금 낮아, ${typeLabel}이 막힌 느낌으로 읽히기 쉽습니다.`;
-    }
-    return `이름은 같아도 척도마다 높낮이가 달라, ${typeLabel}이 전형적인 한 가지 그림으로만 보이지는 않습니다.`;
+  let lead: string;
+  if (highsAlive && isLowest && gap >= 2) {
+    lead = `「${formName}」으로 보이는 이 경우, 다른 자아는 살아 있는데 ${role}만 막혀 일상이 건조하고 딱딱해 보이기 쉽습니다.`;
+  } else if (fStage <= 2 && avgOther <= 3.5) {
+    lead = `「${formName}」에 해당하지만, 지금은 ${role}만이 아니라 다섯 자아가 함께 낮아 전반이 눌린 그림에 가깝습니다.`;
+  } else {
+    lead = `「${formName}」은 검사상 ${role}이 권장보다 낮아, 표현·즐거움·감정 쪽에서 실질적으로 키우는 주제를 먼저 다루는 편이 맞습니다.`;
   }
 
-  const maxStage = Math.max(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
-  const isHighest = fStage === maxStage;
-  const gapUp = fStage - avgOther;
-  if (isHighest && gapUp >= 2 && otherStages.filter((s) => s <= 3).length >= 2) {
-    return `이름은 같아도 ${role}만 튀고 다른 자아는 낮아, ${typeLabel}이 관계를 흔들기 쉬운 그림입니다.`;
-  }
-  if (isHighest && gapUp >= 2) {
-    return `이름은 같아도 ${role}이 다른 자아보다 한참 높아, ${typeLabel}이 일상에서 먼저 드러나기 쉽습니다.`;
-  }
-  if (!isHighest) {
-    const peakRole = SCALE_ROLE_KO[
-      EGO_SCALE_PATTERN_ORDER.find((id) => stages[id] === maxStage)!
-    ];
-    return `이름은 같아도 실제로는 ${peakRole} 쪽이 더 크고, ${role} 과함은 상대적인 편입니다.`;
-  }
-  return `이름은 같아도 ${contour !== '복합형' ? `${contour} ` : ''}그래프 안에서 ${role}이 조금 세게 나오는 ${typeLabel}입니다.`;
+  return [lead, PRACTICAL_RAISE[focal.id]];
 }
 
-function buildPracticalSentence(
+function buildRelativeExcessSentences(
+  formName: string,
+  focal: PatternFocal,
   egogram: readonly EgoOkScaleScore[],
+  scales?: readonly CounselScaleRow[],
+): string[] {
+  const role = SCALE_ROLE_KO[focal.id];
+  const allHold = allScalesRecommended(scales);
+  const lead = allHold
+    ? `「${formName}」은 ${role}이 다른 자아보다 조금 높아 붙은 이름이며, 검사상 다섯 자아가 권장에 가까워 실질적으로 과한 편은 아닙니다.`
+    : `「${formName}」은 절대적으로 세게 튄 ${role}이라기보다, 다른 축보다 상대적으로 높아 붙은 이름에 가깝습니다.`;
+  return [lead, PRACTICAL_RELATIVE_EXCESS[focal.id]];
+}
+
+function buildAbsoluteExcessSentences(
+  formName: string,
+  focal: PatternFocal,
+  egogram: readonly EgoOkScaleScore[],
+): string[] {
+  const role = SCALE_ROLE_KO[focal.id];
+  const stages = stageRecord(egogram);
+  const fStage = stages[focal.id];
+  const otherStages = EGO_SCALE_PATTERN_ORDER.filter((id) => id !== focal.id).map((id) => stages[id]);
+  const avgOther = otherStages.reduce((a, b) => a + b, 0) / otherStages.length;
+  const gapUp = fStage - avgOther;
+  const isHighest = fStage === Math.max(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
+
+  const lead =
+    isHighest && gapUp >= 2
+      ? `「${formName}」은 검사상 ${role}이 권장보다 높아, 일상에서 먼저 드러나기 쉽습니다.`
+      : `「${formName}」에 맞게 ${role}이 세게 작동하는 편이라, 한 단계 내리는 연습을 함께 보는 것이 좋습니다.`;
+
+  return [lead, PRACTICAL_LOWER[focal.id]];
+}
+
+function buildFocalFormSupplement(
+  egogram: readonly EgoOkScaleScore[],
+  formName: string,
   focal: PatternFocal,
   scales?: readonly CounselScaleRow[],
-): string | null {
-  const row = scales?.find((s) => s.id === focal.id);
-  const stage = row?.stage ?? stageRecord(egogram)[focal.id];
+): string[] {
+  const stage = stageOf(egogram, focal.id, scales);
 
   if (focal.kind === 'deficit') {
-    if (!isDeficitStage(stage) && stage > 3) return null;
-    return PRACTICAL_RAISE[focal.id];
+    if (!isDeficitStage(stage)) {
+      return buildRelativeDeficitSentences(formName, focal, egogram, scales);
+    }
+    return buildAbsoluteDeficitSentences(formName, focal, egogram, scales);
   }
-  if (!isExcessStage(stage)) return null;
-  return PRACTICAL_LOWER[focal.id];
+
+  if (!isExcessStage(stage)) {
+    return buildRelativeExcessSentences(formName, focal, egogram, scales);
+  }
+  return buildAbsoluteExcessSentences(formName, focal, egogram);
+}
+
+function buildNamedFormSupplement(
+  egogram: readonly EgoOkScaleScore[],
+  formName: string,
+  scales?: readonly CounselScaleRow[],
+): string[] {
+  const stages = stageRecord(egogram);
+  const sorted = [...EGO_SCALE_PATTERN_ORDER].sort((a, b) => stages[b] - stages[a]);
+  const peakId = sorted[0]!;
+  const lowId = sorted[sorted.length - 1]!;
+  const contour = egogramContourShortLabel([...egogram]);
+  const allHold = allScalesRecommended(scales);
+
+  const contourBit = contour && contour !== '복합형' ? `${contour} 곡선에 가깝고 ` : '';
+  const lead = `「${formName}」은 ${contourBit}${SCALE_ROLE_KO[peakId]}이 일상에서 먼저 드러나는, 검사 결과에 맞춘 부가 설명입니다.`;
+
+  const tail = allHold
+    ? `다섯 자아가 권장에 가까워 형태 이름은 전체 결이며, 실질적으로 급히 바꿀 부분이 많지 않을 수 있습니다.`
+    : `${SCALE_ROLE_KO[lowId]}이 가장 낮은 축이라, 이 형태에서 현실적으로 먼저 맞추고 싶은 축을 하나 고르면 됩니다.`;
+
+  return [lead, tail];
 }
 
 export type PatternFormDetailInput = {
@@ -140,7 +231,7 @@ export type PatternFormDetailInput = {
   scales?: readonly CounselScaleRow[];
 };
 
-/** 44형 형태명 한줄이 잡힐 때만 — 강조 1~2문장 */
+/** 44형 「… 형태의 사람」 한줄일 때만 — 첫 줄 형태명에 맞는 부가 설명 1~2문장 */
 export function buildPatternFormDetailLines({
   egogram,
   basicPattern = '',
@@ -149,30 +240,13 @@ export function buildPatternFormDetailLines({
   if (!buildPatternFormTypeOpening(egogram, basicPattern)) return [];
   if (!egogram.length) return [];
 
-  const focal = parsePatternFormFocal(basicPattern.trim());
-  const sentences: string[] = [];
+  const formName = resolvePatternFormDisplayName(egogram, basicPattern).trim();
+  if (!formName) return [];
 
-  if (focal) {
-    sentences.push(buildProfileNuanceSentence(egogram, focal));
-    const practical = buildPracticalSentence(egogram, focal, scales);
-    if (practical) sentences.push(practical);
-  } else {
-    const stages = stageRecord(egogram);
-    const minStage = Math.min(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
-    const maxStage = Math.max(...EGO_SCALE_PATTERN_ORDER.map((id) => stages[id]));
-    const lowIds = EGO_SCALE_PATTERN_ORDER.filter((id) => stages[id] === minStage);
-    const highIds = EGO_SCALE_PATTERN_ORDER.filter((id) => stages[id] === maxStage);
-    const contour = egogramContourShortLabel([...egogram]);
-    if (lowIds.length === 1 && highIds.length >= 1 && maxStage - minStage >= 3) {
-      sentences.push(
-        `${contour !== '복합형' ? `${contour}에 가깝고, ` : ''}${SCALE_ROLE_KO[lowIds[0]!]}이 가장 비어 있고 ${SCALE_ROLE_KO[highIds[0]!]} 쪽이 앞서는 그림입니다.`,
-      );
-    } else {
-      sentences.push(
-        `${contour !== '복합형' ? `${contour} ` : ''}그래프에서 척도마다 차이가 있어, 형태 이름만으로는 실제 쓰임이 다르게 보일 수 있습니다.`,
-      );
-    }
-  }
+  const focal = parsePatternFormFocal(basicPattern.trim());
+  const sentences = focal
+    ? buildFocalFormSupplement(egogram, formName, focal, scales)
+    : buildNamedFormSupplement(egogram, formName, scales);
 
   return sentences.slice(0, 2);
 }
