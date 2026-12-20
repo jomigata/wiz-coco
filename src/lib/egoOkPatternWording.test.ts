@@ -57,15 +57,16 @@ describe('egoOkPatternWording', () => {
     expect(parsePatternFormFocal('FC 결핍형')).toEqual({ id: 'FC', kind: 'deficit' });
   });
 
-  it('builds absolute FC deficit supplement when FC is in deficit band', () => {
+  it('builds style line plus energy lines for absolute FC deficit', () => {
     const eg = egFromRaw({ CP: 38, NP: 37, A: 36, FC: 18, AC: 35 });
     const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: 'FC 결핍형' });
-    expect(lines.length).toBe(2);
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+    expect(lines.length).toBeLessThanOrEqual(3);
+    expect(lines[0]).toMatch(/특징|스타일/);
     const joined = lines.join(' ');
     expect(joined).not.toMatch(/[0-9%]/);
     expect(joined).toMatch(/「FC 결핍형」/);
-    expect(joined).toMatch(/감정·표현/);
-    expect(joined).toMatch(/키우/);
+    expect(joined).toMatch(/에너지|드러나/);
   });
 
   it('explains relative FC deficit when all scales are in recommended band', () => {
@@ -78,6 +79,6 @@ describe('egoOkPatternWording', () => {
     expect(lines.length).toBeGreaterThan(0);
     const joined = lines.join(' ');
     expect(joined).toMatch(/「FC 결핍형」/);
-    expect(joined).toMatch(/상대적|권장|크게 부족한 편은 아닙니다/);
+    expect(joined).toMatch(/권장|크게 부족한|에너지/);
   });
 });

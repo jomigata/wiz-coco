@@ -233,6 +233,21 @@ export function matchBestPattern44Name(egogram: readonly EgoOkScaleScore[]): str
   return matchBestPattern44(egogram).name;
 }
 
+export type Pattern44SheetEntry = (typeof PATTERN44_LIST)[number] & { summary?: string };
+
+/** 화면 표기명(예: FC 결핍형)으로 44 시트 항목 조회 */
+export function lookupPattern44ByDisplayName(displayName: string): Pattern44SheetEntry | null {
+  const key = displayName.trim();
+  if (!key) return null;
+  for (const pattern of PATTERN44_LIST) {
+    if (formatPattern44DisplayName(pattern.name) === key) return pattern as Pattern44SheetEntry;
+  }
+  for (const pattern of PATTERN44_LIST) {
+    if (primaryPattern44Title(pattern.name) === key) return pattern as Pattern44SheetEntry;
+  }
+  return null;
+}
+
 /** 리포트 basicPattern: 44형(표시명) → 243 뱅크(표시 정제) — `…에 해당` 체인 없음 */
 export function resolveReportBasicPatternName(
   egogram: readonly EgoOkScaleScore[],
