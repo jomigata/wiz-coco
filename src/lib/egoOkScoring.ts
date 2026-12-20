@@ -10,6 +10,10 @@ import {
   resolveReportBasicPatternName,
 } from '@/lib/egoOkPattern44Match';
 import { classifyOkLifePosition } from '@/lib/egoOkOkLifePosition';
+import {
+  estimateMbtiFromEgoOkAnswers,
+  type EgoOkMbtiEstimate,
+} from '@/lib/egoOkMbtiEstimate';
 import { computeEgoOkValidityProfile, type EgoOkValidityProfile } from '@/lib/egoOkValidity';
 import patternSource from '../../docs/internal-materials/ego-ok/patterns-243-reports.json';
 
@@ -107,6 +111,8 @@ export type EgoOkReport = {
   };
   answeredCount: number;
   compositeChart: EgoOkCompositeColumn[];
+  /** 99문항 가중 수식으로 도출한 MBTI 4지표 추정 결과 */
+  mbtiEstimate?: EgoOkMbtiEstimate;
 };
 
 const COMPOSITE_COLUMN_META: Record<
@@ -454,5 +460,6 @@ export function computeEgoOkReport(
     },
     answeredCount: EGO_OK_QUESTIONS.length,
     compositeChart,
+    mbtiEstimate: estimateMbtiFromEgoOkAnswers(answers),
   };
 }
