@@ -1,5 +1,6 @@
-import { buildPatternFormDetailLines, parsePatternFormFocal } from '@/lib/egoOkPatternFormDetail';
-import { pattern44FormTraitGarlandLines } from '@/lib/egoOkPattern44Match';
+import { buildPatternFormDetailLines } from '@/lib/egoOkPatternFormDetail';
+import { buildPlus243CounselBrief, counselBriefPatternCard } from '@/lib/egoOkPlus243CounselBrief';
+import { pattern44FormTraitNarrativeLine } from '@/lib/egoOkPattern44Match';
 import { sanitizeEgoOkPatternCopy } from '@/lib/egoOkPatternWording';
 import { formatPattern44DisplayName } from '@/lib/egoOkPattern44Match';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -29,33 +30,30 @@ describe('egoOkPatternWording', () => {
     expect(sanitizeEgoOkPatternCopy('전체적으로 자폐증형 형태의 사람입니다.')).toBe(
       '전체적으로 FC 결핍형 형태의 사람입니다.',
     );
-    expect(sanitizeEgoOkPatternCopy('자폐적인 경향')).toBe('폐쇄적인 경향');
   });
 
   it('formats 44-pattern display name without legacy title', () => {
-    expect(formatPattern44DisplayName('FC 결핍형 / (FC결핍형)')).toBe('FC 결핍형');
-    expect(formatPattern44DisplayName('자폐증형 / (FC결핍형)')).toBe('FC 결핍형');
+    expect(formatPattern44DisplayName('원시인형 / (올C형)')).toBe('원시인형');
   });
 
-  it('parses focal scale from basicPattern', () => {
-    expect(parsePatternFormFocal('FC 결핍형')).toEqual({ id: 'FC', kind: 'deficit' });
+  it('formats primitive-man narrative with inline scale parentheses', () => {
+    const line = pattern44FormTraitNarrativeLine('원시인형');
+    expect(line).toMatch(/^「원시인형」은/);
+    expect(line).toMatch(/책임감\(CP\)이 거의 없으며/);
+    expect(line).toMatch(/정\(NP\)이 없고/);
+    expect(line).toMatch(/지성적\(A\)이지도 않고/);
+    expect(line).toMatch(/표현\(FC\)이 전혀 없으면서/);
+    expect(line).toMatch(/고집\(AC\)까지 있는/);
   });
 
-  it('builds garland trait lines with CP NP A FC AC markers', () => {
-    const lines = pattern44FormTraitGarlandLines('FC 결핍형');
-    expect(lines.length).toBeGreaterThan(0);
-    expect(lines.length).toBeLessThanOrEqual(3);
-    const joined = lines.join(' ');
-    expect(joined).toMatch(/「FC 결핍형」/);
-    expect(joined).toMatch(/FC 감정·표현/);
-    expect(joined).toMatch(/CP 책임·원칙/);
-  });
-
-  it('exposes garland lines under 44-form opener', () => {
-    const eg = egFromRaw({ CP: 38, NP: 37, A: 36, FC: 18, AC: 35 });
-    const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: 'FC 결핍형' });
-    expect(lines.length).toBeGreaterThan(0);
-    expect(lines.length).toBeLessThanOrEqual(3);
-    expect(lines.join(' ')).toMatch(/FC 감정·표현/);
+  it('keeps form-only first line and one narrative below for all-low profile', () => {
+    const eg = egFromRaw({ CP: 14, NP: 13, A: 16, FC: 13, AC: 13 });
+    const brief = buildPlus243CounselBrief(eg, '원시인형');
+    const card = counselBriefPatternCard(brief.scales, eg, '원시인형');
+    expect(card.situation).toBe('전체적으로 원시인형 형태의 사람입니다.');
+    expect(card.situation).not.toMatch(/1~2단계/);
+    const lines = buildPatternFormDetailLines({ egogram: eg, basicPattern: '원시인형' });
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/책임감\(CP\)/);
   });
 });

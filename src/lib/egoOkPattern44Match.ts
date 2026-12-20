@@ -71,9 +71,38 @@ export function pattern44FormTraitSentence(formDisplayName: string): string | nu
   return `「${formDisplayName}」의 기본 특징은 ${body}`;
 }
 
-/** 종합 해석 — 형태 기본 특성만 1~2줄 (짧게) */
+function applyPatternSummaryNarrativePhrasing(body: string): string {
+  return (
+    body
+      .replace(/감정표현/g, '감정이나 표현')
+      .replace(/책임감이 거의 없으며\s*\(CP\)/g, '책임감(CP)이 거의 없으며')
+      .replace(/다른사람에 대한 정이 없고\s*\(NP\)/g, '다른사람에 대한 정(NP)이 없고')
+      .replace(/이성적이거나 지성적이지도 않고\s*\(A\)/g, '이성적이거나 지성적(A)이지도 않고')
+      .replace(/감정·표현이 전혀 없으면서\s*\(FC\)/g, '감정이나 표현(FC)이 전혀 없으면서')
+      .replace(/감정이나 표현이 전혀 없으면서\s*\(FC\)/g, '감정이나 표현(FC)이 전혀 없으면서')
+      .replace(/고집까지 있는\s*\(AC\)/g, '고집(AC)까지 있는')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}
+
+/** 44형 한 문단 특징 — 「형」은 … 책임감(CP)… 정(NP)… 형식 */
+export function pattern44FormTraitNarrativeLine(formDisplayName: string): string | null {
+  const hit = findPattern44ByDisplayName(formDisplayName);
+  if (!hit?.summary) return null;
+  let body = sanitizeEgoOkPatternCopy(hit.summary.split('/')[0]!.trim());
+  body = body.replace(/\((CP|NP|A|FC|AC)[-+]?\)/g, '($1)');
+  body = applyPatternSummaryNarrativePhrasing(body);
+  if (!/[.?!…]$/.test(body) && !/다$/.test(body)) {
+    body = `${body}.`;
+  }
+  return `「${formDisplayName}」은 ${body}`;
+}
+
+/** 종합 해석 — 형태 기본 특성 한 문단 */
 export function pattern44FormTraitBriefLines(formDisplayName: string): string[] {
-  return pattern44FormTraitGarlandLines(formDisplayName).slice(0, 2);
+  const line = pattern44FormTraitNarrativeLine(formDisplayName);
+  return line ? [line] : [];
 }
 
 const SCALE_GARLAND: Record<EgoScaleId, string> = {
@@ -134,8 +163,10 @@ function styleTagPhrase(formDisplayName: string, focusIds: EgoScaleId[]): string
   return `${SCALE_GARLAND[anchor]} 쪽 ${picked}`;
 }
 
-/** 44형 특징 1~3줄 — 자아 기호(CP 등)와 역할어로 갈라 표기(Plus243KeyText) */
+/** @deprecated pattern44FormTraitNarrativeLine 사용 */
 export function pattern44FormTraitGarlandLines(formDisplayName: string): string[] {
+  const narrative = pattern44FormTraitNarrativeLine(formDisplayName);
+  if (narrative) return [narrative];
   const hit = findPattern44ByDisplayName(formDisplayName);
   if (!hit) return [];
 
