@@ -319,18 +319,12 @@ function counselTopicHeadline(title: string): string {
   );
 }
 
-function CounselPointSectionToggle({ interactive }: { interactive: boolean }) {
+function CounselPointSectionToggle({ allExpanded }: { allExpanded: boolean }) {
   return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold tracking-wide ${
-        interactive
-          ? 'border-indigo-400/35 bg-indigo-500/10 text-indigo-200'
-          : 'border-slate-500/40 bg-slate-800/60 text-slate-400'
-      }`}
-    >
+    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200">
       상담포인트
-      <span className="text-[10px] leading-none opacity-90" aria-hidden>
-        ▼
+      <span className="text-[10px] leading-none text-indigo-300/90" aria-hidden>
+        {allExpanded ? '▲' : '▼'}
       </span>
     </span>
   );
@@ -456,22 +450,24 @@ export default function EgoOkPlus243CounselBriefPanel({
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
-  const [topicCounselInteractive, setTopicCounselInteractive] = useState(true);
+  const [allCounselExpanded, setAllCounselExpanded] = useState(false);
   const [pinnedTopicKey, setPinnedTopicKey] = useState<string | null>(null);
   const [hoverTopicKey, setHoverTopicKey] = useState<string | null>(null);
-  const expandedTopicKey = topicCounselInteractive ? hoverTopicKey ?? pinnedTopicKey : null;
+  const expandedTopicKey = hoverTopicKey ?? pinnedTopicKey;
   const allTopics = [...brief.topics, ...polarityTopics];
   const hasAnyCounselTopic = allTopics.some((topic) => topic.counsel?.trim());
 
-  const toggleTopicCounselInteraction = () => {
-    setTopicCounselInteractive((on) => {
-      if (on) {
-        setPinnedTopicKey(null);
-        setHoverTopicKey(null);
-      }
-      return !on;
-    });
+  const toggleAllCounselExpanded = () => {
+    setPinnedTopicKey(null);
+    setHoverTopicKey(null);
+    setAllCounselExpanded((open) => !open);
   };
+
+  function isTopicCounselExpanded(topicKey: string, hasCounsel: boolean): boolean {
+    if (!hasCounsel) return false;
+    if (allCounselExpanded) return true;
+    return expandedTopicKey === topicKey;
+  }
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
@@ -492,36 +488,34 @@ export default function EgoOkPlus243CounselBriefPanel({
         className={compact ? '!p-2.5' : undefined}
         title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
       >
-        <p className={`${compact ? 'mb-1.5' : 'mb-2'} ${BRIEF_TOPIC_INTRO}`}>
+        <p className={`${compact ? 'mb-2' : 'mb-3'} ${BRIEF_TOPIC_INTRO}`}>
           검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
+          {hasAnyCounselTopic ? (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="inline-flex shrink-0 align-middle rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+                aria-expanded={allCounselExpanded}
+                aria-label={allCounselExpanded ? '모든 상담 포인트 닫기' : '모든 상담 포인트 열기'}
+                onClick={toggleAllCounselExpanded}
+              >
+                <CounselPointSectionToggle allExpanded={allCounselExpanded} />
+              </button>
+            </>
+          ) : null}
         </p>
-        {hasAnyCounselTopic ? (
-          <div className={`flex justify-end ${compact ? 'mb-2' : 'mb-3'}`}>
-            <button
-              type="button"
-              className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-              aria-pressed={topicCounselInteractive}
-              aria-label={
-                topicCounselInteractive
-                  ? '주제별 상담 포인트 열기 동작 일시 정지'
-                  : '주제별 상담 포인트 열기 동작 다시 사용'
-              }
-              onClick={toggleTopicCounselInteraction}
-            >
-              <CounselPointSectionToggle interactive={topicCounselInteractive} />
-            </button>
-          </div>
-        ) : null}
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {brief.topics.map((topic, index) => {
             const topicKey = `stage-${topic.title}-${topic.label}`;
+            const hasCounsel = Boolean(topic.counsel?.trim());
             return (
               <TopicCard
                 key={topicKey}
                 topic={topic}
                 index={index}
-                expanded={expandedTopicKey === topicKey}
-                interactive={topicCounselInteractive}
+                expanded={isTopicCounselExpanded(topicKey, hasCounsel)}
+                interactive={!allCounselExpanded}
                 onHoverTopic={() => setHoverTopicKey(topicKey)}
                 onHoverTopicEnd={() => setHoverTopicKey(null)}
                 onClickTopic={() => {
@@ -534,13 +528,14 @@ export default function EgoOkPlus243CounselBriefPanel({
           })}
           {polarityTopics.map((topic, index) => {
             const topicKey = `polarity-${topic.label}-${topic.title}`;
+            const hasCounsel = Boolean(topic.counsel?.trim());
             return (
               <TopicCard
                 key={topicKey}
                 topic={topic}
                 index={brief.topics.length + index}
-                expanded={expandedTopicKey === topicKey}
-                interactive={topicCounselInteractive}
+                expanded={isTopicCounselExpanded(topicKey, hasCounsel)}
+                interactive={!allCounselExpanded}
                 onHoverTopic={() => setHoverTopicKey(topicKey)}
                 onHoverTopicEnd={() => setHoverTopicKey(null)}
                 onClickTopic={() => {
