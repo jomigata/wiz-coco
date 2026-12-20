@@ -1,6 +1,7 @@
 /**
  * 44형 「전체적으로 ○○ 형태의 사람입니다」 아래 — 형태 특징 1~3줄 (CP·NP·A·FC·AC 갈라)
  */
+import { adjustPattern44TraitNarrativeForEgogram } from '@/lib/egoOkPattern44TraitEnergy';
 import { pattern44FormTraitNarrativeLine } from '@/lib/egoOkPattern44Match';
 import { buildPatternFormTypeOpening, resolvePatternFormDisplayName } from '@/lib/egoOkPatternStyleLead';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -47,11 +48,19 @@ function fallbackGarlandLines(formName: string, basicPattern: string): string[] 
   ].slice(0, 2);
 }
 
-function buildTraitNarrativeLine(formName: string, basicPattern: string): string[] {
-  const fromBank = pattern44FormTraitNarrativeLine(formName);
-  if (fromBank) return [fromBank];
+function buildTraitNarrativeLine(
+  formName: string,
+  basicPattern: string,
+  egogram: readonly EgoOkScaleScore[],
+): string[] {
+  const canonical = pattern44FormTraitNarrativeLine(formName);
+  if (canonical) {
+    return [adjustPattern44TraitNarrativeForEgogram(canonical, formName, egogram)];
+  }
   const fallback = fallbackGarlandLines(formName, basicPattern);
-  if (fallback.length === 1) return fallback;
+  if (fallback.length === 1) {
+    return [adjustPattern44TraitNarrativeForEgogram(fallback[0]!, formName, egogram)];
+  }
   return [`${fallback.join(' ').replace(/\s+/g, ' ').trim()}`];
 }
 
@@ -71,5 +80,5 @@ export function buildPatternFormDetailLines({
   const formName = resolvePatternFormDisplayName(egogram, basicPattern).trim();
   if (!formName) return [];
 
-  return buildTraitNarrativeLine(formName, basicPattern.trim());
+  return buildTraitNarrativeLine(formName, basicPattern.trim(), egogram);
 }
