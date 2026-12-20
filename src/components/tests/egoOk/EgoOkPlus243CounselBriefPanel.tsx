@@ -319,6 +319,25 @@ function counselTopicHeadline(title: string): string {
   );
 }
 
+function CounselPointToggleLabel() {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200">
+      상담포인트
+      <span className="text-[10px] leading-none text-indigo-300/90" aria-hidden>
+        ▼
+      </span>
+    </span>
+  );
+}
+
+function CounselPointLeadBadge() {
+  return (
+    <span className="mr-1 inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-1.5 py-px text-[11px] font-semibold tracking-wide text-indigo-200">
+      상담포인트 →
+    </span>
+  );
+}
+
 function TopicCard({
   topic,
   index,
@@ -371,9 +390,23 @@ function TopicCard({
       >
         <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
         <div className="min-w-0 flex-1">
-          <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
-            <Plus243CounselTopicText variant="title" text={headline} />
-          </p>
+          <div className={`flex items-start justify-between gap-2 ${compact ? 'gap-1.5' : ''}`}>
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span
+                className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}
+              >
+                <Plus243CounselTopicText variant="title" text={headline} />
+              </span>
+              {topic.label ? (
+                <span
+                  className={`font-medium tracking-wide text-violet-300/90 ${compact ? 'text-xs leading-snug' : 'text-xs sm:text-sm'}`}
+                >
+                  <Plus243CounselTopicText variant="label" text={topic.label} />
+                </span>
+              ) : null}
+            </div>
+            {hasCounsel && !expanded ? <CounselPointToggleLabel /> : null}
+          </div>
           {evidenceLine ? (
             <p
               className={`text-slate-200 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-sm leading-snug'} [word-break:keep-all] sm:leading-relaxed`}
@@ -381,25 +414,14 @@ function TopicCard({
               <Plus243CounselTopicText variant="body" text={evidenceLine} />
             </p>
           ) : null}
-          {topic.label ? (
-            <p
-              className={`font-medium tracking-wide text-violet-300/90 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-xs sm:text-sm'}`}
-            >
-              <Plus243CounselTopicText variant="label" text={topic.label} />
-            </p>
-          ) : null}
           {expanded && hasCounsel ? (
             <div
               className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} text-sm leading-snug [word-break:keep-all] sm:leading-relaxed`}
             >
               <p className={BRIEF_COMPACT_BODY}>
+                <CounselPointLeadBadge />
                 <Plus243CounselTopicText variant="body" text={topic.counsel} />
               </p>
-              <div className="mt-2 flex justify-end">
-                <span className="inline-flex items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200">
-                  상담포인트 →
-                </span>
-              </div>
             </div>
           ) : null}
         </div>
