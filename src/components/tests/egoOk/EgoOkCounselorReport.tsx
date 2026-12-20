@@ -1444,12 +1444,15 @@ function OkDivergingAxisRow({
 export default function EgoOkCounselorReport({
   report,
   clientInfo,
+  answers,
   localTestMode,
   testGender,
   onTestGenderChange,
 }: {
   report: EgoOkReport;
   clientInfo: ClientInfo | null;
+  /** 타당도 상세 — 문항별 원응답 (99문항) */
+  answers?: Record<string, number>;
   localTestMode?: boolean;
   testGender?: EgoOkGender;
   onTestGenderChange?: (gender: EgoOkGender) => void;
@@ -1607,7 +1610,7 @@ export default function EgoOkCounselorReport({
         panel: report.validity ? (
           <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
             <EgoOkReportTabPageHeader title="타당도" />
-            <EgoOkValiditySection validity={report.validity} embedded />
+            <EgoOkValiditySection validity={report.validity} embedded answers={answers} />
           </div>
         ) : (
           <div className="mx-auto w-full max-w-[753px]">

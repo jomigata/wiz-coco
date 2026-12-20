@@ -178,6 +178,7 @@ function EgoOkResultContent() {
       <EgoOkCounselorReport
         report={report}
         clientInfo={draft.clientInfo}
+        answers={draft.answers}
         localTestMode={localDirect}
         testGender={localDirect ? testGender ?? 'male' : undefined}
         onTestGenderChange={localDirect ? handleTestGenderChange : undefined}

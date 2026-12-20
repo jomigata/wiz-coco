@@ -1,5 +1,6 @@
 'use client';
 
+import EgoOkValidityCounselorDetailPanel from '@/components/tests/egoOk/EgoOkValidityCounselorDetailPanel';
 import EgoOkValidityTabChart from '@/components/tests/egoOk/EgoOkValidityTabChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
@@ -7,6 +8,7 @@ import {
   VALIDITY_STATUS_APPLICATION_ITEMS,
   validityOverallBlurb,
   VALIDITY_ANY_INVALID_RETEST_NOTICE,
+  type ValidityScaleId,
 } from '@/lib/egoOkValidityDisplay';
 import type { EgoOkValidityProfile, ValidityScaleStatus, ValidityTraffic } from '@/lib/egoOkValidity';
 import {
@@ -17,6 +19,7 @@ import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportAccentBody,
 } from '@/components/tests/egoOk/egoOkReportReadable';
+import { useCallback, useRef, useState } from 'react';
 
 function trafficDot(overall: ValidityTraffic): string {
   if (overall === 'normal') return '●';
@@ -47,7 +50,13 @@ function ValidityIndicatorOrdinal({ n }: { n: number }) {
   );
 }
 
-function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
+function ValidityScaleList({
+  validity,
+  onOpenDetail,
+}: {
+  validity: EgoOkValidityProfile;
+  onOpenDetail: (id: ValidityScaleId) => void;
+}) {
   const rows = buildValidityScaleDisplayRows(validity);
 
   return (
@@ -55,7 +64,7 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
       {rows.map((row, index) => (
         <li
           key={row.id}
-          className="grid grid-cols-[1.5rem_3.75rem_2.5rem_minmax(0,1fr)] items-center gap-x-1 gap-y-1.5 px-3 py-2 sm:px-3.5"
+          className="grid grid-cols-[1.5rem_3.75rem_2.5rem_minmax(0,1fr)] items-start gap-x-1 gap-y-1.5 px-3 py-2 sm:px-3.5"
         >
           <ValidityIndicatorOrdinal n={index + 1} />
           <span className="text-xs font-semibold leading-tight text-white sm:text-sm">{row.shortLabel}</span>
@@ -66,9 +75,18 @@ function ValidityScaleList({ validity }: { validity: EgoOkValidityProfile }) {
               {statusKo(row.status)}
             </span>
           </div>
-          <p className="col-span-4 pl-0 text-xs leading-snug text-slate-200 sm:col-span-1 sm:pl-5 sm:text-sm sm:leading-relaxed">
-            <EgoOkReportAccentBody text={row.purpose} />
-          </p>
+          <div className="col-span-4 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:pl-5">
+            <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+              <EgoOkReportAccentBody text={row.purpose} />
+            </p>
+            <button
+              type="button"
+              onClick={() => onOpenDetail(row.id)}
+              className="self-start rounded-md border border-sky-400/35 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200 transition hover:bg-sky-500/20 sm:text-[11px]"
+            >
+              상세보기
+            </button>
+          </div>
         </li>
       ))}
     </ul>
@@ -130,16 +148,57 @@ function ValidityHero({ validity }: { validity: EgoOkValidityProfile }) {
 }
 
 export function ValidityTable({ validity }: { validity: EgoOkValidityProfile }) {
-  return <ValidityScaleList validity={validity} />;
+  const [openId, setOpenId] = useState<ValidityScaleId | null>(null);
+  return (
+    <ValidityScaleList
+      validity={validity}
+      onOpenDetail={(id) => {
+        setOpenId(id);
+      }}
+    />
+  );
 }
 
 export default function EgoOkValiditySection({
   validity,
   embedded,
+  answers,
 }: {
   validity: EgoOkValidityProfile;
   embedded?: boolean;
+  /** 상담사 상세 — 문항별 응답 표시용 (99문항 원응답) */
+  answers?: Record<string, number>;
 }) {
+  const detailPanelRef = useRef<HTMLDivElement>(null);
+  const [openDetailScaleId, setOpenDetailScaleId] = useState<ValidityScaleId | null>(null);
+
+  const openCounselorDetail = useCallback((id: ValidityScaleId) => {
+    setOpenDetailScaleId(id);
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`validity-detail-${id}`);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      detailPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
+
+  const counselorDetailBlock = (
+    <ReportInsightBlock
+      compact
+      tone="violet"
+      title={
+        <span className="text-sm font-bold tracking-tight sm:text-base">타당도 지표 상세</span>
+      }
+    >
+      <EgoOkValidityCounselorDetailPanel
+        ref={detailPanelRef}
+        validity={validity}
+        answers={answers}
+        openScaleId={openDetailScaleId}
+        onOpenScaleId={setOpenDetailScaleId}
+      />
+    </ReportInsightBlock>
+  );
+
   if (embedded) {
     return (
       <div className={`flex flex-col gap-3 ${VALIDITY_TAB_CENTER_SHELL}`}>
@@ -158,8 +217,9 @@ export default function EgoOkValiditySection({
           tone="sky"
           title={<span className="text-sm font-bold tracking-tight sm:text-base">지표별 요약</span>}
         >
-          <ValidityScaleList validity={validity} />
+          <ValidityScaleList validity={validity} onOpenDetail={openCounselorDetail} />
         </ReportInsightBlock>
+        {counselorDetailBlock}
         <ValidityStatusApplicationGuide />
       </div>
     );
@@ -178,8 +238,9 @@ export default function EgoOkValiditySection({
       </div>
       <div className="mt-4">
         <h3 className="mb-2 text-sm font-semibold tracking-wide text-slate-300 sm:text-base">지표별 요약</h3>
-        <ValidityScaleList validity={validity} />
+        <ValidityScaleList validity={validity} onOpenDetail={openCounselorDetail} />
       </div>
+      <div className="mt-4">{counselorDetailBlock}</div>
       <ValidityStatusApplicationGuide />
     </section>
   );
