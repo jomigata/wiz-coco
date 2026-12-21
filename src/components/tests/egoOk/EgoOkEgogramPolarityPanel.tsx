@@ -52,6 +52,11 @@ function polarityCriteriaPctTone(band: EgogramNegativeBand): string {
   return negativeBandTone(band).split(' ')[0] ?? 'text-slate-200';
 }
 
+/** 해석 기준 괄호 라벨 — 예: 권장 구간 → 권장구간 */
+function polarityCriteriaParenLabel(label: string): string {
+  return label.replace(/\s/g, '');
+}
+
 function PolarityInterpretationCriteriaCell({
   rule,
   compact,
@@ -59,23 +64,25 @@ function PolarityInterpretationCriteriaCell({
   rule: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number];
   compact?: boolean;
 }) {
-  const pad = compact ? 'px-2 py-2' : 'px-2.5 py-2.5';
-  const rangeSize = compact ? 'text-[11px]' : 'text-xs';
-  const labelSize = compact ? 'text-xs' : 'text-sm';
+  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
+  const lineClass = compact ? 'text-[11px] leading-snug sm:text-xs' : 'text-xs leading-snug sm:text-sm';
+  const parenLabel = polarityCriteriaParenLabel(rule.label);
 
   return (
     <div
       className={`min-w-0 rounded-lg border border-white/10 border-l-[3px] bg-gradient-to-br from-white/[0.07] via-white/[0.02] to-transparent ring-1 ring-white/[0.06] ${POLARITY_CRITERIA_BAND_ACCENT[rule.band]} ${pad}`}
     >
-      <p className={`font-medium tracking-wide text-slate-500 ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
-        부정 비율
+      <p className={`${lineClass} text-slate-200 [word-break:keep-all]`}>
+        <span className="font-medium text-slate-400">부정 :</span>{' '}
+        <span
+          className={`font-mono font-bold tabular-nums tracking-tight ${polarityCriteriaPctTone(rule.band)}`}
+        >
+          {rule.negativePctRange}
+        </span>
+        <span className="text-slate-500"> (</span>
+        <span className="font-semibold text-slate-100">{parenLabel}</span>
+        <span className="text-slate-500">)</span>
       </p>
-      <p
-        className={`mt-0.5 font-mono font-bold tabular-nums tracking-tight ${rangeSize} ${polarityCriteriaPctTone(rule.band)}`}
-      >
-        {rule.negativePctRange}
-      </p>
-      <p className={`mt-1.5 font-semibold leading-snug text-slate-100 ${labelSize}`}>{rule.label}</p>
     </div>
   );
 }
