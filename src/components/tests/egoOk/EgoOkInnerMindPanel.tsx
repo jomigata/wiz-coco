@@ -41,6 +41,19 @@ const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
 
+const INNER_MIND_ANALYSIS_LIST_HINT =
+  'CP·NP·FC·AC 네 쌍(겉 에고그램↔속 오케이그램)을 겉·속 차이 % 큰 순으로 나열합니다(같으면 CP→NP→FC→AC). A는 쌍이 없어 제외 · 번호는 우선순위입니다.';
+
+function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
+  return (
+    <p
+      className={`font-normal leading-snug text-slate-400/90 ${compact ? 'mb-1 text-[11px]' : 'mb-2 text-xs'}`}
+    >
+      {children}
+    </p>
+  );
+}
+
 const INNER_MIND_PAIR_LINK_CLASS =
   'mx-1.5 shrink-0 text-sm font-normal text-slate-400 sm:mx-2 sm:text-base';
 
@@ -474,9 +487,12 @@ export default function EgoOkInnerMindPanel({
         <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
             <div ref={analysisTitleRef}>
-              <p className={`${compactTab ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
+              <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
                 속마음 분석
               </p>
+              <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                {INNER_MIND_ANALYSIS_LIST_HINT}
+              </EgoOkAnalysisSectionSubtitle>
             </div>
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
               {analysisRows.map((row, index) => (

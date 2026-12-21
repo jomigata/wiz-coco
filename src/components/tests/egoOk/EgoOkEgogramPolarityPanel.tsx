@@ -52,6 +52,19 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
 
+const POLARITY_ANALYSIS_LIST_HINT =
+  'CP·NP·A·FC·AC 다섯 자아를 부정 % 높은 순으로 나열합니다(같으면 CP→NP→A→FC→AC). 번호는 상담 우선순위입니다.';
+
+function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
+  return (
+    <p
+      className={`font-normal leading-snug text-slate-400/90 ${compact ? 'mb-1 text-[11px]' : 'mb-2 text-xs'}`}
+    >
+      {children}
+    </p>
+  );
+}
+
 function PolarityRowDetailAffordance({ open, compact }: { open: boolean; compact?: boolean }) {
   return (
     <span
@@ -480,9 +493,12 @@ export default function EgoOkEgogramPolarityPanel({
         <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
             <div ref={analysisTitleRef}>
-              <p className={`${compactTab ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
+              <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
                 자아별 부정성 분석
               </p>
+              <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                {POLARITY_ANALYSIS_LIST_HINT}
+              </EgoOkAnalysisSectionSubtitle>
             </div>
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
               {analysisRows.map((row, index) => (
