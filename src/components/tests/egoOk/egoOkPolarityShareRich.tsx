@@ -59,65 +59,74 @@ export function PolarityShareRich({
   );
 }
 
-/** 부정성 탭 자아 헤더 — 부정 % · 권장 구간 · 대비 차이 */
-export function PolarityShareMetricChips({
+const POLARITY_METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
+
+function polarityMetricStripShell(band: EgogramNegativeBand): string {
+  const base = 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg px-2.5 py-2 ring-1 ring-inset';
+  if (band === 'within40') return `${base} bg-white/[0.03] ring-white/[0.07]`;
+  if (band === '41-45') return `${base} bg-slate-900/40 ring-white/[0.08]`;
+  if (band === '46-50') return `${base} bg-amber-950/15 ring-amber-400/12`;
+  if (band === '51-55') return `${base} bg-orange-950/18 ring-orange-400/14`;
+  return `${base} bg-rose-950/20 ring-rose-400/16`;
+}
+
+/** 부정성 탭 — 한 줄 지표 스트립 (칩 대신) */
+export function PolarityEgoAnalysisMetricStrip({
   negativePct,
   negativeBand,
   compact = false,
+  verdictSlot,
 }: {
   negativePct: number;
   negativeBand: EgogramNegativeBand;
   compact?: boolean;
+  /** 구간 라벨·별 등 우측 슬롯 */
+  verdictSlot?: ReactNode;
 }) {
   const gap = negativePctGapFromRecommended(negativePct);
   const diffLabel = formatNegativePctGapFromRecommended(negativePct);
   const gapTone = negativePctGapDisplayToneClass(gap);
   const bandCopy = egogramPolarityBandChipCopy(negativeBand);
   const bandTextTone = negativeBandTone(negativeBand).split(' ')[0] ?? 'text-slate-200';
-  const pad = compact ? 'px-2 py-0.5' : 'px-2.5 py-1';
-  const pctSize = compact ? 'text-base' : 'text-lg';
-  const recommendedText = compact ? 'text-[10px]' : 'text-[10px] sm:text-[11px]';
+  const body = compact ? 'text-xs leading-snug' : 'text-sm leading-snug';
+  const negPctSize = compact ? 'text-base' : 'text-lg';
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${compact ? 'mt-1.5' : 'mt-2'}`}>
-      <span
-        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-rose-500/12 ring-1 ring-rose-400/35 ${pad}`}
-      >
-        <span className="text-xs font-semibold text-rose-200/90">부정</span>
-        <PolarityShareRich
-          pole="부정"
-          pct={negativePct}
-          raw={0}
-          showLabel={false}
-          showScore={false}
-          pctClassName={pctSize}
-        />
-      </span>
-      <span
-        className={`inline-flex items-baseline gap-1 rounded-lg bg-white/[0.05] ring-1 ring-white/12 ${pad}`}
-      >
-        <span className={`font-medium text-white/90 ${recommendedText}`}>권장구간</span>
-        <span className={`tabular-nums font-semibold text-white ${recommendedText}`}>
-          {EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%
+    <div className={`${polarityMetricStripShell(negativeBand)} ${body}`}>
+      <span className="inline-flex items-baseline whitespace-nowrap">
+        <span className="text-slate-400">부정</span>
+        <span className={`ml-1 font-semibold tabular-nums ${negPctSize}`} style={{ color: POLE_PCT_COLOR.부정 }}>
+          {negativePct}%
         </span>
       </span>
-      <span
-        className={`inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0 rounded-md bg-white/[0.06] ring-1 ring-white/10 ${pad}`}
-      >
-        <span className="text-xs font-semibold tracking-tight text-slate-100">차이</span>
-        <span className={`text-sm font-bold tabular-nums ${gapTone}`}>{diffLabel}</span>
-        <span
-          aria-hidden
-          className={`shrink-0 px-0.5 font-bold leading-none text-slate-300 ${
-            compact ? 'text-sm' : 'text-base'
-          }`}
-        >
-          →
-        </span>
-        <span className={`text-sm font-semibold ${bandTextTone}`}>{bandCopy.label}</span>
+      <span className={POLARITY_METRIC_SEP} aria-hidden>
+        ·
+      </span>
+      <span className="whitespace-nowrap text-[11px] text-white/70">
+        권장 <span className="tabular-nums">{EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%</span>
+      </span>
+      <span className={POLARITY_METRIC_SEP} aria-hidden>
+        ·
+      </span>
+      <span className="inline-flex items-baseline whitespace-nowrap">
+        <span className="text-slate-300">차이</span>
+        <span className={`ml-1 font-semibold tabular-nums ${gapTone}`}>{diffLabel}</span>
+      </span>
+      <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
+        <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{bandCopy.label}</span>
+        {verdictSlot}
       </span>
     </div>
   );
+}
+
+/** @deprecated 칩 레이아웃 — PolarityEgoAnalysisMetricStrip 사용 */
+export function PolarityShareMetricChips(props: {
+  negativePct: number;
+  negativeBand: EgogramNegativeBand;
+  compact?: boolean;
+}) {
+  return <PolarityEgoAnalysisMetricStrip {...props} />;
 }
 
 export function splitTextWithPolarityShares(text: string): PolarityShareSegment[] {
