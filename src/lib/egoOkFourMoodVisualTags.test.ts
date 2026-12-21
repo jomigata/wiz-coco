@@ -26,7 +26,10 @@ function mockScale(id: EgoScaleId, raw: number, pos: number, neg: number): EgoOk
 
 function mockReport(egogram: EgoOkScaleScore[]): EgoOkReport {
   const byScale = Object.fromEntries(
-    egogram.map((s) => [s.id, { tier: rawScoreToPlus243Tier(s.raw), pattern: '' }]),
+    egogram.map((s) => [
+      s.id,
+      { tier: rawScoreToPlus243Tier(s.raw), pattern243Letter: 'B' as const },
+    ]),
   ) as EgoOkReport['pattern243Plus']['byScale'];
   return {
     itemBankId: 'test',
@@ -41,10 +44,10 @@ function mockReport(egogram: EgoOkScaleScore[]): EgoOkReport {
     },
     egogram,
     okgram: [
-      { id: 'U+', raw: 20, max: 50, min: 10 },
-      { id: 'U-', raw: 24, max: 50, min: 10 },
-      { id: 'I+', raw: 18, max: 50, min: 10 },
-      { id: 'I-', raw: 22, max: 50, min: 10 },
+      { id: 'U+', label: 'U+', raw: 20, max: 50, min: 10 },
+      { id: 'U-', label: 'U-', raw: 24, max: 50, min: 10 },
+      { id: 'I+', label: 'I+', raw: 18, max: 50, min: 10 },
+      { id: 'I-', label: 'I-', raw: 22, max: 50, min: 10 },
     ],
     okDifference: { uDiff: -4, iDiff: -4, uGrade: 'C', iGrade: 'C' },
     lifePosition: { uAxis: -4, iAxis: -4, kind: '자타부정', summary: '' },

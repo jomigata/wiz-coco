@@ -7,7 +7,7 @@ export type LinkageImpactStagePair = {
 };
 
 const LINKAGE_IMPACT_LEAD_RE =
-  /^(CP|NP|FC|AC|A) ([1-9])단계 · (CP|NP|FC|AC|A) ([1-9])단계 — (.*)$/s;
+  /^(CP|NP|FC|AC|A) ([1-9])단계 · (CP|NP|FC|AC|A) ([1-9])단계 — ([\s\S]*)$/;
 
 /** 연계 주의 impact 선두 `○ N단계 · ○ N단계 —` 파싱 */
 export function splitLinkageImpactLead(text: string): LinkageImpactStagePair | null {

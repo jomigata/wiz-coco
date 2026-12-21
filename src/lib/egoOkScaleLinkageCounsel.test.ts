@@ -48,13 +48,14 @@ describe('egogram linkage counsel order', () => {
     ['FC', 8],
     ['AC', 8],
   ] as const)('tab ego %s uses peer-only recommended order (no ↔)', (selfId, stage) => {
-    const peers: EgoScalePeerStage[] = [
+    const allPeers: EgoScalePeerStage[] = [
       { id: 'CP', stage: 5 },
       { id: 'NP', stage: 5 },
       { id: 'A', stage: 8 },
       { id: 'FC', stage: 5 },
       { id: 'AC', stage: 5 },
-    ].filter((p) => p.id !== selfId);
+    ];
+    const peers = allPeers.filter((p) => p.id !== selfId);
     const items = buildEgogramLinkageCounselItems(selfId, stage, peers);
     const order = buildEgogramLinkageCounselRecommendedOrder(items);
     const joined = order.map((s) => `${s.peerId} ${s.shortTitle}`).join(' ');

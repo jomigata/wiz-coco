@@ -21,7 +21,10 @@ function mockScale(id: EgoScaleId, raw: number, pos: number, neg: number): EgoOk
 
 function mockReport(egogram: EgoOkScaleScore[]): EgoOkReport {
   const byScale = Object.fromEntries(
-    egogram.map((s) => [s.id, { tier: rawScoreToPlus243Tier(s.raw), pattern: '' }]),
+    egogram.map((s) => [
+      s.id,
+      { tier: rawScoreToPlus243Tier(s.raw), pattern243Letter: 'B' as const },
+    ]),
   ) as EgoOkReport['pattern243Plus']['byScale'];
   return {
     itemBankId: 'test',
@@ -36,10 +39,10 @@ function mockReport(egogram: EgoOkScaleScore[]): EgoOkReport {
     },
     egogram,
     okgram: [
-      { id: 'U+', raw: 22, max: 50, min: 10 },
-      { id: 'U-', raw: 18, max: 50, min: 10 },
-      { id: 'I+', raw: 24, max: 50, min: 10 },
-      { id: 'I-', raw: 16, max: 50, min: 10 },
+      { id: 'U+', label: 'U+', raw: 22, max: 50, min: 10 },
+      { id: 'U-', label: 'U-', raw: 18, max: 50, min: 10 },
+      { id: 'I+', label: 'I+', raw: 24, max: 50, min: 10 },
+      { id: 'I-', label: 'I-', raw: 16, max: 50, min: 10 },
     ],
     okDifference: { uDiff: 4, iDiff: 8, uGrade: 'C', iGrade: 'B' },
     lifePosition: { uAxis: 4, iAxis: 8, kind: '자타긍정', summary: '' },
@@ -83,7 +86,7 @@ describe('trait overview plain blend', () => {
       caution: '',
       narrative: { body: '' },
       raw: s.raw,
-      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern: '' },
+      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern243Letter: 'B' as const },
     }));
     const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
     expect(blocks.strengths).toMatch(/에너지가 매우 낮아|낮아 일상에서/);
@@ -110,7 +113,7 @@ describe('trait overview plain blend', () => {
       caution: '',
       narrative: { body: '' },
       raw: s.raw,
-      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern: '' },
+      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern243Letter: 'B' as const },
     }));
     const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
     expect(blocks.strengths.length).toBeGreaterThan(20);
@@ -137,7 +140,7 @@ describe('trait overview plain blend', () => {
       caution: '',
       narrative: { body: '' },
       raw: s.raw,
-      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern: '' },
+      plusEntry: { tier: rawScoreToPlus243Tier(s.raw), pattern243Letter: 'B' as const },
     }));
     const blocks = buildTraitOverviewHeadBlocks(report, scaleBlocks);
     const merged = `${blocks.strengths} ${blocks.weaknesses}`;

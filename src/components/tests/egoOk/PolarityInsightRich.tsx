@@ -8,12 +8,5 @@ const TOKEN =
 
 /** 부정성 분석 히어로 카드 — 문장당 핵심어 1~2개 강조 */
 export function PolarityInsightRich({ text }: { text: string }) {
-  return (
-    <>
-      {renderReportTextWithAccentCap(text, TOKEN, egoOkReportAccentPolarityToken, {
-        keyPrefix: 'p',
-        maxPerSentence: 'auto',
-      })}
-    </>
-  );
+  return <>{renderReportTextWithAccentCap(text, TOKEN, egoOkReportAccentPolarityToken, { keyPrefix: 'p' })}</>;
 }

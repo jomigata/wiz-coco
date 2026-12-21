@@ -125,17 +125,23 @@ const CONTOUR_PLAIN: Record<EgogramContourKind, { strength: string; weakness: st
 };
 
 const LIFE_STRENGTH: Record<LifePositionKind, string> = {
-  자타긅정: '나와 주변을 함께 괜찮다고 받아들이려는 마음이 깔려 있습니다.',
+  자타긍정: '나와 주변을 함께 괜찮다고 받아들이려는 마음이 깔려 있습니다.',
   자타부정: '',
+  자타평평형: '',
   타인긍정: '남을 믿고 돕는 쪽으로 마음이 기울어 있습니다.',
+  타인부정: '',
   자기긍정: '자기 원칙과 자유를 지키려는 태도가 보입니다.',
+  자기부정: '',
 };
 
 const LIFE_WEAKNESS: Record<LifePositionKind, string> = {
   자타긍정: '',
   자타부정: '나와 세상 모두를 힘들게 느끼기 쉬운 방어적 기질이 깔릴 수 있습니다.',
+  자타평평형: '',
   타인긍정: '스스로를 소홀히하거나 욕구를 누르기 쉽습니다.',
+  타인부정: '',
   자기긍정: '남을 경계하거나 거리두기 쉬운 면이 있습니다.',
+  자기부정: '',
 };
 
 function analyzeEnergyProfile(report: EgoOkReport): EnergyProfile {
