@@ -74,15 +74,15 @@ function PolarityCriteriaRangeText({
   const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
   const suffixSize = compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm';
   const tone = polarityCriteriaPctTone(band);
-  const over = range.match(/^(.+?)\s+(이상)$/);
+  const suffixMatch = range.match(/^(.+?)\s+(이상|이하)$/);
 
-  if (over) {
+  if (suffixMatch) {
     return (
       <>
         <span className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${tone}`}>
-          {over[1]}
+          {suffixMatch[1]}
         </span>
-        <span className={`ml-0.5 font-semibold text-slate-300 ${suffixSize}`}>{over[2]}</span>
+        <span className={`ml-0.5 font-semibold text-slate-300 ${suffixSize}`}>{suffixMatch[2]}</span>
       </>
     );
   }
