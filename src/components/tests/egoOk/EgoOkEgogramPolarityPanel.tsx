@@ -17,7 +17,6 @@ import {
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import {
-  buildEgogramPolarityCautionLines,
   buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
@@ -36,7 +35,6 @@ import {
 
 const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
-  '주의 포인트': 'text-rose-300',
 };
 
 function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
@@ -142,27 +140,6 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
             <PolarityInterpretationCriteriaCell key={rule.band} rule={rule} compact={compact} />
           ))}
         </div>
-      ))}
-    </div>
-  );
-}
-
-function PolarityCautionPointBody({ lines, compact }: { lines: [string, string?]; compact?: boolean }) {
-  const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const shown = lines.filter((line): line is string => Boolean(line));
-  return (
-    <div
-      className={`space-y-1 rounded-md border border-rose-500/25 bg-rose-950/25 ring-1 ring-rose-500/10 ${
-        compact ? 'px-2 py-1.5' : 'px-2.5 py-2'
-      }`}
-    >
-      {shown.map((line, index) => (
-        <p
-          key={`${index}-${line.slice(0, 24)}`}
-          className={`m-0 ${body} ${index === 0 ? 'font-semibold text-slate-50' : 'text-slate-200'}`}
-        >
-          <PolarityInsightRich text={line} />
-        </p>
       ))}
     </div>
   );
@@ -324,7 +301,6 @@ export default function EgoOkEgogramPolarityPanel({
   const scaleById = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const rows = orderPolarityRows(buildEgogramPolarityRows(egogram));
   const overview = buildEgogramPolarityOverviewSummary(egogram);
-  const cautionLines = buildEgogramPolarityCautionLines(egogram);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
 
   return (
@@ -352,9 +328,6 @@ export default function EgoOkEgogramPolarityPanel({
                 titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
               >
                 <PolarityInterpretationCriteriaGrid compact={compactTab} />
-              </PolarityInsightCard>
-              <PolarityInsightCard compact={compactTab} title="주의 포인트">
-                <PolarityCautionPointBody lines={cautionLines} compact={compactTab} />
               </PolarityInsightCard>
             </div>
           </div>
