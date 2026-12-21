@@ -155,11 +155,11 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
                 <Plus243KeyText text={row.actionLabel} />
               </td>
               <td className={`${pad} ${bodyLead} align-top`}>
-                <div className="flex h-full min-h-[2.75rem] flex-col justify-between gap-1.5">
-                  <div className="min-w-0">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1">
+                  <div className="min-w-0 text-left">
                     <Plus243KeyText text={row.focus} />
                   </div>
-                  <div className="flex shrink-0 justify-end pt-0.5">
+                  <div className="shrink-0 justify-self-end">
                     <Plus243ScaleRowDetailAffordance compact={compact} />
                   </div>
                 </div>
