@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/egoOkReportTabNav';
 import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -282,6 +283,7 @@ function EgoPolarityAnalysisRow({
   scale,
   detailOpen,
   onSelect,
+  onTitleActivate,
   compact = false,
 }: {
   row: EgogramPolarityRow;
@@ -289,6 +291,7 @@ function EgoPolarityAnalysisRow({
   scale: EgoOkScaleScore;
   detailOpen: boolean;
   onSelect: () => void;
+  onTitleActivate: () => void;
   compact?: boolean;
 }) {
   const needsCare = row.band !== 'within40';
@@ -296,6 +299,7 @@ function EgoPolarityAnalysisRow({
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
+  const titleBlockPad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2 sm:px-3';
 
   return (
     <li
@@ -307,19 +311,24 @@ function EgoPolarityAnalysisRow({
       <div className={`min-w-0 flex-1 ${bodyLead}`}>
         <button
           type="button"
-          className="w-full cursor-pointer rounded-lg text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/50"
+          className={`w-full cursor-pointer rounded-lg border border-white/12 bg-white/[0.04] text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-sky-400/50 ${titleBlockPad}`}
           aria-expanded={detailOpen}
-          onClick={onSelect}
+          onClick={onTitleActivate}
         >
           <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
             {row.id}
             <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
           </p>
-          <div
-            className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 ${
-              compact ? 'mt-1.5' : 'mt-2'
-            }`}
-          >
+        </button>
+        <button
+          type="button"
+          className={`mt-1.5 w-full cursor-pointer rounded-lg text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/50 ${
+            compact ? '' : 'sm:mt-2'
+          }`}
+          aria-expanded={detailOpen}
+          onClick={onSelect}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
             <div className="min-w-0 flex-1 [&>div]:mt-0">
               <PolarityShareMetricChips
                 compact={compact}
@@ -382,10 +391,20 @@ export default function EgoOkEgogramPolarityPanel({
   const analysisTitleRef = useRef<HTMLDivElement>(null);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
-    requestAnimationFrame(() => {
-      analysisTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
   }, []);
+
+  const toggleEgoDetail = useCallback((id: EgoScaleId) => {
+    setOpenEgoId((prev) => (prev === id ? null : id));
+  }, []);
+
+  const activateEgoFromTitle = useCallback(
+    (id: EgoScaleId) => {
+      toggleEgoDetail(id);
+      scrollAnalysisTitleToTop();
+    },
+    [scrollAnalysisTitleToTop, toggleEgoDetail],
+  );
 
   useEffect(() => {
     setOpenEgoId(analysisRows[0]?.id ?? null);
@@ -434,8 +453,8 @@ export default function EgoOkEgogramPolarityPanel({
                 ref={analysisTitleRef}
                 className={
                   compactTab
-                    ? 'scroll-mt-32 rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
-                    : 'scroll-mt-32 rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
+                    ? 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
+                    : 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
                 }
               >
                 <p className={`font-semibold text-slate-100 ${titleText}`}>자아별 부정성 분석</p>
@@ -452,10 +471,8 @@ export default function EgoOkEgogramPolarityPanel({
                     index={index}
                     scale={scaleById[row.id]!}
                     detailOpen={openEgoId === row.id}
-                    onSelect={() => {
-                      setOpenEgoId((prev) => (prev === row.id ? null : (row.id as EgoScaleId)));
-                      scrollAnalysisTitleToTop();
-                    }}
+                    onSelect={() => toggleEgoDetail(row.id as EgoScaleId)}
+                    onTitleActivate={() => activateEgoFromTitle(row.id as EgoScaleId)}
                     compact={compactTab}
                   />
                 ))}

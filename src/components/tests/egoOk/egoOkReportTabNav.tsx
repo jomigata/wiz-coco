@@ -17,6 +17,19 @@ export function alignElementToScrollContainerTop(scroller: HTMLElement, element:
   scroller.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
 }
 
+/** 상담 리포트 탭 패널 스크롤 영역 최상단에 element 상단을 맞춤 */
+export function scrollReportPanelElementToVisibleTop(element: HTMLElement | null) {
+  if (!element) return;
+  requestAnimationFrame(() => {
+    const scroller = element.closest('[data-ego-ok-report-panel-scroll]') as HTMLElement | null;
+    if (scroller) {
+      alignElementToScrollContainerTop(scroller, element);
+      return;
+    }
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 export const EgoOkReportTabNavContext = createContext<EgoOkReportTabNav | null>(null);
 
 export function useEgoOkReportTabNav(): EgoOkReportTabNav | null {
