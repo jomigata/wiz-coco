@@ -61,13 +61,9 @@ export function PolarityShareRich({
 
 const POLARITY_METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
 
-function polarityMetricStripShell(band: EgogramNegativeBand): string {
-  const base = 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg px-2.5 py-2 ring-1 ring-inset';
-  if (band === 'within40') return `${base} bg-indigo-950/30 ring-indigo-400/10`;
-  if (band === '41-45') return `${base} bg-indigo-950/40 ring-indigo-400/12`;
-  if (band === '46-50') return `${base} bg-amber-950/15 ring-amber-400/12`;
-  if (band === '51-55') return `${base} bg-orange-950/18 ring-orange-400/14`;
-  return `${base} bg-rose-950/20 ring-rose-400/16`;
+/** CP~AC 자아 탭(ScaleGraphSideCard)과 동일 톤 */
+function polarityMetricStripShell(_band: EgogramNegativeBand): string {
+  return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
 }
 
 /** 부정성 탭 — 한 줄 지표 스트립 (칩 대신) */
