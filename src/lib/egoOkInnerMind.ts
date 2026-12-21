@@ -269,7 +269,24 @@ function classifyInnerMindBand(gapPct: number): { band: InnerMindGapBand; bandLa
   return { band: 'urgent', bandLabel: INNER_MIND_GAP_BAND_LABEL.urgent };
 }
 
+/** 속 > 겉 · 강한 불일치 — 쌍별 두 번째 상담 포인트(일상 패턴 탐색) */
+function innerMindUrgentInnerHigherDailyPattern(egoId: EgoOkScaleScore['id']): string {
+  switch (egoId) {
+    case 'CP':
+      return '겉으로는 단호하거나 지적하지 않은 뒤, 혼자 있을 때 답답함이나 불만이 쌓이는 패턴이 있는지 일상을 함께 돌아봅니다.';
+    case 'NP':
+      return '겉으로는 덜 챙긴 것처럼 보이다가, 혼자 있을 때 미안함이나 허전함이 쌓이는 패턴이 있는지 일상을 함께 돌아봅니다.';
+    case 'FC':
+      return '표현을 누르고 환경에 맞춘 뒤, 혼자 있을 때 찜찜함이나 피로가 쌓이는 패턴이 있는지 일상을 함께 돌아봅니다.';
+    case 'AC':
+      return '겉으로는 맞추지 않은 것처럼 보이다가, 혼자 있을 때 불안이나 자기비하가 쌓이는 패턴이 있는지 일상을 함께 돌아봅니다.';
+    default:
+      return '겉과 속이 어긋난 뒤 혼자 있을 때 피로가 쌓이는 패턴이 있는지 일상을 함께 돌아봅니다.';
+  }
+}
+
 function innerMindWatchAndCounsel(
+  egoId: EgoOkScaleScore['id'],
   egoShort: string,
   okShort: string,
   okMinusEgo: number,
@@ -302,7 +319,7 @@ function innerMindWatchAndCounsel(
       band === 'urgent'
         ? [
             '역할 기대를 낮추고 속마음을 인정하는 대화(감정·욕구 명명)를 먼저 합니다.',
-            '겉으로 과하게 맞춘 뒤 쉬는 패턴이 있는지 일상 장면을 함께 봅니다.',
+            innerMindUrgentInnerHigherDailyPattern(egoId),
           ]
         : ['I-메시지·짧은 휴식으로 겉맞춤 부담을 한 단계 낮춥니다.'];
     return { watchSignals: watch, counselPoints: counsel };
@@ -335,6 +352,7 @@ export function buildInnerMindAnalysisRows(pairs: InnerMindPair[]): InnerMindAna
       bandLabel,
     );
     const { watchSignals, counselPoints } = innerMindWatchAndCounsel(
+      pair.egoId,
       pair.egoShort,
       pair.okShort,
       pair.okMinusEgo,
