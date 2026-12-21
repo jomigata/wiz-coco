@@ -10,9 +10,9 @@ type InnerMindGapPctTone = keyof typeof INNER_MIND_GAP_SIGN_CLASS.plus;
 const GAP_SIGN_GLYPH_CLASS = 'text-[15px] font-black leading-none';
 const GAP_SIGN_SLOT_CLASS = 'inline-flex w-[1.05em] shrink-0 items-center justify-center';
 
-/** 부호 열 + 1~2칸 간격 + % — 그래프 우측 정렬 */
+/** 부호 열(상하 정렬 우선) + 공백 + % — 그래프 우측 정렬 */
 const GAP_SIGN_ATTACHED_LAYOUT =
-  'inline-grid w-full grid-cols-[1ch_auto] items-center justify-end gap-x-1';
+  'inline-grid w-full grid-cols-[1ch_auto] items-center justify-end gap-x-2';
 
 /** 차트·목록 — 차이% 부호는 주황(+)/파랑(−), 숫자는 `valueClassName` */
 export function InnerMindGapPctLabel({

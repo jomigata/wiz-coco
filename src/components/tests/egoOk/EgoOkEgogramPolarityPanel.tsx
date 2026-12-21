@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -379,6 +379,13 @@ export default function EgoOkEgogramPolarityPanel({
   const overview = buildEgogramPolarityOverviewSummary(egogram);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
+  const analysisTitleRef = useRef<HTMLDivElement>(null);
+
+  const scrollAnalysisTitleToTop = useCallback(() => {
+    requestAnimationFrame(() => {
+      analysisTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
 
   useEffect(() => {
     setOpenEgoId(analysisRows[0]?.id ?? null);
@@ -424,10 +431,11 @@ export default function EgoOkEgogramPolarityPanel({
           <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
             <section>
               <div
+                ref={analysisTitleRef}
                 className={
                   compactTab
-                    ? 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
-                    : 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
+                    ? 'scroll-mt-32 rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
+                    : 'scroll-mt-32 rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
                 }
               >
                 <p className={`font-semibold text-slate-100 ${titleText}`}>자아별 부정성 분석</p>
@@ -444,9 +452,10 @@ export default function EgoOkEgogramPolarityPanel({
                     index={index}
                     scale={scaleById[row.id]!}
                     detailOpen={openEgoId === row.id}
-                    onSelect={() =>
-                      setOpenEgoId((prev) => (prev === row.id ? null : (row.id as EgoScaleId)))
-                    }
+                    onSelect={() => {
+                      setOpenEgoId((prev) => (prev === row.id ? null : (row.id as EgoScaleId)));
+                      scrollAnalysisTitleToTop();
+                    }}
                     compact={compactTab}
                   />
                 ))}

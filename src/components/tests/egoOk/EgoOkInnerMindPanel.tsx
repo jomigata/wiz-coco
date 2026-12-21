@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
@@ -314,7 +314,7 @@ function InnerMindAnalysisRow({
                   gapPct={row.gapPct}
                   tone="onDark"
                   attachSignToValue
-                  className="inline-grid grid-cols-[1ch_auto] items-center gap-x-1"
+                  className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
                   valueClassName={`font-semibold tabular-nums ${
                     row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN
                       ? 'text-rose-300'
@@ -401,6 +401,13 @@ export default function EgoOkInnerMindPanel({
   const overview = buildInnerMindOverviewSummary(rows);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
+  const analysisTitleRef = useRef<HTMLDivElement>(null);
+
+  const scrollAnalysisTitleToTop = useCallback(() => {
+    requestAnimationFrame(() => {
+      analysisTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
 
   useEffect(() => {
     setOpenEgoId(analysisRows[0]?.egoId ?? null);
@@ -445,10 +452,11 @@ export default function EgoOkInnerMindPanel({
         >
           <section>
             <div
+              ref={analysisTitleRef}
               className={
                 compactTab
-                  ? 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
-                  : 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
+                  ? 'scroll-mt-32 rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
+                  : 'scroll-mt-32 rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
               }
             >
               <p className={`font-semibold text-slate-100 ${titleText}`}>속마음 분석</p>
@@ -464,9 +472,10 @@ export default function EgoOkInnerMindPanel({
                   row={row}
                   index={index}
                   detailOpen={openEgoId === row.egoId}
-                  onSelect={() =>
-                    setOpenEgoId((prev) => (prev === row.egoId ? null : (row.egoId as EgoScaleId)))
-                  }
+                  onSelect={() => {
+                    setOpenEgoId((prev) => (prev === row.egoId ? null : (row.egoId as EgoScaleId)));
+                    scrollAnalysisTitleToTop();
+                  }}
                   compact={compactTab}
                 />
               ))}
