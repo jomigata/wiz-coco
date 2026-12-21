@@ -76,6 +76,10 @@ export default function EgoOkCounselorReportTabShell({
     setPreviewId(null);
   }, []);
 
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeId]);
+
   const onTabEnter = useCallback((id: string) => {
     setPreviewId(id);
   }, []);
