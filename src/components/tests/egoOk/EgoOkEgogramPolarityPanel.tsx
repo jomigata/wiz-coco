@@ -74,12 +74,12 @@ function PolarityRowDetailAffordance({ open, compact }: { open: boolean; compact
     >
       상세보기
       <svg
-        className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
         viewBox="0 0 20 20"
         fill="currentColor"
         aria-hidden
       >
-        <path d="M5.25 7.75 10 12.5l4.75-4.75H5.25z" />
+        <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
       </svg>
     </span>
   );

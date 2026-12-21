@@ -84,7 +84,7 @@ function Plus243ScaleRowDetailAffordance({ compact }: { compact?: boolean }) {
         fill="currentColor"
         aria-hidden
       >
-        <path d="M5.25 7.75 10 12.5l4.75-4.75H5.25z" />
+        <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
       </svg>
     </span>
   );
