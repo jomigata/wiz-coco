@@ -132,7 +132,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
           {rows.map((row, index) => (
             <tr
               key={row.id}
-              className={`cursor-pointer transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-400/50 ${
+              className={`cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-400/50 ${
                 index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'
               }`}
               tabIndex={0}
