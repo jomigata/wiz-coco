@@ -20,7 +20,9 @@ import {
   buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
-  negativeBandTone,
+  negativeBandTextClass,
+  polarityBandRowSurface,
+  polarityBandSpectrumFill,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import { buildPolarityReadingSections } from '@/lib/egoOkScaleTraitNarrative';
@@ -38,31 +40,59 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
   '주의 포인트': 'text-rose-300',
 };
 
-function PolarityInterpretationCriteriaTable({ compact }: { compact?: boolean }) {
-  const cell = compact ? 'px-2 py-1 text-[10px] sm:text-[11px]' : 'px-2.5 py-1.5 text-[11px] sm:text-xs';
-  const head = `${cell} font-semibold text-slate-400`;
+function PolarityInterpretationCriteriaLadder({ compact }: { compact?: boolean }) {
+  const rowPad = compact ? 'px-2 py-1' : 'px-2.5 py-1.5';
+  const pctText = compact ? 'text-xs' : 'text-sm';
+  const labelText = compact ? 'text-xs' : 'text-sm';
+  const arrowSize = compact ? 'text-sm' : 'text-base';
+  const gap = compact ? 'space-y-1' : 'space-y-1.5';
+
   return (
-    <div className="overflow-hidden rounded-lg border border-white/10 bg-black/25 ring-1 ring-white/5">
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-b border-white/10 bg-white/[0.04]">
-            <th className={head}>부정 %</th>
-            <th className={head}>구간</th>
-            <th className={head}>의미</th>
-          </tr>
-        </thead>
-        <tbody>
-          {EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => (
-            <tr key={rule.band} className="border-b border-white/5 last:border-0">
-              <td className={`${cell} font-mono font-semibold tabular-nums ${negativeBandTone(rule.band)}`}>
-                {rule.negativePctRange}
-              </td>
-              <td className={`${cell} font-semibold text-white`}>{rule.label}</td>
-              <td className={`${cell} text-slate-300`}>{rule.meaning}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="rounded-lg border border-white/10 bg-black/25 p-2 ring-1 ring-white/5 sm:p-2.5">
+      <p
+        aria-hidden
+        className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-slate-500"
+      >
+        <span>낮음</span>
+        <span className="normal-case text-slate-400">부정 % 구간</span>
+        <span>높음</span>
+      </p>
+      <div
+        role="img"
+        aria-label="부정 비율 6단계 구간 스펙트럼"
+        className={`mb-2.5 flex overflow-hidden rounded-full ring-1 ring-white/15 ${compact ? 'h-1.5' : 'h-2'}`}
+      >
+        {EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => (
+          <span
+            key={rule.band}
+            className={`min-w-0 flex-1 ${polarityBandSpectrumFill(rule.band)}`}
+            title={`${rule.negativePctRange} ${rule.label}`}
+          />
+        ))}
+      </div>
+      <ul className={`${gap} m-0 list-none p-0`}>
+        {EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => (
+          <li
+            key={rule.band}
+            className={`flex items-center gap-2 rounded-lg ring-1 ${rowPad} ${polarityBandRowSurface(rule.band)}`}
+          >
+            <span
+              className={`shrink-0 font-mono font-bold tabular-nums ${pctText} ${negativeBandTextClass(rule.band)}`}
+            >
+              {rule.negativePctRange}
+            </span>
+            <span
+              aria-hidden
+              className={`shrink-0 font-black leading-none text-amber-300/95 ${arrowSize}`}
+            >
+              →
+            </span>
+            <span className={`min-w-0 flex-1 font-semibold text-slate-100 ${labelText}`}>
+              {rule.label}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -239,7 +269,7 @@ export default function EgoOkEgogramPolarityPanel({
                 </p>
               </PolarityInsightCard>
               <PolarityInsightCard compact={compactTab} title="해석 기준">
-                <PolarityInterpretationCriteriaTable compact={compactTab} />
+                <PolarityInterpretationCriteriaLadder compact={compactTab} />
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (
                 <PolarityInsightCard compact={compactTab} title="주의 포인트">
