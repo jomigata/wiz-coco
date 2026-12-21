@@ -1,3 +1,4 @@
+import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import { explainEgogramPolarityLikert } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -366,6 +367,35 @@ export function buildEgogramPolarityCounselTopics(
         priority: true,
       };
     });
+}
+
+/** 부정성 탭 「주의 포인트」— 최대 2줄 요약 */
+export function buildEgogramPolarityCautionLines(egogram: EgoOkScaleScore[]): [string, string?] {
+  const rows = buildEgogramPolarityRows(egogram);
+  const alert = rows.filter((row) => row.band !== 'within40');
+  if (alert.length === 0) {
+    return [
+      '5자아 모두 부정 40% 이하 — 권장 구간입니다.',
+      '9단계·긍정 강점 유지를 중심으로 보시면 됩니다.',
+    ];
+  }
+
+  const peak = [...rows].sort((a, b) => b.negativePct - a.negativePct)[0]!;
+  const strong = alert.filter((row) => NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 3);
+  const watchIds = EGO_SCALE_PATTERN_ORDER.filter((id) => alert.some((row) => row.id === id)).join(' · ');
+  const bandLabel = EGOGRAM_POLARITY_INTERPRETATION_RULES.find((r) => r.band === peak.band)?.label ?? peak.band;
+
+  const line1 =
+    strong.length > 0
+      ? `부정 41% 이상 ${alert.length}개 자아 · 강한 주의 이상 ${strong.length}개`
+      : `부정 41% 이상 ${alert.length}개 자아`;
+
+  const line2 =
+    alert.length <= 1
+      ? `해당 ${peak.id} · 부정 ${peak.negativePct}% · ${bandLabel}`
+      : `최고 ${peak.id} · 부정 ${peak.negativePct}% (${bandLabel}) · ${watchIds}`;
+
+  return [line1, line2];
 }
 
 export function buildEgogramPolarityOverviewSummary(egogram: EgoOkScaleScore[]): string {

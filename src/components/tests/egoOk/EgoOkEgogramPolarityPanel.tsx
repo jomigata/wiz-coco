@@ -6,10 +6,8 @@ import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgo
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   PolarityShareMetricChips,
-  PolarityShareRich,
   renderTextWithPolarityShares,
 } from '@/components/tests/egoOk/egoOkPolarityShareRich';
-import { egoOkReportAccentScaleId } from '@/components/tests/egoOk/egoOkReportTextAccent';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   EgoOkScaleOrdinalBadge,
@@ -19,10 +17,10 @@ import {
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import {
+  buildEgogramPolarityCautionLines,
   buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
-  egogramPolarityBandChipCopy,
   negativeBandTone,
   type EgogramNegativeBand,
   type EgogramPolarityRow,
@@ -125,110 +123,6 @@ function PolarityInterpretationCriteriaCell({
   );
 }
 
-function PolarityCautionThresholdBadge({ compact }: { compact?: boolean }) {
-  const text = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-[3px] border border-rose-400/40 bg-rose-950/45 px-1.5 py-0.5 font-bold tabular-nums leading-none text-rose-200 ring-1 ring-rose-500/25 ${text}`}
-    >
-      부정 41% 이상
-    </span>
-  );
-}
-
-function PolarityCautionEgoChip({ row, compact }: { row: EgogramPolarityRow; compact?: boolean }) {
-  const scaleColor = egoOkReportAccentScaleId(row.id);
-  const text = compact ? 'text-[11px]' : 'text-xs';
-  return (
-    <span
-      className={`inline-flex items-baseline gap-1 rounded-md border border-white/12 bg-black/25 px-2 py-1 ring-1 ring-white/5 ${text}`}
-    >
-      <span className="font-bold" style={scaleColor ? { color: scaleColor } : undefined}>
-        {row.id}
-      </span>
-      <PolarityShareRich
-        pole="부정"
-        pct={row.negativePct}
-        raw={row.negativeRaw}
-        showScore={false}
-        pctClassName="text-sm font-bold"
-      />
-    </span>
-  );
-}
-
-function PolarityCautionPointHero({
-  alertRows,
-  peak,
-  compact,
-}: {
-  alertRows: EgogramPolarityRow[];
-  peak: EgogramPolarityRow;
-  compact?: boolean;
-}) {
-  const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const peakBand = egogramPolarityBandChipCopy(peak.band);
-  const peakBandTone = negativeBandTone(peak.band).split(' ')[0] ?? 'text-slate-200';
-  const sortedAlerts = [...alertRows].sort((a, b) => b.negativePct - a.negativePct);
-
-  return (
-    <div
-      className={`space-y-2.5 rounded-lg border border-rose-500/25 bg-gradient-to-br from-rose-950/35 to-transparent px-2.5 py-2.5 ring-1 ring-rose-500/15 ${
-        compact ? '' : 'sm:px-3 sm:py-3'
-      }`}
-    >
-      <div className={`flex flex-wrap items-center gap-2 ${body}`}>
-        <PolarityCautionThresholdBadge compact={compact} />
-        <span className="text-sm font-bold tabular-nums text-white sm:text-base">{alertRows.length}개 자아</span>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {sortedAlerts.map((row) => (
-          <PolarityCautionEgoChip key={row.id} row={row} compact={compact} />
-        ))}
-      </div>
-      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 border-t border-white/10 pt-2.5">
-        <span className={`text-xs font-medium text-slate-400 ${compact ? '' : 'sm:text-sm'}`}>가장 높음</span>
-        <span
-          className="text-base font-bold sm:text-lg"
-          style={{ color: egoOkReportAccentScaleId(peak.id) ?? '#f8fafc' }}
-        >
-          {peak.id}
-        </span>
-        <PolarityShareRich
-          pole="부정"
-          pct={peak.negativePct}
-          raw={peak.negativeRaw}
-          pctClassName="text-base font-bold sm:text-lg"
-        />
-        <span className="text-sm font-black leading-none text-amber-300" aria-hidden>
-          →
-        </span>
-        <span className={`text-sm font-semibold sm:text-base ${peakBandTone}`}>{peakBand.label}</span>
-      </div>
-    </div>
-  );
-}
-
-function PolarityCautionPointAllClear({ compact }: { compact?: boolean }) {
-  const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  return (
-    <div
-      className={`rounded-lg border border-emerald-500/25 bg-gradient-to-br from-emerald-950/30 to-transparent px-2.5 py-2.5 ring-1 ring-emerald-500/15 ${
-        compact ? '' : 'sm:px-3 sm:py-3'
-      }`}
-    >
-      <p className={`${body} m-0 flex flex-wrap items-baseline gap-x-0.5`}>
-        <span className="font-semibold text-emerald-200">5자아 모두 </span>
-        <span className="text-base font-bold tabular-nums text-emerald-300 sm:text-lg">40%</span>
-        <span className={`font-semibold text-emerald-200/90 ${compact ? 'text-xs' : 'text-sm'}`}>이하</span>
-      </p>
-      <p className={`mt-1.5 text-slate-300 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}>
-        9단계·강점 유지를 중심으로 보면 됩니다.
-      </p>
-    </div>
-  );
-}
-
 /** 해석 기준 — 6구간을 2열×3행 카드 */
 function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
   const pairRows: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number][][] = [];
@@ -248,6 +142,27 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
             <PolarityInterpretationCriteriaCell key={rule.band} rule={rule} compact={compact} />
           ))}
         </div>
+      ))}
+    </div>
+  );
+}
+
+function PolarityCautionPointBody({ lines, compact }: { lines: [string, string?]; compact?: boolean }) {
+  const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  const shown = lines.filter((line): line is string => Boolean(line));
+  return (
+    <div
+      className={`space-y-1 rounded-md border border-rose-500/25 bg-rose-950/25 ring-1 ring-rose-500/10 ${
+        compact ? 'px-2 py-1.5' : 'px-2.5 py-2'
+      }`}
+    >
+      {shown.map((line, index) => (
+        <p
+          key={`${index}-${line.slice(0, 24)}`}
+          className={`m-0 ${body} ${index === 0 ? 'font-semibold text-slate-50' : 'text-slate-200'}`}
+        >
+          <PolarityInsightRich text={line} />
+        </p>
       ))}
     </div>
   );
@@ -409,8 +324,7 @@ export default function EgoOkEgogramPolarityPanel({
   const scaleById = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const rows = orderPolarityRows(buildEgogramPolarityRows(egogram));
   const overview = buildEgogramPolarityOverviewSummary(egogram);
-  const alertRows = rows.filter((row) => row.band !== 'within40');
-  const peak = [...rows].sort((a, b) => b.negativePct - a.negativePct)[0];
+  const cautionLines = buildEgogramPolarityCautionLines(egogram);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
 
   return (
@@ -439,15 +353,9 @@ export default function EgoOkEgogramPolarityPanel({
               >
                 <PolarityInterpretationCriteriaGrid compact={compactTab} />
               </PolarityInsightCard>
-              {alertRows.length > 0 && peak ? (
-                <PolarityInsightCard compact={compactTab} title="주의 포인트">
-                  <PolarityCautionPointHero alertRows={alertRows} peak={peak} compact={compactTab} />
-                </PolarityInsightCard>
-              ) : (
-                <PolarityInsightCard compact={compactTab} title="주의 포인트">
-                  <PolarityCautionPointAllClear compact={compactTab} />
-                </PolarityInsightCard>
-              )}
+              <PolarityInsightCard compact={compactTab} title="주의 포인트">
+                <PolarityCautionPointBody lines={cautionLines} compact={compactTab} />
+              </PolarityInsightCard>
             </div>
           </div>
         </ReportInsightBlock>
