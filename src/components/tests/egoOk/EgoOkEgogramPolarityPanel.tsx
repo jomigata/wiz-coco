@@ -20,9 +20,8 @@ import {
   buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
-  negativeBandTextClass,
-  polarityBandRowSurface,
-  polarityBandSpectrumFill,
+  negativeBandTone,
+  type EgogramNegativeBand,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import { buildPolarityReadingSections } from '@/lib/egoOkScaleTraitNarrative';
@@ -40,59 +39,67 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
   '주의 포인트': 'text-rose-300',
 };
 
-function PolarityInterpretationCriteriaLadder({ compact }: { compact?: boolean }) {
-  const rowPad = compact ? 'px-2 py-1' : 'px-2.5 py-1.5';
-  const pctText = compact ? 'text-xs' : 'text-sm';
-  const labelText = compact ? 'text-xs' : 'text-sm';
-  const arrowSize = compact ? 'text-sm' : 'text-base';
-  const gap = compact ? 'space-y-1' : 'space-y-1.5';
+const POLARITY_CRITERIA_BAND_ACCENT: Record<EgogramNegativeBand, string> = {
+  within40: 'border-l-emerald-400/70 shadow-[inset_0_1px_0_0_rgba(52,211,153,0.12)]',
+  '41-45': 'border-l-sky-400/70 shadow-[inset_0_1px_0_0_rgba(56,189,248,0.1)]',
+  '46-50': 'border-l-amber-400/70 shadow-[inset_0_1px_0_0_rgba(251,191,36,0.1)]',
+  '51-55': 'border-l-orange-400/75 shadow-[inset_0_1px_0_0_rgba(251,146,60,0.1)]',
+  '56-60': 'border-l-rose-400/75 shadow-[inset_0_1px_0_0_rgba(251,113,133,0.1)]',
+  over60: 'border-l-rose-300/90 shadow-[inset_0_1px_0_0_rgba(253,164,175,0.12)]',
+};
+
+function polarityCriteriaPctTone(band: EgogramNegativeBand): string {
+  return negativeBandTone(band).split(' ')[0] ?? 'text-slate-200';
+}
+
+function PolarityInterpretationCriteriaCell({
+  rule,
+  compact,
+}: {
+  rule: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number];
+  compact?: boolean;
+}) {
+  const pad = compact ? 'px-2 py-2' : 'px-2.5 py-2.5';
+  const rangeSize = compact ? 'text-[11px]' : 'text-xs';
+  const labelSize = compact ? 'text-xs' : 'text-sm';
 
   return (
-    <div className="rounded-lg border border-white/10 bg-black/25 p-2 ring-1 ring-white/5 sm:p-2.5">
-      <p
-        aria-hidden
-        className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-slate-500"
-      >
-        <span>낮음</span>
-        <span className="normal-case text-slate-400">부정 % 구간</span>
-        <span>높음</span>
+    <div
+      className={`min-w-0 rounded-lg border border-white/10 border-l-[3px] bg-gradient-to-br from-white/[0.07] via-white/[0.02] to-transparent ring-1 ring-white/[0.06] ${POLARITY_CRITERIA_BAND_ACCENT[rule.band]} ${pad}`}
+    >
+      <p className={`font-medium tracking-wide text-slate-500 ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
+        부정 비율
       </p>
-      <div
-        role="img"
-        aria-label="부정 비율 6단계 구간 스펙트럼"
-        className={`mb-2.5 flex overflow-hidden rounded-full ring-1 ring-white/15 ${compact ? 'h-1.5' : 'h-2'}`}
+      <p
+        className={`mt-0.5 font-mono font-bold tabular-nums tracking-tight ${rangeSize} ${polarityCriteriaPctTone(rule.band)}`}
       >
-        {EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => (
-          <span
-            key={rule.band}
-            className={`min-w-0 flex-1 ${polarityBandSpectrumFill(rule.band)}`}
-            title={`${rule.negativePctRange} ${rule.label}`}
-          />
-        ))}
-      </div>
-      <ul className={`${gap} m-0 list-none p-0`}>
-        {EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => (
-          <li
-            key={rule.band}
-            className={`flex items-center gap-2 rounded-lg ring-1 ${rowPad} ${polarityBandRowSurface(rule.band)}`}
-          >
-            <span
-              className={`shrink-0 font-mono font-bold tabular-nums ${pctText} ${negativeBandTextClass(rule.band)}`}
-            >
-              {rule.negativePctRange}
-            </span>
-            <span
-              aria-hidden
-              className={`shrink-0 font-black leading-none text-amber-300/95 ${arrowSize}`}
-            >
-              →
-            </span>
-            <span className={`min-w-0 flex-1 font-semibold text-slate-100 ${labelText}`}>
-              {rule.label}
-            </span>
-          </li>
-        ))}
-      </ul>
+        {rule.negativePctRange}
+      </p>
+      <p className={`mt-1.5 font-semibold leading-snug text-slate-100 ${labelSize}`}>{rule.label}</p>
+    </div>
+  );
+}
+
+/** 해석 기준 — 6구간을 2열×3행 카드 */
+function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
+  const pairRows: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number][][] = [];
+  for (let i = 0; i < EGOGRAM_POLARITY_INTERPRETATION_RULES.length; i += 2) {
+    pairRows.push(EGOGRAM_POLARITY_INTERPRETATION_RULES.slice(i, i + 2));
+  }
+
+  return (
+    <div
+      className={`rounded-xl border border-white/10 bg-black/20 p-2 ring-1 ring-violet-500/10 ${
+        compact ? 'space-y-1.5' : 'space-y-2'
+      }`}
+    >
+      {pairRows.map((pair, rowIndex) => (
+        <div key={rowIndex} className={`grid grid-cols-2 ${compact ? 'gap-1.5' : 'gap-2'}`}>
+          {pair.map((rule) => (
+            <PolarityInterpretationCriteriaCell key={rule.band} rule={rule} compact={compact} />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -269,7 +276,7 @@ export default function EgoOkEgogramPolarityPanel({
                 </p>
               </PolarityInsightCard>
               <PolarityInsightCard compact={compactTab} title="해석 기준">
-                <PolarityInterpretationCriteriaLadder compact={compactTab} />
+                <PolarityInterpretationCriteriaGrid compact={compactTab} />
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (
                 <PolarityInsightCard compact={compactTab} title="주의 포인트">
