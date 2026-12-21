@@ -7,7 +7,11 @@ import {
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
-import { formatInnerMindGapPct, type InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
+import {
+  formatInnerMindGapPct,
+  innerMindBandTone,
+  type InnerMindAnalysisRow,
+} from '@/lib/egoOkInnerMind';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 /** 상담 포인트 본문 — ScaleNoteLine과 동일 다이아몬드 */
@@ -88,19 +92,22 @@ function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarity
   );
 }
 
+function innerMindCounselEnergyLabel(okMinusEgo: number): string {
+  if (okMinusEgo < 0) return '겉모습(에너지)';
+  if (okMinusEgo > 0) return '속마음(에너지)';
+  return '겉·속 에너지';
+}
+
 function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
   const gapSigned = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
-  const energyTail =
-    row.gapPct === 0 || row.okMinusEgo === 0
-      ? '겉과 속 에너지가 비슷하다.'
-      : row.okMinusEgo > 0
-        ? '속마음(에너지)가 더 크다.'
-        : '겉모습(에너지)가 더 크다.';
+  const energy = innerMindCounselEnergyLabel(row.okMinusEgo);
+  const bandTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
 
   return (
     <>
       겉과 속의 차이가{' '}
-      <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로 {energyTail}
+      <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로{' '}
+      <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 {energy}이다.
     </>
   );
 }
