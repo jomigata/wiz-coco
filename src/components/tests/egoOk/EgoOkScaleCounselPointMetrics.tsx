@@ -4,15 +4,14 @@ import type { ReactNode } from 'react';
 import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
 import {
   egogramPolarityBandChipCopy,
-  formatEgogramPolarityRawDiff,
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import {
-  formatInnerMindGapPoints,
   innerMindBandTone,
   innerMindCounselEnergySideLabel,
   innerMindCounselRelativeSizePhrase,
+  innerMindEnergyPct,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -80,30 +79,31 @@ function CounselMetricBulletRow({
 }
 
 function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarityRow }) {
-  const diffLabel = formatEgogramPolarityRawDiff(polarityRow.positiveRaw, polarityRow.negativeRaw);
   const band = egogramPolarityBandChipCopy(polarityRow.band).label;
   const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
 
   return (
     <>
-      부정{' '}
-      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>로 긍정과의
-      차이가 <span className="font-bold tabular-nums text-amber-200">{diffLabel}</span>로{' '}
+      긍정{' '}
+      <span className="font-bold tabular-nums text-sky-200">{polarityRow.positivePct}%</span>·부정{' '}
+      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>로{' '}
       <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
     </>
   );
 }
 
 function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
-  const gapSigned = formatInnerMindGapPoints(row.okMinusEgo);
+  const egoPct = innerMindEnergyPct(row.egoScore);
+  const okPct = innerMindEnergyPct(row.okScore);
   const bandTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
   const energy = innerMindCounselEnergySideLabel(row.okMinusEgo);
 
   if (row.okMinusEgo === 0 || row.gapPct === 0) {
     return (
       <>
-        겉과 속의 차이가{' '}
-        <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로{' '}
+        겉모습(에너지){' '}
+        <span className="font-bold tabular-nums text-sky-200">{egoPct}%</span>·속마음(에너지){' '}
+        <span className="font-bold tabular-nums text-fuchsia-200">{okPct}%</span>로{' '}
         <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 겉·속 에너지가
         비슷하다.
       </>
@@ -114,8 +114,9 @@ function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
 
   return (
     <>
-      겉과 속의 차이가{' '}
-      <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로{' '}
+      겉모습(에너지){' '}
+      <span className="font-bold tabular-nums text-sky-200">{egoPct}%</span>·속마음(에너지){' '}
+      <span className="font-bold tabular-nums text-fuchsia-200">{okPct}%</span>로{' '}
       <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 {energy}가 {sizePhrase}.
     </>
   );

@@ -30,6 +30,10 @@ export const INNER_MIND_NOTABLE_MIN = 5;
  */
 export const INNER_MIND_SCORE_MIN = 10;
 export const INNER_MIND_SCORE_MAX = 50;
+/** 겉·속 점수 → 척도 대비 에너지 %(상담 포인트·차트와 동일 기준) */
+export function innerMindEnergyPct(score: number): number {
+  return Math.min(100, Math.max(0, Math.round((score / INNER_MIND_SCORE_MAX) * 100)));
+}
 export const INNER_MIND_MEAN_ENERGY_MID =
   (INNER_MIND_SCORE_MIN + INNER_MIND_SCORE_MAX) / 2;
 export const INNER_MIND_MEAN_ENERGY_SPREAD = INNER_MIND_SCORE_MAX - INNER_MIND_SCORE_MIN;
@@ -111,13 +115,6 @@ export function formatInnerMindGapPct(okMinusEgo: number, gapPct: number): strin
   if (gapPct === 0 || okMinusEgo === 0) return `${gapPct}%`;
   if (okMinusEgo > 0) return `+${gapPct}%`;
   return `-${gapPct}%`;
-}
-
-/** 겉·속 척도 합(10~50) — 속(오케이) − 겉(이고) 실제 점수 차 */
-export function formatInnerMindGapPoints(okMinusEgo: number): string {
-  if (okMinusEgo === 0) return '0점';
-  if (okMinusEgo > 0) return `+${okMinusEgo}점`;
-  return `${okMinusEgo}점`;
 }
 
 /** UI용 — 부호와 숫자 분리 (+ 속↑, − 겉↑) */
