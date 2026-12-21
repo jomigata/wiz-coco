@@ -562,6 +562,14 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
+function orderLinkageCounselItemsByRecommended(
+  items: readonly EgogramLinkageCounselItem[],
+  recommendedOrder: readonly EgogramLinkageCounselOrderStep[],
+): EgogramLinkageCounselItem[] {
+  const rank = Object.fromEntries(recommendedOrder.map((step, index) => [step.peerId, index]));
+  return [...items].sort((a, b) => (rank[a.peerId] ?? 999) - (rank[b.peerId] ?? 999));
+}
+
 function EgogramLinkageRecommendedOrder({
   steps,
   compact = false,
@@ -573,7 +581,7 @@ function EgogramLinkageRecommendedOrder({
   return (
     <section
       className={`rounded-xl border border-amber-500/30 bg-amber-950/25 ${
-        compact ? 'mt-2 px-2.5 py-1.5' : 'mt-4 px-3 py-2'
+        compact ? 'px-2.5 py-1.5' : 'px-3 py-2'
       }`}
     >
       <p
@@ -651,9 +659,11 @@ function EgogramLinkageCounselList({
   recommendedOrder: EgogramLinkageCounselOrderStep[];
   compact?: boolean;
 }) {
+  const orderedItems = orderLinkageCounselItemsByRecommended(items, recommendedOrder);
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
-      {items.map((item) => (
+      <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
+      {orderedItems.map((item) => (
         <div
           key={item.peerId}
           className={
@@ -681,7 +691,6 @@ function EgogramLinkageCounselList({
           </ScaleNoteLine>
         </div>
       ))}
-      <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
     </div>
   );
 }
