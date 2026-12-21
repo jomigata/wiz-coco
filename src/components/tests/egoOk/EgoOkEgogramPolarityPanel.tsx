@@ -355,7 +355,11 @@ function EgoPolarityAnalysisRow({
         </button>
 
         {detailOpen ? (
-          <div className={`border-t border-white/10 ${compact ? 'mt-2 pt-2.5' : 'mt-2.5 pt-3'}`}>
+          <div
+            className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
+              compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
+            }`}
+          >
             <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
           </div>
         ) : null}
