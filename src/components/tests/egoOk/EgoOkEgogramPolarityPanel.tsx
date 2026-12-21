@@ -48,7 +48,7 @@ import {
 } from '@/components/tests/egoOk/egoOkReportReadable';
 
 const POLARITY_CARD_TITLE: Record<string, string> = {
-  '한눈 요약': 'text-sky-300',
+  '한눈 요약': 'text-indigo-200/90',
 };
 
 function PolarityAnalysisSectionHeader({
@@ -65,11 +65,11 @@ function PolarityAnalysisSectionHeader({
   return (
     <div
       ref={innerRef}
-      className={`relative overflow-hidden rounded-xl border border-white/[0.06] bg-gradient-to-br from-rose-500/[0.05] via-white/[0.02] to-transparent shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ${pad}`}
+      className={`relative overflow-hidden rounded-xl border border-indigo-400/10 bg-gradient-to-br from-indigo-500/[0.1] via-violet-950/25 to-slate-950/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ${pad}`}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-rose-200/75 via-rose-400/45 to-rose-600/15"
+        className="pointer-events-none absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-violet-200/80 via-indigo-400/50 to-indigo-800/25"
       />
       <h3 className={`pl-3.5 font-semibold tracking-tight text-slate-50 ${titleSize}`}>
         자아별 부정성 분석
@@ -108,7 +108,7 @@ function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean })
     <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
       <span className={`${main} font-semibold text-violet-300`}>해석 기준</span>
       <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-rose-400/45 bg-gradient-to-b from-rose-500/20 to-rose-950/55 px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-rose-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] ring-1 ring-rose-500/30 ${badge}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-indigo-400/35 bg-gradient-to-b from-indigo-500/25 to-indigo-950/60 px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-rose-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] ring-1 ring-violet-500/25 ${badge}`}
       >
         부정 %
       </span>
@@ -194,7 +194,7 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
 
   return (
     <div
-      className={`rounded-xl border border-white/10 bg-black/20 p-2 ring-1 ring-violet-500/10 ${
+      className={`rounded-xl border border-indigo-400/12 bg-indigo-950/30 p-2 ring-1 ring-indigo-400/15 ${
         compact ? 'space-y-1.5' : 'space-y-2'
       }`}
     >
@@ -357,8 +357,8 @@ function EgoPolarityAnalysisRow({
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const cardShell = detailOpen
-    ? 'border-white/[0.14] bg-gradient-to-br from-white/[0.06] to-white/[0.02] ring-1 ring-white/[0.08]'
-    : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.09] hover:bg-white/[0.035]';
+    ? 'border-indigo-400/18 bg-gradient-to-br from-indigo-500/[0.1] via-violet-950/30 to-slate-950/50 ring-1 ring-indigo-400/12'
+    : 'border-indigo-400/8 bg-indigo-950/20 hover:border-indigo-400/14 hover:bg-indigo-950/28';
 
   return (
     <li id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)} className="list-none">
@@ -370,7 +370,7 @@ function EgoPolarityAnalysisRow({
           <div className={`min-w-0 flex-1 ${bodyLead}`}>
             <button
               type="button"
-              className={`block w-full cursor-pointer rounded-lg px-1 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.04] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
+              className={`block w-full cursor-pointer rounded-lg px-1 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-indigo-500/[0.06] focus-visible:ring-2 focus-visible:ring-indigo-400/40 ${
                 compact ? 'py-1.5' : 'py-2'
               }`}
               aria-expanded={detailOpen}
@@ -397,7 +397,7 @@ function EgoPolarityAnalysisRow({
 
             {detailOpen ? (
               <div
-                className={`border-t border-white/8 bg-black/20 ${
+                className={`border-t border-indigo-400/10 bg-indigo-950/35 ${
                   compact ? 'mt-2 px-2 pb-2.5 pt-2.5' : 'mt-2.5 px-2.5 pb-3 pt-3 sm:px-3'
                 }`}
               >
@@ -518,7 +518,7 @@ export default function EgoOkEgogramPolarityPanel({
 
       <div className={`mx-auto w-full max-w-[753px] ${compactTab ? 'mt-2' : 'mt-4'}`}>
         <ReportInsightBlock
-          tone="sky"
+          tone="indigo"
           compact={compactTab}
           className={compactTab ? 'overflow-hidden !p-2.5' : 'overflow-hidden'}
         >
