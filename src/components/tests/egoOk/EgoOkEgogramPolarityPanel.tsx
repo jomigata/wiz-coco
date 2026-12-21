@@ -357,9 +357,18 @@ function EgoPolarityAnalysisRow({
   );
 }
 
-function orderPolarityRows(rows: EgogramPolarityRow[]): EgogramPolarityRow[] {
+function orderPolarityRowsByPattern(rows: EgogramPolarityRow[]): EgogramPolarityRow[] {
   const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
   return EGO_SCALE_PATTERN_ORDER.flatMap((id) => (byId[id] ? [byId[id]!] : []));
+}
+
+/** 자아별 부정성 분석 — 부정 % 높은 자아가 위 */
+function orderPolarityRowsByNegativePct(rows: EgogramPolarityRow[]): EgogramPolarityRow[] {
+  const patternRank = Object.fromEntries(EGO_SCALE_PATTERN_ORDER.map((id, index) => [id, index]));
+  return [...rows].sort((a, b) => {
+    if (b.negativePct !== a.negativePct) return b.negativePct - a.negativePct;
+    return (patternRank[a.id] ?? 0) - (patternRank[b.id] ?? 0);
+  });
 }
 
 export default function EgoOkEgogramPolarityPanel({
@@ -370,7 +379,9 @@ export default function EgoOkEgogramPolarityPanel({
   compactTab?: boolean;
 }) {
   const scaleById = Object.fromEntries(egogram.map((s) => [s.id, s]));
-  const rows = orderPolarityRows(buildEgogramPolarityRows(egogram));
+  const polarityRows = buildEgogramPolarityRows(egogram);
+  const chartRows = orderPolarityRowsByPattern(polarityRows);
+  const analysisRows = orderPolarityRowsByNegativePct(polarityRows);
   const overview = buildEgogramPolarityOverviewSummary(egogram);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
 
@@ -386,7 +397,7 @@ export default function EgoOkEgogramPolarityPanel({
             }
           >
             <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0 lg:shrink-0">
-              <EgoOkEgogramPolarityOverviewChart rows={rows} />
+              <EgoOkEgogramPolarityOverviewChart rows={chartRows} />
             </div>
             <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
               <PolarityInsightCard compact={compactTab} title="한눈 요약">
@@ -417,7 +428,7 @@ export default function EgoOkEgogramPolarityPanel({
                 자아별 부정성 분석
               </p>
               <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-                {rows.map((row, index) => (
+                {analysisRows.map((row, index) => (
                   <EgoPolarityAnalysisRow
                     key={row.id}
                     row={row}
