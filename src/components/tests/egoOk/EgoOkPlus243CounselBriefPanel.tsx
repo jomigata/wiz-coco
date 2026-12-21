@@ -359,7 +359,10 @@ function CounselPointSectionToggle({ allExpanded }: { allExpanded: boolean }) {
 function CounselPointLeadBadge() {
   return (
     <span className="mr-1 inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-1.5 py-px text-[11px] font-semibold tracking-wide text-indigo-200">
-      상담포인트 →
+      상담포인트
+      <span className="text-[11px] leading-none text-rose-400" aria-hidden>
+        →
+      </span>
     </span>
   );
 }
