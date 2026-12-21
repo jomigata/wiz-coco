@@ -21,7 +21,6 @@ import {
   buildEgogramPolarityRows,
   egogramPolarityBandChipCopy,
   egogramPolarityBandStarCount,
-  egogramPolarityBandStarFillColor,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
   negativeBandTone,
   type EgogramNegativeBand,
@@ -208,9 +207,9 @@ function PolarityBandStarRating({
   compact?: boolean;
 }) {
   const filled = egogramPolarityBandStarCount(band);
-  const fillColor = egogramPolarityBandStarFillColor(band);
   const starSize = compact ? 'text-sm' : 'text-base';
   const label = egogramPolarityBandChipCopy(band).label;
+  const emptyFromLeft = 6 - filled;
 
   return (
     <span
@@ -219,12 +218,15 @@ function PolarityBandStarRating({
       aria-label={`해석 구간 ${label}, 별 ${filled}개`}
     >
       {Array.from({ length: 6 }, (_, i) => {
-        const on = i < filled;
+        const on = i >= emptyFromLeft;
         return (
           <span
             key={i}
-            className={on ? 'drop-shadow-[0_0_6px_rgba(255,255,255,0.12)]' : 'text-slate-600/35'}
-            style={on ? { color: fillColor } : undefined}
+            className={
+              on
+                ? 'text-orange-400 drop-shadow-[0_0_6px_rgba(251,146,60,0.35)]'
+                : 'text-slate-600/35'
+            }
             aria-hidden
           >
             ★
