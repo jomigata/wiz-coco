@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import {
   egogramPolarityBandChipCopy,
-  egogramPolaritySharePercents,
-  formatEgogramPolaritySignedDiffLabel,
+  EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT,
+  formatNegativePctGapFromRecommended,
   negativeBandTone,
   type EgogramNegativeBand,
 } from '@/lib/egoOkEgogramPolarity';
@@ -57,24 +57,17 @@ export function PolarityShareRich({
   );
 }
 
-/** 부정성 탭 자아 헤더 — 긍·부 %·점수 칩 */
+/** 부정성 탭 자아 헤더 — 부정 % · 권장 구간 · 대비 차이 */
 export function PolarityShareMetricChips({
-  positivePct,
   negativePct,
-  positiveRaw,
-  negativeRaw,
   negativeBand,
   compact = false,
 }: {
-  positivePct: number;
   negativePct: number;
-  positiveRaw: number;
-  negativeRaw: number;
   negativeBand: EgogramNegativeBand;
   compact?: boolean;
 }) {
-  const { posPct, negPct } = egogramPolaritySharePercents(positiveRaw, negativeRaw);
-  const diffLabel = formatEgogramPolaritySignedDiffLabel(posPct, negPct);
+  const diffLabel = formatNegativePctGapFromRecommended(negativePct);
   const bandCopy = egogramPolarityBandChipCopy(negativeBand);
   const bandTextTone = negativeBandTone(negativeBand).split(' ')[0] ?? 'text-slate-200';
   const pad = compact ? 'px-2 py-0.5' : 'px-2.5 py-1';
@@ -88,25 +81,20 @@ export function PolarityShareMetricChips({
         <span className="text-xs font-semibold text-rose-200/90">부정</span>
         <PolarityShareRich
           pole="부정"
-          pct={negPct}
-          raw={negativeRaw}
+          pct={negativePct}
+          raw={0}
           showLabel={false}
+          showScore={false}
           pctClassName={pctSize}
-          scoreClassName="text-xs text-rose-100/70"
         />
       </span>
       <span
-        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-sky-500/12 ring-1 ring-sky-400/35 ${pad}`}
+        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-emerald-500/12 ring-1 ring-emerald-400/35 ${pad}`}
       >
-        <span className="text-xs font-semibold text-sky-200/90">긍정</span>
-        <PolarityShareRich
-          pole="긍정"
-          pct={posPct}
-          raw={positiveRaw}
-          showLabel={false}
-          pctClassName={pctSize}
-          scoreClassName="text-xs text-sky-100/70"
-        />
+        <span className="text-xs font-semibold text-emerald-200/90">권장구간</span>
+        <span className={`tabular-nums font-bold text-emerald-300 ${pctSize}`}>
+          {EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%
+        </span>
       </span>
       <span
         className={`inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0 rounded-md bg-white/[0.06] ring-1 ring-white/10 ${pad}`}
@@ -155,10 +143,20 @@ export function splitTextWithPolarityShares(text: string): PolarityShareSegment[
 export function renderTextWithPolarityShares(
   text: string,
   renderPlain: (chunk: string, key: string) => ReactNode,
+  options?: { showScore?: boolean },
 ): ReactNode[] {
+  const showScore = options?.showScore ?? true;
   return splitTextWithPolarityShares(text).map((seg, index) => {
     if (seg.kind === 'share') {
-      return <PolarityShareRich key={`share-${index}`} pole={seg.pole} pct={seg.pct} raw={seg.raw} />;
+      return (
+        <PolarityShareRich
+          key={`share-${index}`}
+          pole={seg.pole}
+          pct={seg.pct}
+          raw={seg.raw}
+          showScore={showScore}
+        />
+      );
     }
     return renderPlain(seg.text, `plain-${index}`);
   });

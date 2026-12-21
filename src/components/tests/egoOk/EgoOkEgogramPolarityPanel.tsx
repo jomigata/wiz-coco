@@ -44,6 +44,26 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
 
+function PolarityRowDetailAffordance({ open, compact }: { open: boolean; compact?: boolean }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-0.5 font-semibold text-sky-300 ${
+        compact ? 'text-[11px]' : 'text-xs sm:text-sm'
+      }`}
+    >
+      상세보기
+      <svg
+        className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden
+      >
+        <path d="M5.25 7.75 10 12.5l4.75-4.75H5.25z" />
+      </svg>
+    </span>
+  );
+}
+
 function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
   const main = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
   const badge = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
@@ -197,9 +217,11 @@ function PolarityAccentBody({
   }
   return (
     <p className={`mt-1.5 ${bodyLead}`}>
-      {renderTextWithPolarityShares(text, (chunk, key) => (
-        <Plus243KeyText key={key} text={chunk} />
-      ))}
+      {renderTextWithPolarityShares(
+        text,
+        (chunk, key) => <Plus243KeyText key={key} text={chunk} />,
+        { showScore: false },
+      )}
     </p>
   );
 }
@@ -320,10 +342,15 @@ function EgoPolarityAnalysisRow({
           aria-expanded={detailOpen}
           onClick={onTitleActivate}
         >
-          <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
-            {row.id}
-            <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
-          </p>
+          <div className="flex items-start justify-between gap-2">
+            <p
+              className={`min-w-0 font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}
+            >
+              {row.id}
+              <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
+            </p>
+            <PolarityRowDetailAffordance open={detailOpen} compact={compact} />
+          </div>
         </button>
         <button
           type="button"
@@ -337,10 +364,7 @@ function EgoPolarityAnalysisRow({
             <div className="min-w-0 flex-1 [&>div]:mt-0">
               <PolarityShareMetricChips
                 compact={compact}
-                positivePct={row.positivePct}
                 negativePct={row.negativePct}
-                positiveRaw={scale.positiveRaw}
-                negativeRaw={scale.negativeRaw}
                 negativeBand={row.band}
               />
             </div>
