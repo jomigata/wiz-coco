@@ -19,6 +19,7 @@ import {
   type ManualNineStageInsight,
 } from '@/lib/egogramManualNineStage';
 import { aggregateScaleCriteria } from '@/lib/egoOkItemScaleCriteria';
+import { egogramPolaritySharePercents as egoPolaritySharePercents } from '@/lib/egoOkEgogramPolarity';
 import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
@@ -889,16 +890,7 @@ const EGO_POLE_WATCH: Record<EgoScaleId, { pos: PoleWatch; neg: PoleWatch }> = {
   },
 };
 
-/** 긍정·부정 비율 — 둘의 합이 항상 100 */
-export function egoPolaritySharePercents(positiveRaw: number, negativeRaw: number): {
-  posPct: number;
-  negPct: number;
-} {
-  const total = positiveRaw + negativeRaw;
-  if (total <= 0) return { posPct: 50, negPct: 50 };
-  const posPct = Math.round((positiveRaw / total) * 100);
-  return { posPct, negPct: 100 - posPct };
-}
+export { egogramPolaritySharePercents as egoPolaritySharePercents } from '@/lib/egoOkEgogramPolarity';
 
 function poleWatchLine(scaleId: EgoScaleId, pole: 'pos' | 'neg', pct: number, otherPct: number): string {
   const label = pole === 'pos' ? '긍정' : '부정';

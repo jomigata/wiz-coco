@@ -246,11 +246,31 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
   },
 };
 
+/** 긍·부 % — 긍정 반올림 후 부정 = 100−긍정 (합 100%, 10·11탭·상담 포인트 공통) */
+export function egogramPolaritySharePercents(positiveRaw: number, negativeRaw: number): {
+  posPct: number;
+  negPct: number;
+} {
+  const total = positiveRaw + negativeRaw;
+  if (total <= 0) return { posPct: 50, negPct: 50 };
+  const posPct = Math.round((positiveRaw / total) * 100);
+  return { posPct, negPct: 100 - posPct };
+}
+
+/** 긍정−부정 실제 차이 % (부호 포함 라벨) */
+export function formatEgogramPolaritySignedDiffLabel(posPct: number, negPct: number): string {
+  const diff = posPct - negPct;
+  if (diff === 0) return '0%';
+  return `${diff > 0 ? '+' : ''}${diff}%`;
+}
+
 export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPolarityRow[] {
   return egogram.map((s) => {
     const total = s.positiveRaw + s.negativeRaw;
-    const positivePct = total > 0 ? Math.round((s.positiveRaw / total) * 100) : 0;
-    const negativePct = total > 0 ? Math.round((s.negativeRaw / total) * 100) : 0;
+    const { posPct: positivePct, negPct: negativePct } = egogramPolaritySharePercents(
+      s.positiveRaw,
+      s.negativeRaw,
+    );
     const band = classifyEgogramNegativePct(negativePct);
     const copy = SCALE_COPY[s.id];
     const strengths = copy.strengths;
@@ -399,14 +419,6 @@ export function egogramPolarityBandChipCopy(band: EgogramNegativeBand): {
 export function egogramPolarityBandStarCount(band: EgogramNegativeBand): number {
   const idx = EGOGRAM_POLARITY_INTERPRETATION_RULES.findIndex((r) => r.band === band);
   return idx >= 0 ? idx + 1 : 1;
-}
-
-/** 긍·부 5문항 합(각 5~25) — 긍정 − 부정 점수 차 */
-export function formatEgogramPolarityRawDiff(positiveRaw: number, negativeRaw: number): string {
-  const diff = positiveRaw - negativeRaw;
-  if (diff === 0) return '0점';
-  if (diff > 0) return `+${diff}점`;
-  return `${diff}점`;
 }
 
 export function negativeBandTone(band: EgogramNegativeBand): string {

@@ -3,15 +3,19 @@
 import type { ReactNode } from 'react';
 import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
 import {
+  classifyEgogramNegativePct,
   egogramPolarityBandChipCopy,
+  egogramPolaritySharePercents,
+  formatEgogramPolaritySignedDiffLabel,
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import {
+  formatInnerMindGapPct,
   innerMindBandTone,
   innerMindCounselEnergySideLabel,
   innerMindCounselRelativeSizePhrase,
-  innerMindEnergyPct,
+  innerMindGapPctForCounsel,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -78,32 +82,33 @@ function CounselMetricBulletRow({
   );
 }
 
-function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarityRow }) {
-  const band = egogramPolarityBandChipCopy(polarityRow.band).label;
-  const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
+function PolarityCounselSentence({ scale }: { scale: EgoOkScaleScore }) {
+  const { posPct, negPct } = egogramPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+  const diffLabel = formatEgogramPolaritySignedDiffLabel(posPct, negPct);
+  const band = classifyEgogramNegativePct(negPct);
+  const bandLabel = egogramPolarityBandChipCopy(band).label;
+  const bandTone = negativeBandTone(band).split(' ')[0] ?? 'text-slate-200';
 
   return (
     <>
-      긍정{' '}
-      <span className="font-bold tabular-nums text-sky-200">{polarityRow.positivePct}%</span>·부정{' '}
-      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>로{' '}
-      <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
+      부정 <span className="font-bold tabular-nums text-rose-300">{negPct}%</span>로 긍정과의 차이가{' '}
+      <span className="font-bold tabular-nums text-amber-200">{diffLabel}</span>로{' '}
+      <span className={`font-semibold ${bandTone}`}>{bandLabel}</span> 수준이다.
     </>
   );
 }
 
 function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
-  const egoPct = innerMindEnergyPct(row.egoScore);
-  const okPct = innerMindEnergyPct(row.okScore);
+  const gapPct = innerMindGapPctForCounsel(row.egoScore, row.okScore, row.okMinusEgo);
+  const gapSigned = formatInnerMindGapPct(row.okMinusEgo, gapPct);
   const bandTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
   const energy = innerMindCounselEnergySideLabel(row.okMinusEgo);
 
-  if (row.okMinusEgo === 0 || row.gapPct === 0) {
+  if (row.okMinusEgo === 0 || gapPct === 0) {
     return (
       <>
-        겉모습(에너지){' '}
-        <span className="font-bold tabular-nums text-sky-200">{egoPct}%</span>·속마음(에너지){' '}
-        <span className="font-bold tabular-nums text-fuchsia-200">{okPct}%</span>로{' '}
+        겉과 속의 차이가{' '}
+        <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로{' '}
         <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 겉·속 에너지가
         비슷하다.
       </>
@@ -114,9 +119,8 @@ function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
 
   return (
     <>
-      겉모습(에너지){' '}
-      <span className="font-bold tabular-nums text-sky-200">{egoPct}%</span>·속마음(에너지){' '}
-      <span className="font-bold tabular-nums text-fuchsia-200">{okPct}%</span>로{' '}
+      겉과 속의 차이가{' '}
+      <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로{' '}
       <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 {energy}가 {sizePhrase}.
     </>
   );
@@ -124,7 +128,7 @@ function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
 
 export function EgoOkScaleCounselPointMetrics({
   scaleId,
-  scale: _scale,
+  scale,
   polarityRow,
   innerMindRow,
   compact = false,
@@ -146,7 +150,7 @@ export function EgoOkScaleCounselPointMetrics({
         detailLinkLabel="(부정성)"
         detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       >
-        <PolarityCounselSentence polarityRow={polarityRow} />
+        <PolarityCounselSentence scale={scale} />
       </CounselMetricBulletRow>
       {innerMindRow ? (
         <CounselMetricBulletRow

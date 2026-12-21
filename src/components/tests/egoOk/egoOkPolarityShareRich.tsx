@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import {
   egogramPolarityBandChipCopy,
+  egogramPolaritySharePercents,
+  formatEgogramPolaritySignedDiffLabel,
   negativeBandTone,
   type EgogramNegativeBand,
 } from '@/lib/egoOkEgogramPolarity';
@@ -71,8 +73,8 @@ export function PolarityShareMetricChips({
   negativeBand: EgogramNegativeBand;
   compact?: boolean;
 }) {
-  const diff = positivePct - negativePct;
-  const diffLabel = `${diff > 0 ? '+' : ''}${diff}%`;
+  const { posPct, negPct } = egogramPolaritySharePercents(positiveRaw, negativeRaw);
+  const diffLabel = formatEgogramPolaritySignedDiffLabel(posPct, negPct);
   const bandCopy = egogramPolarityBandChipCopy(negativeBand);
   const bandTextTone = negativeBandTone(negativeBand).split(' ')[0] ?? 'text-slate-200';
   const pad = compact ? 'px-2 py-0.5' : 'px-2.5 py-1';
@@ -86,7 +88,7 @@ export function PolarityShareMetricChips({
         <span className="text-xs font-semibold text-rose-200/90">부정</span>
         <PolarityShareRich
           pole="부정"
-          pct={negativePct}
+          pct={negPct}
           raw={negativeRaw}
           showLabel={false}
           pctClassName={pctSize}
@@ -99,7 +101,7 @@ export function PolarityShareMetricChips({
         <span className="text-xs font-semibold text-sky-200/90">긍정</span>
         <PolarityShareRich
           pole="긍정"
-          pct={positivePct}
+          pct={posPct}
           raw={positiveRaw}
           showLabel={false}
           pctClassName={pctSize}
