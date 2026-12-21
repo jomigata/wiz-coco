@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import {
   egoOkPolarityAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
@@ -43,6 +52,45 @@ import {
 const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
+
+function PolarityAnalysisSectionTitle({
+  compact,
+  titleRef,
+  titleClassName,
+}: {
+  compact?: boolean;
+  titleRef: RefObject<HTMLDivElement | null>;
+  titleClassName: string;
+}) {
+  const pad = compact ? 'px-3 py-2.5' : 'px-4 py-3 sm:px-4 sm:py-3.5';
+  return (
+    <div ref={titleRef} className={`relative overflow-hidden rounded-2xl ${pad}`}>
+      <span
+        className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-rose-400/[0.07] via-violet-500/[0.04] to-slate-900/20"
+        aria-hidden
+      />
+      <span
+        className="pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(ellipse_80%_60%_at_0%_0%,rgba(251,113,133,0.1),transparent_55%)]"
+        aria-hidden
+      />
+      <span
+        className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ring-1 ring-inset ring-white/[0.05]"
+        aria-hidden
+      />
+      <div className="relative flex items-center gap-3">
+        <span
+          className={`shrink-0 rounded-full bg-gradient-to-b from-rose-300/75 via-violet-300/45 to-transparent ${
+            compact ? 'h-7 w-[3px]' : 'h-8 w-[3px]'
+          }`}
+          aria-hidden
+        />
+        <h3 className={`m-0 font-semibold tracking-tight text-slate-50/95 ${titleClassName}`}>
+          자아별 부정성 분석
+        </h3>
+      </div>
+    </div>
+  );
+}
 
 function PolarityRowDetailAffordance({ open, compact }: { open: boolean; compact?: boolean }) {
   return (
@@ -488,16 +536,11 @@ export default function EgoOkEgogramPolarityPanel({
         >
           <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
             <section>
-              <div
-                ref={analysisTitleRef}
-                className={
-                  compactTab
-                    ? 'rounded-xl border border-white/8 bg-white/[0.03] px-2.5 py-2'
-                    : 'rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2.5 sm:px-4'
-                }
-              >
-                <p className={`font-semibold text-slate-100 ${titleText}`}>자아별 부정성 분석</p>
-              </div>
+              <PolarityAnalysisSectionTitle
+                compact={compactTab}
+                titleRef={analysisTitleRef}
+                titleClassName={titleText}
+              />
               <ol className={`flex flex-col ${compactTab ? 'mt-2 gap-2' : 'mt-3 gap-2.5'}`}>
                 {analysisRows.map((row, index) => (
                   <EgoPolarityAnalysisRow
