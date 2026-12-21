@@ -1,33 +1,16 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
-import { PolarityShareMetricChips } from '@/components/tests/egoOk/egoOkPolarityShareRich';
+import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
-import type { EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
 import {
-  INNER_MIND_GAP_PCT_NOTICE_MIN,
-  type InnerMindAnalysisRow,
-  type InnerMindGapBand,
-} from '@/lib/egoOkInnerMind';
+  egogramPolarityBandChipCopy,
+  negativeBandTone,
+  type EgogramPolarityRow,
+} from '@/lib/egoOkEgogramPolarity';
+import { INNER_MIND_GAP_PCT_NOTICE_MIN, type InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
-
-const INNER_MIND_METRIC_SEP = 'mx-2 shrink-0 font-bold leading-none text-slate-400/90 select-none';
-
-function innerMindMetricStripShell(band: InnerMindGapBand): string {
-  const base = 'inline-flex max-w-full flex-wrap items-center gap-y-0.5 rounded-md px-2.5 py-1.5 ring-1';
-  if (band === 'aligned') return `${base} bg-emerald-950/25 ring-emerald-400/30`;
-  if (band === 'mild') return `${base} bg-sky-950/30 ring-sky-400/28`;
-  if (band === 'notice') return `${base} bg-amber-950/22 ring-amber-400/32`;
-  return `${base} bg-rose-950/28 ring-rose-400/35`;
-}
-
-function innerMindBandVerdictChip(band: InnerMindGapBand): string {
-  const base = 'rounded-md px-2 py-0.5 text-xs font-bold leading-snug ring-1 sm:text-[13px]';
-  if (band === 'aligned') return `${base} bg-emerald-500/20 text-emerald-100 ring-emerald-300/40`;
-  if (band === 'mild') return `${base} bg-sky-500/20 text-sky-100 ring-sky-300/40`;
-  if (band === 'notice') return `${base} bg-amber-500/20 text-amber-50 ring-amber-300/45`;
-  return `${base} bg-rose-500/20 text-rose-100 ring-rose-300/45`;
-}
 
 function CounselMetricDetailLink({
   onClick,
@@ -49,32 +32,93 @@ function CounselMetricDetailLink({
   );
 }
 
-function InnerMindCounselMetricStrip({
-  row,
-  compact = false,
+function CounselMetricBulletRow({
+  label,
+  children,
+  detailHref,
+  compact,
 }: {
-  row: InnerMindAnalysisRow;
+  label: string;
+  children: ReactNode;
+  detailHref?: () => void;
   compact?: boolean;
 }) {
-  const textSize = compact ? 'text-xs leading-snug' : 'text-sm leading-snug';
+  const body = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
   return (
-    <span className={`${innerMindMetricStripShell(row.band)} ${textSize}`}>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-100">겉({row.egoShort})</span>
-        <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+    <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+      <p className={`min-w-0 flex-1 ${body}`}>
+        <span className="text-slate-500" aria-hidden>
+          *
+        </span>{' '}
+        <span className="font-semibold text-slate-200">{label} :</span>{' '}
+        <span className="text-slate-100">{children}</span>
+      </p>
+      {detailHref ? <CounselMetricDetailLink compact={compact} onClick={detailHref} /> : null}
+    </div>
+  );
+}
+
+function PolarityCounselInlineValues({
+  scale,
+  polarityRow,
+  compact,
+}: {
+  scale: EgoOkScaleScore;
+  polarityRow: EgogramPolarityRow;
+  compact?: boolean;
+}) {
+  const diff = polarityRow.positivePct - polarityRow.negativePct;
+  const diffLabel = `${diff > 0 ? '+' : ''}${diff}%`;
+  const bandCopy = egogramPolarityBandChipCopy(polarityRow.band);
+  const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
+  const pctSize = compact ? 'text-sm font-bold' : 'text-base font-bold';
+
+  return (
+    <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+      <PolarityShareRich
+        pole="부정"
+        pct={polarityRow.negativePct}
+        raw={scale.negativeRaw}
+        pctClassName={pctSize}
+        scoreClassName="text-[0.9em] font-semibold text-slate-400"
+      />
+      <PolarityShareRich
+        pole="긍정"
+        pct={polarityRow.positivePct}
+        raw={scale.positiveRaw}
+        pctClassName={pctSize}
+        scoreClassName="text-[0.9em] font-semibold text-slate-400"
+      />
+      <span className="text-slate-400">차이</span>
+      <span className="text-sm font-bold tabular-nums text-amber-200">{diffLabel}</span>
+      <span className="font-black leading-none text-amber-300" aria-hidden>
+        →
       </span>
-      <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+      <span className={`text-sm font-semibold ${bandTone}`}>{bandCopy.label}</span>
+    </span>
+  );
+}
+
+function InnerMindCounselInlineValues({ row, compact }: { row: InnerMindAnalysisRow; compact?: boolean }) {
+  const sep = 'text-slate-500/90';
+  return (
+    <span className="inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
+      <span>
+        겉({row.egoShort}){' '}
+        <span className="font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+      </span>
+      <span className={sep} aria-hidden>
         ·
       </span>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-100">속({row.okShort})</span>
-        <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+      <span>
+        속({row.okShort}){' '}
+        <span className="font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
       </span>
-      <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+      <span className={sep} aria-hidden>
         ·
       </span>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-100">차이(</span>
+      <span className="inline-flex items-baseline gap-0.5">
+        차이(
         <InnerMindGapPctLabel
           okMinusEgo={row.okMinusEgo}
           gapPct={row.gapPct}
@@ -85,12 +129,12 @@ function InnerMindCounselMetricStrip({
             row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN ? 'text-rose-300' : 'text-emerald-300'
           }`}
         />
-        <span className="text-slate-100">)</span>
+        )
       </span>
-      <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+      <span className={sep} aria-hidden>
         ·
       </span>
-      <span className={innerMindBandVerdictChip(row.band)}>{row.bandLabel}</span>
+      <span className="font-semibold text-slate-100">{row.bandLabel}</span>
     </span>
   );
 }
@@ -109,40 +153,25 @@ export function EgoOkScaleCounselPointMetrics({
   compact?: boolean;
 }) {
   const tabNav = useEgoOkReportTabNav();
-  const gap = compact ? 'space-y-2' : 'space-y-2.5';
+  const gap = compact ? 'space-y-1.5' : 'space-y-2';
 
   return (
     <div className={gap}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        <div className="min-w-0 flex-1 [&>div]:mt-0">
-          <PolarityShareMetricChips
-            compact={compact}
-            positivePct={polarityRow.positivePct}
-            negativePct={polarityRow.negativePct}
-            positiveRaw={scale.positiveRaw}
-            negativeRaw={scale.negativeRaw}
-            negativeBand={polarityRow.band}
-          />
-        </div>
-        {tabNav ? (
-          <CounselMetricDetailLink
-            compact={compact}
-            onClick={() => tabNav.openAnalysisDetail('polarity', scaleId)}
-          />
-        ) : null}
-      </div>
+      <CounselMetricBulletRow
+        label="부정성"
+        compact={compact}
+        detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
+      >
+        <PolarityCounselInlineValues scale={scale} polarityRow={polarityRow} compact={compact} />
+      </CounselMetricBulletRow>
       {innerMindRow ? (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-          <div className="min-w-0 flex-1">
-            <InnerMindCounselMetricStrip row={innerMindRow} compact={compact} />
-          </div>
-          {tabNav ? (
-            <CounselMetricDetailLink
-              compact={compact}
-              onClick={() => tabNav.openAnalysisDetail('inner', scaleId)}
-            />
-          ) : null}
-        </div>
+        <CounselMetricBulletRow
+          label="속마음"
+          compact={compact}
+          detailHref={tabNav ? () => tabNav.openAnalysisDetail('inner', scaleId) : undefined}
+        >
+          <InnerMindCounselInlineValues row={innerMindRow} compact={compact} />
+        </CounselMetricBulletRow>
       ) : null}
     </div>
   );

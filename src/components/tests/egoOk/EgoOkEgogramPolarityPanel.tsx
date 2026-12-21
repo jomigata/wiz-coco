@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  egoOkPolarityAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -306,6 +307,7 @@ function EgoPolarityAnalysisRow({
 
   return (
     <li
+      id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)}
       className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
         priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
       } ${detailOpen ? 'bg-white/[0.04]' : ''}`}
@@ -393,6 +395,7 @@ export default function EgoOkEgogramPolarityPanel({
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
+  const openedFromDetailLinkRef = useRef(false);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -410,13 +413,29 @@ export default function EgoOkEgogramPolarityPanel({
     [scrollAnalysisTitleToTop, toggleEgoDetail],
   );
 
+  useLayoutEffect(() => {
+    const focus = tabNav?.analysisDetailFocus;
+    if (focus?.tab !== 'polarity') return;
+    openedFromDetailLinkRef.current = true;
+    setOpenEgoId(focus.egoId);
+    tabNav?.clearAnalysisDetailFocus('polarity');
+    requestAnimationFrame(() => {
+      scrollAnalysisTitleToTop();
+      requestAnimationFrame(() => {
+        scrollReportPanelElementToVisibleTop(
+          document.getElementById(egoOkPolarityAnalysisRowId(focus.egoId)),
+        );
+      });
+    });
+  }, [tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+
   useEffect(() => {
-    const focusId = tabNav?.takeAnalysisDetailFocus('polarity') ?? null;
-    setOpenEgoId(focusId ?? analysisRows[0]?.id ?? null);
-    if (focusId) {
-      requestAnimationFrame(() => scrollAnalysisTitleToTop());
+    if (openedFromDetailLinkRef.current) {
+      openedFromDetailLinkRef.current = false;
+      return;
     }
-  }, [analysisRows, tabNav, scrollAnalysisTitleToTop]);
+    setOpenEgoId(analysisRows[0]?.id ?? null);
+  }, [analysisRows]);
 
   return (
     <>

@@ -9,10 +9,10 @@ export type EgoOkReportTabNav = {
   selectTab: (id: string) => void;
   /** 탭 패널 스크롤 영역 — 고정 패널 안에서만 이동 (document scroll 금지) */
   scrollPanelElementToTop: (element: HTMLElement) => void;
-  /** 10·11번 탭 — 해당 자아 상세를 연 채로 이동 */
+  /** 10·11번 탭 — 해당 자아 상세를 연 채로 이동할 때 설정 */
+  analysisDetailFocus: { tab: EgoOkAnalysisDetailTab; egoId: EgoScaleId } | null;
   openAnalysisDetail: (tab: EgoOkAnalysisDetailTab, egoId: EgoScaleId) => void;
-  /** 대상 탭이 마운트될 때 1회 소비 */
-  takeAnalysisDetailFocus: (tab: EgoOkAnalysisDetailTab) => EgoScaleId | null;
+  clearAnalysisDetailFocus: (tab: EgoOkAnalysisDetailTab) => void;
 };
 
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */
@@ -25,6 +25,14 @@ export function alignElementToScrollContainerTop(scroller: HTMLElement, element:
 }
 
 /** 상담 리포트 탭 패널 스크롤 영역 최상단에 element 상단을 맞춤 */
+export function egoOkPolarityAnalysisRowId(egoId: EgoScaleId): string {
+  return `ego-ok-polarity-row-${egoId}`;
+}
+
+export function egoOkInnerMindAnalysisRowId(egoId: EgoScaleId): string {
+  return `ego-ok-inner-row-${egoId}`;
+}
+
 export function scrollReportPanelElementToVisibleTop(element: HTMLElement | null) {
   if (!element) return;
   requestAnimationFrame(() => {

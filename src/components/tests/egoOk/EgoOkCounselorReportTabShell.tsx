@@ -101,31 +101,38 @@ export default function EgoOkCounselorReportTabShell({
     scroller.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
   }, []);
 
-  const analysisDetailFocusRef = useRef<{ tab: EgoOkAnalysisDetailTab; egoId: EgoScaleId } | null>(null);
+  const [analysisDetailFocus, setAnalysisDetailFocus] = useState<{
+    tab: EgoOkAnalysisDetailTab;
+    egoId: EgoScaleId;
+  } | null>(null);
 
   const openAnalysisDetail = useCallback(
     (tab: EgoOkAnalysisDetailTab, egoId: EgoScaleId) => {
-      analysisDetailFocusRef.current = { tab, egoId };
+      setAnalysisDetailFocus({ tab, egoId });
       selectTab(tab);
     },
     [selectTab],
   );
 
-  const takeAnalysisDetailFocus = useCallback((tab: EgoOkAnalysisDetailTab) => {
-    const pending = analysisDetailFocusRef.current;
-    if (!pending || pending.tab !== tab) return null;
-    analysisDetailFocusRef.current = null;
-    return pending.egoId;
+  const clearAnalysisDetailFocus = useCallback((tab: EgoOkAnalysisDetailTab) => {
+    setAnalysisDetailFocus((prev) => (prev?.tab === tab ? null : prev));
   }, []);
 
   const tabNav = useMemo(
     () => ({
       selectTab,
       scrollPanelElementToTop,
+      analysisDetailFocus,
       openAnalysisDetail,
-      takeAnalysisDetailFocus,
+      clearAnalysisDetailFocus,
     }),
-    [selectTab, scrollPanelElementToTop, openAnalysisDetail, takeAnalysisDetailFocus],
+    [
+      selectTab,
+      scrollPanelElementToTop,
+      analysisDetailFocus,
+      openAnalysisDetail,
+      clearAnalysisDetailFocus,
+    ],
   );
 
   if (!tabs.length) return null;

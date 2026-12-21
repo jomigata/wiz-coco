@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  egoOkInnerMindAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -270,6 +271,7 @@ function InnerMindAnalysisRow({
 
   return (
     <li
+      id={egoOkInnerMindAnalysisRowId(row.egoId as EgoScaleId)}
       className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
         priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
       } ${detailOpen ? 'bg-white/[0.04]' : ''}`}
@@ -417,6 +419,7 @@ export default function EgoOkInnerMindPanel({
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
+  const openedFromDetailLinkRef = useRef(false);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -434,13 +437,29 @@ export default function EgoOkInnerMindPanel({
     [scrollAnalysisTitleToTop, toggleEgoDetail],
   );
 
+  useLayoutEffect(() => {
+    const focus = tabNav?.analysisDetailFocus;
+    if (focus?.tab !== 'inner') return;
+    openedFromDetailLinkRef.current = true;
+    setOpenEgoId(focus.egoId);
+    tabNav?.clearAnalysisDetailFocus('inner');
+    requestAnimationFrame(() => {
+      scrollAnalysisTitleToTop();
+      requestAnimationFrame(() => {
+        scrollReportPanelElementToVisibleTop(
+          document.getElementById(egoOkInnerMindAnalysisRowId(focus.egoId)),
+        );
+      });
+    });
+  }, [tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+
   useEffect(() => {
-    const focusId = tabNav?.takeAnalysisDetailFocus('inner') ?? null;
-    setOpenEgoId(focusId ?? analysisRows[0]?.egoId ?? null);
-    if (focusId) {
-      requestAnimationFrame(() => scrollAnalysisTitleToTop());
+    if (openedFromDetailLinkRef.current) {
+      openedFromDetailLinkRef.current = false;
+      return;
     }
-  }, [analysisRows, tabNav, scrollAnalysisTitleToTop]);
+    setOpenEgoId(analysisRows[0]?.egoId ?? null);
+  }, [analysisRows]);
 
   return (
     <>
