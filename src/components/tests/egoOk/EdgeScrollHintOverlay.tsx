@@ -22,14 +22,14 @@ const CHEVRON_PATH: Record<Side, string> = {
   right: 'M9 7 L15 12 L9 17',
 };
 
-/** 기본(대기): 불투명에 가까운 노랑 · 엣지 스크롤 중(active): 투명에 가까운 노랑 */
+/** 기본(정지): 노랑 50% 불투명 · 엣지 스크롤 중(active): 투명에 가까운 노랑 */
 const TONE_STYLES: Record<
   HintTone,
   { bubbleIdle: string; bubbleActive: string; scrimIdle: string; scrimActive: string; strokeOuter: string; strokeInner: string }
 > = {
   'on-dark': {
     bubbleIdle:
-      'border-amber-400/75 bg-amber-300/[0.92] shadow-[0_0_14px_rgba(251,191,36,0.45)] backdrop-blur-[1px]',
+      'border-amber-400/60 bg-amber-300/50 shadow-[0_0_14px_rgba(251,191,36,0.35)] backdrop-blur-[1px]',
     bubbleActive:
       'border-amber-300/25 bg-amber-200/[0.12] shadow-[0_0_22px_rgba(251,191,36,0.2)] backdrop-blur-0',
     scrimIdle: 'from-amber-400/20 via-amber-300/6',
@@ -39,7 +39,7 @@ const TONE_STYLES: Record<
   },
   'on-light': {
     bubbleIdle:
-      'border-amber-500/80 bg-amber-300/[0.94] shadow-[0_0_12px_rgba(245,158,11,0.4)] backdrop-blur-[1px]',
+      'border-amber-500/65 bg-amber-300/50 shadow-[0_0_12px_rgba(245,158,11,0.3)] backdrop-blur-[1px]',
     bubbleActive:
       'border-amber-400/30 bg-amber-100/[0.14] shadow-[0_0_18px_rgba(251,191,36,0.15)] backdrop-blur-0',
     scrimIdle: 'from-amber-400/18 via-amber-200/5',
