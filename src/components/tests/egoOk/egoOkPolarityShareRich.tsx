@@ -81,19 +81,6 @@ export function PolarityShareMetricChips({
   return (
     <div className={`flex flex-wrap items-center gap-2 ${compact ? 'mt-1.5' : 'mt-2'}`}>
       <span
-        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-sky-500/12 ring-1 ring-sky-400/35 ${pad}`}
-      >
-        <span className="text-xs font-semibold text-sky-200/90">긍정</span>
-        <PolarityShareRich
-          pole="긍정"
-          pct={positivePct}
-          raw={positiveRaw}
-          showLabel={false}
-          pctClassName={pctSize}
-          scoreClassName="text-xs text-sky-100/70"
-        />
-      </span>
-      <span
         className={`inline-flex items-baseline gap-1.5 rounded-lg bg-rose-500/12 ring-1 ring-rose-400/35 ${pad}`}
       >
         <span className="text-xs font-semibold text-rose-200/90">부정</span>
@@ -104,6 +91,19 @@ export function PolarityShareMetricChips({
           showLabel={false}
           pctClassName={pctSize}
           scoreClassName="text-xs text-rose-100/70"
+        />
+      </span>
+      <span
+        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-sky-500/12 ring-1 ring-sky-400/35 ${pad}`}
+      >
+        <span className="text-xs font-semibold text-sky-200/90">긍정</span>
+        <PolarityShareRich
+          pole="긍정"
+          pct={positivePct}
+          raw={positiveRaw}
+          showLabel={false}
+          pctClassName={pctSize}
+          scoreClassName="text-xs text-sky-100/70"
         />
       </span>
       <span
