@@ -6,6 +6,10 @@ import type { ReactNode } from 'react';
 export const OVERVIEW_BAR_CHART_ROW_CLASS =
   'grid grid-cols-[2.25rem_1fr_2.5rem] items-center gap-x-2 gap-y-2.5';
 
+/** 속마음 차이% — 부호 열 정렬용 우측 값 칸 */
+export const OVERVIEW_BAR_CHART_VALUE_COL_CLASS =
+  'grid grid-cols-[2.25rem_1fr_3.35rem] items-center gap-x-2 gap-y-2.5';
+
 /** 겉·속 차이 막대 길이 = 표시 차이 % × 배율 (우측 숫자는 실제 %) */
 export const INNER_MIND_GAP_BAR_VISUAL_SCALE = 2;
 
@@ -14,6 +18,8 @@ type OverviewBarPlotProps = {
   refPercentOnTrack: number;
   /** 상단에 표시할 % 숫자(생략 시 refPercentOnTrack과 동일) */
   refLabelPercent?: number;
+  /** 기본 `OVERVIEW_BAR_CHART_ROW_CLASS` — 속마음은 `OVERVIEW_BAR_CHART_VALUE_COL_CLASS` */
+  rowClassName?: string;
   children: ReactNode;
 };
 
@@ -21,13 +27,18 @@ type OverviewBarPlotProps = {
 export function OverviewBarPlot({
   refPercentOnTrack,
   refLabelPercent,
+  rowClassName = OVERVIEW_BAR_CHART_ROW_CLASS,
   children,
 }: OverviewBarPlotProps) {
   const linePct = Math.min(100, Math.max(0, refPercentOnTrack));
   const labelPct = refLabelPercent ?? linePct;
+  const refGridCols =
+    rowClassName === OVERVIEW_BAR_CHART_VALUE_COL_CLASS
+      ? 'grid-cols-[2.25rem_1fr_3.35rem]'
+      : 'grid-cols-[2.25rem_1fr_2.5rem]';
   return (
     <div>
-      <div className={`${OVERVIEW_BAR_CHART_ROW_CLASS} mb-2`}>
+      <div className={`${rowClassName} mb-2`}>
         <span aria-hidden />
         <div className="relative h-4">
           <span
@@ -41,7 +52,7 @@ export function OverviewBarPlot({
       </div>
       <div className="relative">
         <div
-          className={`pointer-events-none absolute inset-0 z-10 grid grid-cols-[2.25rem_1fr_2.5rem] gap-x-2`}
+          className={`pointer-events-none absolute inset-0 z-10 grid ${refGridCols} gap-x-2`}
           aria-hidden
         >
           <span />
@@ -53,7 +64,7 @@ export function OverviewBarPlot({
           </div>
           <span />
         </div>
-        <div className={OVERVIEW_BAR_CHART_ROW_CLASS}>{children}</div>
+        <div className={rowClassName}>{children}</div>
       </div>
     </div>
   );

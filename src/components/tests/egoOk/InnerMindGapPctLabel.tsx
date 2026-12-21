@@ -7,7 +7,8 @@ import {
 
 type InnerMindGapPctTone = keyof typeof INNER_MIND_GAP_SIGN_CLASS.plus;
 
-const GAP_SIGN_GLYPH_CLASS = 'inline-block text-[15px] font-black leading-none';
+const GAP_SIGN_GLYPH_CLASS = 'text-[15px] font-black leading-none';
+const GAP_SIGN_SLOT_CLASS = 'inline-flex w-[1.05em] shrink-0 items-center justify-center';
 
 /** 차트·목록 — 차이% 부호는 주황(+)/파랑(−), 숫자는 `valueClassName` */
 export function InnerMindGapPctLabel({
@@ -15,28 +16,30 @@ export function InnerMindGapPctLabel({
   gapPct,
   tone = 'onLight',
   valueClassName = 'text-xs font-bold tabular-nums',
-  className = 'inline-flex items-baseline justify-end gap-px',
+  signGlyphClassName = GAP_SIGN_GLYPH_CLASS,
+  className = 'inline-grid w-full grid-cols-[1.05em_minmax(2.1rem,auto)] items-center justify-end gap-x-0.5',
 }: {
   okMinusEgo: number;
   gapPct: number;
   tone?: InnerMindGapPctTone;
   valueClassName?: string;
+  signGlyphClassName?: string;
   className?: string;
 }) {
   const { sign, gapPct: pct } = splitInnerMindGapPct(okMinusEgo, gapPct);
+  const glyph = `${signGlyphClassName} ${GAP_SIGN_SLOT_CLASS}`;
   return (
     <span className={className}>
-      {sign === '+' ? (
-        <span className={`${GAP_SIGN_GLYPH_CLASS} ${INNER_MIND_GAP_SIGN_CLASS.plus[tone]}`} aria-hidden>
-          +
-        </span>
-      ) : null}
-      {sign === '−' ? (
-        <span className={`${GAP_SIGN_GLYPH_CLASS} ${INNER_MIND_GAP_SIGN_CLASS.minus[tone]}`} aria-hidden>
-          −
-        </span>
-      ) : null}
-      <span className={valueClassName}>{pct}%</span>
+      <span className={glyph} aria-hidden>
+        {sign === '+' ? (
+          <span className={INNER_MIND_GAP_SIGN_CLASS.plus[tone]}>+</span>
+        ) : sign === '−' ? (
+          <span className={INNER_MIND_GAP_SIGN_CLASS.minus[tone]}>−</span>
+        ) : (
+          <span className="invisible">+</span>
+        )}
+      </span>
+      <span className={`text-right ${valueClassName}`}>{pct}%</span>
     </span>
   );
 }

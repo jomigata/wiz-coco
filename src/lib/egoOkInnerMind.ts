@@ -94,13 +94,13 @@ export const INNER_MIND_SIGN_LEGEND: readonly {
 }[] = [
   {
     sign: '+',
-    headline: '속마음이 더 큼',
-    detail: '오케이(속)이 더 클 때 차이% 앞에 +가 붙습니다.',
+    headline: '속마음(에너지)가 더 큼',
+    detail: '속마음 에너지가 더 클 때 차이% 앞에 +가 붙습니다.',
   },
   {
     sign: '−',
-    headline: '겉모습이 더 큼',
-    detail: '이고그램(겉)이 더 클 때 차이% 앞에 −가 붙습니다.',
+    headline: '겉모습(에너지)가 더 큼',
+    detail: '겉모습 에너지가 더 클 때 차이% 앞에 −가 붙습니다.',
   },
 ];
 

@@ -3,6 +3,7 @@
 import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
 import {
   INNER_MIND_GAP_BAR_VISUAL_SCALE,
+  OVERVIEW_BAR_CHART_VALUE_COL_CLASS,
   OverviewBarPlot,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
@@ -44,6 +45,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         <OverviewBarPlot
           refPercentOnTrack={INNER_MIND_GAP_PCT_ALIGNED_MAX * INNER_MIND_GAP_BAR_VISUAL_SCALE}
           refLabelPercent={INNER_MIND_GAP_PCT_ALIGNED_MAX}
+          rowClassName={OVERVIEW_BAR_CHART_VALUE_COL_CLASS}
         >
           {rows.map((row) => (
             <div key={row.egoId} className="contents">
@@ -65,7 +67,8 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                 okMinusEgo={row.okMinusEgo}
                 gapPct={row.gapPct}
                 tone="onLight"
-                valueClassName={`text-xs font-bold tabular-nums ${
+                signGlyphClassName="text-sm font-black leading-none sm:text-base"
+                valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${
                   row.band === 'aligned'
                     ? 'text-emerald-700'
                     : row.band === 'mild'
@@ -74,7 +77,6 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                         ? 'text-amber-800'
                         : 'text-rose-700'
                 }`}
-                className="inline-flex w-full items-baseline justify-end gap-px text-right"
               />
             </div>
           ))}

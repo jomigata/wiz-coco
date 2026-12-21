@@ -118,13 +118,18 @@ function InnerMindSignCriteriaCell({
   const accent = isPlus ? 'border-l-orange-400/75' : 'border-l-sky-400/70';
   const signTone = isPlus ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
   const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
-  const signSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const label = isPlus ? '속마음(오케이)이 더 큼' : '겉모습(이고)이 더 큼';
+  const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
+  const label = isPlus ? '속마음(에너지)가 더 큼' : '겉모습(에너지)가 더 큼';
 
   return (
     <InnerMindCriteriaCellShell accentClass={accent} compact={compact}>
-      <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
-        <span className={`font-mono font-bold tabular-nums tracking-tight ${signSize} ${signTone}`}>{sign}</span>
+      <p className="flex flex-wrap items-baseline gap-x-1.5 leading-snug [word-break:keep-all]">
+        <span
+          className={`inline-flex w-[1.15em] shrink-0 items-center justify-center font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
+          aria-hidden
+        >
+          {sign}
+        </span>
         <span className={`font-semibold text-slate-100 ${parenSize}`}>
           <span className="font-normal text-slate-500">(</span>
           {label}
