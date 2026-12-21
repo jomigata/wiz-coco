@@ -51,44 +51,32 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
 
-function PolarityAnalysisSectionTitle({
+function PolarityAnalysisSectionHeader({
   compact,
-  titleRef,
+  innerRef,
 }: {
   compact?: boolean;
-  titleRef: RefObject<HTMLDivElement | null>;
+  innerRef: RefObject<HTMLDivElement | null>;
 }) {
-  const pad = compact ? 'px-3.5 py-3.5' : 'px-4 py-4 sm:px-5 sm:py-[1.15rem]';
-  const minH = compact ? 'min-h-[3.35rem]' : 'min-h-[3.75rem] sm:min-h-[4rem]';
-  const titleSize = compact
-    ? 'text-[15px] font-bold leading-snug'
-    : 'text-base font-bold leading-snug sm:text-[1.0625rem] sm:leading-normal';
-  const accentH = compact ? 'h-9' : 'h-10 sm:h-11';
+  const pad = compact ? 'px-3 py-2.5' : 'px-4 py-3 sm:px-4 sm:py-3.5';
+  const titleSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-[1.0625rem]';
+  const subSize = compact ? 'text-[11px] leading-snug' : 'text-xs leading-relaxed';
+
   return (
-    <div ref={titleRef} className={`relative overflow-hidden rounded-2xl ${pad} ${minH}`}>
-      <span
-        className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-rose-400/[0.07] via-violet-500/[0.04] to-slate-900/20"
+    <div
+      ref={innerRef}
+      className={`relative overflow-hidden rounded-xl border border-white/[0.06] bg-gradient-to-br from-rose-500/[0.05] via-white/[0.02] to-transparent shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ${pad}`}
+    >
+      <div
         aria-hidden
+        className="pointer-events-none absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-rose-200/75 via-rose-400/45 to-rose-600/15"
       />
-      <span
-        className="pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(ellipse_80%_60%_at_0%_0%,rgba(251,113,133,0.1),transparent_55%)]"
-        aria-hidden
-      />
-      <span
-        className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ring-1 ring-inset ring-white/[0.05]"
-        aria-hidden
-      />
-      <div className="relative flex h-full min-h-[inherit] items-center gap-3.5">
-        <span
-          className={`${accentH} w-[3px] shrink-0 rounded-full bg-gradient-to-b from-rose-300/85 via-violet-300/50 to-transparent`}
-          aria-hidden
-        />
-        <h3
-          className={`m-0 tracking-tight text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] ${titleSize}`}
-        >
-          자아별 부정성 분석
-        </h3>
-      </div>
+      <h3 className={`pl-3.5 font-semibold tracking-tight text-slate-50 ${titleSize}`}>
+        자아별 부정성 분석
+      </h3>
+      <p className={`mt-1 pl-3.5 text-slate-400/95 ${subSize}`}>
+        부정 비율이 높은 자아부터 · 권장 40% 대비 차이
+      </p>
     </div>
   );
 }
@@ -536,7 +524,7 @@ export default function EgoOkEgogramPolarityPanel({
         >
           <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
             <section>
-              <PolarityAnalysisSectionTitle compact={compactTab} titleRef={analysisTitleRef} />
+              <PolarityAnalysisSectionHeader compact={compactTab} innerRef={analysisTitleRef} />
               <ol className={`flex flex-col ${compactTab ? 'mt-2 gap-2' : 'mt-3 gap-2.5'}`}>
                 {analysisRows.map((row, index) => (
                   <EgoPolarityAnalysisRow
