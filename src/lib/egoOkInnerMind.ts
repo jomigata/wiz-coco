@@ -285,6 +285,22 @@ function innerMindUrgentInnerHigherDailyPattern(egoId: EgoOkScaleScore['id']): s
   }
 }
 
+/** 겉 > 속 · 강한 불일치 — 쌍별 두 번째 상담 포인트(속에 맞는 작은 행동) */
+function innerMindUrgentOuterHigherSmallAction(egoId: EgoOkScaleScore['id']): string {
+  switch (egoId) {
+    case 'CP':
+      return '겉으로만 단호하고 책임지는 역할에 맞추지 말고, 속마음에 맞는 작은 행동 하나(거절·위임·쉬는 시간)를 날짜까지 정해 봅니다.';
+    case 'NP':
+      return '겉으로만 다 챙기고 맞추는 역할에 맞추지 말고, 속마음에 맞는 작은 행동 하나(도움 줄이기·거절·나를 위한 시간)를 날짜까지 정해 봅니다.';
+    case 'FC':
+      return '겉으로만 밝게 표현하는 역할에 맞추지 말고, 속마음에 맞는 작은 행동 하나(솔직한 말·쉬는 시간·혼자 즐기기)를 날짜까지 정해 봅니다.';
+    case 'AC':
+      return '겉으로만 눈치 보고 맞추는 역할에 맞추지 말고, 속마음에 맞는 작은 행동 하나(거절·쉬는 시간·솔직하게 말하기)를 날짜까지 정해 봅니다.';
+    default:
+      return '겉 역할에만 맞추지 말고, 속마음에 맞는 작은 행동 하나를 이번 주 날짜까지 정해 봅니다.';
+  }
+}
+
 function innerMindWatchAndCounsel(
   egoId: EgoOkScaleScore['id'],
   egoShort: string,
@@ -332,7 +348,7 @@ function innerMindWatchAndCounsel(
     band === 'urgent'
       ? [
           '강도·빈도를 조절하고 위임·거절 연습을 구체적으로 정합니다.',
-          '속에 맞는 작은 행동을 일정에 넣어 겉맞춤만 하지 않도록 합니다.',
+          innerMindUrgentOuterHigherSmallAction(egoId),
         ]
       : ['속마음과 맞는 작은 행동을 이번 주에 하나 정해 봅니다.'];
   return { watchSignals: watch, counselPoints: counsel };
