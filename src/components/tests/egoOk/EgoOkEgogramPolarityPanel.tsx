@@ -390,6 +390,9 @@ function EgoPolarityAnalysisRow({
             className={`rounded-lg border border-white/15 bg-slate-950/45 ${
               compact ? 'mt-2 px-2.5 py-2.5' : 'mt-3 px-3 py-3'
             }`}
+            onMouseEnter={() => {
+              if (!expandAll) closeRowDetail();
+            }}
           >
             <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
           </div>
