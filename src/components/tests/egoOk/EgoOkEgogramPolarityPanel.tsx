@@ -276,65 +276,23 @@ function PolarityReadingSubsections({
   );
 }
 
-function PolarityAnalysisExpandAllControl({
-  active,
-  onToggle,
-  onHoverChange,
-  compact = false,
-}: {
-  active: boolean;
-  onToggle: () => void;
-  onHoverChange: (hover: boolean) => void;
-  compact?: boolean;
-}) {
-  const text = compact ? 'text-[11px]' : 'text-xs sm:text-sm';
-  return (
-    <button
-      type="button"
-      className={`inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.04] px-2 py-1 font-medium text-slate-300 ring-offset-2 ring-offset-slate-950 transition-colors hover:border-sky-400/35 hover:bg-white/[0.07] hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/45 ${text}`}
-      aria-pressed={active}
-      onMouseEnter={() => onHoverChange(true)}
-      onMouseLeave={() => onHoverChange(false)}
-      onClick={onToggle}
-    >
-      <span>전체 상세보기</span>
-      <span
-        className={`text-slate-400 transition-transform duration-200 ${active ? 'rotate-180' : ''}`}
-        aria-hidden
-      >
-        ▼
-      </span>
-    </button>
-  );
-}
-
 function EgoPolarityAnalysisRow({
   row,
   index,
   scale,
-  expandAll,
   compact = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
   scale: EgoOkScaleScore;
-  expandAll: boolean;
   compact?: boolean;
 }) {
-  const [pinned, setPinned] = useState(false);
-  const [headerHover, setHeaderHover] = useState(false);
-  const detailOpen = expandAll || pinned || headerHover;
+  const [detailOpen, setDetailOpen] = useState(false);
   const needsCare = row.band !== 'within40';
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
-
-  const closeRowDetail = () => {
-    if (expandAll) return;
-    setHeaderHover(false);
-    setPinned(false);
-  };
 
   return (
     <li
@@ -343,24 +301,12 @@ function EgoPolarityAnalysisRow({
       } ${detailOpen ? 'bg-white/[0.04]' : ''}`}
     >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} compact={compact} />
-      <div
-        className={`min-w-0 flex-1 ${bodyLead}`}
-        onMouseLeave={(e) => {
-          if (expandAll) return;
-          if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget as Node)) return;
-          closeRowDetail();
-        }}
-      >
+      <div className={`min-w-0 flex-1 ${bodyLead}`}>
         <button
           type="button"
           className="w-full cursor-pointer rounded-lg text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/50"
           aria-expanded={detailOpen}
-          onMouseEnter={() => {
-            if (!expandAll) setHeaderHover(true);
-          }}
-          onClick={() => {
-            if (!expandAll) setPinned((prev) => !prev);
-          }}
+          onClick={() => setDetailOpen((prev) => !prev)}
         >
           <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
             {row.id}
@@ -390,9 +336,6 @@ function EgoPolarityAnalysisRow({
             className={`rounded-lg border border-white/15 bg-slate-950/45 ${
               compact ? 'mt-2 px-2.5 py-2.5' : 'mt-3 px-3 py-3'
             }`}
-            onMouseEnter={() => {
-              if (!expandAll) closeRowDetail();
-            }}
           >
             <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
           </div>
@@ -429,9 +372,6 @@ export default function EgoOkEgogramPolarityPanel({
   const analysisRows = orderPolarityRowsByNegativePct(polarityRows);
   const overview = buildEgogramPolarityOverviewSummary(egogram);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
-  const [expandAllPinned, setExpandAllPinned] = useState(false);
-  const [expandAllHover, setExpandAllHover] = useState(false);
-  const expandAll = expandAllPinned || expandAllHover;
 
   return (
     <>
@@ -472,19 +412,9 @@ export default function EgoOkEgogramPolarityPanel({
         >
           <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
             <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
-              <div
-                className={`flex flex-wrap items-center justify-between gap-2 ${
-                  compactTab ? 'mb-1' : 'mb-2'
-                }`}
-              >
-                <p className={`font-semibold text-slate-100 ${titleText}`}>자아별 부정성 분석</p>
-                <PolarityAnalysisExpandAllControl
-                  compact={compactTab}
-                  active={expandAll}
-                  onToggle={() => setExpandAllPinned((prev) => !prev)}
-                  onHoverChange={setExpandAllHover}
-                />
-              </div>
+              <p className={`${compactTab ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
+                자아별 부정성 분석
+              </p>
               <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
                 {analysisRows.map((row, index) => (
                   <EgoPolarityAnalysisRow
@@ -492,7 +422,6 @@ export default function EgoOkEgogramPolarityPanel({
                     row={row}
                     index={index}
                     scale={scaleById[row.id]!}
-                    expandAll={expandAll}
                     compact={compactTab}
                   />
                 ))}
