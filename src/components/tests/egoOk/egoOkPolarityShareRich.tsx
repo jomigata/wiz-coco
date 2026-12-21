@@ -62,12 +62,13 @@ export function PolarityShareRich({
 const POLARITY_METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
 
 function polarityMetricStripShell(band: EgogramNegativeBand): string {
-  const base = 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg px-2.5 py-2 ring-1 ring-inset';
-  if (band === 'within40') return `${base} bg-white/[0.03] ring-white/[0.07]`;
-  if (band === '41-45') return `${base} bg-slate-900/40 ring-white/[0.08]`;
-  if (band === '46-50') return `${base} bg-amber-950/15 ring-amber-400/12`;
-  if (band === '51-55') return `${base} bg-orange-950/18 ring-orange-400/14`;
-  return `${base} bg-rose-950/20 ring-rose-400/16`;
+  const base = 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border px-2.5 py-2';
+  if (band === 'within40') return `${base} border-white/14 bg-white/[0.03]`;
+  if (band === '41-45') return `${base} border-sky-400/30 bg-slate-900/40`;
+  if (band === '46-50') return `${base} border-amber-400/28 bg-amber-950/15`;
+  if (band === '51-55') return `${base} border-orange-400/32 bg-orange-950/18`;
+  if (band === '56-60') return `${base} border-rose-400/34 bg-rose-950/20`;
+  return `${base} border-rose-400/38 bg-rose-950/22`;
 }
 
 /** 부정성 탭 — 한 줄 지표 스트립 (칩 대신) */

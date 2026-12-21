@@ -322,12 +322,12 @@ function EgoPolarityAnalysisRow({
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const cardShell = detailOpen
-    ? 'border-white/12 bg-gradient-to-br from-white/[0.06] to-white/[0.02] ring-1 ring-white/10'
+    ? 'border-white/14 bg-gradient-to-br from-white/[0.06] to-white/[0.02] ring-1 ring-white/10'
     : priority
-      ? 'border-rose-400/15 bg-gradient-to-br from-rose-950/20 to-transparent hover:border-rose-400/22'
+      ? 'border-rose-400/30 bg-gradient-to-br from-rose-950/22 to-transparent hover:border-rose-400/38'
       : needsCare
-        ? 'border-white/8 bg-white/[0.025] hover:border-white/12 hover:bg-white/[0.04]'
-        : 'border-white/6 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.035]';
+        ? 'border-sky-400/28 bg-white/[0.03] hover:border-sky-400/36 hover:bg-white/[0.045]'
+        : 'border-white/14 bg-white/[0.03] hover:border-white/18 hover:bg-white/[0.04]';
 
   return (
     <li id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)} className="list-none">
