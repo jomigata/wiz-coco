@@ -2,10 +2,7 @@
 
 import type { ReactNode } from 'react';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
-import {
-  InnerMindGapPctLabel,
-  InnerMindSignHighlightProse,
-} from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import { INNER_MIND_GAP_SIGN_CLASS } from '@/lib/egoOkInnerMind';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
@@ -23,14 +20,12 @@ import {
   type InnerMindGapBand,
   INNER_MIND_GAP_PCT_MILD_MIN,
   INNER_MIND_GAP_PCT_RULES,
-  INNER_MIND_SIGN_LEGEND,
   type InnerMindAnalysisRow,
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
 import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
-  EgoOkReportAccentBody,
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
@@ -67,89 +62,170 @@ function innerMindBandVerdictChip(band: InnerMindGapBand): string {
   return `${base} bg-rose-500/20 text-rose-100 ring-rose-300/45`;
 }
 
-function InnerMindCriteriaTableShell({ children }: { children: ReactNode }) {
+function InnerMindInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
+  const main = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
+  const badge = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
   return (
-    <div className="overflow-hidden rounded-lg border border-white/10 bg-black/25 ring-1 ring-white/5">
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+      <span className={`${main} font-semibold text-violet-300`}>해석 기준</span>
+      <span
+        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-violet-400/45 bg-gradient-to-b from-violet-500/20 to-violet-950/55 px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-violet-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] ring-1 ring-violet-500/30 ${badge}`}
+      >
+        차이 %
+      </span>
+    </span>
+  );
+}
+
+const INNER_MIND_CRITERIA_BAND_ACCENT: Record<InnerMindGapBand, string> = {
+  aligned: 'border-l-emerald-400/70 shadow-[inset_0_1px_0_0_rgba(52,211,153,0.12)]',
+  mild: 'border-l-sky-400/70 shadow-[inset_0_1px_0_0_rgba(56,189,248,0.1)]',
+  notice: 'border-l-amber-400/70 shadow-[inset_0_1px_0_0_rgba(251,191,36,0.1)]',
+  urgent: 'border-l-rose-400/75 shadow-[inset_0_1px_0_0_rgba(251,113,133,0.1)]',
+};
+
+function innerMindCriteriaPctTone(band: InnerMindGapBand): string {
+  return innerMindBandTone(band).split(' ')[0] ?? 'text-slate-200';
+}
+
+function InnerMindCriteriaCellShell({
+  accentClass,
+  compact,
+  children,
+}: {
+  accentClass: string;
+  compact?: boolean;
+  children: ReactNode;
+}) {
+  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
+  return (
+    <div
+      className={`min-w-0 rounded-lg border border-white/10 border-l-[3px] bg-gradient-to-br from-white/[0.07] via-white/[0.02] to-transparent ring-1 ring-white/[0.06] ${accentClass} ${pad}`}
+    >
       {children}
     </div>
   );
 }
 
-function InnerMindGapCriteriaTable({ compact }: { compact?: boolean }) {
-  const cell = compact ? 'px-2 py-1 text-[10px] sm:text-[11px]' : 'px-2.5 py-1.5 text-[11px] sm:text-xs';
-  const head = `${cell} font-semibold text-slate-400`;
+function InnerMindSignCriteriaCell({
+  sign,
+  compact,
+}: {
+  sign: '+' | '−';
+  compact?: boolean;
+}) {
+  const isPlus = sign === '+';
+  const accent = isPlus ? 'border-l-orange-400/75' : 'border-l-sky-400/70';
+  const signTone = isPlus ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
+  const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const signSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  const label = isPlus ? '속마음(오케이)이 더 큼' : '겉모습(이고)이 더 큼';
+
   return (
-    <InnerMindCriteriaTableShell>
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-b border-white/10 bg-white/[0.04]">
-            <th className={head}>차이%</th>
-            <th className={head}>판정</th>
-            <th className={head}>참고</th>
-          </tr>
-        </thead>
-        <tbody>
-          {INNER_MIND_GAP_PCT_RULES.map((rule) => (
-            <tr key={rule.band} className="border-b border-white/5 last:border-0">
-              <td className={`${cell} font-mono font-semibold tabular-nums ${innerMindBandTone(rule.band)}`}>
-                {rule.rangeLabel}
-              </td>
-              <td className={`${cell} font-semibold text-white`}>{rule.label}</td>
-              <td className={`${cell} text-slate-300`}>{rule.counselHint}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </InnerMindCriteriaTableShell>
+    <InnerMindCriteriaCellShell accentClass={accent} compact={compact}>
+      <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
+        <span className={`font-mono font-bold tabular-nums tracking-tight ${signSize} ${signTone}`}>{sign}</span>
+        <span className={`font-semibold text-slate-100 ${parenSize}`}>
+          <span className="font-normal text-slate-500">(</span>
+          {label}
+          <span className="font-normal text-slate-500">)</span>
+        </span>
+      </p>
+    </InnerMindCriteriaCellShell>
   );
 }
 
-function InnerMindSignLegend({ compact }: { compact?: boolean }) {
-  const body = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const gap = compact ? 'space-y-2' : 'space-y-2.5';
+function InnerMindGapCriteriaCell({
+  rule,
+  compact,
+}: {
+  rule: (typeof INNER_MIND_GAP_PCT_RULES)[number];
+  compact?: boolean;
+}) {
+  const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  const tone = innerMindCriteriaPctTone(rule.band);
+  const range = rule.rangeLabel;
+  const suffixMatch = range.match(/^(.+?)\s+(이상)$/);
+
   return (
-    <ul className={`${gap} ${body} m-0 list-none p-0`}>
-      {INNER_MIND_SIGN_LEGEND.map((row) => {
-        const isPlus = row.sign === '+';
-        const signClass = isPlus
-          ? `bg-orange-500/15 ring-orange-400/30 ${INNER_MIND_GAP_SIGN_CLASS.plus.onDark}`
-          : `bg-sky-500/15 ring-sky-400/30 ${INNER_MIND_GAP_SIGN_CLASS.minus.onDark}`;
-        const headlineClass = isPlus ? 'text-orange-100' : 'text-sky-100';
-        return (
-          <li key={row.sign} className="flex gap-2.5">
-            <span
-              aria-hidden
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xl font-black leading-none ring-1 ${signClass}`}
-            >
-              {row.sign}
+    <InnerMindCriteriaCellShell accentClass={INNER_MIND_CRITERIA_BAND_ACCENT[rule.band]} compact={compact}>
+      <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
+        {suffixMatch ? (
+          <>
+            <span className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${tone}`}>
+              {suffixMatch[1]}
             </span>
-            <div className="min-w-0 flex-1">
-              <p className={`m-0 text-sm font-semibold leading-snug ${headlineClass}`}>{row.headline}</p>
-              <p className={`m-0 mt-1 ${body}`}>
-                <InnerMindSignHighlightProse text={row.detail} tone="onDark" />
-              </p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+            <span className={`ml-0.5 font-semibold text-slate-300 ${compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm'}`}>
+              {suffixMatch[2]}
+            </span>
+          </>
+        ) : (
+          <span className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${tone}`}>{range}</span>
+        )}
+        <span className={`font-semibold text-slate-100 ${parenSize}`}>
+          <span className="font-normal text-slate-500">(</span>
+          {rule.label}
+          <span className="font-normal text-slate-500">)</span>
+        </span>
+      </p>
+    </InnerMindCriteriaCellShell>
+  );
+}
+
+/** 해석 기준 — +/− 1행, 차이% 구간 2행×2열 (부정성 카드와 동일 3행 구조) */
+function InnerMindInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
+  const gapRules = [...INNER_MIND_GAP_PCT_RULES];
+  const gapRows: (typeof INNER_MIND_GAP_PCT_RULES)[number][][] = [];
+  for (let i = 0; i < gapRules.length; i += 2) {
+    gapRows.push(gapRules.slice(i, i + 2));
+  }
+
+  const rowGap = compact ? 'gap-1.5' : 'gap-2';
+  const stackGap = compact ? 'space-y-1.5' : 'space-y-2';
+
+  return (
+    <div
+      className={`rounded-xl border border-white/10 bg-black/20 p-2 ring-1 ring-violet-500/10 ${stackGap}`}
+    >
+      <div className={`grid grid-cols-2 ${rowGap}`}>
+        <InnerMindSignCriteriaCell sign="+" compact={compact} />
+        <InnerMindSignCriteriaCell sign="−" compact={compact} />
+      </div>
+      {gapRows.map((pair, rowIndex) => (
+        <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
+          {pair.map((rule) => (
+            <InnerMindGapCriteriaCell key={rule.band} rule={rule} compact={compact} />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 
 function InnerMindHeroCard({
   title,
+  titleNode,
   children,
   compact = false,
 }: {
-  title: string;
+  title?: string;
+  titleNode?: ReactNode;
   children: ReactNode;
   compact?: boolean;
 }) {
+  if (titleNode) {
+    return (
+      <ScaleGraphSideCard compact={compact} title={titleNode} titleClassName="text-violet-300">
+        {children}
+      </ScaleGraphSideCard>
+    );
+  }
   return (
     <ScaleGraphSideCard
       compact={compact}
-      title={title}
-      titleClassName={HERO_CARD_TITLE[title] ?? 'text-slate-300'}
+      title={title ?? ''}
+      titleClassName={HERO_CARD_TITLE[title ?? ''] ?? 'text-slate-300'}
     >
       {children}
     </ScaleGraphSideCard>
@@ -299,14 +375,11 @@ export default function EgoOkInnerMindPanel({
                   {overview}
                 </p>
               </InnerMindHeroCard>
-              <InnerMindHeroCard compact={compactTab} title="해석 기준">
-                <InnerMindSignLegend compact={compactTab} />
-                <p
-                  className={`${compactTab ? 'mb-1.5 mt-2' : 'mb-2 mt-2.5 sm:mt-3'} text-sm font-semibold text-violet-200/90`}
-                >
-                  차이% 구간
-                </p>
-                <InnerMindGapCriteriaTable compact={compactTab} />
+              <InnerMindHeroCard
+                compact={compactTab}
+                titleNode={<InnerMindInterpretationCriteriaTitle compact={compactTab} />}
+              >
+                <InnerMindInterpretationCriteriaGrid compact={compactTab} />
               </InnerMindHeroCard>
               {alertRows.length > 0 && peak ? (
                 <InnerMindHeroCard compact={compactTab} title="주의 포인트">
