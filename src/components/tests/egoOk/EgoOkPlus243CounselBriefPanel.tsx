@@ -407,7 +407,7 @@ function TopicCard({
           </div>
           {evidenceLine ? (
             <p
-              className={`text-slate-200 ${compact ? 'mt-0.5 text-xs leading-snug' : 'mt-1 text-sm leading-snug'} [word-break:keep-all] sm:leading-relaxed`}
+              className={`text-slate-200 ${compact ? 'mt-0.5 text-sm leading-snug' : 'mt-1 text-base leading-snug'} [word-break:keep-all] sm:leading-relaxed`}
             >
               <Plus243CounselTopicText variant="body" text={evidenceLine} />
             </p>
@@ -437,6 +437,8 @@ export default function EgoOkPlus243CounselBriefPanel({
   chart,
   basicPattern = '',
   variant = 'full',
+  counselAllExpanded: counselAllExpandedProp,
+  onCounselAllExpandedChange,
 }: {
   egogram: EgoOkScaleScore[];
   chart?: ReactNode;
@@ -444,13 +446,19 @@ export default function EgoOkPlus243CounselBriefPanel({
   basicPattern?: string;
   /** 종합 해석 탭: 전 섹션 표시, 여백·글자 축소 */
   variant?: 'full' | 'compactSummary';
+  /** 상담 포인트 전체 펼침 — 리포트 탭 전환 후에도 유지하려면 상위에서 제어 */
+  counselAllExpanded?: boolean;
+  onCounselAllExpandedChange?: (expanded: boolean) => void;
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
   const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
-  const [allCounselExpanded, setAllCounselExpanded] = useState(false);
+  const [allCounselExpandedInternal, setAllCounselExpandedInternal] = useState(false);
+  const allCounselExpanded = onCounselAllExpandedChange
+    ? (counselAllExpandedProp ?? false)
+    : allCounselExpandedInternal;
   const [pinnedTopicKey, setPinnedTopicKey] = useState<string | null>(null);
   const [hoverTopicKey, setHoverTopicKey] = useState<string | null>(null);
   const expandedTopicKey = hoverTopicKey ?? pinnedTopicKey;
@@ -460,7 +468,9 @@ export default function EgoOkPlus243CounselBriefPanel({
   const toggleAllCounselExpanded = () => {
     setPinnedTopicKey(null);
     setHoverTopicKey(null);
-    setAllCounselExpanded((open) => !open);
+    const next = !allCounselExpanded;
+    if (onCounselAllExpandedChange) onCounselAllExpandedChange(next);
+    else setAllCounselExpandedInternal(next);
   };
 
   function isTopicCounselExpanded(topicKey: string, hasCounsel: boolean): boolean {
@@ -488,23 +498,24 @@ export default function EgoOkPlus243CounselBriefPanel({
         className={compact ? '!p-2.5' : undefined}
         title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
       >
-        <p className={`${compact ? 'mb-2' : 'mb-3'} ${BRIEF_TOPIC_INTRO}`}>
-          검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
+        <div
+          className={`flex items-start justify-between gap-3 ${compact ? 'mb-2' : 'mb-3'}`}
+        >
+          <p className={`min-w-0 flex-1 ${BRIEF_TOPIC_INTRO}`}>
+            검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
+          </p>
           {hasAnyCounselTopic ? (
-            <>
-              {' '}
-              <button
-                type="button"
-                className="inline-flex shrink-0 align-middle rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-                aria-expanded={allCounselExpanded}
-                aria-label={allCounselExpanded ? '모든 상담 포인트 닫기' : '모든 상담 포인트 열기'}
-                onClick={toggleAllCounselExpanded}
-              >
-                <CounselPointSectionToggle allExpanded={allCounselExpanded} />
-              </button>
-            </>
+            <button
+              type="button"
+              className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+              aria-expanded={allCounselExpanded}
+              aria-label={allCounselExpanded ? '모든 상담 포인트 닫기' : '모든 상담 포인트 열기'}
+              onClick={toggleAllCounselExpanded}
+            >
+              <CounselPointSectionToggle allExpanded={allCounselExpanded} />
+            </button>
           ) : null}
-        </p>
+        </div>
         <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {brief.topics.map((topic, index) => {
             const topicKey = `stage-${topic.title}-${topic.label}`;
