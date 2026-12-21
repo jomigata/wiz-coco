@@ -108,16 +108,16 @@ function PolarityCriteriaRangeText({
   if (suffixMatch) {
     return (
       <>
-        <span className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${tone}`}>
+        <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${tone}`}>
           {suffixMatch[1]}
         </span>
-        <span className={`ml-0.5 font-semibold text-slate-300 ${suffixSize}`}>{suffixMatch[2]}</span>
+        <span className={`ml-0.5 font-normal text-slate-300 ${suffixSize}`}>{suffixMatch[2]}</span>
       </>
     );
   }
 
   return (
-    <span className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${tone}`}>{range}</span>
+    <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${tone}`}>{range}</span>
   );
 }
 
@@ -137,7 +137,7 @@ function PolarityInterpretationCriteriaCell({
     >
       <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
         <PolarityCriteriaRangeText range={rule.negativePctRange} band={rule.band} compact={compact} />
-        <span className={`font-semibold text-slate-100 ${parenSize}`}>
+        <span className={`font-normal text-slate-100 ${parenSize}`}>
           <span className="font-normal text-slate-500">(</span>
           {rule.label}
           <span className="font-normal text-slate-500">)</span>
