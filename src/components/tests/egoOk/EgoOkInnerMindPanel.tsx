@@ -1,6 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
+import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import { INNER_MIND_GAP_SIGN_CLASS } from '@/lib/egoOkInnerMind';
@@ -15,10 +17,9 @@ import {
   buildInnerMindAnalysisRows,
   buildInnerMindOverviewSummary,
   buildInnerMindReadingLines,
-  formatInnerMindPeakEgoLabel,
   innerMindBandTone,
   type InnerMindGapBand,
-  INNER_MIND_GAP_PCT_MILD_MIN,
+  INNER_MIND_GAP_PCT_NOTICE_MIN,
   INNER_MIND_GAP_PCT_RULES,
   type InnerMindAnalysisRow,
   type InnerMindPair,
@@ -34,7 +35,6 @@ import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
   '해석 기준': 'text-violet-300',
-  '주의 포인트': 'text-rose-300',
 };
 
 /** 쌍별 분석 제목 — 겉·속 연결 화살표 */
@@ -240,13 +240,18 @@ function InnerMindHeroCard({
 function InnerMindAnalysisRow({
   row,
   index,
+  detailOpen,
+  onSelect,
   compact = false,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
+  detailOpen: boolean;
+  onSelect: () => void;
   compact?: boolean;
 }) {
   const needsCare = row.band !== 'aligned';
+  const priority = row.band === 'urgent' || row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN;
   const badgeTone =
     row.band === 'urgent' ? 'priority' : row.band === 'notice' || row.band === 'mild' ? 'caution' : 'neutral';
   const innerMindReadingLines = buildInnerMindReadingLines(
@@ -257,59 +262,75 @@ function InnerMindAnalysisRow({
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
   return (
-    <li className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad}`}>
+    <li
+      className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
+        priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
+      } ${detailOpen ? 'bg-white/[0.04]' : ''}`}
+    >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} compact={compact} />
       <div className={`min-w-0 flex-1 ${bodyLead}`}>
-        <p
-          className={`flex flex-wrap items-center gap-x-0 gap-y-0.5 text-slate-100 ${compact ? 'leading-snug' : ''}`}
+        <button
+          type="button"
+          className="w-full cursor-pointer rounded-lg text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/50"
+          aria-expanded={detailOpen}
+          onClick={onSelect}
         >
-          <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
-            <span className={INNER_MIND_PAIR_ID_CLASS}>{row.egoShort}</span>
-            <span className={`font-normal text-slate-400 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}>
-              {row.egoLabel}
-            </span>
-          </span>
-          <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
-            ↔
-          </span>
-          <span className={`${INNER_MIND_PAIR_ID_CLASS} text-fuchsia-200/95`}>{row.okShort}</span>
-        </p>
-        <p className={compact ? 'mt-1.5' : 'mt-2'}>
-          <span
-            className={`${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+          <p
+            className={`flex flex-wrap items-center gap-x-0 gap-y-0.5 text-slate-100 ${compact ? 'leading-snug' : ''}`}
           >
-            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-              <span className="text-slate-100">겉({row.egoShort})</span>
-              <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+            <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+              <span className={INNER_MIND_PAIR_ID_CLASS}>{row.egoShort}</span>
+              <span className={`font-normal text-slate-400 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}>
+                {row.egoLabel}
+              </span>
             </span>
-            <span className={INNER_MIND_METRIC_SEP} aria-hidden>
-              ·
+            <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
+              ↔
             </span>
-            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-              <span className="text-slate-100">속({row.okShort})</span>
-              <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+            <span className={`${INNER_MIND_PAIR_ID_CLASS} text-fuchsia-200/95`}>{row.okShort}</span>
+          </p>
+          <p className={compact ? 'mt-1.5' : 'mt-2'}>
+            <span
+              className={`${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+            >
+              <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+                <span className="text-slate-100">겉({row.egoShort})</span>
+                <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+              </span>
+              <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+                ·
+              </span>
+              <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+                <span className="text-slate-100">속({row.okShort})</span>
+                <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+              </span>
+              <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+                ·
+              </span>
+              <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+                <span className="text-slate-100">차이(</span>
+                <InnerMindGapPctLabel
+                  okMinusEgo={row.okMinusEgo}
+                  gapPct={row.gapPct}
+                  tone="onDark"
+                  attachSignToValue
+                  valueClassName={`font-semibold tabular-nums ${
+                    row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN
+                      ? 'text-rose-300'
+                      : 'text-emerald-300'
+                  }`}
+                />
+                <span className="text-slate-100">)</span>
+              </span>
+              <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+                ·
+              </span>
+              <span className={innerMindBandVerdictChip(row.band)}>{row.bandLabel}</span>
             </span>
-            <span className={INNER_MIND_METRIC_SEP} aria-hidden>
-              ·
-            </span>
-            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-              <span className="text-slate-100">차이(</span>
-              <InnerMindGapPctLabel
-                okMinusEgo={row.okMinusEgo}
-                gapPct={row.gapPct}
-                tone="onDark"
-                valueClassName={`font-semibold tabular-nums ${innerMindBandTone(row.band)}`}
-                className="inline-flex items-baseline gap-px"
-              />
-              <span className="text-slate-100">)</span>
-            </span>
-            <span className={INNER_MIND_METRIC_SEP} aria-hidden>
-              ·
-            </span>
-            <span className={innerMindBandVerdictChip(row.band)}>{row.bandLabel}</span>
-          </span>
-        </p>
+          </p>
+        </button>
 
+        {detailOpen ? (
         <div
           className={`rounded-lg border border-white/15 bg-slate-950/45 ${
             compact ? 'mt-2 space-y-3 px-2.5 py-2.5' : 'mt-3 space-y-3.5 px-3 py-3'
@@ -342,9 +363,28 @@ function InnerMindAnalysisRow({
             <EgoOkReportReadableLines lines={innerMindReadingLines} compact={compact} />
           </div>
         </div>
+        ) : null}
       </div>
     </li>
   );
+}
+
+const INNER_MIND_PAIR_ORDER: EgoScaleId[] = ['CP', 'NP', 'FC', 'AC'];
+
+function orderInnerMindChartRowsByPattern(rows: InnerMindAnalysisRow[]): InnerMindAnalysisRow[] {
+  const byId = Object.fromEntries(rows.map((row) => [row.egoId, row]));
+  return EGO_SCALE_PATTERN_ORDER.flatMap((id) =>
+    INNER_MIND_PAIR_ORDER.includes(id as EgoScaleId) && byId[id] ? [byId[id]!] : [],
+  );
+}
+
+/** 속마음 분석 목록 — 차이 % 높은 쌍이 위 */
+function orderInnerMindRowsByGapPct(rows: InnerMindAnalysisRow[]): InnerMindAnalysisRow[] {
+  const rank = Object.fromEntries(INNER_MIND_PAIR_ORDER.map((id, index) => [id, index]));
+  return [...rows].sort((a, b) => {
+    if (b.gapPct !== a.gapPct) return b.gapPct - a.gapPct;
+    return (rank[a.egoId] ?? 0) - (rank[b.egoId] ?? 0);
+  });
 }
 
 export default function EgoOkInnerMindPanel({
@@ -354,11 +394,16 @@ export default function EgoOkInnerMindPanel({
   pairs: InnerMindPair[];
   compactTab?: boolean;
 }) {
-  const rows = buildInnerMindAnalysisRows(pairs);
+  const rows = useMemo(() => buildInnerMindAnalysisRows(pairs), [pairs]);
+  const chartRows = useMemo(() => orderInnerMindChartRowsByPattern(rows), [rows]);
+  const analysisRows = useMemo(() => orderInnerMindRowsByGapPct(rows), [rows]);
   const overview = buildInnerMindOverviewSummary(rows);
-  const alertRows = rows.filter((row) => row.band !== 'aligned');
-  const peak = [...rows].sort((a, b) => b.gapPct - a.gapPct)[0];
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
+  const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
+
+  useEffect(() => {
+    setOpenEgoId(analysisRows[0]?.egoId ?? null);
+  }, [analysisRows]);
 
   return (
     <>
@@ -372,7 +417,7 @@ export default function EgoOkInnerMindPanel({
             }
           >
             <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0 lg:shrink-0">
-              <EgoOkInnerMindOverviewChart rows={rows} />
+              <EgoOkInnerMindOverviewChart rows={chartRows} />
             </div>
             <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
               <InnerMindHeroCard compact={compactTab} title="한눈 요약">
@@ -386,20 +431,6 @@ export default function EgoOkInnerMindPanel({
               >
                 <InnerMindInterpretationCriteriaGrid compact={compactTab} />
               </InnerMindHeroCard>
-              {alertRows.length > 0 && peak ? (
-                <InnerMindHeroCard compact={compactTab} title="주의 포인트">
-                  <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                    차이 {INNER_MIND_GAP_PCT_MILD_MIN}% 이상 {alertRows.length}쌍 · 가장 큼{' '}
-                    {formatInnerMindPeakEgoLabel(peak)}
-                  </p>
-                </InnerMindHeroCard>
-              ) : (
-                <InnerMindHeroCard compact={compactTab} title="주의 포인트">
-                  <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                    네 쌍 모두 동일수준입니다. 겉·속 균형 유지를 중심으로 보면 됩니다.
-                  </p>
-                </InnerMindHeroCard>
-              )}
             </div>
           </div>
         </ReportInsightBlock>
@@ -411,13 +442,32 @@ export default function EgoOkInnerMindPanel({
           compact={compactTab}
           className={compactTab ? 'overflow-hidden !p-2.5' : 'overflow-hidden'}
         >
-          <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
-            <p className={`${compactTab ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
-              쌍별 속마음 분석
-            </p>
-            <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-              {rows.map((row, index) => (
-                <InnerMindAnalysisRow key={row.egoId} row={row} index={index} compact={compactTab} />
+          <section>
+            <div
+              className={
+                compactTab
+                  ? 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
+                  : 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
+              }
+            >
+              <p className={`font-semibold text-slate-100 ${titleText}`}>속마음 분석</p>
+            </div>
+            <ol
+              className={`divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15 ${
+                compactTab ? 'mt-2' : 'mt-3'
+              }`}
+            >
+              {analysisRows.map((row, index) => (
+                <InnerMindAnalysisRow
+                  key={row.egoId}
+                  row={row}
+                  index={index}
+                  detailOpen={openEgoId === row.egoId}
+                  onSelect={() =>
+                    setOpenEgoId((prev) => (prev === row.egoId ? null : (row.egoId as EgoScaleId)))
+                  }
+                  compact={compactTab}
+                />
               ))}
             </ol>
           </section>

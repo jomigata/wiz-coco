@@ -67,15 +67,10 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                 okMinusEgo={row.okMinusEgo}
                 gapPct={row.gapPct}
                 tone="onLight"
+                attachSignToValue
                 signGlyphClassName="text-sm font-black leading-none sm:text-base"
                 valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${
-                  row.band === 'aligned'
-                    ? 'text-emerald-700'
-                    : row.band === 'mild'
-                      ? 'text-sky-800'
-                      : row.band === 'notice'
-                        ? 'text-amber-800'
-                        : 'text-rose-700'
+                  row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN ? 'text-rose-700' : 'text-emerald-700'
                 }`}
               />
             </div>

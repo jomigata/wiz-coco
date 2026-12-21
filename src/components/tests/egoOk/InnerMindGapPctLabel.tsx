@@ -17,19 +17,46 @@ export function InnerMindGapPctLabel({
   tone = 'onLight',
   valueClassName = 'text-xs font-bold tabular-nums',
   signGlyphClassName = GAP_SIGN_GLYPH_CLASS,
-  className = 'inline-grid w-full grid-cols-[1.05em_minmax(2.1rem,auto)] items-center justify-end gap-x-0.5',
+  attachSignToValue = false,
+  className,
 }: {
   okMinusEgo: number;
   gapPct: number;
   tone?: InnerMindGapPctTone;
   valueClassName?: string;
   signGlyphClassName?: string;
+  /** 그래프 등 — 부호를 % 숫자에 바로 붙임 */
+  attachSignToValue?: boolean;
   className?: string;
 }) {
   const { sign, gapPct: pct } = splitInnerMindGapPct(okMinusEgo, gapPct);
+  const layoutClass =
+    className ??
+    (attachSignToValue
+      ? 'inline-flex w-full items-baseline justify-end gap-0'
+      : 'inline-grid w-full grid-cols-[1.05em_minmax(2.1rem,auto)] items-center justify-end gap-x-0.5');
+
+  if (attachSignToValue) {
+    const glyph = signGlyphClassName;
+    return (
+      <span className={layoutClass}>
+        {sign === '+' ? (
+          <span className={`${glyph} ${INNER_MIND_GAP_SIGN_CLASS.plus[tone]}`} aria-hidden>
+            +
+          </span>
+        ) : sign === '−' ? (
+          <span className={`${glyph} ${INNER_MIND_GAP_SIGN_CLASS.minus[tone]}`} aria-hidden>
+            −
+          </span>
+        ) : null}
+        <span className={valueClassName}>{pct}%</span>
+      </span>
+    );
+  }
+
   const glyph = `${signGlyphClassName} ${GAP_SIGN_SLOT_CLASS}`;
   return (
-    <span className={className}>
+    <span className={layoutClass}>
       <span className={glyph} aria-hidden>
         {sign === '+' ? (
           <span className={INNER_MIND_GAP_SIGN_CLASS.plus[tone]}>+</span>
