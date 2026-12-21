@@ -408,7 +408,8 @@ export function innerMindCounselEnergySideLabel(okMinusEgo: number): string {
 export function innerMindCounselRelativeSizePhrase(band: InnerMindGapBand): string {
   if (band === 'aligned' || band === 'mild') return '조금 더 크다';
   if (band === 'notice') return '더 크다';
-  return '아주 더 크다';
+  /** 강한 불일치(18%+) — 예: +38% */
+  return '더 크다';
 }
 
 export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): string {
