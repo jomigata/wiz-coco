@@ -465,7 +465,7 @@ export function ScaleGraphSideCard({
   children,
   compact = false,
 }: {
-  title: string;
+  title: ReactNode;
   titleClassName?: string;
   underTitle?: ReactNode;
   children: ReactNode;

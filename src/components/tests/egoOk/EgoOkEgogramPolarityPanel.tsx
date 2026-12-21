@@ -35,9 +35,19 @@ import {
 
 const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
-  '해석 기준 (부정 %)': 'text-violet-300',
   '주의 포인트': 'text-rose-300',
 };
+
+function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
+  const main = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
+  const accent = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  return (
+    <>
+      <span className={`${main} text-violet-300`}>해석 기준 </span>
+      <span className={`${accent} font-bold text-rose-300`}>(부정 %)</span>
+    </>
+  );
+}
 
 const POLARITY_CRITERIA_BAND_ACCENT: Record<EgogramNegativeBand, string> = {
   within40: 'border-l-emerald-400/70 shadow-[inset_0_1px_0_0_rgba(52,211,153,0.12)]',
@@ -52,9 +62,34 @@ function polarityCriteriaPctTone(band: EgogramNegativeBand): string {
   return negativeBandTone(band).split(' ')[0] ?? 'text-slate-200';
 }
 
-/** 해석 기준 괄호 라벨 — 예: 권장 구간 → 권장구간 */
-function polarityCriteriaParenLabel(label: string): string {
-  return label.replace(/\s/g, '');
+function PolarityCriteriaRangeText({
+  range,
+  band,
+  compact,
+}: {
+  range: string;
+  band: EgogramNegativeBand;
+  compact?: boolean;
+}) {
+  const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  const suffixSize = compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm';
+  const tone = polarityCriteriaPctTone(band);
+  const over = range.match(/^(.+?)\s+(이상)$/);
+
+  if (over) {
+    return (
+      <>
+        <span className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${tone}`}>
+          {over[1]}
+        </span>
+        <span className={`ml-0.5 font-semibold text-slate-300 ${suffixSize}`}>{over[2]}</span>
+      </>
+    );
+  }
+
+  return (
+    <span className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${tone}`}>{range}</span>
+  );
 }
 
 function PolarityInterpretationCriteriaCell({
@@ -65,23 +100,18 @@ function PolarityInterpretationCriteriaCell({
   compact?: boolean;
 }) {
   const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
-  const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const labelSize = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
-  const parenLabel = polarityCriteriaParenLabel(rule.label);
+  const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
 
   return (
     <div
       className={`min-w-0 rounded-lg border border-white/10 border-l-[3px] bg-gradient-to-br from-white/[0.07] via-white/[0.02] to-transparent ring-1 ring-white/[0.06] ${POLARITY_CRITERIA_BAND_ACCENT[rule.band]} ${pad}`}
     >
-      <p className="flex flex-wrap items-baseline gap-x-0.5 leading-snug text-slate-200 [word-break:keep-all]">
-        <span
-          className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${polarityCriteriaPctTone(rule.band)}`}
-        >
-          {rule.negativePctRange}
-        </span>
-        <span className={`font-semibold text-slate-400 ${labelSize}`}>
-          {' '}
-          ({parenLabel})
+      <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
+        <PolarityCriteriaRangeText range={rule.negativePctRange} band={rule.band} compact={compact} />
+        <span className={`font-semibold text-slate-100 ${parenSize}`}>
+          <span className="font-normal text-slate-500">(</span>
+          {rule.label}
+          <span className="font-normal text-slate-500">)</span>
         </span>
       </p>
     </div>
@@ -114,16 +144,25 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
 
 function PolarityInsightCard({
   title,
+  titleNode,
   children,
   compact = false,
 }: {
-  title: string;
+  title?: string;
+  titleNode?: ReactNode;
   children: ReactNode;
   compact?: boolean;
 }) {
-  const titleClass = POLARITY_CARD_TITLE[title] ?? 'text-slate-300';
+  if (titleNode) {
+    return (
+      <ScaleGraphSideCard compact={compact} title={titleNode} titleClassName="text-violet-300">
+        {children}
+      </ScaleGraphSideCard>
+    );
+  }
+  const titleClass = POLARITY_CARD_TITLE[title ?? ''] ?? 'text-slate-300';
   return (
-    <ScaleGraphSideCard compact={compact} title={title} titleClassName={titleClass}>
+    <ScaleGraphSideCard compact={compact} title={title ?? ''} titleClassName={titleClass}>
       {children}
     </ScaleGraphSideCard>
   );
@@ -283,7 +322,10 @@ export default function EgoOkEgogramPolarityPanel({
                   <PolarityInsightRich text={overview} />
                 </p>
               </PolarityInsightCard>
-              <PolarityInsightCard compact={compactTab} title="해석 기준 (부정 %)">
+              <PolarityInsightCard
+                compact={compactTab}
+                titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
+              >
                 <PolarityInterpretationCriteriaGrid compact={compactTab} />
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (

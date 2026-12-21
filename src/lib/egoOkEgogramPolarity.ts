@@ -48,7 +48,7 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
 }[] = [
   {
     band: 'within40',
-    negativePctRange: '0~40%',
+    negativePctRange: '40% 이하',
     label: '권장 구간',
     meaning: '긍정 진술 동의가 상대적으로 많음',
   },
@@ -410,44 +410,4 @@ export function negativeBandTone(band: EgogramNegativeBand): string {
     default:
       return 'text-rose-200 ring-rose-600/50';
   }
-}
-
-/** 해석 기준 래더·스펙트럼 막대 */
-export function polarityBandSpectrumFill(band: EgogramNegativeBand): string {
-  switch (band) {
-    case 'within40':
-      return 'bg-emerald-400/85';
-    case '41-45':
-      return 'bg-sky-400/85';
-    case '46-50':
-      return 'bg-amber-400/85';
-    case '51-55':
-      return 'bg-orange-400/85';
-    case '56-60':
-      return 'bg-rose-400/85';
-    default:
-      return 'bg-rose-500';
-  }
-}
-
-/** 해석 기준 구간 카드 배경 */
-export function polarityBandRowSurface(band: EgogramNegativeBand): string {
-  switch (band) {
-    case 'within40':
-      return 'bg-emerald-500/10 ring-emerald-400/35';
-    case '41-45':
-      return 'bg-sky-500/10 ring-sky-400/35';
-    case '46-50':
-      return 'bg-amber-500/10 ring-amber-400/35';
-    case '51-55':
-      return 'bg-orange-500/12 ring-orange-400/40';
-    case '56-60':
-      return 'bg-rose-500/12 ring-rose-400/40';
-    default:
-      return 'bg-rose-600/15 ring-rose-500/45';
-  }
-}
-
-export function negativeBandTextClass(band: EgogramNegativeBand): string {
-  return negativeBandTone(band).split(' ')[0] ?? 'text-slate-200';
 }
