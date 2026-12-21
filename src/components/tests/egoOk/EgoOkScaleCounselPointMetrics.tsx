@@ -30,10 +30,10 @@ function CounselMetricDetailLink({
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 self-center font-semibold transition-colors ${size} hover:opacity-90`}
+      className={`shrink-0 self-center transition-colors ${size} hover:opacity-90`}
     >
-      <span className="text-white">{linkLabel}</span>
-      <span className="text-sky-300"> 상세보기 →</span>
+      <span className="font-normal text-white">{linkLabel}</span>
+      <span className="font-semibold text-sky-300"> 상세보기 →</span>
     </button>
   );
 }
