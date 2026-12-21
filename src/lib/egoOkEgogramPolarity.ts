@@ -395,6 +395,30 @@ export function egogramPolarityBandChipCopy(band: EgogramNegativeBand): {
   };
 }
 
+/** 해석 기준 구간 순서 — 권장(1) ~ 즉시 개입(6) */
+export function egogramPolarityBandStarCount(band: EgogramNegativeBand): number {
+  const idx = EGOGRAM_POLARITY_INTERPRETATION_RULES.findIndex((r) => r.band === band);
+  return idx >= 0 ? idx + 1 : 1;
+}
+
+/** 자아별 부정성 — 채워진 별 색 (해석 기준 카드 액센트와 동일 톤) */
+export function egogramPolarityBandStarFillColor(band: EgogramNegativeBand): string {
+  switch (band) {
+    case 'within40':
+      return '#34d399';
+    case '41-45':
+      return '#38bdf8';
+    case '46-50':
+      return '#fbbf24';
+    case '51-55':
+      return '#fb923c';
+    case '56-60':
+      return '#fb7185';
+    default:
+      return '#fda4af';
+  }
+}
+
 export function negativeBandTone(band: EgogramNegativeBand): string {
   switch (band) {
     case 'within40':

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -19,6 +19,9 @@ import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import {
   buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
+  egogramPolarityBandChipCopy,
+  egogramPolarityBandStarCount,
+  egogramPolarityBandStarFillColor,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
   negativeBandTone,
   type EgogramNegativeBand,
@@ -197,6 +200,41 @@ function PolarityAccentBody({
   );
 }
 
+function PolarityBandStarRating({
+  band,
+  compact = false,
+}: {
+  band: EgogramNegativeBand;
+  compact?: boolean;
+}) {
+  const filled = egogramPolarityBandStarCount(band);
+  const fillColor = egogramPolarityBandStarFillColor(band);
+  const starSize = compact ? 'text-sm' : 'text-base';
+  const label = egogramPolarityBandChipCopy(band).label;
+
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-px ${starSize} leading-none`}
+      title={label}
+      aria-label={`해석 구간 ${label}, 별 ${filled}개`}
+    >
+      {Array.from({ length: 6 }, (_, i) => {
+        const on = i < filled;
+        return (
+          <span
+            key={i}
+            className={on ? 'drop-shadow-[0_0_6px_rgba(255,255,255,0.12)]' : 'text-slate-600/35'}
+            style={on ? { color: fillColor } : undefined}
+            aria-hidden
+          >
+            ★
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 function PolarityReadingSubsections({
   scaleId,
   scale,
@@ -247,6 +285,9 @@ function EgoPolarityAnalysisRow({
   scale: EgoOkScaleScore;
   compact?: boolean;
 }) {
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const detailOpen = pinned || hovered;
   const needsCare = row.band !== 'within40';
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
@@ -257,30 +298,58 @@ function EgoPolarityAnalysisRow({
     <li
       className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
         priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
-      }`}
+      } ${detailOpen ? 'bg-white/[0.04]' : ''}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} compact={compact} />
       <div className={`min-w-0 flex-1 ${bodyLead}`}>
-        <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
-          {row.id}
-          <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
-        </p>
-        <PolarityShareMetricChips
-          compact={compact}
-          positivePct={row.positivePct}
-          negativePct={row.negativePct}
-          positiveRaw={scale.positiveRaw}
-          negativeRaw={scale.negativeRaw}
-          negativeBand={row.band}
-        />
-
-        <div
-          className={`rounded-lg border border-white/15 bg-slate-950/45 ${
-            compact ? 'mt-2 px-2.5 py-2.5' : 'mt-3 px-3 py-3'
-          }`}
+        <button
+          type="button"
+          className="w-full cursor-pointer rounded-lg text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/50"
+          aria-expanded={detailOpen}
+          onClick={() => setPinned((prev) => !prev)}
         >
-          <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
-        </div>
+          <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
+            {row.id}
+            <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
+            <span
+              className={`ml-2 inline-block text-slate-500 transition-transform duration-200 ${
+                detailOpen ? 'rotate-180' : ''
+              } ${compact ? 'text-[10px]' : 'text-xs'}`}
+              aria-hidden
+            >
+              ▼
+            </span>
+          </p>
+          <div
+            className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 ${
+              compact ? 'mt-1.5' : 'mt-2'
+            }`}
+          >
+            <div className="min-w-0 flex-1 [&>div]:mt-0">
+              <PolarityShareMetricChips
+                compact={compact}
+                positivePct={row.positivePct}
+                negativePct={row.negativePct}
+                positiveRaw={scale.positiveRaw}
+                negativeRaw={scale.negativeRaw}
+                negativeBand={row.band}
+              />
+            </div>
+            <PolarityBandStarRating band={row.band} compact={compact} />
+          </div>
+        </button>
+
+        {detailOpen ? (
+          <div
+            className={`rounded-lg border border-white/15 bg-slate-950/45 ${
+              compact ? 'mt-2 px-2.5 py-2.5' : 'mt-3 px-3 py-3'
+            }`}
+          >
+            <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
+          </div>
+        ) : null}
       </div>
     </li>
   );
