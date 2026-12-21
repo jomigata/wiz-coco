@@ -36,6 +36,18 @@ describe('egoOkPatternWording', () => {
     );
   });
 
+  it('prefixes AC compliance wording with 눈치보거나 except mutual-yield items', () => {
+    expect(sanitizeEgoOkPatternCopy('상대방의 감정에 맞추려고 하는 동기')).toBe(
+      '상대방의 감정에 눈치보거나 맞추려고 하는 동기',
+    );
+    expect(sanitizeEgoOkPatternCopy('의견이 엇갈리면, 상대와 조금씩 양보해 맞추려는 편이다.')).toBe(
+      '의견이 엇갈리면, 상대와 조금씩 양보해 맞추려는 편이다.',
+    );
+    expect(sanitizeEgoOkPatternCopy('숫자에 무리하게 맞추려 하지 않아도 됩니다.')).toBe(
+      '숫자에 무리하게 맞추려 하지 않아도 됩니다.',
+    );
+  });
+
   it('formats 44-pattern display name without legacy title', () => {
     expect(formatPattern44DisplayName('원시인형 / (올C형)')).toBe('원시인형');
   });

@@ -154,7 +154,7 @@ const AC: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     ],
   },
   normal: {
-    trait: 'AC가 중심을 넘으면 순응·타협·협조가 강하고, 타인 기대에 맞추려 감정을 억압하기도 합니다.',
+    trait: 'AC가 중심을 넘으면 순응·타협·협조가 강하고, 타인 기대에 눈치보거나 맞추려 감정을 억압하기도 합니다.',
     strengths: [
       '경청·배려·규칙 준수로 팀·가정 조율에 기여합니다.',
       '상대 눈치를 살피며 관계를 유지하려 합니다.',

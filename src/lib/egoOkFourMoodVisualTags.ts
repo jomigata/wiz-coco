@@ -346,7 +346,7 @@ export const HIDDEN_TRAIT_OVERLAY: Record<
 > = {
   'hidden-ac-compliance': {
     label: '맞춤',
-    title: '겉으론 괜찮아 보이지만, 맞추려는 마음이 잘 드러나지 않을 수 있습니다.',
+    title: '겉으론 괜찮아 보이지만, 눈치보거나 맞추려는 마음이 잘 드러나지 않을 수 있습니다.',
     corner: 'top-right',
   },
   'hidden-np-overgive': {

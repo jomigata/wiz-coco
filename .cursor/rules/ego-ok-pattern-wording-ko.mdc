@@ -1,0 +1,12 @@
+---
+description: Ego-OK 패턴·리포트 표기 — FC 결핍형 용어 (자폐증형 금지)
+globs: docs/internal-materials/ego-ok/**,src/lib/egoOkPattern*.ts,src/lib/egoOkScoring.ts
+alwaysApply: false
+---
+
+# Ego-OK 패턴 표기
+
+- UI·리포트·신규 문장에 **자폐증형·자폐자형·자폐적인** 사용 금지.
+- 대체: **FC 결핍형**, 형용사는 **폐쇄적인**.
+- 런타임 정제: `sanitizeEgoOkPatternCopy` · AC 맞춤: `눈치보거나 맞추려…` (`applyAcComplianceWording`).
+- 상세: `docs/internal-materials/ego-ok/pattern-wording-ko.md`.

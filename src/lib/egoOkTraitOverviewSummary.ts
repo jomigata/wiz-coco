@@ -709,7 +709,7 @@ function polishExpressStem(stem: string): string {
   const s = stem.trim();
   if (!s) return '';
   if (/하는$/.test(s)) return s;
-  if (/맞추$/.test(s)) return `${s}려 하는`;
+  if (/맞추$/.test(s)) return `눈치보거나 ${s}려 하는`;
   if (/하려는$/.test(s)) return s.replace(/하려는$/, '하려 하는');
   if (/주려 함$/.test(s)) return s.replace(/주려 함$/, '주려 하는');
   return `${s}하려 하는`;

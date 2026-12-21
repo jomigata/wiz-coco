@@ -10,9 +10,15 @@
 
 의학적 자폐 스펙트럼 진단과 무관한 **TA 이고그램 44형(FC−)** 용어임을 상담 시 안내한다.
 
+## AC(순응 아이) 맞춤 표현
+
+- 관계·타인 기대 맥락의 **맞추려는 / 맞추려고 / 맞추려** → **눈치보거나 맞추려…** (예: `타인 기대에 눈치보거나 맞추려`).
+- **예외**: 문항 16 `양보해 맞추려는`(상호 양보), 타당도 `무리하게 맞추려`, A척도 절차 `기준을 맞추`, N형 `다 맞추려다` 등.
+- 정제: `applyAcComplianceWording` — `sanitizeEgoOkPatternCopy`에서 함께 적용.
+
 ## 구현
 
-- 정제 함수: `src/lib/egoOkPatternWording.ts` — `sanitizeEgoOkPatternCopy`
+- 정제 함수: `src/lib/egoOkPatternWording.ts` — `sanitizeEgoOkPatternCopy`, `applyAcComplianceWording`
 - 44형 데이터: `docs/internal-materials/ego-ok/patterns-44.json`
 - 243+ 본문: `docs/internal-materials/ego-ok/patterns-243-reports.json`
 - 표시 파이프: `formatPattern44DisplayName`, `resolveReportBasicPatternName`, `egoOkScoring` 패턴 sections
@@ -21,4 +27,3 @@
 
 - 변경 전: `전체적으로 자폐증형 형태의 사람입니다.`
 - 변경 후: `전체적으로 FC 결핍형 형태의 사람입니다.`
-- 44형 한줄 아래: `buildPatternFormContextLines` — 243+ 코드·9단계 라벨·앞섬·뉘앙스·인생태도·부정% (`종합 해석` 패턴 한줄 요약 카드)
