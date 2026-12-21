@@ -4,7 +4,10 @@ import type { ReactNode } from 'react';
 import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
-import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
+import {
+  PolarityShareMetricChips,
+  renderTextWithPolarityShares,
+} from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   EgoOkScaleOrdinalBadge,
@@ -20,17 +23,13 @@ import {
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
-import {
-  buildPolarityReadingLines,
-  egoPolarityReadingSectionTitle,
-} from '@/lib/egoOkScaleTraitNarrative';
+import { buildPolarityReadingSections } from '@/lib/egoOkScaleTraitNarrative';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportInsightSectionLabel,
-  EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 
 const POLARITY_CARD_TITLE: Record<string, string> = {
@@ -85,11 +84,69 @@ function PolarityInsightCard({
   );
 }
 
-function cautionLinesForRow(row: EgogramPolarityRow): string[] {
-  if (row.band === 'within40') {
-    return row.cautions[0] ? [row.cautions[0]] : [];
+function PolarityAccentBody({
+  text,
+  highlightShares = false,
+  compact = false,
+}: {
+  text: string;
+  highlightShares?: boolean;
+  compact?: boolean;
+}) {
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  if (!highlightShares) {
+    return (
+      <p className={`mt-1.5 ${bodyLead}`}>
+        <Plus243KeyText text={text} />
+      </p>
+    );
   }
-  return row.cautions.filter((line) => !/^부정 \d+%/.test(line) && !line.includes('5지선다'));
+  return (
+    <p className={`mt-1.5 ${bodyLead}`}>
+      {renderTextWithPolarityShares(text, (chunk, key) => (
+        <Plus243KeyText key={key} text={chunk} />
+      ))}
+    </p>
+  );
+}
+
+function PolarityReadingSubsections({
+  scaleId,
+  scale,
+  compact = false,
+}: {
+  scaleId: EgoScaleId;
+  scale: EgoOkScaleScore;
+  compact?: boolean;
+}) {
+  const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
+  const gap = compact ? 'space-y-2.5' : 'space-y-3';
+
+  return (
+    <div className={gap}>
+      <div>
+        <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
+        <PolarityAccentBody text={positiveBody} compact={compact} />
+      </div>
+      <div className="border-t border-white/10 pt-2.5">
+        <EgoOkReportInsightSectionLabel tone="caution">부정</EgoOkReportInsightSectionLabel>
+        <PolarityAccentBody text={negativeBody} compact={compact} />
+      </div>
+      <div className="border-t border-white/10 pt-2.5">
+        <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
+        <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
+          {counselLines.map((line, index) => (
+            <PolarityAccentBody
+              key={`${line.slice(0, 24)}-${index}`}
+              text={line}
+              highlightShares={index === 0}
+              compact={compact}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function EgoPolarityAnalysisRow({
@@ -106,8 +163,6 @@ function EgoPolarityAnalysisRow({
   const needsCare = row.band !== 'within40';
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
-  const cautionLines = cautionLinesForRow(row);
-  const polarityReadingLines = buildPolarityReadingLines(row.id as EgoScaleId, scale);
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
@@ -124,43 +179,20 @@ function EgoPolarityAnalysisRow({
           <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
           <span className={`ml-2 text-xs font-semibold ${negativeBandTone(row.band)}`}>{row.bandLabel}</span>
         </p>
-        <p className={`text-xs text-slate-400 ${compact ? 'mt-0.5 leading-snug' : 'mt-1 sm:text-sm'}`}>
-          긍정 <span className="font-medium text-sky-300/90 tabular-nums">{row.positivePct}%</span>
-          <span className="text-slate-600"> · </span>
-          <PolarityShareRich pole="부정" pct={row.negativePct} raw={row.negativeRaw} showScore={false} />
-        </p>
+        <PolarityShareMetricChips
+          compact={compact}
+          positivePct={row.positivePct}
+          negativePct={row.negativePct}
+          positiveRaw={scale.positiveRaw}
+          negativeRaw={scale.negativeRaw}
+        />
 
         <div
           className={`rounded-lg border border-white/15 bg-slate-950/45 ${
-            compact ? 'mt-2 space-y-3 px-2.5 py-2.5' : 'mt-3 space-y-3.5 px-3 py-3'
+            compact ? 'mt-2 px-2.5 py-2.5' : 'mt-3 px-3 py-3'
           }`}
         >
-          <div>
-            <EgoOkReportInsightSectionLabel tone="strengths">긍정 기능</EgoOkReportInsightSectionLabel>
-            <EgoOkReportReadableLines lines={row.strengths} compact={compact} />
-          </div>
-          {needsCare ? (
-            <>
-              <div className="border-t border-white/10 pt-2.5">
-                <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
-                <EgoOkReportReadableLines lines={cautionLines} compact={compact} />
-              </div>
-              <div className="border-t border-white/10 pt-2.5">
-                <EgoOkReportInsightSectionLabel tone="remedy">대책</EgoOkReportInsightSectionLabel>
-                <EgoOkReportReadableLines lines={row.remedies} compact={compact} />
-              </div>
-            </>
-          ) : (
-            <p className={`mt-1.5 ${bodyLead}`}>
-              <Plus243KeyText text={cautionLines[0]} />
-            </p>
-          )}
-          <div className="border-t border-white/10 pt-2.5">
-            <EgoOkReportInsightSectionLabel tone="summary">
-              {egoPolarityReadingSectionTitle(row.id as EgoScaleId)}
-            </EgoOkReportInsightSectionLabel>
-            <EgoOkReportReadableLines lines={polarityReadingLines} compact={compact} />
-          </div>
+          <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
         </div>
       </div>
     </li>

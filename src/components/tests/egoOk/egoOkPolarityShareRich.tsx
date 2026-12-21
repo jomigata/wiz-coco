@@ -17,23 +17,93 @@ export function PolarityShareRich({
   pct,
   raw,
   showScore = true,
+  showLabel = true,
+  pctClassName = '',
+  scoreClassName = 'text-[0.82em] text-white',
 }: {
   pole: '긍정' | '부정';
   pct: number;
   raw: number;
   /** 부정성 탭 등 — %만 표시 */
   showScore?: boolean;
+  showLabel?: boolean;
+  pctClassName?: string;
+  scoreClassName?: string;
 }) {
   return (
     <>
-      {pole}{' '}
-      <span className="tabular-nums font-bold" style={{ color: POLE_PCT_COLOR[pole] }}>
+      {showLabel ? (
+        <>
+          {pole}{' '}
+        </>
+      ) : null}
+      <span
+        className={`tabular-nums font-bold ${pctClassName}`.trim()}
+        style={{ color: POLE_PCT_COLOR[pole] }}
+      >
         {pct}%
       </span>
       {showScore ? (
-        <span className="text-[0.82em] text-white tabular-nums align-baseline">({raw}점)</span>
+        <span className={`tabular-nums align-baseline ${scoreClassName}`.trim()}>({raw}점)</span>
       ) : null}
     </>
+  );
+}
+
+/** 부정성 탭 자아 헤더 — 긍·부 %·점수 칩 */
+export function PolarityShareMetricChips({
+  positivePct,
+  negativePct,
+  positiveRaw,
+  negativeRaw,
+  compact = false,
+}: {
+  positivePct: number;
+  negativePct: number;
+  positiveRaw: number;
+  negativeRaw: number;
+  compact?: boolean;
+}) {
+  const diff = positivePct - negativePct;
+  const diffLabel = `${diff > 0 ? '+' : ''}${diff}%`;
+  const pad = compact ? 'px-2 py-0.5' : 'px-2.5 py-1';
+  const pctSize = compact ? 'text-base' : 'text-lg';
+
+  return (
+    <div className={`flex flex-wrap items-center gap-2 ${compact ? 'mt-1.5' : 'mt-2'}`}>
+      <span
+        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-sky-500/12 ring-1 ring-sky-400/35 ${pad}`}
+      >
+        <span className="text-xs font-semibold text-sky-200/90">긍정</span>
+        <PolarityShareRich
+          pole="긍정"
+          pct={positivePct}
+          raw={positiveRaw}
+          showLabel={false}
+          pctClassName={pctSize}
+          scoreClassName="text-xs text-sky-100/70"
+        />
+      </span>
+      <span
+        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-rose-500/12 ring-1 ring-rose-400/35 ${pad}`}
+      >
+        <span className="text-xs font-semibold text-rose-200/90">부정</span>
+        <PolarityShareRich
+          pole="부정"
+          pct={negativePct}
+          raw={negativeRaw}
+          showLabel={false}
+          pctClassName={pctSize}
+          scoreClassName="text-xs text-rose-100/70"
+        />
+      </span>
+      <span
+        className={`inline-flex items-baseline gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 text-xs ring-1 ring-white/10 ${pad}`}
+      >
+        <span className="text-slate-400">차이</span>
+        <span className="text-sm font-bold tabular-nums text-amber-200">{diffLabel}</span>
+      </span>
+    </div>
   );
 }
 

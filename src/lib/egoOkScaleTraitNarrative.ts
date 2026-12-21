@@ -951,19 +951,48 @@ export function describePolarityReadingClosingLine(
   return `${diffPart}. 상담에서는 ${counsel}`;
 }
 
-/** 부정성 탭 — 자아별 「긍·부 읽기」 3줄(특성 2 + 이번 검사) */
+function stripPolarityTraitLead(line: string): string {
+  const colon = line.indexOf(': ');
+  return colon >= 0 ? line.slice(colon + 2) : line;
+}
+
+export type PolarityReadingSections = {
+  positiveBody: string;
+  negativeBody: string;
+  /** 1~2문장: 이번 검사 해석 → 상담 조언 */
+  counselLines: string[];
+};
+
+/** 부정성 탭 — 긍정 / 부정 / 상담 포인트 본문 */
+export function buildPolarityReadingSections(
+  scaleId: EgoScaleId,
+  scale: EgoOkScaleScore,
+  plus243Stage?: Plus243Stage,
+): PolarityReadingSections {
+  const stage = plus243Stage ?? rawScoreToPlus243Tier(scale.raw).stage;
+  const traits = EGO_POLARITY_READING_TRAITS[scaleId];
+  const closing = describePolarityReadingClosingLine(scaleId, scale, stage);
+  const marker = '상담에서는 ';
+  const idx = closing.indexOf(marker);
+  const interpret =
+    idx >= 0 ? closing.slice(0, idx).trimEnd().replace(/\.\s*$/, '') : closing.replace(/\.\s*$/, '');
+  const counsel = idx >= 0 ? closing.slice(idx + marker.length).trim() : '';
+  const counselLines = counsel ? [interpret, counsel] : interpret ? [interpret] : [];
+  return {
+    positiveBody: stripPolarityTraitLead(traits.positive),
+    negativeBody: stripPolarityTraitLead(traits.negative),
+    counselLines,
+  };
+}
+
+/** @deprecated buildPolarityReadingSections 사용 */
 export function buildPolarityReadingLines(
   scaleId: EgoScaleId,
   scale: EgoOkScaleScore,
   plus243Stage?: Plus243Stage,
 ): string[] {
-  const stage = plus243Stage ?? rawScoreToPlus243Tier(scale.raw).stage;
-  const traits = EGO_POLARITY_READING_TRAITS[scaleId];
-  return [
-    traits.positive,
-    traits.negative,
-    describePolarityReadingClosingLine(scaleId, scale, stage),
-  ];
+  const sections = buildPolarityReadingSections(scaleId, scale, plus243Stage);
+  return [sections.positiveBody, sections.negativeBody, ...sections.counselLines];
 }
 
 /** 자아 탭 「상담 포인트」에 붙이는 부정·긍정 균형 한 줄 */
