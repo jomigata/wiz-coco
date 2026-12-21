@@ -35,7 +35,7 @@ import {
 
 const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
-  '해석 기준': 'text-violet-300',
+  '해석 기준 (부정 %)': 'text-violet-300',
   '주의 포인트': 'text-rose-300',
 };
 
@@ -65,23 +65,24 @@ function PolarityInterpretationCriteriaCell({
   compact?: boolean;
 }) {
   const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
-  const lineClass = compact ? 'text-[11px] leading-snug sm:text-xs' : 'text-xs leading-snug sm:text-sm';
+  const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  const labelSize = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
   const parenLabel = polarityCriteriaParenLabel(rule.label);
 
   return (
     <div
       className={`min-w-0 rounded-lg border border-white/10 border-l-[3px] bg-gradient-to-br from-white/[0.07] via-white/[0.02] to-transparent ring-1 ring-white/[0.06] ${POLARITY_CRITERIA_BAND_ACCENT[rule.band]} ${pad}`}
     >
-      <p className={`${lineClass} text-slate-200 [word-break:keep-all]`}>
-        <span className="font-medium text-slate-400">부정 :</span>{' '}
+      <p className="flex flex-wrap items-baseline gap-x-0.5 leading-snug text-slate-200 [word-break:keep-all]">
         <span
-          className={`font-mono font-bold tabular-nums tracking-tight ${polarityCriteriaPctTone(rule.band)}`}
+          className={`font-mono font-bold tabular-nums tracking-tight ${pctSize} ${polarityCriteriaPctTone(rule.band)}`}
         >
           {rule.negativePctRange}
         </span>
-        <span className="text-slate-500"> (</span>
-        <span className="font-semibold text-slate-100">{parenLabel}</span>
-        <span className="text-slate-500">)</span>
+        <span className={`font-semibold text-slate-400 ${labelSize}`}>
+          {' '}
+          ({parenLabel})
+        </span>
       </p>
     </div>
   );
@@ -282,7 +283,7 @@ export default function EgoOkEgogramPolarityPanel({
                   <PolarityInsightRich text={overview} />
                 </p>
               </PolarityInsightCard>
-              <PolarityInsightCard compact={compactTab} title="해석 기준">
+              <PolarityInsightCard compact={compactTab} title="해석 기준 (부정 %)">
                 <PolarityInterpretationCriteriaGrid compact={compactTab} />
               </PolarityInsightCard>
               {alertRows.length > 0 && peak ? (
