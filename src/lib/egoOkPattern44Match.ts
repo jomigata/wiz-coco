@@ -134,7 +134,7 @@ const ACTUAL_EXAM_SNIPPET: Record<EgoScaleId, { deficit: string; normal: string;
   AC: {
     deficit: '협력·경청이 약해 관계가 잘 이어지지 않을 수 있음',
     normal: '순응·협력이 권장에 가까움',
-    excess: '맞추는 힘이 과해 자기 욕구를 말하기 어려움',
+    excess: '눈치보거나 맞추려는 힘이 과해 자기 욕구를 말하기 어려움',
   },
 };
 

@@ -102,7 +102,7 @@ const FOCUS: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   AC: {
     low: '협력과 경청이 약해, 관계가 잘 이어지지 않을 수 있습니다.',
     mid: '협력과 경청을 지금 높이로 잘 쓰고 있습니다. 그대로 유지하면 됩니다.',
-    high: '맞추는 힘이 과해져, 자기 욕구를 말하기 어렵습니다.',
+    high: '눈치보거나 맞추려는 힘이 과해져, 자기 욕구를 말하기 어렵습니다.',
   },
 };
 
