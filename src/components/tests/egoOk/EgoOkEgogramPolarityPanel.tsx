@@ -40,12 +40,16 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
 
 function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
   const main = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
-  const accent = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  const badge = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
   return (
-    <>
-      <span className={`${main} text-violet-300`}>해석 기준 </span>
-      <span className={`${accent} font-bold text-rose-300`}>(부정 %)</span>
-    </>
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+      <span className={`${main} font-semibold text-violet-300`}>해석 기준</span>
+      <span
+        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-rose-400/45 bg-gradient-to-b from-rose-500/20 to-rose-950/55 px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-rose-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] ring-1 ring-rose-500/30 ${badge}`}
+      >
+        부정 %
+      </span>
+    </span>
   );
 }
 
