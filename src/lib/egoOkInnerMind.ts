@@ -1,4 +1,4 @@
-import type { EgoOkScaleScore, OkScaleId } from '@/lib/egoOkScoring';
+import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
 export type InnerMindPair = {
   egoId: EgoOkScaleScore['id'];
@@ -456,4 +456,68 @@ export function buildInnerMindPairs(egogram: EgoOkScaleScore[], okgram: { id: Ok
       caution,
     };
   });
+}
+
+type InnerMindReadingScaleId = Exclude<EgoScaleId, 'A'>;
+
+const INNER_MIND_READING_TRAITS: Record<
+  InnerMindReadingScaleId,
+  { outer: string; inner: string }
+> = {
+  CP: {
+    outer: '겉마음(CP): 규칙·책임·단호함·지적. 밖에서 드러나는 비판적 부모 에너지.',
+    inner: '속마음(U−): 타인·세상에 대한 거리·불신·경계. 오케이 U− 축.',
+  },
+  NP: {
+    outer: '겉마음(NP): 돌봄·격려·배려·헌신. 밖에서 드러나는 양육적 부모 에너지.',
+    inner: '속마음(U+): 타인을 믿고 의지하려는 마음·남을 긍정적으로 보는 쪽. 오케이 U+ 축.',
+  },
+  FC: {
+    outer: '겉마음(FC): 표현·즐거움·자발·창의. 밖에서 드러나는 자유로운 아이 에너지.',
+    inner: '속마음(I+): 속으로 느끼는 긍정·자유·「나도 괜찮다」 쪽. 오케이 I+ 축.',
+  },
+  AC: {
+    outer: '겉마음(AC): 협조·맞춤·규칙 준수. 밖에서 드러나는 순응하는 아이 에너지.',
+    inner: '속마음(I−): 속으로 느끼는 자기비하·불안·「나는 안 된다」 쪽. 오케이 I− 축.',
+  },
+};
+
+/** 자아 특징 탭 「속마음 읽기」 마지막 줄 — 겉·속 점수·차이%와 상담 제시 */
+export function describeInnerMindReadingClosingLine(row: InnerMindAnalysisRow): string {
+  const gapLabel = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
+  const scorePart = `겉(${row.egoShort}) ${row.egoScore}점 · 속(${row.okShort}) ${row.okScore}점`;
+  let diffPart: string;
+  if (row.band === 'aligned') {
+    diffPart = `이번 검사 ${scorePart}으로 차이 ${gapLabel}, ${row.bandLabel}입니다`;
+  } else if (row.okMinusEgo > 0) {
+    diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}로 속마음이 겉마음보다 큽니다(${row.bandLabel})`;
+  } else if (row.okMinusEgo < 0) {
+    diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}로 겉마음이 속마음보다 큽니다(${row.bandLabel})`;
+  } else {
+    diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}입니다(${row.bandLabel})`;
+  }
+  const watch = row.watchSignals[0] ?? row.summary;
+  const counsel = row.counselPoints[0] ?? row.caution;
+  return `${diffPart}. ${watch} 상담에서는 ${counsel}`;
+}
+
+export type InnerMindReadingOverviewBlock = {
+  title: string;
+  lines: string[];
+};
+
+/** CP·NP·FC·AC 자아 탭 — 요약 목록 4번 블록 */
+export function buildInnerMindReadingOverviewBlock(
+  report: EgoOkReport,
+  scaleId: EgoScaleId,
+): InnerMindReadingOverviewBlock | null {
+  if (scaleId === 'A') return null;
+  const pairs = buildInnerMindPairs(report.egogram, report.okgram);
+  const row = buildInnerMindAnalysisRows(pairs).find((r) => r.egoId === scaleId);
+  if (!row) return null;
+  const traits = INNER_MIND_READING_TRAITS[scaleId];
+  return {
+    title: '속마음 읽기',
+    lines: [traits.outer, traits.inner, describeInnerMindReadingClosingLine(row)],
+  };
 }

@@ -18,6 +18,7 @@ import {
   LinkageImpactRichText,
 } from '@/components/tests/egoOk/egoOkLinkageImpactLead';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
+import { buildInnerMindReadingOverviewBlock } from '@/lib/egoOkInnerMind';
 import {
   buildEgoScaleOverviewContent,
   linkageCounselOrderMarker,
@@ -876,6 +877,15 @@ export function EgoOkScalePoster({
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
   const overview = buildEgoScaleOverviewContent(scaleId, scale, entry, peers);
+  const displayBlocks = useMemo(() => {
+    const blocks = [...overview.blocks];
+    const innerMind = buildInnerMindReadingOverviewBlock(report, scaleId);
+    if (!innerMind) return blocks;
+    const linkIdx = blocks.findIndex((b) => b.title.includes('연계'));
+    const insertAt = linkIdx >= 0 ? linkIdx : blocks.length;
+    blocks.splice(insertAt, 0, { title: innerMind.title, lines: innerMind.lines });
+    return blocks;
+  }, [overview.blocks, report, scaleId]);
   const titleText = compact ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
   return (
@@ -891,9 +901,9 @@ export function EgoOkScalePoster({
             {scaleId} ({EGO_ENERGY_DISPLAY_NAMES[scaleId]}) 요약
           </p>
           <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-            {overview.blocks.map((block, blockIndex) => (
+            {displayBlocks.map((block, blockIndex) => (
               <li
-                key={block.title}
+                key={`${block.title}-${blockIndex}`}
                 className={`flex items-start first:border-t-0 ${rowPad}`}
               >
                 <EgoOkScaleOrdinalBadge n={blockIndex + 1} compact={compact} />
