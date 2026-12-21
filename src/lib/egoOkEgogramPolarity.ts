@@ -383,6 +383,18 @@ export function buildEgogramPolarityOverviewSummary(egogram: EgoOkScaleScore[]):
   );
 }
 
+/** 부정성 탭 메트릭 줄 — 해석 기준 표의 구간·짧은 라벨 */
+export function egogramPolarityBandChipCopy(band: EgogramNegativeBand): {
+  label: string;
+  range: string;
+} {
+  const rule = EGOGRAM_POLARITY_INTERPRETATION_RULES.find((r) => r.band === band);
+  return {
+    label: rule?.label ?? band,
+    range: rule?.negativePctRange ?? '',
+  };
+}
+
 export function negativeBandTone(band: EgogramNegativeBand): string {
   switch (band) {
     case 'within40':

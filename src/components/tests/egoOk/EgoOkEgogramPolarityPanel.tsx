@@ -177,7 +177,6 @@ function EgoPolarityAnalysisRow({
         <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
           {row.id}
           <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
-          <span className={`ml-2 text-xs font-semibold ${negativeBandTone(row.band)}`}>{row.bandLabel}</span>
         </p>
         <PolarityShareMetricChips
           compact={compact}
@@ -185,6 +184,7 @@ function EgoPolarityAnalysisRow({
           negativePct={row.negativePct}
           positiveRaw={scale.positiveRaw}
           negativeRaw={scale.negativeRaw}
+          negativeBand={row.band}
         />
 
         <div

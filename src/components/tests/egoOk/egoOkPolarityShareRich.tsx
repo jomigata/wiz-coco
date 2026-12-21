@@ -1,4 +1,9 @@
 import type { ReactNode } from 'react';
+import {
+  egogramPolarityBandChipCopy,
+  negativeBandTone,
+  type EgogramNegativeBand,
+} from '@/lib/egoOkEgogramPolarity';
 
 const POLE_PCT_COLOR = {
   긍정: '#5ec8e8',
@@ -56,16 +61,20 @@ export function PolarityShareMetricChips({
   negativePct,
   positiveRaw,
   negativeRaw,
+  negativeBand,
   compact = false,
 }: {
   positivePct: number;
   negativePct: number;
   positiveRaw: number;
   negativeRaw: number;
+  negativeBand: EgogramNegativeBand;
   compact?: boolean;
 }) {
   const diff = positivePct - negativePct;
   const diffLabel = `${diff > 0 ? '+' : ''}${diff}%`;
+  const bandCopy = egogramPolarityBandChipCopy(negativeBand);
+  const bandTextTone = negativeBandTone(negativeBand).split(' ')[0] ?? 'text-slate-200';
   const pad = compact ? 'px-2 py-0.5' : 'px-2.5 py-1';
   const pctSize = compact ? 'text-base' : 'text-lg';
 
@@ -98,10 +107,19 @@ export function PolarityShareMetricChips({
         />
       </span>
       <span
-        className={`inline-flex items-baseline gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 text-xs ring-1 ring-white/10 ${pad}`}
+        className={`inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0 rounded-md bg-white/[0.06] ring-1 ring-white/10 ${pad}`}
       >
-        <span className="text-slate-400">차이</span>
+        <span className="text-xs text-slate-400">차이</span>
         <span className="text-sm font-bold tabular-nums text-amber-200">{diffLabel}</span>
+        <span className="text-slate-600" aria-hidden>
+          ·
+        </span>
+        <span className={`text-sm font-semibold ${bandTextTone}`}>{bandCopy.label}</span>
+        {bandCopy.range ? (
+          <span className="text-[11px] font-medium tabular-nums text-slate-500">
+            (부정 {bandCopy.range})
+          </span>
+        ) : null}
       </span>
     </div>
   );
