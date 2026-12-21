@@ -113,6 +113,13 @@ export function formatInnerMindGapPct(okMinusEgo: number, gapPct: number): strin
   return `-${gapPct}%`;
 }
 
+/** 겉·속 척도 합(10~50) — 속(오케이) − 겉(이고) 실제 점수 차 */
+export function formatInnerMindGapPoints(okMinusEgo: number): string {
+  if (okMinusEgo === 0) return '0점';
+  if (okMinusEgo > 0) return `+${okMinusEgo}점`;
+  return `${okMinusEgo}점`;
+}
+
 /** UI용 — 부호와 숫자 분리 (+ 속↑, − 겉↑) */
 export function splitInnerMindGapPct(
   okMinusEgo: number,

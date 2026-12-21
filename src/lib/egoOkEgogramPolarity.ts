@@ -401,6 +401,14 @@ export function egogramPolarityBandStarCount(band: EgogramNegativeBand): number 
   return idx >= 0 ? idx + 1 : 1;
 }
 
+/** 긍·부 5문항 합(각 5~25) — 긍정 − 부정 점수 차 */
+export function formatEgogramPolarityRawDiff(positiveRaw: number, negativeRaw: number): string {
+  const diff = positiveRaw - negativeRaw;
+  if (diff === 0) return '0점';
+  if (diff > 0) return `+${diff}점`;
+  return `${diff}점`;
+}
+
 export function negativeBandTone(band: EgogramNegativeBand): string {
   switch (band) {
     case 'within40':

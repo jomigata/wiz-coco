@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
 import {
   egogramPolarityBandChipCopy,
+  formatEgogramPolarityRawDiff,
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import {
-  formatInnerMindGapPct,
+  formatInnerMindGapPoints,
   innerMindBandTone,
   innerMindCounselEnergySideLabel,
   innerMindCounselRelativeSizePhrase,
@@ -79,8 +80,7 @@ function CounselMetricBulletRow({
 }
 
 function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarityRow }) {
-  const diff = polarityRow.positivePct - polarityRow.negativePct;
-  const diffLabel = `${diff > 0 ? '+' : ''}${diff}%`;
+  const diffLabel = formatEgogramPolarityRawDiff(polarityRow.positiveRaw, polarityRow.negativeRaw);
   const band = egogramPolarityBandChipCopy(polarityRow.band).label;
   const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
 
@@ -95,7 +95,7 @@ function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarity
 }
 
 function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
-  const gapSigned = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
+  const gapSigned = formatInnerMindGapPoints(row.okMinusEgo);
   const bandTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
   const energy = innerMindCounselEnergySideLabel(row.okMinusEgo);
 
