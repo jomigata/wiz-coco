@@ -22,24 +22,30 @@ const CHEVRON_PATH: Record<Side, string> = {
   right: 'M9 7 L15 12 L9 17',
 };
 
+/** 기본(대기): 불투명에 가까운 노랑 · 엣지 스크롤 중(active): 투명에 가까운 노랑 */
 const TONE_STYLES: Record<
   HintTone,
-  { bubbleIdle: string; bubbleActive: string; scrimSide: string; strokeOuter: string; strokeInner: string }
+  { bubbleIdle: string; bubbleActive: string; scrimIdle: string; scrimActive: string; strokeOuter: string; strokeInner: string }
 > = {
   'on-dark': {
-    bubbleIdle: 'border-white/20 bg-white/[0.07] backdrop-blur-[2px]',
-    bubbleActive: 'border-white/40 bg-white/[0.14] shadow-[0_0_24px_rgba(255,255,255,0.12)] backdrop-blur-sm',
-    scrimSide: 'from-white/[0.07] via-white/[0.02]',
-    strokeOuter: '#ffffff',
-    strokeInner: 'rgba(15,23,42,0.55)',
+    bubbleIdle:
+      'border-amber-400/75 bg-amber-300/[0.92] shadow-[0_0_14px_rgba(251,191,36,0.45)] backdrop-blur-[1px]',
+    bubbleActive:
+      'border-amber-300/25 bg-amber-200/[0.12] shadow-[0_0_22px_rgba(251,191,36,0.2)] backdrop-blur-0',
+    scrimIdle: 'from-amber-400/20 via-amber-300/6',
+    scrimActive: 'from-amber-300/10 via-amber-200/3',
+    strokeOuter: '#fef3c7',
+    strokeInner: '#78350f',
   },
   'on-light': {
-    bubbleIdle: 'border-slate-600/25 bg-slate-900/[0.06] backdrop-blur-[2px]',
+    bubbleIdle:
+      'border-amber-500/80 bg-amber-300/[0.94] shadow-[0_0_12px_rgba(245,158,11,0.4)] backdrop-blur-[1px]',
     bubbleActive:
-      'border-slate-700/45 bg-slate-900/[0.1] shadow-[0_0_18px_rgba(15,23,42,0.1)] backdrop-blur-sm',
-    scrimSide: 'from-slate-900/[0.08] via-slate-900/[0.02]',
-    strokeOuter: 'rgba(255,255,255,0.92)',
-    strokeInner: 'rgba(30,41,59,0.85)',
+      'border-amber-400/30 bg-amber-100/[0.14] shadow-[0_0_18px_rgba(251,191,36,0.15)] backdrop-blur-0',
+    scrimIdle: 'from-amber-400/18 via-amber-200/5',
+    scrimActive: 'from-amber-300/8 via-amber-100/2',
+    strokeOuter: '#fffbeb',
+    strokeInner: '#92400e',
   },
 };
 
@@ -158,15 +164,16 @@ function EdgeHint({
           ? 'left-3 top-1/2 -translate-y-1/2'
           : 'right-3 top-1/2 -translate-y-1/2';
 
+  const scrimTone = active ? styles.scrimActive : styles.scrimIdle;
   const gradient =
     side === 'top'
-      ? `absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${styles.scrimSide} to-transparent`
+      ? `absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
       : side === 'bottom'
-        ? `absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t ${styles.scrimSide} to-transparent`
+        ? `absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
         : side === 'left'
-          ? `absolute inset-y-0 left-0 w-24 bg-gradient-to-r ${styles.scrimSide} to-transparent`
+          ? `absolute inset-y-0 left-0 w-24 bg-gradient-to-r ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
           : side === 'right'
-            ? `absolute inset-y-0 right-0 w-24 bg-gradient-to-l ${styles.scrimSide} to-transparent`
+            ? `absolute inset-y-0 right-0 w-24 bg-gradient-to-l ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
             : '';
 
   const label =
@@ -188,7 +195,7 @@ function EdgeHint({
       <span
         className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ease-out sm:h-16 sm:w-16 ${
           active ? styles.bubbleActive : styles.bubbleIdle
-        } ${active ? 'opacity-100' : 'opacity-75'}`}
+        }`}
         title={label}
       >
         <ScrollChevron side={side} active={active} tone={tone} />
