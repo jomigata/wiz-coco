@@ -1,11 +1,18 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import type { EgoScaleId } from '@/lib/egoOkScoring';
+
+export type EgoOkAnalysisDetailTab = 'polarity' | 'inner';
 
 export type EgoOkReportTabNav = {
   selectTab: (id: string) => void;
   /** 탭 패널 스크롤 영역 — 고정 패널 안에서만 이동 (document scroll 금지) */
   scrollPanelElementToTop: (element: HTMLElement) => void;
+  /** 10·11번 탭 — 해당 자아 상세를 연 채로 이동 */
+  openAnalysisDetail: (tab: EgoOkAnalysisDetailTab, egoId: EgoScaleId) => void;
+  /** 대상 탭이 마운트될 때 1회 소비 */
+  takeAnalysisDetailFocus: (tab: EgoOkAnalysisDetailTab) => EgoScaleId | null;
 };
 
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */

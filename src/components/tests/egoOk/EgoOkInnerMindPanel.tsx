@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  scrollReportPanelElementToVisibleTop,
+  useEgoOkReportTabNav,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
@@ -413,6 +416,7 @@ export default function EgoOkInnerMindPanel({
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
+  const tabNav = useEgoOkReportTabNav();
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -431,8 +435,12 @@ export default function EgoOkInnerMindPanel({
   );
 
   useEffect(() => {
-    setOpenEgoId(analysisRows[0]?.egoId ?? null);
-  }, [analysisRows]);
+    const focusId = tabNav?.takeAnalysisDetailFocus('inner') ?? null;
+    setOpenEgoId(focusId ?? analysisRows[0]?.egoId ?? null);
+    if (focusId) {
+      requestAnimationFrame(() => scrollAnalysisTitleToTop());
+    }
+  }, [analysisRows, tabNav, scrollAnalysisTitleToTop]);
 
   return (
     <>

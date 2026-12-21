@@ -1046,16 +1046,7 @@ export function buildEgoScaleOverviewContent(
           })(),
         };
       }
-      const lines = [...b.lines];
-      if (b.title === '상담 포인트') {
-        lines.push(
-          describePolarityCounselForScaleOverview(scaleId, scale, entry.tier.stage),
-        );
-        if (options.innerMindCounselLine) {
-          lines.push(options.innerMindCounselLine);
-        }
-      }
-      return { title: b.title, lines };
+      return { title: b.title, lines: [...b.lines] };
     });
 
   return { blocks };

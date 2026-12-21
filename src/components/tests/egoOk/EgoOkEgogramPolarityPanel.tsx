@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  scrollReportPanelElementToVisibleTop,
+  useEgoOkReportTabNav,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
 import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -389,6 +392,7 @@ export default function EgoOkEgogramPolarityPanel({
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
+  const tabNav = useEgoOkReportTabNav();
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -407,8 +411,12 @@ export default function EgoOkEgogramPolarityPanel({
   );
 
   useEffect(() => {
-    setOpenEgoId(analysisRows[0]?.id ?? null);
-  }, [analysisRows]);
+    const focusId = tabNav?.takeAnalysisDetailFocus('polarity') ?? null;
+    setOpenEgoId(focusId ?? analysisRows[0]?.id ?? null);
+    if (focusId) {
+      requestAnimationFrame(() => scrollAnalysisTitleToTop());
+    }
+  }, [analysisRows, tabNav, scrollAnalysisTitleToTop]);
 
   return (
     <>

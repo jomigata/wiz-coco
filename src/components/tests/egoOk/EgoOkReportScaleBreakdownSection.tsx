@@ -18,7 +18,13 @@ import {
   LinkageImpactRichText,
 } from '@/components/tests/egoOk/egoOkLinkageImpactLead';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
-import { innerMindCounselLineForScaleReport } from '@/lib/egoOkInnerMind';
+import {
+  buildInnerMindAnalysisRows,
+  buildInnerMindPairs,
+  type InnerMindAnalysisRow,
+} from '@/lib/egoOkInnerMind';
+import { buildEgogramPolarityRows } from '@/lib/egoOkEgogramPolarity';
+import { EgoOkScaleCounselPointMetrics } from '@/components/tests/egoOk/EgoOkScaleCounselPointMetrics';
 import {
   buildEgoScaleOverviewContent,
   linkageCounselOrderMarker,
@@ -877,12 +883,18 @@ export function EgoOkScalePoster({
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
   const overview = useMemo(
-    () =>
-      buildEgoScaleOverviewContent(scaleId, scale, entry, peers, {
-        innerMindCounselLine: innerMindCounselLineForScaleReport(report, scaleId),
-      }),
-    [scaleId, scale, entry, peers, report],
+    () => buildEgoScaleOverviewContent(scaleId, scale, entry, peers),
+    [scaleId, scale, entry, peers],
   );
+  const polarityRow = useMemo(
+    () => buildEgogramPolarityRows(report.egogram).find((row) => row.id === scaleId),
+    [report.egogram, scaleId],
+  );
+  const innerMindRow = useMemo((): InnerMindAnalysisRow | null => {
+    if (scaleId === 'A') return null;
+    const pairs = buildInnerMindPairs(report.egogram, report.okgram);
+    return buildInnerMindAnalysisRows(pairs).find((row) => row.egoId === scaleId) ?? null;
+  }, [report.egogram, report.okgram, scaleId]);
   const displayBlocks = overview.blocks;
   const titleText = compact ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
@@ -919,6 +931,23 @@ export function EgoOkScalePoster({
                         items={block.linkageCounsel.items}
                         recommendedOrder={block.linkageCounsel.recommendedOrder}
                       />
+                    ) : block.title === '상담 포인트' && polarityRow ? (
+                      <>
+                        {block.lines.map((line) => (
+                          <ScaleNoteLine key={line} compact={compact}>
+                            <RichEgogramText text={line} />
+                          </ScaleNoteLine>
+                        ))}
+                        <div className={block.lines.length > 0 ? (compact ? 'mt-2' : 'mt-2.5') : undefined}>
+                          <EgoOkScaleCounselPointMetrics
+                            scaleId={scaleId}
+                            scale={scale}
+                            polarityRow={polarityRow}
+                            innerMindRow={innerMindRow}
+                            compact={compact}
+                          />
+                        </div>
+                      </>
                     ) : (
                       block.lines.map((line) => (
                         <ScaleNoteLine key={line} compact={compact}>

@@ -13,7 +13,9 @@ import EdgeScrollHintOverlay from '@/components/tests/egoOk/EdgeScrollHintOverla
 import {
   EgoOkReportTabNavContext,
   formatEgoOkSectionTitle,
+  type EgoOkAnalysisDetailTab,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
+import type { EgoScaleId } from '@/lib/egoOkScoring';
 import { useMouseEdgeAutoScroll, useScrollEdgeHints } from '@/lib/useMouseEdgeAutoScroll';
 
 export type CounselorReportTab = {
@@ -99,12 +101,31 @@ export default function EgoOkCounselorReportTabShell({
     scroller.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
   }, []);
 
+  const analysisDetailFocusRef = useRef<{ tab: EgoOkAnalysisDetailTab; egoId: EgoScaleId } | null>(null);
+
+  const openAnalysisDetail = useCallback(
+    (tab: EgoOkAnalysisDetailTab, egoId: EgoScaleId) => {
+      analysisDetailFocusRef.current = { tab, egoId };
+      selectTab(tab);
+    },
+    [selectTab],
+  );
+
+  const takeAnalysisDetailFocus = useCallback((tab: EgoOkAnalysisDetailTab) => {
+    const pending = analysisDetailFocusRef.current;
+    if (!pending || pending.tab !== tab) return null;
+    analysisDetailFocusRef.current = null;
+    return pending.egoId;
+  }, []);
+
   const tabNav = useMemo(
     () => ({
       selectTab,
       scrollPanelElementToTop,
+      openAnalysisDetail,
+      takeAnalysisDetailFocus,
     }),
-    [selectTab, scrollPanelElementToTop],
+    [selectTab, scrollPanelElementToTop, openAnalysisDetail, takeAnalysisDetailFocus],
   );
 
   if (!tabs.length) return null;
