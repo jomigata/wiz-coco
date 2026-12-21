@@ -107,15 +107,6 @@ export const INNER_MIND_SIGN_LEGEND: readonly {
 /**
  * 차이% 표기 — 속(오케이)이 크면 +, 겉(이고)이 크면 − (숫자는 크기만)
  */
-/** 10·11탭·상담 포인트 — 겉·속 점수에서 차이 % 재계산 */
-export function innerMindGapPctForCounsel(
-  egoScore: number,
-  okScore: number,
-  okMinusEgo: number,
-): number {
-  return innerMindGapPercent(egoScore, okScore, Math.abs(okMinusEgo));
-}
-
 export function formatInnerMindGapPct(okMinusEgo: number, gapPct: number): string {
   if (gapPct === 0 || okMinusEgo === 0) return `${gapPct}%`;
   if (okMinusEgo > 0) return `+${gapPct}%`;
