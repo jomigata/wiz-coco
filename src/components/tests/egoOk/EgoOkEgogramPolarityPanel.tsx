@@ -199,6 +199,51 @@ function PolarityAccentBody({
   );
 }
 
+const POLARITY_DETAIL_COLUMN_W = 'w-[4.75rem] sm:w-[5.25rem]';
+
+function PolarityDetailRevealColumn({
+  band,
+  compact,
+  open,
+  onTogglePin,
+  onHoverChange,
+}: {
+  band: EgogramNegativeBand;
+  compact?: boolean;
+  open: boolean;
+  onTogglePin: () => void;
+  onHoverChange: (hovered: boolean) => void;
+}) {
+  const labelSize = compact ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-[11px]';
+
+  return (
+    <button
+      type="button"
+      className={`${POLARITY_DETAIL_COLUMN_W} flex shrink-0 cursor-pointer flex-col items-center justify-start gap-0.5 rounded-lg border border-transparent px-1 py-1 text-center outline-none transition-colors hover:border-white/15 hover:bg-white/[0.04] focus-visible:border-sky-400/40 focus-visible:ring-2 focus-visible:ring-sky-400/35 ${
+        open ? 'border-white/15 bg-white/[0.06]' : ''
+      }`}
+      aria-expanded={open}
+      aria-label="상세보기 — 긍정·부정·상담 포인트"
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+      onClick={onTogglePin}
+    >
+      <span className={`${labelSize} font-medium leading-tight text-slate-400 [word-break:keep-all]`}>
+        상세보기
+        <span
+          className={`ml-0.5 inline-block text-slate-500 transition-transform duration-200 ${
+            open ? 'rotate-180' : ''
+          }`}
+          aria-hidden
+        >
+          ▼
+        </span>
+      </span>
+      <PolarityBandStarRating band={band} compact={compact} />
+    </button>
+  );
+}
+
 function PolarityBandStarRating({
   band,
   compact = false,
@@ -213,7 +258,7 @@ function PolarityBandStarRating({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-px ${starSize} leading-none`}
+      className={`inline-flex items-center justify-center gap-px ${starSize} leading-none`}
       title={label}
       aria-label={`해석 구간 ${label}, 별 ${filled}개`}
     >
@@ -300,48 +345,24 @@ function EgoPolarityAnalysisRow({
     <li
       className={`flex items-start border-t border-white/10 first:border-t-0 ${rowPad} ${
         priority ? 'bg-rose-950/15' : needsCare ? 'bg-white/[0.03]' : ''
-      } ${detailOpen ? 'bg-white/[0.04]' : ''}`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      }`}
     >
       <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} compact={compact} />
       <div className={`min-w-0 flex-1 ${bodyLead}`}>
-        <button
-          type="button"
-          className="w-full cursor-pointer rounded-lg text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/50"
-          aria-expanded={detailOpen}
-          onClick={() => setPinned((prev) => !prev)}
-        >
-          <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
-            {row.id}
-            <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
-            <span
-              className={`ml-2 inline-block text-slate-500 transition-transform duration-200 ${
-                detailOpen ? 'rotate-180' : ''
-              } ${compact ? 'text-[10px]' : 'text-xs'}`}
-              aria-hidden
-            >
-              ▼
-            </span>
-          </p>
-          <div
-            className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 ${
-              compact ? 'mt-1.5' : 'mt-2'
-            }`}
-          >
-            <div className="min-w-0 flex-1 [&>div]:mt-0">
-              <PolarityShareMetricChips
-                compact={compact}
-                positivePct={row.positivePct}
-                negativePct={row.negativePct}
-                positiveRaw={scale.positiveRaw}
-                negativeRaw={scale.negativeRaw}
-                negativeBand={row.band}
-              />
-            </div>
-            <PolarityBandStarRating band={row.band} compact={compact} />
-          </div>
-        </button>
+        <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
+          {row.id}
+          <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
+        </p>
+        <div className={compact ? 'mt-1.5 [&>div]:mt-0' : 'mt-2 [&>div]:mt-0'}>
+          <PolarityShareMetricChips
+            compact={compact}
+            positivePct={row.positivePct}
+            negativePct={row.negativePct}
+            positiveRaw={scale.positiveRaw}
+            negativeRaw={scale.negativeRaw}
+            negativeBand={row.band}
+          />
+        </div>
 
         {detailOpen ? (
           <div
@@ -353,6 +374,13 @@ function EgoPolarityAnalysisRow({
           </div>
         ) : null}
       </div>
+      <PolarityDetailRevealColumn
+        band={row.band}
+        compact={compact}
+        open={detailOpen}
+        onTogglePin={() => setPinned((prev) => !prev)}
+        onHoverChange={setHovered}
+      />
     </li>
   );
 }
