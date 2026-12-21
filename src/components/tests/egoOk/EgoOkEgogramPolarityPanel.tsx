@@ -53,7 +53,7 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
 };
 
 const POLARITY_ANALYSIS_LIST_HINT =
-  'CP·NP·A·FC·AC 다섯 자아를 부정 % 높은 순으로 나열합니다(같으면 CP→NP→A→FC→AC). 번호는 상담 우선순위입니다.';
+  '부정 %가 높은 자아가 위부터 나옵니다. ①번일수록 먼저 상담하면 좋습니다.';
 
 function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
   return (

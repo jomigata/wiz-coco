@@ -42,7 +42,7 @@ const HERO_CARD_TITLE: Record<string, string> = {
 };
 
 const INNER_MIND_ANALYSIS_LIST_HINT =
-  'CP·NP·FC·AC 네 쌍(겉 에고그램↔속 오케이그램)을 겉·속 차이 % 큰 순으로 나열합니다(같으면 CP→NP→FC→AC). A는 쌍이 없어 제외 · 번호는 우선순위입니다.';
+  '겉과 속의 차이가 큰 자아가 위부터 나옵니다. ①번일수록 먼저 상담하면 좋습니다. (A 자아는 비교 없음)';
 
 function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
   return (
