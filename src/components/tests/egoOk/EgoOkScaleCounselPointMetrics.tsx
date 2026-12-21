@@ -3,10 +3,8 @@
 import type { ReactNode } from 'react';
 import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
 import {
-  classifyEgogramNegativePct,
   egogramPolarityBandChipCopy,
-  egogramPolaritySharePercents,
-  formatEgogramPolaritySignedDiffLabel,
+  formatNegativePctGapFromRecommended,
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
@@ -15,7 +13,6 @@ import {
   innerMindBandTone,
   innerMindCounselEnergySideLabel,
   innerMindCounselRelativeSizePhrase,
-  innerMindGapPctForCounsel,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -82,29 +79,28 @@ function CounselMetricBulletRow({
   );
 }
 
-function PolarityCounselSentence({ scale }: { scale: EgoOkScaleScore }) {
-  const { posPct, negPct } = egogramPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
-  const diffLabel = formatEgogramPolaritySignedDiffLabel(posPct, negPct);
-  const band = classifyEgogramNegativePct(negPct);
-  const bandLabel = egogramPolarityBandChipCopy(band).label;
-  const bandTone = negativeBandTone(band).split(' ')[0] ?? 'text-slate-200';
+function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarityRow }) {
+  const gapLabel = formatNegativePctGapFromRecommended(polarityRow.negativePct);
+  const band = egogramPolarityBandChipCopy(polarityRow.band).label;
+  const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
 
   return (
     <>
-      부정 <span className="font-bold tabular-nums text-rose-300">{negPct}%</span>로 긍정과의 차이가{' '}
-      <span className="font-bold tabular-nums text-amber-200">{diffLabel}</span>로{' '}
-      <span className={`font-semibold ${bandTone}`}>{bandLabel}</span> 수준이다.
+      부정{' '}
+      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>이며, 권장
+      구간(40% 이하) 대비{' '}
+      <span className="font-bold tabular-nums text-amber-200">{gapLabel}</span>로{' '}
+      <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
     </>
   );
 }
 
 function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
-  const gapPct = innerMindGapPctForCounsel(row.egoScore, row.okScore, row.okMinusEgo);
-  const gapSigned = formatInnerMindGapPct(row.okMinusEgo, gapPct);
+  const gapSigned = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
   const bandTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
   const energy = innerMindCounselEnergySideLabel(row.okMinusEgo);
 
-  if (row.okMinusEgo === 0 || gapPct === 0) {
+  if (row.okMinusEgo === 0 || row.gapPct === 0) {
     return (
       <>
         겉과 속의 차이가{' '}
@@ -128,7 +124,7 @@ function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
 
 export function EgoOkScaleCounselPointMetrics({
   scaleId,
-  scale,
+  scale: _scale,
   polarityRow,
   innerMindRow,
   compact = false,
@@ -150,7 +146,7 @@ export function EgoOkScaleCounselPointMetrics({
         detailLinkLabel="(부정성)"
         detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       >
-        <PolarityCounselSentence scale={scale} />
+        <PolarityCounselSentence polarityRow={polarityRow} />
       </CounselMetricBulletRow>
       {innerMindRow ? (
         <CounselMetricBulletRow

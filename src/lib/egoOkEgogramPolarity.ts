@@ -84,6 +84,16 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   },
 ];
 
+/** 권장 부정 비율 상한(이하) — 해석 기준·상담 포인트와 동일 */
+export const EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT = 40;
+
+/** 실제 부정% − 권장 상한 — 상담 포인트 차이 표기 */
+export function formatNegativePctGapFromRecommended(negativePct: number): string {
+  const gap = negativePct - EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT;
+  if (gap === 0) return '±0%';
+  return `${gap > 0 ? '+' : ''}${gap}%`;
+}
+
 export function classifyEgogramNegativePct(negativePct: number): EgogramNegativeBand {
   if (negativePct <= 40) return 'within40';
   if (negativePct <= 45) return '41-45';
@@ -246,31 +256,11 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
   },
 };
 
-/** 긍·부 % — 긍정 반올림 후 부정 = 100−긍정 (합 100%, 10·11탭·상담 포인트 공통) */
-export function egogramPolaritySharePercents(positiveRaw: number, negativeRaw: number): {
-  posPct: number;
-  negPct: number;
-} {
-  const total = positiveRaw + negativeRaw;
-  if (total <= 0) return { posPct: 50, negPct: 50 };
-  const posPct = Math.round((positiveRaw / total) * 100);
-  return { posPct, negPct: 100 - posPct };
-}
-
-/** 긍정−부정 실제 차이 % (부호 포함 라벨) */
-export function formatEgogramPolaritySignedDiffLabel(posPct: number, negPct: number): string {
-  const diff = posPct - negPct;
-  if (diff === 0) return '0%';
-  return `${diff > 0 ? '+' : ''}${diff}%`;
-}
-
 export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPolarityRow[] {
   return egogram.map((s) => {
     const total = s.positiveRaw + s.negativeRaw;
-    const { posPct: positivePct, negPct: negativePct } = egogramPolaritySharePercents(
-      s.positiveRaw,
-      s.negativeRaw,
-    );
+    const positivePct = total > 0 ? Math.round((s.positiveRaw / total) * 100) : 0;
+    const negativePct = total > 0 ? Math.round((s.negativeRaw / total) * 100) : 0;
     const band = classifyEgogramNegativePct(negativePct);
     const copy = SCALE_COPY[s.id];
     const strengths = copy.strengths;
