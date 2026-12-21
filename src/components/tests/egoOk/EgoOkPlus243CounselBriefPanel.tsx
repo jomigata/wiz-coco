@@ -319,11 +319,37 @@ function counselTopicHeadline(title: string): string {
   );
 }
 
+function CounselTopicOrdinalLegend({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={`flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1 font-semibold text-slate-400 ${
+        compact ? 'text-[10px]' : 'text-[11px]'
+      }`}
+      aria-label="주제 번호 배경색 안내"
+    >
+      <span className="inline-flex items-center gap-1">
+        <span
+          className="h-3 w-3 shrink-0 rounded-sm bg-rose-500/20 ring-1 ring-rose-400/35"
+          aria-hidden
+        />
+        주의
+      </span>
+      <span className="inline-flex items-center gap-1">
+        <span
+          className="h-3 w-3 shrink-0 rounded-sm bg-white/10 ring-1 ring-white/15"
+          aria-hidden
+        />
+        일반
+      </span>
+    </div>
+  );
+}
+
 function CounselPointSectionToggle({ allExpanded }: { allExpanded: boolean }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200">
+    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-blue-800/55 bg-blue-950/50 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-blue-100">
       상담포인트
-      <span className="text-[10px] leading-none text-indigo-300/90" aria-hidden>
+      <span className="text-[10px] leading-none text-blue-300" aria-hidden>
         {allExpanded ? '▲' : '▼'}
       </span>
     </span>
@@ -496,7 +522,12 @@ export default function EgoOkPlus243CounselBriefPanel({
         compact={compact}
         tone="sky"
         className={compact ? '!p-2.5' : undefined}
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>}
+        title={
+          <div className="flex flex-wrap items-center justify-between gap-2 gap-y-1">
+            <span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>
+            <CounselTopicOrdinalLegend compact={compact} />
+          </div>
+        }
       >
         <div
           className={`flex items-start justify-between gap-3 ${compact ? 'mb-2' : 'mb-3'}`}
@@ -507,7 +538,7 @@ export default function EgoOkPlus243CounselBriefPanel({
           {hasAnyCounselTopic ? (
             <button
               type="button"
-              className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+              className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
               aria-expanded={allCounselExpanded}
               aria-label={allCounselExpanded ? '모든 상담 포인트 닫기' : '모든 상담 포인트 열기'}
               onClick={toggleAllCounselExpanded}
