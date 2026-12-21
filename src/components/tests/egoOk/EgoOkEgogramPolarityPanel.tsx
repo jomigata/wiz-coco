@@ -308,69 +308,67 @@ function EgoPolarityAnalysisRow({
   index,
   scale,
   detailOpen,
-  onSelect,
+  onTitleActivate,
   compact = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
   scale: EgoOkScaleScore;
   detailOpen: boolean;
-  onSelect: () => void;
+  onTitleActivate: () => void;
   compact?: boolean;
 }) {
-  const needsCare = row.band !== 'within40';
-  const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const cardShell = detailOpen
-    ? 'border-white/12 bg-gradient-to-br from-white/[0.06] to-white/[0.02] ring-1 ring-white/10'
-    : priority
-      ? 'border-rose-400/15 bg-gradient-to-br from-rose-950/20 to-transparent hover:border-rose-400/22'
-      : needsCare
-        ? 'border-white/8 bg-white/[0.025] hover:border-white/12 hover:bg-white/[0.04]'
-        : 'border-white/6 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.035]';
+    ? 'border-white/[0.14] bg-gradient-to-br from-white/[0.06] to-white/[0.02] ring-1 ring-white/[0.08]'
+    : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.09] hover:bg-white/[0.035]';
 
   return (
     <li id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)} className="list-none">
       <article
         className={`group rounded-xl border transition-[border-color,background,box-shadow] duration-200 ${cardShell}`}
       >
-        <button
-          type="button"
-          className={`flex w-full cursor-pointer items-start gap-2.5 text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
-            compact ? 'gap-2 px-2.5 py-2' : 'gap-3 px-3 py-2.5 sm:px-3.5'
-          }`}
-          aria-expanded={detailOpen}
-          onClick={onSelect}
-        >
+        <div className={`flex items-stretch gap-2.5 ${compact ? 'px-2.5 py-2' : 'gap-3 px-3 py-2.5 sm:px-3.5'}`}>
           <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-          <div className={`flex min-w-0 flex-1 flex-col ${compact ? 'gap-2' : 'gap-2.5'}`}>
-            <div className="flex w-full items-start justify-between gap-2">
-              <p
-                className={`min-w-0 font-semibold tracking-tight text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-              >
-                <span className="text-slate-50">{row.id}</span>
-                <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
-              </p>
-              <PolarityRowDetailAffordance open={detailOpen} compact={compact} />
-            </div>
-            <PolarityEgoAnalysisMetricStrip
-              compact={compact}
-              negativePct={row.negativePct}
-              negativeBand={row.band}
-              verdictSlot={<PolarityBandStarRating band={row.band} compact={compact} />}
-            />
-          </div>
-        </button>
+          <div className={`min-w-0 flex-1 ${bodyLead}`}>
+            <button
+              type="button"
+              className={`block w-full cursor-pointer rounded-lg px-1 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.04] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
+                compact ? 'py-1.5' : 'py-2'
+              }`}
+              aria-expanded={detailOpen}
+              onClick={onTitleActivate}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p
+                  className={`min-w-0 font-semibold tracking-tight text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+                >
+                  <span className="text-slate-50">{row.id}</span>
+                  <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
+                </p>
+                <PolarityRowDetailAffordance open={detailOpen} compact={compact} />
+              </div>
+              <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
+                <PolarityEgoAnalysisMetricStrip
+                  compact={compact}
+                  negativePct={row.negativePct}
+                  negativeBand={row.band}
+                  verdictSlot={<PolarityBandStarRating band={row.band} compact={compact} />}
+                />
+              </div>
+            </button>
 
-        {detailOpen ? (
-          <div
-            className={`border-t border-white/8 bg-black/20 ${bodyLead} ${
-              compact ? 'px-2.5 pb-2.5 pt-2.5' : 'px-3 pb-3 pt-3 sm:px-3.5'
-            }`}
-          >
-            <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
+            {detailOpen ? (
+              <div
+                className={`border-t border-white/8 bg-black/20 ${
+                  compact ? 'mt-2 px-2 pb-2.5 pt-2.5' : 'mt-2.5 px-2.5 pb-3 pt-3 sm:px-3'
+                }`}
+              >
+                <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
+              </div>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </article>
     </li>
   );
@@ -418,6 +416,14 @@ export default function EgoOkEgogramPolarityPanel({
   const toggleEgoDetail = useCallback((id: EgoScaleId) => {
     setOpenEgoId((prev) => (prev === id ? null : id));
   }, []);
+
+  const activateEgoFromTitle = useCallback(
+    (id: EgoScaleId) => {
+      toggleEgoDetail(id);
+      scrollAnalysisTitleToTop();
+    },
+    [scrollAnalysisTitleToTop, toggleEgoDetail],
+  );
 
   useLayoutEffect(() => {
     const focus = tabNav?.analysisDetailFocus;
@@ -500,7 +506,7 @@ export default function EgoOkEgogramPolarityPanel({
                     index={index}
                     scale={scaleById[row.id]!}
                     detailOpen={openEgoId === row.id}
-                    onSelect={() => toggleEgoDetail(row.id as EgoScaleId)}
+                    onTitleActivate={() => activateEgoFromTitle(row.id as EgoScaleId)}
                     compact={compactTab}
                   />
                 ))}
