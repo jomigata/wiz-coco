@@ -18,7 +18,7 @@ import {
   LinkageImpactRichText,
 } from '@/components/tests/egoOk/egoOkLinkageImpactLead';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
-import { buildInnerMindReadingOverviewBlock } from '@/lib/egoOkInnerMind';
+import { innerMindCounselLineForScaleReport } from '@/lib/egoOkInnerMind';
 import {
   buildEgoScaleOverviewContent,
   linkageCounselOrderMarker,
@@ -876,16 +876,14 @@ export function EgoOkScalePoster({
     id,
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
-  const overview = buildEgoScaleOverviewContent(scaleId, scale, entry, peers);
-  const displayBlocks = useMemo(() => {
-    const blocks = [...overview.blocks];
-    const innerMind = buildInnerMindReadingOverviewBlock(report, scaleId);
-    if (!innerMind) return blocks;
-    const linkIdx = blocks.findIndex((b) => b.title.includes('연계'));
-    const insertAt = linkIdx >= 0 ? linkIdx : blocks.length;
-    blocks.splice(insertAt, 0, { title: innerMind.title, lines: innerMind.lines });
-    return blocks;
-  }, [overview.blocks, report, scaleId]);
+  const overview = useMemo(
+    () =>
+      buildEgoScaleOverviewContent(scaleId, scale, entry, peers, {
+        innerMindCounselLine: innerMindCounselLineForScaleReport(report, scaleId),
+      }),
+    [scaleId, scale, entry, peers, report],
+  );
+  const displayBlocks = overview.blocks;
   const titleText = compact ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
   return (

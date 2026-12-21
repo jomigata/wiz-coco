@@ -501,23 +501,32 @@ export function describeInnerMindReadingClosingLine(row: InnerMindAnalysisRow): 
   return `${diffPart}. ${watch} 상담에서는 ${counsel}`;
 }
 
-export type InnerMindReadingOverviewBlock = {
-  title: string;
-  lines: string[];
-};
+/** 속마음 탭 · 쌍별 「속마음 읽기」 본문(겉·속 특성 + 이번 검사) */
+export function buildInnerMindReadingLines(
+  scaleId: Exclude<EgoScaleId, 'A'>,
+  row: InnerMindAnalysisRow,
+): string[] {
+  const traits = INNER_MIND_READING_TRAITS[scaleId];
+  return [traits.outer, traits.inner, describeInnerMindReadingClosingLine(row)];
+}
 
-/** CP·NP·FC·AC 자아 탭 — 요약 목록 4번 블록 */
-export function buildInnerMindReadingOverviewBlock(
+/** 자아 탭 「상담 포인트」 — 겉·속 불일치일 때만 한 줄 */
+export function describeInnerMindCounselForScaleOverview(
+  row: InnerMindAnalysisRow,
+): string | null {
+  if (row.band === 'aligned') return null;
+  const counsel = row.counselPoints[0] ?? row.caution;
+  return `속마음(${row.egoShort}↔${row.okShort}, ${row.bandLabel}): ${counsel}`;
+}
+
+export function innerMindCounselLineForScaleReport(
   report: EgoOkReport,
   scaleId: EgoScaleId,
-): InnerMindReadingOverviewBlock | null {
+): string | null {
   if (scaleId === 'A') return null;
   const pairs = buildInnerMindPairs(report.egogram, report.okgram);
   const row = buildInnerMindAnalysisRows(pairs).find((r) => r.egoId === scaleId);
   if (!row) return null;
-  const traits = INNER_MIND_READING_TRAITS[scaleId];
-  return {
-    title: '속마음 읽기',
-    lines: [traits.outer, traits.inner, describeInnerMindReadingClosingLine(row)],
-  };
+  return describeInnerMindCounselForScaleOverview(row);
 }
+

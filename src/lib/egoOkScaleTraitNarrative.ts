@@ -171,7 +171,46 @@ export function scaleDisplayMiddle(scaleId: EgoScaleId): string {
 
 type EgoScaleOverviewStaticBlock = { title: string; lines: readonly string[] };
 
-/** 상담사 관심 축 — 척도별 고정 달락(3~4개) */
+/** 부정성 탭 자아별 카드 — 예전 자아 탭 「긍·부 읽기」 본문 */
+export const EGO_POLARITY_READING_TRAITS: Record<
+  EgoScaleId,
+  { positive: string; negative: string }
+> = {
+  CP: {
+    positive: 'CP(긍정): 목표·책임·원칙·규범·완결성. 건설적 자기관리·신뢰·시민의식.',
+    negative: 'CP(부정): 비판·통제·경직·방어·분노. 권위·간섭·수용 거부·좌절 시 폭발.',
+  },
+  NP: {
+    positive: 'NP(긍정): 배려·도움·온화·헌신. 관계를 따뜻하게 유지하려는 면.',
+    negative:
+      'NP(부정): 방임·냉정·인정 부족. 감정 거리두기·돌봄 회피. 예: 상대 감정에 「그건 네 문제」로 거리를 두는 말.',
+  },
+  A: {
+    positive: 'A(긍정): 경청·합리·결단·계획. 사실 기반 문제 해결.',
+    negative:
+      'A(부정): 일관성 부족·즉흥·주관. 그때그때 반응·신뢰 저하. 예: 근거 없이 「그냥 느낌이 그래서」로 결론을 바꾸는 경우.',
+  },
+  FC: {
+    positive: 'FC(긍정): 개방·창조·적극·직감. 활력·유머·창의.',
+    negative:
+      'FC(부정): 억압·폐쇄·무책임 충동. 스트레스 누적·반동 행동. 예: 평소 참다가 술·충동 구매·갑작스런 화로 새는 경우.',
+  },
+  AC: {
+    positive: 'AC(긍정): 협력·경청·규칙 준수. 관계 조율·팀워크.',
+    negative:
+      'AC(부정): 죄책감·자기속박·열등감·적대. 내적 압박·과민. 예: 작은 지적에도 「나는 부족하다」로 받아들이는 경우.',
+  },
+};
+
+export function egoPolarityReadingSectionTitle(scaleId: EgoScaleId): string {
+  return `${scaleId}(긍정) · ${scaleId}(부정) 읽기`;
+}
+
+function isPolarityReadingBlockTitle(scaleId: EgoScaleId, title: string): boolean {
+  return title === egoPolarityReadingSectionTitle(scaleId);
+}
+
+/** 상담사 관심 축 — 척도별 고정 달락(긍·부 읽기는 부정성 탭으로 이동) */
 const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewStaticBlock[]> = {
   CP: [
     {
@@ -183,13 +222,6 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       lines: [
         '내담자의 「규칙」이 자기에게도 적용되는지, 타인에게만 요구되는지 구분해 주십시오. 예: 본인 지각은 「바쁘니 어쩔 수 없다」고 넘기면서, 팀원 지각은 회의에서 공개 지적하는 이중 규칙.',
         '비판·통제가 관계·일상에 스며든 장면을 먼저 확인해 주십시오. 예: 회의에서 실수 지적, 가정에서 「해야 한다」 반복.',
-      ],
-    },
-    {
-      title: 'CP(긍정) · CP(부정) 읽기',
-      lines: [
-        'CP(긍정): 목표·책임·원칙·규범·완결성. 건설적 자기관리·신뢰·시민의식.',
-        'CP(부정): 비판·통제·경직·방어·분노. 권위·간섭·수용 거부·좌절 시 폭발.',
       ],
     },
     {
@@ -209,13 +241,6 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: 'NP(긍정) · NP(부정) 읽기',
-      lines: [
-        'NP(긍정): 배려·도움·온화·헌신. 관계를 따뜻하게 유지하려는 면.',
-        'NP(부정): 방임·냉정·인정 부족. 감정 거리두기·돌봄 회피. 예: 상대 감정에 「그건 네 문제」로 거리를 두는 말.',
-      ],
-    },
-    {
       title: '연계 이고그램간의 관계',
       lines: [],
     },
@@ -229,13 +254,6 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '상담 포인트',
       lines: [
         '감정·충동과 분리된 문제 해결, 판단의 일관성·신뢰를 확인해 주십시오. 예: 같은 사안을 어제와 오늘 다르게 결정하는 경우.',
-      ],
-    },
-    {
-      title: 'A(긍정) · A(부정) 읽기',
-      lines: [
-        'A(긍정): 경청·합리·결단·계획. 사실 기반 문제 해결.',
-        'A(부정): 일관성 부족·즉흥·주관. 그때그때 반응·신뢰 저하. 예: 근거 없이 「그냥 느낌이 그래서」로 결론을 바꾸는 경우.',
       ],
     },
     {
@@ -255,13 +273,6 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       ],
     },
     {
-      title: 'FC(긍정) · FC(부정) 읽기',
-      lines: [
-        'FC(긍정): 개방·창조·적극·직감. 활력·유머·창의.',
-        'FC(부정): 억압·폐쇄·무책임 충동. 스트레스 누적·반동 행동. 예: 평소 참다가 술·충동 구매·갑작스런 화로 새는 경우.',
-      ],
-    },
-    {
       title: '연계 이고그램간의 관계',
       lines: [],
     },
@@ -275,13 +286,6 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '상담 포인트',
       lines: [
         '「착한 아이」 역할, 죄책감·자기비하, 말하지 못한 욕구불만·불안을 확인해 주십시오. 예: 거절 뒤 「내가 나쁘다」며 오래 자책하는 경우.',
-      ],
-    },
-    {
-      title: 'AC(긍정) · AC(부정) 읽기',
-      lines: [
-        'AC(긍정): 협력·경청·규칙 준수. 관계 조율·팀워크.',
-        'AC(부정): 죄책감·자기속박·열등감·적대. 내적 압박·과민. 예: 작은 지적에도 「나는 부족하다」로 받아들이는 경우.',
       ],
     },
     {
@@ -947,7 +951,46 @@ export function describePolarityReadingClosingLine(
   return `${diffPart}. 상담에서는 ${counsel}`;
 }
 
+/** 부정성 탭 — 자아별 「긍·부 읽기」 3줄(특성 2 + 이번 검사) */
+export function buildPolarityReadingLines(
+  scaleId: EgoScaleId,
+  scale: EgoOkScaleScore,
+  plus243Stage?: Plus243Stage,
+): string[] {
+  const stage = plus243Stage ?? rawScoreToPlus243Tier(scale.raw).stage;
+  const traits = EGO_POLARITY_READING_TRAITS[scaleId];
+  return [
+    traits.positive,
+    traits.negative,
+    describePolarityReadingClosingLine(scaleId, scale, stage),
+  ];
+}
+
+/** 자아 탭 「상담 포인트」에 붙이는 부정·긍정 균형 한 줄 */
+export function describePolarityCounselForScaleOverview(
+  scaleId: EgoScaleId,
+  scale: EgoOkScaleScore,
+  plus243Stage: Plus243Stage,
+): string {
+  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+  const closing = describePolarityReadingClosingLine(scaleId, scale, plus243Stage);
+  const counselIdx = closing.indexOf('상담에서는 ');
+  const counselTail = counselIdx >= 0 ? closing.slice(counselIdx) : closing;
+  if (negPct >= 41) {
+    return `부정성(이번 검사): 부정 ${negPct}% — ${counselTail}`;
+  }
+  if (negPct > posPct + 8) {
+    return `긍·부 균형(이번 검사): 부정 쪽이 ${negPct - posPct}% 높음 — ${counselTail}`;
+  }
+  return `긍·부 균형(이번 검사): ${counselTail}`;
+}
+
 export type EgoScalePeerStage = { id: EgoScaleId; stage: Plus243Stage };
+
+export type EgoScaleOverviewOptions = {
+  /** 속마음 불일치 시 상담 포인트에 한 줄 추가 */
+  innerMindCounselLine?: string | null;
+};
 
 /** 이고그램 특징 탭 · 개요(특성 + 이번 검사 눈여겨볼 포인트) */
 export function buildEgoScaleOverviewContent(
@@ -955,29 +998,36 @@ export function buildEgoScaleOverviewContent(
   scale: EgoOkScaleScore,
   entry: Plus243ScaleEntry,
   peers: readonly EgoScalePeerStage[] = [],
+  options: EgoScaleOverviewOptions = {},
 ): EgoScaleOverviewContent {
-  const polarityReadingTitle = `${scaleId}(긍정) · ${scaleId}(부정) 읽기`;
-  const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId].map((b) => {
-    if (b.title.startsWith('연계 이고그램')) {
-      return {
-        title: b.title,
-        lines: [],
-        linkageCounsel: (() => {
-          const items = buildEgogramLinkageCounselItems(scaleId, entry.tier.stage, peers);
-          return {
-            selfId: scaleId,
-            items,
-            recommendedOrder: buildEgogramLinkageCounselRecommendedOrder(items),
-          };
-        })(),
-      };
-    }
-    const lines = [...b.lines];
-    if (b.title === polarityReadingTitle) {
-      lines.push(describePolarityReadingClosingLine(scaleId, scale, entry.tier.stage));
-    }
-    return { title: b.title, lines };
-  });
+  const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId]
+    .filter((b) => !isPolarityReadingBlockTitle(scaleId, b.title))
+    .map((b) => {
+      if (b.title.startsWith('연계 이고그램')) {
+        return {
+          title: b.title,
+          lines: [],
+          linkageCounsel: (() => {
+            const items = buildEgogramLinkageCounselItems(scaleId, entry.tier.stage, peers);
+            return {
+              selfId: scaleId,
+              items,
+              recommendedOrder: buildEgogramLinkageCounselRecommendedOrder(items),
+            };
+          })(),
+        };
+      }
+      const lines = [...b.lines];
+      if (b.title === '상담 포인트') {
+        lines.push(
+          describePolarityCounselForScaleOverview(scaleId, scale, entry.tier.stage),
+        );
+        if (options.innerMindCounselLine) {
+          lines.push(options.innerMindCounselLine);
+        }
+      }
+      return { title: b.title, lines };
+    });
 
   return { blocks };
 }

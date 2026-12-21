@@ -17,6 +17,7 @@ import {
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindOverviewSummary,
+  buildInnerMindReadingLines,
   formatInnerMindPeakEgoLabel,
   innerMindBandTone,
   type InnerMindGapBand,
@@ -167,6 +168,10 @@ function InnerMindAnalysisRow({
   const needsCare = row.band !== 'aligned';
   const badgeTone =
     row.band === 'urgent' ? 'priority' : row.band === 'notice' || row.band === 'mild' ? 'caution' : 'neutral';
+  const innerMindReadingLines = buildInnerMindReadingLines(
+    row.egoId as 'CP' | 'NP' | 'FC' | 'AC',
+    row,
+  );
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
@@ -251,6 +256,10 @@ function InnerMindAnalysisRow({
               <Plus243KeyText text={row.counselPoints[0]} />
             </p>
           )}
+          <div className="border-t border-white/10 pt-2.5">
+            <EgoOkReportInsightSectionLabel tone="summary">속마음 읽기</EgoOkReportInsightSectionLabel>
+            <EgoOkReportReadableLines lines={innerMindReadingLines} compact={compact} />
+          </div>
         </div>
       </div>
     </li>

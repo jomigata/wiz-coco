@@ -20,7 +20,12 @@ import {
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
+import {
+  buildPolarityReadingLines,
+  egoPolarityReadingSectionTitle,
+} from '@/lib/egoOkScaleTraitNarrative';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
+import type { EgoScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
@@ -90,16 +95,19 @@ function cautionLinesForRow(row: EgogramPolarityRow): string[] {
 function EgoPolarityAnalysisRow({
   row,
   index,
+  scale,
   compact = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
+  scale: EgoOkScaleScore;
   compact?: boolean;
 }) {
   const needsCare = row.band !== 'within40';
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
   const cautionLines = cautionLinesForRow(row);
+  const polarityReadingLines = buildPolarityReadingLines(row.id as EgoScaleId, scale);
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
 
@@ -147,6 +155,12 @@ function EgoPolarityAnalysisRow({
               <Plus243KeyText text={cautionLines[0]} />
             </p>
           )}
+          <div className="border-t border-white/10 pt-2.5">
+            <EgoOkReportInsightSectionLabel tone="summary">
+              {egoPolarityReadingSectionTitle(row.id as EgoScaleId)}
+            </EgoOkReportInsightSectionLabel>
+            <EgoOkReportReadableLines lines={polarityReadingLines} compact={compact} />
+          </div>
         </div>
       </div>
     </li>
@@ -165,6 +179,7 @@ export default function EgoOkEgogramPolarityPanel({
   egogram: EgoOkScaleScore[];
   compactTab?: boolean;
 }) {
+  const scaleById = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const rows = orderPolarityRows(buildEgogramPolarityRows(egogram));
   const overview = buildEgogramPolarityOverviewSummary(egogram);
   const alertRows = rows.filter((row) => row.band !== 'within40');
@@ -227,7 +242,13 @@ export default function EgoOkEgogramPolarityPanel({
               </p>
               <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
                 {rows.map((row, index) => (
-                  <EgoPolarityAnalysisRow key={row.id} row={row} index={index} compact={compactTab} />
+                  <EgoPolarityAnalysisRow
+                    key={row.id}
+                    row={row}
+                    index={index}
+                    scale={scaleById[row.id]!}
+                    compact={compactTab}
+                  />
                 ))}
               </ol>
             </section>
