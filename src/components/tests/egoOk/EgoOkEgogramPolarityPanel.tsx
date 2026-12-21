@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -280,14 +280,17 @@ function EgoPolarityAnalysisRow({
   row,
   index,
   scale,
+  detailOpen,
+  onSelect,
   compact = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
   scale: EgoOkScaleScore;
+  detailOpen: boolean;
+  onSelect: () => void;
   compact?: boolean;
 }) {
-  const [detailOpen, setDetailOpen] = useState(false);
   const needsCare = row.band !== 'within40';
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
@@ -306,7 +309,7 @@ function EgoPolarityAnalysisRow({
           type="button"
           className="w-full cursor-pointer rounded-lg text-left outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/50"
           aria-expanded={detailOpen}
-          onClick={() => setDetailOpen((prev) => !prev)}
+          onClick={onSelect}
         >
           <p className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}>
             {row.id}
@@ -367,11 +370,19 @@ export default function EgoOkEgogramPolarityPanel({
   compactTab?: boolean;
 }) {
   const scaleById = Object.fromEntries(egogram.map((s) => [s.id, s]));
-  const polarityRows = buildEgogramPolarityRows(egogram);
-  const chartRows = orderPolarityRowsByPattern(polarityRows);
-  const analysisRows = orderPolarityRowsByNegativePct(polarityRows);
+  const polarityRows = useMemo(() => buildEgogramPolarityRows(egogram), [egogram]);
+  const chartRows = useMemo(() => orderPolarityRowsByPattern(polarityRows), [polarityRows]);
+  const analysisRows = useMemo(
+    () => orderPolarityRowsByNegativePct(polarityRows),
+    [polarityRows],
+  );
   const overview = buildEgogramPolarityOverviewSummary(egogram);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
+  const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
+
+  useEffect(() => {
+    setOpenEgoId(analysisRows[0]?.id ?? null);
+  }, [analysisRows]);
 
   return (
     <>
@@ -422,6 +433,8 @@ export default function EgoOkEgogramPolarityPanel({
                     row={row}
                     index={index}
                     scale={scaleById[row.id]!}
+                    detailOpen={openEgoId === row.id}
+                    onSelect={() => setOpenEgoId(row.id)}
                     compact={compactTab}
                   />
                 ))}
