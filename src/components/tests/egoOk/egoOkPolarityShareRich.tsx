@@ -111,8 +111,13 @@ export function PolarityShareMetricChips({
       >
         <span className="text-xs text-slate-400">차이</span>
         <span className="text-sm font-bold tabular-nums text-amber-200">{diffLabel}</span>
-        <span className="text-xs font-semibold tracking-tight text-slate-500" aria-hidden>
-          {'->'}
+        <span
+          aria-hidden
+          className={`shrink-0 px-0.5 font-black leading-none text-amber-300 ${
+            compact ? 'text-base' : 'text-lg'
+          }`}
+        >
+          →
         </span>
         <span className={`text-sm font-semibold ${bandTextTone}`}>{bandCopy.label}</span>
       </span>
