@@ -215,9 +215,9 @@ const KTAA_THEME_DARK: KtaaChartTheme = {
   footer:
     'mx-3 mb-3 rounded-lg bg-white/5 px-3 py-2.5 text-[11px] leading-[1.6] text-slate-100 ring-1 ring-white/10 sm:px-4 sm:text-xs sm:leading-[1.65] [word-break:keep-all]',
   zone: {
-    bottom: '#3a342e',
-    middle: '#2a323d',
-    top: '#35303a',
+    bottom: '#484238',
+    middle: '#384452',
+    top: '#433e48',
   },
   zoneBoundary: 'rgba(255, 255, 255, 0.14)',
   grid: 'rgb(255 255 255 / 0.08)',
