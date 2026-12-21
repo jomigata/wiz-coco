@@ -422,11 +422,21 @@ export default function EgoOkEgogramPolarityPanel({
           className={compactTab ? 'overflow-hidden !p-2.5' : 'overflow-hidden'}
         >
           <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
-            <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
-              <p className={`${compactTab ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
-                자아별 부정성 분석
-              </p>
-              <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
+            <section>
+              <div
+                className={
+                  compactTab
+                    ? 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-2.5 py-2.5 ring-1 ring-sky-400/15'
+                    : 'rounded-xl border border-white/12 bg-gradient-to-br from-sky-500/[0.14] via-slate-900/50 to-black/25 px-3.5 py-3.5 sm:px-4 sm:py-4 ring-1 ring-sky-400/15'
+                }
+              >
+                <p className={`font-semibold text-slate-100 ${titleText}`}>자아별 부정성 분석</p>
+              </div>
+              <ol
+                className={`divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15 ${
+                  compactTab ? 'mt-2' : 'mt-3'
+                }`}
+              >
                 {analysisRows.map((row, index) => (
                   <EgoPolarityAnalysisRow
                     key={row.id}
@@ -434,7 +444,9 @@ export default function EgoOkEgogramPolarityPanel({
                     index={index}
                     scale={scaleById[row.id]!}
                     detailOpen={openEgoId === row.id}
-                    onSelect={() => setOpenEgoId(row.id)}
+                    onSelect={() =>
+                      setOpenEgoId((prev) => (prev === row.id ? null : (row.id as EgoScaleId)))
+                    }
                     compact={compactTab}
                   />
                 ))}
