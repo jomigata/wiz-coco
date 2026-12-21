@@ -25,8 +25,6 @@ import {
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   EgoOkScaleOrdinalBadge,
-  SCALE_COPY_TEXT,
-  SCALE_COPY_TEXT_COMPACT,
   ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
@@ -56,15 +54,18 @@ const POLARITY_CARD_TITLE: Record<string, string> = {
 function PolarityAnalysisSectionTitle({
   compact,
   titleRef,
-  titleClassName,
 }: {
   compact?: boolean;
   titleRef: RefObject<HTMLDivElement | null>;
-  titleClassName: string;
 }) {
-  const pad = compact ? 'px-3 py-2.5' : 'px-4 py-3 sm:px-4 sm:py-3.5';
+  const pad = compact ? 'px-3.5 py-3.5' : 'px-4 py-4 sm:px-5 sm:py-[1.15rem]';
+  const minH = compact ? 'min-h-[3.35rem]' : 'min-h-[3.75rem] sm:min-h-[4rem]';
+  const titleSize = compact
+    ? 'text-[15px] font-bold leading-snug'
+    : 'text-base font-bold leading-snug sm:text-[1.0625rem] sm:leading-normal';
+  const accentH = compact ? 'h-9' : 'h-10 sm:h-11';
   return (
-    <div ref={titleRef} className={`relative overflow-hidden rounded-2xl ${pad}`}>
+    <div ref={titleRef} className={`relative overflow-hidden rounded-2xl ${pad} ${minH}`}>
       <span
         className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-rose-400/[0.07] via-violet-500/[0.04] to-slate-900/20"
         aria-hidden
@@ -77,14 +78,14 @@ function PolarityAnalysisSectionTitle({
         className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ring-1 ring-inset ring-white/[0.05]"
         aria-hidden
       />
-      <div className="relative flex items-center gap-3">
+      <div className="relative flex h-full min-h-[inherit] items-center gap-3.5">
         <span
-          className={`shrink-0 rounded-full bg-gradient-to-b from-rose-300/75 via-violet-300/45 to-transparent ${
-            compact ? 'h-7 w-[3px]' : 'h-8 w-[3px]'
-          }`}
+          className={`${accentH} w-[3px] shrink-0 rounded-full bg-gradient-to-b from-rose-300/85 via-violet-300/50 to-transparent`}
           aria-hidden
         />
-        <h3 className={`m-0 font-semibold tracking-tight text-slate-50/95 ${titleClassName}`}>
+        <h3
+          className={`m-0 tracking-tight text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] ${titleSize}`}
+        >
           자아별 부정성 분석
         </h3>
       </div>
@@ -451,7 +452,6 @@ export default function EgoOkEgogramPolarityPanel({
     [polarityRows],
   );
   const overview = buildEgogramPolarityOverviewSummary(egogram);
-  const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
@@ -536,11 +536,7 @@ export default function EgoOkEgogramPolarityPanel({
         >
           <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
             <section>
-              <PolarityAnalysisSectionTitle
-                compact={compactTab}
-                titleRef={analysisTitleRef}
-                titleClassName={titleText}
-              />
+              <PolarityAnalysisSectionTitle compact={compactTab} titleRef={analysisTitleRef} />
               <ol className={`flex flex-col ${compactTab ? 'mt-2 gap-2' : 'mt-3 gap-2.5'}`}>
                 {analysisRows.map((row, index) => (
                   <EgoPolarityAnalysisRow
