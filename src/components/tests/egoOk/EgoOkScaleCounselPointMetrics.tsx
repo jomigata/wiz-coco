@@ -1,20 +1,24 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
-import { PolarityShareRich } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
 import {
   egogramPolarityBandChipCopy,
   negativeBandTone,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
-import {
-  INNER_MIND_GAP_PCT_NOTICE_MIN,
-  innerMindBandTone,
-  type InnerMindAnalysisRow,
-} from '@/lib/egoOkInnerMind';
+import { formatInnerMindGapPct, type InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+
+/** 상담 포인트 본문 — ScaleNoteLine과 동일 다이아몬드 */
+function CounselNoteDiamond({ compact }: { compact?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80 ${compact ? 'mt-[0.35rem]' : 'mt-[0.55rem]'}`}
+    />
+  );
+}
 
 function CounselMetricDetailLink({
   linkLabel,
@@ -54,13 +58,13 @@ function CounselMetricBulletRow({
   const body = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
-      <p className={`min-w-0 flex-1 ${body}`}>
-        <span className="text-slate-500" aria-hidden>
-          *
-        </span>{' '}
-        <span className="font-semibold text-slate-200">{label} :</span>{' '}
-        <span className="text-slate-100">{children}</span>
-      </p>
+      <div className={`flex min-w-0 flex-1 gap-1.5 text-slate-200 ${body}`}>
+        <CounselNoteDiamond compact={compact} />
+        <p className="min-w-0 flex-1">
+          <span className="font-semibold text-slate-200">{label} :</span>{' '}
+          <span className="text-slate-100">{children}</span>
+        </p>
+      </div>
       {detailHref && detailLinkLabel ? (
         <CounselMetricDetailLink compact={compact} linkLabel={detailLinkLabel} onClick={detailHref} />
       ) : null}
@@ -68,91 +72,42 @@ function CounselMetricBulletRow({
   );
 }
 
-function PolarityCounselInlineValues({
-  scale,
-  polarityRow,
-  compact,
-}: {
-  scale: EgoOkScaleScore;
-  polarityRow: EgogramPolarityRow;
-  compact?: boolean;
-}) {
+function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarityRow }) {
   const diff = polarityRow.positivePct - polarityRow.negativePct;
   const diffLabel = `${diff > 0 ? '+' : ''}${diff}%`;
-  const bandCopy = egogramPolarityBandChipCopy(polarityRow.band);
+  const band = egogramPolarityBandChipCopy(polarityRow.band).label;
   const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
-  const pctSize = compact ? 'text-sm font-bold' : 'text-base font-bold';
 
   return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-      <PolarityShareRich
-        pole="부정"
-        pct={polarityRow.negativePct}
-        raw={scale.negativeRaw}
-        pctClassName={pctSize}
-        scoreClassName="text-[0.9em] font-semibold text-slate-400"
-      />
-      <PolarityShareRich
-        pole="긍정"
-        pct={polarityRow.positivePct}
-        raw={scale.positiveRaw}
-        pctClassName={pctSize}
-        scoreClassName="text-[0.9em] font-semibold text-slate-400"
-      />
-      <span className="text-slate-400">차이</span>
-      <span className="text-sm font-bold tabular-nums text-amber-200">{diffLabel}</span>
-      <span className="font-black leading-none text-amber-300" aria-hidden>
-        →
-      </span>
-      <span className={`text-sm font-semibold ${bandTone}`}>{bandCopy.label}</span>
-    </span>
+    <>
+      부정{' '}
+      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>로 긍정과의
+      차이가 <span className="font-bold tabular-nums text-amber-200">{diffLabel}</span>로{' '}
+      <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
+    </>
   );
 }
 
-function InnerMindCounselInlineValues({ row, compact }: { row: InnerMindAnalysisRow; compact?: boolean }) {
-  const sep = 'text-slate-500/90';
-  const bandTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
+function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
+  const gapSigned = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
+  const energyTail =
+    row.gapPct === 0 || row.okMinusEgo === 0
+      ? '겉과 속 에너지가 비슷하다.'
+      : row.okMinusEgo > 0
+        ? '속마음(에너지)가 더 크다.'
+        : '겉모습(에너지)가 더 크다.';
+
   return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
-      <span>
-        겉({row.egoShort}){' '}
-        <span className="font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
-      </span>
-      <span className={sep} aria-hidden>
-        ·
-      </span>
-      <span>
-        속({row.okShort}){' '}
-        <span className="font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
-      </span>
-      <span className={sep} aria-hidden>
-        ·
-      </span>
-      <span className="inline-flex items-baseline gap-0.5">
-        차이(
-        <InnerMindGapPctLabel
-          okMinusEgo={row.okMinusEgo}
-          gapPct={row.gapPct}
-          tone="onDark"
-          attachSignToValue
-          className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
-          valueClassName={`font-semibold tabular-nums ${
-            row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN ? 'text-rose-300' : 'text-emerald-300'
-          }`}
-        />
-        )
-      </span>
-      <span className="font-black leading-none text-amber-300" aria-hidden>
-        →
-      </span>
-      <span className={`text-sm font-semibold ${bandTone}`}>{row.bandLabel}</span>
-    </span>
+    <>
+      겉과 속의 차이가{' '}
+      <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로 {energyTail}
+    </>
   );
 }
 
 export function EgoOkScaleCounselPointMetrics({
   scaleId,
-  scale,
+  scale: _scale,
   polarityRow,
   innerMindRow,
   compact = false,
@@ -174,7 +129,7 @@ export function EgoOkScaleCounselPointMetrics({
         detailLinkLabel="(부정성)"
         detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       >
-        <PolarityCounselInlineValues scale={scale} polarityRow={polarityRow} compact={compact} />
+        <PolarityCounselSentence polarityRow={polarityRow} />
       </CounselMetricBulletRow>
       {innerMindRow ? (
         <CounselMetricBulletRow
@@ -183,7 +138,7 @@ export function EgoOkScaleCounselPointMetrics({
           detailLinkLabel="(속마음)"
           detailHref={tabNav ? () => tabNav.openAnalysisDetail('inner', scaleId) : undefined}
         >
-          <InnerMindCounselInlineValues row={innerMindRow} compact={compact} />
+          <InnerMindCounselSentence row={innerMindRow} />
         </CounselMetricBulletRow>
       ) : null}
     </div>
