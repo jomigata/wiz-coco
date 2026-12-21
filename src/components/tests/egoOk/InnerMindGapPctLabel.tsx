@@ -10,6 +10,10 @@ type InnerMindGapPctTone = keyof typeof INNER_MIND_GAP_SIGN_CLASS.plus;
 const GAP_SIGN_GLYPH_CLASS = 'text-[15px] font-black leading-none';
 const GAP_SIGN_SLOT_CLASS = 'inline-flex w-[1.05em] shrink-0 items-center justify-center';
 
+/** 부호 열 + 1~2칸 간격 + % — 그래프 우측 정렬 */
+const GAP_SIGN_ATTACHED_LAYOUT =
+  'inline-grid w-full grid-cols-[1ch_auto] items-center justify-end gap-x-1';
+
 /** 차트·목록 — 차이% 부호는 주황(+)/파랑(−), 숫자는 `valueClassName` */
 export function InnerMindGapPctLabel({
   okMinusEgo,
@@ -33,23 +37,24 @@ export function InnerMindGapPctLabel({
   const layoutClass =
     className ??
     (attachSignToValue
-      ? 'inline-flex w-full items-baseline justify-end gap-0'
+      ? GAP_SIGN_ATTACHED_LAYOUT
       : 'inline-grid w-full grid-cols-[1.05em_minmax(2.1rem,auto)] items-center justify-end gap-x-0.5');
 
   if (attachSignToValue) {
-    const glyph = signGlyphClassName;
+    const glyph = `${signGlyphClassName} inline-flex items-center justify-end leading-none`;
+    const signTone =
+      sign === '+'
+        ? INNER_MIND_GAP_SIGN_CLASS.plus[tone]
+        : sign === '−'
+          ? INNER_MIND_GAP_SIGN_CLASS.minus[tone]
+          : 'invisible';
+    const signChar = sign === '−' ? '−' : '+';
     return (
       <span className={layoutClass}>
-        {sign === '+' ? (
-          <span className={`${glyph} ${INNER_MIND_GAP_SIGN_CLASS.plus[tone]}`} aria-hidden>
-            +
-          </span>
-        ) : sign === '−' ? (
-          <span className={`${glyph} ${INNER_MIND_GAP_SIGN_CLASS.minus[tone]}`} aria-hidden>
-            −
-          </span>
-        ) : null}
-        <span className={valueClassName}>{pct}%</span>
+        <span className={`${glyph} ${signTone}`} aria-hidden>
+          {signChar}
+        </span>
+        <span className={`leading-none ${valueClassName}`}>{pct}%</span>
       </span>
     );
   }

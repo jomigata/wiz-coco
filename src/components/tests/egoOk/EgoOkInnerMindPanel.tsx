@@ -314,6 +314,7 @@ function InnerMindAnalysisRow({
                   gapPct={row.gapPct}
                   tone="onDark"
                   attachSignToValue
+                  className="inline-grid grid-cols-[1ch_auto] items-center gap-x-1"
                   valueClassName={`font-semibold tabular-nums ${
                     row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN
                       ? 'text-rose-300'
