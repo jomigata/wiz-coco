@@ -324,13 +324,17 @@ function EgoPolarityAnalysisRow({
   const priority = ['51-55', '56-60', 'over60'].includes(row.band);
   const badgeTone = priority ? 'priority' : needsCare ? 'caution' : 'neutral';
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  /** 순위 3~5 — 닫힘 시 테두리 없음, 상세 열림 시 전체 테두리 */
+  const isRankThreeToFive = index >= 2;
   const cardShell = detailOpen
     ? 'border-white/12 bg-gradient-to-br from-white/[0.06] to-white/[0.02] ring-1 ring-white/10'
-    : priority
-      ? 'border-rose-400/15 bg-gradient-to-br from-rose-950/20 to-transparent hover:border-rose-400/22'
-      : needsCare
-        ? 'border-white/8 bg-white/[0.025] hover:border-white/12 hover:bg-white/[0.04]'
-        : 'border-white/6 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.035]';
+    : isRankThreeToFive
+      ? 'border-transparent bg-transparent hover:bg-white/[0.03]'
+      : priority
+        ? 'border-rose-400/15 bg-gradient-to-br from-rose-950/20 to-transparent hover:border-rose-400/22'
+        : needsCare
+          ? 'border-white/8 bg-white/[0.025] hover:border-white/12 hover:bg-white/[0.04]'
+          : 'border-white/6 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.035]';
 
   return (
     <li id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)} className="list-none">
