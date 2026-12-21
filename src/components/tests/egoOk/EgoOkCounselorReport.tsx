@@ -489,8 +489,6 @@ function InterpretationArticles({
   basicPattern = '',
   layout = 'default',
   compact = false,
-  counselAllExpanded,
-  onCounselAllExpandedChange,
 }: {
   sectionOrder: readonly string[];
   sections: Record<string, string>;
@@ -503,8 +501,6 @@ function InterpretationArticles({
   layout?: 'default' | 'scale-blocks';
   /** 4~10 탭: 종합 해석과 동일한 여백·글자 축소 */
   compact?: boolean;
-  counselAllExpanded?: boolean;
-  onCounselAllExpandedChange?: (expanded: boolean) => void;
 }) {
   return (
     <div className={compact ? 'grid gap-2' : 'grid gap-3'}>
@@ -602,8 +598,6 @@ function InterpretationArticles({
                 variant="compactSummary"
                 egogram={egogram}
                 basicPattern={basicPattern}
-                counselAllExpanded={counselAllExpanded}
-                onCounselAllExpandedChange={onCounselAllExpandedChange}
                 chart={
                   <div className="flex w-full flex-col items-center gap-2">
                     <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
@@ -1538,7 +1532,6 @@ export default function EgoOkCounselorReport({
     () => buildPlus243InterpretationSections(report.pattern243Plus, report.egogram, chartGender),
     [report.pattern243Plus, report.egogram, chartGender],
   );
-  const [counselAllTopicsExpanded, setCounselAllTopicsExpanded] = useState(false);
   const plus243SectionOrder = ['6'] as const;
   const plus243ScaleTabs = (
     [
@@ -1661,8 +1654,6 @@ export default function EgoOkCounselorReport({
               egogram={report.egogram}
               pattern243Plus={report.pattern243Plus}
               basicPattern={report.pattern243?.basicPattern ?? ''}
-              counselAllExpanded={counselAllTopicsExpanded}
-              onCounselAllExpandedChange={setCounselAllTopicsExpanded}
             />
           </SectionCard>
         ),
@@ -1777,7 +1768,6 @@ export default function EgoOkCounselorReport({
   }, [
     chartGender,
     clientInfo,
-    counselAllTopicsExpanded,
     displayGenderLine,
     formLabel,
     innerMindPairs,

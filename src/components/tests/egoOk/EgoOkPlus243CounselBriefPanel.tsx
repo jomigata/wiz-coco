@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import {
   buildPlus243CounselBrief,
@@ -10,19 +10,14 @@ import {
   counselRelativeLowEnergyLabel,
   type CounselBriefAction,
   type CounselScaleRow,
-  type CounselTopic,
 } from '@/lib/egoOkPlus243CounselBrief';
-import { Plus243CounselTopicText, Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   PLUS243_RECOMMENDED_STAGE_MAX,
   PLUS243_RECOMMENDED_STAGE_MIN,
 } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
-import {
-  EgoOkScaleOrdinalBadge,
-  ScaleGraphSideCard,
-} from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
-import { buildEgogramPolarityCounselTopics } from '@/lib/egoOkEgogramPolarity';
+import { ScaleGraphSideCard } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 import { EGO_OK_REPORT_READABLE_BODY_COMPACT } from '@/components/tests/egoOk/egoOkReportReadable';
 
@@ -82,7 +77,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
             <th className={pad}>9단계</th>
             <th className={pad}>구간</th>
             <th className={pad}>이번 상담</th>
-            <th className={pad}>쉽게 읽기</th>
+            <th className={pad}>특징</th>
           </tr>
         </thead>
         <tbody>
@@ -300,174 +295,14 @@ function ChartHeroSummaryColumn({
   );
 }
 
-function counselTopicIsPriority(topic: CounselTopic): boolean {
-  const hay = `${topic.label} ${topic.title} ${topic.evidence}`;
-  return /매우 낮음|과잉/.test(hay);
-}
-
-/** 제목에서 「한 단계 내리기」「의 균형」 등 행동 접미사를 떼어 윗줄 헤드라인만 남김 */
-function counselTopicHeadline(title: string): string {
-  return (
-    title
-      .replace(/\s+한 단계 내리기$/, '')
-      .replace(/\s+한 단계 올리기$/, '')
-      .replace(/\s+먼저 키우기$/, '')
-      .replace(/\s+한 단계씩 키우기$/, '')
-      .replace(/의 균형$/, '')
-      .replace(/로 조율하기$/, '')
-      .trim() || title
-  );
-}
-
-function CounselTopicOrdinalLegend({ compact = false }: { compact?: boolean }) {
-  return (
-    <div
-      className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-slate-400 ${
-        compact ? 'text-xs' : 'text-xs sm:text-sm'
-      }`}
-      aria-label="주제 번호 배경색 안내"
-    >
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className="h-3.5 w-3.5 shrink-0 rounded-sm bg-rose-500/20 ring-1 ring-rose-400/35 sm:h-4 sm:w-4"
-          aria-hidden
-        />
-        주의
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className="h-3.5 w-3.5 shrink-0 rounded-sm bg-white/10 ring-1 ring-white/15 sm:h-4 sm:w-4"
-          aria-hidden
-        />
-        일반
-      </span>
-    </div>
-  );
-}
-
-function CounselPointSectionToggle({ allExpanded }: { allExpanded: boolean }) {
-  return (
-    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-blue-800/55 bg-blue-950/50 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-blue-100">
-      상담포인트
-      <span className="text-[11px] leading-none text-rose-400" aria-hidden>
-        {allExpanded ? '▲' : '▼'}
-      </span>
-    </span>
-  );
-}
-
-function CounselPointLeadBadge() {
-  return (
-    <span className="mr-1 inline-flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-400/35 bg-indigo-500/10 px-1.5 py-px text-[11px] font-semibold tracking-wide text-indigo-200">
-      상담포인트
-      <span className="text-[11px] leading-none text-rose-400" aria-hidden>
-        →
-      </span>
-    </span>
-  );
-}
-
-function TopicCard({
-  topic,
-  index,
-  expanded,
-  interactive,
-  onHoverTopic,
-  onHoverTopicEnd,
-  onClickTopic,
-  priority: priorityOverride,
-  compact = false,
-}: {
-  topic: CounselTopic;
-  index: number;
-  expanded: boolean;
-  interactive: boolean;
-  onHoverTopic: () => void;
-  onHoverTopicEnd: () => void;
-  onClickTopic: () => void;
-  priority?: boolean;
-  compact?: boolean;
-}) {
-  const priority = priorityOverride ?? counselTopicIsPriority(topic);
-  const badgeTone = priority ? 'priority' : 'neutral';
-  const rowClass = priority ? 'bg-rose-950/15' : '';
-  const hasCounsel = Boolean(topic.counsel?.trim());
-  const canInteract = interactive && hasCounsel;
-  const headline = counselTopicHeadline(topic.title);
-  const evidenceLine = topic.evidence?.trim() ?? '';
-
-  return (
-    <li
-      className={`border-t border-white/10 first:border-t-0 ${rowClass} ${
-        canInteract ? 'cursor-pointer hover:bg-white/[0.04]' : ''
-      } ${expanded ? 'bg-white/[0.06]' : ''}`}
-      onMouseEnter={() => canInteract && onHoverTopic()}
-      onMouseLeave={() => canInteract && onHoverTopicEnd()}
-      onClick={() => canInteract && onClickTopic()}
-      onKeyDown={(event) => {
-        if (!canInteract) return;
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onClickTopic();
-        }
-      }}
-      role={canInteract ? 'button' : undefined}
-      tabIndex={canInteract ? 0 : undefined}
-      aria-expanded={canInteract ? expanded : undefined}
-    >
-      <div
-        className={`flex items-start ${compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 sm:gap-3 sm:px-4'}`}
-      >
-        <EgoOkScaleOrdinalBadge n={index + 1} tone={badgeTone} />
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span
-              className={`font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}
-            >
-              <Plus243CounselTopicText variant="title" text={headline} />
-            </span>
-            {topic.label ? (
-              <span
-                className={`font-medium tracking-wide text-violet-300/90 ${compact ? 'text-xs leading-snug' : 'text-xs sm:text-sm'}`}
-              >
-                <Plus243CounselTopicText variant="label" text={topic.label} />
-              </span>
-            ) : null}
-          </div>
-          {evidenceLine ? (
-            <p
-              className={`text-slate-200 ${compact ? 'mt-0.5 text-sm leading-snug' : 'mt-1 text-base leading-snug'} [word-break:keep-all] sm:leading-relaxed`}
-            >
-              <Plus243CounselTopicText variant="body" text={evidenceLine} />
-            </p>
-          ) : null}
-          {expanded && hasCounsel ? (
-            <div
-              className={`border-t border-white/10 text-slate-200 ${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} text-sm leading-snug [word-break:keep-all] sm:leading-relaxed`}
-            >
-              <p className={BRIEF_COMPACT_BODY}>
-                <CounselPointLeadBadge />
-                <Plus243CounselTopicText variant="body" text={topic.counsel} />
-              </p>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </li>
-  );
-}
-
 /** 9단계 표 본문과 동일 — 종합 해석 탭 압축용 */
 const BRIEF_COMPACT_BODY = EGO_OK_REPORT_READABLE_BODY_COMPACT;
-const BRIEF_TOPIC_INTRO = `${BRIEF_COMPACT_BODY} text-slate-200`;
 
 export default function EgoOkPlus243CounselBriefPanel({
   egogram,
   chart,
   basicPattern = '',
   variant = 'full',
-  counselAllExpanded: counselAllExpandedProp,
-  onCounselAllExpandedChange,
 }: {
   egogram: EgoOkScaleScore[];
   chart?: ReactNode;
@@ -475,38 +310,11 @@ export default function EgoOkPlus243CounselBriefPanel({
   basicPattern?: string;
   /** 종합 해석 탭: 전 섹션 표시, 여백·글자 축소 */
   variant?: 'full' | 'compactSummary';
-  /** 상담 포인트 전체 펼침 — 리포트 탭 전환 후에도 유지하려면 상위에서 제어 */
-  counselAllExpanded?: boolean;
-  onCounselAllExpandedChange?: (expanded: boolean) => void;
 }) {
   const brief = buildPlus243CounselBrief(egogram, basicPattern);
-  const polarityTopics = buildEgogramPolarityCounselTopics(egogram);
   const patternCard = counselBriefPatternCard(brief.scales, egogram, basicPattern);
 
   const compact = variant === 'compactSummary';
-  const [allCounselExpandedInternal, setAllCounselExpandedInternal] = useState(false);
-  const allCounselExpanded = onCounselAllExpandedChange
-    ? (counselAllExpandedProp ?? false)
-    : allCounselExpandedInternal;
-  const [pinnedTopicKey, setPinnedTopicKey] = useState<string | null>(null);
-  const [hoverTopicKey, setHoverTopicKey] = useState<string | null>(null);
-  const expandedTopicKey = hoverTopicKey ?? pinnedTopicKey;
-  const allTopics = [...brief.topics, ...polarityTopics];
-  const hasAnyCounselTopic = allTopics.some((topic) => topic.counsel?.trim());
-
-  const toggleAllCounselExpanded = () => {
-    setPinnedTopicKey(null);
-    setHoverTopicKey(null);
-    const next = !allCounselExpanded;
-    if (onCounselAllExpandedChange) onCounselAllExpandedChange(next);
-    else setAllCounselExpandedInternal(next);
-  };
-
-  function isTopicCounselExpanded(topicKey: string, hasCounsel: boolean): boolean {
-    if (!hasCounsel) return false;
-    if (allCounselExpanded) return true;
-    return expandedTopicKey === topicKey;
-  }
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
@@ -523,83 +331,11 @@ export default function EgoOkPlus243CounselBriefPanel({
 
       <ReportInsightBlock
         compact={compact}
-        tone="sky"
-        className={compact ? '!p-2.5' : undefined}
-        title={
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="text-base font-bold tracking-tight sm:text-lg">상담에 꼭 필요한 주제</span>
-            <CounselTopicOrdinalLegend compact={compact} />
-          </div>
-        }
-      >
-        <div
-          className={`flex items-start justify-between gap-3 ${compact ? 'mb-2' : 'mb-3'}`}
-        >
-          <p className={`min-w-0 flex-1 ${BRIEF_TOPIC_INTRO}`}>
-            검사 결과를 바탕으로, 이번 상담에서 우선 다룰 주제와 대화 내용을 정리했습니다.
-          </p>
-          {hasAnyCounselTopic ? (
-            <button
-              type="button"
-              className="shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
-              aria-expanded={allCounselExpanded}
-              aria-label={allCounselExpanded ? '모든 상담 포인트 닫기' : '모든 상담 포인트 열기'}
-              onClick={toggleAllCounselExpanded}
-            >
-              <CounselPointSectionToggle allExpanded={allCounselExpanded} />
-            </button>
-          ) : null}
-        </div>
-        <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-          {brief.topics.map((topic, index) => {
-            const topicKey = `stage-${topic.title}-${topic.label}`;
-            const hasCounsel = Boolean(topic.counsel?.trim());
-            return (
-              <TopicCard
-                key={topicKey}
-                topic={topic}
-                index={index}
-                expanded={isTopicCounselExpanded(topicKey, hasCounsel)}
-                interactive={!allCounselExpanded}
-                onHoverTopic={() => setHoverTopicKey(topicKey)}
-                onHoverTopicEnd={() => setHoverTopicKey(null)}
-                onClickTopic={() => {
-                  setPinnedTopicKey((prev) => (prev === topicKey ? null : topicKey));
-                  setHoverTopicKey(null);
-                }}
-                compact={compact}
-              />
-            );
-          })}
-          {polarityTopics.map((topic, index) => {
-            const topicKey = `polarity-${topic.label}-${topic.title}`;
-            const hasCounsel = Boolean(topic.counsel?.trim());
-            return (
-              <TopicCard
-                key={topicKey}
-                topic={topic}
-                index={brief.topics.length + index}
-                expanded={isTopicCounselExpanded(topicKey, hasCounsel)}
-                interactive={!allCounselExpanded}
-                onHoverTopic={() => setHoverTopicKey(topicKey)}
-                onHoverTopicEnd={() => setHoverTopicKey(null)}
-                onClickTopic={() => {
-                  setPinnedTopicKey((prev) => (prev === topicKey ? null : topicKey));
-                  setHoverTopicKey(null);
-                }}
-                priority={topic.priority}
-                compact={compact}
-              />
-            );
-          })}
-        </ol>
-      </ReportInsightBlock>
-
-      <ReportInsightBlock
-        compact={compact}
         tone="emerald"
         className={compact ? '!p-2.5' : undefined}
-        title={<span className="text-base font-bold tracking-tight sm:text-lg">9단계 위치</span>}
+        title={
+          <span className="text-base font-bold tracking-tight sm:text-lg">243+(플러스) - 9단계</span>
+        }
       >
         <ScaleTable rows={brief.scales} compact={compact} />
       </ReportInsightBlock>
