@@ -10,6 +10,8 @@ import {
 import {
   formatInnerMindGapPct,
   innerMindBandTone,
+  innerMindCounselEnergySideLabel,
+  innerMindCounselRelativeSizePhrase,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -92,22 +94,29 @@ function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarity
   );
 }
 
-function innerMindCounselEnergyLabel(okMinusEgo: number): string {
-  if (okMinusEgo < 0) return '겉모습(에너지)';
-  if (okMinusEgo > 0) return '속마음(에너지)';
-  return '겉·속 에너지';
-}
-
 function InnerMindCounselSentence({ row }: { row: InnerMindAnalysisRow }) {
   const gapSigned = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
-  const energy = innerMindCounselEnergyLabel(row.okMinusEgo);
   const bandTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
+  const energy = innerMindCounselEnergySideLabel(row.okMinusEgo);
+
+  if (row.okMinusEgo === 0 || row.gapPct === 0) {
+    return (
+      <>
+        겉과 속의 차이가{' '}
+        <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로{' '}
+        <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 겉·속 에너지가
+        비슷하다.
+      </>
+    );
+  }
+
+  const sizePhrase = innerMindCounselRelativeSizePhrase(row.band);
 
   return (
     <>
       겉과 속의 차이가{' '}
       <span className="font-bold tabular-nums text-violet-200">{gapSigned}</span>로{' '}
-      <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 {energy}이다.
+      <span className={`font-semibold ${bandTone}`}>{row.bandLabel}</span>의 {energy}가 {sizePhrase}.
     </>
   );
 }

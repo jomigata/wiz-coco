@@ -115,7 +115,7 @@ function PairRow({ pair }: { pair: InnerMindPair }) {
 
 export default function InnerMindComparisonChart({ pairs }: { pairs: InnerMindPair[] }) {
   return (
-    <ReportInsightBlock tone="indigo" title="겉마음 ↔ 속마음 · 한 눈금 비교">
+    <ReportInsightBlock tone="indigo" title="겉모습 ↔ 속마음 · 한 눈금 비교">
       <p className="text-xs leading-relaxed text-slate-400">
         같은 척도(0–{SCORE_MAX}점) 위에{' '}
         <span className="text-sky-300">● 겉(이고)</span>과{' '}

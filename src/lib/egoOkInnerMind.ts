@@ -397,6 +397,20 @@ export function innerMindBandTone(band: InnerMindGapBand): string {
   return 'text-rose-300/95';
 }
 
+/** 자아 탭 상담 포인트 — +/− 방향 에너지 라벨 */
+export function innerMindCounselEnergySideLabel(okMinusEgo: number): string {
+  if (okMinusEgo < 0) return '겉모습(에너지)';
+  if (okMinusEgo > 0) return '속마음(에너지)';
+  return '겉·속 에너지';
+}
+
+/** 차이% 구간별 「조금 더 / 더 / 아주 더 크다」 */
+export function innerMindCounselRelativeSizePhrase(band: InnerMindGapBand): string {
+  if (band === 'aligned' || band === 'mild') return '조금 더 크다';
+  if (band === 'notice') return '더 크다';
+  return '아주 더 크다';
+}
+
 export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): string {
   const alertRows = rows.filter((row) => row.band !== 'aligned');
   if (alertRows.length === 0) {
@@ -465,19 +479,19 @@ const INNER_MIND_READING_TRAITS: Record<
   { outer: string; inner: string }
 > = {
   CP: {
-    outer: '겉마음(CP): 규칙·책임·단호함·지적. 밖에서 드러나는 비판적 부모 에너지.',
+    outer: '겉모습(CP): 규칙·책임·단호함·지적. 밖에서 드러나는 비판적 부모 에너지.',
     inner: '속마음(U−): 타인·세상에 대한 거리·불신·경계. 오케이 U− 축.',
   },
   NP: {
-    outer: '겉마음(NP): 돌봄·격려·배려·헌신. 밖에서 드러나는 양육적 부모 에너지.',
+    outer: '겉모습(NP): 돌봄·격려·배려·헌신. 밖에서 드러나는 양육적 부모 에너지.',
     inner: '속마음(U+): 타인을 믿고 의지하려는 마음·남을 긍정적으로 보는 쪽. 오케이 U+ 축.',
   },
   FC: {
-    outer: '겉마음(FC): 표현·즐거움·자발·창의. 밖에서 드러나는 자유로운 아이 에너지.',
+    outer: '겉모습(FC): 표현·즐거움·자발·창의. 밖에서 드러나는 자유로운 아이 에너지.',
     inner: '속마음(I+): 속으로 느끼는 긍정·자유·「나도 괜찮다」 쪽. 오케이 I+ 축.',
   },
   AC: {
-    outer: '겉마음(AC): 협조·맞춤·규칙 준수. 밖에서 드러나는 순응하는 아이 에너지.',
+    outer: '겉모습(AC): 협조·맞춤·규칙 준수. 밖에서 드러나는 순응하는 아이 에너지.',
     inner: '속마음(I−): 속으로 느끼는 자기비하·불안·「나는 안 된다」 쪽. 오케이 I− 축.',
   },
 };
@@ -490,9 +504,9 @@ export function describeInnerMindReadingClosingLine(row: InnerMindAnalysisRow): 
   if (row.band === 'aligned') {
     diffPart = `이번 검사 ${scorePart}으로 차이 ${gapLabel}, ${row.bandLabel}입니다`;
   } else if (row.okMinusEgo > 0) {
-    diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}로 속마음이 겉마음보다 큽니다(${row.bandLabel})`;
+    diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}로 속마음이 겉모습보다 큽니다(${row.bandLabel})`;
   } else if (row.okMinusEgo < 0) {
-    diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}로 겉마음이 속마음보다 큽니다(${row.bandLabel})`;
+    diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}로 겉모습이 속마음보다 큽니다(${row.bandLabel})`;
   } else {
     diffPart = `이번 검사 ${scorePart}, 차이 ${gapLabel}입니다(${row.bandLabel})`;
   }

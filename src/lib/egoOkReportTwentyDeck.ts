@@ -387,7 +387,7 @@ export function buildEgoOkTwentyDeck(report: EgoOkReport, clientName?: string): 
       tableHead: ['겉', '속', '차이', '요지'],
       tableRows: pairs.map((pair) => [pair.egoShort, pair.okShort, signed(pair.okMinusEgo), pair.summary]),
       lead: `인생태도는 「${report.lifePosition.kind}」입니다. ${report.lifePosition.summary}`,
-      summary: notable?.summary ?? '겉마음과 속마음의 차이가 큰 쌍을 먼저 말합니다.',
+      summary: notable?.summary ?? '겉모습과 속마음의 차이가 큰 쌍을 먼저 말합니다.',
       implication: notable?.caution || '차이가 작은 쌍은 동일 수준으로 두고, 큰 쌍만 상담 주제로 올립니다.',
     },
     {

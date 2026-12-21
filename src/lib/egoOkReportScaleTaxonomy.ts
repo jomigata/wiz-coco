@@ -171,7 +171,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
     itemCount: 10,
     maxScore: 50,
     relatedTabId: 'ok-life',
-    legacyReportSection: '겉마음과 속마음',
+    legacyReportSection: '겉모습과 속마음',
   },
   {
     major: '이고-오케이 90문항',
@@ -204,7 +204,7 @@ export const EGO_OK_TAB_TO_LEGACY_AND_SCALES: {
   { tabId: 'fc-analysis', tabTitle: 'FC 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
   { tabId: 'ac-analysis', tabTitle: 'AC 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
   { tabId: 'ok-life', tabTitle: '오케이그램 · 인생태도', legacySections: ['기본적인생태도'], majorGroup: '오케이그램 40문항' },
-  { tabId: 'inner', tabTitle: '속마음 분석', legacySections: ['겉마음과 속마음의 비교'], majorGroup: '겉·속 마음' },
+  { tabId: 'inner', tabTitle: '속마음 분석', legacySections: ['겉모습과 속마음의 비교'], majorGroup: '겉·속 마음' },
   { tabId: 'polarity', tabTitle: '부정성 분석', legacySections: ['부정성분석(CP~AC)'], majorGroup: '이고 부정성 비율' },
   { tabId: 'self-help', tabTitle: '자율치료 및 대책', legacySections: ['개선방안'], majorGroup: '상담·자율치료' },
   { tabId: 'career', tabTitle: '직업', legacySections: ['직업'], majorGroup: '생활 적용' },
