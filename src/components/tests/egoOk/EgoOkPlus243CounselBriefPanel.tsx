@@ -3,6 +3,10 @@
 import { useCallback, type KeyboardEvent, type ReactNode } from 'react';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import {
+  EGO_OK_SCALE_ANALYSIS_TAB,
+  useEgoOkReportTabNav,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
   buildPlus243CounselBrief,
   counselBriefPatternCard,
   counselEnergyExtremeLines,
@@ -21,25 +25,6 @@ import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight'
 import { ScaleGraphSideCard } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 import { EGO_OK_REPORT_READABLE_BODY_COMPACT } from '@/components/tests/egoOk/egoOkReportReadable';
-import {
-  EGO_OK_SCALE_ANALYSIS_TAB,
-  useEgoOkReportTabNav,
-} from '@/components/tests/egoOk/egoOkReportTabNav';
-
-function ScaleRowHoverTooltip({ scaleId }: { scaleId: EgoScaleId }) {
-  return (
-    <span
-      className="pointer-events-none absolute left-0 top-0 z-30 -translate-y-[calc(100%+6px)] whitespace-nowrap rounded-md border border-white/15 bg-slate-900/95 px-2 py-1 text-[11px] font-medium text-sky-200 opacity-0 shadow-lg ring-1 ring-black/20 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-      role="tooltip"
-    >
-      {scaleId}상세보기
-      <span
-        className="absolute left-3 top-full h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-slate-900/95"
-        aria-hidden
-      />
-    </span>
-  );
-}
 
 /** 타당도 탭 차트·판정과 동일 계열 (#34d399 · #facc15 · #ef4444) */
 function meterCellClass(stage: number, index: number): string {
@@ -85,20 +70,52 @@ function tableCellPad(compact: boolean): string {
   return compact ? 'px-2 py-1' : 'px-3 py-2';
 }
 
+function Plus243ScaleRowDetailAffordance({ compact }: { compact?: boolean }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-end gap-0.5 font-medium text-slate-400 ${
+        compact ? 'text-[11px]' : 'text-xs'
+      }`}
+    >
+      상세보기
+      <svg
+        className="h-3.5 w-3.5 shrink-0 text-rose-400"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden
+      >
+        <path d="M5.25 7.75 10 12.5l4.75-4.75H5.25z" />
+      </svg>
+    </span>
+  );
+}
+
 function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compact?: boolean }) {
   const pad = tableCellPad(compact);
   const bodyLead = compact ? 'leading-snug' : 'leading-relaxed';
   const tabNav = useEgoOkReportTabNav();
-  const jumpToScaleTab = useCallback(
-    (id: EgoScaleId) => {
-      tabNav?.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[id]);
+
+  const goToScaleTab = useCallback(
+    (scaleId: EgoScaleId) => {
+      tabNav?.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[scaleId]);
     },
     [tabNav],
   );
+
+  const onRowKeyDown = useCallback(
+    (event: KeyboardEvent, scaleId: EgoScaleId) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        goToScaleTab(scaleId);
+      }
+    },
+    [goToScaleTab],
+  );
+
   return (
     <EgoOkReportScrollRegion
-      className="rounded-xl border border-white/10 bg-black/15 pt-7"
-      scrollClassName="overflow-x-auto overflow-y-visible"
+      className="rounded-xl border border-white/10 bg-black/15"
+      scrollClassName="overflow-x-auto"
       axes="horizontal"
     >
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
@@ -109,31 +126,25 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
             <th className={pad}>구간</th>
             <th className={pad}>이번 상담</th>
             <th className={pad}>특징</th>
+            <th className={`${pad} w-0 text-right`} aria-label="자아 상세">
+              <span className="sr-only">상세보기</span>
+            </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, index) => {
-            const onKeyDown = (e: KeyboardEvent<HTMLTableRowElement>) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                jumpToScaleTab(row.id);
-              }
-            };
-            return (
+          {rows.map((row, index) => (
             <tr
               key={row.id}
-              tabIndex={0}
-              role="link"
-              title={`${row.id}상세보기`}
-              aria-label={`${row.id}상세보기 — ${row.name} 탭으로 이동`}
-              onClick={() => jumpToScaleTab(row.id)}
-              onKeyDown={onKeyDown}
-              className={`group cursor-pointer transition-colors hover:bg-sky-500/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-400/45 ${
+              className={`cursor-pointer transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-400/50 ${
                 index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'
               }`}
+              tabIndex={0}
+              role="link"
+              aria-label={`${row.id} ${row.name} 자아 상세보기`}
+              onClick={() => goToScaleTab(row.id)}
+              onKeyDown={(event) => onRowKeyDown(event, row.id)}
             >
-              <td className={`relative whitespace-nowrap ${pad} font-semibold text-slate-100`}>
-                <ScaleRowHoverTooltip scaleId={row.id} />
+              <td className={`whitespace-nowrap ${pad} font-semibold text-slate-100`}>
                 {row.id}
                 <span className="ml-1 font-normal text-slate-400">{row.name}</span>
               </td>
@@ -149,9 +160,11 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
               <td className={`${pad} ${bodyLead}`}>
                 <Plus243KeyText text={row.focus} />
               </td>
+              <td className={`${pad} text-right align-middle`}>
+                <Plus243ScaleRowDetailAffordance compact={compact} />
+              </td>
             </tr>
-            );
-          })}
+          ))}
         </tbody>
       </table>
     </EgoOkReportScrollRegion>
