@@ -1,12 +1,8 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { EdgeScrollHintState } from '@/lib/useMouseEdgeAutoScroll';
-import { isLightBackgroundAt } from '@/lib/edgeHintContrast';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
-
-type HintTone = 'on-dark' | 'on-light';
 
 const NUDGE_CLASS: Record<Side, string> = {
   left: 'counselor-scroll-hint-nudge-left',
@@ -22,113 +18,48 @@ const CHEVRON_PATH: Record<Side, string> = {
   right: 'M9 7 L15 12 L9 17',
 };
 
-/** 기본(정지): 노랑 불투명 30% · 엣지 스크롤 중(active): 투명에 가까운 노랑 */
-const TONE_STYLES: Record<
-  HintTone,
-  { bubbleIdle: string; bubbleActive: string; scrimIdle: string; scrimActive: string; strokeOuter: string; strokeInner: string }
-> = {
-  'on-dark': {
-    bubbleIdle:
-      'border-amber-400/45 bg-amber-300/30 shadow-[0_0_12px_rgba(251,191,36,0.25)] backdrop-blur-[1px]',
-    bubbleActive:
-      'border-amber-300/25 bg-amber-200/[0.12] shadow-[0_0_22px_rgba(251,191,36,0.2)] backdrop-blur-0',
-    scrimIdle: 'from-amber-400/20 via-amber-300/6',
-    scrimActive: 'from-amber-300/10 via-amber-200/3',
-    strokeOuter: '#fef3c7',
-    strokeInner: '#78350f',
-  },
-  'on-light': {
-    bubbleIdle:
-      'border-amber-500/50 bg-amber-300/30 shadow-[0_0_10px_rgba(245,158,11,0.22)] backdrop-blur-[1px]',
-    bubbleActive:
-      'border-amber-400/30 bg-amber-100/[0.14] shadow-[0_0_18px_rgba(251,191,36,0.15)] backdrop-blur-0',
-    scrimIdle: 'from-amber-400/18 via-amber-200/5',
-    scrimActive: 'from-amber-300/8 via-amber-100/2',
-    strokeOuter: '#fffbeb',
-    strokeInner: '#92400e',
-  },
-};
+/** 밝·어두 배경 공통 — 흰색 하이라트 + 짙은 윤곽 + 은은한 앰버 악센트 */
+const HINT_RING_IDLE =
+  'bg-transparent shadow-[inset_0_0_0_1px_rgba(255,255,255,0.62),0_0_0_1px_rgba(15,23,42,0.38),0_0_0_2px_rgba(251,191,36,0.22),0_6px_22px_rgba(0,0,0,0.14)]';
 
-function DualStrokeChevron({
-  side,
-  sizeClass = 'h-10 w-10',
-  tone,
-}: {
-  side: Side;
-  sizeClass?: string;
-  tone: HintTone;
-}) {
+const HINT_RING_ACTIVE =
+  'bg-transparent shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.82),0_0_0_1.5px_rgba(15,23,42,0.42),0_0_0_3px_rgba(251,191,36,0.48),0_0_24px_rgba(251,191,36,0.22),0_8px_28px_rgba(0,0,0,0.18)]';
+
+const SCRIM_IDLE = 'from-white/[0.07] via-amber-200/[0.04]';
+const SCRIM_ACTIVE = 'from-white/[0.04] via-amber-100/[0.02]';
+
+function DualStrokeChevron({ side, sizeClass = 'h-10 w-10', emphatic = false }: { side: Side; sizeClass?: string; emphatic?: boolean }) {
   const d = CHEVRON_PATH[side];
-  const strokes = TONE_STYLES[tone];
   return (
-    <svg className={`${sizeClass} opacity-90`} viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg className={`${sizeClass} drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]`} viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d={d}
-        stroke={strokes.strokeOuter}
+        stroke="rgba(255,255,255,0.92)"
         strokeWidth="4.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        opacity={0.55}
+        opacity={emphatic ? 0.78 : 0.62}
       />
       <path
         d={d}
-        stroke={strokes.strokeInner}
-        strokeWidth="2.25"
+        stroke="rgba(15,23,42,0.88)"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        opacity={0.75}
+        opacity={emphatic ? 0.92 : 0.8}
       />
     </svg>
   );
 }
 
-function ScrollChevron({ side, active, tone }: { side: Side; active: boolean; tone: HintTone }) {
+function ScrollChevron({ side, active }: { side: Side; active: boolean }) {
   return (
     <span
       className={`inline-flex ${NUDGE_CLASS[side]} ${active ? 'scale-[1.12]' : 'scale-100'} transition-transform duration-200 ease-out`}
     >
-      <DualStrokeChevron side={side} tone={tone} sizeClass="h-10 w-10 sm:h-11 sm:w-11" />
+      <DualStrokeChevron side={side} emphatic={active} sizeClass="h-10 w-10 sm:h-11 sm:w-11" />
     </span>
   );
-}
-
-function useAdaptiveHintTone(
-  visible: boolean,
-  anchorRef: RefObject<HTMLElement | null>,
-  side: Side,
-) {
-  const [tone, setTone] = useState<HintTone>('on-dark');
-
-  const measure = useCallback(() => {
-    const el = anchorRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y =
-      side === 'top'
-        ? Math.min(window.innerHeight - 1, rect.bottom + 14)
-        : side === 'bottom'
-          ? Math.max(1, rect.top - 14)
-          : side === 'left'
-            ? Math.min(window.innerWidth - 1, rect.right + 10)
-            : Math.max(1, rect.left - 10);
-    setTone(isLightBackgroundAt(x, y) ? 'on-light' : 'on-dark');
-  }, [anchorRef, side]);
-
-  useLayoutEffect(() => {
-    if (!visible) return;
-    measure();
-    const raf = requestAnimationFrame(measure);
-    document.addEventListener('scroll', measure, true);
-    window.addEventListener('resize', measure);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener('scroll', measure, true);
-      window.removeEventListener('resize', measure);
-    };
-  }, [visible, measure]);
-
-  return tone;
 }
 
 function EdgeHint({
@@ -142,10 +73,6 @@ function EdgeHint({
   active: boolean;
   pinEdges?: boolean;
 }) {
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const tone = useAdaptiveHintTone(visible, anchorRef, side);
-  const styles = TONE_STYLES[tone];
-
   if (!visible) return null;
 
   const position = pinEdges
@@ -164,16 +91,16 @@ function EdgeHint({
           ? 'left-3 top-1/2 -translate-y-1/2'
           : 'right-3 top-1/2 -translate-y-1/2';
 
-  const scrimTone = active ? styles.scrimActive : styles.scrimIdle;
+  const scrimTone = active ? SCRIM_ACTIVE : SCRIM_IDLE;
   const gradient =
     side === 'top'
-      ? `absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
+      ? `absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-50' : 'opacity-90'}`
       : side === 'bottom'
-        ? `absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
+        ? `absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-50' : 'opacity-90'}`
         : side === 'left'
-          ? `absolute inset-y-0 left-0 w-24 bg-gradient-to-r ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
+          ? `absolute inset-y-0 left-0 w-24 bg-gradient-to-r ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-50' : 'opacity-90'}`
           : side === 'right'
-            ? `absolute inset-y-0 right-0 w-24 bg-gradient-to-l ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-60' : 'opacity-100'}`
+            ? `absolute inset-y-0 right-0 w-24 bg-gradient-to-l ${scrimTone} to-transparent transition-opacity duration-200 ${active ? 'opacity-50' : 'opacity-90'}`
             : '';
 
   const label =
@@ -187,18 +114,17 @@ function EdgeHint({
 
   return (
     <div
-      ref={anchorRef}
       className={`pointer-events-none absolute z-30 flex items-center justify-center ${position}`}
       aria-hidden={!visible}
     >
       {gradient ? <span className={`pointer-events-none ${gradient}`} /> : null}
       <span
-        className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ease-out sm:h-16 sm:w-16 ${
-          active ? styles.bubbleActive : styles.bubbleIdle
+        className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-transparent transition-[box-shadow,transform] duration-200 ease-out sm:h-16 sm:w-16 ${
+          active ? HINT_RING_ACTIVE : HINT_RING_IDLE
         }`}
         title={label}
       >
-        <ScrollChevron side={side} active={active} tone={tone} />
+        <ScrollChevron side={side} active={active} />
       </span>
     </div>
   );
