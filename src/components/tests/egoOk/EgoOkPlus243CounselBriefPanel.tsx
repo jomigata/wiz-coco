@@ -126,9 +126,6 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
             <th className={pad}>구간</th>
             <th className={pad}>이번 상담</th>
             <th className={pad}>특징</th>
-            <th className={`${pad} w-0 text-right`} aria-label="자아 상세">
-              <span className="sr-only">상세보기</span>
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -157,11 +154,15 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
               <td className={`whitespace-nowrap ${pad} font-semibold ${actionClass(row.action)}`}>
                 <Plus243KeyText text={row.actionLabel} />
               </td>
-              <td className={`${pad} ${bodyLead}`}>
-                <Plus243KeyText text={row.focus} />
-              </td>
-              <td className={`${pad} text-right align-middle`}>
-                <Plus243ScaleRowDetailAffordance compact={compact} />
+              <td className={`${pad} ${bodyLead} align-top`}>
+                <div className="flex h-full min-h-[2.75rem] flex-col justify-between gap-1.5">
+                  <div className="min-w-0">
+                    <Plus243KeyText text={row.focus} />
+                  </div>
+                  <div className="flex shrink-0 justify-end pt-0.5">
+                    <Plus243ScaleRowDetailAffordance compact={compact} />
+                  </div>
+                </div>
               </td>
             </tr>
           ))}
