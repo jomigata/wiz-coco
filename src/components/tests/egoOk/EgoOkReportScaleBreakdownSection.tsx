@@ -18,6 +18,7 @@ import {
   LinkageImpactRichText,
 } from '@/components/tests/egoOk/egoOkLinkageImpactLead';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
+import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindPairs,
@@ -347,7 +348,11 @@ function EgogramLinkageTable({
   }
   const selfStage = rows[0]?.selfStage ?? 1;
   return (
-    <div className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-black/15">
+    <EgoOkReportScrollRegion
+      className="mt-3 rounded-xl border border-white/10 bg-black/15"
+      scrollClassName="overflow-x-auto"
+      axes="horizontal"
+    >
       <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm leading-relaxed text-slate-200 sm:text-base">
         <colgroup>
           <col className="w-[6.5rem]" />
@@ -409,7 +414,7 @@ function EgogramLinkageTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </EgoOkReportScrollRegion>
   );
 }
 

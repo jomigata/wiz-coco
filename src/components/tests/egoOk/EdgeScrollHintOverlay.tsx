@@ -15,11 +15,6 @@ const NUDGE_CLASS: Record<Side, string> = {
   bottom: 'counselor-scroll-hint-nudge-down',
 };
 
-const TRACK_NUDGE_CLASS: Record<'top' | 'bottom', string> = {
-  top: 'counselor-scroll-hint-track-up',
-  bottom: 'counselor-scroll-hint-track-down',
-};
-
 const CHEVRON_PATH: Record<Side, string> = {
   top: 'M7 15 L12 9 L17 15',
   bottom: 'M7 9 L12 15 L17 9',
@@ -29,87 +24,65 @@ const CHEVRON_PATH: Record<Side, string> = {
 
 const TONE_STYLES: Record<
   HintTone,
-  { bubbleIdle: string; bubbleActive: string; scrimSide: string }
+  { bubbleIdle: string; bubbleActive: string; scrimSide: string; strokeOuter: string; strokeInner: string }
 > = {
   'on-dark': {
-    bubbleIdle: 'border-white/30 ring-1 ring-black/25',
-    bubbleActive: 'border-white/60 shadow-[0_0_14px_rgba(255,255,255,0.18)] ring-1 ring-white/10',
-    scrimSide: 'from-black/18 via-black/5',
+    bubbleIdle: 'border-white/20 bg-white/[0.07] backdrop-blur-[2px]',
+    bubbleActive: 'border-white/40 bg-white/[0.14] shadow-[0_0_24px_rgba(255,255,255,0.12)] backdrop-blur-sm',
+    scrimSide: 'from-white/[0.07] via-white/[0.02]',
+    strokeOuter: '#ffffff',
+    strokeInner: 'rgba(15,23,42,0.55)',
   },
   'on-light': {
-    bubbleIdle: 'border-slate-500/45 ring-1 ring-white/70 bg-white/35',
+    bubbleIdle: 'border-slate-600/25 bg-slate-900/[0.06] backdrop-blur-[2px]',
     bubbleActive:
-      'border-slate-700/70 shadow-[0_0_12px_rgba(15,23,42,0.12)] ring-1 ring-white/80 bg-white/50',
-    scrimSide: 'from-slate-900/10 via-slate-900/4',
+      'border-slate-700/45 bg-slate-900/[0.1] shadow-[0_0_18px_rgba(15,23,42,0.1)] backdrop-blur-sm',
+    scrimSide: 'from-slate-900/[0.08] via-slate-900/[0.02]',
+    strokeOuter: 'rgba(255,255,255,0.92)',
+    strokeInner: 'rgba(30,41,59,0.85)',
   },
 };
 
-/** 상·하 스크롤 트랙 — 회색 테두리, 배경 없음 */
-const SCROLL_TRACK_UNIVERSAL = {
-  border: 'border-slate-400/85',
-  borderActive: 'border-slate-300',
-  glow: 'shadow-[0_0_10px_rgba(100,116,139,0.22)]',
-  glowActive: 'shadow-[0_0_14px_rgba(148,163,184,0.32)]',
-};
-
-/** 상·하 트랙 — 약 10자 폭, 패널 우측 정렬 */
-export const VIEWPORT_EDGE_HINT_WIDTH_CLASS = 'right-2 w-[10ch] max-w-[10ch]';
-
-function DualStrokeChevron({ side, sizeClass = 'h-6 w-6' }: { side: Side; sizeClass?: string }) {
+function DualStrokeChevron({
+  side,
+  sizeClass = 'h-10 w-10',
+  tone,
+}: {
+  side: Side;
+  sizeClass?: string;
+  tone: HintTone;
+}) {
   const d = CHEVRON_PATH[side];
+  const strokes = TONE_STYLES[tone];
   return (
-    <svg className={sizeClass} viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg className={`${sizeClass} opacity-90`} viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d={d}
-        stroke="#ffffff"
-        strokeWidth="5.5"
+        stroke={strokes.strokeOuter}
+        strokeWidth="4.5"
         strokeLinecap="round"
         strokeLinejoin="round"
+        opacity={0.55}
       />
       <path
         d={d}
-        stroke="#0f172a"
-        strokeWidth="2.85"
+        stroke={strokes.strokeInner}
+        strokeWidth="2.25"
         strokeLinecap="round"
         strokeLinejoin="round"
+        opacity={0.75}
       />
     </svg>
   );
 }
 
-function ScrollChevron({ side, active }: { side: Side; active: boolean }) {
+function ScrollChevron({ side, active, tone }: { side: Side; active: boolean; tone: HintTone }) {
   return (
     <span
-      className={`inline-flex ${NUDGE_CLASS[side]} ${active ? 'scale-110' : 'scale-100'} transition-transform duration-150`}
+      className={`inline-flex ${NUDGE_CLASS[side]} ${active ? 'scale-[1.12]' : 'scale-100'} transition-transform duration-200 ease-out`}
     >
-      <DualStrokeChevron side={side} sizeClass="h-5 w-5" />
+      <DualStrokeChevron side={side} tone={tone} sizeClass="h-10 w-10 sm:h-11 sm:w-11" />
     </span>
-  );
-}
-
-function TopBottomScrollTrack({
-  side,
-  active,
-  label,
-}: {
-  side: 'top' | 'bottom';
-  active: boolean;
-  label: string;
-}) {
-  const track = SCROLL_TRACK_UNIVERSAL;
-  return (
-    <div
-      className={`pointer-events-auto relative flex h-7 w-full cursor-ns-resize items-center justify-center overflow-hidden rounded-md border bg-transparent transition-[border-color,box-shadow] duration-150 ${
-        active ? `${track.borderActive} ${track.glowActive}` : `${track.border} ${track.glow}`
-      }`}
-      title={label}
-    >
-      <span
-        className={`relative inline-flex ${TRACK_NUDGE_CLASS[side]} ${active ? 'scale-110' : 'scale-100'} transition-transform duration-150`}
-      >
-        <DualStrokeChevron side={side} sizeClass="h-4 w-4" />
-      </span>
-    </div>
   );
 }
 
@@ -169,30 +142,32 @@ function EdgeHint({
 
   if (!visible) return null;
 
-  const isVerticalTrack = pinEdges && (side === 'top' || side === 'bottom');
-
   const position = pinEdges
     ? side === 'top'
-      ? `top-0 pt-1.5 ${isVerticalTrack ? VIEWPORT_EDGE_HINT_WIDTH_CLASS : 'inset-x-0 flex justify-center'}`
+      ? 'top-0 inset-x-0 flex justify-center pt-2'
       : side === 'bottom'
-        ? `bottom-0 pb-1.5 ${isVerticalTrack ? VIEWPORT_EDGE_HINT_WIDTH_CLASS : 'inset-x-0 flex justify-center'}`
+        ? 'bottom-0 inset-x-0 flex justify-center pb-2'
         : side === 'left'
-          ? 'inset-y-0 left-0 flex w-11 items-center justify-center'
-          : 'inset-y-0 right-0 flex w-11 items-center justify-center'
+          ? 'inset-y-0 left-0 flex w-[4.5rem] items-center justify-center sm:w-20'
+          : 'inset-y-0 right-0 flex w-[4.5rem] items-center justify-center sm:w-20'
     : side === 'top'
-      ? 'left-1/2 top-2 -translate-x-1/2'
+      ? 'left-1/2 top-3 -translate-x-1/2'
       : side === 'bottom'
-        ? 'bottom-2 left-1/2 -translate-x-1/2'
+        ? 'bottom-3 left-1/2 -translate-x-1/2'
         : side === 'left'
-          ? 'left-2 top-1/2 -translate-y-1/2'
-          : 'right-2 top-1/2 -translate-y-1/2';
+          ? 'left-3 top-1/2 -translate-y-1/2'
+          : 'right-3 top-1/2 -translate-y-1/2';
 
   const gradient =
-    side === 'left'
-      ? `absolute inset-y-0 left-0 w-14 bg-gradient-to-r ${styles.scrimSide} to-transparent`
-      : side === 'right'
-        ? `absolute inset-y-0 right-0 w-14 bg-gradient-to-l ${styles.scrimSide} to-transparent`
-        : '';
+    side === 'top'
+      ? `absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${styles.scrimSide} to-transparent`
+      : side === 'bottom'
+        ? `absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t ${styles.scrimSide} to-transparent`
+        : side === 'left'
+          ? `absolute inset-y-0 left-0 w-24 bg-gradient-to-r ${styles.scrimSide} to-transparent`
+          : side === 'right'
+            ? `absolute inset-y-0 right-0 w-24 bg-gradient-to-l ${styles.scrimSide} to-transparent`
+            : '';
 
   const label =
     side === 'top'
@@ -203,37 +178,21 @@ function EdgeHint({
           ? '왼쪽으로 스크롤'
           : '오른쪽으로 스크롤';
 
-  if (isVerticalTrack) {
-    return (
-      <div
-        ref={anchorRef}
-        className={`absolute z-30 ${position}`}
-        aria-hidden={!visible}
-      >
-        <TopBottomScrollTrack side={side} active={active} label={label} />
-      </div>
-    );
-  }
-
-  const chevronBubble = (
-    <span
-      className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-150 ${
-        active ? styles.bubbleActive : styles.bubbleIdle
-      }`}
-      title={label}
-    >
-      <ScrollChevron side={side} active={active} />
-    </span>
-  );
-
   return (
     <div
       ref={anchorRef}
-      className={`pointer-events-none absolute z-30 ${pinEdges ? '' : 'flex items-center justify-center'} ${position}`}
+      className={`pointer-events-none absolute z-30 flex items-center justify-center ${position}`}
       aria-hidden={!visible}
     >
       {gradient ? <span className={`pointer-events-none ${gradient}`} /> : null}
-      {chevronBubble}
+      <span
+        className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ease-out sm:h-16 sm:w-16 ${
+          active ? styles.bubbleActive : styles.bubbleIdle
+        } ${active ? 'opacity-100' : 'opacity-75'}`}
+        title={label}
+      >
+        <ScrollChevron side={side} active={active} tone={tone} />
+      </span>
     </div>
   );
 }

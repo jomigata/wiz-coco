@@ -415,7 +415,7 @@ body.dropdown-open {
     transform: translateX(0);
   }
   50% {
-    transform: translateX(-5px);
+    transform: translateX(-8px);
   }
 }
 
@@ -425,7 +425,7 @@ body.dropdown-open {
     transform: translateX(0);
   }
   50% {
-    transform: translateX(5px);
+    transform: translateX(8px);
   }
 }
 
@@ -443,7 +443,7 @@ body.dropdown-open {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-8px);
   }
 }
 
@@ -453,7 +453,7 @@ body.dropdown-open {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(5px);
+    transform: translateY(8px);
   }
 }
 

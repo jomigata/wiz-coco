@@ -9,14 +9,13 @@ import {
   EGO_OK_REPORT_TAB_IDLE,
   EGO_OK_REPORT_TAB_PREVIEW,
 } from '@/components/tests/egoOk/egoOkReportChrome';
-import EdgeScrollHintOverlay from '@/components/tests/egoOk/EdgeScrollHintOverlay';
+import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
   EgoOkReportTabNavContext,
   formatEgoOkSectionTitle,
   type EgoOkAnalysisDetailTab,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
-import { useMouseEdgeAutoScroll, useScrollEdgeHints } from '@/lib/useMouseEdgeAutoScroll';
 
 export type CounselorReportTab = {
   id: string;
@@ -51,11 +50,6 @@ export default function EgoOkCounselorReportTabShell({
   const tabScrollRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const [navBottomPx, setNavBottomPx] = useState(TAB_BAR_FALLBACK_BOTTOM_PX);
-
-  useMouseEdgeAutoScroll(scrollRef, true, navRef, { panelOnly: true });
-  useMouseEdgeAutoScroll(tabScrollRef, true, undefined, { panelOnly: true, horizontalOnly: true });
-  const panelScrollHints = useScrollEdgeHints(scrollRef, true, navRef);
-  const tabScrollHints = useScrollEdgeHints(tabScrollRef, true);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -148,9 +142,11 @@ export default function EgoOkCounselorReportTabShell({
         aria-label="검사 결과 섹션"
       >
         <div className="relative mx-auto w-full max-w-[min(100%,112rem)] px-2 py-1.5 sm:px-3">
-          <div
-            ref={tabScrollRef}
-            className="flex items-stretch gap-1 overflow-x-auto [scrollbar-width:thin]"
+          <EgoOkReportScrollRegion
+            scrollRef={tabScrollRef}
+            scrollClassName="flex items-stretch gap-1 overflow-x-auto [scrollbar-width:thin]"
+            axes="horizontal"
+            pinEdges
           >
             {tabs.map((tab) => {
             const isActive = tab.id === activeId;
@@ -180,8 +176,7 @@ export default function EgoOkCounselorReportTabShell({
               </button>
             );
           })}
-          </div>
-          <EdgeScrollHintOverlay hints={tabScrollHints} axes="horizontal" pinEdges />
+          </EgoOkReportScrollRegion>
         </div>
       </nav>
 
@@ -190,18 +185,18 @@ export default function EgoOkCounselorReportTabShell({
         style={{ top: navBottomPx, height: panelHeight }}
         onMouseEnter={lockPreviewToActive}
       >
-        <div className="relative h-full min-h-0">
-          <div
-            ref={scrollRef}
-            data-ego-ok-report-panel-scroll
-            className={`h-full overflow-auto overscroll-contain p-2 [scrollbar-width:thin] ${EGO_OK_REPORT_PANEL_SCROLL}`}
-          >
-            <div key={displayId} className="flex min-h-min flex-col gap-2">
-              {activePanel}
-            </div>
+        <EgoOkReportScrollRegion
+          scrollRef={scrollRef}
+          className="h-full min-h-0"
+          scrollClassName={`h-full overflow-auto overscroll-contain p-2 [scrollbar-width:thin] ${EGO_OK_REPORT_PANEL_SCROLL}`}
+          scrollDataAttrs={{ 'data-ego-ok-report-panel-scroll': '' }}
+          regionTopRef={navRef}
+          pinEdges
+        >
+          <div key={displayId} className="flex min-h-min flex-col gap-2">
+            {activePanel}
           </div>
-          <EdgeScrollHintOverlay hints={panelScrollHints} pinEdges />
-        </div>
+        </EgoOkReportScrollRegion>
       </div>
 
       <div className="pointer-events-none invisible" style={{ height: panelHeight }} aria-hidden />

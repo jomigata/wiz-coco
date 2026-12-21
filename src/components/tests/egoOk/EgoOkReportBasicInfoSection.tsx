@@ -9,6 +9,7 @@ import {
 } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
+import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 
 function pct(raw: number, max: number): string {
   if (max <= 0) return '—';
@@ -62,7 +63,7 @@ export default function EgoOkReportBasicInfoSection({
           {EGO_OK_LIKERT_SCALE_ONE_LINER}. {EGO_OK_ITEM_SCORING_NOTE} 긍정·부정 열은 각 5문항 동의
           점수 합(5~25). {EGO_OK_POLARITY_FORMULA}
         </p>
-        <div className="mt-3 overflow-x-auto">
+        <EgoOkReportScrollRegion className="mt-3" scrollClassName="overflow-x-auto" axes="horizontal">
           <table className="w-full min-w-[28rem] text-left text-xs text-slate-700">
             <thead>
               <tr className="border-b border-slate-200 text-[10px] uppercase text-slate-500">
@@ -85,13 +86,13 @@ export default function EgoOkReportBasicInfoSection({
               ))}
             </tbody>
           </table>
-        </div>
+        </EgoOkReportScrollRegion>
       </div>
 
       <div className="rounded-xl border border-slate-200/90 bg-white p-4 ring-1 ring-slate-100">
         <h3 className="text-sm font-bold text-slate-800">오케이그램 · 4척도 (40문항)</h3>
         <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{EGO_OK_OKGRAM_SCORING_NOTE}</p>
-        <div className="mt-3 overflow-x-auto">
+        <EgoOkReportScrollRegion className="mt-3" scrollClassName="overflow-x-auto" axes="horizontal">
           <table className="w-full min-w-[20rem] text-left text-xs text-slate-700">
             <thead>
               <tr className="border-b border-slate-200 text-[10px] uppercase text-slate-500">
@@ -112,7 +113,7 @@ export default function EgoOkReportBasicInfoSection({
               ))}
             </tbody>
           </table>
-        </div>
+        </EgoOkReportScrollRegion>
       </div>
     </div>
   );

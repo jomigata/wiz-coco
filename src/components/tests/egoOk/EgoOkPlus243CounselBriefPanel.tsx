@@ -12,6 +12,7 @@ import {
   type CounselScaleRow,
 } from '@/lib/egoOkPlus243CounselBrief';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
   PLUS243_RECOMMENDED_STAGE_MAX,
   PLUS243_RECOMMENDED_STAGE_MIN,
@@ -69,7 +70,11 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
   const pad = tableCellPad(compact);
   const bodyLead = compact ? 'leading-snug' : 'leading-relaxed';
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
+    <EgoOkReportScrollRegion
+      className="rounded-xl border border-white/10 bg-black/15"
+      scrollClassName="overflow-x-auto"
+      axes="horizontal"
+    >
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
         <thead>
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
@@ -103,7 +108,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
           ))}
         </tbody>
       </table>
-    </div>
+    </EgoOkReportScrollRegion>
   );
 }
 
@@ -117,7 +122,11 @@ function PairsTable({
   const pad = tableCellPad(compact);
   const bodyLead = compact ? 'leading-snug' : 'leading-relaxed';
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/15">
+    <EgoOkReportScrollRegion
+      className="rounded-xl border border-white/10 bg-black/15"
+      scrollClassName="overflow-x-auto"
+      axes="horizontal"
+    >
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
         <thead>
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
@@ -146,7 +155,7 @@ function PairsTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </EgoOkReportScrollRegion>
   );
 }
 

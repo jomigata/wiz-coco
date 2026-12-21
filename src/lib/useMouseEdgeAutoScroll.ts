@@ -2,26 +2,41 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
-const EDGE_SIZE_PX = 48;
-const SCROLL_STEP_PX = 14;
+/** 가장자리 밴드 너비(px) — 가까울수록 자동 스크롤 가속 */
+export const EDGE_BAND_PX = 80;
+const SCROLL_MIN_PX = 3;
+const SCROLL_MAX_PX = 32;
 
-/** 패널 우측 상·하 스크롤 힌트 박스 (EdgeScrollHintOverlay와 동일) */
+/** @deprecated 우측 상·하 힌트 박스 — 레거시 테스트·호환용, 스크롤 판정은 EDGE_BAND 전면 사용 */
 export const PANEL_VERTICAL_SCROLL_HINT = {
   widthPx: 80,
   rightInsetPx: 8,
   bandHeightPx: 34,
 } as const;
 
+function edgeProximityIntensity(distancePx: number, bandPx = EDGE_BAND_PX): number {
+  if (distancePx >= bandPx) return 0;
+  const t = 1 - distancePx / bandPx;
+  return t * t;
+}
+
+export function edgeScrollMagnitudeFromDistance(distancePx: number, bandPx = EDGE_BAND_PX): number {
+  const intensity = edgeProximityIntensity(distancePx, bandPx);
+  if (intensity <= 0) return 0;
+  return SCROLL_MIN_PX + (SCROLL_MAX_PX - SCROLL_MIN_PX) * intensity;
+}
+
 export function verticalScrollDyInHintBoxes(
   clientX: number,
   clientY: number,
   rect: { left: number; top: number; right: number; bottom: number },
 ): number {
-  const { widthPx, rightInsetPx, bandHeightPx } = PANEL_VERTICAL_SCROLL_HINT;
-  const xMin = rect.right - rightInsetPx - widthPx;
-  if (clientX < xMin || clientX > rect.right) return 0;
-  if (clientY >= rect.top && clientY <= rect.top + bandHeightPx) return -SCROLL_STEP_PX;
-  if (clientY >= rect.bottom - bandHeightPx && clientY <= rect.bottom) return SCROLL_STEP_PX;
+  const topDist = clientY - rect.top;
+  const bottomDist = rect.bottom - clientY;
+  const up = edgeScrollMagnitudeFromDistance(topDist);
+  if (up > 0) return -up;
+  const down = edgeScrollMagnitudeFromDistance(bottomDist);
+  if (down > 0) return down;
   return 0;
 }
 
@@ -43,6 +58,50 @@ function scrollEdgeAvailability(el: HTMLElement, tolerancePx = 3): Record<EdgeSc
     bottom: el.scrollTop + el.clientHeight < el.scrollHeight - tolerancePx,
     left: el.scrollLeft > tolerancePx,
     right: el.scrollLeft + el.clientWidth < el.scrollWidth - tolerancePx,
+  };
+}
+
+export type EdgeScrollVector = { dx: number; dy: number };
+
+export function computeEdgeScrollVector(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; right: number; bottom: number },
+): EdgeScrollVector {
+  let dx = 0;
+  let dy = 0;
+
+  const leftDist = clientX - rect.left;
+  const rightDist = rect.right - clientX;
+  const topDist = clientY - rect.top;
+  const bottomDist = rect.bottom - clientY;
+
+  const leftMag = edgeScrollMagnitudeFromDistance(leftDist);
+  const rightMag = edgeScrollMagnitudeFromDistance(rightDist);
+  const topMag = edgeScrollMagnitudeFromDistance(topDist);
+  const bottomMag = edgeScrollMagnitudeFromDistance(bottomDist);
+
+  if (leftMag > 0 && (leftMag >= rightMag || rightMag === 0)) dx = -leftMag;
+  else if (rightMag > 0) dx = rightMag;
+
+  if (topMag > 0 && (topMag >= bottomMag || bottomMag === 0)) dy = -topMag;
+  else if (bottomMag > 0) dy = bottomMag;
+
+  return { dx, dy };
+}
+
+export function computeEdgeHintActive(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; right: number; bottom: number },
+  available: Record<EdgeScrollHintSide, boolean>,
+): Record<EdgeScrollHintSide, boolean> {
+  const { dx, dy } = computeEdgeScrollVector(clientX, clientY, rect);
+  return {
+    top: available.top && dy < 0,
+    bottom: available.bottom && dy > 0,
+    left: available.left && dx < 0,
+    right: available.right && dx > 0,
   };
 }
 
@@ -97,24 +156,14 @@ export function useScrollEdgeHints(
         right: rect.right,
         bottom: rect.bottom,
       };
-      const { dx, dy } = edgeScrollDelta(e.clientX, e.clientY, panelRect);
-      const hintDy = verticalScrollDyInHintBoxes(e.clientX, e.clientY, panelRect);
       const available = scrollEdgeAvailability(el);
+      const active = computeEdgeHintActive(e.clientX, e.clientY, panelRect, available);
 
-      setHints({
-        available,
-        active: {
-          top: available.top && (hintDy < 0 || dy < 0),
-          bottom: available.bottom && (hintDy > 0 || dy > 0),
-          left: dx < 0 && available.left,
-          right: dx > 0 && available.right,
-        },
-      });
+      setHints({ available, active });
     };
 
     refreshAvailable();
     el.addEventListener('scroll', refreshAvailable, { passive: true });
-    /** 오버레이(우측 스크롤 박스) 위에서도 힌트·엣지 판정 — 형제 레이어가 포인터를 가로채므로 document 사용 */
     document.addEventListener('mousemove', onMove, { passive: true });
     window.addEventListener('resize', refreshAvailable);
 
@@ -135,31 +184,6 @@ export function useScrollEdgeHints(
   return hints;
 }
 
-/** 상·하 엣지 스크롤·힌트 — 뷰포트 가로 2/3 (가운데) */
-function inViewportVerticalEdgeBand(clientX: number): boolean {
-  if (typeof window === 'undefined') return true;
-  const bandWidth = window.innerWidth * (2 / 3);
-  const left = (window.innerWidth - bandWidth) / 2;
-  return clientX >= left && clientX <= left + bandWidth;
-}
-
-function edgeScrollDelta(
-  clientX: number,
-  clientY: number,
-  rect: { left: number; top: number; right: number; bottom: number },
-): { dx: number; dy: number } {
-  let dx = 0;
-  let dy = 0;
-  if (clientX - rect.left < EDGE_SIZE_PX) dx = -SCROLL_STEP_PX;
-  else if (rect.right - clientX < EDGE_SIZE_PX) dx = SCROLL_STEP_PX;
-  const hintDy = verticalScrollDyInHintBoxes(clientX, clientY, rect);
-  if (hintDy < 0) dy = hintDy;
-  else if (hintDy > 0) dy = hintDy;
-  else if (clientY - rect.top < EDGE_SIZE_PX && inViewportVerticalEdgeBand(clientX)) dy = -SCROLL_STEP_PX;
-  else if (rect.bottom - clientY < EDGE_SIZE_PX && inViewportVerticalEdgeBand(clientX)) dy = SCROLL_STEP_PX;
-  return { dx, dy };
-}
-
 export type MouseEdgeAutoScrollOptions = {
   /** true면 window.scrollBy 생략(고정 탭 패널 전용) */
   panelOnly?: boolean;
@@ -169,7 +193,7 @@ export type MouseEdgeAutoScrollOptions = {
   verticalOnly?: boolean;
 };
 
-/** 뷰포트·지정 컨테이너 가장자리에서 마우스 이동 시 자동 스크롤 */
+/** 뷰포트·지정 컨테이너 가장자리에서 마우스 이동 시 자동 스크롤 (거리 비례 가속) */
 export function useMouseEdgeAutoScroll(
   containerRef: RefObject<HTMLElement | null>,
   enabled = true,
@@ -220,7 +244,7 @@ export function useMouseEdgeAutoScroll(
             right: rect.right,
             bottom: rect.bottom,
           };
-          let panelDelta = edgeScrollDelta(e.clientX, e.clientY, panelRect);
+          let panelDelta = computeEdgeScrollVector(e.clientX, e.clientY, panelRect);
           if (horizontalOnly) panelDelta = { ...panelDelta, dy: 0 };
           if (verticalOnly) panelDelta = { ...panelDelta, dx: 0 };
           if (panelDelta.dx || panelDelta.dy) {
@@ -240,7 +264,7 @@ export function useMouseEdgeAutoScroll(
           right: window.innerWidth,
           bottom: window.innerHeight,
         };
-        const viewDelta = edgeScrollDelta(e.clientX, e.clientY, viewport);
+        const viewDelta = computeEdgeScrollVector(e.clientX, e.clientY, viewport);
         if (viewDelta.dx || viewDelta.dy) {
           const { dx, dy } = viewDelta;
           runners.push(() => window.scrollBy(dx, dy));

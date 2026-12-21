@@ -7,6 +7,7 @@ import {
   type EgoOkDeckActId,
   type EgoOkDeckPage,
 } from '@/lib/egoOkReportTwentyDeck';
+import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 
 type DeckFilter = 'all' | 'result' | 'report' | 'client' | 'counselor';
 
@@ -100,7 +101,11 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
         </div>
       ) : null}
       {page.tableHead.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg ring-1 ring-white/10">
+        <EgoOkReportScrollRegion
+          className="rounded-lg ring-1 ring-white/10"
+          scrollClassName="overflow-x-auto"
+          axes="horizontal"
+        >
           <table className="w-full min-w-[14rem] text-left text-[11px] text-slate-200">
             <thead className="bg-indigo-700/80 text-[10px] text-white">
               <tr>
@@ -123,7 +128,7 @@ function DeckPageCard({ page }: { page: EgoOkDeckPage }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </EgoOkReportScrollRegion>
       ) : null}
     </div>
   );
