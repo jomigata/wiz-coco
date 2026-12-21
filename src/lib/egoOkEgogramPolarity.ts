@@ -88,10 +88,20 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
 export const EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT = 40;
 
 /** 실제 부정% − 권장 상한 — 상담 포인트 차이 표기 */
+export function negativePctGapFromRecommended(negativePct: number): number {
+  return negativePct - EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT;
+}
+
 export function formatNegativePctGapFromRecommended(negativePct: number): string {
-  const gap = negativePct - EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT;
+  const gap = negativePctGapFromRecommended(negativePct);
   if (gap === 0) return '±0%';
   return `${gap > 0 ? '+' : ''}${gap}%`;
+}
+
+/** 권장(40%) 대비 차이 % — 11%↑ 붉게, 10%↓ 녹색 */
+export function negativePctGapDisplayToneClass(gap: number): string {
+  if (gap >= 11) return 'text-rose-400';
+  return 'text-emerald-400';
 }
 
 export function classifyEgogramNegativePct(negativePct: number): EgogramNegativeBand {

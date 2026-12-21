@@ -4,6 +4,8 @@ import {
   EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT,
   formatNegativePctGapFromRecommended,
   negativeBandTone,
+  negativePctGapDisplayToneClass,
+  negativePctGapFromRecommended,
   type EgogramNegativeBand,
 } from '@/lib/egoOkEgogramPolarity';
 
@@ -67,11 +69,14 @@ export function PolarityShareMetricChips({
   negativeBand: EgogramNegativeBand;
   compact?: boolean;
 }) {
+  const gap = negativePctGapFromRecommended(negativePct);
   const diffLabel = formatNegativePctGapFromRecommended(negativePct);
+  const gapTone = negativePctGapDisplayToneClass(gap);
   const bandCopy = egogramPolarityBandChipCopy(negativeBand);
   const bandTextTone = negativeBandTone(negativeBand).split(' ')[0] ?? 'text-slate-200';
   const pad = compact ? 'px-2 py-0.5' : 'px-2.5 py-1';
   const pctSize = compact ? 'text-base' : 'text-lg';
+  const recommendedText = compact ? 'text-[10px]' : 'text-[10px] sm:text-[11px]';
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${compact ? 'mt-1.5' : 'mt-2'}`}>
@@ -89,22 +94,22 @@ export function PolarityShareMetricChips({
         />
       </span>
       <span
-        className={`inline-flex items-baseline gap-1.5 rounded-lg bg-emerald-500/12 ring-1 ring-emerald-400/35 ${pad}`}
+        className={`inline-flex items-baseline gap-1 rounded-lg bg-white/[0.05] ring-1 ring-white/12 ${pad}`}
       >
-        <span className="text-xs font-semibold text-emerald-200/90">권장구간</span>
-        <span className={`tabular-nums font-bold text-emerald-300 ${pctSize}`}>
+        <span className={`font-medium text-white/90 ${recommendedText}`}>권장구간</span>
+        <span className={`tabular-nums font-semibold text-white ${recommendedText}`}>
           {EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%
         </span>
       </span>
       <span
         className={`inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0 rounded-md bg-white/[0.06] ring-1 ring-white/10 ${pad}`}
       >
-        <span className="text-xs text-slate-400">차이</span>
-        <span className="text-sm font-bold tabular-nums text-amber-200">{diffLabel}</span>
+        <span className="text-xs font-semibold tracking-tight text-slate-100">차이</span>
+        <span className={`text-sm font-bold tabular-nums ${gapTone}`}>{diffLabel}</span>
         <span
           aria-hidden
-          className={`shrink-0 px-0.5 font-black leading-none text-amber-300 ${
-            compact ? 'text-base' : 'text-lg'
+          className={`shrink-0 px-0.5 font-bold leading-none text-slate-300 ${
+            compact ? 'text-sm' : 'text-base'
           }`}
         >
           →
