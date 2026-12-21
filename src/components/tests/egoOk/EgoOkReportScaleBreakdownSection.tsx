@@ -635,14 +635,24 @@ function LinkagePeerEmphasis({
 
 function LinkagePeerPairTitle({
   peerId,
+  orderIndex,
   compact = false,
 }: {
   peerId: EgoScaleId;
+  orderIndex: number;
   compact?: boolean;
 }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0 leading-snug">
-      <span className={`${SCALE_SIDE_CARD_LABEL} text-slate-500`}>연계 </span>
+      <span className={`${SCALE_SIDE_CARD_LABEL} text-slate-500`}>연계</span>
+      <span
+        className={`shrink-0 font-semibold tabular-nums text-amber-300/95 ${
+          compact ? 'text-xs' : 'text-sm'
+        }`}
+        aria-hidden
+      >
+        {linkageCounselOrderMarker(orderIndex)}
+      </span>
       <LinkagePeerEmphasis compact={compact} peerId={peerId} />
     </p>
   );
@@ -663,7 +673,7 @@ function EgogramLinkageCounselList({
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
       <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
-      {orderedItems.map((item) => (
+      {orderedItems.map((item, orderIndex) => (
         <div
           key={item.peerId}
           className={
@@ -672,7 +682,7 @@ function EgogramLinkageCounselList({
               : 'rounded-lg border border-white/10 bg-black/20 px-3 py-2.5'
           }
         >
-          <LinkagePeerPairTitle compact={compact} peerId={item.peerId} />
+          <LinkagePeerPairTitle compact={compact} peerId={item.peerId} orderIndex={orderIndex} />
           <ScaleNoteLine compact={compact}>
             <span>
               <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
