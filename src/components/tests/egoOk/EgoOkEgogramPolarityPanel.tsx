@@ -331,15 +331,14 @@ function EgoPolarityAnalysisRow({
   compact?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
+  const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
 
   return (
     <li
       id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)}
-      className={`flex items-start first:border-t-0 ${rowPad}`}
+      className={`first:border-t-0 ${rowPad}`}
     >
-      <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-      <div className={`min-w-0 flex-1 ${bodyLead}`}>
+      <div className={`min-w-0 ${bodyLead}`}>
         <button
           type="button"
           className={`block w-full cursor-pointer rounded-lg px-0.5 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
@@ -348,17 +347,22 @@ function EgoPolarityAnalysisRow({
           aria-expanded={detailOpen}
           onClick={onTitleActivate}
         >
-          <p
-            className={`w-full min-w-0 font-semibold text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-          >
-            <span className="text-slate-50">{row.id}</span>
-            <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
-          </p>
-          {!detailOpen ? (
-            <div className={`flex w-full justify-center ${compact ? 'mt-0.5' : 'mt-1'}`}>
-              <PolarityRowDetailAffordance compact={compact} />
+          <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
+            <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+            <div className="relative min-w-0 flex-1">
+              <p
+                className={`min-w-0 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+              >
+                <span className="text-slate-50">{row.id}</span>
+                <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
+              </p>
+              {!detailOpen ? (
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <PolarityRowDetailAffordance compact={compact} />
+                </span>
+              ) : null}
             </div>
-          ) : null}
+          </div>
           <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
             <PolarityEgoAnalysisMetricStrip
               compact={compact}
