@@ -90,14 +90,20 @@ function ScaleTableColumnHead({
   );
 }
 
-function Plus243ScaleRowDetailAffordance({ compact }: { compact?: boolean }) {
+function Plus243ScaleRowDetailAffordance({
+  scaleId,
+  compact,
+}: {
+  scaleId: EgoScaleId;
+  compact?: boolean;
+}) {
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-end gap-0.5 font-medium text-slate-400 ${
         compact ? 'text-[11px]' : 'text-xs'
       }`}
     >
-      상세보기
+      {scaleId} 분석
       <svg
         className="h-3.5 w-3.5 shrink-0 text-rose-400"
         viewBox="0 0 20 20"
@@ -158,7 +164,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
               }`}
               tabIndex={0}
               role="link"
-              aria-label={`${row.id} ${row.name} 자아 상세보기`}
+              aria-label={`${row.id} 분석 탭으로 이동`}
               onClick={() => goToScaleTab(row.id)}
               onKeyDown={(event) => onRowKeyDown(event, row.id)}
             >
@@ -180,7 +186,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
                     <Plus243KeyText text={row.focus} />
                   </div>
                   <div className="shrink-0 justify-self-end">
-                    <Plus243ScaleRowDetailAffordance compact={compact} />
+                    <Plus243ScaleRowDetailAffordance scaleId={row.id} compact={compact} />
                   </div>
                 </div>
               </td>
