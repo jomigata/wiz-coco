@@ -1,5 +1,10 @@
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
-import { buildTraitOverviewHeadBlocks } from '@/lib/egoOkTraitOverviewSummary';
+import {
+  buildTraitOverviewHeadBlocks,
+  buildTraitScaleIntegratedNarrative,
+} from '@/lib/egoOkTraitOverviewSummary';
+import { buildEgogramPolarityRows } from '@/lib/egoOkEgogramPolarity';
+import { getManualNineStageBlock } from '@/lib/egogramManualNineStage';
 import { sanitizeTraitOverviewPlainText } from '@/lib/egoOkTraitOverviewPlainBlend';
 import { applyEgoOkReportPlainWording, softenPlainMiddotEnumerations } from '@/lib/egoOkReportPlainWording';
 import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
@@ -147,5 +152,31 @@ describe('trait overview plain blend', () => {
     expect(merged).not.toMatch(/기준/);
     expect(merged).toMatch(/한 걸음|잠깐|비슷한 높이/);
     expect(blocks.weaknesses).not.toMatch(/로 고정/);
+  });
+
+  it('scale integrated narrative uses full sentences without 수도 함께 glitches', () => {
+    const egogram = [
+      mockScale('CP', 38, 22, 14),
+      mockScale('NP', 30, 20, 16),
+      mockScale('A', 34, 22, 18),
+      mockScale('FC', 28, 19, 15),
+      mockScale('AC', 32, 17, 20),
+    ];
+    const report = mockReport(egogram);
+    const scale = egogram[0]!;
+    const manual = getManualNineStageBlock('CP', 8);
+    const polarityRow = buildEgogramPolarityRows(egogram).find((r) => r.id === 'CP')!;
+    const { body } = buildTraitScaleIntegratedNarrative(
+      scale,
+      manual.trait,
+      manual.strengths,
+      manual.cautions,
+      polarityRow,
+      report,
+    );
+    expect(body).not.toMatch(/수도 함께|쉬우도 함께|보이도 함께|있도 함께/);
+    expect(body).toMatch(/부정적으로는 상대는 위축되어/);
+    expect(body).toMatch(/경직될 수 있습니다/);
+    expect(body.split('\n').length).toBeGreaterThanOrEqual(3);
   });
 });

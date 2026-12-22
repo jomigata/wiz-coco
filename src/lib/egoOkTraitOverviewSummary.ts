@@ -141,10 +141,17 @@ function firstObservationalSentence(lines: string[]): string {
 
 /** 평서문 끝을 「…모습」 형태로 바꿔 「이 두드러진다」 등과 이어 붙임 */
 function snippetToNominalClause(snippet: string): string {
-  const s = snippet.trim();
+  let s = snippet.trim().replace(/[.。]+$/, '');
   if (!s) return '';
   const rules: [RegExp, string][] = [
-    [/할 수 있습니다$/, '할 수 있는 모습'],
+    [/이어질 수 있습니다$/, '이어질 수 있는 면'],
+    [/나타날 수 있습니다$/, '나타날 수 있는 면'],
+    [/떨어질 수 있습니다$/, '떨어질 수 있는 면'],
+    [/될 수 있습니다$/, '될 수 있는 면'],
+    [/질 수 있습니다$/, '질 수 있는 면'],
+    [/할 수 있습니다$/, '할 수 있는 면'],
+    [/기 쉽습니다$/, '기 쉬운 면'],
+    [/보입니다$/, '보이는 면'],
     [/줍니다$/, '주는 모습'],
     [/돕니다$/, '돕는 모습'],
     [/합니다$/, '하는 모습'],
@@ -155,6 +162,39 @@ function snippetToNominalClause(snippet: string): string {
     if (re.test(s)) return s.replace(re, repl);
   }
   return s;
+}
+
+function traitSideObservationLine(
+  label: '긍정적으로는' | '부정적으로는',
+  observation: string,
+): string {
+  const t = observation.trim();
+  if (!t) return '';
+  const first = (t.split(/[.。]/)[0] ?? t).trim();
+  const body = first.replace(/^(?:긍정|부정)적으로는\s*/, '');
+  const punct = /[.。!?]$/.test(body) ? '' : '.';
+  return `${label} ${body}${punct}`;
+}
+
+function resolveNegativeObservationSentence(
+  scaleId: EgoScaleId,
+  band: ReturnType<typeof plus243StageBand>,
+  cautionLines: string[],
+  report?: EgoOkReport,
+): string {
+  const lines = report ? filterApplicableCautions(cautionLines, scaleId, report) : cautionLines;
+  const fromCaution = firstObservationalSentence(lines);
+  if (fromCaution) return fromCaution;
+  if (band !== 'excess') {
+    const excessBlock = getManualNineStageBlock(scaleId, 8);
+    const fromTrait = firstObservationalSentence([traitObservationOnly(excessBlock.trait)]);
+    if (fromTrait) return fromTrait;
+    const excessCautions = report
+      ? filterApplicableCautions(excessBlock.cautions.filter(Boolean), scaleId, report)
+      : excessBlock.cautions;
+    return firstObservationalSentence(excessCautions);
+  }
+  return '';
 }
 
 /** 검사 수치·단계·긍·부정 % — 2~3문장, 특성 위주·간결 (대책 없음). */
@@ -189,36 +229,45 @@ export function buildTraitScaleIntegratedNarrative(
 
   const core = traitObservationOnly(trait);
   const posSentence = firstObservationalSentence([...strengthLines, ...polarityRow.strengths]);
+  const negSentence = resolveNegativeObservationSentence(scale.id, band, cautionLines, report);
   const posClause = snippetToNominalClause(posSentence || phraseKernel(core));
-  const negClause = snippetToNominalClause(
-    negativeSnippet(scale.id, band, cautionLines, report),
-  );
 
-  let manifest: string;
+  const lines: string[] = [head, energy];
+
   if (balanced) {
-    const posPart = posClause || `${scale.id}의 긍정적 면`;
-    const negPart = negClause || `${scale.id}의 부정적 면`;
-    manifest = `긍정·부정 비율이 비슷합니다. 긍정적으로는 ${posPart}이 나타날 수 있으며, 부정적으로는 ${negPart}도 함께 나타날 수 있습니다.`;
-    if (core && !posSentence && !negClause) {
-      manifest = `${core} ${manifest}`;
+    lines.push('긍정·부정 비율이 비슷합니다.');
+    if (posSentence) {
+      lines.push(traitSideObservationLine('긍정적으로는', posSentence));
+    } else if (core) {
+      lines.push(traitSideObservationLine('긍정적으로는', core));
+    }
+    if (negSentence) {
+      lines.push(traitSideObservationLine('부정적으로는', negSentence));
     }
   } else if (posPct > negPct) {
-    manifest = posClause
-      ? `긍정 ${posPct}%가 부정 ${negPct}%보다 높습니다. 긍정적으로는 ${posClause}이 두드러질 수 있습니다.`
-      : `긍정 ${posPct}%가 부정 ${negPct}%보다 높아 ${scale.id} 특성이 긍정적으로 나타날 수 있습니다.`;
-    if (negClause) {
-      manifest += ` 부정적으로는 ${negClause}도 함께 보일 수 있습니다.`;
+    lines.push(`긍정 ${posPct}%가 부정 ${negPct}%보다 높습니다.`);
+    if (posClause) {
+      lines.push(`긍정적으로는 ${posClause}이 두드러질 수 있습니다.`);
+    } else {
+      lines.push(`${scale.id} 특성이 긍정적으로 두드러질 수 있습니다.`);
+    }
+    if (negSentence) {
+      lines.push(traitSideObservationLine('부정적으로는', negSentence));
     }
   } else {
-    manifest = negClause
-      ? `부정 ${negPct}%가 긍정 ${posPct}%보다 높습니다. 부정적으로는 ${negClause}이 두드러질 수 있습니다.`
-      : `부정 ${negPct}%가 긍정 ${posPct}%보다 높아 ${scale.id} 특성이 부정적으로 나타날 수 있습니다.`;
-    if (posClause) {
-      manifest += ` 긍정적으로는 ${posClause}도 함께 나타날 수 있습니다.`;
+    lines.push(`부정 ${negPct}%가 긍정 ${posPct}%보다 높습니다.`);
+    const negClause = snippetToNominalClause(negSentence || phraseKernel(negativeSnippet(scale.id, band, cautionLines, report)));
+    if (negClause) {
+      lines.push(`부정적으로는 ${negClause}이 두드러질 수 있습니다.`);
+    } else {
+      lines.push(`${scale.id} 특성이 부정적으로 두드러질 수 있습니다.`);
+    }
+    if (posSentence) {
+      lines.push(traitSideObservationLine('긍정적으로는', posSentence));
     }
   }
 
-  return { body: `${head} ${energy} ${manifest}`.replace(/\s+/g, ' ').trim() };
+  return { body: lines.map((line) => line.trim()).filter(Boolean).join('\n') };
 }
 
 function buildTraitPolaritySynthesis(egogram: EgoOkScaleScore[]): string {

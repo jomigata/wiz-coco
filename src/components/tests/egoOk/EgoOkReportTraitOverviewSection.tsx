@@ -140,7 +140,7 @@ export default function EgoOkReportTraitOverviewSection({
                   <span className="font-semibold text-white">{block.title}</span>
                   <TraitScalePlus243Meta plusEntry={block.plusEntry} raw={block.raw} />
                 </p>
-                <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+                <p className="whitespace-pre-line text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
                   <EgoOkReportAccentBody text={block.narrative.body} compact />
                 </p>
               </div>
