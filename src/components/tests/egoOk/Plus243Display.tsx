@@ -485,33 +485,132 @@ export function Plus243KeyText({
   );
 }
 
+/** 장·단점 plain 문장 — 긴 구문 우선 (egoOkTraitOverviewPlainBlend) */
+const TRAIT_OVERVIEW_PLAIN_PHRASES =
+  '원칙·책임|비판과 통제|감정과 놀이|생각과 조율|표현과 즐거움|맞추기와 양보|맞추기가 표현|단단한 말투|원칙과 규칙|규칙과 약속|책임감|관심사와 태도|차분한 판단';
+
 /** 탭 1 전체적인 성격특성 — 장점·단점 (비캡처 한 덩어리 — split 시 undefined 슬롯 방지) */
 const TRAIT_OVERVIEW_KEY_TOKEN = new RegExp(
-  `(?:${PLUS243_KEY_TOKEN.source.slice(1, -1)}|이고그램|곡선|복합형|[VNMAWM]형|비판적(?:이고|한)?|경직|엄격|독단|온화(?:하게)?|모성|과보호|돌보(?:는)?|규칙과|약속|논리|효율|의사결정|판단|표현|자발|창조|즐거|순응|타협|협조|눈치|맞추|위축|소진|분노|과민|통제|스트레스|살아|드러남|드러납니다|나타날|또렷|경향|면이|모습|함께|이번 검사|가깝습니다)`,
+  `(?:${TRAIT_OVERVIEW_PLAIN_PHRASES}|${PLUS243_KEY_TOKEN.source.slice(1, -1)}|이고그램|곡선|복합형|[VNMAWM]형|에너지|풍부|관심사|태도|분명하게|중심|질서|차갑게|따뜻함|돌봄|속마음|맞추기|양보|조율|정리|활력|균형|극단|소진|경직|유연성|자존감|무감정|기계적|안정감|즉흥|충동|쾌락|공감|협력|맞춤|창의|즐거움|책임|비판적(?:이고|한)?|엄격|독단|온화(?:하게)?|모성|과보호|돌보(?:는)?|규칙과|약속|논리|효율|의사결정|판단|표현|자발|창조|즐거|순응|타협|협조|눈치|맞추|위축|분노|과민|통제|스트레스|살아|드러남|드러납니다|나타납니다|나타날|또렷|경향|면이|모습|함께|이번 검사|가깝습니다|보입니다|보일)`,
   'g',
 );
 
 function traitOverviewKeyTone(token: string, palette: Plus243KeyPalette): string | undefined {
   const base = plus243KeyTone(token, palette);
   if (base) return base;
-  if (token === '이고그램' || token === '곡선') return EGO_OK_REPORT_ACCENT.stage;
-  if (token === '복합형' || /^[VNMAWM]형$/.test(token)) return EGO_OK_REPORT_ACCENT.positive;
-  if (/^비판적/.test(token) || token === '경직' || token === '엄격' || token === '독단' || token === '규칙과' || token === '약속') {
+
+  if (
+    token === '원칙·책임' ||
+    token === '원칙과 규칙' ||
+    token === '비판과 통제' ||
+    token === '규칙과 약속' ||
+    token === '책임감' ||
+    token === '질서' ||
+    token === '책임' ||
+    token === '비판'
+  ) {
     return palette.cp;
   }
-  if (/^온화/.test(token) || token === '모성' || token === '과보호' || /^돌보/.test(token)) return palette.np;
-  if (token === '논리' || token === '효율' || token === '의사결정' || token === '판단') return palette.a;
-  if (token === '표현' || token === '자발' || token === '창조' || token === '즐거') return palette.fc;
-  if (token === '순응' || token === '타협' || token === '협조' || token === '눈치' || token === '맞추') return palette.ac;
-  if (token === '위축' || token === '소진' || token === '분노' || token === '과민' || token === '통제' || token === '스트레스') {
+  if (
+    token === '따뜻함' ||
+    token === '돌봄' ||
+    token === '공감' ||
+    /^돌보/.test(token) ||
+    token === '모성' ||
+    token === '과보호' ||
+    /^온화/.test(token)
+  ) {
+    return palette.np;
+  }
+  if (
+    token === '생각과 조율' ||
+    token === '차분한 판단' ||
+    token === '조율' ||
+    token === '정리' ||
+    token === '중심' ||
+    token === '논리' ||
+    token === '효율' ||
+    token === '의사결정' ||
+    token === '판단'
+  ) {
+    return palette.a;
+  }
+  if (
+    token === '감정과 놀이' ||
+    token === '표현과 즐거움' ||
+    token === '창의' ||
+    token === '즐거움' ||
+    token === '표현' ||
+    token === '자발' ||
+    token === '창조' ||
+    token === '즐거' ||
+    token === '활력' ||
+    token === '즉흥' ||
+    token === '충동' ||
+    token === '쾌락'
+  ) {
+    return palette.fc;
+  }
+  if (
+    token === '맞추기와 양보' ||
+    token === '맞추기가 표현' ||
+    token === '맞추기' ||
+    token === '양보' ||
+    token === '속마음' ||
+    token === '협력' ||
+    token === '맞춤' ||
+    token === '순응' ||
+    token === '타협' ||
+    token === '협조' ||
+    token === '눈치' ||
+    token === '맞추'
+  ) {
+    return palette.ac;
+  }
+  if (
+    token === '차갑게' ||
+    token === '단단한 말투' ||
+    /^비판적/.test(token) ||
+    token === '경직' ||
+    token === '엄격' ||
+    token === '독단' ||
+    token === '위축' ||
+    token === '소진' ||
+    token === '분노' ||
+    token === '과민' ||
+    token === '통제' ||
+    token === '스트레스' ||
+    token === '극단' ||
+    token === '무감정' ||
+    token === '기계적' ||
+    token === '보일'
+  ) {
     return palette.high;
   }
-  if (token === '살아' || token === '드러납니다' || token === '또렷' || token === '가깝습니다') return palette.ok;
-  if (token === '드러남' || token === '나타날' || token === '경향' || token === '면이' || token === '모습') {
+  if (token === '에너지' || token === '관심사' || token === '태도' || token === '관심사와 태도') {
+    return EGO_OK_REPORT_ACCENT.stage;
+  }
+  if (
+    token === '풍부' ||
+    token === '분명하게' ||
+    token === '살아' ||
+    token === '드러납니다' ||
+    token === '또렷' ||
+    token === '가깝습니다' ||
+    token === '보입니다' ||
+    token === '안정감' ||
+    token === '균형'
+  ) {
+    return palette.ok;
+  }
+  if (token === '이고그램' || token === '곡선') return EGO_OK_REPORT_ACCENT.stage;
+  if (token === '복합형' || /^[VNMAWM]형$/.test(token)) return EGO_OK_REPORT_ACCENT.positive;
+  if (token === '드러남' || token === '나타날' || token === '나타납니다' || token === '경향' || token === '면이' || token === '모습') {
     return EGO_OK_REPORT_ACCENT.stage;
   }
   if (token === '함께') return EGO_OK_REPORT_ACCENT.positive;
   if (token === '이번 검사') return EGO_OK_REPORT_ACCENT.stage;
+  if (token === '유연성' || token === '자존감') return EGO_OK_REPORT_ACCENT.positive;
   return undefined;
 }
 
@@ -522,7 +621,7 @@ export function TraitOverviewKeyText({ text }: { text: string }) {
     <>
       {renderReportTextWithAccentCap(prose, TRAIT_OVERVIEW_KEY_TOKEN, (token) => traitOverviewKeyTone(token, palette), {
         keyPrefix: 'tv',
-        maxPerSentence: 3,
+        maxPerSentence: 5,
       })}
     </>
   );
