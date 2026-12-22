@@ -21,6 +21,8 @@ export function Pattern243PlusLead({
   letterClassName,
   gapClassName,
   plainClassName,
+  emphasizePatternCaption = false,
+  exponentOnDarkPanel,
 }: {
   plus: Pattern243Plus;
   patternCode: string;
@@ -29,6 +31,9 @@ export function Pattern243PlusLead({
   letterClassName?: string;
   gapClassName?: string;
   plainClassName?: string;
+  /** 괄호 안 243 패턴 코드를 크게·눈에 띄게 (전체적인 성격특성 등) */
+  emphasizePatternCaption?: boolean;
+  exponentOnDarkPanel?: boolean;
 }) {
   const letter =
     letterClassName ??
@@ -47,8 +52,19 @@ export function Pattern243PlusLead({
         exponentSize={exponentSize}
         colorLetterByStage
         letterClassName={letter}
+        exponentOnDarkPanel={exponentOnDarkPanel ?? theme === 'dark'}
       />
-      {patternCode ? <span className={plain}>{formatPlain243PatternCaption(patternCode)}</span> : null}
+      {patternCode ? (
+        emphasizePatternCaption ? (
+          <span className={`inline-flex flex-wrap items-baseline gap-x-0.5 font-mono tracking-wide ${plain}`}>
+            <span className="text-slate-500">(243패턴 :</span>
+            <span className="font-bold text-sky-200">{patternCode.trim()}</span>
+            <span className="text-slate-500">)</span>
+          </span>
+        ) : (
+          <span className={plain}>{formatPlain243PatternCaption(patternCode)}</span>
+        )
+      ) : null}
     </span>
   );
 }

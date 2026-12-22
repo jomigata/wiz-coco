@@ -485,6 +485,42 @@ export function Plus243KeyText({
   );
 }
 
+/** 탭 1 전체적인 성격특성 — 장점·단점: 자아·곡선·특성 형태소까지 읽기 쉽게 강조 */
+const TRAIT_OVERVIEW_KEY_TOKEN = new RegExp(
+  `${PLUS243_KEY_TOKEN.source}|이고그램|곡선|복합형|[VNMAWM]형|비판적(?:이고|한)?|경직|엄격|독단|온화(?:하게)?|모성|과보호|돌보(?:는)?|규칙과|약속|논리|효율|의사결정|판단|표현|자발|창조|즐거|순응|타협|협조|눈치|맞추|위축|소진|분노|과민|통제|스트레스`,
+  'g',
+);
+
+function traitOverviewKeyTone(token: string, palette: Plus243KeyPalette): string | undefined {
+  const base = plus243KeyTone(token, palette);
+  if (base) return base;
+  if (token === '이고그램' || token === '곡선') return EGO_OK_REPORT_ACCENT.stage;
+  if (token === '복합형' || /^[VNMAWM]형$/.test(token)) return EGO_OK_REPORT_ACCENT.positive;
+  if (/^비판적/.test(token) || token === '경직' || token === '엄격' || token === '독단' || token === '규칙과' || token === '약속') {
+    return palette.cp;
+  }
+  if (/^온화/.test(token) || token === '모성' || token === '과보호' || /^돌보/.test(token)) return palette.np;
+  if (token === '논리' || token === '효율' || token === '의사결정' || token === '판단') return palette.a;
+  if (token === '표현' || token === '자발' || token === '창조' || token === '즐거') return palette.fc;
+  if (token === '순응' || token === '타협' || token === '협조' || token === '눈치' || token === '맞추') return palette.ac;
+  if (token === '위축' || token === '소진' || token === '분노' || token === '과민' || token === '통제' || token === '스트레스') {
+    return palette.high;
+  }
+  return undefined;
+}
+
+export function TraitOverviewKeyText({ text }: { text: string }) {
+  const palette = PLUS243_KEY_TONE_DARK;
+  const prose = normalizeReportProse(text).replace(/\n+/g, ' ');
+  return (
+    <>
+      {renderReportTextWithAccentCap(prose, TRAIT_OVERVIEW_KEY_TOKEN, (token) => traitOverviewKeyTone(token, palette), {
+        keyPrefix: 'tv',
+      })}
+    </>
+  );
+}
+
 /** 상담 필수 주제 — 타이틀·근거 줄·본문 각각 최소 토큰만 은은하게 강조 */
 const TOPIC_TITLE_TOKEN =
   /(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|권장 구간을 유지하며 원하는 특성만 맞추기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형|부정성\((?:CP|NP|A|FC|AC)\) 주의|규칙·책임\(CP\)|돌봄·격려\(NP\)|생각·판단\(A\)|표현·즐거움\(FC\)|배려·맞춤\(AC\)|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|성인 자아\(A\))/g;

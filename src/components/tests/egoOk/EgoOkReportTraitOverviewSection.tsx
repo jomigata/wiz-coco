@@ -5,6 +5,7 @@ import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead'
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
+import { TraitOverviewKeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportAccentBody,
@@ -114,6 +115,10 @@ export default function EgoOkReportTraitOverviewSection({
                 patternCode={report.patternCode}
                 theme="dark"
                 exponentSize="lg"
+                emphasizePatternCaption
+                letterClassName="text-4xl font-black sm:text-[2.75rem]"
+                plainClassName="text-sm font-semibold sm:text-base"
+                exponentOnDarkPanel
               />
             </div>
             <div className="flex flex-col gap-2.5 sm:gap-3">
@@ -124,11 +129,15 @@ export default function EgoOkReportTraitOverviewSection({
                 ] as const
               ).map((paragraph, index) => (
                 <div key={index} className="space-y-1">
-                  <p className="text-[11px] font-semibold tracking-wide text-sky-200/90 sm:text-xs">
+                  <p
+                    className={`text-xs font-semibold tracking-wide sm:text-sm ${
+                      index === 0 ? 'text-emerald-200/95' : 'text-amber-200/95'
+                    }`}
+                  >
                     {TRAIT_OVERVIEW_FINAL_BLOCK_LABELS[index]}
                   </p>
                   <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-                    <EgoOkReportAccentBody text={paragraph} compact />
+                    <TraitOverviewKeyText text={paragraph} />
                   </p>
                 </div>
               ))}
