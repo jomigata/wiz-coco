@@ -5,7 +5,7 @@ import { Pattern243TraitOverviewStrip } from '@/components/tests/egoOk/pattern24
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
-import { TraitOverviewKeyText } from '@/components/tests/egoOk/Plus243Display';
+import { TraitOverviewPlainAccentBody } from '@/components/tests/egoOk/TraitOverviewPlainAccentBody';
 import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportAccentBody,
@@ -131,7 +131,7 @@ export default function EgoOkReportTraitOverviewSection({
                     {TRAIT_OVERVIEW_FINAL_BLOCK_LABELS[index]}
                   </p>
                   <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-                    <TraitOverviewKeyText text={paragraph} />
+                    <TraitOverviewPlainAccentBody text={paragraph} />
                   </p>
                 </div>
               ))}
