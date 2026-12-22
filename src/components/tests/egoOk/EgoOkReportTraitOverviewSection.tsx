@@ -85,7 +85,8 @@ function TraitNarrativeParagraph({ text }: { text: string }) {
   );
 }
 
-export default function EgoOkReportTraitOverviewSection({
+/** 243+ · 이고 막대 · 장점·단점 (4. 종합 해석 탭 상단) */
+export function EgoOkReportTraitOverviewHeadBlock({
   report,
   peakEgograms,
   lowEgograms,
@@ -93,56 +94,64 @@ export default function EgoOkReportTraitOverviewSection({
   report: EgoOkReport;
   peakEgograms: EgoOkScaleScore[];
   lowEgograms: EgoOkScaleScore[];
-  formLabel: string;
+}) {
+  const { overviewBlocks } = buildIntegratedTraitSections(report, peakEgograms, lowEgograms);
+
+  return (
+    <ReportInsightBlock
+      compact
+      tone="indigo"
+      className="!py-2.5"
+      title={
+        <span className="text-sm font-bold tracking-tight sm:text-base">전체적인 성격특성</span>
+      }
+    >
+      <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 sm:px-3.5 sm:py-3">
+            <Pattern243TraitOverviewStrip plus={report.pattern243Plus} />
+          </div>
+          <div className="flex flex-col gap-2.5 sm:gap-3">
+            {([overviewBlocks.strengths, overviewBlocks.weaknesses] as const).map((paragraph, index) => (
+              <div key={index} className="space-y-1">
+                <p
+                  className={`text-xs font-semibold tracking-wide sm:text-sm ${
+                    index === 0 ? 'text-emerald-200/95' : 'text-amber-200/95'
+                  }`}
+                >
+                  {TRAIT_OVERVIEW_FINAL_BLOCK_LABELS[index]}
+                </p>
+                <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
+                  <TraitOverviewKeyText text={paragraph} />
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <TraitOverviewEgogramBarChart egogram={report.egogram} />
+      </div>
+    </ReportInsightBlock>
+  );
+}
+
+/** 자아별 CP~AC 설명 목록 */
+export function EgoOkReportTraitOverviewByScaleBlock({
+  report,
+  peakEgograms,
+  lowEgograms,
+}: {
+  report: EgoOkReport;
+  peakEgograms: EgoOkScaleScore[];
+  lowEgograms: EgoOkScaleScore[];
 }) {
   const integrated = buildIntegratedTraitSections(report, peakEgograms, lowEgograms);
 
   return (
-    <div className={`flex flex-col gap-3 ${TRAIT_TAB_SHELL}`}>
-      <ReportInsightBlock
-        compact
-        tone="indigo"
-        className="!py-2.5"
-        title={
-          <span className="text-sm font-bold tracking-tight sm:text-base">전체적인 성격특성</span>
-        }
-      >
-        <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:gap-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 sm:px-3.5 sm:py-3">
-              <Pattern243TraitOverviewStrip plus={report.pattern243Plus} />
-            </div>
-            <div className="flex flex-col gap-2.5 sm:gap-3">
-              {(
-                [
-                  integrated.overviewBlocks.strengths,
-                  integrated.overviewBlocks.weaknesses,
-                ] as const
-              ).map((paragraph, index) => (
-                <div key={index} className="space-y-1">
-                  <p
-                    className={`text-xs font-semibold tracking-wide sm:text-sm ${
-                      index === 0 ? 'text-emerald-200/95' : 'text-amber-200/95'
-                    }`}
-                  >
-                    {TRAIT_OVERVIEW_FINAL_BLOCK_LABELS[index]}
-                  </p>
-                  <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-                    <TraitOverviewKeyText text={paragraph} />
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <TraitOverviewEgogramBarChart egogram={report.egogram} />
-        </div>
-      </ReportInsightBlock>
-
-      <ReportInsightBlock
-        compact
-        tone="sky"
-        title={<span className="text-sm font-bold tracking-tight sm:text-base">자아별 성격특성</span>}
-      >
+    <ReportInsightBlock
+      compact
+      tone="sky"
+      title={<span className="text-sm font-bold tracking-tight sm:text-base">자아별 성격특성</span>}
+    >
         <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
           {integrated.scaleBlocks.map((block, index) => (
             <li
@@ -167,7 +176,27 @@ export default function EgoOkReportTraitOverviewSection({
             </li>
           ))}
         </ul>
-      </ReportInsightBlock>
+    </ReportInsightBlock>
+  );
+}
+
+export default function EgoOkReportTraitOverviewSection({
+  report,
+  peakEgograms,
+  lowEgograms,
+}: {
+  report: EgoOkReport;
+  peakEgograms: EgoOkScaleScore[];
+  lowEgograms: EgoOkScaleScore[];
+  formLabel: string;
+}) {
+  return (
+    <div className={`flex flex-col gap-3 ${TRAIT_TAB_SHELL}`}>
+      <EgoOkReportTraitOverviewByScaleBlock
+        report={report}
+        peakEgograms={peakEgograms}
+        lowEgograms={lowEgograms}
+      />
     </div>
   );
 }

@@ -81,7 +81,9 @@ import {
   ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
-import EgoOkReportTraitOverviewSection from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
+import EgoOkReportTraitOverviewSection, {
+  EgoOkReportTraitOverviewHeadBlock,
+} from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
 import EgoOkEgogramPolarityPanel from '@/components/tests/egoOk/EgoOkEgogramPolarityPanel';
 import {
   ReportInsightBlock,
@@ -1588,12 +1590,12 @@ export default function EgoOkCounselorReport({
       },
       {
         id: 'trait-overview',
-        label: '전체적인 성격특성',
-        short: '성격',
-        description: '243 패턴 · 에너지 · CST 2차원 참고',
+        label: '자아별 성격특성',
+        short: '자아별',
+        description: 'CP~AC 자아별 성격 설명',
         panel: (
           <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
-            <EgoOkReportTabPageHeader title="전체적인 성격특성" />
+            <EgoOkReportTabPageHeader title="자아별 성격특성" />
             <EgoOkReportTraitOverviewSection
               report={report}
               peakEgograms={peakEgograms}
@@ -1647,6 +1649,11 @@ export default function EgoOkCounselorReport({
         description: LABEL_PLUS243_PATTERN_EVAL,
         panel: (
           <SectionCard compact pageTitle="종합 해석">
+            <EgoOkReportTraitOverviewHeadBlock
+              report={report}
+              peakEgograms={peakEgograms}
+              lowEgograms={lowEgograms}
+            />
             <InterpretationArticles
               sectionOrder={plus243SectionOrder}
               sections={plus243Sections.sections}
