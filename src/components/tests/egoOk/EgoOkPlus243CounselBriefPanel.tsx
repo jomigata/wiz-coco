@@ -43,12 +43,12 @@ function bandClass(bandLabel: string): string {
 function StageMeter({ stage }: { stage: number }) {
   return (
     <span
-      className="inline-flex max-w-none flex-nowrap items-center gap-1.5 whitespace-nowrap"
+      className="inline-flex max-w-none flex-nowrap items-center gap-2 whitespace-nowrap"
       aria-label={`${stage}단계`}
     >
-      <span className="inline-flex shrink-0 gap-px" aria-hidden>
+      <span className="inline-flex shrink-0 gap-0.5" aria-hidden>
         {Array.from({ length: 9 }, (_, index) => (
-          <span key={index} className={`h-2.5 w-1 rounded-sm ${meterCellClass(stage, index)}`} />
+          <span key={index} className={`h-3 w-1.5 rounded-sm ${meterCellClass(stage, index)}`} />
         ))}
       </span>
       <span
@@ -67,9 +67,28 @@ function tableCellPad(compact: boolean): string {
   return compact ? 'px-2 py-1' : 'px-3 py-2';
 }
 
-/** 9단계·에너지 칼럼 폭 — 헤더 한 줄(에너지·매우 낮음 등) */
-const SCALE_TABLE_STAGE_COL = 'min-w-[7.25rem] max-w-[8rem] w-[26%]';
-const SCALE_TABLE_ENERGY_COL = 'min-w-[6rem] w-[13%]';
+/** 243+ 9단계 표 — 칼럼 타이틀 + 셀 값 범주 안내(소타이틀) */
+function ScaleTableColumnHead({
+  pad,
+  title,
+  subtitle,
+}: {
+  pad: string;
+  title: string;
+  subtitle?: string;
+}) {
+  if (!subtitle) {
+    return <th className={pad}>{title}</th>;
+  }
+  return (
+    <th className={`${pad} align-bottom font-semibold`}>
+      <div className="flex flex-col gap-0.5 leading-tight">
+        <span className="tracking-wide text-slate-300">{title}</span>
+        <span className="text-[10px] font-normal tracking-normal text-slate-400">{subtitle}</span>
+      </div>
+    </th>
+  );
+}
 
 function Plus243ScaleRowDetailAffordance({ compact }: { compact?: boolean }) {
   return (
@@ -119,19 +138,15 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
       scrollClassName="overflow-x-auto"
       axes="horizontal"
     >
-      <table className="w-full min-w-[32rem] table-fixed border-collapse text-left text-sm text-slate-200">
-        <colgroup>
-          <col className="w-[11%]" />
-          <col className={SCALE_TABLE_STAGE_COL} />
-          <col className={SCALE_TABLE_ENERGY_COL} />
-          <col />
-        </colgroup>
+      <table className="w-full min-w-[32rem] border-collapse text-left text-sm text-slate-200">
         <thead>
-          <tr className="bg-white/[0.06] text-xs font-semibold text-slate-300">
-            <th className={`${pad} whitespace-nowrap`}>자아</th>
-            <th className={`${pad} ${SCALE_TABLE_STAGE_COL} whitespace-nowrap`}>9단계</th>
-            <th className={`${pad} ${SCALE_TABLE_ENERGY_COL} whitespace-nowrap`}>에너지</th>
-            <th className={`${pad} whitespace-nowrap`}>특징</th>
+          <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
+            <ScaleTableColumnHead pad={pad} title="자아" />
+            <th className={`${pad} min-w-[9.5rem]`}>9단계</th>
+            <th className={`${pad} min-w-[5.75rem] whitespace-nowrap align-bottom text-xs font-semibold tracking-wide text-slate-300`}>
+              에너지
+            </th>
+            <ScaleTableColumnHead pad={pad} title="특징" />
           </tr>
         </thead>
         <tbody>
@@ -151,11 +166,11 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
                 {row.id}
                 <span className="ml-1 font-normal text-slate-400">{row.name}</span>
               </td>
-              <td className={`${pad} ${SCALE_TABLE_STAGE_COL} whitespace-nowrap`}>
+              <td className={`${pad} min-w-[9.5rem] whitespace-nowrap`}>
                 <StageMeter stage={row.stage} />
               </td>
               <td
-                className={`${pad} ${SCALE_TABLE_ENERGY_COL} whitespace-nowrap font-semibold ${bandClass(row.bandLabel)}`}
+                className={`min-w-[5.75rem] whitespace-nowrap ${pad} font-semibold ${bandClass(row.bandLabel)}`}
               >
                 {row.bandLabel}
               </td>

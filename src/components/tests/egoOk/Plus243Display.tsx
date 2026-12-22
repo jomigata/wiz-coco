@@ -486,17 +486,11 @@ export function Plus243KeyText({
   );
 }
 
-/** 9단계 숫자 뒤 회색 ( A / B+ / C− ) — flex 줄에서도 숫자·괄호 사이 간격 유지 */
+/** 9단계 숫자 뒤 회색 (A / B+ / C−) — flex 줄에서 숫자·괄호 사이 ml-1 */
 export function Plus243StagePatternParen({ stage }: { stage: number }) {
   const label = formatPlus243PatternLabelForStage(stage);
   if (!label) return null;
-  return (
-    <span className="ml-1 font-normal text-slate-500">
-      {'( '}
-      {label}
-      {' )'}
-    </span>
-  );
+  return <span className="ml-1 font-normal text-slate-500">{`(${label})`}</span>;
 }
 
 /** 상담 문장 — N단계 뒤 243+ 패턴 괄호 */
