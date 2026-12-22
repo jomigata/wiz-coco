@@ -65,20 +65,15 @@ function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean
   );
 }
 
-function PolarityRowDetailAffordance({ open, compact }: { open: boolean; compact?: boolean }) {
+function PolarityRowDetailAffordance({ compact }: { compact?: boolean }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 font-medium text-slate-400 ${
+      className={`inline-flex items-center justify-center gap-0.5 font-medium text-slate-400 ${
         compact ? 'text-[11px]' : 'text-xs'
       }`}
     >
       상세보기
-      <svg
-        className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        aria-hidden
-      >
+      <svg className="h-3.5 w-3.5 shrink-0 text-rose-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
         <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
       </svg>
     </span>
@@ -348,15 +343,12 @@ function EgoPolarityAnalysisRow({
           aria-expanded={detailOpen}
           onClick={onTitleActivate}
         >
-          <div className="flex items-start justify-between gap-2">
-            <p
-              className={`min-w-0 font-semibold text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-            >
-              <span className="text-slate-50">{row.id}</span>
-              <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
-            </p>
-            <PolarityRowDetailAffordance open={detailOpen} compact={compact} />
-          </div>
+          <p
+            className={`min-w-0 font-semibold text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+          >
+            <span className="text-slate-50">{row.id}</span>
+            <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
+          </p>
           <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
             <PolarityEgoAnalysisMetricStrip
               compact={compact}
@@ -365,6 +357,11 @@ function EgoPolarityAnalysisRow({
               verdictSlot={<PolarityBandStarRating band={row.band} compact={compact} />}
             />
           </div>
+          {!detailOpen ? (
+            <div className={`flex w-full justify-center ${compact ? 'mt-1.5' : 'mt-2'}`}>
+              <PolarityRowDetailAffordance compact={compact} />
+            </div>
+          ) : null}
         </button>
 
         {detailOpen ? (
