@@ -1,12 +1,9 @@
 'use client';
 
 import { Plus243ScaleEntryGlyph } from '@/components/tests/egoOk/Plus243Display';
-import { EgoOkMbtiEstimateLead } from '@/components/tests/egoOk/EgoOkMbtiEstimateLead';
 import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
-import EgoOkTraitFourMoodsPanel from '@/components/tests/egoOk/EgoOkTraitFourMoodsPanel';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
-import { resolveEgoOkMbtiEstimate } from '@/lib/egoOkMbtiEstimate';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
@@ -83,7 +80,6 @@ export default function EgoOkReportTraitOverviewSection({
   formLabel: string;
 }) {
   const integrated = buildIntegratedTraitSections(report, peakEgograms, lowEgograms);
-  const mbtiEstimate = resolveEgoOkMbtiEstimate(report);
 
   return (
     <div className={`flex flex-col gap-3 ${TRAIT_TAB_SHELL}`}>
@@ -104,11 +100,6 @@ export default function EgoOkReportTraitOverviewSection({
                 theme="dark"
                 exponentSize="lg"
               />
-              <span
-                className="hidden h-7 w-px self-center bg-white/15 sm:inline-block"
-                aria-hidden
-              />
-              <EgoOkMbtiEstimateLead estimate={mbtiEstimate} theme="dark" />
             </div>
             <div className="flex flex-col gap-2.5 sm:gap-3">
               {(
@@ -130,7 +121,6 @@ export default function EgoOkReportTraitOverviewSection({
           </div>
           <TraitOverviewEgogramBarChart egogram={report.egogram} />
         </div>
-        <EgoOkTraitFourMoodsPanel report={report} />
       </ReportInsightBlock>
 
       <ReportInsightBlock
