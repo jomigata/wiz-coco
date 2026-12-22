@@ -103,14 +103,14 @@ export function Pattern243PlainCodeGlyphs({
   );
 }
 
-/** 탭 1 전체적인 성격특성 — 243+ (플러스) 패턴만 */
+/** 종합 해석 — 243+ (플러스) 패턴 값, 블록 안 가운데 정렬 */
 export function Pattern243TraitOverviewStrip({ plus }: { plus: Pattern243Plus }) {
   return (
-    <div className="flex min-h-[4.25rem] w-full flex-wrap items-center gap-x-3 gap-y-2 sm:min-h-[4.5rem] sm:gap-x-4">
-      <span className="shrink-0 text-xs font-medium leading-snug tracking-wide text-slate-100 sm:text-[13px]">
+    <div className="flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-2.5 py-1 text-center sm:min-h-[5rem] sm:gap-3">
+      <p className="w-full text-xs font-medium leading-snug tracking-wide text-slate-100 sm:text-[13px]">
         {LABEL_PLUS243_PATTERN}
-      </span>
-      <span className="inline-flex min-h-[2.75rem] shrink-0 items-center justify-center rounded-md bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+      </p>
+      <span className="inline-flex min-h-[2.75rem] items-center justify-center rounded-md bg-white/10 px-4 py-2 ring-1 ring-white/15">
         <Pattern243PlusCode
           plus={plus}
           exponentSize="lg"
