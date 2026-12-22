@@ -143,11 +143,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
             <ScaleTableColumnHead pad={pad} title="자아" />
             <th className={`${pad} min-w-[9.5rem]`}>9단계</th>
-            <ScaleTableColumnHead
-              pad={pad}
-              title="에너지"
-              subtitle="매우 낮음 · 부족 · 권장 · 과잉"
-            />
+            <ScaleTableColumnHead pad={pad} title="에너지" />
             <ScaleTableColumnHead pad={pad} title="특징" />
           </tr>
         </thead>
