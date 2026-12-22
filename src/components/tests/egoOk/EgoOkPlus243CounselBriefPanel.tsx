@@ -12,7 +12,6 @@ import {
   counselEnergyExtremeLines,
   counselEnergyExtremeScaleGroups,
   counselRelativeLowEnergyLabel,
-  type CounselBriefAction,
   type CounselScaleRow,
 } from '@/lib/egoOkPlus243CounselBrief';
 import { Plus243KeyText, Plus243StagePatternParen } from '@/components/tests/egoOk/Plus243Display';
@@ -34,12 +33,6 @@ function meterCellClass(stage: number, index: number): string {
   return 'bg-emerald-400';
 }
 
-function actionClass(action: CounselBriefAction): string {
-  if (action === 'raise-urgent' || action === 'lower-urgent') return egoOkValidityJudgmentAccentClass('invalid');
-  if (action === 'raise' || action === 'lower') return egoOkValidityJudgmentAccentClass('caution');
-  return egoOkValidityJudgmentAccentClass('normal');
-}
-
 function bandClass(bandLabel: string): string {
   if (bandLabel === '권장') return egoOkValidityJudgmentAccentClass('normal');
   if (bandLabel === '부족' || bandLabel === '매우 낮음') return egoOkValidityJudgmentAccentClass('caution');
@@ -49,14 +42,17 @@ function bandClass(bandLabel: string): string {
 
 function StageMeter({ stage }: { stage: number }) {
   return (
-    <span className="inline-flex items-center gap-1" aria-label={`${stage}단계`}>
-      <span className="inline-flex gap-0.5" aria-hidden>
+    <span
+      className="inline-flex max-w-none flex-nowrap items-center gap-2 whitespace-nowrap"
+      aria-label={`${stage}단계`}
+    >
+      <span className="inline-flex shrink-0 gap-0.5" aria-hidden>
         {Array.from({ length: 9 }, (_, index) => (
           <span key={index} className={`h-3 w-1.5 rounded-sm ${meterCellClass(stage, index)}`} />
         ))}
       </span>
       <span
-        className={`tabular-nums font-semibold ${egoOkValidityJudgmentAccentClass(
+        className={`inline-flex shrink-0 flex-nowrap items-baseline gap-0 tabular-nums font-semibold ${egoOkValidityJudgmentAccentClass(
           stage <= 3 ? 'caution' : stage >= 7 ? 'invalid' : 'normal',
         )}`}
       >
@@ -119,13 +115,12 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
       scrollClassName="overflow-x-auto"
       axes="horizontal"
     >
-      <table className="w-full min-w-[36rem] border-collapse text-left text-sm text-slate-200">
+      <table className="w-full min-w-[32rem] border-collapse text-left text-sm text-slate-200">
         <thead>
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
             <th className={pad}>자아</th>
-            <th className={pad}>9단계</th>
+            <th className={`${pad} min-w-[9.5rem]`}>9단계</th>
             <th className={pad}>구간</th>
-            <th className={pad}>이번 상담</th>
             <th className={pad}>특징</th>
           </tr>
         </thead>
@@ -146,14 +141,11 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
                 {row.id}
                 <span className="ml-1 font-normal text-slate-400">{row.name}</span>
               </td>
-              <td className={pad}>
+              <td className={`${pad} min-w-[9.5rem] whitespace-nowrap`}>
                 <StageMeter stage={row.stage} />
               </td>
               <td className={`whitespace-nowrap ${pad} font-semibold ${bandClass(row.bandLabel)}`}>
                 {row.bandLabel}
-              </td>
-              <td className={`whitespace-nowrap ${pad} font-semibold ${actionClass(row.action)}`}>
-                <Plus243KeyText text={row.actionLabel} />
               </td>
               <td className={`${pad} ${bodyLead} align-top`}>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1">
