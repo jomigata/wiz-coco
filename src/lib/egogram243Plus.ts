@@ -125,6 +125,13 @@ export function formatPlus243PatternLabel(tier: Pick<Plus243Tier, 'letter' | 'st
   return `${tier.letter}${formatPlus243ExponentPlainSuffix(tier.stage)}`;
 }
 
+/** 9단계 숫자 → UI 괄호용 243+ 패턴 (예: 7 → A, 6 → B+, 4 → B−) */
+export function formatPlus243PatternLabelForStage(stage: number): string {
+  const def = TIER_DEFS.find((t) => t.stage === stage);
+  if (!def) return '';
+  return formatPlus243PatternLabel(def);
+}
+
 /** 자료·로그용 숫자 단계 (A9 … C1) */
 export function formatPlus243NineStageDigitLabel(tier: Pick<Plus243Tier, 'letter' | 'stage'>): string {
   return `${tier.letter}${tier.stage}`;

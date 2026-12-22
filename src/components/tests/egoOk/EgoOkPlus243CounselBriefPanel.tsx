@@ -15,7 +15,7 @@ import {
   type CounselBriefAction,
   type CounselScaleRow,
 } from '@/lib/egoOkPlus243CounselBrief';
-import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import { Plus243KeyText, Plus243StagePatternParen } from '@/components/tests/egoOk/Plus243Display';
 import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
   PLUS243_RECOMMENDED_STAGE_MAX,
@@ -61,6 +61,7 @@ function StageMeter({ stage }: { stage: number }) {
         )}`}
       >
         {stage}
+        <Plus243StagePatternParen stage={stage} />
       </span>
     </span>
   );
@@ -387,18 +388,16 @@ export default function EgoOkPlus243CounselBriefPanel({
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
-      {variant !== 'compactSummary' ? (
-        <ReportInsightBlock compact={compact} tone="indigo" className={compact ? '!p-2.5' : undefined}>
-          <div
-            className={`flex w-full flex-col items-stretch lg:flex-row lg:items-center ${compact ? 'gap-2 lg:gap-3' : 'gap-4 lg:gap-4'}`}
-          >
-            {chart ? (
-              <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
-            ) : null}
-            <ChartHeroSummaryColumn compact={compact} patternCard={patternCard} scales={brief.scales} />
-          </div>
-        </ReportInsightBlock>
-      ) : null}
+      <ReportInsightBlock compact={compact} tone="indigo" className={compact ? '!p-2.5' : undefined}>
+        <div
+          className={`flex w-full flex-col items-stretch lg:flex-row lg:items-center ${compact ? 'gap-2 lg:gap-3' : 'gap-4 lg:gap-4'}`}
+        >
+          {chart ? (
+            <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
+          ) : null}
+          <ChartHeroSummaryColumn compact={compact} patternCard={patternCard} scales={brief.scales} />
+        </div>
+      </ReportInsightBlock>
 
       <ReportInsightBlock
         compact={compact}

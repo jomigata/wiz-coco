@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_SCALE_PATTERN_ORDER,
@@ -10,6 +10,7 @@ import {
   plus243StageDigitColor,
   plus243StageDigitColorOnLight,
   plus243StageExponentGlyph,
+  formatPlus243PatternLabelForStage,
   rawScoreToPlus243Tier,
   type Pattern243Plus,
   type Plus243ScaleEntry,
@@ -483,6 +484,42 @@ export function Plus243KeyText({
       })}
     </>
   );
+}
+
+/** 9단계 숫자 뒤 회색 (A / B+ / C−) */
+export function Plus243StagePatternParen({ stage }: { stage: number }) {
+  const label = formatPlus243PatternLabelForStage(stage);
+  if (!label) return null;
+  return <span className="font-normal text-slate-500">{` (${label})`}</span>;
+}
+
+/** 상담 문장 — N단계 뒤 243+ 패턴 괄호 */
+export function Plus243CounselLineWithStagePattern({ text }: { text: string }) {
+  const re = /(\d+)단계/g;
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+  const matcher = new RegExp(re.source, 'g');
+  while ((match = matcher.exec(text)) !== null) {
+    const index = match.index;
+    if (index > last) {
+      nodes.push(<Plus243KeyText key={`pre-${last}`} text={text.slice(last, index)} />);
+    }
+    const stageNum = Number(match[1]);
+    nodes.push(
+      <span key={`st-${index}`}>
+        {match[1]}
+        <Plus243StagePatternParen stage={stageNum} />
+        단계
+      </span>,
+    );
+    last = index + match[0].length;
+  }
+  if (!nodes.length) return <Plus243KeyText text={text} />;
+  if (last < text.length) {
+    nodes.push(<Plus243KeyText key={`post-${last}`} text={text.slice(last)} />);
+  }
+  return <>{nodes}</>;
 }
 
 /** 장·단점 plain 문장 — 긴 구문 우선 (egoOkTraitOverviewPlainBlend) */

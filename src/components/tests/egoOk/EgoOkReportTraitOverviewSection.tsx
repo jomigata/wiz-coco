@@ -93,13 +93,11 @@ export function EgoOkReportTraitOverviewHeadBlock({
       tone="indigo"
       className="!py-2.5"
       title={
-        <span className="block w-full text-sm font-bold tracking-tight sm:text-base">
-          전체적인 성격특성
-        </span>
+        <span className="text-sm font-bold tracking-tight sm:text-base">전체적인 성격특성</span>
       }
     >
       <div className="flex w-full flex-col gap-3">
-        <div className="flex w-full justify-center rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:px-4 sm:py-3.5">
+        <div className="rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 sm:px-3.5 sm:py-3">
           <Pattern243TraitOverviewStrip plus={report.pattern243Plus} />
         </div>
         <div className="flex flex-col gap-2.5 sm:gap-3">

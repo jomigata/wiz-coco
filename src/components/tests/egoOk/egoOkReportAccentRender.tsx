@@ -215,52 +215,6 @@ function renderSentencePartsWithCap(
   });
 }
 
-/** 장점·단점 쉬운 말 — 매칭되는 핵심어는 문장당 개수 제한 없이 색상 */
-function renderSentencePartsPlainAccent(
-  sentence: string,
-  tokenRe: RegExp,
-  tone: (token: string) => string | undefined,
-  keyPrefix: string,
-): ReactNode {
-  const re = new RegExp(tokenRe.source, tokenRe.flags.includes('g') ? tokenRe.flags : `${tokenRe.flags}g`);
-  const parts = sentence.split(re);
-  return parts.map((part, index) => {
-    if (part == null || part === '') return null;
-    const color = tone(part);
-    if (color && tokenCountsTowardCap(part)) {
-      return (
-        <span key={`${keyPrefix}-${index}`} className={EGO_OK_REPORT_ACCENT_SPAN_CLASS} style={{ color }}>
-          {part}
-        </span>
-      );
-    }
-    return <span key={`${keyPrefix}-${index}`}>{part}</span>;
-  });
-}
-
-export function renderReportTextWithPlainAccent(
-  text: string,
-  tokenRe: RegExp,
-  tone: (token: string) => string | undefined,
-  options?: { keyPrefix?: string },
-): ReactNode {
-  const prefix = options?.keyPrefix ?? 'pl';
-  const sentences = splitReportSentences(text);
-  if (sentences.length <= 1) {
-    return <>{renderSentencePartsPlainAccent(text, tokenRe, tone, prefix)}</>;
-  }
-  return (
-    <>
-      {sentences.map((sentence, si) => (
-        <span key={`${prefix}-sent-${si}`}>
-          {spacingBeforeSentence(sentences[si - 1], sentence)}
-          {renderSentencePartsPlainAccent(sentence, tokenRe, tone, `${prefix}-${si}`)}
-        </span>
-      ))}
-    </>
-  );
-}
-
 export function renderReportTextWithAccentCap(
   text: string,
   tokenRe: RegExp,

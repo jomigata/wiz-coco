@@ -91,6 +91,7 @@ import {
 } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   Pattern243PlusCode,
+  Plus243CounselLineWithStagePattern,
   Plus243KeyText,
   Plus243StageExponentMark,
 } from '@/components/tests/egoOk/Plus243Display';
@@ -579,7 +580,11 @@ function InterpretationArticles({
                                   {showHeading ? (
                                     <span className={`font-semibold ${PLUS243_HEADING_TONE[item.tone]}`}>{item.heading}: </span>
                                   ) : null}
-                                  <Plus243KeyText text={item.line} />
+                                  {group.title === '최고 사용 에너지 안내' ? (
+                                    <Plus243CounselLineWithStagePattern text={item.line} />
+                                  ) : (
+                                    <Plus243KeyText text={item.line} />
+                                  )}
                                 </span>
                               </li>
                             );
@@ -600,6 +605,12 @@ function InterpretationArticles({
                 variant="compactSummary"
                 egogram={egogram}
                 basicPattern={basicPattern}
+                chart={
+                  <div className="flex w-full flex-col items-center gap-2">
+                    <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
+                    {pattern243Plus ? <Plus243PatternUnderChart plus={pattern243Plus} /> : null}
+                  </div>
+                }
               />
             </article>
           );

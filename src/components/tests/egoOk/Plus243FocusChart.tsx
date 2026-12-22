@@ -62,13 +62,10 @@ export function Plus243FocusChart({
   egogram,
   focusIds,
   uniform = false,
-  showBandLegend = true,
 }: {
   egogram: EgoOkScaleScore[];
   focusIds: readonly EgoScaleId[];
   uniform?: boolean;
-  /** 막대 아래 주황 점선·권장 구간 안내 (종합 상단 요약 차트 등에서는 끔) */
-  showBandLegend?: boolean;
 }) {
   const focus = new Set(uniform ? [] : focusIds);
   const max = 50;
@@ -152,12 +149,10 @@ export function Plus243FocusChart({
           </span>
         ))}
       </div>
-      {showBandLegend ? (
-        <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
-          <span className="font-semibold text-orange-600">주황 점선</span> 안이{' '}
-          <span className="font-semibold text-emerald-600">권장 구간</span>입니다.
-        </p>
-      ) : null}
+      <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
+        <span className="font-semibold text-orange-600">주황 점선</span> 안이{' '}
+        <span className="font-semibold text-emerald-600">권장 구간</span>입니다.
+      </p>
     </div>
   );
 }
