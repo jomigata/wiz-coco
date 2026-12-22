@@ -168,10 +168,11 @@ function renderSentencePartsWithCap(
   const budget = maxPerSentence ?? sentenceAccentBudget(sentence);
   const re = new RegExp(tokenRe.source, tokenRe.flags.includes('g') ? tokenRe.flags : `${tokenRe.flags}g`);
   const parts = sentence.split(re);
-  const sentenceLen = parts.reduce((sum, p) => sum + p.length, 0);
+  const sentenceLen = parts.reduce((sum, p) => sum + (p?.length ?? 0), 0);
   const candidates: HighlightCandidate[] = [];
 
   parts.forEach((part, index) => {
+    if (part == null || part === '') return;
     const color = tone(part);
     if (!color || !tokenCountsTowardCap(part)) return;
     const offset = partCharOffset(parts, index);
