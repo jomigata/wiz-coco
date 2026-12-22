@@ -103,15 +103,8 @@ export function Pattern243PlainCodeGlyphs({
   );
 }
 
-/** 탭 1 전체적인 성격특성 — 243+ 라벨·칩·243패턴(색상 코드) */
-export function Pattern243TraitOverviewStrip({
-  plus,
-  patternCode,
-}: {
-  plus: Pattern243Plus;
-  patternCode: string;
-}) {
-  const code = patternCode.trim();
+/** 탭 1 전체적인 성격특성 — 243+ (플러스) 패턴만 */
+export function Pattern243TraitOverviewStrip({ plus }: { plus: Pattern243Plus }) {
   return (
     <div className="flex min-h-[4.25rem] w-full flex-wrap items-center gap-x-3 gap-y-2 sm:min-h-[4.5rem] sm:gap-x-4">
       <span className="shrink-0 text-xs font-medium leading-snug tracking-wide text-slate-100 sm:text-[13px]">
@@ -126,15 +119,6 @@ export function Pattern243TraitOverviewStrip({
           letterClassName="text-4xl font-black leading-none sm:text-[2.75rem]"
         />
       </span>
-      {code ? (
-        <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-0.5 text-sm sm:text-[13px]">
-          <span className="font-medium text-slate-100">243패턴</span>
-          <span className="text-slate-400" aria-hidden>
-            :
-          </span>
-          <Pattern243PlainCodeGlyphs code={code} letterClassName="text-sm font-bold sm:text-base" />
-        </span>
-      ) : null}
     </div>
   );
 }

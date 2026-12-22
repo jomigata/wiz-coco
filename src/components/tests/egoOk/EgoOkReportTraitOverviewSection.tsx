@@ -5,7 +5,7 @@ import { Pattern243TraitOverviewStrip } from '@/components/tests/egoOk/pattern24
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
-import { TraitOverviewPlainAccentBody } from '@/components/tests/egoOk/TraitOverviewPlainAccentBody';
+import { TraitOverviewKeyText } from '@/components/tests/egoOk/Plus243Display';
 import {
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportAccentBody,
@@ -110,10 +110,7 @@ export default function EgoOkReportTraitOverviewSection({
         <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:gap-4">
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div className="rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 sm:px-3.5 sm:py-3">
-              <Pattern243TraitOverviewStrip
-                plus={report.pattern243Plus}
-                patternCode={report.patternCode}
-              />
+              <Pattern243TraitOverviewStrip plus={report.pattern243Plus} />
             </div>
             <div className="flex flex-col gap-2.5 sm:gap-3">
               {(
@@ -131,7 +128,7 @@ export default function EgoOkReportTraitOverviewSection({
                     {TRAIT_OVERVIEW_FINAL_BLOCK_LABELS[index]}
                   </p>
                   <p className={EGO_OK_REPORT_READABLE_BODY_COMPACT}>
-                    <TraitOverviewPlainAccentBody text={paragraph} />
+                    <TraitOverviewKeyText text={paragraph} />
                   </p>
                 </div>
               ))}
