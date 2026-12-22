@@ -162,6 +162,13 @@ describe('trait overview plain blend', () => {
     expect(cleaned).not.toMatch(/빼앗기 쉬우$/);
   });
 
+  it('traitObservationOnly closes FC excess 보이므로 as 보일 수 있습니다', () => {
+    const manual = getManualNineStageBlock('FC', 8);
+    const cleaned = traitObservationOnly(manual.trait);
+    expect(cleaned).toMatch(/제멋대로로 보일 수 있습니다$/);
+    expect(cleaned).not.toMatch(/로 보$/);
+  });
+
   it('scale integrated narrative uses full sentences without 수도 함께 glitches', () => {
     const egogram = [
       mockScale('CP', 38, 22, 14),

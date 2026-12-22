@@ -26,15 +26,22 @@ const TRAIT_COUNSEL_LINE =
 /** 매뉴얼 trait에서 단계 조절·대책 문장만 제거 — 관찰 가능한 특성만 남김 */
 export function traitObservationOnly(trait: string): string {
   let t = trait.trim();
-  /** 쉬우므로 + 6단계 대책 절 — 한 번에 (이후 단독 「6단계 방향…」 제거 전에 처리) */
+  /** 「…므로 6단계…」 대책 절 — 관찰 문장으로 마무리 (단독 「6단계 방향…」 제거 전에 처리) */
   t = t.replace(/쉬우므로\s*6단계.+$/, '쉽습니다');
+  t = t.replace(/보이므로\s*6단계.+$/, '보일 수 있습니다');
+  t = t.replace(/느껴지므로\s*6단계.+$/, '느껴질 수 있습니다');
+  t = t.replace(/않으므로\s*6단계.+$/, '않습니다');
   t = t.replace(/[,，]?\s*6단계 방향으로 강도를 낮춤이 필요합니다\.?\s*$/, '');
   t = t.replace(/[,，]?\s*(?:따라|이므로)\s*6단계.+$/, '');
   t = t.replace(/[,，]?\s*니\s*강도 조절이 필요합니다\.?\s*$/, '');
   t = t.replace(/[,，]?\s*니\s*균형을 봅니다\.?\s*$/, '');
   t = t.replace(/쉬우므로\s*$/, '쉽습니다');
+  t = t.replace(/보이므로\s*$/, '보일 수 있습니다');
+  t = t.replace(/느껴지므로\s*$/, '느껴질 수 있습니다');
+  t = t.replace(/듣지 않으므로\s*$/, '듣지 않습니다');
+  t = t.replace(/않으므로\s*$/, '않습니다');
   t = t.replace(/쉬우\s*$/, '쉽습니다');
-  t = t.replace(/[,，]?\s*이므로\s*$/, '');
+  t = t.replace(/로 보\s*$/, '로 보일 수 있습니다');
   return t.trim();
 }
 
