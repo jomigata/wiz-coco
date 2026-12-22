@@ -1550,7 +1550,7 @@ export default function EgoOkCounselorReport({
     ] as const
   ).map((tab) => ({
     ...tab,
-    label: `${tab.scaleId} 자아 분석`,
+    label: `${tab.scaleId} 분석`,
   }));
   const reportTabs = useMemo((): CounselorReportTab[] => {
     const tabs: CounselorReportTab[] = [
