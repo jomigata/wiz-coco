@@ -72,13 +72,15 @@ function ScaleTableColumnHead({
   pad,
   title,
   subtitle,
+  className = '',
 }: {
   pad: string;
   title: string;
   subtitle?: string;
+  className?: string;
 }) {
   if (!subtitle) {
-    return <th className={pad}>{title}</th>;
+    return <th className={`${pad} whitespace-nowrap ${className}`}>{title}</th>;
   }
   return (
     <th className={`${pad} align-bottom font-semibold`}>
@@ -138,13 +140,13 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
       scrollClassName="overflow-x-auto"
       axes="horizontal"
     >
-      <table className="w-full min-w-[32rem] border-collapse text-left text-sm text-slate-200">
+      <table className="w-full min-w-[34rem] border-collapse text-left text-sm text-slate-200">
         <thead>
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
-            <ScaleTableColumnHead pad={pad} title="자아" />
-            <th className={`${pad} min-w-[9.5rem]`}>9단계</th>
-            <ScaleTableColumnHead pad={pad} title="에너지" />
-            <ScaleTableColumnHead pad={pad} title="특징" />
+            <ScaleTableColumnHead pad={pad} title="자아" className="min-w-[5.5rem]" />
+            <th className={`${pad} min-w-[9.5rem] whitespace-nowrap`}>9단계</th>
+            <ScaleTableColumnHead pad={pad} title="에너지" className="min-w-[6.5rem]" />
+            <ScaleTableColumnHead pad={pad} title="특징" className="min-w-[3.25rem]" />
           </tr>
         </thead>
         <tbody>
@@ -167,7 +169,9 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
               <td className={`${pad} min-w-[9.5rem] whitespace-nowrap`}>
                 <StageMeter stage={row.stage} />
               </td>
-              <td className={`whitespace-nowrap ${pad} font-semibold ${bandClass(row.bandLabel)}`}>
+              <td
+                className={`min-w-[6.5rem] whitespace-nowrap ${pad} font-semibold ${bandClass(row.bandLabel)}`}
+              >
                 {row.bandLabel}
               </td>
               <td className={`${pad} ${bodyLead} align-top`}>
