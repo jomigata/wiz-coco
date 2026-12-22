@@ -67,6 +67,29 @@ function tableCellPad(compact: boolean): string {
   return compact ? 'px-2 py-1' : 'px-3 py-2';
 }
 
+/** 243+ 9단계 표 — 칼럼 타이틀 + 셀 값 범주 안내(소타이틀) */
+function ScaleTableColumnHead({
+  pad,
+  title,
+  subtitle,
+}: {
+  pad: string;
+  title: string;
+  subtitle?: string;
+}) {
+  if (!subtitle) {
+    return <th className={pad}>{title}</th>;
+  }
+  return (
+    <th className={`${pad} align-bottom font-semibold`}>
+      <div className="flex flex-col gap-0.5 leading-tight">
+        <span className="tracking-wide text-slate-300">{title}</span>
+        <span className="text-[10px] font-normal tracking-normal text-slate-400">{subtitle}</span>
+      </div>
+    </th>
+  );
+}
+
 function Plus243ScaleRowDetailAffordance({ compact }: { compact?: boolean }) {
   return (
     <span
@@ -118,10 +141,14 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
       <table className="w-full min-w-[32rem] border-collapse text-left text-sm text-slate-200">
         <thead>
           <tr className="bg-white/[0.06] text-xs font-semibold tracking-wide text-slate-300">
-            <th className={pad}>자아</th>
+            <ScaleTableColumnHead pad={pad} title="자아" />
             <th className={`${pad} min-w-[9.5rem]`}>9단계</th>
-            <th className={pad}>구간</th>
-            <th className={pad}>특징</th>
+            <ScaleTableColumnHead
+              pad={pad}
+              title="에너지"
+              subtitle="매우 낮음 · 부족 · 권장 · 과잉"
+            />
+            <ScaleTableColumnHead pad={pad} title="특징" />
           </tr>
         </thead>
         <tbody>
