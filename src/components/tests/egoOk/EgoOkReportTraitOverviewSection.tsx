@@ -69,6 +69,21 @@ function TraitScaleOrdinal({ n }: { n: number }) {
   );
 }
 
+/** 자아별 설명 문단 — 상담 포인트·ScaleNoteLine과 동일 다이아몬드 */
+function TraitNarrativeParagraph({ text }: { text: string }) {
+  return (
+    <div className="flex gap-1.5 text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+      <span
+        aria-hidden
+        className="mt-[0.35rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80 sm:mt-[0.4rem]"
+      />
+      <p className="min-w-0 flex-1">
+        <EgoOkReportAccentBody text={text} compact />
+      </p>
+    </div>
+  );
+}
+
 export default function EgoOkReportTraitOverviewSection({
   report,
   peakEgograms,
@@ -145,12 +160,7 @@ export default function EgoOkReportTraitOverviewSection({
                     .split(/\n\n+/)
                     .filter((paragraph) => paragraph.trim())
                     .map((paragraph, paragraphIndex) => (
-                      <p
-                        key={paragraphIndex}
-                        className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed"
-                      >
-                        <EgoOkReportAccentBody text={paragraph} compact />
-                      </p>
+                      <TraitNarrativeParagraph key={paragraphIndex} text={paragraph} />
                     ))}
                 </div>
               </div>
