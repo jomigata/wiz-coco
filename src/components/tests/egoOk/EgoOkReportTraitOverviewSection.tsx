@@ -22,7 +22,7 @@ const TRAIT_TAB_SHELL = 'mx-auto w-full max-w-[753px]';
 function TraitOverviewEgogramBarChart({ egogram }: { egogram: EgoOkReport['egogram'] }) {
   return (
     <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-center sm:mx-0">
-      <Plus243FocusChart egogram={egogram} focusIds={[]} uniform />
+      <Plus243FocusChart egogram={egogram} focusIds={[]} uniform showBandLegend={false} />
     </div>
   );
 }

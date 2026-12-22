@@ -600,12 +600,6 @@ function InterpretationArticles({
                 variant="compactSummary"
                 egogram={egogram}
                 basicPattern={basicPattern}
-                chart={
-                  <div className="flex w-full flex-col items-center gap-2">
-                    <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
-                    {pattern243Plus ? <Plus243PatternUnderChart plus={pattern243Plus} /> : null}
-                  </div>
-                }
               />
             </article>
           );

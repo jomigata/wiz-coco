@@ -387,16 +387,18 @@ export default function EgoOkPlus243CounselBriefPanel({
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
-      <ReportInsightBlock compact={compact} tone="indigo" className={compact ? '!p-2.5' : undefined}>
-        <div
-          className={`flex w-full flex-col items-stretch lg:flex-row lg:items-center ${compact ? 'gap-2 lg:gap-3' : 'gap-4 lg:gap-4'}`}
-        >
-          {chart ? (
-            <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
-          ) : null}
-          <ChartHeroSummaryColumn compact={compact} patternCard={patternCard} scales={brief.scales} />
-        </div>
-      </ReportInsightBlock>
+      {variant !== 'compactSummary' ? (
+        <ReportInsightBlock compact={compact} tone="indigo" className={compact ? '!p-2.5' : undefined}>
+          <div
+            className={`flex w-full flex-col items-stretch lg:flex-row lg:items-center ${compact ? 'gap-2 lg:gap-3' : 'gap-4 lg:gap-4'}`}
+          >
+            {chart ? (
+              <div className="mx-auto w-full max-w-[16.75rem] shrink-0 lg:mx-0">{chart}</div>
+            ) : null}
+            <ChartHeroSummaryColumn compact={compact} patternCard={patternCard} scales={brief.scales} />
+          </div>
+        </ReportInsightBlock>
+      ) : null}
 
       <ReportInsightBlock
         compact={compact}
