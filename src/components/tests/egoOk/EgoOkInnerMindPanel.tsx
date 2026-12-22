@@ -63,7 +63,7 @@ function innerMindMetricStripShell(_band: InnerMindGapBand): string {
   return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
 }
 
-function InnerMindRowDetailAffordance({ open, compact }: { open: boolean; compact?: boolean }) {
+function InnerMindRowDetailAffordance({ compact }: { compact?: boolean }) {
   return (
     <span
       className={`inline-flex shrink-0 items-center gap-0.5 font-medium text-slate-400 ${
@@ -72,7 +72,7 @@ function InnerMindRowDetailAffordance({ open, compact }: { open: boolean; compac
     >
       상세보기
       <svg
-        className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
+        className="h-3.5 w-3.5 shrink-0 rotate-90 text-rose-400"
         viewBox="0 0 20 20"
         fill="currentColor"
         aria-hidden
@@ -258,15 +258,14 @@ function InnerMindAnalysisRow({
   const needsCare = row.band !== 'aligned';
   const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
+  const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
 
   return (
     <li
       id={egoOkInnerMindAnalysisRowId(row.egoId as EgoScaleId)}
-      className={`flex items-start first:border-t-0 ${rowPad}`}
+      className={`first:border-t-0 ${rowPad}`}
     >
-      <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-      <div className={`min-w-0 flex-1 ${bodyLead}`}>
+      <div className={`min-w-0 ${bodyLead}`}>
         <button
           type="button"
           className={`block w-full cursor-pointer rounded-lg px-0.5 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
@@ -275,20 +274,27 @@ function InnerMindAnalysisRow({
           aria-expanded={detailOpen}
           onClick={onTitleActivate}
         >
-          <div className="flex items-start justify-between gap-2">
-            <p
-              className={`min-w-0 font-semibold text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-sm sm:text-base'}`}
-            >
-              <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
-                <span className="text-slate-50">{row.egoShort}</span>
-                <span className="font-normal text-slate-400">{row.egoLabel}</span>
-              </span>
-              <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
-                ↔
-              </span>
-              <span className="font-normal text-slate-300">{row.okShort}</span>
-            </p>
-            <InnerMindRowDetailAffordance open={detailOpen} compact={compact} />
+          <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
+            <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+            <div className="relative min-w-0 flex-1">
+              <p
+                className={`min-w-0 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+              >
+                <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="text-slate-50">{row.egoShort}</span>
+                  <span className="font-normal text-slate-400">{row.egoLabel}</span>
+                </span>
+                <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
+                  ↔
+                </span>
+                <span className="font-normal text-slate-300">{row.okShort}</span>
+              </p>
+              {!detailOpen ? (
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <InnerMindRowDetailAffordance compact={compact} />
+                </span>
+              ) : null}
+            </div>
           </div>
           <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
             <div
