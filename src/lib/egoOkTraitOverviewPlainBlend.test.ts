@@ -192,6 +192,6 @@ describe('trait overview plain blend', () => {
     expect(body).not.toMatch(/수도 함께|쉬우도 함께|보이도 함께|있도 함께/);
     expect(body).toMatch(/부정적으로는 상대는 위축되어/);
     expect(body).toMatch(/경직될 수 있습니다/);
-    expect(body.split('\n').length).toBeGreaterThanOrEqual(3);
+    expect(body.split('\n\n').length).toBeGreaterThanOrEqual(2);
   });
 });

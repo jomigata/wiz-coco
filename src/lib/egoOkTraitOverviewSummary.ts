@@ -20,6 +20,14 @@ export type TraitScaleIntegratedNarrative = {
   body: string;
 };
 
+/** 검사 수치·긍부·긍정/부정 해석 — 문단별 2~3문장, `\n\n`으로 구분 */
+function formatTraitScaleNarrativeBody(paragraphGroups: string[][]): string {
+  return paragraphGroups
+    .map((sentences) => sentences.map((s) => s.trim()).filter(Boolean).join(' '))
+    .filter((paragraph) => paragraph.length > 0)
+    .join('\n\n');
+}
+
 const TRAIT_COUNSEL_LINE =
   /필요합니다|연습|권합니다|조절|상담|대책|낮춤|키우|목표|점검|과제|확인하고|논의합니다/;
 
@@ -227,10 +235,13 @@ export function buildTraitScaleIntegratedNarrative(
 
   if (band === 'deficit') {
     const brief = traitObservationOnly(trait);
-    const body = brief
-      ? `${head} 에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다. ${brief}`
-      : `${head} 에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다.`;
-    return { body };
+    const lowEnergy = `에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다.`;
+    return {
+      body: formatTraitScaleNarrativeBody([
+        [head, lowEnergy],
+        brief ? [brief] : [],
+      ]),
+    };
   }
 
   const energy =
@@ -243,42 +254,49 @@ export function buildTraitScaleIntegratedNarrative(
   const negSentence = resolveNegativeObservationSentence(scale.id, band, cautionLines, report);
   const posClause = snippetToNominalClause(posSentence || phraseKernel(core));
 
-  const lines: string[] = [head, energy];
+  const posLine = posSentence
+    ? traitSideObservationLine('긍정적으로는', posSentence)
+    : core
+      ? traitSideObservationLine('긍정적으로는', core)
+      : '';
+  const negLine = negSentence ? traitSideObservationLine('부정적으로는', negSentence) : '';
 
   if (balanced) {
-    lines.push('긍정·부정 비율이 비슷합니다.');
-    if (posSentence) {
-      lines.push(traitSideObservationLine('긍정적으로는', posSentence));
-    } else if (core) {
-      lines.push(traitSideObservationLine('긍정적으로는', core));
-    }
-    if (negSentence) {
-      lines.push(traitSideObservationLine('부정적으로는', negSentence));
-    }
-  } else if (posPct > negPct) {
-    lines.push(`긍정 ${posPct}%가 부정 ${negPct}%보다 높습니다.`);
-    if (posClause) {
-      lines.push(`긍정적으로는 ${posClause}이 두드러질 수 있습니다.`);
-    } else {
-      lines.push(`${scale.id} 특성이 긍정적으로 두드러질 수 있습니다.`);
-    }
-    if (negSentence) {
-      lines.push(traitSideObservationLine('부정적으로는', negSentence));
-    }
-  } else {
-    lines.push(`부정 ${negPct}%가 긍정 ${posPct}%보다 높습니다.`);
-    const negClause = snippetToNominalClause(negSentence || phraseKernel(negativeSnippet(scale.id, band, cautionLines, report)));
-    if (negClause) {
-      lines.push(`부정적으로는 ${negClause}이 두드러질 수 있습니다.`);
-    } else {
-      lines.push(`${scale.id} 특성이 부정적으로 두드러질 수 있습니다.`);
-    }
-    if (posSentence) {
-      lines.push(traitSideObservationLine('긍정적으로는', posSentence));
-    }
+    return {
+      body: formatTraitScaleNarrativeBody([
+        [head, energy],
+        ['긍정·부정 비율이 비슷합니다.'],
+        [posLine, negLine].filter(Boolean),
+      ]),
+    };
   }
 
-  return { body: lines.map((line) => line.trim()).filter(Boolean).join('\n') };
+  if (posPct > negPct) {
+    const dominant = posClause
+      ? `긍정적으로는 ${posClause}이 두드러질 수 있습니다.`
+      : `${scale.id} 특성이 긍정적으로 두드러질 수 있습니다.`;
+    return {
+      body: formatTraitScaleNarrativeBody([
+        [head, energy],
+        [`긍정 ${posPct}%가 부정 ${negPct}%보다 높습니다.`, dominant],
+        negLine ? [negLine] : [],
+      ]),
+    };
+  }
+
+  const negClause = snippetToNominalClause(
+    negSentence || phraseKernel(negativeSnippet(scale.id, band, cautionLines, report)),
+  );
+  const dominant = negClause
+    ? `부정적으로는 ${negClause}이 두드러질 수 있습니다.`
+    : `${scale.id} 특성이 부정적으로 두드러질 수 있습니다.`;
+  return {
+    body: formatTraitScaleNarrativeBody([
+      [head, energy],
+      [`부정 ${negPct}%가 긍정 ${posPct}%보다 높습니다.`, dominant],
+      posLine ? [posLine] : [],
+    ]),
+  };
 }
 
 function buildTraitPolaritySynthesis(egogram: EgoOkScaleScore[]): string {
