@@ -52,7 +52,7 @@ function StageMeter({ stage }: { stage: number }) {
         ))}
       </span>
       <span
-        className={`inline-flex shrink-0 flex-nowrap items-baseline gap-0 tabular-nums font-semibold ${egoOkValidityJudgmentAccentClass(
+        className={`inline-flex shrink-0 flex-nowrap items-baseline tabular-nums font-semibold ${egoOkValidityJudgmentAccentClass(
           stage <= 3 ? 'caution' : stage >= 7 ? 'invalid' : 'normal',
         )}`}
       >
