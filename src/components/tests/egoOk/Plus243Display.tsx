@@ -487,7 +487,7 @@ export function Plus243KeyText({
 
 /** 탭 1 전체적인 성격특성 — 장점·단점 (비캡처 한 덩어리 — split 시 undefined 슬롯 방지) */
 const TRAIT_OVERVIEW_KEY_TOKEN = new RegExp(
-  `(?:${PLUS243_KEY_TOKEN.source.slice(1, -1)}|이고그램|곡선|복합형|[VNMAWM]형|비판적(?:이고|한)?|경직|엄격|독단|온화(?:하게)?|모성|과보호|돌보(?:는)?|규칙과|약속|논리|효율|의사결정|판단|표현|자발|창조|즐거|순응|타협|협조|눈치|맞추|위축|소진|분노|과민|통제|스트레스)`,
+  `(?:${PLUS243_KEY_TOKEN.source.slice(1, -1)}|이고그램|곡선|복합형|[VNMAWM]형|비판적(?:이고|한)?|경직|엄격|독단|온화(?:하게)?|모성|과보호|돌보(?:는)?|규칙과|약속|논리|효율|의사결정|판단|표현|자발|창조|즐거|순응|타협|협조|눈치|맞추|위축|소진|분노|과민|통제|스트레스|살아|드러남|드러납니다|나타날|또렷|경향|면이|모습|함께|이번 검사|가깝습니다)`,
   'g',
 );
 
@@ -506,6 +506,12 @@ function traitOverviewKeyTone(token: string, palette: Plus243KeyPalette): string
   if (token === '위축' || token === '소진' || token === '분노' || token === '과민' || token === '통제' || token === '스트레스') {
     return palette.high;
   }
+  if (token === '살아' || token === '드러납니다' || token === '또렷' || token === '가깝습니다') return palette.ok;
+  if (token === '드러남' || token === '나타날' || token === '경향' || token === '면이' || token === '모습') {
+    return EGO_OK_REPORT_ACCENT.stage;
+  }
+  if (token === '함께') return EGO_OK_REPORT_ACCENT.positive;
+  if (token === '이번 검사') return EGO_OK_REPORT_ACCENT.stage;
   return undefined;
 }
 
@@ -516,6 +522,7 @@ export function TraitOverviewKeyText({ text }: { text: string }) {
     <>
       {renderReportTextWithAccentCap(prose, TRAIT_OVERVIEW_KEY_TOKEN, (token) => traitOverviewKeyTone(token, palette), {
         keyPrefix: 'tv',
+        maxPerSentence: 3,
       })}
     </>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus243ScaleEntryGlyph } from '@/components/tests/egoOk/Plus243Display';
-import { Pattern243PlusLead } from '@/components/tests/egoOk/pattern243PlusLead';
+import { Pattern243TraitOverviewStrip } from '@/components/tests/egoOk/pattern243PlusLead';
 import { Plus243FocusChart } from '@/components/tests/egoOk/Plus243FocusChart';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -109,16 +109,10 @@ export default function EgoOkReportTraitOverviewSection({
       >
         <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:gap-4">
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 rounded-lg bg-white/5 px-3 py-3 ring-1 ring-white/10 sm:py-3.5">
-              <Pattern243PlusLead
+            <div className="rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 sm:px-3.5 sm:py-3">
+              <Pattern243TraitOverviewStrip
                 plus={report.pattern243Plus}
                 patternCode={report.patternCode}
-                theme="dark"
-                exponentSize="lg"
-                emphasizePatternCaption
-                letterClassName="text-4xl font-black sm:text-[2.75rem]"
-                plainClassName="text-sm font-semibold sm:text-base"
-                exponentOnDarkPanel
               />
             </div>
             <div className="flex flex-col gap-2.5 sm:gap-3">

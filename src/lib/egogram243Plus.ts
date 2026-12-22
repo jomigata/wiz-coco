@@ -83,6 +83,15 @@ export function plus243StageDigitColorOnLight(stage: Plus243Stage): string {
   return PLUS243_STAGE_COLOR_A_BAND_ON_LIGHT;
 }
 
+/** KTAA 243패턴(3단계) 코드 글자 A/B/C — 243+ 단계색과 동일 */
+export function plus243PatternCodeLetterColor(letter: string, onLight = false): string {
+  const ch = letter.trim().toUpperCase();
+  if (ch === 'A') return onLight ? PLUS243_STAGE_COLOR_A_BAND_ON_LIGHT : PLUS243_STAGE_COLOR_A_BAND;
+  if (ch === 'B') return onLight ? '#047857' : '#34d399';
+  if (ch === 'C') return onLight ? '#0369a1' : '#7dd3fc';
+  return onLight ? '#64748b' : '#cbd5e1';
+}
+
 /** 243+ 지수: 1·4·8 → −, 2·5·7 → ○, 3·6·9 → + */
 export type Plus243StageExponentGlyph = 'minus' | 'circle' | 'plus';
 

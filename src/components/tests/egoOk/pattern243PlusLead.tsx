@@ -2,9 +2,14 @@
 
 import {
   Pattern243PlusCode,
+  PLUS243_CODE_LETTER_GAP_CLASS,
   type Plus243ExponentSize,
 } from '@/components/tests/egoOk/Plus243Display';
-import type { Pattern243Plus } from '@/lib/egogram243Plus';
+import {
+  LABEL_PLUS243_PATTERN,
+  plus243PatternCodeLetterColor,
+  type Pattern243Plus,
+} from '@/lib/egogram243Plus';
 
 /** 243+ 뒤 괄호 표기 — 예: (243패턴 : ABBAC) */
 export function formatPlain243PatternCaption(patternCode: string): string {
@@ -66,6 +71,71 @@ export function Pattern243PlusLead({
         )
       ) : null}
     </span>
+  );
+}
+
+export function Pattern243PlainCodeGlyphs({
+  code,
+  onLight = false,
+  letterClassName = 'font-mono font-bold leading-none',
+}: {
+  code: string;
+  onLight?: boolean;
+  letterClassName?: string;
+}) {
+  const trimmed = code.trim();
+  if (!trimmed) return null;
+  return (
+    <span
+      className={`inline-flex flex-nowrap items-baseline tracking-[0.07em] ${PLUS243_CODE_LETTER_GAP_CLASS}`}
+      aria-label={`243패턴 ${trimmed}`}
+    >
+      {trimmed.split('').map((ch, index) => (
+        <span
+          key={`${ch}-${index}`}
+          className={letterClassName}
+          style={{ color: plus243PatternCodeLetterColor(ch, onLight) }}
+        >
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** 탭 1 전체적인 성격특성 — 243+ 라벨·칩·243패턴(색상 코드) */
+export function Pattern243TraitOverviewStrip({
+  plus,
+  patternCode,
+}: {
+  plus: Pattern243Plus;
+  patternCode: string;
+}) {
+  const code = patternCode.trim();
+  return (
+    <div className="flex min-h-[4.25rem] w-full flex-wrap items-center gap-x-3 gap-y-2 sm:min-h-[4.5rem] sm:gap-x-4">
+      <span className="shrink-0 text-xs font-medium leading-snug tracking-wide text-slate-100 sm:text-[13px]">
+        {LABEL_PLUS243_PATTERN}
+      </span>
+      <span className="inline-flex min-h-[2.75rem] shrink-0 items-center justify-center rounded-md bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+        <Pattern243PlusCode
+          plus={plus}
+          exponentSize="lg"
+          colorLetterByStage
+          exponentOnDarkPanel
+          letterClassName="text-4xl font-black leading-none sm:text-[2.75rem]"
+        />
+      </span>
+      {code ? (
+        <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-0.5 text-sm sm:text-[13px]">
+          <span className="font-medium text-slate-100">243패턴</span>
+          <span className="text-slate-400" aria-hidden>
+            :
+          </span>
+          <Pattern243PlainCodeGlyphs code={code} letterClassName="text-sm font-bold sm:text-base" />
+        </span>
+      ) : null}
+    </div>
   );
 }
 
