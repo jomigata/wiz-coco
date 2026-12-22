@@ -2,6 +2,7 @@ import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import {
   buildTraitOverviewHeadBlocks,
   buildTraitScaleIntegratedNarrative,
+  traitObservationOnly,
 } from '@/lib/egoOkTraitOverviewSummary';
 import { buildEgogramPolarityRows } from '@/lib/egoOkEgogramPolarity';
 import { getManualNineStageBlock } from '@/lib/egogramManualNineStage';
@@ -152,6 +153,13 @@ describe('trait overview plain blend', () => {
     expect(merged).not.toMatch(/기준/);
     expect(merged).toMatch(/한 걸음|잠깐|비슷한 높이/);
     expect(blocks.weaknesses).not.toMatch(/로 고정/);
+  });
+
+  it('traitObservationOnly closes NP excess 쉬우므로 as 쉽습니다', () => {
+    const manual = getManualNineStageBlock('NP', 8);
+    const cleaned = traitObservationOnly(manual.trait);
+    expect(cleaned).toMatch(/빼앗기 쉽습니다$/);
+    expect(cleaned).not.toMatch(/빼앗기 쉬우$/);
   });
 
   it('scale integrated narrative uses full sentences without 수도 함께 glitches', () => {
