@@ -895,6 +895,11 @@ const EGO_POLE_WATCH: Record<EgoScaleId, { pos: PoleWatch; neg: PoleWatch }> = {
   },
 };
 
+/** 부정성 상담 포인트 — 구간 라벨 앞뒤 공백 1칸 + 작은따옴표 */
+export function formatPolarityCounselQuotedBandLabel(label: string): string {
+  return ` '${label}' `;
+}
+
 /** 긍정·부정 비율 — 둘의 합이 항상 100 */
 export function egoPolaritySharePercents(positiveRaw: number, negativeRaw: number): {
   posPct: number;
@@ -935,10 +940,11 @@ export function describePolarityReadingClosingLine(
   const negShare = formatEgogramPoleSharePhrase('부정', negPct, neg);
   const negGapFromRecommended = formatNegativePctGapFromRecommended(negPct);
   const bandLabel = egogramPolarityBandChipCopy(classifyEgogramNegativePct(negPct)).label;
+  const quotedBandLabel = formatPolarityCounselQuotedBandLabel(bandLabel);
 
   const diffPart =
     `이번 검사 ${scaleWithStage}는 ${negShare}로 권장구간 ${EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%이하와 ` +
-    `차이가 부정 ${negGapFromRecommended}로 '${bandLabel}' 입니다`;
+    `차이가 부정 ${negGapFromRecommended}로${quotedBandLabel}입니다`;
 
   let counsel: string;
   if (posPct > negPct + 8) {

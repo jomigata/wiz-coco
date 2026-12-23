@@ -14,7 +14,8 @@ const POLARITY_BAND_LABEL_TO_BAND = Object.fromEntries(
   EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => [rule.label, rule.band]),
 ) as Record<string, EgogramNegativeBand>;
 
-const SINGLE_QUOTED_BAND_RE = /'([^']+)'/g;
+/** 구간 라벨 — 앞뒤 공백 1칸 + `'…'` (formatPolarityCounselQuotedBandLabel) */
+const SINGLE_QUOTED_BAND_RE = / ('([^']+)') /g;
 
 const POLE_PCT_COLOR = {
   긍정: '#5ec8e8',
@@ -172,20 +173,20 @@ function renderPlainWithBandQuoteHighlights(
     if (index > last) {
       out.push(renderPlain(text.slice(last, index), `${keyPrefix}-t${part++}`));
     }
-    const label = match[1] ?? '';
+    const label = match[2] ?? '';
     const band = POLARITY_BAND_LABEL_TO_BAND[label];
     const toneClass = band ? (negativeBandTone(band).split(' ')[0] ?? 'text-slate-200') : '';
-    const quoted = match[0];
+    const quotedWithSpaces = match[0];
     out.push(
       band ? (
         <span key={`${keyPrefix}-q${part++}`} className={`font-semibold ${toneClass}`}>
-          {quoted}
+          {quotedWithSpaces}
         </span>
       ) : (
-        renderPlain(quoted, `${keyPrefix}-q${part++}`)
+        renderPlain(quotedWithSpaces, `${keyPrefix}-q${part++}`)
       ),
     );
-    last = index + quoted.length;
+    last = index + quotedWithSpaces.length;
     match = re.exec(text);
   }
   if (last < text.length) {
