@@ -937,8 +937,8 @@ export function describePolarityReadingClosingLine(
   const bandLabel = egogramPolarityBandChipCopy(classifyEgogramNegativePct(negPct)).label;
 
   const diffPart =
-    `이번 검사 ${scaleWithStage}는 ${negShare}로 권장구간 ${EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%와 ` +
-    `극성 차이가 부정 ${negGapFromRecommended}로 '${bandLabel}' 입니다`;
+    `이번 검사 ${scaleWithStage}는 ${negShare}로 권장구간 ${EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%이하와 ` +
+    `차이가 부정 ${negGapFromRecommended}로 '${bandLabel}' 입니다`;
 
   let counsel: string;
   if (posPct > negPct + 8) {
