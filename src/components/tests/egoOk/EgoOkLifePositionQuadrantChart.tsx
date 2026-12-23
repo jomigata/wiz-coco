@@ -20,6 +20,8 @@ const R_OUTER = 48;
 
 const OTHER_FILL = '#818cf8';
 const SELF_FILL = '#2dd4bf';
+const OTHER_BG = '#e0e7ff';
+const SELF_BG = '#ccfbf1';
 
 const QUADRANTS = [
   {
@@ -57,31 +59,14 @@ function polarXY(r: number, deg: number) {
   return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
 }
 
-/**
- * 꽃잎 끝(바깥)을 원 밖으로 볼록하게 — 타인·자기 강도 끝단 라운드가 바깥을 향함
- */
-function convexPetalPath(outerR: number, startDeg: number, endDeg: number): string {
-  if (outerR <= 0.5) return '';
-  const mid = (startDeg + endDeg) / 2;
-  const innerR = Math.max(3, outerR * 0.1);
-  const left = polarXY(innerR, startDeg);
-  const right = polarXY(innerR, endDeg);
-  const tip = polarXY(outerR, mid);
-  const outerBulge = polarXY(outerR * 1.14, mid);
-  const wingL = polarXY(outerR * 0.72, startDeg + (mid - startDeg) * 0.62);
-  const wingR = polarXY(outerR * 0.72, endDeg - (endDeg - mid) * 0.62);
-  const innerBow = polarXY(innerR * 0.32, mid);
-  return [
-    `M ${left.x} ${left.y}`,
-    `C ${wingL.x} ${wingL.y} ${outerBulge.x} ${outerBulge.y} ${tip.x} ${tip.y}`,
-    `C ${outerBulge.x} ${outerBulge.y} ${wingR.x} ${wingR.y} ${right.x} ${right.y}`,
-    `Q ${innerBow.x} ${innerBow.y} ${left.x} ${left.y}`,
-    'Z',
-  ].join(' ');
-}
-
-function quadrantBackgroundPath(startDeg: number, endDeg: number): string {
-  return convexPetalPath(R_OUTER, startDeg, endDeg);
+/** 중심에서 반경 r까지 1/4·1/8 원 부채꼴 (바깥 끝은 원호) */
+function pieSectorPath(r: number, startDeg: number, endDeg: number): string {
+  if (r <= 0) return '';
+  const s = polarXY(r, startDeg);
+  const e = polarXY(r, endDeg);
+  const span = endDeg - startDeg;
+  const large = span > 180 ? 1 : 0;
+  return `M ${CX} ${CY} L ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y} Z`;
 }
 
 /** 원형 XY + 유형·강도 통합 */
@@ -114,7 +99,6 @@ export default function EgoOkLifePositionQuadrantChart({
   });
   const dotFill = LIFE_POSITION_DOT_FILL[dot.band];
   const active = lifePositionActiveQuadrantId(uGap, iGap);
-  const activeQuad = QUADRANTS.find((q) => q.key === active)!;
   const otherR = lifePositionRadialRadius(lifePositionRadialFillTier(uGapPct));
   const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct));
 
@@ -135,31 +119,40 @@ export default function EgoOkLifePositionQuadrantChart({
           <g clipPath={`url(#${clipId})`}>
             {QUADRANTS.map((q) => {
               const isActive = q.key === active;
+              const quarterBg = isActive ? '#d8dee8' : '#eceff4';
               return (
                 <g key={q.key}>
                   <path
-                    d={quadrantBackgroundPath(q.other.start, q.other.end)}
-                    fill={isActive ? '#e8ecf4' : '#f4f6fa'}
-                    fillOpacity={isActive ? 1 : 0.9}
+                    d={pieSectorPath(R_OUTER, q.base.start, q.base.end)}
+                    fill={quarterBg}
                   />
                   <path
-                    d={quadrantBackgroundPath(q.self.start, q.self.end)}
-                    fill={isActive ? '#e8ecf4' : '#f4f6fa'}
-                    fillOpacity={isActive ? 1 : 0.9}
+                    d={pieSectorPath(R_OUTER, q.other.start, q.other.end)}
+                    fill={OTHER_BG}
+                    fillOpacity={isActive ? 0.95 : 0.75}
                   />
+                  <path
+                    d={pieSectorPath(R_OUTER, q.self.start, q.self.end)}
+                    fill={SELF_BG}
+                    fillOpacity={isActive ? 0.95 : 0.75}
+                  />
+                  {isActive && otherR > 0 ? (
+                    <path
+                      d={pieSectorPath(otherR, q.other.start, q.other.end)}
+                      fill={OTHER_FILL}
+                      fillOpacity={0.92}
+                    />
+                  ) : null}
+                  {isActive && selfR > 0 ? (
+                    <path
+                      d={pieSectorPath(selfR, q.self.start, q.self.end)}
+                      fill={SELF_FILL}
+                      fillOpacity={0.92}
+                    />
+                  ) : null}
                 </g>
               );
             })}
-            <path
-              d={convexPetalPath(otherR, activeQuad.other.start, activeQuad.other.end)}
-              fill={OTHER_FILL}
-              fillOpacity={0.88}
-            />
-            <path
-              d={convexPetalPath(selfR, activeQuad.self.start, activeQuad.self.end)}
-              fill={SELF_FILL}
-              fillOpacity={0.88}
-            />
           </g>
           <line x1={CX} y1="2" x2={CX} y2="98" stroke="#64748b" strokeWidth="0.55" />
           <line x1="2" y1={CY} x2="98" y2={CY} stroke="#64748b" strokeWidth="0.55" />
