@@ -371,14 +371,14 @@ export function computeEgoOkReport(
   const cp = egogram.find((s) => s.id === 'CP')!.raw;
   const fc = egogram.find((s) => s.id === 'FC')!.raw;
   const ac = egogram.find((s) => s.id === 'AC')!.raw;
-  const uAxis = np - cp;
-  const iAxis = fc - ac;
   const uPlus = okgram.find((s) => s.id === 'U+')!.raw;
   const uMinus = okgram.find((s) => s.id === 'U-')!.raw;
   const iPlus = okgram.find((s) => s.id === 'I+')!.raw;
   const iMinus = okgram.find((s) => s.id === 'I-')!.raw;
-  const uOkDiff = uPlus - uMinus;
-  const iOkDiff = iPlus - iMinus;
+  const uAxis = uPlus - uMinus;
+  const iAxis = iPlus - iMinus;
+  const uOkDiff = uAxis;
+  const iOkDiff = iAxis;
 
   const patternCode = patternCodeFromNineStageLetters(egogram);
   const bank = patternSource as {

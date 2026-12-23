@@ -142,7 +142,7 @@ function LifePositionInterpretationCriteriaGrid({ compact }: { compact?: boolean
         </div>
       ))}
       <p className={`${compact ? 'text-[10px]' : 'text-[11px]'} leading-snug text-slate-500`}>
-        NP−CP(타인) · FC−AC(자기) 차이 % — 속마음 해석 구간과 동일
+        U+−U−(타인) · I+−I−(자기) 차이 % — 속마음 해석 구간과 동일
       </p>
     </div>
   );

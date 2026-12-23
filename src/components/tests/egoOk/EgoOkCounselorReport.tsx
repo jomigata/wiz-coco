@@ -1559,7 +1559,7 @@ export default function EgoOkCounselorReport({
         id: 'ok-life',
         label: '인생태도',
         short: '인생태도',
-        description: '이고그램 인생태도 · 타인·자기 축 · 상담 포인트',
+        description: '오케이그램 인생태도 · 타인·자기 축 · 상담 포인트',
         panel: (
           <SectionCard compact pageTitle="인생태도">
             <EgoOkLifePositionPanel report={report} okBarFills={okBarFills} compactTab />

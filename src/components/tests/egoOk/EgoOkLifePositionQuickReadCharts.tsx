@@ -57,15 +57,15 @@ export function LifePositionChartTypeIntensityFooter({
       <TypeGrid kind={kind} active={active} />
       <div className="grid grid-cols-2 gap-2">
         <IntensitySignalRow
-          label="타인 (NP−CP)"
-          polePlus="타인 긍정 NP"
-          poleMinus="타인 부정 CP"
+          label="타인 (U+−U−)"
+          polePlus="타인 긍정 U+"
+          poleMinus="타인 부정 U−"
           axis={uAxis}
         />
         <IntensitySignalRow
-          label="자기 (FC−AC)"
-          polePlus="자기 긍정 FC"
-          poleMinus="자기 부정 AC"
+          label="자기 (I+−I−)"
+          polePlus="자기 긍정 I+"
+          poleMinus="자기 부정 I−"
           axis={iAxis}
         />
       </div>

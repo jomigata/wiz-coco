@@ -1,4 +1,4 @@
-import { egogramLifeAxes, lifeDirectionPhrase } from '@/lib/egoOkOkLifePosition';
+import { lifeDirectionPhrase, okLifeAxes } from '@/lib/egoOkOkLifePosition';
 import {
   computeInnerMindAppliedGap,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
@@ -59,12 +59,12 @@ export const LIFE_POSITION_SIGN_LEGEND: readonly {
   {
     sign: '+',
     headline: '긍정',
-    detail: '자기+·타인+ (NP>CP, FC>AC일 때 +% 표시)',
+    detail: '자기+·타인+ (U+>U−, I+>I−일 때 긍정 방향)',
   },
   {
     sign: '−',
     headline: '부정',
-    detail: '자기−·타인− (CP>NP, AC>FC일 때 −% 표시)',
+    detail: '자기−·타인− (U−>U+, I−>I+일 때 부정 방향)',
   },
 ];
 
@@ -270,7 +270,7 @@ const KIND_PROFILE: Record<
     ],
     counsel: [
       '「지금 가장 힘든 축(타인/자기)」을 함께 명명하고, 부담을 한 단계 낮추는 작은 행동을 정합니다.',
-      'NP·FC를 키우고 CP·AC에 대한 과한 자기압박을 완화하는 연습을 상담 주제로 둡니다.',
+      'U+·I+를 키우고 U−·I−에 해당하는 과한 압박·자기비하를 완화하는 연습을 상담 주제로 둡니다.',
     ],
   },
   자타평평형: {
@@ -285,10 +285,10 @@ const KIND_PROFILE: Record<
   타인긍정: {
     band: 'notice',
     strengths: ['남을 믿고 돕는 쪽으로 마음이 기울어 관계 형성에 유리한 면이 있습니다.'],
-    weaknesses: ['스스로를 소홀히하거나 욕구를 누르기 쉽습니다.', '자기(FC−AC) 축이 부정 쪽이면 내적 불만이 쌓일 수 있습니다.'],
+    weaknesses: ['스스로를 소홀히하거나 욕구를 누르기 쉽습니다.', '자기(I+−I−) 축이 부정 쪽이면 내적 불만이 쌓일 수 있습니다.'],
     counsel: [
       '돌봄·배려 뒤에 남은 찜찜함이 있는지 묻고, 거절·휴식 한 가지를 구체적으로 정합니다.',
-      'FC를 키우고 AC 순응을 한 단계 낮추는 행동을 이번 주에 시도해 봅니다.',
+      'I+를 키우고 I− 순응·자기억압을 한 단계 낮추는 행동을 이번 주에 시도해 봅니다.',
     ],
   },
   타인부정: {
@@ -296,13 +296,13 @@ const KIND_PROFILE: Record<
     strengths: ['거리두기가 필요한 관계에서 스스로를 지키려는 방어가 작동할 수 있습니다.'],
     weaknesses: ['타인을 과하게 경계·비판하기 쉬워 신뢰 형성이 어려울 수 있습니다.'],
     counsel: [
-      'NP를 키우고 CP 비판·통제를 낮추는 「안전한 사람 한 명」 상호작용을 짧게 설계합니다.',
+      'U+를 키우고 U− 비판·거리두기를 낮추는 「안전한 사람 한 명」 상호작용을 짧게 설계합니다.',
       '비판이 습관이 되지 않았는지 최근 대화 한 가지를 예로 들어 점검합니다.',
     ],
   },
   자기긍정: {
     band: 'notice',
-    strengths: ['자기 원칙과 자유를 지키려는 태도가 보입니다.', '자기(FC−AC) 축이 긍정 방향이면 창의·자존감 자원이 있습니다.'],
+    strengths: ['자기 원칙과 자유를 지키려는 태도가 보입니다.', '자기(I+−I−) 축이 긍정 방향이면 창의·자존감 자원이 있습니다.'],
     weaknesses: ['남을 경계하거나 거리두기 쉬운 면이 있습니다.', '타인 축이 부정이면 고립·오해가 생기기 쉽습니다.'],
     counsel: [
       '자기 기준이 타인에게도 과하지 않은지, U축 대화로 균형을 짚습니다.',
@@ -314,7 +314,7 @@ const KIND_PROFILE: Record<
     strengths: ['약함을 인정하려는 쪽으로 해석할 여지가 있어 솔직한 대화로 이어질 수 있습니다.'],
     weaknesses: ['자기비판·순응이 높으면 우울·무기력으로 이어지기 쉽습니다.'],
     counsel: [
-      'FC 활력을 키우고 AC 자기속박을 낮추는 활동 하나를 날짜와 함께 정합니다.',
+      'I+ 활력을 키우고 I− 자기속박을 낮추는 활동 하나를 날짜와 함께 정합니다.',
       '「나는 괜찮다」에 가까운 경험을 최근 일주일에서 하나 찾아 말해 보게 합니다.',
     ],
   },
@@ -329,8 +329,8 @@ function axisRowCopy(
   negativeScore: number,
   band: LifePositionAxisBand,
 ): Pick<LifePositionAnalysisRow, 'summary' | 'strengths' | 'weaknesses' | 'watchSignals' | 'counselPoints'> {
-  const posName = axis === 'u' ? 'NP' : 'FC';
-  const negName = axis === 'u' ? 'CP' : 'AC';
+  const posName = axis === 'u' ? 'U+' : 'I+';
+  const negName = axis === 'u' ? 'U−' : 'I−';
   const axisName = axis === 'u' ? '타인' : '자기';
   const polePositive = axis === 'u' ? '타인 긍정' : '자기 긍정';
   const poleNegative = axis === 'u' ? '타인 부정' : '자기 부정';
@@ -360,11 +360,11 @@ function axisRowCopy(
   const counselPoints =
     axis === 'u'
       ? signedGap >= 0
-        ? ['NP를 유지하며 CP 비판·통제가 과하지 않은지 최근 상황 하나를 짚습니다.']
-        : ['NP를 키우고 CP를 낮추는 말·행동 목표를 한 가지 정합니다.']
+        ? ['U+를 유지하며 U− 비판·거리두기가 과하지 않은지 최근 상황 하나를 짚습니다.']
+        : ['U+를 키우고 U−를 낮추는 말·행동 목표를 한 가지 정합니다.']
       : signedGap >= 0
-        ? ['FC를 유지하며 AC 순응·자기억압이 과하지 않은지 확인합니다.']
-        : ['FC를 키우고 AC를 낮추는 작은 행동을 이번 주에 실천합니다.'];
+        ? ['I+를 유지하며 I− 순응·자기억압이 과하지 않은지 확인합니다.']
+        : ['I+를 키우고 I−를 낮추는 작은 행동을 이번 주에 실천합니다.'];
 
   return { summary, strengths, weaknesses, watchSignals, counselPoints };
 }
@@ -389,17 +389,17 @@ export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: Life
 }
 
 export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePositionAnalysisRow[] {
-  const np = report.egogram.find((s) => s.id === 'NP')!.raw;
-  const cp = report.egogram.find((s) => s.id === 'CP')!.raw;
-  const fc = report.egogram.find((s) => s.id === 'FC')!.raw;
-  const ac = report.egogram.find((s) => s.id === 'AC')!.raw;
-  const { uGap, iGap } = egogramLifeAxes(np, cp, fc, ac);
+  const uPlus = report.okgram.find((s) => s.id === 'U+')!.raw;
+  const uMinus = report.okgram.find((s) => s.id === 'U-')!.raw;
+  const iPlus = report.okgram.find((s) => s.id === 'I+')!.raw;
+  const iMinus = report.okgram.find((s) => s.id === 'I-')!.raw;
+  const { uGap, iGap } = okLifeAxes(uPlus, uMinus, iPlus, iMinus);
   const { kind, summary: kindSummary } = report.lifePosition;
   const profile = KIND_PROFILE[kind] ?? KIND_PROFILE.자타평평형;
   const direction = lifeDirectionPhrase(kind);
 
-  const uAxis = lifePositionAxisGapPercent(np, cp);
-  const iAxis = lifePositionAxisGapPercent(fc, ac);
+  const uAxis = lifePositionAxisGapPercent(uPlus, uMinus);
+  const iAxis = lifePositionAxisGapPercent(iPlus, iMinus);
   const uBand = classifyLifePositionAxisBand(uAxis.gapPct);
   const iBand = classifyLifePositionAxisBand(iAxis.gapPct);
   const uDisplay = formatLifePositionAxisGapPct(uAxis.signedGap, uAxis.gapPct);
@@ -431,16 +431,16 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     counselPoints: profile.counsel,
   };
 
-  const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, uDisplay, np, cp, uBand.band);
+  const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, uDisplay, uPlus, uMinus, uBand.band);
   const uRow: LifePositionAnalysisRow = {
     id: 'u',
     ordinalLabel: '타인',
     title: '타인(U) 축',
-    subtitle: 'NP − CP',
-    positiveShort: 'NP',
-    negativeShort: 'CP',
-    positiveScore: np,
-    negativeScore: cp,
+    subtitle: 'U+ − U−',
+    positiveShort: 'U+',
+    negativeShort: 'U−',
+    positiveScore: uPlus,
+    negativeScore: uMinus,
     axisGap: uGap,
     axisGapPct: uAxis.gapPct,
     axisGapDisplay: uDisplay,
@@ -449,16 +449,16 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     ...uCopy,
   };
 
-  const iCopy = axisRowCopy('i', iAxis.signedGap, iAxis.gapPct, iDisplay, fc, ac, iBand.band);
+  const iCopy = axisRowCopy('i', iAxis.signedGap, iAxis.gapPct, iDisplay, iPlus, iMinus, iBand.band);
   const iRow: LifePositionAnalysisRow = {
     id: 'i',
     ordinalLabel: '자기',
     title: '자기(I) 축',
-    subtitle: 'FC − AC',
-    positiveShort: 'FC',
-    negativeShort: 'AC',
-    positiveScore: fc,
-    negativeScore: ac,
+    subtitle: 'I+ − I−',
+    positiveShort: 'I+',
+    negativeShort: 'I−',
+    positiveScore: iPlus,
+    negativeScore: iMinus,
     axisGap: iGap,
     axisGapPct: iAxis.gapPct,
     axisGapDisplay: iDisplay,
