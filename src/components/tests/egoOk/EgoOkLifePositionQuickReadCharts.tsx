@@ -11,7 +11,9 @@ export type LifePositionAxisQuickRead = {
   positiveShort: string;
   negativeShort: string;
   axisGap: number;
+  /** 해석·채움용 실제 % (0이면 막대는 1% 강도) */
   axisGapPct: number;
+  /** 그래프 표기용 (`0~1%` 포함) */
   axisGapDisplay: string;
   band: LifePositionAxisBand;
   bandLabel: string;

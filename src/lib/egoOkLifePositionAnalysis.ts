@@ -112,7 +112,7 @@ export function lifePositionRadialFillOuterRadius(
   const bandInner = rInner + (span * (tier - 1)) / 4;
   const bandOuter = rInner + (span * tier) / 4;
   const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
-  const fillPct = gapPct === 0 ? 1 : gapPct;
+  const fillPct = lifePositionGapPctForShapeFill(gapPct);
   const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
   const denom = maxPct - minPct;
   const t = denom <= 0 ? 1 : (clamped - minPct) / denom;
@@ -137,7 +137,7 @@ export function lifePositionBarSegmentFillFromGapPct(
   if (segment < tier) return 1;
   if (segment > tier) return 0;
   const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
-  const fillPct = gapPct === 0 ? 1 : gapPct;
+  const fillPct = lifePositionGapPctForShapeFill(gapPct);
   const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
   const denom = maxPct - minPct;
   return denom <= 0 ? 1 : (clamped - minPct) / denom;
@@ -227,8 +227,18 @@ export function lifePositionAxisGapPercent(
   return { signedGap, gapPct };
 }
 
-/** 그래프·지표·타이틀용 — 0%는 1% 강도 표기 */
+/**
+ * 인생태도 차이 % 처리 규칙
+ * 1) 표시(도표·그래프·타이틀·지표줄): 0 → `0~1%`
+ * 2) 도형·막대 채움: 0 → 1% 강도로 보간 (`lifePositionGapPctForShapeFill`)
+ * 3) 해석·설명 문장: 0 → `0%` (`formatLifePositionAxisGapPctExplain`)
+ */
 export const LIFE_POSITION_ZERO_GAP_PCT_VISUAL = '0~1%';
+
+/** 도형·그래프 채움 길이용 % — 0%는 1%와 동일 강도 */
+export function lifePositionGapPctForShapeFill(gapPct: number): number {
+  return gapPct === 0 ? 1 : gapPct;
+}
 
 /** 설명 문장·해석용 — 실제 차이 % */
 export function formatLifePositionAxisGapPctExplain(_signedGap: number, gapPct: number): string {
