@@ -53,16 +53,26 @@ function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean
   );
 }
 
-function LifePositionRowDetailAffordance({ compact }: { compact?: boolean }) {
+function LifePositionRowDetailAffordance({
+  compact,
+  variant = 'inline',
+}: {
+  compact?: boolean;
+  /** 2·3번 행 — 타이틀 위 중앙 겹침 시 대비 강화 */
+  variant?: 'inline' | 'overlay';
+}) {
+  const textSize = compact ? 'text-xs' : 'text-xs sm:text-[13px]';
+  const shell =
+    variant === 'overlay'
+      ? 'border-white/25 bg-slate-950/92 shadow-md ring-1 ring-white/20 backdrop-blur-[2px]'
+      : 'border-sky-400/35 bg-slate-900/80 ring-1 ring-sky-500/25';
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 font-medium text-slate-400 ${
-        compact ? 'text-[11px]' : 'text-xs'
-      }`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2.5 py-1 font-semibold leading-none tracking-tight text-sky-50 ${textSize} ${shell}`}
     >
       상세보기
       <svg
-        className="h-3.5 w-3.5 shrink-0 rotate-90 text-rose-400"
+        className="h-4 w-4 shrink-0 rotate-90 text-sky-300"
         viewBox="0 0 20 20"
         fill="currentColor"
         aria-hidden
@@ -266,8 +276,8 @@ function LifePositionAnalysisRowView({
                 <span className="text-slate-50">{row.title}</span>
                 <span className="ml-1.5 font-normal text-slate-400">{row.subtitle}</span>
                 {!detailOpen ? (
-                  <span className="ml-2 inline-flex translate-y-px align-middle">
-                    <LifePositionRowDetailAffordance compact={compact} />
+                  <span className="ml-2 inline-flex align-middle">
+                    <LifePositionRowDetailAffordance compact={compact} variant="inline" />
                   </span>
                 ) : null}
               </p>
@@ -281,7 +291,7 @@ function LifePositionAnalysisRowView({
                 </p>
                 {!detailOpen ? (
                   <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <LifePositionRowDetailAffordance compact={compact} />
+                    <LifePositionRowDetailAffordance compact={compact} variant="overlay" />
                   </span>
                 ) : null}
               </div>
