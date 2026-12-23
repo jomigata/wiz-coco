@@ -262,7 +262,7 @@ function PolarityAccentBody({
     renderTextWithPolarityShares(
       text,
       (chunk, key) => <Plus243KeyText key={key} text={chunk} />,
-      { showScore: false },
+      { showScore: false, highlightBandQuotes: true },
     )
   ) : (
     <Plus243KeyText text={text} />

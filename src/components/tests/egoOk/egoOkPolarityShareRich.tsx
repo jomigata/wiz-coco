@@ -2,12 +2,19 @@ import type { ReactNode } from 'react';
 import {
   egogramPolarityBandChipCopy,
   EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT,
+  EGOGRAM_POLARITY_INTERPRETATION_RULES,
   formatNegativePctGapFromRecommended,
   negativeBandTone,
   negativePctGapDisplayToneClass,
   negativePctGapFromRecommended,
   type EgogramNegativeBand,
 } from '@/lib/egoOkEgogramPolarity';
+
+const POLARITY_BAND_LABEL_TO_BAND = Object.fromEntries(
+  EGOGRAM_POLARITY_INTERPRETATION_RULES.map((rule) => [rule.label, rule.band]),
+) as Record<string, EgogramNegativeBand>;
+
+const SINGLE_QUOTED_BAND_RE = /'([^']+)'/g;
 
 const POLE_PCT_COLOR = {
   긍정: '#5ec8e8',
@@ -150,12 +157,50 @@ export function splitTextWithPolarityShares(text: string): PolarityShareSegment[
   return out.length ? out : [{ kind: 'text', text }];
 }
 
+function renderPlainWithBandQuoteHighlights(
+  text: string,
+  keyPrefix: string,
+  renderPlain: (chunk: string, key: string) => ReactNode,
+): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  let part = 0;
+  const re = new RegExp(SINGLE_QUOTED_BAND_RE.source, 'g');
+  let match = re.exec(text);
+  while (match) {
+    const index = match.index;
+    if (index > last) {
+      out.push(renderPlain(text.slice(last, index), `${keyPrefix}-t${part++}`));
+    }
+    const label = match[1] ?? '';
+    const band = POLARITY_BAND_LABEL_TO_BAND[label];
+    const toneClass = band ? (negativeBandTone(band).split(' ')[0] ?? 'text-slate-200') : '';
+    const quoted = match[0];
+    out.push(
+      band ? (
+        <span key={`${keyPrefix}-q${part++}`} className={`font-semibold ${toneClass}`}>
+          {quoted}
+        </span>
+      ) : (
+        renderPlain(quoted, `${keyPrefix}-q${part++}`)
+      ),
+    );
+    last = index + quoted.length;
+    match = re.exec(text);
+  }
+  if (last < text.length) {
+    out.push(renderPlain(text.slice(last), `${keyPrefix}-t${part++}`));
+  }
+  return out.length ? out : [renderPlain(text, `${keyPrefix}-t0`)];
+}
+
 export function renderTextWithPolarityShares(
   text: string,
   renderPlain: (chunk: string, key: string) => ReactNode,
-  options?: { showScore?: boolean },
+  options?: { showScore?: boolean; highlightBandQuotes?: boolean },
 ): ReactNode[] {
   const showScore = options?.showScore ?? true;
+  const highlightBandQuotes = options?.highlightBandQuotes ?? false;
   return splitTextWithPolarityShares(text).map((seg, index) => {
     if (seg.kind === 'share') {
       return (
@@ -166,6 +211,13 @@ export function renderTextWithPolarityShares(
           raw={seg.raw}
           showScore={showScore}
         />
+      );
+    }
+    if (highlightBandQuotes) {
+      return (
+        <span key={`plain-wrap-${index}`}>
+          {renderPlainWithBandQuoteHighlights(seg.text, `plain-${index}`, renderPlain)}
+        </span>
       );
     }
     return renderPlain(seg.text, `plain-${index}`);
