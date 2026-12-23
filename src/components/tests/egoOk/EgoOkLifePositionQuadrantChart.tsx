@@ -108,12 +108,8 @@ export default function EgoOkLifePositionQuadrantChart({
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
   const otherPoleLabel = uGap >= 0 ? '타인긍정' : '타인부정';
   const selfPoleLabel = iGap >= 0 ? '자기긍정' : '자기부정';
-  const otherLabelPos = halfWedgeLabelPos(
-    activeQuad.other.start,
-    activeQuad.other.end,
-    Math.max(otherR, 10),
-  );
-  const selfLabelPos = halfWedgeLabelPos(activeQuad.self.start, activeQuad.self.end, Math.max(selfR, 10));
+  const otherLabelPos = halfWedgeLabelPos(activeQuad.other.start, activeQuad.other.end);
+  const selfLabelPos = halfWedgeLabelPos(activeQuad.self.start, activeQuad.self.end);
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -165,43 +161,26 @@ export default function EgoOkLifePositionQuadrantChart({
           <line x1={CX} y1="2" x2={CX} y2="98" stroke="#64748b" strokeWidth="0.55" />
           <line x1="2" y1={CY} x2="98" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
-          <text x={CX} y="7" textAnchor="middle" fill="#334155" fontSize="5.2" fontWeight="700">
-            타인 +
-          </text>
-          <text x={CX} y="98" textAnchor="middle" fill="#334155" fontSize="5.2" fontWeight="700">
-            타인 −
-          </text>
-          <text x="3" y={CY + 1.5} textAnchor="start" fill="#334155" fontSize="5" fontWeight="700">
-            자기 −
-          </text>
-          <text x="97" y={CY + 1.5} textAnchor="end" fill="#334155" fontSize="5" fontWeight="700">
-            자기 +
-          </text>
+          <CircleEdgePoleLabels />
           {otherR > 0 ? (
-            <text
+            <WedgePoleLabel
               x={otherLabelPos.x}
               y={otherLabelPos.y}
-              textAnchor="middle"
-              dominantBaseline="middle"
+              rotate={otherLabelPos.rotate}
               fill="#0c4a6e"
-              fontSize="4.8"
-              fontWeight="800"
             >
               {otherPoleLabel}
-            </text>
+            </WedgePoleLabel>
           ) : null}
           {selfR > 0 ? (
-            <text
+            <WedgePoleLabel
               x={selfLabelPos.x}
               y={selfLabelPos.y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="#831843"
-              fontSize="4.8"
-              fontWeight="800"
+              rotate={selfLabelPos.rotate}
+              fill="#9d174d"
             >
               {selfPoleLabel}
-            </text>
+            </WedgePoleLabel>
           ) : null}
           <circle cx={CX} cy={CY} r="12.5" fill="#f8fafc" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
           <text x={CX} y={CY - 2.5} textAnchor="middle" fill="#334155" fontSize="4" fontWeight="700">
@@ -236,9 +215,77 @@ export default function EgoOkLifePositionQuadrantChart({
   );
 }
 
-function halfWedgeLabelPos(startDeg: number, endDeg: number, radialLen: number) {
+/** 원호 접선 방향(가독) — 글자가 뒤집히지 않게 보정 */
+function wedgeTextRotation(midDeg: number): number {
+  let rot = midDeg - 90;
+  if (rot > 90) rot -= 180;
+  if (rot < -90) rot += 180;
+  return rot;
+}
+
+function halfWedgeLabelPos(startDeg: number, endDeg: number) {
   const mid = (startDeg + endDeg) / 2;
-  return polarXY(radialLen * 0.58, mid);
+  const p = polarXY(R_OUTER * 0.5, mid);
+  return { x: p.x, y: p.y, rotate: wedgeTextRotation(mid) };
+}
+
+function WedgePoleLabel({
+  x,
+  y,
+  rotate,
+  fill,
+  children,
+}: {
+  x: number;
+  y: number;
+  rotate: number;
+  fill: string;
+  children: string;
+}) {
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      dominantBaseline="middle"
+      fill={fill}
+      fontSize="4"
+      fontWeight="700"
+      transform={`rotate(${rotate}, ${x}, ${y})`}
+      paintOrder="stroke"
+      stroke="#ffffff"
+      strokeWidth="0.45"
+      strokeLinejoin="round"
+    >
+      {children}
+    </text>
+  );
+}
+
+function CircleEdgePoleLabels() {
+  const small = '3.15';
+  const style = { fill: '#475569', fontSize: small, fontWeight: 600 as const };
+  const lip = R_OUTER + 2.8;
+  const top = polarXY(lip, 90);
+  const bottom = polarXY(lip, 270);
+  const left = polarXY(lip, 180);
+  const right = polarXY(lip, 0);
+  return (
+    <>
+      <text x={top.x} y={top.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+        타인긍정
+      </text>
+      <text x={bottom.x} y={bottom.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+        타인부정
+      </text>
+      <text x={left.x} y={left.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+        자기부정
+      </text>
+      <text x={right.x} y={right.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+        자기긍정
+      </text>
+    </>
+  );
 }
 
 function AxisScaleTicks() {
