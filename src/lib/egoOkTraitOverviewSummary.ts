@@ -295,18 +295,15 @@ export function buildTraitScaleIntegratedNarrative(
 ): TraitScaleIntegratedNarrative {
   const tier = rawScoreToPlus243Tier(scale.raw);
   const band = plus243StageBand(tier.stage);
-  const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   const balanced = Math.abs(posPct - negPct) <= TRAIT_POLARITY_GAP_PCT;
-
-  const head = `이번 검사 ${scale.id}(${name})는 ${tier.stage}단계 ${tier.label}, 합 ${scale.raw}점, 긍정 ${posPct}%·부정 ${negPct}%입니다.`;
 
   if (band === 'deficit') {
     const brief = traitObservationOnly(trait);
     const lowEnergy = `에너지가 낮아 ${scale.id} 특성은 평소 잘 드러나지 않거나 약합니다.`;
     return {
       body: formatTraitScaleNarrativeBody([
-        [head, lowEnergy],
+        [lowEnergy],
         brief ? [brief] : [],
       ]),
     };
@@ -320,7 +317,7 @@ export function buildTraitScaleIntegratedNarrative(
   if (balanced) {
     return {
       body: formatTraitScaleNarrativeBody([
-        [head, energy],
+        [energy],
         ['긍정·부정 비율이 비슷합니다.'],
       ]),
     };
@@ -329,7 +326,7 @@ export function buildTraitScaleIntegratedNarrative(
   if (posPct > negPct) {
     return {
       body: formatTraitScaleNarrativeBody([
-        [head, energy],
+        [energy],
         [`긍정 ${posPct}%가 부정 ${negPct}%보다 높습니다.`],
       ]),
     };
@@ -337,7 +334,7 @@ export function buildTraitScaleIntegratedNarrative(
 
   return {
     body: formatTraitScaleNarrativeBody([
-      [head, energy],
+      [energy],
       [`부정 ${negPct}%가 긍정 ${posPct}%보다 높습니다.`],
     ]),
   };

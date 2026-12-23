@@ -900,6 +900,14 @@ export function formatPolarityCounselQuotedBandLabel(label: string): string {
   return ` '${label}' `;
 }
 
+/** 자아별 성격특성 첫 문장 → 5~9 요약 「1. 특성」 맨 아래로 이동 */
+export function buildTraitScaleExamHeadSentence(scale: EgoOkScaleScore): string {
+  const tier = rawScoreToPlus243Tier(scale.raw);
+  const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
+  const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
+  return `이번 검사 ${scale.id}(${name})는 ${tier.stage}단계 ${tier.label}, 합 ${scale.raw}점, 긍정 ${posPct}%·부정 ${negPct}%입니다.`;
+}
+
 /** 긍정·부정 비율 — 둘의 합이 항상 100 */
 export function egoPolaritySharePercents(positiveRaw: number, negativeRaw: number): {
   posPct: number;
@@ -1036,6 +1044,7 @@ export function buildEgoScaleOverviewContent(
   peers: readonly EgoScalePeerStage[] = [],
   options: EgoScaleOverviewOptions = {},
 ): EgoScaleOverviewContent {
+  const examHeadLine = buildTraitScaleExamHeadSentence(scale);
   const blocks: EgoScaleOverviewBlock[] = EGO_SCALE_OVERVIEW_STATIC[scaleId]
     .filter((b) => !isPolarityReadingBlockTitle(scaleId, b.title))
     .map((b) => {
@@ -1052,6 +1061,9 @@ export function buildEgoScaleOverviewContent(
             };
           })(),
         };
+      }
+      if (b.title === '특성') {
+        return { title: b.title, lines: [...b.lines, examHeadLine] };
       }
       return { title: b.title, lines: [...b.lines] };
     });
