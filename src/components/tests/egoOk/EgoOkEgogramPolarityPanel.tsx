@@ -258,21 +258,22 @@ function PolarityAccentBody({
   compact?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  if (!highlightShares) {
-    return (
-      <p className={`mt-1.5 ${bodyLead}`}>
-        <Plus243KeyText text={text} />
-      </p>
-    );
-  }
+  const body = highlightShares ? (
+    renderTextWithPolarityShares(
+      text,
+      (chunk, key) => <Plus243KeyText key={key} text={chunk} />,
+      { showScore: false },
+    )
+  ) : (
+    <Plus243KeyText text={text} />
+  );
   return (
-    <p className={`mt-1.5 ${bodyLead}`}>
-      {renderTextWithPolarityShares(
-        text,
-        (chunk, key) => <Plus243KeyText key={key} text={chunk} />,
-        { showScore: false },
-      )}
-    </p>
+    <div className={`flex gap-1.5 text-slate-200 ${bodyLead}`}>
+      <span className="shrink-0 font-medium text-slate-400" aria-hidden>
+        -
+      </span>
+      <span className="min-w-0">{body}</span>
+    </div>
   );
 }
 
@@ -349,7 +350,7 @@ function PolarityReadingSubsections({
       </div>
       <div className="border-t border-white/10 pt-2.5">
         <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
-        <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
+        <div className={`mt-1.5 ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
           {counselLines.map((line, index) => (
             <PolarityAccentBody
               key={`${line.slice(0, 24)}-${index}`}
