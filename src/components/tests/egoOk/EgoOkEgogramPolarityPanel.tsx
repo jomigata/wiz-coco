@@ -40,7 +40,8 @@ import {
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import { buildPolarityReadingSections } from '@/lib/egoOkScaleTraitNarrative';
-import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
+import { buildTraitScalePolaritySideLinesFromReport } from '@/lib/egoOkTraitOverviewSummary';
+import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_OK_REPORT_READABLE_BODY,
@@ -279,13 +280,16 @@ function PolarityBandStarRating({
 function PolarityReadingSubsections({
   scaleId,
   scale,
+  report,
   compact = false,
 }: {
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
+  report?: EgoOkReport;
   compact?: boolean;
 }) {
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
+  const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
   const gap = compact ? 'space-y-2.5' : 'space-y-3';
 
   return (
@@ -293,10 +297,16 @@ function PolarityReadingSubsections({
       <div>
         <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
         <PolarityAccentBody text={positiveBody} compact={compact} />
+        {traitSideLines?.positiveLine ? (
+          <PolarityAccentBody text={traitSideLines.positiveLine} compact={compact} />
+        ) : null}
       </div>
       <div className="border-t border-white/10 pt-2.5">
         <EgoOkReportInsightSectionLabel tone="caution">부정</EgoOkReportInsightSectionLabel>
         <PolarityAccentBody text={negativeBody} compact={compact} />
+        {traitSideLines?.negativeLine ? (
+          <PolarityAccentBody text={traitSideLines.negativeLine} compact={compact} />
+        ) : null}
       </div>
       <div className="border-t border-white/10 pt-2.5">
         <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
@@ -319,6 +329,7 @@ function EgoPolarityAnalysisRow({
   row,
   index,
   scale,
+  report,
   detailOpen,
   onTitleActivate,
   compact = false,
@@ -326,6 +337,7 @@ function EgoPolarityAnalysisRow({
   row: EgogramPolarityRow;
   index: number;
   scale: EgoOkScaleScore;
+  report?: EgoOkReport;
   detailOpen: boolean;
   onTitleActivate: () => void;
   compact?: boolean;
@@ -379,7 +391,12 @@ function EgoPolarityAnalysisRow({
               compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
             }`}
           >
-            <PolarityReadingSubsections scaleId={row.id as EgoScaleId} scale={scale} compact={compact} />
+            <PolarityReadingSubsections
+              scaleId={row.id as EgoScaleId}
+              scale={scale}
+              report={report}
+              compact={compact}
+            />
           </div>
         ) : null}
       </div>
@@ -403,9 +420,11 @@ function orderPolarityRowsByNegativePct(rows: EgogramPolarityRow[]): EgogramPola
 
 export default function EgoOkEgogramPolarityPanel({
   egogram,
+  report,
   compactTab = false,
 }: {
   egogram: EgoOkScaleScore[];
+  report?: EgoOkReport;
   compactTab?: boolean;
 }) {
   const scaleById = Object.fromEntries(egogram.map((s) => [s.id, s]));
@@ -513,6 +532,7 @@ export default function EgoOkEgogramPolarityPanel({
                   row={row}
                   index={index}
                   scale={scaleById[row.id]!}
+                  report={report}
                   detailOpen={openEgoId === row.id}
                   onTitleActivate={() => activateEgoFromTitle(row.id as EgoScaleId)}
                   compact={compactTab}

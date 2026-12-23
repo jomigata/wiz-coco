@@ -2,6 +2,7 @@ import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import {
   buildTraitOverviewHeadBlocks,
   buildTraitScaleIntegratedNarrative,
+  buildTraitScalePolaritySideLines,
   traitObservationOnly,
 } from '@/lib/egoOkTraitOverviewSummary';
 import { buildEgogramPolarityRows } from '@/lib/egoOkEgogramPolarity';
@@ -190,8 +191,17 @@ describe('trait overview plain blend', () => {
       report,
     );
     expect(body).not.toMatch(/수도 함께|쉬우도 함께|보이도 함께|있도 함께/);
-    expect(body).toMatch(/부정적으로는 상대는 위축되어/);
-    expect(body).toMatch(/경직될 수 있습니다/);
+    expect(body).not.toMatch(/부정적으로는/);
+    const sideLines = buildTraitScalePolaritySideLines(
+      scale,
+      manual.trait,
+      manual.strengths,
+      manual.cautions,
+      polarityRow,
+      report,
+    );
+    expect(sideLines.negativeLine).toMatch(/부정적으로는 상대는 위축되어/);
+    expect(sideLines.negativeLine).toMatch(/경직될 수 있습니다/);
     expect(body.split('\n\n').length).toBeGreaterThanOrEqual(2);
   });
 });
