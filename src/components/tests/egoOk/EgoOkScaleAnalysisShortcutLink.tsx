@@ -24,7 +24,7 @@ export function EgoOkScaleAnalysisShortcutLink({
       onClick={() => tabNav.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[scaleId])}
       className={`shrink-0 transition-colors ${size} hover:opacity-90`}
     >
-      <span className="font-normal text-white">({scaleId} 바로가기)</span>
+      <span className="font-normal text-white">({scaleId}자아 바로가기)</span>
       <span className="font-semibold text-sky-300"> -&gt;</span>
     </button>
   );
