@@ -19,6 +19,12 @@ import {
   type ManualNineStageInsight,
 } from '@/lib/egogramManualNineStage';
 import { aggregateScaleCriteria } from '@/lib/egoOkItemScaleCriteria';
+import {
+  classifyEgogramNegativePct,
+  EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT,
+  egogramPolarityBandChipCopy,
+  formatNegativePctGapFromRecommended,
+} from '@/lib/egoOkEgogramPolarity';
 import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
@@ -924,20 +930,15 @@ export function describePolarityReadingClosingLine(
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
   const pos = scale.positiveRaw;
   const neg = scale.negativeRaw;
-  const gap = Math.abs(posPct - negPct);
   const watch = EGO_POLE_WATCH[scaleId];
   const scaleWithStage = `${scaleId} ${plus243Stage}단계`;
-  const posShare = formatEgogramPoleSharePhrase('긍정', posPct, pos);
   const negShare = formatEgogramPoleSharePhrase('부정', negPct, neg);
+  const negGapFromRecommended = formatNegativePctGapFromRecommended(negPct);
+  const bandLabel = egogramPolarityBandChipCopy(classifyEgogramNegativePct(negPct)).label;
 
-  let diffPart: string;
-  if (gap <= 8) {
-    diffPart = `이번 검사 ${scaleWithStage}는 ${posShare}·${negShare}으로 극성 차이가 크지 않습니다`;
-  } else if (posPct > negPct) {
-    diffPart = `이번 검사 ${scaleWithStage}는 ${posShare}이 ${negShare}보다 ${gap}% 높아 건설적·밝은 면이 상대적으로 두드러집니다`;
-  } else {
-    diffPart = `이번 검사 ${scaleWithStage}는 ${negShare}이 ${posShare}보다 ${gap}% 높아 주의·제약·비판 쪽 자아상이 상대적으로 강합니다`;
-  }
+  const diffPart =
+    `이번 검사 ${scaleWithStage}는 ${negShare}로 권장구간 ${EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%와 ` +
+    `극성 차이가 부정 ${negGapFromRecommended}로 '${bandLabel}' 입니다`;
 
   let counsel: string;
   if (posPct > negPct + 8) {
