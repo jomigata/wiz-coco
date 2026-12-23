@@ -44,7 +44,7 @@ function CounselMetricDetailLink({
       className={`shrink-0 self-center transition-colors ${size} hover:opacity-90`}
     >
       <span className="font-normal text-white">{linkLabel}</span>
-      <span className="font-semibold text-sky-300"> 상세보기 →</span>
+      <span className="font-semibold text-sky-300"> -&gt;</span>
     </button>
   );
 }
@@ -143,7 +143,7 @@ export function EgoOkScaleCounselPointMetrics({
       <CounselMetricBulletRow
         label="부정성"
         compact={compact}
-        detailLinkLabel="(부정성)"
+        detailLinkLabel="(부정성 바로가기)"
         detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       >
         <PolarityCounselSentence polarityRow={polarityRow} />
@@ -152,7 +152,7 @@ export function EgoOkScaleCounselPointMetrics({
         <CounselMetricBulletRow
           label="속마음"
           compact={compact}
-          detailLinkLabel="(속마음)"
+          detailLinkLabel="(속마음 바로가기)"
           detailHref={tabNav ? () => tabNav.openAnalysisDetail('inner', scaleId) : undefined}
         >
           <InnerMindCounselSentence row={innerMindRow} />
