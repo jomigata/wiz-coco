@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { EgoOkScaleAnalysisShortcutLink } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
@@ -333,7 +334,10 @@ function PolarityReadingSubsections({
   return (
     <div className={gap}>
       <div>
-        <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
+        <div className="flex items-center justify-between gap-2">
+          <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
+          <EgoOkScaleAnalysisShortcutLink scaleId={scaleId} compact={compact} />
+        </div>
         <PolarityPoleTraitList
           traitLine={positiveBody}
           observationLine={traitSideLines?.positiveLine}

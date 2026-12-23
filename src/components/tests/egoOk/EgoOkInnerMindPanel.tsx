@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { EgoOkScaleAnalysisShortcutLink } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkInnerMindAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
@@ -344,7 +345,10 @@ function InnerMindAnalysisRow({
           }`}
         >
           <div>
-            <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
+            <div className="flex items-center justify-between gap-2">
+              <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
+              <EgoOkScaleAnalysisShortcutLink scaleId={row.egoId as EgoScaleId} compact={compact} />
+            </div>
             <p className={`mt-1.5 ${bodyLead}`}>
               <Plus243KeyText text={row.summary} />
             </p>
