@@ -80,33 +80,65 @@ export function lifePositionRadialRadius(tier: 1 | 2 | 3 | 4, maxR = 48): number
   return (maxR * tier) / 4;
 }
 
-/**
- * 인생태도 좌표 — 축별 차이 %가 해당하는 원형 띠(1/4 구간) 안에서만 반경 채움.
- * - 0~5%: 1/4 띠, 5등분(5% = 끝)
- * - 6~10%: 2/4 띠, 5등분(6% = 1/5, 10% = 5/5)
- * - 11~17%: 3/4 띠, 7등분(11% = 1/7, 13% = 3/7, 17% = 7/7)
- * - 18%+: 4/4 띠 끝까지
- */
-export function lifePositionAxisBandRadialSpan(
-  gapPct: number,
-  maxR = 48,
-): { inner: number; outer: number } {
-  const q = maxR / 4;
-  const pct = Math.max(0, gapPct);
+const LIFE_POSITION_BAND_SEVERITY: Record<LifePositionAxisBand, number> = {
+  aligned: 0,
+  mild: 1,
+  notice: 2,
+  urgent: 3,
+};
 
-  if (pct <= INNER_MIND_GAP_PCT_ALIGNED_MAX) {
-    const f = pct <= 0 ? 0 : pct / INNER_MIND_GAP_PCT_ALIGNED_MAX;
-    return { inner: 0, outer: q * f };
+export const LIFE_POSITION_DOT_FILL: Record<LifePositionAxisBand, string> = {
+  aligned: '#10b981',
+  mild: '#38bdf8',
+  notice: '#f59e0b',
+  urgent: '#f472b6',
+};
+
+function lifePositionWorseBand(a: LifePositionAxisBand, b: LifePositionAxisBand): LifePositionAxisBand {
+  return LIFE_POSITION_BAND_SEVERITY[a] >= LIFE_POSITION_BAND_SEVERITY[b] ? a : b;
+}
+
+/** 검사 점 — 축별 차이% 4단계(1/4~4/4) × 부호, 가로 자기·세로 타인 */
+export function lifePositionQuadrantDot(
+  uSignedGap: number,
+  iSignedGap: number,
+  uGapPct: number,
+  iGapPct: number,
+  opts?: { cx?: number; cy?: number; axisMax?: number },
+): { x: number; y: number; band: LifePositionAxisBand } {
+  const cx = opts?.cx ?? 50;
+  const cy = opts?.cy ?? 50;
+  const axisMax = opts?.axisMax ?? 48;
+
+  const uActive = uSignedGap !== 0 || uGapPct > 0;
+  const iActive = iSignedGap !== 0 || iGapPct > 0;
+  if (!uActive && !iActive) {
+    return { x: cx, y: cy, band: 'aligned' };
   }
-  if (pct <= INNER_MIND_GAP_PCT_MILD_MAX) {
-    const f = (pct - INNER_MIND_GAP_PCT_ALIGNED_MAX) / 5;
-    return { inner: q, outer: q + f * q };
+
+  const uTier = uActive ? lifePositionRadialFillTier(uGapPct) : 0;
+  const iTier = iActive ? lifePositionRadialFillTier(iGapPct) : 0;
+  const uDist = (uTier / 4) * axisMax;
+  const iDist = (iTier / 4) * axisMax;
+  const uDir = uSignedGap >= 0 ? 1 : -1;
+  const iDir = iSignedGap >= 0 ? 1 : -1;
+
+  let x = cx + (iTier > 0 ? iDir * iDist : 0);
+  let y = cy - (uTier > 0 ? uDir * uDist : 0);
+
+  const dx = x - cx;
+  const dy = y - cy;
+  const r = Math.hypot(dx, dy);
+  if (r > axisMax && r > 0) {
+    const scale = axisMax / r;
+    x = cx + dx * scale;
+    y = cy + dy * scale;
   }
-  if (pct <= INNER_MIND_GAP_PCT_NOTICE_MAX) {
-    const f = (pct - INNER_MIND_GAP_PCT_MILD_MAX) / 7;
-    return { inner: 2 * q, outer: 2 * q + f * q };
-  }
-  return { inner: 3 * q, outer: maxR };
+
+  const uBand = classifyLifePositionAxisBand(uGapPct).band;
+  const iBand = classifyLifePositionAxisBand(iGapPct).band;
+  const band = lifePositionWorseBand(uBand, iBand);
+  return { x, y, band };
 }
 
 /** @deprecated 점수 차이 구간 — LIFE_POSITION_GAP_PCT_RULES 사용 */
@@ -401,7 +433,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
   return [overall, uRow, iRow];
 }
 
-/** 원형 그래프 좌표 — 자기(X)=FC−AC, 타인(Y)=NP−CP */
+/** @deprecated — lifePositionQuadrantDot 사용 */
 export function lifePositionQuadrantPlot(uGap: number, iGap: number, scale = 22): {
   x: number;
   y: number;
