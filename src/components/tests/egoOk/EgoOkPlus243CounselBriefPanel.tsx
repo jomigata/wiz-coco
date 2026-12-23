@@ -1,11 +1,7 @@
 'use client';
 
-import { useCallback, type KeyboardEvent, type ReactNode } from 'react';
-import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
-import {
-  EGO_OK_SCALE_ANALYSIS_TAB,
-  useEgoOkReportTabNav,
-} from '@/components/tests/egoOk/egoOkReportTabNav';
+import type { ReactNode } from 'react';
+import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import {
   buildPlus243CounselBrief,
   counselBriefPatternCard,
@@ -90,53 +86,9 @@ function ScaleTableColumnHead({
   );
 }
 
-function Plus243ScaleRowDetailAffordance({
-  scaleId,
-  compact,
-}: {
-  scaleId: EgoScaleId;
-  compact?: boolean;
-}) {
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-end gap-0.5 font-medium text-slate-400 ${
-        compact ? 'text-[11px]' : 'text-xs'
-      }`}
-    >
-      {scaleId} 분석
-      <svg
-        className="h-3.5 w-3.5 shrink-0 text-rose-400"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
-      </svg>
-    </span>
-  );
-}
-
 function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compact?: boolean }) {
   const pad = tableCellPad(compact);
   const bodyLead = compact ? 'leading-snug' : 'leading-relaxed';
-  const tabNav = useEgoOkReportTabNav();
-
-  const goToScaleTab = useCallback(
-    (scaleId: EgoScaleId) => {
-      tabNav?.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[scaleId]);
-    },
-    [tabNav],
-  );
-
-  const onRowKeyDown = useCallback(
-    (event: KeyboardEvent, scaleId: EgoScaleId) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        goToScaleTab(scaleId);
-      }
-    },
-    [goToScaleTab],
-  );
 
   return (
     <EgoOkReportScrollRegion
@@ -159,14 +111,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
           {rows.map((row, index) => (
             <tr
               key={row.id}
-              className={`cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-400/50 ${
-                index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'
-              }`}
-              tabIndex={0}
-              role="link"
-              aria-label={`${row.id} 분석 탭으로 이동`}
-              onClick={() => goToScaleTab(row.id)}
-              onKeyDown={(event) => onRowKeyDown(event, row.id)}
+              className={index % 2 === 0 ? 'bg-black/20' : 'bg-white/[0.04]'}
             >
               <td className={`whitespace-nowrap ${pad} font-semibold text-slate-100`}>
                 {row.id}
@@ -181,14 +126,7 @@ function ScaleTable({ rows, compact = false }: { rows: CounselScaleRow[]; compac
                 {row.bandLabel}
               </td>
               <td className={`${pad} ${bodyLead} align-top`}>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1">
-                  <div className="min-w-0 text-left">
-                    <Plus243KeyText text={row.focus} />
-                  </div>
-                  <div className="shrink-0 justify-self-end">
-                    <Plus243ScaleRowDetailAffordance scaleId={row.id} compact={compact} />
-                  </div>
-                </div>
+                <Plus243KeyText text={row.focus} />
               </td>
             </tr>
           ))}
