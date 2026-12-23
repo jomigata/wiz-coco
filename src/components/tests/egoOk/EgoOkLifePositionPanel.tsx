@@ -259,13 +259,33 @@ function LifePositionAnalysisRowView({
         >
           <div className={`flex w-full items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
             <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-            <p
-              className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-            >
-              <span className="text-slate-50">{row.title}</span>
-              <span className="ml-1.5 font-normal text-slate-400">{row.subtitle}</span>
-            </p>
-            {!detailOpen ? <LifePositionRowDetailAffordance compact={compact} /> : null}
+            {index === 0 ? (
+              <p
+                className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+              >
+                <span className="text-slate-50">{row.title}</span>
+                <span className="ml-1.5 font-normal text-slate-400">{row.subtitle}</span>
+                {!detailOpen ? (
+                  <span className="ml-2 inline-flex translate-y-px align-middle">
+                    <LifePositionRowDetailAffordance compact={compact} />
+                  </span>
+                ) : null}
+              </p>
+            ) : (
+              <div className="relative min-w-0 flex-1">
+                <p
+                  className={`min-w-0 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+                >
+                  <span className="text-slate-50">{row.title}</span>
+                  <span className="ml-1.5 font-normal text-slate-400">{row.subtitle}</span>
+                </p>
+                {!detailOpen ? (
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <LifePositionRowDetailAffordance compact={compact} />
+                  </span>
+                ) : null}
+              </div>
+            )}
           </div>
           <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
             <LifePositionMetricStrip row={row} compact={compact} />

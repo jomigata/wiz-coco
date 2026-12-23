@@ -386,14 +386,21 @@ function axisRowCopy(
   const polePositive = axis === 'u' ? '타인 긍정' : '자기 긍정';
   const poleNegative = axis === 'u' ? '타인 부정' : '자기 부정';
 
-  const summary = `${axisName} 축(${posName} ${positiveScore}점 · ${negName} ${negativeScore}점) 차이 ${gapExplain} — ${
-    signedGap >= 0 ? polePositive : poleNegative
-  } 쪽으로 ${gapPct}% 기울어 있습니다.`;
+  const summary =
+    gapPct === 0
+      ? `${axisName} 축(${posName} ${positiveScore}점 · ${negName} ${negativeScore}점) 차이 ${gapExplain} — ${posName}와 ${negName}가 같아 한쪽으로 기울지 않고 균형에 가깝습니다.`
+      : `${axisName} 축(${posName} ${positiveScore}점 · ${negName} ${negativeScore}점) 차이 ${gapExplain} — ${
+          signedGap >= 0 ? polePositive : poleNegative
+        } 쪽으로 ${gapPct}% 기울어 있습니다.`;
 
   const strengths =
-    signedGap >= 0
-      ? [`${posName} 쪽이 ${negName}보다 커 ${polePositive} 방향이 살아 있습니다.`]
-      : [`${negName} 우세를 일찍 알아차리면 관계·자기 보호 전략을 세우기 쉽습니다.`];
+    gapPct === 0
+      ? [
+          `${posName}와 ${negName} 점수가 같아 ${axisName} 태도가 긍정·부정 사이에서 균형에 가깝습니다.`,
+        ]
+      : signedGap >= 0
+        ? [`${posName} 쪽이 ${negName}보다 커 ${polePositive} 방향이 살아 있습니다.`]
+        : [`${negName} 우세를 일찍 알아차리면 관계·자기 보호 전략을 세우기 쉽습니다.`];
 
   const weaknesses =
     band === 'aligned'
