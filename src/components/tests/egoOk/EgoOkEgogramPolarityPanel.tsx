@@ -211,6 +211,43 @@ function PolarityInsightCard({
   );
 }
 
+/** 긍정·부정 블록 — 특징 + 긍/부정 관찰 문장 (5자아 공통) */
+function PolarityPoleTraitList({
+  traitLine,
+  observationLine,
+  compact = false,
+}: {
+  traitLine: string;
+  observationLine?: string;
+  compact?: boolean;
+}) {
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  const observation = observationLine?.trim();
+  return (
+    <ul className={`mt-1.5 list-none space-y-1.5 ${bodyLead}`}>
+      <li className="flex gap-1.5 text-slate-200">
+        <span className="shrink-0 font-medium text-slate-400" aria-hidden>
+          -
+        </span>
+        <span className="min-w-0">
+          <span className="font-medium text-slate-300">특징 : </span>
+          <Plus243KeyText text={traitLine} />
+        </span>
+      </li>
+      {observation ? (
+        <li className="flex gap-1.5 text-slate-200">
+          <span className="shrink-0 font-medium text-slate-400" aria-hidden>
+            -
+          </span>
+          <span className="min-w-0">
+            <Plus243KeyText text={observation} />
+          </span>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
 function PolarityAccentBody({
   text,
   highlightShares = false,
@@ -296,17 +333,19 @@ function PolarityReadingSubsections({
     <div className={gap}>
       <div>
         <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
-        <PolarityAccentBody text={positiveBody} compact={compact} />
-        {traitSideLines?.positiveLine ? (
-          <PolarityAccentBody text={traitSideLines.positiveLine} compact={compact} />
-        ) : null}
+        <PolarityPoleTraitList
+          traitLine={positiveBody}
+          observationLine={traitSideLines?.positiveLine}
+          compact={compact}
+        />
       </div>
       <div className="border-t border-white/10 pt-2.5">
         <EgoOkReportInsightSectionLabel tone="caution">부정</EgoOkReportInsightSectionLabel>
-        <PolarityAccentBody text={negativeBody} compact={compact} />
-        {traitSideLines?.negativeLine ? (
-          <PolarityAccentBody text={traitSideLines.negativeLine} compact={compact} />
-        ) : null}
+        <PolarityPoleTraitList
+          traitLine={negativeBody}
+          observationLine={traitSideLines?.negativeLine}
+          compact={compact}
+        />
       </div>
       <div className="border-t border-white/10 pt-2.5">
         <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
