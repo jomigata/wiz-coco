@@ -81,9 +81,7 @@ import {
   ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import EgoOkReportTwentyDeck from '@/components/tests/egoOk/EgoOkReportTwentyDeck';
-import EgoOkReportTraitOverviewSection, {
-  EgoOkReportTraitOverviewHeadBlock,
-} from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
+import { EgoOkReportTraitOverviewHeadBlock } from '@/components/tests/egoOk/EgoOkReportTraitOverviewSection';
 import EgoOkEgogramPolarityPanel from '@/components/tests/egoOk/EgoOkEgogramPolarityPanel';
 import {
   ReportInsightBlock,
@@ -1590,23 +1588,6 @@ export default function EgoOkCounselorReport({
           <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
             <EgoOkReportTabPageHeader title="20장 리포트" />
             <EgoOkReportTwentyDeck report={report} clientName={clientInfo?.name} />
-          </div>
-        ),
-      },
-      {
-        id: 'trait-overview',
-        label: '자아별 성격특성',
-        short: '자아별',
-        description: 'CP~AC 자아별 성격 설명',
-        panel: (
-          <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
-            <EgoOkReportTabPageHeader title="자아별 성격특성" />
-            <EgoOkReportTraitOverviewSection
-              report={report}
-              peakEgograms={peakEgograms}
-              lowEgograms={lowEgograms}
-              formLabel={formLabel}
-            />
           </div>
         ),
       },

@@ -54,7 +54,6 @@ export function useEgoOkReportTabNav(): EgoOkReportTabNav | null {
 /** cover(종합 요약) 제외 — 탭 순서와 동일한 일련번호 */
 export const EGO_OK_REPORT_TAB_IDS = [
   'cover',
-  'trait-overview',
   'validity',
   'ktaa',
   'plus243',

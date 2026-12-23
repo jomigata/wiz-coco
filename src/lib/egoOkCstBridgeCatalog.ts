@@ -67,7 +67,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '1',
     label: '지혜 및 지식',
     labelEn: 'Wisdom & Knowledge',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       scaleMiddle('1.1', '창의성', 'Creativity', ['fc_positive', 'np_positive'], [
         '독창적 사고력',
@@ -100,7 +100,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '2',
     label: '인간애',
     labelEn: 'Humanity',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       scaleMiddle('2.1', '사랑', 'Love', ['np_positive', 'u_plus'], [
         '친밀한 애착 형성력',
@@ -123,7 +123,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '3',
     label: '용기',
     labelEn: 'Courage',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       scaleMiddle('3.1', '용감성', 'Bravery', ['cp_positive', 'fc_positive'], [
         '위협 및 두려움 직면력',
@@ -151,7 +151,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '4',
     label: '절제',
     labelEn: 'Temperance',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       scaleMiddle('4.1', '관대성', 'Forgiveness', ['np_positive', 'ac_positive'], [
         '잘못한 타인 수용',
@@ -179,7 +179,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '5',
     label: '정의',
     labelEn: 'Justice',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       scaleMiddle('5.1', '시민의식', 'Citizenship', ['u_plus', 'np_positive'], [
         '공동체 책임 의식',
@@ -202,7 +202,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '6',
     label: '초월',
     labelEn: 'Transcendence',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       scaleMiddle('6.1', '심미안', 'Appreciation of Beauty', ['fc_positive', 'i_plus'], [
         '아름다움 인식 민감도',
@@ -235,7 +235,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '7',
     label: '2차원 심리역동 모델',
     labelEn: '2D Structural Model',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       {
         id: '7.1',
@@ -269,7 +269,7 @@ export const EGO_OK_CST_MAJORS: CstMajorDef[] = [
     id: '8',
     label: '대표강점 및 삶의 적용',
     labelEn: 'Signature Strengths & Life Application',
-    relatedTabId: 'trait-overview',
+    relatedTabId: 'cover',
     middles: [
       {
         id: '8.1',

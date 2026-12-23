@@ -34,7 +34,7 @@ function major(
   label: string,
   labelEn: string,
   middles: CstMiddleDef[],
-  relatedTabId: EgoOkReportTabId = 'trait-overview',
+  relatedTabId: EgoOkReportTabId = 'cover',
 ): CstMajorDef {
   return { id, label, labelEn, relatedTabId, middles };
 }
