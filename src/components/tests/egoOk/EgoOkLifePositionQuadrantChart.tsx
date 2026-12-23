@@ -8,7 +8,7 @@ import {
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
 import {
   formatLifePositionAxisGapPctParen,
-  lifePositionRadialFillTier,
+  lifePositionRadialFillOuterRadius,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 
@@ -129,10 +129,8 @@ export default function EgoOkLifePositionQuadrantChart({
   const selfPctArcId = useId().replace(/:/g, '');
   const hubGradId = useId().replace(/:/g, '');
   const active = lifePositionActiveQuadrantId(uGap, iGap);
-  const otherTier = lifePositionRadialFillTier(uGapPct);
-  const selfTier = lifePositionRadialFillTier(iGapPct);
-  const otherROuter = tierFillOuterRadius(otherTier);
-  const selfROuter = tierFillOuterRadius(selfTier);
+  const otherROuter = lifePositionRadialFillOuterRadius(uGapPct, R_INNER, R_OUTER);
+  const selfROuter = lifePositionRadialFillOuterRadius(iGapPct, R_INNER, R_OUTER);
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
   const otherPoleLabel = formatInnerPoleLabel('other', uGap >= 0);
   const selfPoleLabel = formatInnerPoleLabel('self', iGap >= 0);
@@ -298,10 +296,6 @@ function wedgePctRadius(labelR: number, midDeg: number): number {
   return sin > 0 ? labelR + offset : labelR - offset;
 }
 
-function tierFillOuterRadius(tier: 1 | 2 | 3 | 4): number {
-  return R_INNER + (R_FILL_SPAN * tier) / 4;
-}
-
 function WedgeArcPoleLabel({
   pathId,
   pctPathId,
@@ -366,17 +360,27 @@ function LifePositionHubCenter({
   selfLabel: string;
   otherLabel: string;
 }) {
-  const lineFont = 3.45;
-  const lineDy = 4.35;
+  const lineFont = 4.05;
+  const lineStep = lineFont * 1.12;
   return (
     <>
       <circle cx={CX} cy={CY} r={R_INNER} fill={`url(#${hubGradId})`} stroke="#94a3b8" strokeWidth="0.48" />
       <circle cx={CX} cy={CY} r={R_INNER - 0.85} fill="#eef2f7" fillOpacity="0.72" stroke="none" />
-      <text textAnchor="middle" fontSize={lineFont} fontWeight="800" paintOrder="stroke" stroke="#ffffff" strokeWidth="0.42">
-        <tspan x={CX} y={CY - lineDy / 2} fill={SELF_LABEL_FILL}>
+      <text
+        x={CX}
+        y={CY}
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize={lineFont}
+        fontWeight="800"
+        paintOrder="stroke"
+        stroke="#ffffff"
+        strokeWidth="0.45"
+      >
+        <tspan x={CX} dy={-lineStep / 2} fill={SELF_LABEL_FILL}>
           {selfLabel}
         </tspan>
-        <tspan x={CX} y={CY + lineDy / 2 + 0.35} fill={OTHER_LABEL_FILL}>
+        <tspan x={CX} dy={lineStep} fill={OTHER_LABEL_FILL}>
           {otherLabel}
         </tspan>
       </text>

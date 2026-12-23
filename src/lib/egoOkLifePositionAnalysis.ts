@@ -80,6 +80,39 @@ export function lifePositionRadialRadius(tier: 1 | 2 | 3 | 4, maxR = 48): number
   return (maxR * tier) / 4;
 }
 
+/** 해석 구간 tier별 차이 % 범위 (2차 세분화용) */
+function lifePositionTierGapPctBand(tier: 1 | 2 | 3 | 4): { minPct: number; maxPct: number } {
+  if (tier === 1) return { minPct: 0, maxPct: INNER_MIND_GAP_PCT_ALIGNED_MAX };
+  if (tier === 2) {
+    return { minPct: INNER_MIND_GAP_PCT_MILD_MIN, maxPct: INNER_MIND_GAP_PCT_MILD_MAX };
+  }
+  if (tier === 3) {
+    return { minPct: INNER_MIND_GAP_PCT_NOTICE_MIN, maxPct: INNER_MIND_GAP_PCT_NOTICE_MAX };
+  }
+  return { minPct: INNER_MIND_GAP_PCT_URGENT_MIN, maxPct: 40 };
+}
+
+/**
+ * 1차: 해석 기준 tier → 반경 4등분 칸
+ * 2차: 해당 칸 안에서 차이 %로 채움 길이 보간
+ */
+export function lifePositionRadialFillOuterRadius(
+  gapPct: number,
+  rInner: number,
+  rOuter = 48,
+): number {
+  const span = rOuter - rInner;
+  const tier = lifePositionRadialFillTier(gapPct);
+  const bandInner = rInner + (span * (tier - 1)) / 4;
+  const bandOuter = rInner + (span * tier) / 4;
+  const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
+  const clamped = Math.max(minPct, Math.min(maxPct, gapPct));
+  const denom = maxPct - minPct;
+  const t = denom <= 0 ? 1 : (clamped - minPct) / denom;
+  const fill = bandInner + (bandOuter - bandInner) * t;
+  return Math.max(rInner, Math.min(rOuter, fill));
+}
+
 const LIFE_POSITION_BAND_SEVERITY: Record<LifePositionAxisBand, number> = {
   aligned: 0,
   mild: 1,
