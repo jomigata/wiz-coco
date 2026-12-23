@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import EgoOkLifePositionQuadrantChart from '@/components/tests/egoOk/EgoOkLifePositionQuadrantChart';
-import {
-  EgoOkLifePositionAxisBalanceBars,
-  EgoOkLifePositionTypeSignalPanel,
-  type LifePositionAxisQuickRead,
-} from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
+import type { LifePositionAxisQuickRead } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
 import { INNER_MIND_GAP_SIGN_CLASS } from '@/lib/egoOkInnerMind';
 import {
   EgoOkScaleOrdinalBadge,
@@ -430,17 +426,18 @@ export default function EgoOkLifePositionPanel({
           }
         >
           <div className="mx-auto flex w-[19rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0">
-            <EgoOkLifePositionQuadrantChart
-              kind={report.lifePosition.kind}
-              uGap={uAxisRow?.axisGap ?? 0}
-              iGap={iAxisRow?.axisGap ?? 0}
-              uGapPct={uAxisRow?.axisGapPct ?? 0}
-              iGapPct={iAxisRow?.axisGapPct ?? 0}
-              uGapDisplay={uAxisRow?.axisGapDisplay ?? '0%'}
-              iGapDisplay={iAxisRow?.axisGapDisplay ?? '0%'}
-            />
             {uQuick && iQuick ? (
-              <EgoOkLifePositionAxisBalanceBars uAxis={uQuick} iAxis={iQuick} />
+              <EgoOkLifePositionQuadrantChart
+                kind={report.lifePosition.kind}
+                uGap={uAxisRow?.axisGap ?? 0}
+                iGap={iAxisRow?.axisGap ?? 0}
+                uGapPct={uAxisRow?.axisGapPct ?? 0}
+                iGapPct={iAxisRow?.axisGapPct ?? 0}
+                uGapDisplay={uAxisRow?.axisGapDisplay ?? '0%'}
+                iGapDisplay={iAxisRow?.axisGapDisplay ?? '0%'}
+                uAxis={uQuick}
+                iAxis={iQuick}
+              />
             ) : null}
           </div>
           <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
@@ -455,17 +452,6 @@ export default function EgoOkLifePositionPanel({
             >
               <LifePositionInterpretationCriteriaGrid compact={compactTab} />
             </LifePositionHeroCard>
-            {uQuick && iQuick ? (
-              <LifePositionHeroCard compact={compactTab} title="한눈에 보는 강도">
-                <EgoOkLifePositionTypeSignalPanel
-                  kind={report.lifePosition.kind}
-                  uGap={uAxisRow?.axisGap ?? 0}
-                  iGap={iAxisRow?.axisGap ?? 0}
-                  uAxis={uQuick}
-                  iAxis={iQuick}
-                />
-              </LifePositionHeroCard>
-            ) : null}
           </div>
         </div>
       </ReportInsightBlock>
