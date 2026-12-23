@@ -59,23 +59,29 @@ function polarXY(r: number, deg: number) {
   return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
 }
 
-/** 부채꼴 — 바깥·안쪽 끝 모두 원과 동심인 원호(평행) */
+/**
+ * 부채꼴 — 바깥 끝이 원 둘레와 겹치도록 CCW 원호(sweep=0).
+ * (sweep=1이면 호가 원 안쪽으로 휘어 오목하게 보임)
+ */
 function pieSectorPath(rOuter: number, startDeg: number, endDeg: number, rInner = 0): string {
   if (rOuter <= 0) return '';
-  const span = endDeg - startDeg;
+  let span = endDeg - startDeg;
+  if (span <= 0) span += 360;
   const large = span > 180 ? 1 : 0;
+  const sweepOut = 0;
+  const sweepIn = 1;
   const sOut = polarXY(rOuter, startDeg);
   const eOut = polarXY(rOuter, endDeg);
   if (rInner <= 0.25) {
-    return `M ${CX} ${CY} L ${sOut.x} ${sOut.y} A ${rOuter} ${rOuter} 0 ${large} 1 ${eOut.x} ${eOut.y} Z`;
+    return `M ${CX} ${CY} L ${sOut.x} ${sOut.y} A ${rOuter} ${rOuter} 0 ${large} ${sweepOut} ${eOut.x} ${eOut.y} Z`;
   }
   const sIn = polarXY(rInner, endDeg);
   const eIn = polarXY(rInner, startDeg);
   return [
     `M ${sOut.x} ${sOut.y}`,
-    `A ${rOuter} ${rOuter} 0 ${large} 1 ${eOut.x} ${eOut.y}`,
+    `A ${rOuter} ${rOuter} 0 ${large} ${sweepOut} ${eOut.x} ${eOut.y}`,
     `L ${sIn.x} ${sIn.y}`,
-    `A ${rInner} ${rInner} 0 ${large} 0 ${eIn.x} ${eIn.y}`,
+    `A ${rInner} ${rInner} 0 ${large} ${sweepIn} ${eIn.x} ${eIn.y}`,
     'Z',
   ].join(' ');
 }
