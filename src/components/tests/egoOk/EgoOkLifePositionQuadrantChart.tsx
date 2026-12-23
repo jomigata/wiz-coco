@@ -59,25 +59,25 @@ function polarXY(r: number, deg: number) {
   return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
 }
 
-/** 1/4·1/8 원 부채꼴 — 바깥 테두리는 원 둘레(R_OUTER)까지 꽉 참 */
-function pieSectorPath(r: number, startDeg: number, endDeg: number): string {
-  if (r <= 0) return '';
-  const s = polarXY(r, startDeg);
-  const e = polarXY(r, endDeg);
+/** 부채꼴 — 바깥·안쪽 끝 모두 원과 동심인 원호(평행) */
+function pieSectorPath(rOuter: number, startDeg: number, endDeg: number, rInner = 0): string {
+  if (rOuter <= 0) return '';
   const span = endDeg - startDeg;
   const large = span > 180 ? 1 : 0;
-  return `M ${CX} ${CY} L ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y} Z`;
-}
-
-/** 강도 색 — 끝단이 바깥(볼록)으로 나가도록 중앙 각도 방향으로 캡 */
-function intensityWedgePath(r: number, startDeg: number, endDeg: number): string {
-  if (r <= 0) return '';
-  if (r >= R_OUTER - 0.25) return pieSectorPath(R_OUTER, startDeg, endDeg);
-  const mid = (startDeg + endDeg) / 2;
-  const p1 = polarXY(r, startDeg);
-  const p2 = polarXY(r, endDeg);
-  const cap = polarXY(Math.min(R_OUTER, r * 1.06), mid);
-  return `M ${CX} ${CY} L ${p1.x} ${p1.y} Q ${cap.x} ${cap.y} ${p2.x} ${p2.y} Z`;
+  const sOut = polarXY(rOuter, startDeg);
+  const eOut = polarXY(rOuter, endDeg);
+  if (rInner <= 0.25) {
+    return `M ${CX} ${CY} L ${sOut.x} ${sOut.y} A ${rOuter} ${rOuter} 0 ${large} 1 ${eOut.x} ${eOut.y} Z`;
+  }
+  const sIn = polarXY(rInner, endDeg);
+  const eIn = polarXY(rInner, startDeg);
+  return [
+    `M ${sOut.x} ${sOut.y}`,
+    `A ${rOuter} ${rOuter} 0 ${large} 1 ${eOut.x} ${eOut.y}`,
+    `L ${sIn.x} ${sIn.y}`,
+    `A ${rInner} ${rInner} 0 ${large} 0 ${eIn.x} ${eIn.y}`,
+    'Z',
+  ].join(' ');
 }
 
 /** 원형 XY + 유형·강도 통합 */
@@ -102,18 +102,17 @@ export default function EgoOkLifePositionQuadrantChart({
   uAxis: LifePositionAxisQuickRead;
   iAxis: LifePositionAxisQuickRead;
 }) {
-  const uid = useId().replace(/:/g, '');
-  const clipId = `life-pos-${uid}`;
-  const active = lifePositionActiveQuadrantId(uGap, iGap);
-  const activeQuad = QUADRANTS.find((q) => q.key === active)!;
+  const clipId = useId().replace(/:/g, '');
   const dot = lifePositionQuadrantDot(uGap, iGap, uGapPct, iGapPct, {
     cx: CX,
     cy: CY,
     axisMax: R_OUTER,
   });
   const dotFill = LIFE_POSITION_DOT_FILL[dot.band];
-  const otherR = lifePositionRadialRadius(lifePositionRadialFillTier(uGapPct), R_OUTER);
-  const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct), R_OUTER);
+  const active = lifePositionActiveQuadrantId(uGap, iGap);
+  const otherR = lifePositionRadialRadius(lifePositionRadialFillTier(uGapPct));
+  const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct));
+  const activeQuad = QUADRANTS.find((q) => q.key === active)!;
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -127,16 +126,13 @@ export default function EgoOkLifePositionQuadrantChart({
             <clipPath id={clipId}>
               <circle cx={CX} cy={CY} r={R_OUTER} />
             </clipPath>
-            <clipPath id={`${clipId}-quad`}>
-              <path d={pieSectorPath(R_OUTER, activeQuad.base.start, activeQuad.base.end)} />
-            </clipPath>
           </defs>
           <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
           <g clipPath={`url(#${clipId})`}>
-            <g clipPath={`url(#${clipId}-quad)`}>
+            <g>
               <path
                 d={pieSectorPath(R_OUTER, activeQuad.base.start, activeQuad.base.end)}
-                fill="#d8dee8"
+                fill="#d5dce6"
               />
               <path
                 d={pieSectorPath(R_OUTER, activeQuad.other.start, activeQuad.other.end)}
@@ -148,26 +144,34 @@ export default function EgoOkLifePositionQuadrantChart({
               />
               {otherR > 0 ? (
                 <path
-                  d={intensityWedgePath(otherR, activeQuad.other.start, activeQuad.other.end)}
+                  d={pieSectorPath(otherR, activeQuad.other.start, activeQuad.other.end)}
                   fill={OTHER_FILL}
-                  fillOpacity={0.92}
+                  fillOpacity={0.93}
                 />
               ) : null}
               {selfR > 0 ? (
                 <path
-                  d={intensityWedgePath(selfR, activeQuad.self.start, activeQuad.self.end)}
+                  d={pieSectorPath(selfR, activeQuad.self.start, activeQuad.self.end)}
                   fill={SELF_FILL}
-                  fillOpacity={0.92}
+                  fillOpacity={0.93}
                 />
               ) : null}
             </g>
-            <path
-              d={pieSectorPath(R_OUTER, activeQuad.base.start, activeQuad.base.end)}
-              fill="none"
-              stroke="#94a3b8"
-              strokeWidth="0.35"
-              strokeOpacity="0.6"
-            />
+            {QUADRANTS.filter((q) => q.key !== active).map((q) => {
+              const edge = polarXY(R_OUTER, q.base.start);
+              return (
+                <line
+                  key={q.key}
+                  x1={CX}
+                  y1={CY}
+                  x2={edge.x}
+                  y2={edge.y}
+                  stroke="#cbd5e1"
+                  strokeWidth="0.35"
+                  strokeOpacity="0.85"
+                />
+              );
+            })}
           </g>
           <line x1={CX} y1="2" x2={CX} y2="98" stroke="#64748b" strokeWidth="0.55" />
           <line x1="2" y1={CY} x2="98" y2={CY} stroke="#64748b" strokeWidth="0.55" />
