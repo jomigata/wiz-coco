@@ -36,6 +36,69 @@ const WEDGE_PCT_R_OFFSET = 5.1;
 const WEDGE_LABEL_FONT = 4;
 const WEDGE_PCT_FONT = 3.9;
 const WEDGE_PCT_FILL = '#4b5563';
+const WEDGE_PCT_LINE_DY = '1.22em';
+
+const HUB_KIND_STYLE: Record<
+  LifePositionKind,
+  { gradInner: string; gradMid: string; gradOuter: string; ring: string; kindFill: string; captionFill: string }
+> = {
+  타인긍정: {
+    gradInner: '#f0f9ff',
+    gradMid: '#bae6fd',
+    gradOuter: '#38bdf8',
+    ring: '#0284c7',
+    kindFill: '#0c4a6e',
+    captionFill: '#0369a1',
+  },
+  자타긍정: {
+    gradInner: '#ecfdf5',
+    gradMid: '#a7f3d0',
+    gradOuter: '#34d399',
+    ring: '#059669',
+    kindFill: '#064e3b',
+    captionFill: '#047857',
+  },
+  타인부정: {
+    gradInner: '#fef2f2',
+    gradMid: '#fecaca',
+    gradOuter: '#f87171',
+    ring: '#dc2626',
+    kindFill: '#7f1d1d',
+    captionFill: '#b91c1c',
+  },
+  자타부정: {
+    gradInner: '#fff1f2',
+    gradMid: '#fecdd3',
+    gradOuter: '#fb7185',
+    ring: '#e11d48',
+    kindFill: '#881337',
+    captionFill: '#be123c',
+  },
+  자기긍정: {
+    gradInner: '#fdf2f8',
+    gradMid: '#fbcfe8',
+    gradOuter: '#f472b6',
+    ring: '#db2777',
+    kindFill: '#831843',
+    captionFill: '#be185d',
+  },
+  자기부정: {
+    gradInner: '#f5f3ff',
+    gradMid: '#ddd6fe',
+    gradOuter: '#a78bfa',
+    ring: '#7c3aed',
+    kindFill: '#4c1d95',
+    captionFill: '#6d28d9',
+  },
+  자타평평형: {
+    gradInner: '#f8fafc',
+    gradMid: '#e2e8f0',
+    gradOuter: '#94a3b8',
+    ring: '#475569',
+    kindFill: '#0f172a',
+    captionFill: '#475569',
+  },
+};
 
 const QUADRANTS = [
   {
@@ -136,6 +199,7 @@ export default function EgoOkLifePositionQuadrantChart({
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
   const otherPoleLabel = formatInnerPoleLabel('other', uGap >= 0);
   const selfPoleLabel = formatInnerPoleLabel('self', iGap >= 0);
+  const hubStyle = HUB_KIND_STYLE[kind];
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -155,10 +219,9 @@ export default function EgoOkLifePositionQuadrantChart({
               <circle cx={CX} cy={CY} r={R_OUTER} />
             </clipPath>
             <radialGradient id={hubGradId} cx="38%" cy="34%" r="68%" fx="32%" fy="28%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="48%" stopColor="#f8fafc" />
-              <stop offset="92%" stopColor="#e8edf3" />
-              <stop offset="100%" stopColor="#d1dae4" />
+              <stop offset="0%" stopColor={hubStyle.gradInner} />
+              <stop offset="52%" stopColor={hubStyle.gradMid} />
+              <stop offset="100%" stopColor={hubStyle.gradOuter} />
             </radialGradient>
           </defs>
           <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
@@ -234,7 +297,7 @@ export default function EgoOkLifePositionQuadrantChart({
               {selfPoleLabel}
             </WedgeArcPoleLabel>
           ) : null}
-          <LifePositionHubCenter hubGradId={hubGradId} kind={kind} />
+          <LifePositionHubCenter hubGradId={hubGradId} kind={kind} style={hubStyle} />
           <CircleEdgePoleLabels />
         </svg>
       </div>
@@ -279,8 +342,14 @@ function wedgeArcLabelFlip(startDeg: number, endDeg: number, r: number): boolean
   return polarXY(r, mid).y > CY;
 }
 
+/** 타인긍정·자타긍정 — 라벨 다음 줄에 (%) */
+function kindUsesStackedPctLabel(kind: LifePositionKind): boolean {
+  return kind === '타인긍정' || kind === '자타긍정';
+}
+
 /** 자기긍정·자타부정은 (%)를 항상 라벨 아래(안쪽 원호)에 둠 */
 function wedgePctBelowLabel(kind: LifePositionKind, lowerHemisphere: boolean): boolean {
+  if (kindUsesStackedPctLabel(kind)) return false;
   if (kind === '자기긍정' || kind === '자타부정') return true;
   return lowerHemisphere;
 }
@@ -309,11 +378,37 @@ function WedgeArcPoleLabel({
   children: string;
 }) {
   const flip = wedgeArcLabelFlip(startDeg, endDeg, WEDGE_LABEL_R);
+  const stackedPct = kindUsesStackedPctLabel(kind);
   const pctBelow = wedgePctBelowLabel(kind, flip);
   const labelD = circleArcPathForLabel(WEDGE_LABEL_R, startDeg, endDeg, flip);
   const pctR = pctBelow ? WEDGE_LABEL_R - WEDGE_PCT_R_OFFSET : WEDGE_LABEL_R + WEDGE_PCT_R_OFFSET;
   const pctD = circleArcPathForLabel(pctR, startDeg, endDeg, flip);
   const pctText = formatLifePositionAxisGapPctParen(gapPct);
+  if (stackedPct) {
+    return (
+      <g>
+        <path id={pathId} d={labelD} fill="none" />
+        <text fill={fill} fontSize={WEDGE_LABEL_FONT} fontWeight="800">
+          <textPath href={`#${pathId}`} startOffset="50%" textAnchor="middle">
+            <tspan paintOrder="stroke" stroke="#ffffff" strokeWidth="0.65">
+              {children}
+            </tspan>
+            <tspan
+              dy={WEDGE_PCT_LINE_DY}
+              fill={WEDGE_PCT_FILL}
+              fontSize={WEDGE_PCT_FONT}
+              fontWeight="700"
+              paintOrder="stroke"
+              stroke="#ffffff"
+              strokeWidth="0.55"
+            >
+              {pctText}
+            </tspan>
+          </textPath>
+        </text>
+      </g>
+    );
+  }
   return (
     <g>
       <path id={pathId} d={labelD} fill="none" />
@@ -346,54 +441,62 @@ function WedgeArcPoleLabel({
   );
 }
 
-function LifePositionHubCenter({ hubGradId, kind }: { hubGradId: string; kind: LifePositionKind }) {
+function LifePositionHubCenter({
+  hubGradId,
+  kind,
+  style,
+}: {
+  hubGradId: string;
+  kind: LifePositionKind;
+  style: (typeof HUB_KIND_STYLE)[LifePositionKind];
+}) {
   const kindLen = kind.length;
-  const kindFont = kindLen >= 5 ? 3.8 : kindLen >= 4 ? 4.05 : 4.35;
+  const kindFont = kindLen >= 5 ? 3.75 : kindLen >= 4 ? 4 : 4.3;
   return (
     <>
       <circle
         cx={CX}
         cy={CY}
-        r={R_INNER + 0.15}
+        r={R_INNER + 0.2}
         fill="none"
-        stroke="#cbd5e1"
-        strokeOpacity="0.55"
-        strokeWidth="0.35"
+        stroke={style.ring}
+        strokeOpacity="0.45"
+        strokeWidth="0.45"
       />
       <circle
         cx={CX}
         cy={CY}
         r={R_INNER}
         fill={`url(#${hubGradId})`}
-        stroke="#64748b"
-        strokeWidth="0.5"
+        stroke={style.ring}
+        strokeWidth="0.62"
       />
       <circle
         cx={CX}
         cy={CY}
-        r={R_INNER - 1.1}
+        r={R_INNER - 1.05}
         fill="none"
         stroke="#ffffff"
-        strokeOpacity="0.88"
-        strokeWidth="0.32"
+        strokeOpacity="0.9"
+        strokeWidth="0.34"
       />
       <line
-        x1={CX - 4.8}
-        y1={CY + 0.15}
-        x2={CX + 4.8}
-        y2={CY + 0.15}
-        stroke="#94a3b8"
-        strokeOpacity="0.35"
-        strokeWidth="0.28"
+        x1={CX - 4.6}
+        y1={CY + 0.12}
+        x2={CX + 4.6}
+        y2={CY + 0.12}
+        stroke={style.ring}
+        strokeOpacity="0.28"
+        strokeWidth="0.3"
       />
       <text
         x={CX}
         y={CY - 2.85}
         textAnchor="middle"
-        fill="#6b7280"
+        fill={style.captionFill}
         fontSize="3.05"
-        fontWeight="600"
-        letterSpacing="0.2em"
+        fontWeight="700"
+        letterSpacing="0.18em"
       >
         유형
       </text>
@@ -401,12 +504,12 @@ function LifePositionHubCenter({ hubGradId, kind }: { hubGradId: string; kind: L
         x={CX}
         y={CY + 5.05}
         textAnchor="middle"
-        fill="#111827"
+        fill={style.kindFill}
         fontSize={kindFont}
         fontWeight="800"
         paintOrder="stroke"
         stroke="#ffffff"
-        strokeWidth="0.38"
+        strokeWidth="0.45"
       >
         {kind}
       </text>
