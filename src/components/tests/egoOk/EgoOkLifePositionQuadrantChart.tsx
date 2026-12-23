@@ -117,10 +117,10 @@ export default function EgoOkLifePositionQuadrantChart({
       <p className="mt-0.5 text-center text-xs leading-snug text-slate-600 sm:text-sm">
         유형·강도 — 가로 자기 · 세로 타인 (4단계 %)
       </p>
-      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-1 pt-1 sm:max-w-[28rem]">
+      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-2 pt-2 sm:max-w-[28rem]">
         <svg
-          viewBox="0 0 100 100"
-          className="h-full w-full overflow-visible"
+          viewBox="-7 -7 114 114"
+          className="h-full w-full"
           role="img"
           aria-label={`인생태도 ${kind}`}
         >
@@ -220,17 +220,20 @@ export default function EgoOkLifePositionQuadrantChart({
   );
 }
 
-/** 동심 원호 — 테두리와 같은 방향으로 글자 나열용 */
-function circleArcPath(r: number, startDeg: number, endDeg: number): string {
-  const s = polarXY(r, startDeg);
-  const e = polarXY(r, endDeg);
+/** 동심 원호 — 역방향(sweep=1)으로 글자 180° 읽기 맞춤 */
+function circleArcPathForLabel(r: number, startDeg: number, endDeg: number): string {
+  const s = polarXY(r, endDeg);
+  const e = polarXY(r, startDeg);
   let span = endDeg - startDeg;
   if (span <= 0) span += 360;
   const large = span > 180 ? 1 : 0;
-  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 0 ${e.x} ${e.y}`;
+  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
 }
 
-const WEDGE_LABEL_R = R_OUTER * 0.52;
+/** 원 반경 3/4 — 바깥쪽 원호에 라벨 */
+const WEDGE_LABEL_R = (R_OUTER * 3) / 4;
+
+const OUTER_POLE_LABEL_R = R_OUTER + 7.5;
 
 function WedgeArcPoleLabel({
   pathId,
@@ -245,7 +248,7 @@ function WedgeArcPoleLabel({
   fill: string;
   children: string;
 }) {
-  const d = circleArcPath(WEDGE_LABEL_R, startDeg, endDeg);
+  const d = circleArcPathForLabel(WEDGE_LABEL_R, startDeg, endDeg);
   return (
     <g>
       <path id={pathId} d={d} fill="none" />
@@ -266,16 +269,19 @@ function WedgeArcPoleLabel({
 }
 
 function CircleEdgePoleLabels() {
-  const inset = 0.6;
   const fontSize = '2.65';
   const fill = '#475569';
+  const top = polarXY(OUTER_POLE_LABEL_R, 90);
+  const bottom = polarXY(OUTER_POLE_LABEL_R, 270);
+  const left = polarXY(OUTER_POLE_LABEL_R, 180);
+  const right = polarXY(OUTER_POLE_LABEL_R, 0);
   return (
     <>
       <text
-        x={CX}
-        y={inset}
+        x={top.x}
+        y={top.y}
         textAnchor="middle"
-        dominantBaseline="hanging"
+        dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
         fontWeight="600"
@@ -283,10 +289,10 @@ function CircleEdgePoleLabels() {
         타인긍정
       </text>
       <text
-        x={CX}
-        y={100 - inset}
+        x={bottom.x}
+        y={bottom.y}
         textAnchor="middle"
-        dominantBaseline="baseline"
+        dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
         fontWeight="600"
@@ -294,9 +300,9 @@ function CircleEdgePoleLabels() {
         타인부정
       </text>
       <text
-        x={inset}
-        y={CY}
-        textAnchor="start"
+        x={left.x}
+        y={left.y}
+        textAnchor="middle"
         dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
@@ -305,9 +311,9 @@ function CircleEdgePoleLabels() {
         자기부정
       </text>
       <text
-        x={100 - inset}
-        y={CY}
-        textAnchor="end"
+        x={right.x}
+        y={right.y}
+        textAnchor="middle"
         dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
