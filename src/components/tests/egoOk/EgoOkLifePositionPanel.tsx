@@ -21,8 +21,9 @@ import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/e
 import {
   buildLifePositionAnalysisRows,
   buildLifePositionOverviewSummary,
+  formatLifePositionAxisGapPctVisual,
   LIFE_POSITION_AXIS_GAP_RULES,
-  LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL,
+  LIFE_POSITION_ZERO_GAP_PCT_VISUAL,
   lifePositionBandTone,
   type LifePositionAnalysisRow,
   type LifePositionAxisId,
@@ -256,21 +257,15 @@ function LifePositionAnalysisRowView({
           aria-expanded={detailOpen}
           onClick={onTitleActivate}
         >
-          <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
+          <div className={`flex w-full items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
             <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-            <div className="relative min-w-0 flex-1">
-              <p
-                className={`min-w-0 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-              >
-                <span className="text-slate-50">{row.title}</span>
-                <span className="ml-1.5 font-normal text-slate-400">{row.subtitle}</span>
-              </p>
-              {!detailOpen ? (
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <LifePositionRowDetailAffordance compact={compact} />
-                </span>
-              ) : null}
-            </div>
+            <p
+              className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+            >
+              <span className="text-slate-50">{row.title}</span>
+              <span className="ml-1.5 font-normal text-slate-400">{row.subtitle}</span>
+            </p>
+            {!detailOpen ? <LifePositionRowDetailAffordance compact={compact} /> : null}
           </div>
           <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
             <LifePositionMetricStrip row={row} compact={compact} />
@@ -400,8 +395,16 @@ export default function EgoOkLifePositionPanel({
               iGap={iAxisRow?.axisGap ?? 0}
               uGapPct={uAxisRow?.axisGapPct ?? 0}
               iGapPct={iAxisRow?.axisGapPct ?? 0}
-              uGapDisplay={uAxisRow?.axisGapDisplay ?? LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL}
-              iGapDisplay={iAxisRow?.axisGapDisplay ?? LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL}
+              uGapDisplay={
+                uAxisRow
+                  ? formatLifePositionAxisGapPctVisual(uAxisRow.axisGap, uAxisRow.axisGapPct)
+                  : LIFE_POSITION_ZERO_GAP_PCT_VISUAL
+              }
+              iGapDisplay={
+                iAxisRow
+                  ? formatLifePositionAxisGapPctVisual(iAxisRow.axisGap, iAxisRow.axisGapPct)
+                  : LIFE_POSITION_ZERO_GAP_PCT_VISUAL
+              }
               uAxis={uQuick}
               iAxis={iQuick}
             />

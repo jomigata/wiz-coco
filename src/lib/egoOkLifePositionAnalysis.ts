@@ -227,20 +227,25 @@ export function lifePositionAxisGapPercent(
   return { signedGap, gapPct };
 }
 
-/** 차이 %가 0일 때 화면·문안 공통 표기 */
-export const LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL = '1%미만';
+/** 그래프·지표·타이틀용 — 0%는 1% 강도 표기 */
+export const LIFE_POSITION_ZERO_GAP_PCT_VISUAL = '0~1%';
 
-function lifePositionGapPctDisplayText(gapPct: number): string {
-  return gapPct === 0 ? LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL : `${gapPct}%`;
+/** 설명 문장·해석용 — 실제 차이 % */
+export function formatLifePositionAxisGapPctExplain(_signedGap: number, gapPct: number): string {
+  return `${gapPct}%`;
 }
 
-/** 타인·자기 축 차이 % (부호 없음 — 긍정/부정은 라벨·방향으로 표시) */
+export function formatLifePositionAxisGapPctVisual(_signedGap: number, gapPct: number): string {
+  return gapPct === 0 ? LIFE_POSITION_ZERO_GAP_PCT_VISUAL : `${gapPct}%`;
+}
+
+/** 타인·자기 축 차이 % 표시 (시각용) */
 export function formatLifePositionAxisGapPct(_signedGap: number, gapPct: number): string {
-  return lifePositionGapPctDisplayText(gapPct);
+  return formatLifePositionAxisGapPctVisual(_signedGap, gapPct);
 }
 
 export function formatLifePositionAxisGapPctParen(gapPct: number): string {
-  if (gapPct === 0) return `(${LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL})`;
+  if (gapPct === 0) return `(0~1 %)`;
   return `(${gapPct} %)`;
 }
 
@@ -370,20 +375,20 @@ function axisRowCopy(
   axis: 'u' | 'i',
   signedGap: number,
   gapPct: number,
-  gapDisplay: string,
   positiveScore: number,
   negativeScore: number,
   band: LifePositionAxisBand,
 ): Pick<LifePositionAnalysisRow, 'summary' | 'strengths' | 'weaknesses' | 'watchSignals' | 'counselPoints'> {
+  const gapExplain = formatLifePositionAxisGapPctExplain(signedGap, gapPct);
   const posName = axis === 'u' ? 'U+' : 'I+';
   const negName = axis === 'u' ? 'U−' : 'I−';
   const axisName = axis === 'u' ? '타인' : '자기';
   const polePositive = axis === 'u' ? '타인 긍정' : '자기 긍정';
   const poleNegative = axis === 'u' ? '타인 부정' : '자기 부정';
 
-  const summary = `${axisName} 축(${posName} ${positiveScore}점 · ${negName} ${negativeScore}점) 차이 ${gapDisplay} — ${
+  const summary = `${axisName} 축(${posName} ${positiveScore}점 · ${negName} ${negativeScore}점) 차이 ${gapExplain} — ${
     signedGap >= 0 ? polePositive : poleNegative
-  } 쪽으로 ${gapDisplay} 기울어 있습니다.`;
+  } 쪽으로 ${gapPct}% 기울어 있습니다.`;
 
   const strengths =
     signedGap >= 0
@@ -399,8 +404,8 @@ function axisRowCopy(
 
   const watchSignals = [
     band === 'aligned'
-      ? `${axisName} 축은 차이 ${gapDisplay}로 균형에 가깝습니다.`
-      : `${axisName} 축 차이 ${gapDisplay} — ${LIFE_POSITION_GAP_BAND_LABEL[band]} 구간입니다.`,
+      ? `${axisName} 축은 차이 ${gapExplain}로 균형에 가깝습니다.`
+      : `${axisName} 축 차이 ${gapExplain} — ${LIFE_POSITION_GAP_BAND_LABEL[band]} 구간입니다.`,
   ];
 
   const counselPoints =
@@ -431,7 +436,9 @@ export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: Life
       : u.band === 'aligned' && i.band === 'aligned'
         ? '유지·강화 대화가 적합합니다.'
         : '기울어진 축부터 짧게 점검하면 됩니다.';
-  return `인생태도 「${kind}」 — ${lead} 타인 축 ${u.axisGapDisplay}(${u.bandLabel}), 자기 축 ${i.axisGapDisplay}(${i.bandLabel}). ${urgent}`;
+  const uPct = formatLifePositionAxisGapPctExplain(u.axisGap, u.axisGapPct);
+  const iPct = formatLifePositionAxisGapPctExplain(i.axisGap, i.axisGapPct);
+  return `인생태도 「${kind}」 — ${lead} 타인 축 ${uPct}(${u.bandLabel}), 자기 축 ${iPct}(${i.bandLabel}). ${urgent}`;
 }
 
 export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePositionAnalysisRow[] {
@@ -448,8 +455,8 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
   const iAxis = lifePositionAxisGapPercent(iPlus, iMinus);
   const uBand = classifyLifePositionAxisBand(uAxis.gapPct);
   const iBand = classifyLifePositionAxisBand(iAxis.gapPct);
-  const uDisplay = formatLifePositionAxisGapPct(uAxis.signedGap, uAxis.gapPct);
-  const iDisplay = formatLifePositionAxisGapPct(iAxis.signedGap, iAxis.gapPct);
+  const uDisplay = formatLifePositionAxisGapPctVisual(uAxis.signedGap, uAxis.gapPct);
+  const iDisplay = formatLifePositionAxisGapPctVisual(iAxis.signedGap, iAxis.gapPct);
 
   const overall: LifePositionAnalysisRow = {
     id: 'overall',
@@ -477,7 +484,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     counselPoints: profile.counsel,
   };
 
-  const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, uDisplay, uPlus, uMinus, uBand.band);
+  const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, uPlus, uMinus, uBand.band);
   const uRow: LifePositionAnalysisRow = {
     id: 'u',
     ordinalLabel: '타인',
@@ -495,7 +502,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     ...uCopy,
   };
 
-  const iCopy = axisRowCopy('i', iAxis.signedGap, iAxis.gapPct, iDisplay, iPlus, iMinus, iBand.band);
+  const iCopy = axisRowCopy('i', iAxis.signedGap, iAxis.gapPct, iPlus, iMinus, iBand.band);
   const iRow: LifePositionAnalysisRow = {
     id: 'i',
     ordinalLabel: '자기',
