@@ -6,22 +6,15 @@ import {
   lifePositionActiveQuadrantId,
   type LifePositionAxisQuickRead,
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
-import {
-  LIFE_POSITION_DOT_FILL,
-  lifePositionQuadrantDot,
-  lifePositionRadialFillTier,
-  lifePositionRadialRadius,
-} from '@/lib/egoOkLifePositionAnalysis';
+import { lifePositionRadialFillTier, lifePositionRadialRadius } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 
 const CX = 50;
 const CY = 50;
 const R_OUTER = 48;
 
-const OTHER_FILL = '#818cf8';
-const SELF_FILL = '#2dd4bf';
-const OTHER_BG = '#e0e7ff';
-const SELF_BG = '#ccfbf1';
+const OTHER_FILL = '#38bdf8';
+const SELF_FILL = '#f472b6';
 
 const QUADRANTS = [
   {
@@ -109,16 +102,18 @@ export default function EgoOkLifePositionQuadrantChart({
   iAxis: LifePositionAxisQuickRead;
 }) {
   const clipId = useId().replace(/:/g, '');
-  const dot = lifePositionQuadrantDot(uGap, iGap, uGapPct, iGapPct, {
-    cx: CX,
-    cy: CY,
-    axisMax: R_OUTER,
-  });
-  const dotFill = LIFE_POSITION_DOT_FILL[dot.band];
   const active = lifePositionActiveQuadrantId(uGap, iGap);
   const otherR = lifePositionRadialRadius(lifePositionRadialFillTier(uGapPct));
   const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct));
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
+  const otherPoleLabel = uGap >= 0 ? '타인긍정' : '타인부정';
+  const selfPoleLabel = iGap >= 0 ? '자기긍정' : '자기부정';
+  const otherLabelPos = halfWedgeLabelPos(
+    activeQuad.other.start,
+    activeQuad.other.end,
+    Math.max(otherR, 10),
+  );
+  const selfLabelPos = halfWedgeLabelPos(activeQuad.self.start, activeQuad.self.end, Math.max(selfR, 10));
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -136,30 +131,18 @@ export default function EgoOkLifePositionQuadrantChart({
           <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
           <g clipPath={`url(#${clipId})`}>
             <g>
-              <path
-                d={pieSectorPath(R_OUTER, activeQuad.base.start, activeQuad.base.end)}
-                fill="#d5dce6"
-              />
-              <path
-                d={pieSectorPath(R_OUTER, activeQuad.other.start, activeQuad.other.end)}
-                fill={OTHER_BG}
-              />
-              <path
-                d={pieSectorPath(R_OUTER, activeQuad.self.start, activeQuad.self.end)}
-                fill={SELF_BG}
-              />
               {otherR > 0 ? (
                 <path
                   d={pieSectorPath(otherR, activeQuad.other.start, activeQuad.other.end)}
                   fill={OTHER_FILL}
-                  fillOpacity={0.93}
+                  fillOpacity={0.95}
                 />
               ) : null}
               {selfR > 0 ? (
                 <path
                   d={pieSectorPath(selfR, activeQuad.self.start, activeQuad.self.end)}
                   fill={SELF_FILL}
-                  fillOpacity={0.93}
+                  fillOpacity={0.95}
                 />
               ) : null}
             </g>
@@ -194,33 +177,39 @@ export default function EgoOkLifePositionQuadrantChart({
           <text x="97" y={CY + 1.5} textAnchor="end" fill="#334155" fontSize="5" fontWeight="700">
             자기 +
           </text>
-          {QUADRANTS.map((q) => {
-            const mid = (q.base.start + q.base.end) / 2;
-            const p = polarXY(30, mid);
-            const isActive = q.key === active;
-            return (
-              <text
-                key={q.key}
-                x={p.x}
-                y={p.y}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fill={isActive ? '#1e1b4b' : '#94a3b8'}
-                fontSize={isActive ? '5.4' : '4.6'}
-                fontWeight={isActive ? 800 : 600}
-              >
-                {q.label}
-              </text>
-            );
-          })}
-          <circle cx={CX} cy={CY} r="12.5" fill="#cbd5e1" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
+          {otherR > 0 ? (
+            <text
+              x={otherLabelPos.x}
+              y={otherLabelPos.y}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="#0c4a6e"
+              fontSize="4.8"
+              fontWeight="800"
+            >
+              {otherPoleLabel}
+            </text>
+          ) : null}
+          {selfR > 0 ? (
+            <text
+              x={selfLabelPos.x}
+              y={selfLabelPos.y}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="#831843"
+              fontSize="4.8"
+              fontWeight="800"
+            >
+              {selfPoleLabel}
+            </text>
+          ) : null}
+          <circle cx={CX} cy={CY} r="12.5" fill="#f8fafc" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
           <text x={CX} y={CY - 2.5} textAnchor="middle" fill="#334155" fontSize="4" fontWeight="700">
             유형
           </text>
           <text x={CX} y={CY + 4.5} textAnchor="middle" fill="#0f172a" fontSize="4.2" fontWeight="800">
             {kind}
           </text>
-          <circle cx={dot.x} cy={dot.y} r="4" fill={dotFill} stroke="#fff" strokeWidth="1" />
         </svg>
       </div>
       <div className="mt-1.5 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs font-medium text-slate-600 sm:text-sm">
@@ -245,6 +234,11 @@ export default function EgoOkLifePositionQuadrantChart({
       />
     </div>
   );
+}
+
+function halfWedgeLabelPos(startDeg: number, endDeg: number, radialLen: number) {
+  const mid = (startDeg + endDeg) / 2;
+  return polarXY(radialLen * 0.58, mid);
 }
 
 function AxisScaleTicks() {
