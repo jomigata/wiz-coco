@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import EgoOkLifePositionQuadrantChart from '@/components/tests/egoOk/EgoOkLifePositionQuadrantChart';
 import type { LifePositionAxisQuickRead } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
-import { INNER_MIND_GAP_SIGN_CLASS } from '@/lib/egoOkInnerMind';
 import {
   EgoOkScaleOrdinalBadge,
   SCALE_COPY_TEXT,
@@ -98,39 +97,6 @@ function criteriaCellShell(compact: boolean | undefined, children: ReactNode) {
   );
 }
 
-function LifePositionSignCriteriaCell({
-  sign,
-  compact,
-}: {
-  sign: '+' | '−';
-  compact?: boolean;
-}) {
-  const isPlus = sign === '+';
-  const signTone = isPlus ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
-  const bodySize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
-  const title = isPlus ? '긍정' : '부정';
-  const parens = isPlus ? '자기+·타인+' : '자기−·타인−';
-
-  return criteriaCellShell(
-    compact,
-    <p className="flex flex-wrap items-baseline gap-x-1.5 leading-snug [word-break:keep-all]">
-      <span
-        className={`inline-flex w-[1.15em] shrink-0 items-center justify-center font-mono font-normal tabular-nums leading-none ${signSize} ${signTone}`}
-        aria-hidden
-      >
-        {sign}
-      </span>
-      <span className={`font-semibold text-slate-100 ${bodySize}`}>{title}</span>
-      <span className={`font-normal text-slate-300 ${compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'}`}>
-        <span className="text-slate-500">(</span>
-        {parens}
-        <span className="text-slate-500">)</span>
-      </span>
-    </p>,
-  );
-}
-
 function LifePositionGapCriteriaCell({
   rule,
   compact,
@@ -168,10 +134,6 @@ function LifePositionInterpretationCriteriaGrid({ compact }: { compact?: boolean
     <div
       className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
     >
-      <div className={`grid grid-cols-2 ${rowGap}`}>
-        <LifePositionSignCriteriaCell sign="+" compact={compact} />
-        <LifePositionSignCriteriaCell sign="−" compact={compact} />
-      </div>
       {rows.map((pair, rowIndex) => (
         <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
           {pair.map((rule) => (

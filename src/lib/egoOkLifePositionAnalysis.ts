@@ -155,10 +155,13 @@ export function lifePositionAxisGapPercent(
   return { signedGap, gapPct };
 }
 
-/** 타인·자기 축 — +긍정 우세 / −부정 우세 % */
-export function formatLifePositionAxisGapPct(signedGap: number, gapPct: number): string {
-  if (gapPct === 0 || signedGap === 0) return `${gapPct}%`;
-  return signedGap > 0 ? `+${gapPct}%` : `-${gapPct}%`;
+/** 타인·자기 축 차이 % (부호 없음 — 긍정/부정은 라벨·방향으로 표시) */
+export function formatLifePositionAxisGapPct(_signedGap: number, gapPct: number): string {
+  return `${gapPct}%`;
+}
+
+export function formatLifePositionAxisGapPctParen(gapPct: number): string {
+  return `(${gapPct}%)`;
 }
 
 export function classifyLifePositionAxisBand(gapPct: number): {
@@ -373,7 +376,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     ordinalLabel: '종합',
     title: kind,
     subtitle: report.lifePosition.summary,
-    positiveShort: '타인+자기',
+    positiveShort: '타인·자기',
     negativeShort: '—',
     positiveScore: 0,
     negativeScore: 0,

@@ -6,7 +6,10 @@ import {
   lifePositionActiveQuadrantId,
   type LifePositionAxisQuickRead,
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
-import { lifePositionRadialFillTier } from '@/lib/egoOkLifePositionAnalysis';
+import {
+  formatLifePositionAxisGapPctParen,
+  lifePositionRadialFillTier,
+} from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 
 const CX = 50;
@@ -28,6 +31,7 @@ const OUTER_POLE_NEGATIVE = '#b91c1c';
 
 /** 칠하기 구간 4등분의 중앙 반경 — 강도 tier와 무관 */
 const WEDGE_LABEL_R = R_INNER + R_FILL_SPAN / 2;
+const WEDGE_PCT_R_OFFSET = 3.25;
 
 const QUADRANTS = [
   {
@@ -117,9 +121,8 @@ export default function EgoOkLifePositionQuadrantChart({
   const clipId = useId().replace(/:/g, '');
   const otherArcId = useId().replace(/:/g, '');
   const selfArcId = useId().replace(/:/g, '');
-  const hubGradId = useId().replace(/:/g, '');
-  const kindGradId = useId().replace(/:/g, '');
-  const hubDepthId = useId().replace(/:/g, '');
+  const otherPctArcId = useId().replace(/:/g, '');
+  const selfPctArcId = useId().replace(/:/g, '');
   const active = lifePositionActiveQuadrantId(uGap, iGap);
   const otherTier = lifePositionRadialFillTier(uGapPct);
   const selfTier = lifePositionRadialFillTier(iGapPct);
@@ -146,19 +149,6 @@ export default function EgoOkLifePositionQuadrantChart({
             <clipPath id={clipId}>
               <circle cx={CX} cy={CY} r={R_OUTER} />
             </clipPath>
-            <radialGradient id={hubGradId} cx="38%" cy="32%" r="68%" fx="32%" fy="28%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="45%" stopColor="#f8fafc" />
-              <stop offset="88%" stopColor="#e2e8f0" />
-              <stop offset="100%" stopColor="#94a3b8" />
-            </radialGradient>
-            <linearGradient id={kindGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#1e293b" />
-              <stop offset="100%" stopColor="#0f172a" />
-            </linearGradient>
-            <filter id={hubDepthId} x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="0.45" stdDeviation="0.35" floodColor="#0f172a" floodOpacity="0.28" />
-            </filter>
           </defs>
           <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
           <g clipPath={`url(#${clipId})`}>
@@ -210,8 +200,10 @@ export default function EgoOkLifePositionQuadrantChart({
           {otherROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={otherArcId}
+              pctPathId={otherPctArcId}
               startDeg={activeQuad.other.start}
               endDeg={activeQuad.other.end}
+              gapPct={uGapPct}
               fill={OTHER_LABEL_FILL}
             >
               {otherPoleLabel}
@@ -220,70 +212,20 @@ export default function EgoOkLifePositionQuadrantChart({
           {selfROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={selfArcId}
+              pctPathId={selfPctArcId}
               startDeg={activeQuad.self.start}
               endDeg={activeQuad.self.end}
+              gapPct={iGapPct}
               fill={SELF_LABEL_FILL}
             >
               {selfPoleLabel}
             </WedgeArcPoleLabel>
           ) : null}
-          <circle
-            cx={CX}
-            cy={CY}
-            r={R_INNER}
-            fill={`url(#${hubGradId})`}
-            stroke="#64748b"
-            strokeWidth="0.65"
-          />
-          <circle cx={CX} cy={CY} r={R_INNER - 1.2} fill="none" stroke="#ffffff" strokeWidth="0.35" strokeOpacity="0.85" />
-          <g filter={`url(#${hubDepthId})`}>
-            <text
-              x={CX}
-              y={CY - 2.8}
-              textAnchor="middle"
-              fill="#64748b"
-              fontSize="3.35"
-              fontWeight="600"
-              letterSpacing="0.12em"
-            >
-              유형
-            </text>
-            <text
-              x={CX}
-              y={CY + 4.8}
-              textAnchor="middle"
-              fill={`url(#${kindGradId})`}
-              fontSize="4.35"
-              fontWeight="800"
-            >
-              {kind}
-            </text>
-          </g>
-          <text
-            x={CX}
-            y={CY - 2.8}
-            textAnchor="middle"
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="0.22"
-            fontSize="3.35"
-            fontWeight="600"
-            letterSpacing="0.12em"
-            paintOrder="stroke"
-          >
+          <circle cx={CX} cy={CY} r={R_INNER} fill="#ffffff" stroke="#64748b" strokeWidth="0.55" />
+          <text x={CX} y={CY - 2.4} textAnchor="middle" fill="#475569" fontSize="3.6" fontWeight="600">
             유형
           </text>
-          <text
-            x={CX}
-            y={CY + 4.8}
-            textAnchor="middle"
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="0.28"
-            fontSize="4.35"
-            fontWeight="800"
-            paintOrder="stroke"
-          >
+          <text x={CX} y={CY + 5.2} textAnchor="middle" fill="#0f172a" fontSize="4.65" fontWeight="800">
             {kind}
           </text>
           <CircleEdgePoleLabels />
@@ -336,22 +278,44 @@ function tierFillOuterRadius(tier: 1 | 2 | 3 | 4): number {
 
 function WedgeArcPoleLabel({
   pathId,
+  pctPathId,
   startDeg,
   endDeg,
+  gapPct,
   fill,
   children,
 }: {
   pathId: string;
+  pctPathId: string;
   startDeg: number;
   endDeg: number;
+  gapPct: number;
   fill: string;
   children: string;
 }) {
   const flip = wedgeArcLabelFlip(startDeg, endDeg, WEDGE_LABEL_R);
-  const d = circleArcPathForLabel(WEDGE_LABEL_R, startDeg, endDeg, flip);
+  const lower = flip;
+  const labelD = circleArcPathForLabel(WEDGE_LABEL_R, startDeg, endDeg, flip);
+  const pctR = lower ? WEDGE_LABEL_R - WEDGE_PCT_R_OFFSET : WEDGE_LABEL_R + WEDGE_PCT_R_OFFSET;
+  const pctD = circleArcPathForLabel(pctR, startDeg, endDeg, flip);
+  const pctText = formatLifePositionAxisGapPctParen(gapPct);
+  const pctFill = '#334155';
   return (
     <g>
-      <path id={pathId} d={d} fill="none" />
+      <path id={pathId} d={labelD} fill="none" />
+      <path id={pctPathId} d={pctD} fill="none" />
+      <text fill={pctFill} fontSize="3.15" fontWeight="700">
+        <textPath
+          href={`#${pctPathId}`}
+          startOffset="50%"
+          textAnchor="middle"
+          paintOrder="stroke"
+          stroke="#ffffff"
+          strokeWidth="0.45"
+        >
+          {pctText}
+        </textPath>
+      </text>
       <text fill={fill} fontSize="4" fontWeight="800">
         <textPath
           href={`#${pathId}`}
