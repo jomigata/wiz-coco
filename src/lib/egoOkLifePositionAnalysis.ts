@@ -106,7 +106,8 @@ export function lifePositionRadialFillOuterRadius(
   const bandInner = rInner + (span * (tier - 1)) / 4;
   const bandOuter = rInner + (span * tier) / 4;
   const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
-  const clamped = Math.max(minPct, Math.min(maxPct, gapPct));
+  const fillPct = gapPct === 0 ? 1 : gapPct;
+  const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
   const denom = maxPct - minPct;
   const t = denom <= 0 ? 1 : (clamped - minPct) / denom;
   const fill = bandInner + (bandOuter - bandInner) * t;

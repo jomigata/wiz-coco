@@ -132,8 +132,8 @@ export default function EgoOkLifePositionQuadrantChart({
   const otherROuter = lifePositionRadialFillOuterRadius(uGapPct, R_INNER, R_OUTER);
   const selfROuter = lifePositionRadialFillOuterRadius(iGapPct, R_INNER, R_OUTER);
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
-  const otherPoleLabel = formatInnerPoleLabel('other', uGap >= 0);
-  const selfPoleLabel = formatInnerPoleLabel('self', iGap >= 0);
+  const otherPoleLabel = formatInnerPoleLabel('other', uGapPct === 0 || uGap >= 0);
+  const selfPoleLabel = formatInnerPoleLabel('self', iGapPct === 0 || iGap >= 0);
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
