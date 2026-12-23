@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  LIFE_POSITION_DOT_FILL,
-  lifePositionRadialFillTier,
+  lifePositionAxisIntensityFillRatio,
+  lifePositionBarSegmentFill,
   type LifePositionAxisBand,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
@@ -36,11 +36,14 @@ export function lifePositionActiveQuadrantId(uGap: number, iGap: number): LifePo
   return 'br';
 }
 
-/** 좌표 카드 하단 — 4유형 + 축별 강도 신호 (밝은 배경) */
+const INTENSITY_FILL_OTHER = '#38bdf8';
+const INTENSITY_FILL_SELF = '#f472b6';
+
+/** 좌표 카드 하단 — 타인·자기 강도 막대 */
 export function LifePositionChartTypeIntensityFooter({
-  kind,
-  uGap,
-  iGap,
+  kind: _kind,
+  uGap: _uGap,
+  iGap: _iGap,
   uAxis,
   iAxis,
 }: {
@@ -50,72 +53,52 @@ export function LifePositionChartTypeIntensityFooter({
   uAxis: LifePositionAxisQuickRead;
   iAxis: LifePositionAxisQuickRead;
 }) {
-  const active = lifePositionActiveQuadrantId(uGap, iGap);
-
   return (
     <div className="mt-2.5 space-y-2 border-t border-slate-400/25 pt-2.5">
-      <TypeGrid kind={kind} active={active} />
       <div className="grid grid-cols-2 gap-2">
+        <AxisColumnTitle title="타인" />
+        <AxisColumnTitle title="자기" />
+      </div>
+      <ul className="grid grid-cols-2 gap-2">
         <IntensitySignalRow
-          label="타인 (U+−U−)"
+          axis={uAxis}
           polePlus="타인 긍정 U+"
           poleMinus="타인 부정 U−"
-          axis={uAxis}
+          fillColor={INTENSITY_FILL_OTHER}
         />
         <IntensitySignalRow
-          label="자기 (I+−I−)"
+          axis={iAxis}
           polePlus="자기 긍정 I+"
           poleMinus="자기 부정 I−"
-          axis={iAxis}
+          fillColor={INTENSITY_FILL_SELF}
         />
-      </div>
+      </ul>
     </div>
   );
 }
 
-function TypeGrid({
-  kind,
-  active,
-}: {
-  kind: LifePositionKind;
-  active: LifePositionQuadrantId;
-}) {
+function AxisColumnTitle({ title }: { title: string }) {
   return (
-    <div className="grid grid-cols-2 gap-1.5">
-      {QUADRANT_TYPE_LABELS.map((cell) => {
-        const on = cell.id === active;
-        return (
-          <div
-            key={cell.id}
-            className={`rounded-lg px-2 py-1.5 text-center text-xs leading-snug ring-1 ${
-              on
-                ? 'bg-indigo-100 font-bold text-indigo-900 ring-indigo-400/80'
-                : 'bg-slate-100/90 font-medium text-slate-500 ring-slate-300/60'
-            }`}
-          >
-            {cell.label}
-            {on ? <span className="mt-0.5 block text-[10px] font-semibold text-indigo-700">현재 · {kind}</span> : null}
-          </div>
-        );
-      })}
-    </div>
+    <p className="rounded-lg bg-slate-100/90 py-1.5 text-center text-sm font-bold text-slate-800 ring-1 ring-slate-300/60">
+      {title}
+    </p>
   );
 }
 
 function IntensitySignalRow({
-  label,
   polePlus,
   poleMinus,
   axis,
+  fillColor,
 }: {
-  label: string;
   polePlus: string;
   poleMinus: string;
   axis: LifePositionAxisQuickRead;
+  fillColor: string;
 }) {
-  const tier = lifePositionRadialFillTier(axis.axisGapPct);
   const positive = axis.axisGap >= 0;
   const valueTone = positive ? 'text-orange-600' : 'text-sky-700';
+  const fillRatio = lifePositionAxisIntensityFillRatio(axis.axisGapPct);
   const bandOnLight =
     axis.band === 'aligned'
       ? 'text-emerald-700'
@@ -126,9 +109,8 @@ function IntensitySignalRow({
           : 'text-rose-600';
 
   return (
-    <div className="rounded-lg border border-slate-400/35 bg-slate-50/90 px-2 py-2 ring-1 ring-slate-300/40">
+    <li className="list-none rounded-lg border border-slate-400/35 bg-slate-50/90 px-2 py-2 ring-1 ring-slate-300/40">
       <div className="flex items-center justify-between gap-1">
-        <p className="text-[11px] font-semibold text-slate-700">{label}</p>
         <p className={`text-sm font-bold tabular-nums ${valueTone}`}>{axis.axisGapDisplay}</p>
       </div>
       <p className="mt-0.5 text-[10px] leading-snug text-slate-600">
@@ -136,17 +118,24 @@ function IntensitySignalRow({
       </p>
       <div className="mt-1.5 flex gap-0.5">
         {([1, 2, 3, 4] as const).map((step) => {
-          const on = step <= tier;
+          const segFill = lifePositionBarSegmentFill(step, fillRatio);
           return (
             <div
               key={step}
-              className={`h-2 flex-1 rounded-[3px] ${on ? '' : 'bg-slate-200'}`}
-              style={on ? { backgroundColor: LIFE_POSITION_DOT_FILL[axis.band] } : undefined}
-            />
+              className="relative h-2.5 flex-1 overflow-hidden rounded-[3px] bg-slate-200"
+            >
+              <div
+                className="absolute inset-y-0 left-0"
+                style={{
+                  width: `${segFill * 100}%`,
+                  backgroundColor: fillColor,
+                }}
+              />
+            </div>
           );
         })}
       </div>
       <p className={`mt-1 text-[10px] font-medium ${bandOnLight}`}>{axis.bandLabel}</p>
-    </div>
+    </li>
   );
 }

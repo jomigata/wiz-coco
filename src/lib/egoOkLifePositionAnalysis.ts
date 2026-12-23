@@ -114,6 +114,20 @@ export function lifePositionRadialFillOuterRadius(
   return Math.max(rInner, Math.min(rOuter, fill));
 }
 
+/** 막대 강도 — 좌표 원과 동일 1·2차 보간, 반환 0~1 */
+export function lifePositionAxisIntensityFillRatio(gapPct: number): number {
+  return lifePositionRadialFillOuterRadius(gapPct, 0, 1);
+}
+
+/** 4등분 막대 각 칸 채움 비율(0~1) */
+export function lifePositionBarSegmentFill(segment: 1 | 2 | 3 | 4, fillRatio: number): number {
+  const start = (segment - 1) / 4;
+  const end = segment / 4;
+  if (fillRatio <= start) return 0;
+  if (fillRatio >= end) return 1;
+  return (fillRatio - start) / (end - start);
+}
+
 const LIFE_POSITION_BAND_SEVERITY: Record<LifePositionAxisBand, number> = {
   aligned: 0,
   mild: 1,
