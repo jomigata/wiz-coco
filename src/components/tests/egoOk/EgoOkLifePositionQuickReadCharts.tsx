@@ -149,7 +149,11 @@ function IntensitySignalRow({
           {axis.axisGapDisplay}
         </p>
       </div>
-      <p className={`leading-snug text-slate-600 ${compact ? 'mt-0.5 text-[10px]' : 'mt-0.5 text-[10px]'}`}>
+      <p
+        className={`mt-0.5 leading-snug text-slate-600 ${
+          compact ? 'text-sm font-medium sm:text-[15px]' : 'text-[10px]'
+        }`}
+      >
         {positive ? polePlus : poleMinus} 쪽 · {axis.axisGapDisplay}
       </p>
       <div className={`flex gap-0.5 ${compact ? 'mt-1.5' : 'mt-1.5'}`}>
@@ -173,7 +177,13 @@ function IntensitySignalRow({
           );
         })}
       </div>
-      <p className={`mt-1 text-[10px] font-medium ${bandOnLight}`}>{axis.bandLabel}</p>
+      <p
+        className={`mt-1 font-medium ${bandOnLight} ${
+          compact ? 'text-sm font-semibold sm:text-[15px]' : 'text-[10px]'
+        }`}
+      >
+        {axis.bandLabel}
+      </p>
     </li>
   );
 }
