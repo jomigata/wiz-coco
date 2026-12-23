@@ -1,276 +1,230 @@
-import { egogramLifeAxes, lifeDirectionPhrase } from '@/lib/egoOkOkLifePosition';
-import type { EgoOkReport, LifePositionKind } from '@/lib/egoOkScoring';
+import {
+  classifyInnerMindBand,
+  formatInnerMindGapPct,
+  innerMindGapPercent,
+  innerMindCounselLineForScaleReport,
+  type InnerMindGapBand,
+} from '@/lib/egoOkInnerMind';
+import { lifeDirectionPhrase } from '@/lib/egoOkOkLifePosition';
+import {
+  buildPolarityReadingSections,
+  describePolarityCounselForScaleOverview,
+  EGO_POLARITY_READING_TRAITS,
+} from '@/lib/egoOkScaleTraitNarrative';
+import { buildTraitScalePolaritySideLinesFromReport } from '@/lib/egoOkTraitOverviewSummary';
+import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import type { EgoOkReport, EgoScaleId, LifePositionKind } from '@/lib/egoOkScoring';
 
 export type LifePositionAxisId = 'overall' | 'u' | 'i';
 
-export type LifePositionAxisBand = 'favorable' | 'mild' | 'caution' | 'risk';
-
-export const LIFE_POSITION_AXIS_GAP_FAVORABLE_MIN = 5;
-export const LIFE_POSITION_AXIS_GAP_CAUTION_MAX = -1;
-
-export const LIFE_POSITION_AXIS_GAP_RULES: readonly {
-  band: LifePositionAxisBand;
-  rangeLabel: string;
-  label: string;
-}[] = [
-  { band: 'favorable', rangeLabel: '+5 이상', label: '권장 방향' },
-  { band: 'mild', rangeLabel: '0 ~ +4', label: '미세 조정' },
-  { band: 'caution', rangeLabel: '−1 ~ −4', label: '주의' },
-  { band: 'risk', rangeLabel: '−5 이하', label: '부정 우세' },
-];
-
 export type LifePositionAnalysisRow = {
   id: LifePositionAxisId;
-  ordinalLabel: string;
+  chartLabel: string;
   title: string;
   subtitle: string;
   positiveShort: string;
   negativeShort: string;
   positiveScore: number;
   negativeScore: number;
-  axisGap: number;
-  band: LifePositionAxisBand;
+  /** 긍정극 − 부정극 (NP−CP · FC−AC) */
+  poleGap: number;
+  gapPct: number;
+  band: InnerMindGapBand;
   bandLabel: string;
-  summary: string;
-  strengths: string[];
-  weaknesses: string[];
-  watchSignals: string[];
-  counselPoints: string[];
+  summaryLine: string;
+  positiveBody: string;
+  negativeBody: string;
+  positiveObservation?: string;
+  negativeObservation?: string;
+  counselLines: string[];
 };
 
-function classifyAxisBand(gap: number): { band: LifePositionAxisBand; bandLabel: string } {
-  const rule =
-    gap >= LIFE_POSITION_AXIS_GAP_FAVORABLE_MIN
-      ? LIFE_POSITION_AXIS_GAP_RULES[0]
-      : gap >= 0
-        ? LIFE_POSITION_AXIS_GAP_RULES[1]
-        : gap >= LIFE_POSITION_AXIS_GAP_CAUTION_MAX
-          ? LIFE_POSITION_AXIS_GAP_RULES[2]
-          : LIFE_POSITION_AXIS_GAP_RULES[3];
-  return { band: rule!.band, bandLabel: rule!.label };
+function stripPolarityTraitLead(line: string): string {
+  const colon = line.indexOf(': ');
+  return colon >= 0 ? line.slice(colon + 2) : line;
 }
 
-function formatAxisGapSigned(gap: number): string {
-  if (gap === 0) return '±0';
-  return `${gap > 0 ? '+' : ''}${gap}`;
+function formatLifePositionGapSigned(poleGap: number, gapPct: number): string {
+  return formatInnerMindGapPct(poleGap, gapPct);
 }
 
-const KIND_PROFILE: Record<
-  LifePositionKind,
-  { band: LifePositionAxisBand; strengths: string[]; weaknesses: string[]; counsel: string[] }
-> = {
+const KIND_COUNSEL: Record<LifePositionKind, { strengths: string; caution: string; counsel: string[] }> = {
   자타긍정: {
-    band: 'favorable',
-    strengths: [
-      '나와 타인 모두를 비교적 긍정적으로 바라보려는 인생태도가 형성되어 있습니다.',
-      '스트레스 상황에서도 관계와 자기 존재감을 함께 지키려는 기반이 있습니다.',
-    ],
-    weaknesses: ['과도한 낙관이나 피로 누적 시 방어가 약해질 수 있으니 점검이 도움이 됩니다.'],
+    strengths: '나와 타인을 함께 긍정적으로 보려는 태도가 안정적으로 깔려 있습니다.',
+    caution: '과도한 낙관·방어 누락 시 피로가 쌓일 수 있습니다.',
     counsel: [
-      '현재 균형이 잘 유지되고 있다고 인정하고, 유지에 도움이 되는 습관을 한 가지 짚습니다.',
-      '타인·자기 축 모두에서 무리 없이 에너지가 쓰이는지 일상 패턴을 짧게 돌아봅니다.',
+      '유지에 도움이 되는 습관을 하나 짚고, 타인·자기 축 모두 무리 없는지 짧게 점검합니다.',
+      '243+ 권장 구간 자아가 인생태도를 뒷받침하는지 5~9번 자아 요약과 연결해 봅니다.',
     ],
   },
   자타부정: {
-    band: 'risk',
-    strengths: ['불안·경계가 높을수록 자기 보호를 먼저 하려는 신호로 이해할 수 있습니다.'],
-    weaknesses: [
-      '나와 세상을 함께 힘들게 느끼기 쉬운 방어적 기질이 깔릴 수 있습니다.',
-      '비판·순응이 쌓이면 관계·자존감이 함께 낮아지기 쉽습니다.',
-    ],
+    strengths: '위험 신호를 일찍 감지하려는 방어가 작동할 수 있습니다.',
+    caution: '나와 세상을 함께 부정적으로 볼 때 우울·관계 단절이 심화되기 쉽습니다.',
     counsel: [
-      '「지금 가장 힘든 축(타인/자기)」을 함께 명명하고, 부담을 한 단계 낮추는 작은 행동을 정합니다.',
-      'NP·FC를 키우고 CP·AC에 대한 과한 자기압박을 완화하는 연습을 상담 주제로 둡니다.',
+      'NP·FC를 키우고 CP·AC 압박을 낮추는 목표를 한 가지씩 정합니다.',
+      '부정성·속마음 탭에서 CP·AC 쌍을 우선 상담 주제로 둡니다.',
     ],
   },
   자타평평형: {
-    band: 'mild',
-    strengths: ['극단으로 치우치지 않고 상황에 맞게 태도를 조절하려는 면이 있습니다.'],
-    weaknesses: ['방향성이 흐려지면 관계·자기 요구를 동시에 놓치기 쉽습니다.'],
-    counsel: [
-      '타인 축·자기 축 중 이번 주에 더 손보고 싶은 쪽을 하나만 고릅니다.',
-      '작은 선택에서 「나에게 / 상대에게」 무엇이 더 맞는지 한 문장으로 말해 보게 합니다.',
-    ],
+    strengths: '극단 치우침 없이 상황에 맞게 조절하려는 면이 있습니다.',
+    caution: '방향이 흐려지면 요구·거절을 동시에 놓치기 쉽습니다.',
+    counsel: ['이번 주는 타인 축 또는 자기 축 중 하나만 구체적으로 다룹니다.'],
   },
   타인긍정: {
-    band: 'caution',
-    strengths: ['남을 믿고 돕는 쪽으로 마음이 기울어 관계 형성에 유리한 면이 있습니다.'],
-    weaknesses: ['스스로를 소홀히하거나 욕구를 누르기 쉽습니다.', '자기(FC−AC) 축이 부정 쪽이면 내적 불만이 쌓일 수 있습니다.'],
+    strengths: '돌봄·신뢰 쪽으로 관계를 맺으려는 경향이 있습니다.',
+    caution: '자기(FC−AC) 축이 약하면 소진·불만 누적이 쉽습니다.',
     counsel: [
-      '돌봄·배려 뒤에 남은 찜찜함이 있는지 묻고, 거절·휴식 한 가지를 구체적으로 정합니다.',
-      'FC를 키우고 AC 순응을 한 단계 낮추는 행동을 이번 주에 시도해 봅니다.',
+      'NP 강점을 인정하되 FC·자기 욕구 선 긋기를 함께 연습합니다.',
+      '속마음 NP↔U+ 쌍과 자아 NP 탭 상담 포인트를 연결합니다.',
     ],
   },
   타인부정: {
-    band: 'risk',
-    strengths: ['거리두기가 필요한 관계에서 스스로를 지키려는 방어가 작동할 수 있습니다.'],
-    weaknesses: ['타인을 과하게 경계·비판하기 쉬워 신뢰 형성이 어려울 수 있습니다.'],
-    counsel: [
-      'NP를 키우고 CP 비판·통제를 낮추는 「안전한 사람 한 명」 상호작용을 짧게 설계합니다.',
-      '비판이 습관이 되지 않았는지 최근 대화 한 가지를 예로 들어 점검합니다.',
-    ],
+    strengths: '경계·비판으로 자신을 지키려는 측면이 있습니다.',
+    caution: '타인 불신이 고정되면 협력·친밀이 어렵습니다.',
+    counsel: ['CP 부정성 상담과 U− 속마음 쌍을 함께 다룹니다.', '안전한 관계 한 곳에서 NP 경험을 짧게 설계합니다.'],
   },
   자기긍정: {
-    band: 'caution',
-    strengths: ['자기 원칙과 자유를 지키려는 태도가 보입니다.', '자기(FC−AC) 축이 긍정 방향이면 창의·자존감 자원이 있습니다.'],
-    weaknesses: ['남을 경계하거나 거리두기 쉬운 면이 있습니다.', '타인 축이 부정이면 고립·오해가 생기기 쉽습니다.'],
-    counsel: [
-      '자기 기준이 타인에게도 과하지 않은지, U축 대화로 균형을 짚습니다.',
-      '관계에서 「거리 + 존중」을 유지하는 한 가지 표현을 연습합니다.',
-    ],
+    strengths: '자기 원칙·자유를 지키려는 태도가 있습니다.',
+    caution: '타인 축이 부정이면 고립·오해가 생기기 쉽습니다.',
+    counsel: ['FC·I+ 강점을 살리되 관계 거리 조절 문장을 연습합니다.', 'A 자아·성인 기능과 균형을 짚습니다.'],
   },
   자기부정: {
-    band: 'risk',
-    strengths: ['약함을 인정하려는 쪽으로 해석할 여지가 있어 솔직한 대화로 이어질 수 있습니다.'],
-    weaknesses: ['자기비판·순응이 높으면 우울·무기력으로 이어지기 쉽습니다.'],
-    counsel: [
-      'FC 활력을 키우고 AC 자기속박을 낮추는 활동 하나를 날짜와 함께 정합니다.',
-      '「나는 괜찮다」에 가까운 경험을 최근 일주일에서 하나 찾아 말해 보게 합니다.',
-    ],
+    strengths: '약함을 솔직히 다룰 여지가 있습니다.',
+    caution: '자기비하·순응이 높으면 무기력으로 이어지기 쉽습니다.',
+    counsel: ['FC 상승·AC 완화 목표와 부정성 AC 블록을 연결합니다.', '속마음 AC↔I− 불일치가 있으면 우선 확인합니다.'],
   },
 };
 
-function axisRowCopy(
-  axis: 'u' | 'i',
-  gap: number,
-  positiveScore: number,
-  negativeScore: number,
-  band: LifePositionAxisBand,
-): Pick<LifePositionAnalysisRow, 'summary' | 'strengths' | 'weaknesses' | 'watchSignals' | 'counselPoints'> {
-  const gapLabel = formatAxisGapSigned(gap);
-  const posName = axis === 'u' ? 'NP' : 'FC';
-  const negName = axis === 'u' ? 'CP' : 'AC';
-  const axisName = axis === 'u' ? '타인(U)' : '자기(I)';
-  const summary =
-    gap >= LIFE_POSITION_AXIS_GAP_FAVORABLE_MIN
-      ? `${axisName} 축은 ${posName} ${positiveScore}점 · ${negName} ${negativeScore}점, 차이 ${gapLabel}로 긍정 방향이 충분합니다.`
-      : gap >= 0
-        ? `${axisName} 축은 ${posName} ${positiveScore}점 · ${negName} ${negativeScore}점, 차이 ${gapLabel}로 긍정이 약간 앞섭니다. 미세 조정이 도움이 됩니다.`
-        : gap > LIFE_POSITION_AXIS_GAP_CAUTION_MAX
-          ? `${axisName} 축은 ${negName} ${negativeScore}점이 ${posName} ${positiveScore}점보다 높아 차이 ${gapLabel}입니다. 부정 쪽 기울기에 주의합니다.`
-          : `${axisName} 축은 ${negName} 쪽이 뚜렷히 우세(차이 ${gapLabel})합니다. 방향 전환이 상담 핵심입니다.`;
+function buildAxisRow(
+  id: 'u' | 'i',
+  positiveId: EgoScaleId,
+  negativeId: EgoScaleId,
+  report: EgoOkReport,
+): LifePositionAnalysisRow {
+  const posScale = report.egogram.find((s) => s.id === positiveId)!;
+  const negScale = report.egogram.find((s) => s.id === negativeId)!;
+  const poleGap = posScale.raw - negScale.raw;
+  const absGap = Math.abs(poleGap);
+  const gapPct = innerMindGapPercent(posScale.raw, negScale.raw, absGap);
+  const { band, bandLabel } = classifyInnerMindBand(gapPct);
+  const gapSigned = formatLifePositionGapSigned(poleGap, gapPct);
+  const axisName = id === 'u' ? '타인(U)' : '자기(I)';
+  const formula = id === 'u' ? 'NP−CP' : 'FC−AC';
+  const traitsPos = EGO_POLARITY_READING_TRAITS[positiveId];
+  const traitsNeg = EGO_POLARITY_READING_TRAITS[negativeId];
+  const polarityPos = buildPolarityReadingSections(positiveId, posScale);
+  const polarityNeg = buildPolarityReadingSections(negativeId, negScale);
+  const sidePos = buildTraitScalePolaritySideLinesFromReport(posScale, report);
+  const sideNeg = buildTraitScalePolaritySideLinesFromReport(negScale, report);
+  const innerCounselPos = innerMindCounselLineForScaleReport(report, positiveId);
+  const innerCounselNeg = innerMindCounselLineForScaleReport(report, negativeId);
+  const polarityOverviewPos = describePolarityCounselForScaleOverview(positiveId, posScale, rawScoreToPlus243Tier(posScale.raw).stage);
+  const polarityOverviewNeg = describePolarityCounselForScaleOverview(negativeId, negScale, rawScoreToPlus243Tier(negScale.raw).stage);
 
-  const strengths =
-    gap >= 0
-      ? [`${posName} 쪽 에너지가 ${negName}보다 높아 ${axis === 'u' ? '돌봄·신뢰' : '자유·자기수용'} 쪽이 상대적으로 살아 있습니다.`]
-      : [`${negName} 에너지가 높을 때 위험 신호를 일찍 알아차릴 수 있습니다.`];
+  const counselLines = [
+    `${axisName} 축 ${formula} 차이 ${gapSigned}(${bandLabel}) — ${poleGap >= 0 ? `${positiveId} 긍정 극이 앞섭니다` : `${negativeId} 부정 극이 앞섭니다`}.`,
+    polarityOverviewPos ? `부정성(${positiveId}): ${polarityOverviewPos}` : '',
+    polarityOverviewNeg ? `부정성(${negativeId}): ${polarityOverviewNeg}` : '',
+    innerCounselPos ? `속마음: ${innerCounselPos}` : '',
+    innerCounselNeg ? `속마음: ${innerCounselNeg}` : '',
+    ...polarityPos.counselLines.slice(0, 1),
+    ...polarityNeg.counselLines.slice(0, 1),
+  ].filter(Boolean);
 
-  const weaknesses =
-    gap >= LIFE_POSITION_AXIS_GAP_FAVORABLE_MIN
-      ? []
-      : gap >= 0
-        ? [`${negName} 에너지가 ${posName}에 가까워 완전한 ${axis === 'u' ? '타인긍정' : '자기긍정'}까지는 더 다듬을 여지가 있습니다.`]
-        : [`${negName} 우세로 ${axis === 'u' ? '비판·경계' : '순응·자기비하'} 패턴이 강해지기 쉽습니다.`];
+  const poleLead =
+    poleGap > 0
+      ? `${positiveId} ${posScale.raw}점이 ${negativeId} ${negScale.raw}점보다 커 긍정 극이 우세합니다.`
+      : poleGap < 0
+        ? `${negativeId} ${negScale.raw}점이 ${positiveId} ${posScale.raw}점보다 커 부정 극이 우세합니다.`
+        : `${positiveId}와 ${negativeId} 점수가 같아 축 균형에 가깝습니다.`;
 
-  const watchSignals =
-    band === 'favorable'
-      ? [`${axisName} 축 균형이 양호합니다. 급격한 스트레스만 주의하면 됩니다.`]
-      : [
-          `${axisName} 축 차이 ${gapLabel} — ${band === 'risk' ? '상담 우선순위를 높입니다' : '일상에서 반복 장면을 짚어 봅니다'}.`,
-        ];
-
-  const counselPoints =
-    axis === 'u'
-      ? gap >= 5
-        ? ['타인 축 방향을 유지하며 NP·CP 균형을 주기적으로 확인합니다.']
-        : gap >= 0
-          ? ['NP에 조금 더 마음을 쓰고 CP 과한 비판·통제에는 무관심을 두는 연습을 합니다.']
-          : ['NP를 키우고 CP를 낮추는 대화·행동 목표를 한 가지 정합니다.']
-      : gap >= 5
-        ? ['자기 축 방향을 유지하며 FC·AC 균형을 주기적으로 확인합니다.']
-        : gap >= 0
-          ? ['FC를 조금 더 키우고 AC 과한 순응·자기억압을 낮추는 연습을 합니다.']
-          : ['FC를 키우고 AC를 낮추며, 순응 뒤 쌓인 불만을 짧게 말하는 연습을 합니다.'];
-
-  return { summary, strengths, weaknesses, watchSignals, counselPoints };
+  return {
+    id,
+    chartLabel: id === 'u' ? 'U' : 'I',
+    title: id === 'u' ? '타인(U) 축' : '자기(I) 축',
+    subtitle: formula,
+    positiveShort: positiveId,
+    negativeShort: negativeId,
+    positiveScore: posScale.raw,
+    negativeScore: negScale.raw,
+    poleGap,
+    gapPct,
+    band,
+    bandLabel,
+    summaryLine: `이번 검사 ${axisName}(${formula})은 ${gapSigned}로 ${bandLabel}입니다. ${poleLead}`,
+    positiveBody: stripPolarityTraitLead(traitsPos.positive),
+    negativeBody: stripPolarityTraitLead(traitsNeg.negative),
+    positiveObservation: sidePos.positiveLine,
+    negativeObservation: sideNeg.negativeLine,
+    counselLines,
+  };
 }
 
-export function lifePositionBandTone(band: LifePositionAxisBand): string {
-  if (band === 'favorable') return 'text-emerald-300/95';
-  if (band === 'mild') return 'text-sky-300/95';
-  if (band === 'caution') return 'text-amber-300/95';
-  return 'text-rose-300/95';
-}
-
-export function buildLifePositionOverviewSummary(rows: LifePositionAnalysisRow[]): string {
-  const overall = rows.find((r) => r.id === 'overall');
-  const alertAxes = rows.filter((r) => r.id !== 'overall' && r.band !== 'favorable');
-  if (!overall) return '';
-  if (alertAxes.length === 0) {
-    return `인생태도 「${overall.title}」 — 타인·자기 축 모두 권장 방향에 가깝습니다. 유지·강화 대화가 적합합니다.`;
+export function buildLifePositionOverviewSummary(rows: LifePositionAnalysisRow[], kind: LifePositionKind): string {
+  const axes = rows.filter((r) => r.id !== 'overall');
+  const alert = axes.filter((a) => a.band === 'notice' || a.band === 'urgent');
+  if (alert.length === 0) {
+    return `인생태도 「${kind}」 — 타인·자기 축 차이%가 대부분 ${axes[0]?.bandLabel ?? '동일수준'}에 가깝습니다.`;
   }
-  const worst = [...alertAxes].sort((a, b) => Math.abs(b.axisGap) - Math.abs(a.axisGap))[0]!;
-  return `인생태도 「${overall.title}」 · 조정 권장 ${alertAxes.length}축 · 우선 ${worst.ordinalLabel} ${worst.bandLabel}`;
+  const peak = [...alert].sort((a, b) => b.gapPct - a.gapPct)[0]!;
+  return `인생태도 「${kind}」 · 조정 권장 ${alert.length}축 · 우선 ${peak.title} ${formatLifePositionGapSigned(peak.poleGap, peak.gapPct)}(${peak.bandLabel})`;
 }
 
 export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePositionAnalysisRow[] {
-  const np = report.egogram.find((s) => s.id === 'NP')!.raw;
-  const cp = report.egogram.find((s) => s.id === 'CP')!.raw;
-  const fc = report.egogram.find((s) => s.id === 'FC')!.raw;
-  const ac = report.egogram.find((s) => s.id === 'AC')!.raw;
-  const { uGap, iGap } = egogramLifeAxes(np, cp, fc, ac);
-  const { kind, summary: kindSummary } = report.lifePosition;
-  const profile = KIND_PROFILE[kind] ?? KIND_PROFILE.자타평평형;
+  const kind = report.lifePosition.kind;
+  const profile = KIND_COUNSEL[kind] ?? KIND_COUNSEL.자타평평형;
+  const uRow = buildAxisRow('u', 'NP', 'CP', report);
+  const iRow = buildAxisRow('i', 'FC', 'AC', report);
+  const peakPct = Math.max(uRow.gapPct, iRow.gapPct);
+  const { band, bandLabel } = classifyInnerMindBand(peakPct);
   const direction = lifeDirectionPhrase(kind);
-
-  const uBand = classifyAxisBand(uGap);
-  const iBand = classifyAxisBand(iGap);
 
   const overall: LifePositionAnalysisRow = {
     id: 'overall',
-    ordinalLabel: '종합',
+    chartLabel: 'Σ',
     title: kind,
-    subtitle: report.lifePosition.summary,
-    positiveShort: '타인+자기 긍정',
+    subtitle: `인생태도 · ${direction}`,
+    positiveShort: '—',
     negativeShort: '—',
     positiveScore: 0,
     negativeScore: 0,
-    axisGap: uGap + iGap,
-    band: profile.band,
+    poleGap: report.lifePosition.uAxis + report.lifePosition.iAxis,
+    gapPct: peakPct,
+    band,
     bandLabel: kind,
-    summary:
-      kind === '자타긍정'
-        ? `인생태도 「${kind}」(${direction}). ${kindSummary}`
-        : `인생태도 「${kind}」(${direction}) 쪽입니다. ${kindSummary}`,
-    strengths: profile.strengths,
-    weaknesses: profile.weaknesses,
-    watchSignals: profile.weaknesses.length
-      ? [`「${kind}」에서는 ${profile.weaknesses[0]}`]
-      : ['현재 인생태도 방향이 안정적입니다.'],
-    counselPoints: profile.counsel,
-  };
-
-  const uCopy = axisRowCopy('u', uGap, np, cp, uBand.band);
-  const uRow: LifePositionAnalysisRow = {
-    id: 'u',
-    ordinalLabel: '타인(U)',
-    title: '타인(U) 축',
-    subtitle: 'NP − CP (양육 − 비판)',
-    positiveShort: 'NP',
-    negativeShort: 'CP',
-    positiveScore: np,
-    negativeScore: cp,
-    axisGap: uGap,
-    band: uBand.band,
-    bandLabel: uBand.bandLabel,
-    ...uCopy,
-  };
-
-  const iCopy = axisRowCopy('i', iGap, fc, ac, iBand.band);
-  const iRow: LifePositionAnalysisRow = {
-    id: 'i',
-    ordinalLabel: '자기(I)',
-    title: '자기(I) 축',
-    subtitle: 'FC − AC (자유 − 순응)',
-    positiveShort: 'FC',
-    negativeShort: 'AC',
-    positiveScore: fc,
-    negativeScore: ac,
-    axisGap: iGap,
-    band: iBand.band,
-    bandLabel: iBand.bandLabel,
-    ...iCopy,
+    summaryLine: `${report.lifePosition.summary} (타인 축 ${report.lifePosition.uAxis >= 0 ? '+' : ''}${report.lifePosition.uAxis} · 자기 축 ${report.lifePosition.iAxis >= 0 ? '+' : ''}${report.lifePosition.iAxis})`,
+    positiveBody: profile.strengths,
+    negativeBody: profile.caution,
+    positiveObservation: uRow.poleGap >= 0 && iRow.poleGap >= 0 ? '이고 축 양쪽 모두 긍정 방향 성분이 우세하거나 균형에 가깝습니다.' : undefined,
+    negativeObservation:
+      uRow.poleGap < 0 || iRow.poleGap < 0
+        ? '타인 또는 자기 축에서 부정 극(CP·AC) 쪽 기울기가 있어 인생태도 조정이 필요할 수 있습니다.'
+        : undefined,
+    counselLines: [
+      `종합 판정 ${kind} — ${profile.strengths}`,
+      ...profile.counsel,
+      `타인 축: ${uRow.summaryLine}`,
+      `자기 축: ${iRow.summaryLine}`,
+    ],
   };
 
   return [overall, uRow, iRow];
+}
+
+export function orderLifePositionChartRows(rows: LifePositionAnalysisRow[]): LifePositionAnalysisRow[] {
+  const order: LifePositionAxisId[] = ['u', 'i'];
+  return order.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as LifePositionAnalysisRow[];
+}
+
+export function orderLifePositionAnalysisRows(rows: LifePositionAnalysisRow[]): LifePositionAnalysisRow[] {
+  const overall = rows.find((r) => r.id === 'overall');
+  const axes = rows.filter((r) => r.id !== 'overall').sort((a, b) => b.gapPct - a.gapPct);
+  return overall ? [overall, ...axes] : axes;
+}
+
+export function lifePositionRowBandTone(band: InnerMindGapBand): string {
+  if (band === 'aligned') return 'text-emerald-300/95';
+  if (band === 'mild') return 'text-sky-300/95';
+  if (band === 'notice') return 'text-amber-300/95';
+  return 'text-rose-300/95';
 }

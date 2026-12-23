@@ -1,12 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
-  EgoOkLifePositionAxisGapChart,
-  EgoOkLifePositionQuadrantCard,
-  type OkLifeBarRowExt,
-} from '@/components/tests/egoOk/EgoOkLifePositionOverviewChart';
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import EgoOkLifePositionOverviewChart from '@/components/tests/egoOk/EgoOkLifePositionOverviewChart';
+import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EgoOkScaleOrdinalBadge,
   SCALE_COPY_TEXT,
@@ -14,36 +18,41 @@ import {
   ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import {
+  egoOkLifePositionAnalysisRowId,
+  scrollReportPanelElementToVisibleTop,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportInsightSectionLabel,
-  EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
-import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  INNER_MIND_GAP_PCT_NOTICE_MIN,
+  INNER_MIND_GAP_PCT_RULES,
+  INNER_MIND_GAP_SIGN_CLASS,
+  innerMindBandTone,
+  type InnerMindGapBand,
+} from '@/lib/egoOkInnerMind';
 import {
   buildLifePositionAnalysisRows,
   buildLifePositionOverviewSummary,
-  LIFE_POSITION_AXIS_GAP_RULES,
-  lifePositionBandTone,
+  lifePositionRowBandTone,
+  orderLifePositionAnalysisRows,
+  orderLifePositionChartRows,
   type LifePositionAnalysisRow,
   type LifePositionAxisId,
 } from '@/lib/egoOkLifePositionAnalysis';
-import { OK_BAR_DISPLAY_ORDER, OK_BAR_POLE_LABEL } from '@/lib/egoOkOkLifePosition';
-import type { EgoOkReport, OkScaleId } from '@/lib/egoOkScoring';
+import type { EgoOkReport } from '@/lib/egoOkScoring';
 
-const HERO_CARD_TITLE: Record<string, string> = {
+const CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
 
-const LIFE_ANALYSIS_LIST_HINT =
-  '종합 인생태도와 타인·자기 축을 순서대로 봅니다. 축 차이가 부정 쪽이면 상담 우선순위를 높입니다.';
+const ANALYSIS_LIST_HINT =
+  '축 차이%가 큰 항목이 위에 오며, ① 종합 판정 다음 타인·자기 축을 순서대로 봅니다.';
 
 const METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
-
-function lifePositionMetricStripShell(): string {
-  return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
-}
 
 function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
   return (
@@ -84,7 +93,7 @@ function LifePositionInterpretationCriteriaTitle({ compact }: { compact?: boolea
       <span
         className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-sky-200/90 ring-1 ring-white/10 ${badge}`}
       >
-        축 차이
+        차이 %
       </span>
     </span>
   );
@@ -101,22 +110,71 @@ function criteriaCellShell(compact: boolean | undefined, children: ReactNode) {
   );
 }
 
+function LifePositionSignCriteriaCell({
+  sign,
+  compact,
+}: {
+  sign: '+' | '−';
+  compact?: boolean;
+}) {
+  const isPlus = sign === '+';
+  const signTone = isPlus ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
+  const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
+  const label = isPlus ? '긍정(NP·FC) 극이 더 큼' : '부정(CP·AC) 극이 더 큼';
+
+  return criteriaCellShell(
+    compact,
+    <p className="flex flex-wrap items-baseline gap-x-1.5 leading-snug [word-break:keep-all]">
+      <span
+        className={`inline-flex w-[1.15em] shrink-0 items-center justify-center font-mono font-normal tabular-nums leading-none ${signSize} ${signTone}`}
+        aria-hidden
+      >
+        {sign}
+      </span>
+      <span className={`font-normal text-slate-100 ${parenSize}`}>
+        <span className="font-normal text-slate-500">(</span>
+        {label}
+        <span className="font-normal text-slate-500">)</span>
+      </span>
+    </p>,
+  );
+}
+
+function lifeCriteriaPctTone(band: InnerMindGapBand): string {
+  return innerMindBandTone(band).split(' ')[0] ?? 'text-slate-200';
+}
+
 function LifePositionGapCriteriaCell({
   rule,
   compact,
 }: {
-  rule: (typeof LIFE_POSITION_AXIS_GAP_RULES)[number];
+  rule: (typeof INNER_MIND_GAP_PCT_RULES)[number];
   compact?: boolean;
 }) {
   const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
-  const rangeSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const tone = lifePositionBandTone(rule.band).split(' ')[0] ?? 'text-slate-200';
+  const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  const tone = lifeCriteriaPctTone(rule.band);
+  const range = rule.rangeLabel;
+  const suffixMatch = range.match(/^(.+?)\s+(이상)$/);
+
   return criteriaCellShell(
     compact,
     <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
-      <span className={`font-mono font-normal tabular-nums tracking-tight ${rangeSize} ${tone}`}>
-        {rule.rangeLabel}
-      </span>
+      {suffixMatch ? (
+        <>
+          <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${tone}`}>
+            {suffixMatch[1]}
+          </span>
+          <span
+            className={`ml-0.5 font-normal text-slate-300 ${compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm'}`}
+          >
+            {suffixMatch[2]}
+          </span>
+        </>
+      ) : (
+        <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${tone}`}>{range}</span>
+      )}
       <span className={`font-normal text-slate-100 ${parenSize}`}>
         <span className="font-normal text-slate-500">(</span>
         {rule.label}
@@ -127,18 +185,23 @@ function LifePositionGapCriteriaCell({
 }
 
 function LifePositionInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
-  const rules = [...LIFE_POSITION_AXIS_GAP_RULES];
-  const rows: (typeof LIFE_POSITION_AXIS_GAP_RULES)[number][][] = [];
-  for (let i = 0; i < rules.length; i += 2) {
-    rows.push(rules.slice(i, i + 2));
+  const gapRules = [...INNER_MIND_GAP_PCT_RULES];
+  const gapRows: (typeof INNER_MIND_GAP_PCT_RULES)[number][][] = [];
+  for (let i = 0; i < gapRules.length; i += 2) {
+    gapRows.push(gapRules.slice(i, i + 2));
   }
   const rowGap = compact ? 'gap-1.5' : 'gap-2';
   const stackGap = compact ? 'space-y-1.5' : 'space-y-2';
+
   return (
     <div
       className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
     >
-      {rows.map((pair, rowIndex) => (
+      <div className={`grid grid-cols-2 ${rowGap}`}>
+        <LifePositionSignCriteriaCell sign="+" compact={compact} />
+        <LifePositionSignCriteriaCell sign="−" compact={compact} />
+      </div>
+      {gapRows.map((pair, rowIndex) => (
         <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
           {pair.map((rule) => (
             <LifePositionGapCriteriaCell key={rule.band} rule={rule} compact={compact} />
@@ -146,13 +209,13 @@ function LifePositionInterpretationCriteriaGrid({ compact }: { compact?: boolean
         </div>
       ))}
       <p className={`${compact ? 'text-[10px]' : 'text-[11px]'} leading-snug text-slate-500`}>
-        이고그램 기준 · 타인(NP−CP) · 자기(FC−AC) 점수 차이
+        이고그램 · 타인 NP−CP · 자기 FC−AC (속마음과 동일 차이% 산식)
       </p>
     </div>
   );
 }
 
-function LifePositionHeroCard({
+function LifePositionInsightCard({
   title,
   titleNode,
   children,
@@ -174,31 +237,121 @@ function LifePositionHeroCard({
     <ScaleGraphSideCard
       compact={compact}
       title={title ?? ''}
-      titleClassName={HERO_CARD_TITLE[title ?? ''] ?? 'text-slate-300'}
+      titleClassName={CARD_TITLE[title ?? ''] ?? 'text-slate-300'}
     >
       {children}
     </ScaleGraphSideCard>
   );
 }
 
-function formatAxisGapSigned(gap: number): string {
-  if (gap === 0) return '±0';
-  return `${gap > 0 ? '+' : ''}${gap}`;
+function LifePositionPoleTraitList({
+  traitLine,
+  observationLine,
+  compact = false,
+}: {
+  traitLine: string;
+  observationLine?: string;
+  compact?: boolean;
+}) {
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  const observation = observationLine?.trim();
+  return (
+    <ul className={`mt-1.5 list-none space-y-1.5 ${bodyLead}`}>
+      <li className="flex gap-1.5 text-slate-200">
+        <span className="shrink-0 font-medium text-slate-400" aria-hidden>
+          -
+        </span>
+        <span className="min-w-0">
+          <span className="font-medium text-slate-300">특징 : </span>
+          <Plus243KeyText text={traitLine} />
+        </span>
+      </li>
+      {observation ? (
+        <li className="flex gap-1.5 text-slate-200">
+          <span className="shrink-0 font-medium text-slate-400" aria-hidden>
+            -
+          </span>
+          <span className="min-w-0">
+            <Plus243KeyText text={observation} />
+          </span>
+        </li>
+      ) : null}
+    </ul>
+  );
 }
 
-function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRow; compact?: boolean }) {
-  const bandTextTone = lifePositionBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
+function LifePositionCounselLine({ text, compact }: { text: string; compact?: boolean }) {
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  return (
+    <div className={`flex gap-1.5 text-slate-200 ${bodyLead}`}>
+      <span className="shrink-0 font-medium text-slate-400" aria-hidden>
+        -
+      </span>
+      <span className="min-w-0">
+        <Plus243KeyText text={text} />
+      </span>
+    </div>
+  );
+}
+
+function LifePositionReadingSubsections({ row, compact }: { row: LifePositionAnalysisRow; compact?: boolean }) {
+  const gap = compact ? 'space-y-2.5' : 'space-y-3';
+  return (
+    <div className={gap}>
+      <div>
+        <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
+        <LifePositionPoleTraitList
+          traitLine={row.positiveBody}
+          observationLine={row.positiveObservation}
+          compact={compact}
+        />
+      </div>
+      <div className="border-t border-white/10 pt-2.5">
+        <EgoOkReportInsightSectionLabel tone="caution">부정</EgoOkReportInsightSectionLabel>
+        <LifePositionPoleTraitList
+          traitLine={row.negativeBody}
+          observationLine={row.negativeObservation}
+          compact={compact}
+        />
+      </div>
+      <div className="border-t border-white/10 pt-2.5">
+        <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
+        <div className={`mt-1.5 ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
+          {row.counselLines.map((line, index) => (
+            <LifePositionCounselLine key={`${line.slice(0, 20)}-${index}`} text={line} compact={compact} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function lifePositionMetricStripShell(): string {
+  return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
+}
+
+function LifePositionAnalysisMetricStrip({ row, compact }: { row: LifePositionAnalysisRow; compact?: boolean }) {
   const body = compact ? 'text-xs leading-snug' : 'text-sm leading-snug';
+  const bandTone = lifePositionRowBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
 
   if (row.id === 'overall') {
-    const lp = row;
     return (
       <div className={`${lifePositionMetricStripShell()} ${body}`}>
-        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-          <span className="text-slate-400">판정</span>
-          <span className={`ml-1 font-semibold ${bandTextTone}`}>{lp.title}</span>
+        <span className="text-slate-400">종합</span>
+        <span className={`ml-1 font-semibold ${bandTone}`}>{row.title}</span>
+        <span className={METRIC_SEP} aria-hidden>
+          ·
         </span>
-        <span className="ml-auto text-xs font-medium text-slate-400 sm:text-[13px]">{lp.bandLabel}</span>
+        <InnerMindGapPctLabel
+          okMinusEgo={row.poleGap}
+          gapPct={row.gapPct}
+          tone="onDark"
+          attachSignToValue
+          valueClassName={`ml-1 font-semibold tabular-nums ${
+            row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN ? 'text-rose-300' : 'text-emerald-300'
+          }`}
+        />
+        <span className="ml-auto text-xs font-medium sm:text-[13px]">{row.bandLabel}</span>
       </div>
     );
   }
@@ -219,18 +372,17 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
       <span className={METRIC_SEP} aria-hidden>
         ·
       </span>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-300">차이</span>
-        <span
-          className={`ml-1 font-semibold tabular-nums ${
-            row.band === 'caution' || row.band === 'risk' ? 'text-rose-300' : 'text-emerald-300'
-          }`}
-        >
-          {formatAxisGapSigned(row.axisGap)}
-        </span>
-      </span>
+      <InnerMindGapPctLabel
+        okMinusEgo={row.poleGap}
+        gapPct={row.gapPct}
+        tone="onDark"
+        attachSignToValue
+        valueClassName={`font-semibold tabular-nums ${
+          row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN ? 'text-rose-300' : 'text-emerald-300'
+        }`}
+      />
       <span className="ml-auto text-xs font-medium sm:text-[13px]">
-        <span className={bandTextTone}>{row.bandLabel}</span>
+        <span className={bandTone}>{row.bandLabel}</span>
       </span>
     </div>
   );
@@ -251,10 +403,9 @@ function LifePositionAnalysisRowView({
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
-  const hasWeakness = row.weaknesses.length > 0;
 
   return (
-    <li className={`first:border-t-0 ${rowPad}`}>
+    <li id={egoOkLifePositionAnalysisRowId(row.id)} className={`first:border-t-0 ${rowPad}`}>
       <div className={`min-w-0 ${bodyLead}`}>
         <button
           type="button"
@@ -281,36 +432,16 @@ function LifePositionAnalysisRowView({
             </div>
           </div>
           <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
-            <LifePositionMetricStrip row={row} compact={compact} />
+            <LifePositionAnalysisMetricStrip row={row} compact={compact} />
           </div>
         </button>
-
         {detailOpen ? (
           <div
             className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
-              compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
+              compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
             }`}
           >
-            <div>
-              <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
-              <p className={`mt-1.5 ${bodyLead}`}>
-                <Plus243KeyText text={row.summary} />
-              </p>
-            </div>
-            <div className="border-t border-white/10 pt-2.5">
-              <EgoOkReportInsightSectionLabel tone="strengths">장점</EgoOkReportInsightSectionLabel>
-              <EgoOkReportReadableLines lines={row.strengths} compact={compact} />
-            </div>
-            {hasWeakness ? (
-              <div className="border-t border-white/10 pt-2.5">
-                <EgoOkReportInsightSectionLabel tone="caution">단점 · 주의</EgoOkReportInsightSectionLabel>
-                <EgoOkReportReadableLines lines={row.weaknesses} compact={compact} />
-              </div>
-            ) : null}
-            <div className="border-t border-white/10 pt-2.5">
-              <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
-              <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} />
-            </div>
+            <LifePositionReadingSubsections row={row} compact={compact} />
           </div>
         ) : null}
       </div>
@@ -318,32 +449,17 @@ function LifePositionAnalysisRowView({
   );
 }
 
-function buildOkBarRows(report: EgoOkReport, fills: Record<OkScaleId, string>): OkLifeBarRowExt[] {
-  const okById = Object.fromEntries(report.okgram.map((s) => [s.id, s]));
-  return OK_BAR_DISPLAY_ORDER.map((id) => {
-    const s = okById[id];
-    return {
-      name: id,
-      score: s?.raw ?? 0,
-      label: OK_BAR_POLE_LABEL[id],
-      fill: fills[id],
-      poleTag: OK_BAR_POLE_LABEL[id],
-    };
-  });
-}
-
 export default function EgoOkLifePositionPanel({
   report,
-  okBarFills,
   compactTab = false,
 }: {
   report: EgoOkReport;
-  okBarFills: Record<OkScaleId, string>;
   compactTab?: boolean;
 }) {
-  const analysisRows = useMemo(() => buildLifePositionAnalysisRows(report), [report]);
-  const overview = buildLifePositionOverviewSummary(analysisRows);
-  const okBarRows = useMemo(() => buildOkBarRows(report, okBarFills), [report, okBarFills]);
+  const rows = useMemo(() => buildLifePositionAnalysisRows(report), [report]);
+  const chartRows = useMemo(() => orderLifePositionChartRows(rows), [rows]);
+  const analysisRows = useMemo(() => orderLifePositionAnalysisRows(rows), [rows]);
+  const overview = buildLifePositionOverviewSummary(rows, report.lifePosition.kind);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openRowId, setOpenRowId] = useState<LifePositionAxisId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
@@ -374,28 +490,25 @@ export default function EgoOkLifePositionPanel({
         <div
           className={
             compactTab
-              ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-start lg:gap-3'
-              : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4'
+              ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+              : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
           }
         >
-          <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0">
-            <EgoOkLifePositionAxisGapChart axisRows={analysisRows} />
+          <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0 lg:shrink-0">
+            <EgoOkLifePositionOverviewChart rows={chartRows} />
           </div>
           <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
-            <LifePositionHeroCard compact={compactTab} title="한눈 요약">
+            <LifePositionInsightCard compact={compactTab} title="한눈 요약">
               <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                {overview}
+                <Plus243KeyText text={overview} />
               </p>
-            </LifePositionHeroCard>
-            <LifePositionHeroCard
+            </LifePositionInsightCard>
+            <LifePositionInsightCard
               compact={compactTab}
               titleNode={<LifePositionInterpretationCriteriaTitle compact={compactTab} />}
             >
               <LifePositionInterpretationCriteriaGrid compact={compactTab} />
-            </LifePositionHeroCard>
-            <LifePositionHeroCard compact={compactTab} title="오케이그램 참고">
-              <EgoOkLifePositionQuadrantCard report={report} okBarRows={okBarRows} />
-            </LifePositionHeroCard>
+            </LifePositionInsightCard>
           </div>
         </div>
       </ReportInsightBlock>
@@ -411,7 +524,7 @@ export default function EgoOkLifePositionPanel({
               <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
                 인생태도 분석
               </p>
-              <EgoOkAnalysisSectionSubtitle compact={compactTab}>{LIFE_ANALYSIS_LIST_HINT}</EgoOkAnalysisSectionSubtitle>
+              <EgoOkAnalysisSectionSubtitle compact={compactTab}>{ANALYSIS_LIST_HINT}</EgoOkAnalysisSectionSubtitle>
             </div>
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
               {analysisRows.map((row, index) => (

@@ -33,6 +33,12 @@ export function egoOkInnerMindAnalysisRowId(egoId: EgoScaleId): string {
   return `ego-ok-inner-row-${egoId}`;
 }
 
+export type LifePositionAnalysisRowId = 'overall' | 'u' | 'i';
+
+export function egoOkLifePositionAnalysisRowId(axisId: LifePositionAnalysisRowId): string {
+  return `ego-ok-life-row-${axisId}`;
+}
+
 export function scrollReportPanelElementToVisibleTop(element: HTMLElement | null) {
   if (!element) return;
   requestAnimationFrame(() => {

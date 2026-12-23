@@ -1562,7 +1562,7 @@ export default function EgoOkCounselorReport({
         description: '이고그램 인생태도 · 타인·자기 축 · 상담 포인트',
         panel: (
           <SectionCard compact pageTitle="인생태도">
-            <EgoOkLifePositionPanel report={report} okBarFills={okBarFills} compactTab />
+            <EgoOkLifePositionPanel report={report} compactTab />
           </SectionCard>
         ),
       },
@@ -1603,7 +1603,6 @@ export default function EgoOkCounselorReport({
     offRangeNotes,
     peakEgograms,
     okBarData,
-    okBarFills,
     okLifeOverview.bullets,
     okLifeOverview.heading,
     onTestGenderChange,
