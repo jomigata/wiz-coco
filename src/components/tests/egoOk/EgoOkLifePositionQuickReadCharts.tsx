@@ -1,8 +1,7 @@
 'use client';
 
 import {
-  lifePositionAxisIntensityFillRatio,
-  lifePositionBarSegmentFill,
+  lifePositionBarSegmentFillFromGapPct,
   type LifePositionAxisBand,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
@@ -98,7 +97,6 @@ function IntensitySignalRow({
 }) {
   const positive = axis.axisGap >= 0;
   const valueTone = positive ? 'text-orange-600' : 'text-sky-700';
-  const fillRatio = lifePositionAxisIntensityFillRatio(axis.axisGapPct);
   const bandOnLight =
     axis.band === 'aligned'
       ? 'text-emerald-700'
@@ -118,7 +116,7 @@ function IntensitySignalRow({
       </p>
       <div className="mt-1.5 flex gap-0.5">
         {([1, 2, 3, 4] as const).map((step) => {
-          const segFill = lifePositionBarSegmentFill(step, fillRatio);
+          const segFill = lifePositionBarSegmentFillFromGapPct(step, axis.axisGapPct);
           return (
             <div
               key={step}

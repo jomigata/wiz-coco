@@ -80,8 +80,14 @@ export function lifePositionRadialRadius(tier: 1 | 2 | 3 | 4, maxR = 48): number
   return (maxR * tier) / 4;
 }
 
+/** 4번째 등분(urgent) 2차 세분화 상한 — 표시 차이 % 최대 100 */
+const LIFE_POSITION_INTENSITY_TIER4_MAX_PCT = 100;
+
 /** 해석 구간 tier별 차이 % 범위 (2차 세분화용) */
-function lifePositionTierGapPctBand(tier: 1 | 2 | 3 | 4): { minPct: number; maxPct: number } {
+export function lifePositionTierGapPctBand(tier: 1 | 2 | 3 | 4): {
+  minPct: number;
+  maxPct: number;
+} {
   if (tier === 1) return { minPct: 0, maxPct: INNER_MIND_GAP_PCT_ALIGNED_MAX };
   if (tier === 2) {
     return { minPct: INNER_MIND_GAP_PCT_MILD_MIN, maxPct: INNER_MIND_GAP_PCT_MILD_MAX };
@@ -89,7 +95,7 @@ function lifePositionTierGapPctBand(tier: 1 | 2 | 3 | 4): { minPct: number; maxP
   if (tier === 3) {
     return { minPct: INNER_MIND_GAP_PCT_NOTICE_MIN, maxPct: INNER_MIND_GAP_PCT_NOTICE_MAX };
   }
-  return { minPct: INNER_MIND_GAP_PCT_URGENT_MIN, maxPct: 40 };
+  return { minPct: INNER_MIND_GAP_PCT_URGENT_MIN, maxPct: LIFE_POSITION_INTENSITY_TIER4_MAX_PCT };
 }
 
 /**
@@ -119,7 +125,25 @@ export function lifePositionAxisIntensityFillRatio(gapPct: number): number {
   return lifePositionRadialFillOuterRadius(gapPct, 0, 1);
 }
 
-/** 4등분 막대 각 칸 채움 비율(0~1) */
+/**
+ * 막대 4등분 칸별 채움 비율(0~1).
+ * 1) 해석 tier로 해당 칸 2) 칸 안에서 차이 % 선형 보간 3) 아래 칸은 100% 4) 0% → 1%로 보간
+ */
+export function lifePositionBarSegmentFillFromGapPct(
+  segment: 1 | 2 | 3 | 4,
+  gapPct: number,
+): number {
+  const tier = lifePositionRadialFillTier(gapPct);
+  if (segment < tier) return 1;
+  if (segment > tier) return 0;
+  const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
+  const fillPct = gapPct === 0 ? 1 : gapPct;
+  const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
+  const denom = maxPct - minPct;
+  return denom <= 0 ? 1 : (clamped - minPct) / denom;
+}
+
+/** 전체 막대 0~1 채움 (칸 분할용) */
 export function lifePositionBarSegmentFill(segment: 1 | 2 | 3 | 4, fillRatio: number): number {
   const start = (segment - 1) / 4;
   const end = segment / 4;
