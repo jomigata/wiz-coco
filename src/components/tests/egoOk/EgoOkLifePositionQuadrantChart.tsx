@@ -1,9 +1,8 @@
 'use client';
 
 import {
+  lifePositionAxisBandRadialSpan,
   lifePositionQuadrantPlot,
-  lifePositionRadialFillTier,
-  lifePositionRadialRadius,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 
@@ -52,12 +51,20 @@ function polarXY(r: number, deg: number) {
   return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
 }
 
-function sectorPath(r: number, startDeg: number, endDeg: number) {
-  if (r <= 0) return '';
-  const s = polarXY(r, startDeg);
-  const e = polarXY(r, endDeg);
+function annulusSectorPath(rInner: number, rOuter: number, startDeg: number, endDeg: number) {
+  if (rOuter <= 0 || rOuter <= rInner) return '';
+  if (rInner <= 0.01) {
+    const s = polarXY(rOuter, startDeg);
+    const e = polarXY(rOuter, endDeg);
+    const large = endDeg - startDeg > 180 ? 1 : 0;
+    return `M ${CX} ${CY} L ${s.x} ${s.y} A ${rOuter} ${rOuter} 0 ${large} 1 ${e.x} ${e.y} Z`;
+  }
+  const o1 = polarXY(rOuter, startDeg);
+  const o2 = polarXY(rOuter, endDeg);
+  const i1 = polarXY(rInner, endDeg);
+  const i2 = polarXY(rInner, startDeg);
   const large = endDeg - startDeg > 180 ? 1 : 0;
-  return `M ${CX} ${CY} L ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y} Z`;
+  return `M ${o1.x} ${o1.y} A ${rOuter} ${rOuter} 0 ${large} 1 ${o2.x} ${o2.y} L ${i1.x} ${i1.y} A ${rInner} ${rInner} 0 ${large} 0 ${i2.x} ${i2.y} Z`;
 }
 
 function activeQuadrant(uGap: number, iGap: number): QuadKey {
@@ -91,8 +98,9 @@ export default function EgoOkLifePositionQuadrantChart({
   const dotX = 50 + plot.x * 38;
   const dotY = 50 - plot.y * 38;
   const active = activeQuadrant(uGap, iGap);
-  const otherR = lifePositionRadialRadius(lifePositionRadialFillTier(uGapPct));
-  const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct));
+  const otherSpan = lifePositionAxisBandRadialSpan(uGapPct, R_OUTER);
+  const selfSpan = lifePositionAxisBandRadialSpan(iGapPct, R_OUTER);
+  const activeQuad = QUADRANTS.find((q) => q.key === active)!;
 
   return (
     <div className="w-[19rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -109,29 +117,36 @@ export default function EgoOkLifePositionQuadrantChart({
           </defs>
           <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.7" />
           <g clipPath="url(#life-pos-circle-clip)">
-            {QUADRANTS.map((q) => {
-              const isActive = q.key === active;
-              return (
-                <g key={q.key}>
-                  <path
-                    d={sectorPath(R_OUTER, q.base.start, q.base.end)}
-                    fill={isActive ? '#e2e8f0' : '#eef2f7'}
-                    fillOpacity={isActive ? 0.9 : 0.65}
-                  />
-                  <path
-                    d={sectorPath(otherR, q.other.start, q.other.end)}
-                    fill={OTHER_FILL}
-                    fillOpacity={isActive ? 0.72 : 0.38}
-                  />
-                  <path
-                    d={sectorPath(selfR, q.self.start, q.self.end)}
-                    fill={SELF_FILL}
-                    fillOpacity={isActive ? 0.72 : 0.38}
-                  />
-                </g>
-              );
-            })}
+            {QUADRANTS.map((q) => (
+              <path
+                key={q.key}
+                d={sectorPathFull(q.base.start, q.base.end)}
+                fill={q.key === active ? '#e8edf4' : '#f1f5f9'}
+                fillOpacity={q.key === active ? 1 : 0.85}
+              />
+            ))}
+            <path
+              d={annulusSectorPath(
+                otherSpan.inner,
+                otherSpan.outer,
+                activeQuad.other.start,
+                activeQuad.other.end,
+              )}
+              fill={OTHER_FILL}
+              fillOpacity={0.78}
+            />
+            <path
+              d={annulusSectorPath(
+                selfSpan.inner,
+                selfSpan.outer,
+                activeQuad.self.start,
+                activeQuad.self.end,
+              )}
+              fill={SELF_FILL}
+              fillOpacity={0.78}
+            />
           </g>
+          <BandGuideRings />
           <line x1={CX} y1="2" x2={CX} y2="98" stroke="#64748b" strokeWidth="0.55" />
           <line x1="2" y1={CY} x2="98" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
@@ -180,6 +195,13 @@ export default function EgoOkLifePositionQuadrantChart({
   );
 }
 
+function sectorPathFull(startDeg: number, endDeg: number) {
+  const s = polarXY(R_OUTER, startDeg);
+  const e = polarXY(R_OUTER, endDeg);
+  const large = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${CX} ${CY} L ${s.x} ${s.y} A ${R_OUTER} ${R_OUTER} 0 ${large} 1 ${e.x} ${e.y} Z`;
+}
+
 function QuadrantLabel({ label, active }: { label: string; active: boolean }) {
   return (
     <div
@@ -192,9 +214,20 @@ function QuadrantLabel({ label, active }: { label: string; active: boolean }) {
   );
 }
 
+function BandGuideRings() {
+  const radii = [R_OUTER / 4, R_OUTER / 2, (3 * R_OUTER) / 4];
+  return (
+    <g fill="none" stroke="#cbd5e1" strokeWidth="0.35">
+      {radii.map((r) => (
+        <circle key={r} cx={CX} cy={CY} r={r} />
+      ))}
+    </g>
+  );
+}
+
 function AxisScaleTicks() {
   const len = 1.6;
-  const dists = [12, 24, 36, R_OUTER];
+  const dists = [R_OUTER / 4, R_OUTER / 2, (3 * R_OUTER) / 4, R_OUTER];
   const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
   for (const d of dists) {
     lines.push({ x1: CX - len, y1: CY - d, x2: CX + len, y2: CY - d });

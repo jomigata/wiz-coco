@@ -80,6 +80,35 @@ export function lifePositionRadialRadius(tier: 1 | 2 | 3 | 4, maxR = 48): number
   return (maxR * tier) / 4;
 }
 
+/**
+ * 인생태도 좌표 — 축별 차이 %가 해당하는 원형 띠(1/4 구간) 안에서만 반경 채움.
+ * - 0~5%: 1/4 띠, 5등분(5% = 끝)
+ * - 6~10%: 2/4 띠, 5등분(6% = 1/5, 10% = 5/5)
+ * - 11~17%: 3/4 띠, 7등분(11% = 1/7, 13% = 3/7, 17% = 7/7)
+ * - 18%+: 4/4 띠 끝까지
+ */
+export function lifePositionAxisBandRadialSpan(
+  gapPct: number,
+  maxR = 48,
+): { inner: number; outer: number } {
+  const q = maxR / 4;
+  const pct = Math.max(0, gapPct);
+
+  if (pct <= INNER_MIND_GAP_PCT_ALIGNED_MAX) {
+    const f = pct <= 0 ? 0 : pct / INNER_MIND_GAP_PCT_ALIGNED_MAX;
+    return { inner: 0, outer: q * f };
+  }
+  if (pct <= INNER_MIND_GAP_PCT_MILD_MAX) {
+    const f = (pct - INNER_MIND_GAP_PCT_ALIGNED_MAX) / 5;
+    return { inner: q, outer: q + f * q };
+  }
+  if (pct <= INNER_MIND_GAP_PCT_NOTICE_MAX) {
+    const f = (pct - INNER_MIND_GAP_PCT_MILD_MAX) / 7;
+    return { inner: 2 * q, outer: 2 * q + f * q };
+  }
+  return { inner: 3 * q, outer: maxR };
+}
+
 /** @deprecated 점수 차이 구간 — LIFE_POSITION_GAP_PCT_RULES 사용 */
 export const LIFE_POSITION_AXIS_GAP_RULES = LIFE_POSITION_GAP_PCT_RULES;
 export const LIFE_POSITION_AXIS_GAP_FAVORABLE_MIN = INNER_MIND_GAP_PCT_ALIGNED_MAX;
