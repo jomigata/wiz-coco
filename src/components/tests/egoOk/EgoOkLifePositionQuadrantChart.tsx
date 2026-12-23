@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, type SVGProps } from 'react';
 import {
   LifePositionChartTypeIntensityFooter,
   lifePositionActiveQuadrantId,
@@ -22,6 +22,12 @@ const SELF_LABEL_FILL = '#be185d';
 
 /** 원 테두리와 바깥 라벨 사이 최소 간격 */
 const OUTER_LABEL_GAP = 2;
+
+const OUTER_POLE_POSITIVE = '#15803d';
+const OUTER_POLE_NEGATIVE = '#b91c1c';
+
+/** 칠하기 구간 4등분의 중앙 반경 — 강도 tier와 무관 */
+const WEDGE_LABEL_R = R_INNER + R_FILL_SPAN / 2;
 
 const QUADRANTS = [
   {
@@ -111,6 +117,9 @@ export default function EgoOkLifePositionQuadrantChart({
   const clipId = useId().replace(/:/g, '');
   const otherArcId = useId().replace(/:/g, '');
   const selfArcId = useId().replace(/:/g, '');
+  const hubGradId = useId().replace(/:/g, '');
+  const kindGradId = useId().replace(/:/g, '');
+  const hubDepthId = useId().replace(/:/g, '');
   const active = lifePositionActiveQuadrantId(uGap, iGap);
   const otherTier = lifePositionRadialFillTier(uGapPct);
   const selfTier = lifePositionRadialFillTier(iGapPct);
@@ -128,7 +137,7 @@ export default function EgoOkLifePositionQuadrantChart({
       </p>
       <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-3 pt-2 sm:max-w-[28rem]">
         <svg
-          viewBox="-11 -7 122 114"
+          viewBox="-11 -7 122 117"
           className="h-full w-full"
           role="img"
           aria-label={`인생태도 ${kind}`}
@@ -137,6 +146,19 @@ export default function EgoOkLifePositionQuadrantChart({
             <clipPath id={clipId}>
               <circle cx={CX} cy={CY} r={R_OUTER} />
             </clipPath>
+            <radialGradient id={hubGradId} cx="38%" cy="32%" r="68%" fx="32%" fy="28%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="45%" stopColor="#f8fafc" />
+              <stop offset="88%" stopColor="#e2e8f0" />
+              <stop offset="100%" stopColor="#94a3b8" />
+            </radialGradient>
+            <linearGradient id={kindGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#1e293b" />
+              <stop offset="100%" stopColor="#0f172a" />
+            </linearGradient>
+            <filter id={hubDepthId} x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="0.45" stdDeviation="0.35" floodColor="#0f172a" floodOpacity="0.28" />
+            </filter>
           </defs>
           <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
           <g clipPath={`url(#${clipId})`}>
@@ -190,7 +212,6 @@ export default function EgoOkLifePositionQuadrantChart({
               pathId={otherArcId}
               startDeg={activeQuad.other.start}
               endDeg={activeQuad.other.end}
-              tier={otherTier}
               fill={OTHER_LABEL_FILL}
             >
               {otherPoleLabel}
@@ -201,17 +222,68 @@ export default function EgoOkLifePositionQuadrantChart({
               pathId={selfArcId}
               startDeg={activeQuad.self.start}
               endDeg={activeQuad.self.end}
-              tier={selfTier}
               fill={SELF_LABEL_FILL}
             >
               {selfPoleLabel}
             </WedgeArcPoleLabel>
           ) : null}
-          <circle cx={CX} cy={CY} r={R_INNER} fill="#f8fafc" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
-          <text x={CX} y={CY - 2.5} textAnchor="middle" fill="#334155" fontSize="4" fontWeight="700">
+          <circle
+            cx={CX}
+            cy={CY}
+            r={R_INNER}
+            fill={`url(#${hubGradId})`}
+            stroke="#64748b"
+            strokeWidth="0.65"
+          />
+          <circle cx={CX} cy={CY} r={R_INNER - 1.2} fill="none" stroke="#ffffff" strokeWidth="0.35" strokeOpacity="0.85" />
+          <g filter={`url(#${hubDepthId})`}>
+            <text
+              x={CX}
+              y={CY - 2.8}
+              textAnchor="middle"
+              fill="#64748b"
+              fontSize="3.35"
+              fontWeight="600"
+              letterSpacing="0.12em"
+            >
+              유형
+            </text>
+            <text
+              x={CX}
+              y={CY + 4.8}
+              textAnchor="middle"
+              fill={`url(#${kindGradId})`}
+              fontSize="4.35"
+              fontWeight="800"
+            >
+              {kind}
+            </text>
+          </g>
+          <text
+            x={CX}
+            y={CY - 2.8}
+            textAnchor="middle"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="0.22"
+            fontSize="3.35"
+            fontWeight="600"
+            letterSpacing="0.12em"
+            paintOrder="stroke"
+          >
             유형
           </text>
-          <text x={CX} y={CY + 4.5} textAnchor="middle" fill="#0f172a" fontSize="4.2" fontWeight="800">
+          <text
+            x={CX}
+            y={CY + 4.8}
+            textAnchor="middle"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="0.28"
+            fontSize="4.35"
+            fontWeight="800"
+            paintOrder="stroke"
+          >
             {kind}
           </text>
           <CircleEdgePoleLabels />
@@ -258,10 +330,6 @@ function wedgeArcLabelFlip(startDeg: number, endDeg: number, r: number): boolean
   return polarXY(r, mid).y > CY;
 }
 
-function wedgeLabelRadiusForTier(tier: 1 | 2 | 3 | 4): number {
-  return R_INNER + (R_FILL_SPAN * (tier - 0.5)) / 4;
-}
-
 function tierFillOuterRadius(tier: 1 | 2 | 3 | 4): number {
   return R_INNER + (R_FILL_SPAN * tier) / 4;
 }
@@ -270,20 +338,17 @@ function WedgeArcPoleLabel({
   pathId,
   startDeg,
   endDeg,
-  tier,
   fill,
   children,
 }: {
   pathId: string;
   startDeg: number;
   endDeg: number;
-  tier: 1 | 2 | 3 | 4;
   fill: string;
   children: string;
 }) {
-  const labelR = wedgeLabelRadiusForTier(tier);
-  const flip = wedgeArcLabelFlip(startDeg, endDeg, labelR);
-  const d = circleArcPathForLabel(labelR, startDeg, endDeg, flip);
+  const flip = wedgeArcLabelFlip(startDeg, endDeg, WEDGE_LABEL_R);
+  const d = circleArcPathForLabel(WEDGE_LABEL_R, startDeg, endDeg, flip);
   return (
     <g>
       <path id={pathId} d={d} fill="none" />
@@ -303,48 +368,66 @@ function WedgeArcPoleLabel({
   );
 }
 
+function OuterPoleText({
+  children,
+  fill,
+  ...rest
+}: SVGProps<SVGTextElement> & { fill: string }) {
+  return (
+    <text
+      fill={fill}
+      fontWeight="800"
+      paintOrder="stroke"
+      stroke="#ffffff"
+      strokeWidth="0.5"
+      {...rest}
+    >
+      {children}
+    </text>
+  );
+}
+
 function CircleEdgePoleLabels() {
   const fontSize = 3.35;
   const lineDy = fontSize * 1.12;
-  const fill = '#334155';
   const topInnerBaseline = CY - R_OUTER - OUTER_LABEL_GAP;
-  const bottomInnerBaseline = CY + R_OUTER + OUTER_LABEL_GAP;
+  const bottomInnerBaseline = CY + R_OUTER + OUTER_LABEL_GAP + lineDy;
   const leftX = CX - R_OUTER - OUTER_LABEL_GAP;
   const rightX = CX + R_OUTER + OUTER_LABEL_GAP;
   return (
     <>
-      <text fill={fill} fontSize={fontSize} fontWeight="700" textAnchor="middle">
+      <OuterPoleText fill={OUTER_POLE_POSITIVE} fontSize={fontSize} textAnchor="middle">
         <tspan x={CX} y={topInnerBaseline - lineDy}>
           타인
         </tspan>
         <tspan x={CX} y={topInnerBaseline}>
           긍정
         </tspan>
-      </text>
-      <text fill={fill} fontSize={fontSize} fontWeight="700" textAnchor="middle">
+      </OuterPoleText>
+      <OuterPoleText fill={OUTER_POLE_NEGATIVE} fontSize={fontSize} textAnchor="middle">
         <tspan x={CX} y={bottomInnerBaseline}>
           타인
         </tspan>
         <tspan x={CX} y={bottomInnerBaseline + lineDy}>
           부정
         </tspan>
-      </text>
-      <text fill={fill} fontSize={fontSize} fontWeight="700" textAnchor="end">
+      </OuterPoleText>
+      <OuterPoleText fill={OUTER_POLE_NEGATIVE} fontSize={fontSize} textAnchor="end">
         <tspan x={leftX} y={CY - lineDy / 2}>
           자기
         </tspan>
         <tspan x={leftX} y={CY + lineDy / 2}>
           부정
         </tspan>
-      </text>
-      <text fill={fill} fontSize={fontSize} fontWeight="700" textAnchor="start">
+      </OuterPoleText>
+      <OuterPoleText fill={OUTER_POLE_POSITIVE} fontSize={fontSize} textAnchor="start">
         <tspan x={rightX} y={CY - lineDy / 2}>
           자기
         </tspan>
         <tspan x={rightX} y={CY + lineDy / 2}>
           긍정
         </tspan>
-      </text>
+      </OuterPoleText>
     </>
   );
 }
