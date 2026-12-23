@@ -3,10 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import EgoOkLifePositionQuadrantChart from '@/components/tests/egoOk/EgoOkLifePositionQuadrantChart';
-import {
-  EgoOkLifePositionQuadrantCard,
-  type OkLifeBarRowExt,
-} from '@/components/tests/egoOk/EgoOkLifePositionOverviewChart';
 import { INNER_MIND_GAP_SIGN_CLASS } from '@/lib/egoOkInnerMind';
 import {
   EgoOkScaleOrdinalBadge,
@@ -26,13 +22,11 @@ import {
   buildLifePositionAnalysisRows,
   buildLifePositionOverviewSummary,
   LIFE_POSITION_AXIS_GAP_RULES,
-  LIFE_POSITION_SIGN_LEGEND,
   lifePositionBandTone,
   type LifePositionAnalysisRow,
   type LifePositionAxisId,
 } from '@/lib/egoOkLifePositionAnalysis';
-import { OK_BAR_DISPLAY_ORDER, OK_BAR_POLE_LABEL } from '@/lib/egoOkOkLifePosition';
-import type { EgoOkReport, OkScaleId } from '@/lib/egoOkScoring';
+import type { EgoOkReport } from '@/lib/egoOkScoring';
 
 const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -110,12 +104,12 @@ function LifePositionSignCriteriaCell({
   sign: '+' | '−';
   compact?: boolean;
 }) {
-  const entry = LIFE_POSITION_SIGN_LEGEND.find((l) => l.sign === sign);
   const isPlus = sign === '+';
   const signTone = isPlus ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
-  const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const bodySize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
   const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
-  const label = entry?.headline ?? (isPlus ? '긍정 쪽이 더 큼' : '부정 쪽이 더 큼');
+  const title = isPlus ? '긍정' : '부정';
+  const parens = isPlus ? '자기+·타인+' : '자기−·타인−';
 
   return criteriaCellShell(
     compact,
@@ -126,10 +120,11 @@ function LifePositionSignCriteriaCell({
       >
         {sign}
       </span>
-      <span className={`font-normal text-slate-100 ${parenSize}`}>
-        <span className="font-normal text-slate-500">(</span>
-        {label}
-        <span className="font-normal text-slate-500">)</span>
+      <span className={`font-semibold text-slate-100 ${bodySize}`}>{title}</span>
+      <span className={`font-normal text-slate-300 ${compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'}`}>
+        <span className="text-slate-500">(</span>
+        {parens}
+        <span className="text-slate-500">)</span>
       </span>
     </p>,
   );
@@ -351,27 +346,13 @@ function LifePositionAnalysisRowView({
   );
 }
 
-function buildOkBarRows(report: EgoOkReport, fills: Record<OkScaleId, string>): OkLifeBarRowExt[] {
-  const okById = Object.fromEntries(report.okgram.map((s) => [s.id, s]));
-  return OK_BAR_DISPLAY_ORDER.map((id) => {
-    const s = okById[id];
-    return {
-      name: id,
-      score: s?.raw ?? 0,
-      label: OK_BAR_POLE_LABEL[id],
-      fill: fills[id],
-      poleTag: OK_BAR_POLE_LABEL[id],
-    };
-  });
-}
-
 export default function EgoOkLifePositionPanel({
   report,
-  okBarFills,
   compactTab = false,
 }: {
   report: EgoOkReport;
-  okBarFills: Record<OkScaleId, string>;
+  /** @deprecated 오케이 막대 제거 — 호환용 무시 */
+  okBarFills?: Record<string, string>;
   compactTab?: boolean;
 }) {
   const analysisRows = useMemo(() => buildLifePositionAnalysisRows(report), [report]);
@@ -381,7 +362,6 @@ export default function EgoOkLifePositionPanel({
   );
   const uAxisRow = analysisRows.find((r) => r.id === 'u');
   const iAxisRow = analysisRows.find((r) => r.id === 'i');
-  const okBarRows = useMemo(() => buildOkBarRows(report, okBarFills), [report, okBarFills]);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openRowId, setOpenRowId] = useState<LifePositionAxisId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
@@ -416,11 +396,13 @@ export default function EgoOkLifePositionPanel({
               : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4'
           }
         >
-          <div className="mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0">
+          <div className="mx-auto flex w-[19rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0">
             <EgoOkLifePositionQuadrantChart
               kind={report.lifePosition.kind}
               uGap={uAxisRow?.axisGap ?? 0}
               iGap={iAxisRow?.axisGap ?? 0}
+              uGapPct={uAxisRow?.axisGapPct ?? 0}
+              iGapPct={iAxisRow?.axisGapPct ?? 0}
               uGapDisplay={uAxisRow?.axisGapDisplay ?? '0%'}
               iGapDisplay={iAxisRow?.axisGapDisplay ?? '0%'}
             />
@@ -436,9 +418,6 @@ export default function EgoOkLifePositionPanel({
               titleNode={<LifePositionInterpretationCriteriaTitle compact={compactTab} />}
             >
               <LifePositionInterpretationCriteriaGrid compact={compactTab} />
-            </LifePositionHeroCard>
-            <LifePositionHeroCard compact={compactTab} title="오케이그램 참고">
-              <EgoOkLifePositionQuadrantCard report={report} okBarRows={okBarRows} />
             </LifePositionHeroCard>
           </div>
         </div>

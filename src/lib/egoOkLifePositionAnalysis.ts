@@ -17,10 +17,10 @@ export type LifePositionAxisId = 'overall' | 'u' | 'i';
 export type LifePositionAxisBand = InnerMindGapBand;
 
 export const LIFE_POSITION_GAP_BAND_LABEL: Record<InnerMindGapBand, string> = {
-  aligned: '태도 균형(안정)',
+  aligned: '긍정·부정 균형적',
   mild: '한쪽으로 살짝 기울음',
-  notice: '인생태도 점검 필요',
-  urgent: '방향 조정 우선',
+  notice: '한방향으로 기움',
+  urgent: '한방향으로 고정',
 };
 
 /** 속마음과 동일 차이% 구간 — 인생태도용 쉬운 제목 */
@@ -58,15 +58,27 @@ export const LIFE_POSITION_SIGN_LEGEND: readonly {
 }[] = [
   {
     sign: '+',
-    headline: '긍정 쪽이 더 큼',
-    detail: '타인 축: NP>CP · 자기 축: FC>AC일 때 +%로 표시합니다.',
+    headline: '긍정',
+    detail: '자기+·타인+ (NP>CP, FC>AC일 때 +% 표시)',
   },
   {
     sign: '−',
-    headline: '부정 쪽이 더 큼',
-    detail: '타인 축: CP>NP · 자기 축: AC>FC일 때 −%로 표시합니다.',
+    headline: '부정',
+    detail: '자기−·타인− (CP>NP, AC>FC일 때 −% 표시)',
   },
 ];
+
+/** 차이 % → 원 반경 4단계 (1/4~끝까지) */
+export function lifePositionRadialFillTier(gapPct: number): 1 | 2 | 3 | 4 {
+  if (gapPct <= INNER_MIND_GAP_PCT_ALIGNED_MAX) return 1;
+  if (gapPct <= INNER_MIND_GAP_PCT_MILD_MAX) return 2;
+  if (gapPct <= INNER_MIND_GAP_PCT_NOTICE_MAX) return 3;
+  return 4;
+}
+
+export function lifePositionRadialRadius(tier: 1 | 2 | 3 | 4, maxR = 48): number {
+  return (maxR * tier) / 4;
+}
 
 /** @deprecated 점수 차이 구간 — LIFE_POSITION_GAP_PCT_RULES 사용 */
 export const LIFE_POSITION_AXIS_GAP_RULES = LIFE_POSITION_GAP_PCT_RULES;
