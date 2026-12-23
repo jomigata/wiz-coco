@@ -256,7 +256,7 @@ export type InnerMindAnalysisRow = InnerMindPair & {
   counselPoints: string[];
 };
 
-export function classifyInnerMindBand(gapPct: number): { band: InnerMindGapBand; bandLabel: string } {
+function classifyInnerMindBand(gapPct: number): { band: InnerMindGapBand; bandLabel: string } {
   if (gapPct <= INNER_MIND_GAP_PCT_ALIGNED_MAX) {
     return { band: 'aligned', bandLabel: INNER_MIND_GAP_BAND_LABEL.aligned };
   }
