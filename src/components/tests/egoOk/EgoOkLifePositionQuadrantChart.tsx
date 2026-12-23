@@ -102,14 +102,14 @@ export default function EgoOkLifePositionQuadrantChart({
   iAxis: LifePositionAxisQuickRead;
 }) {
   const clipId = useId().replace(/:/g, '');
+  const otherArcId = useId().replace(/:/g, '');
+  const selfArcId = useId().replace(/:/g, '');
   const active = lifePositionActiveQuadrantId(uGap, iGap);
   const otherR = lifePositionRadialRadius(lifePositionRadialFillTier(uGapPct));
   const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct));
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
   const otherPoleLabel = uGap >= 0 ? '타인긍정' : '타인부정';
   const selfPoleLabel = iGap >= 0 ? '자기긍정' : '자기부정';
-  const otherLabelPos = halfWedgeLabelPos(activeQuad.other.start, activeQuad.other.end);
-  const selfLabelPos = halfWedgeLabelPos(activeQuad.self.start, activeQuad.self.end);
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -117,8 +117,13 @@ export default function EgoOkLifePositionQuadrantChart({
       <p className="mt-0.5 text-center text-xs leading-snug text-slate-600 sm:text-sm">
         유형·강도 — 가로 자기 · 세로 타인 (4단계 %)
       </p>
-      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] sm:max-w-[28rem]">
-        <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label={`인생태도 ${kind}`}>
+      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-1 pt-1 sm:max-w-[28rem]">
+        <svg
+          viewBox="0 0 100 100"
+          className="h-full w-full overflow-visible"
+          role="img"
+          aria-label={`인생태도 ${kind}`}
+        >
           <defs>
             <clipPath id={clipId}>
               <circle cx={CX} cy={CY} r={R_OUTER} />
@@ -158,29 +163,28 @@ export default function EgoOkLifePositionQuadrantChart({
               );
             })}
           </g>
-          <line x1={CX} y1="2" x2={CX} y2="98" stroke="#64748b" strokeWidth="0.55" />
-          <line x1="2" y1={CY} x2="98" y2={CY} stroke="#64748b" strokeWidth="0.55" />
+          <line x1={CX} y1="7" x2={CX} y2="93" stroke="#64748b" strokeWidth="0.55" />
+          <line x1="7" y1={CY} x2="93" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
-          <CircleEdgePoleLabels />
           {otherR > 0 ? (
-            <WedgePoleLabel
-              x={otherLabelPos.x}
-              y={otherLabelPos.y}
-              rotate={otherLabelPos.rotate}
+            <WedgeArcPoleLabel
+              pathId={otherArcId}
+              startDeg={activeQuad.other.start}
+              endDeg={activeQuad.other.end}
               fill="#0c4a6e"
             >
               {otherPoleLabel}
-            </WedgePoleLabel>
+            </WedgeArcPoleLabel>
           ) : null}
           {selfR > 0 ? (
-            <WedgePoleLabel
-              x={selfLabelPos.x}
-              y={selfLabelPos.y}
-              rotate={selfLabelPos.rotate}
+            <WedgeArcPoleLabel
+              pathId={selfArcId}
+              startDeg={activeQuad.self.start}
+              endDeg={activeQuad.self.end}
               fill="#9d174d"
             >
               {selfPoleLabel}
-            </WedgePoleLabel>
+            </WedgeArcPoleLabel>
           ) : null}
           <circle cx={CX} cy={CY} r="12.5" fill="#f8fafc" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
           <text x={CX} y={CY - 2.5} textAnchor="middle" fill="#334155" fontSize="4" fontWeight="700">
@@ -189,6 +193,7 @@ export default function EgoOkLifePositionQuadrantChart({
           <text x={CX} y={CY + 4.5} textAnchor="middle" fill="#0f172a" fontSize="4.2" fontWeight="800">
             {kind}
           </text>
+          <CircleEdgePoleLabels />
         </svg>
       </div>
       <div className="mt-1.5 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs font-medium text-slate-600 sm:text-sm">
@@ -215,73 +220,99 @@ export default function EgoOkLifePositionQuadrantChart({
   );
 }
 
-/** 원호 접선 방향(가독) — 글자가 뒤집히지 않게 보정 */
-function wedgeTextRotation(midDeg: number): number {
-  let rot = midDeg - 90;
-  if (rot > 90) rot -= 180;
-  if (rot < -90) rot += 180;
-  return rot;
+/** 동심 원호 — 테두리와 같은 방향으로 글자 나열용 */
+function circleArcPath(r: number, startDeg: number, endDeg: number): string {
+  const s = polarXY(r, startDeg);
+  const e = polarXY(r, endDeg);
+  let span = endDeg - startDeg;
+  if (span <= 0) span += 360;
+  const large = span > 180 ? 1 : 0;
+  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 0 ${e.x} ${e.y}`;
 }
 
-function halfWedgeLabelPos(startDeg: number, endDeg: number) {
-  const mid = (startDeg + endDeg) / 2;
-  const p = polarXY(R_OUTER * 0.5, mid);
-  return { x: p.x, y: p.y, rotate: wedgeTextRotation(mid) };
-}
+const WEDGE_LABEL_R = R_OUTER * 0.52;
 
-function WedgePoleLabel({
-  x,
-  y,
-  rotate,
+function WedgeArcPoleLabel({
+  pathId,
+  startDeg,
+  endDeg,
   fill,
   children,
 }: {
-  x: number;
-  y: number;
-  rotate: number;
+  pathId: string;
+  startDeg: number;
+  endDeg: number;
   fill: string;
   children: string;
 }) {
+  const d = circleArcPath(WEDGE_LABEL_R, startDeg, endDeg);
   return (
-    <text
-      x={x}
-      y={y}
-      textAnchor="middle"
-      dominantBaseline="middle"
-      fill={fill}
-      fontSize="4"
-      fontWeight="700"
-      transform={`rotate(${rotate}, ${x}, ${y})`}
-      paintOrder="stroke"
-      stroke="#ffffff"
-      strokeWidth="0.45"
-      strokeLinejoin="round"
-    >
-      {children}
-    </text>
+    <g>
+      <path id={pathId} d={d} fill="none" />
+      <text fill={fill} fontSize="3.5" fontWeight="700">
+        <textPath
+          href={`#${pathId}`}
+          startOffset="50%"
+          textAnchor="middle"
+          paintOrder="stroke"
+          stroke="#ffffff"
+          strokeWidth="0.38"
+        >
+          {children}
+        </textPath>
+      </text>
+    </g>
   );
 }
 
 function CircleEdgePoleLabels() {
-  const small = '3.15';
-  const style = { fill: '#475569', fontSize: small, fontWeight: 600 as const };
-  const lip = R_OUTER + 2.8;
-  const top = polarXY(lip, 90);
-  const bottom = polarXY(lip, 270);
-  const left = polarXY(lip, 180);
-  const right = polarXY(lip, 0);
+  const inset = 0.6;
+  const fontSize = '2.65';
+  const fill = '#475569';
   return (
     <>
-      <text x={top.x} y={top.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+      <text
+        x={CX}
+        y={inset}
+        textAnchor="middle"
+        dominantBaseline="hanging"
+        fill={fill}
+        fontSize={fontSize}
+        fontWeight="600"
+      >
         타인긍정
       </text>
-      <text x={bottom.x} y={bottom.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+      <text
+        x={CX}
+        y={100 - inset}
+        textAnchor="middle"
+        dominantBaseline="baseline"
+        fill={fill}
+        fontSize={fontSize}
+        fontWeight="600"
+      >
         타인부정
       </text>
-      <text x={left.x} y={left.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+      <text
+        x={inset}
+        y={CY}
+        textAnchor="start"
+        dominantBaseline="middle"
+        fill={fill}
+        fontSize={fontSize}
+        fontWeight="600"
+      >
         자기부정
       </text>
-      <text x={right.x} y={right.y} textAnchor="middle" dominantBaseline="middle" {...style}>
+      <text
+        x={100 - inset}
+        y={CY}
+        textAnchor="end"
+        dominantBaseline="middle"
+        fill={fill}
+        fontSize={fontSize}
+        fontWeight="600"
+      >
         자기긍정
       </text>
     </>
