@@ -141,7 +141,8 @@ export default function EgoOkLifePositionQuadrantChart({
       <p className="mt-0.5 text-center text-xs leading-snug text-slate-600 sm:text-sm">
         유형·강도 — 가로 자기 · 세로 타인 (4단계 %)
       </p>
-      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-3 pt-2 sm:max-w-[28rem]">
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4">
+        <div className="relative mx-auto aspect-square w-full max-w-[min(100%,19rem)] shrink-0 px-1 pt-1 sm:mx-0 sm:w-[min(46%,11.5rem)] sm:max-w-[12.5rem] md:max-w-[13.5rem]">
         <svg
           viewBox="-11 -7 122 117"
           className="h-full w-full"
@@ -235,14 +236,16 @@ export default function EgoOkLifePositionQuadrantChart({
           />
           <CircleEdgePoleLabels />
         </svg>
+        </div>
+        <LifePositionChartTypeIntensityFooter
+          layout="beside"
+          kind={kind}
+          uGap={uGap}
+          iGap={iGap}
+          uAxis={uAxis}
+          iAxis={iAxis}
+        />
       </div>
-      <LifePositionChartTypeIntensityFooter
-        kind={kind}
-        uGap={uGap}
-        iGap={iGap}
-        uAxis={uAxis}
-        iAxis={iAxis}
-      />
     </div>
   );
 }
