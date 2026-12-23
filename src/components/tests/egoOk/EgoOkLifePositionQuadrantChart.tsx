@@ -57,24 +57,25 @@ function polarXY(r: number, deg: number) {
   return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
 }
 
-/** 원끝까지 볼록하게 채우는 꽃잎 (중심 직선·오목 형태 제거) */
+/**
+ * 꽃잎 끝(바깥)을 원 밖으로 볼록하게 — 타인·자기 강도 끝단 라운드가 바깥을 향함
+ */
 function convexPetalPath(outerR: number, startDeg: number, endDeg: number): string {
   if (outerR <= 0.5) return '';
   const mid = (startDeg + endDeg) / 2;
-  const span = endDeg - startDeg;
-  const innerR = Math.max(3.5, outerR * 0.12);
-  const o1 = polarXY(outerR, startDeg);
-  const o2 = polarXY(outerR, endDeg);
-  const i1 = polarXY(innerR, startDeg);
-  const i2 = polarXY(innerR, endDeg);
-  const bow = polarXY(innerR * 0.45, mid);
-  const large = span > 180 ? 1 : 0;
+  const innerR = Math.max(3, outerR * 0.1);
+  const left = polarXY(innerR, startDeg);
+  const right = polarXY(innerR, endDeg);
+  const tip = polarXY(outerR, mid);
+  const outerBulge = polarXY(outerR * 1.14, mid);
+  const wingL = polarXY(outerR * 0.72, startDeg + (mid - startDeg) * 0.62);
+  const wingR = polarXY(outerR * 0.72, endDeg - (endDeg - mid) * 0.62);
+  const innerBow = polarXY(innerR * 0.32, mid);
   return [
-    `M ${i1.x} ${i1.y}`,
-    `L ${o1.x} ${o1.y}`,
-    `A ${outerR} ${outerR} 0 ${large} 1 ${o2.x} ${o2.y}`,
-    `Q ${bow.x} ${bow.y} ${i2.x} ${i2.y}`,
-    `Q ${bow.x} ${bow.y} ${i1.x} ${i1.y}`,
+    `M ${left.x} ${left.y}`,
+    `C ${wingL.x} ${wingL.y} ${outerBulge.x} ${outerBulge.y} ${tip.x} ${tip.y}`,
+    `C ${outerBulge.x} ${outerBulge.y} ${wingR.x} ${wingR.y} ${right.x} ${right.y}`,
+    `Q ${innerBow.x} ${innerBow.y} ${left.x} ${left.y}`,
     'Z',
   ].join(' ');
 }

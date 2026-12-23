@@ -418,41 +418,31 @@ export default function EgoOkLifePositionPanel({
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
-        <div
-          className={
-            compactTab
-              ? 'grid w-full grid-cols-1 gap-2 lg:grid-cols-2 lg:items-start lg:gap-3'
-              : 'grid w-full grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-4'
-          }
-        >
-          <div className={`flex min-w-0 flex-col ${compactTab ? 'gap-2' : 'gap-3'}`}>
-            <LifePositionHeroCard compact={compactTab} title="한눈 요약">
-              <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                {overview}
-              </p>
-            </LifePositionHeroCard>
-            {uQuick && iQuick ? (
-              <EgoOkLifePositionQuadrantChart
-                kind={report.lifePosition.kind}
-                uGap={uAxisRow?.axisGap ?? 0}
-                iGap={iAxisRow?.axisGap ?? 0}
-                uGapPct={uAxisRow?.axisGapPct ?? 0}
-                iGapPct={iAxisRow?.axisGapPct ?? 0}
-                uGapDisplay={uAxisRow?.axisGapDisplay ?? '0%'}
-                iGapDisplay={iAxisRow?.axisGapDisplay ?? '0%'}
-                uAxis={uQuick}
-                iAxis={iQuick}
-              />
-            ) : null}
-          </div>
-          <div className="min-w-0">
-            <LifePositionHeroCard
-              compact={compactTab}
-              titleNode={<LifePositionInterpretationCriteriaTitle compact={compactTab} />}
-            >
-              <LifePositionInterpretationCriteriaGrid compact={compactTab} />
-            </LifePositionHeroCard>
-          </div>
+        <div className={`flex w-full flex-col ${compactTab ? 'gap-2' : 'gap-3'}`}>
+          <LifePositionHeroCard compact={compactTab} title="한눈 요약">
+            <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+              {overview}
+            </p>
+          </LifePositionHeroCard>
+          <LifePositionHeroCard
+            compact={compactTab}
+            titleNode={<LifePositionInterpretationCriteriaTitle compact={compactTab} />}
+          >
+            <LifePositionInterpretationCriteriaGrid compact={compactTab} />
+          </LifePositionHeroCard>
+          {uQuick && iQuick ? (
+            <EgoOkLifePositionQuadrantChart
+              kind={report.lifePosition.kind}
+              uGap={uAxisRow?.axisGap ?? 0}
+              iGap={iAxisRow?.axisGap ?? 0}
+              uGapPct={uAxisRow?.axisGapPct ?? 0}
+              iGapPct={iAxisRow?.axisGapPct ?? 0}
+              uGapDisplay={uAxisRow?.axisGapDisplay ?? '0%'}
+              iGapDisplay={iAxisRow?.axisGapDisplay ?? '0%'}
+              uAxis={uQuick}
+              iAxis={iQuick}
+            />
+          ) : null}
         </div>
       </ReportInsightBlock>
 
