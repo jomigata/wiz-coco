@@ -143,7 +143,7 @@ export function EgoOkScaleCounselPointMetrics({
       <CounselMetricBulletRow
         label="부정성"
         compact={compact}
-        detailLinkLabel="(부정성 바로가기)"
+        detailLinkLabel="(부정성 상세보기)"
         detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       >
         <PolarityCounselSentence polarityRow={polarityRow} />
@@ -152,7 +152,7 @@ export function EgoOkScaleCounselPointMetrics({
         <CounselMetricBulletRow
           label="속마음"
           compact={compact}
-          detailLinkLabel="(속마음 바로가기)"
+          detailLinkLabel="(속마음 상세보기)"
           detailHref={tabNav ? () => tabNav.openAnalysisDetail('inner', scaleId) : undefined}
         >
           <InnerMindCounselSentence row={innerMindRow} />
