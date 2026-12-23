@@ -6,12 +6,17 @@ import {
   lifePositionActiveQuadrantId,
   type LifePositionAxisQuickRead,
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
-import { lifePositionRadialFillTier, lifePositionRadialRadius } from '@/lib/egoOkLifePositionAnalysis';
+import { lifePositionRadialFillTier } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 
 const CX = 50;
 const CY = 50;
 const R_OUTER = 48;
+const R_INNER = 12.5;
+const R_FILL_SPAN = R_OUTER - R_INNER;
+
+const POLE_LABEL_POSITIVE = '#15803d';
+const POLE_LABEL_NEGATIVE = '#dc2626';
 
 const OTHER_FILL = '#38bdf8';
 const SELF_FILL = '#f472b6';
@@ -105,11 +110,15 @@ export default function EgoOkLifePositionQuadrantChart({
   const otherArcId = useId().replace(/:/g, '');
   const selfArcId = useId().replace(/:/g, '');
   const active = lifePositionActiveQuadrantId(uGap, iGap);
-  const otherR = lifePositionRadialRadius(lifePositionRadialFillTier(uGapPct));
-  const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct));
+  const otherTier = lifePositionRadialFillTier(uGapPct);
+  const selfTier = lifePositionRadialFillTier(iGapPct);
+  const otherROuter = tierFillOuterRadius(otherTier);
+  const selfROuter = tierFillOuterRadius(selfTier);
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
   const otherPoleLabel = uGap >= 0 ? '타인긍정' : '타인부정';
   const selfPoleLabel = iGap >= 0 ? '자기긍정' : '자기부정';
+  const otherLabelFill = uGap >= 0 ? POLE_LABEL_POSITIVE : POLE_LABEL_NEGATIVE;
+  const selfLabelFill = iGap >= 0 ? POLE_LABEL_POSITIVE : POLE_LABEL_NEGATIVE;
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -117,9 +126,9 @@ export default function EgoOkLifePositionQuadrantChart({
       <p className="mt-0.5 text-center text-xs leading-snug text-slate-600 sm:text-sm">
         유형·강도 — 가로 자기 · 세로 타인 (4단계 %)
       </p>
-      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-2 pt-2 sm:max-w-[28rem]">
+      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-3 pt-2 sm:max-w-[28rem]">
         <svg
-          viewBox="-7 -7 114 114"
+          viewBox="-16 -9 132 118"
           className="h-full w-full"
           role="img"
           aria-label={`인생태도 ${kind}`}
@@ -132,16 +141,26 @@ export default function EgoOkLifePositionQuadrantChart({
           <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
           <g clipPath={`url(#${clipId})`}>
             <g>
-              {otherR > 0 ? (
+              {otherROuter > R_INNER ? (
                 <path
-                  d={pieSectorPath(otherR, activeQuad.other.start, activeQuad.other.end)}
+                  d={pieSectorPath(
+                    otherROuter,
+                    activeQuad.other.start,
+                    activeQuad.other.end,
+                    R_INNER,
+                  )}
                   fill={OTHER_FILL}
                   fillOpacity={0.95}
                 />
               ) : null}
-              {selfR > 0 ? (
+              {selfROuter > R_INNER ? (
                 <path
-                  d={pieSectorPath(selfR, activeQuad.self.start, activeQuad.self.end)}
+                  d={pieSectorPath(
+                    selfROuter,
+                    activeQuad.self.start,
+                    activeQuad.self.end,
+                    R_INNER,
+                  )}
                   fill={SELF_FILL}
                   fillOpacity={0.95}
                 />
@@ -166,27 +185,27 @@ export default function EgoOkLifePositionQuadrantChart({
           <line x1={CX} y1="7" x2={CX} y2="93" stroke="#64748b" strokeWidth="0.55" />
           <line x1="7" y1={CY} x2="93" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
-          {otherR > 0 ? (
+          {otherROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={otherArcId}
               startDeg={activeQuad.other.start}
               endDeg={activeQuad.other.end}
-              fill="#0c4a6e"
+              fill={otherLabelFill}
             >
               {otherPoleLabel}
             </WedgeArcPoleLabel>
           ) : null}
-          {selfR > 0 ? (
+          {selfROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={selfArcId}
               startDeg={activeQuad.self.start}
               endDeg={activeQuad.self.end}
-              fill="#9d174d"
+              fill={selfLabelFill}
             >
               {selfPoleLabel}
             </WedgeArcPoleLabel>
           ) : null}
-          <circle cx={CX} cy={CY} r="12.5" fill="#f8fafc" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
+          <circle cx={CX} cy={CY} r={R_INNER} fill="#f8fafc" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
           <text x={CX} y={CY - 2.5} textAnchor="middle" fill="#334155" fontSize="4" fontWeight="700">
             유형
           </text>
@@ -230,10 +249,14 @@ function circleArcPathForLabel(r: number, startDeg: number, endDeg: number): str
   return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
 }
 
-/** 원 반경 3/4 — 바깥쪽 원호에 라벨 */
-const WEDGE_LABEL_R = (R_OUTER * 3) / 4;
+/** 내부 원~바깥 원 구간의 3/4 지점 원호에 라벨 */
+const WEDGE_LABEL_R = R_INNER + (R_FILL_SPAN * 3) / 4;
 
-const OUTER_POLE_LABEL_R = R_OUTER + 7.5;
+const OUTER_POLE_LABEL_R = R_OUTER + 9;
+
+function tierFillOuterRadius(tier: 1 | 2 | 3 | 4): number {
+  return R_INNER + (R_FILL_SPAN * tier) / 4;
+}
 
 function WedgeArcPoleLabel({
   pathId,
@@ -252,14 +275,14 @@ function WedgeArcPoleLabel({
   return (
     <g>
       <path id={pathId} d={d} fill="none" />
-      <text fill={fill} fontSize="3.5" fontWeight="700">
+      <text fill={fill} fontSize="3.85" fontWeight="800">
         <textPath
           href={`#${pathId}`}
           startOffset="50%"
           textAnchor="middle"
           paintOrder="stroke"
           stroke="#ffffff"
-          strokeWidth="0.38"
+          strokeWidth="0.55"
         >
           {children}
         </textPath>
@@ -269,55 +292,52 @@ function WedgeArcPoleLabel({
 }
 
 function CircleEdgePoleLabels() {
-  const fontSize = '2.65';
-  const fill = '#475569';
-  const top = polarXY(OUTER_POLE_LABEL_R, 90);
-  const bottom = polarXY(OUTER_POLE_LABEL_R, 270);
-  const left = polarXY(OUTER_POLE_LABEL_R, 180);
-  const right = polarXY(OUTER_POLE_LABEL_R, 0);
+  const fontSize = '3.55';
+  const fill = '#334155';
+  const lip = OUTER_POLE_LABEL_R;
   return (
     <>
       <text
-        x={top.x}
-        y={top.y}
+        x={CX}
+        y={CY - lip}
         textAnchor="middle"
         dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
-        fontWeight="600"
+        fontWeight="700"
       >
         타인긍정
       </text>
       <text
-        x={bottom.x}
-        y={bottom.y}
+        x={CX}
+        y={CY + lip}
         textAnchor="middle"
         dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
-        fontWeight="600"
+        fontWeight="700"
       >
         타인부정
       </text>
       <text
-        x={left.x}
-        y={left.y}
-        textAnchor="middle"
+        x={CX - lip}
+        y={CY}
+        textAnchor="end"
         dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
-        fontWeight="600"
+        fontWeight="700"
       >
         자기부정
       </text>
       <text
-        x={right.x}
-        y={right.y}
-        textAnchor="middle"
+        x={CX + lip}
+        y={CY}
+        textAnchor="start"
         dominantBaseline="middle"
         fill={fill}
         fontSize={fontSize}
-        fontWeight="600"
+        fontWeight="700"
       >
         자기긍정
       </text>
@@ -327,7 +347,7 @@ function CircleEdgePoleLabels() {
 
 function AxisScaleTicks() {
   const len = 1.8;
-  const dists = [12, 24, 36, R_OUTER];
+  const dists = [1, 2, 3, 4].map((k) => R_INNER + (R_FILL_SPAN * k) / 4);
   const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
   for (const d of dists) {
     lines.push({ x1: CX - len, y1: CY - d, x2: CX + len, y2: CY - d });
