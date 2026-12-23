@@ -421,11 +421,16 @@ export default function EgoOkLifePositionPanel({
         <div
           className={
             compactTab
-              ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-start lg:gap-3'
-              : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-4'
+              ? 'grid w-full grid-cols-1 gap-2 lg:grid-cols-2 lg:items-start lg:gap-3'
+              : 'grid w-full grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-4'
           }
         >
-          <div className="mx-auto flex w-[19rem] max-w-full shrink-0 flex-col items-stretch gap-2 lg:mx-0">
+          <div className={`flex min-w-0 flex-col ${compactTab ? 'gap-2' : 'gap-3'}`}>
+            <LifePositionHeroCard compact={compactTab} title="한눈 요약">
+              <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
+                {overview}
+              </p>
+            </LifePositionHeroCard>
             {uQuick && iQuick ? (
               <EgoOkLifePositionQuadrantChart
                 kind={report.lifePosition.kind}
@@ -440,12 +445,7 @@ export default function EgoOkLifePositionPanel({
               />
             ) : null}
           </div>
-          <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
-            <LifePositionHeroCard compact={compactTab} title="한눈 요약">
-              <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                {overview}
-              </p>
-            </LifePositionHeroCard>
+          <div className="min-w-0">
             <LifePositionHeroCard
               compact={compactTab}
               titleNode={<LifePositionInterpretationCriteriaTitle compact={compactTab} />}

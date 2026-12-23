@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import {
   LifePositionChartTypeIntensityFooter,
   lifePositionActiveQuadrantId,
@@ -56,12 +57,30 @@ function polarXY(r: number, deg: number) {
   return { x: CX + r * Math.cos(rad), y: CY - r * Math.sin(rad) };
 }
 
-function sectorPath(r: number, startDeg: number, endDeg: number) {
-  if (r <= 0) return '';
-  const s = polarXY(r, startDeg);
-  const e = polarXY(r, endDeg);
-  const large = endDeg - startDeg > 180 ? 1 : 0;
-  return `M ${CX} ${CY} L ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y} Z`;
+/** 원끝까지 볼록하게 채우는 꽃잎 (중심 직선·오목 형태 제거) */
+function convexPetalPath(outerR: number, startDeg: number, endDeg: number): string {
+  if (outerR <= 0.5) return '';
+  const mid = (startDeg + endDeg) / 2;
+  const span = endDeg - startDeg;
+  const innerR = Math.max(3.5, outerR * 0.12);
+  const o1 = polarXY(outerR, startDeg);
+  const o2 = polarXY(outerR, endDeg);
+  const i1 = polarXY(innerR, startDeg);
+  const i2 = polarXY(innerR, endDeg);
+  const bow = polarXY(innerR * 0.45, mid);
+  const large = span > 180 ? 1 : 0;
+  return [
+    `M ${i1.x} ${i1.y}`,
+    `L ${o1.x} ${o1.y}`,
+    `A ${outerR} ${outerR} 0 ${large} 1 ${o2.x} ${o2.y}`,
+    `Q ${bow.x} ${bow.y} ${i2.x} ${i2.y}`,
+    `Q ${bow.x} ${bow.y} ${i1.x} ${i1.y}`,
+    'Z',
+  ].join(' ');
+}
+
+function quadrantBackgroundPath(startDeg: number, endDeg: number): string {
+  return convexPetalPath(R_OUTER, startDeg, endDeg);
 }
 
 /** 원형 XY + 유형·강도 통합 */
@@ -86,6 +105,7 @@ export default function EgoOkLifePositionQuadrantChart({
   uAxis: LifePositionAxisQuickRead;
   iAxis: LifePositionAxisQuickRead;
 }) {
+  const clipId = useId().replace(/:/g, '');
   const dot = lifePositionQuadrantDot(uGap, iGap, uGapPct, iGapPct, {
     cx: CX,
     cy: CY,
@@ -98,67 +118,66 @@ export default function EgoOkLifePositionQuadrantChart({
   const selfR = lifePositionRadialRadius(lifePositionRadialFillTier(iGapPct));
 
   return (
-    <div className="w-[19rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
-      <p className="text-center text-base font-bold leading-snug text-slate-800">인생태도 좌표</p>
-      <p className="mt-0.5 text-center text-xs leading-snug text-slate-600">
+    <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
+      <p className="text-center text-base font-bold leading-snug text-slate-800 sm:text-lg">인생태도 좌표</p>
+      <p className="mt-0.5 text-center text-xs leading-snug text-slate-600 sm:text-sm">
         유형·강도 — 가로 자기 · 세로 타인 (4단계 %)
       </p>
-      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[17rem]">
+      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] sm:max-w-[28rem]">
         <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label={`인생태도 ${kind}`}>
           <defs>
-            <clipPath id="life-pos-circle-clip">
+            <clipPath id={clipId}>
               <circle cx={CX} cy={CY} r={R_OUTER} />
             </clipPath>
           </defs>
-          <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.7" />
-          <g clipPath="url(#life-pos-circle-clip)">
+          <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
+          <g clipPath={`url(#${clipId})`}>
             {QUADRANTS.map((q) => {
               const isActive = q.key === active;
               return (
-                <path
-                  key={q.key}
-                  d={sectorPath(R_OUTER, q.base.start, q.base.end)}
-                  fill={isActive ? '#dce3ef' : '#f1f5f9'}
-                  fillOpacity={isActive ? 1 : 0.85}
-                />
+                <g key={q.key}>
+                  <path
+                    d={quadrantBackgroundPath(q.other.start, q.other.end)}
+                    fill={isActive ? '#e8ecf4' : '#f4f6fa'}
+                    fillOpacity={isActive ? 1 : 0.9}
+                  />
+                  <path
+                    d={quadrantBackgroundPath(q.self.start, q.self.end)}
+                    fill={isActive ? '#e8ecf4' : '#f4f6fa'}
+                    fillOpacity={isActive ? 1 : 0.9}
+                  />
+                </g>
               );
             })}
             <path
-              d={sectorPath(R_OUTER, activeQuad.base.start, activeQuad.base.end)}
-              fill="none"
-              stroke="#6366f1"
-              strokeWidth="0.9"
-              strokeOpacity="0.45"
-            />
-            <path
-              d={sectorPath(otherR, activeQuad.other.start, activeQuad.other.end)}
+              d={convexPetalPath(otherR, activeQuad.other.start, activeQuad.other.end)}
               fill={OTHER_FILL}
-              fillOpacity={0.82}
+              fillOpacity={0.88}
             />
             <path
-              d={sectorPath(selfR, activeQuad.self.start, activeQuad.self.end)}
+              d={convexPetalPath(selfR, activeQuad.self.start, activeQuad.self.end)}
               fill={SELF_FILL}
-              fillOpacity={0.82}
+              fillOpacity={0.88}
             />
           </g>
           <line x1={CX} y1="2" x2={CX} y2="98" stroke="#64748b" strokeWidth="0.55" />
           <line x1="2" y1={CY} x2="98" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
-          <text x={CX} y="8" textAnchor="middle" fill="#475569" fontSize="4.4" fontWeight="600">
+          <text x={CX} y="7" textAnchor="middle" fill="#334155" fontSize="5.2" fontWeight="700">
             타인 +
           </text>
-          <text x={CX} y="97" textAnchor="middle" fill="#475569" fontSize="4.4" fontWeight="600">
+          <text x={CX} y="98" textAnchor="middle" fill="#334155" fontSize="5.2" fontWeight="700">
             타인 −
           </text>
-          <text x="4" y={CY + 1.2} textAnchor="start" fill="#475569" fontSize="4.2" fontWeight="600">
+          <text x="3" y={CY + 1.5} textAnchor="start" fill="#334155" fontSize="5" fontWeight="700">
             자기 −
           </text>
-          <text x="96" y={CY + 1.2} textAnchor="end" fill="#475569" fontSize="4.2" fontWeight="600">
+          <text x="97" y={CY + 1.5} textAnchor="end" fill="#334155" fontSize="5" fontWeight="700">
             자기 +
           </text>
           {QUADRANTS.map((q) => {
             const mid = (q.base.start + q.base.end) / 2;
-            const p = polarXY(32, mid);
+            const p = polarXY(30, mid);
             const isActive = q.key === active;
             return (
               <text
@@ -167,31 +186,31 @@ export default function EgoOkLifePositionQuadrantChart({
                 y={p.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill={isActive ? '#312e81' : '#94a3b8'}
-                fontSize={isActive ? '4.2' : '3.6'}
-                fontWeight={isActive ? 700 : 600}
+                fill={isActive ? '#1e1b4b' : '#94a3b8'}
+                fontSize={isActive ? '5.4' : '4.6'}
+                fontWeight={isActive ? 800 : 600}
               >
                 {q.label}
               </text>
             );
           })}
-          <circle cx={CX} cy={CY} r="11" fill="#cbd5e1" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.45" />
-          <text x={CX} y={CY - 2} textAnchor="middle" fill="#334155" fontSize="3.2" fontWeight="700">
+          <circle cx={CX} cy={CY} r="12.5" fill="#cbd5e1" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
+          <text x={CX} y={CY - 2.5} textAnchor="middle" fill="#334155" fontSize="4" fontWeight="700">
             유형
           </text>
-          <text x={CX} y={CY + 3.5} textAnchor="middle" fill="#0f172a" fontSize="3.4" fontWeight="700">
+          <text x={CX} y={CY + 4.5} textAnchor="middle" fill="#0f172a" fontSize="4.2" fontWeight="800">
             {kind}
           </text>
-          <circle cx={dot.x} cy={dot.y} r="3.6" fill={dotFill} stroke="#fff" strokeWidth="0.9" />
+          <circle cx={dot.x} cy={dot.y} r="4" fill={dotFill} stroke="#fff" strokeWidth="1" />
         </svg>
       </div>
-      <div className="mt-1 flex justify-center gap-3 text-[11px] font-medium text-slate-600">
+      <div className="mt-1.5 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs font-medium text-slate-600 sm:text-sm">
         <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: OTHER_FILL }} />
+          <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: OTHER_FILL }} />
           타인 강도
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: SELF_FILL }} />
+          <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: SELF_FILL }} />
           자기 강도
         </span>
         <span className="text-slate-500">
@@ -210,7 +229,7 @@ export default function EgoOkLifePositionQuadrantChart({
 }
 
 function AxisScaleTicks() {
-  const len = 1.6;
+  const len = 1.8;
   const dists = [12, 24, 36, R_OUTER];
   const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
   for (const d of dists) {
@@ -220,7 +239,7 @@ function AxisScaleTicks() {
     lines.push({ x1: CX + d, y1: CY - len, x2: CX + d, y2: CY + len });
   }
   return (
-    <g stroke="#94a3b8" strokeWidth="0.35">
+    <g stroke="#94a3b8" strokeWidth="0.4">
       {lines.map((l, i) => (
         <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
       ))}
