@@ -40,6 +40,7 @@ import {
   isUrgentRaiseStage,
 } from '@/lib/egogramManualNineStage';
 import { EgoOkSelfHelpTherapyPanel } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import EgoOkLifePositionPanel from '@/components/tests/egoOk/EgoOkLifePositionPanel';
 import {
   buildOkLifeOverviewBlock,
   OK_BAR_DISPLAY_ORDER,
@@ -1289,162 +1290,13 @@ function EgogramScaleRow({
   );
 }
 
-type OkBarRow = {
+type OkBarRowExt = {
   name: OkScaleId;
   score: number;
   label: string;
+  fill: string;
+  poleTag: string;
 };
-
-type OkBarRowExt = OkBarRow & { fill: string; poleTag: string };
-
-const OK_SCORE_AXIS_MAX = 55;
-
-function okScoreToPct(score: number): number {
-  return Math.min(100, Math.max(0, (score / OK_SCORE_AXIS_MAX) * 100));
-}
-
-/** 오케이 4척도 — 중앙 기준 양극 막대 + 인생태도 사분면 (U/I 축) */
-function OkGramLifePositionChart({
-  rows,
-  kind,
-  uAxis,
-  iAxis,
-}: {
-  rows: OkBarRowExt[];
-  kind: EgoOkReport['lifePosition']['kind'];
-  uAxis: number;
-  iAxis: number;
-}) {
-  const byId = Object.fromEntries(rows.map((r) => [r.name, r]));
-  const uMinus = byId['U-']?.score ?? 0;
-  const uPlus = byId['U+']?.score ?? 0;
-  const iPlus = byId['I+']?.score ?? 0;
-  const iMinus = byId['I-']?.score ?? 0;
-
-  const uPos = uAxis >= 0;
-  const iPos = iAxis >= 0;
-  const shellTone =
-    uPos && iPos
-      ? 'ring-emerald-400/50 bg-emerald-500/15'
-      : !uPos && !iPos
-        ? 'ring-rose-400/50 bg-rose-500/15'
-        : uPos && !iPos
-          ? 'ring-indigo-400/50 bg-indigo-500/15'
-          : 'ring-teal-400/50 bg-teal-500/15';
-
-  return (
-    <div className="space-y-4">
-      <div className={`rounded-xl p-3 ring-1 ${shellTone}`}>
-        <p className="text-center text-[10px] font-semibold uppercase tracking-wider text-slate-400">인생태도</p>
-        <p className="mt-1 text-center text-base font-bold text-white">{kind}</p>
-        <div className="mt-3 grid grid-cols-2 gap-1.5 text-[10px]">
-          {(
-            [
-              { q: '타인긍 · 자기부', on: uPos && !iPos },
-              { q: '타인긍 · 자기긍', on: uPos && iPos },
-              { q: '타인부 · 자기부', on: !uPos && !iPos },
-              { q: '타인부 · 자기긍', on: !uPos && iPos },
-            ] as const
-          ).map((cell) => (
-            <div
-              key={cell.q}
-              className={`rounded-lg px-2 py-2 text-center leading-tight ${
-                cell.on ? 'bg-white/15 font-semibold text-white ring-1 ring-white/25' : 'bg-black/20 text-slate-500'
-              }`}
-            >
-              {cell.q}
-            </div>
-          ))}
-        </div>
-        <p className="mt-2 text-center text-[11px] tabular-nums text-slate-400">
-          이고 축 차이 · 타인(NP−CP) {uAxis >= 0 ? '+' : ''}
-          {uAxis} · 자기(FC−AC) {iAxis >= 0 ? '+' : ''}
-          {iAxis}
-        </p>
-      </div>
-
-      <OkDivergingAxisRow
-        title="타인(U) 축"
-        leftLabel="U− 타인부정"
-        rightLabel="U+ 타인긍정"
-        leftScore={uMinus}
-        rightScore={uPlus}
-        leftFill="#818cf8"
-        rightFill="#6366f1"
-        net={uAxis}
-      />
-      <OkDivergingAxisRow
-        title="자기(I) 축"
-        leftLabel="I− 자기부정"
-        rightLabel="I+ 자기긍정"
-        leftScore={iMinus}
-        rightScore={iPlus}
-        leftFill="#f43f5e"
-        rightFill="#14b8a6"
-        net={iAxis}
-      />
-    </div>
-  );
-}
-
-function OkDivergingAxisRow({
-  title,
-  leftLabel,
-  rightLabel,
-  leftScore,
-  rightScore,
-  leftFill,
-  rightFill,
-  net,
-}: {
-  title: string;
-  leftLabel: string;
-  rightLabel: string;
-  leftScore: number;
-  rightScore: number;
-  leftFill: string;
-  rightFill: string;
-  net: number;
-}) {
-  const leftPct = okScoreToPct(leftScore);
-  const rightPct = okScoreToPct(rightScore);
-  const netLabel = net >= 0 ? `→ ${rightLabel.split(' ')[1] ?? '긍정'}` : `→ ${leftLabel.split(' ')[1] ?? '부정'}`;
-
-  return (
-    <div className="rounded-xl bg-slate-950/40 p-3 ring-1 ring-white/10">
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-slate-200">{title}</p>
-        <p className="text-[10px] text-slate-500">
-          {leftScore} vs {rightScore}
-          <span className="ml-1 text-indigo-200/90">{netLabel}</span>
-        </p>
-      </div>
-      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-end gap-1">
-        <div className="flex flex-col items-end gap-1">
-          <span className="font-mono text-[10px] tabular-nums text-slate-400">{leftScore}</span>
-          <div className="flex h-8 w-full items-center justify-end">
-            <div
-              className="h-3 rounded-l-full opacity-90"
-              style={{ width: `${leftPct}%`, minWidth: leftScore > 0 ? '4px' : 0, backgroundColor: leftFill }}
-            />
-          </div>
-          <span className="text-[9px] text-slate-500">{leftLabel}</span>
-        </div>
-        <div className="mx-0.5 h-10 w-px shrink-0 bg-gradient-to-b from-transparent via-white/35 to-transparent" aria-hidden />
-        <div className="flex flex-col items-start gap-1">
-          <span className="font-mono text-[10px] tabular-nums text-slate-400">{rightScore}</span>
-          <div className="flex h-8 w-full items-center justify-start">
-            <div
-              className="h-3 rounded-r-full opacity-90"
-              style={{ width: `${rightPct}%`, minWidth: rightScore > 0 ? '4px' : 0, backgroundColor: rightFill }}
-            />
-          </div>
-          <span className="text-[9px] text-slate-500">{rightLabel}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function EgoOkCounselorReport({
   report,
@@ -1517,14 +1369,20 @@ export default function EgoOkCounselorReport({
 
   const OK_BAR_U = '#6366f1';
   const OK_BAR_I = '#0d9488';
+  const okBarFills: Record<OkScaleId, string> = {
+    'U-': OK_BAR_U,
+    'U+': OK_BAR_U,
+    'I+': OK_BAR_I,
+    'I-': OK_BAR_I,
+  };
   const okById = Object.fromEntries(report.okgram.map((s) => [s.id, s]));
   const okBarData: OkBarRowExt[] = OK_BAR_DISPLAY_ORDER.map((id) => {
     const s = okById[id];
     return {
       name: id,
       score: s?.raw ?? 0,
-      label: OK_LABELS[id],
-      fill: id.startsWith('U') ? OK_BAR_U : OK_BAR_I,
+      label: OK_BAR_POLE_LABEL[id],
+      fill: okBarFills[id],
       poleTag: OK_BAR_POLE_LABEL[id],
     };
   });
@@ -1699,36 +1557,12 @@ export default function EgoOkCounselorReport({
       },
       {
         id: 'ok-life',
-        label: '오케이그램 · 인생태도',
-        short: '오케이',
+        label: '인생태도',
+        short: '인생태도',
+        description: '이고그램 인생태도 · 타인·자기 축 · 상담 포인트',
         panel: (
-          <SectionCard
-            compact
-            pageTitle="오케이그램 · 인생태도"
-            subtitle={
-              <span>
-                인생태도: <strong className="text-indigo-200">{report.lifePosition.kind}</strong> —{' '}
-                {report.lifePosition.summary}
-              </span>
-            }
-          >
-            <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
-              <ReportInsightBlock tone="sky" title="오케이그램 · 인생태도 축">
-                <OkGramLifePositionChart
-                  rows={okBarData}
-                  kind={report.lifePosition.kind}
-                  uAxis={report.lifePosition.uAxis}
-                  iAxis={report.lifePosition.iAxis}
-                />
-              </ReportInsightBlock>
-              <ReportInsightBlock tone="indigo" title={okLifeOverview.heading}>
-                <ul className="list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-300">
-                  {okLifeOverview.bullets.map((line) => (
-                    <li key={line.slice(0, 24)}>{line}</li>
-                  ))}
-                </ul>
-              </ReportInsightBlock>
-            </div>
+          <SectionCard compact pageTitle="인생태도">
+            <EgoOkLifePositionPanel report={report} okBarFills={okBarFills} compactTab />
           </SectionCard>
         ),
       },
@@ -1769,6 +1603,7 @@ export default function EgoOkCounselorReport({
     offRangeNotes,
     peakEgograms,
     okBarData,
+    okBarFills,
     okLifeOverview.bullets,
     okLifeOverview.heading,
     onTestGenderChange,

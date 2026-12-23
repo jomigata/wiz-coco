@@ -53,7 +53,7 @@ export const OK_BAR_POLE_LABEL: Record<OkScaleId, string> = {
   'I-': '자기부정',
 };
 
-function lifeDirectionPhrase(kind: LifePositionKind): string {
+export function lifeDirectionPhrase(kind: LifePositionKind): string {
   switch (kind) {
     case '자타긍정':
       return '자기긍정+타인긍정';

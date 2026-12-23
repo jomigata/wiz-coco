@@ -98,6 +98,7 @@ const EGO_SCALE_TAB_MENU_LABEL: Partial<Record<EgoOkReportTabId, string>> = {
   'ac-analysis': 'AC 자아',
   polarity: '부정성',
   inner: '속마음',
+  'ok-life': '인생태도',
 };
 
 /** 탭 바에 쓰는 짧은 제목 (패널 헤더 문구와 다를 수 있음) */

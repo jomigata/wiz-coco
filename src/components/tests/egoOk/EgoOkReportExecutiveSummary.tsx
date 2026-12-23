@@ -417,7 +417,7 @@ export default function EgoOkReportExecutiveSummary({
           </ul>
         </SummaryShell>
 
-        <SummaryShell title="오케이그램 · 인생태도" targetTabId="ok-life">
+        <SummaryShell title="인생태도" targetTabId="ok-life">
           <MiniOkBars rows={okBarData} kind={report.lifePosition.kind} />
           <p className="mt-2 text-xs font-semibold text-slate-700">{okLifeHeading}</p>
           <ul className="mt-1 list-inside list-disc space-y-1 text-[11px] text-slate-600">
