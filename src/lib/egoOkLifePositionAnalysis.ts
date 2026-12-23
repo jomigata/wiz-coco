@@ -227,12 +227,20 @@ export function lifePositionAxisGapPercent(
   return { signedGap, gapPct };
 }
 
+/** 차이 %가 0일 때 화면·문안 공통 표기 */
+export const LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL = '1%미만';
+
+function lifePositionGapPctDisplayText(gapPct: number): string {
+  return gapPct === 0 ? LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL : `${gapPct}%`;
+}
+
 /** 타인·자기 축 차이 % (부호 없음 — 긍정/부정은 라벨·방향으로 표시) */
 export function formatLifePositionAxisGapPct(_signedGap: number, gapPct: number): string {
-  return `${gapPct}%`;
+  return lifePositionGapPctDisplayText(gapPct);
 }
 
 export function formatLifePositionAxisGapPctParen(gapPct: number): string {
+  if (gapPct === 0) return `(${LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL})`;
   return `(${gapPct} %)`;
 }
 
@@ -375,7 +383,7 @@ function axisRowCopy(
 
   const summary = `${axisName} 축(${posName} ${positiveScore}점 · ${negName} ${negativeScore}점) 차이 ${gapDisplay} — ${
     signedGap >= 0 ? polePositive : poleNegative
-  } 쪽으로 ${gapPct}% 기울어 있습니다.`;
+  } 쪽으로 ${gapDisplay} 기울어 있습니다.`;
 
   const strengths =
     signedGap >= 0

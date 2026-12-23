@@ -22,6 +22,7 @@ import {
   buildLifePositionAnalysisRows,
   buildLifePositionOverviewSummary,
   LIFE_POSITION_AXIS_GAP_RULES,
+  LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL,
   lifePositionBandTone,
   type LifePositionAnalysisRow,
   type LifePositionAxisId,
@@ -399,8 +400,8 @@ export default function EgoOkLifePositionPanel({
               iGap={iAxisRow?.axisGap ?? 0}
               uGapPct={uAxisRow?.axisGapPct ?? 0}
               iGapPct={iAxisRow?.axisGapPct ?? 0}
-              uGapDisplay={uAxisRow?.axisGapDisplay ?? '0%'}
-              iGapDisplay={iAxisRow?.axisGapDisplay ?? '0%'}
+              uGapDisplay={uAxisRow?.axisGapDisplay ?? LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL}
+              iGapDisplay={iAxisRow?.axisGapDisplay ?? LIFE_POSITION_GAP_PCT_BELOW_ONE_LABEL}
               uAxis={uQuick}
               iAxis={iQuick}
             />
