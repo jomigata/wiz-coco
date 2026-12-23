@@ -115,8 +115,8 @@ export default function EgoOkLifePositionQuadrantChart({
   const otherROuter = tierFillOuterRadius(otherTier);
   const selfROuter = tierFillOuterRadius(selfTier);
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
-  const otherPoleLabel = spacedInnerPoleLabel('other', uGap >= 0);
-  const selfPoleLabel = spacedInnerPoleLabel('self', iGap >= 0);
+  const otherPoleLabel = formatInnerPoleLabel(uGap >= 0 ? '타인긍정' : '타인부정');
+  const selfPoleLabel = formatInnerPoleLabel(iGap >= 0 ? '자기긍정' : '자기부정');
   const otherLabelFill = uGap >= 0 ? POLE_LABEL_POSITIVE : POLE_LABEL_NEGATIVE;
   const selfLabelFill = iGap >= 0 ? POLE_LABEL_POSITIVE : POLE_LABEL_NEGATIVE;
 
@@ -188,7 +188,6 @@ export default function EgoOkLifePositionQuadrantChart({
           {otherROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={otherArcId}
-              tier={otherTier}
               startDeg={activeQuad.other.start}
               endDeg={activeQuad.other.end}
               fill={otherLabelFill}
@@ -199,7 +198,6 @@ export default function EgoOkLifePositionQuadrantChart({
           {selfROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={selfArcId}
-              tier={selfTier}
               startDeg={activeQuad.self.start}
               endDeg={activeQuad.self.end}
               fill={selfLabelFill}
@@ -241,73 +239,71 @@ export default function EgoOkLifePositionQuadrantChart({
   );
 }
 
-function spacedInnerPoleLabel(axis: 'other' | 'self', positive: boolean): string {
-  const subject = axis === 'other' ? '타인' : '자기';
-  return `${subject} ${positive ? '긍정' : '부정'}`;
-}
-
-/** 동심 원호 — upper: 역방향(sweep=1), lower 반구: 정방향(sweep=0)으로 180° 읽기 맞춤 */
-function circleArcPathForLabel(
-  r: number,
-  startDeg: number,
-  endDeg: number,
-  lowerHemisphere: boolean,
-): string {
+/** 동심 원호 — 역방향(sweep=1)으로 글자 180° 읽기 맞춤 */
+function circleArcPathForLabel(r: number, startDeg: number, endDeg: number): string {
+  const s = polarXY(r, endDeg);
+  const e = polarXY(r, startDeg);
   let span = endDeg - startDeg;
   if (span <= 0) span += 360;
   const large = span > 180 ? 1 : 0;
-  if (lowerHemisphere) {
-    const s = polarXY(r, startDeg);
-    const e = polarXY(r, endDeg);
-    return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 0 ${e.x} ${e.y}`;
-  }
-  const s = polarXY(r, endDeg);
-  const e = polarXY(r, startDeg);
   return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
 }
 
-function wedgeArcMidDeg(startDeg: number, endDeg: number): number {
-  let span = endDeg - startDeg;
-  if (span <= 0) span += 360;
-  return startDeg + span / 2;
-}
+/** 내부 원~바깥 원 4등분 구간의 중간 반경 */
+const WEDGE_LABEL_R = R_INNER + R_FILL_SPAN / 2;
 
-function isLowerHemisphereDeg(deg: number): boolean {
-  const a = ((deg % 360) + 360) % 360;
-  return a > 180 && a < 360;
-}
-
-/** 현재 강도 tier 링의 반경 중앙 */
-function wedgeLabelRadius(tier: 1 | 2 | 3 | 4): number {
-  return R_INNER + (R_FILL_SPAN * (tier - 0.5)) / 4;
-}
+/** 원 둘레 바로 밖(라벨이 원 안으로 들어오지 않게 최소 간격) */
+const OUTER_LABEL_GAP = 2.4;
 
 function tierFillOuterRadius(tier: 1 | 2 | 3 | 4): number {
   return R_INNER + (R_FILL_SPAN * tier) / 4;
 }
 
+function formatInnerPoleLabel(compound: string): string {
+  if (compound.startsWith('타인')) return `타인 ${compound.slice(2)}`;
+  if (compound.startsWith('자기')) return `자기 ${compound.slice(2)}`;
+  return compound;
+}
+
+function wedgeMidAngle(startDeg: number, endDeg: number): number {
+  let span = endDeg - startDeg;
+  if (span <= 0) span += 360;
+  return startDeg + span / 2;
+}
+
+/** SVG 좌표에서 원 아래쪽(세로 중앙선 이하) 반원에 걸치는 쐐기 라벨 */
+function wedgeLabelFlip180(startDeg: number, endDeg: number): boolean {
+  const mid = wedgeMidAngle(startDeg, endDeg);
+  const { y } = polarXY(WEDGE_LABEL_R, mid);
+  return y > CY + 0.35;
+}
+
 function WedgeArcPoleLabel({
   pathId,
-  tier,
   startDeg,
   endDeg,
   fill,
   children,
 }: {
   pathId: string;
-  tier: 1 | 2 | 3 | 4;
   startDeg: number;
   endDeg: number;
   fill: string;
   children: string;
 }) {
-  const r = wedgeLabelRadius(tier);
-  const lower = isLowerHemisphereDeg(wedgeArcMidDeg(startDeg, endDeg));
-  const d = circleArcPathForLabel(r, startDeg, endDeg, lower);
+  const d = circleArcPathForLabel(WEDGE_LABEL_R, startDeg, endDeg);
+  const flip = wedgeLabelFlip180(startDeg, endDeg);
+  const mid = wedgeMidAngle(startDeg, endDeg);
+  const pivot = polarXY(WEDGE_LABEL_R, mid);
   return (
     <g>
       <path id={pathId} d={d} fill="none" />
-      <text fill={fill} fontSize="3.85" fontWeight="800">
+      <text
+        fill={fill}
+        fontSize="3.85"
+        fontWeight="800"
+        transform={flip ? `rotate(180 ${pivot.x} ${pivot.y})` : undefined}
+      >
         <textPath
           href={`#${pathId}`}
           startOffset="50%"
@@ -324,58 +320,52 @@ function WedgeArcPoleLabel({
 }
 
 function CircleEdgePoleLabels() {
-  const fontSize = '3.55';
+  const fontSize = 3.35;
+  const lineStep = 3.5;
   const fill = '#334155';
-  const topY = CY - R_OUTER - 1.1;
-  const bottomY = CY + R_OUTER + 1.1;
-  const leftX = CX - R_OUTER;
-  const rightX = CX + R_OUTER;
+  const g = OUTER_LABEL_GAP;
+  const topY = CY - R_OUTER - g;
+  const bottomY = CY + R_OUTER + g;
+  const leftX = CX - R_OUTER - g;
+  const rightX = CX + R_OUTER + g;
+  const textProps = {
+    fill,
+    fontSize,
+    fontWeight: 700 as const,
+  };
   return (
     <>
-      <text
-        x={CX}
-        y={topY}
-        textAnchor="middle"
-        dominantBaseline="auto"
-        fill={fill}
-        fontSize={fontSize}
-        fontWeight="700"
-      >
-        타인긍정
+      <text x={CX} y={topY} textAnchor="middle" {...textProps}>
+        <tspan x={CX} dy="0">
+          타인
+        </tspan>
+        <tspan x={CX} dy={lineStep}>
+          긍정
+        </tspan>
       </text>
-      <text
-        x={CX}
-        y={bottomY}
-        textAnchor="middle"
-        dominantBaseline="auto"
-        fill={fill}
-        fontSize={fontSize}
-        fontWeight="700"
-        transform={`rotate(180 ${CX} ${bottomY})`}
-      >
-        타인부정
+      <text x={CX} y={bottomY} textAnchor="middle" {...textProps}>
+        <tspan x={CX} dy="0">
+          타인
+        </tspan>
+        <tspan x={CX} dy={lineStep}>
+          부정
+        </tspan>
       </text>
-      <text
-        x={leftX}
-        y={CY}
-        textAnchor="end"
-        dominantBaseline="middle"
-        fill={fill}
-        fontSize={fontSize}
-        fontWeight="700"
-      >
-        자기부정
+      <text x={leftX} y={CY - lineStep / 2} textAnchor="end" {...textProps}>
+        <tspan x={leftX} dy="0">
+          자기
+        </tspan>
+        <tspan x={leftX} dy={lineStep}>
+          부정
+        </tspan>
       </text>
-      <text
-        x={rightX}
-        y={CY}
-        textAnchor="start"
-        dominantBaseline="middle"
-        fill={fill}
-        fontSize={fontSize}
-        fontWeight="700"
-      >
-        자기긍정
+      <text x={rightX} y={CY - lineStep / 2} textAnchor="start" {...textProps}>
+        <tspan x={rightX} dy="0">
+          자기
+        </tspan>
+        <tspan x={rightX} dy={lineStep}>
+          긍정
+        </tspan>
       </text>
     </>
   );
