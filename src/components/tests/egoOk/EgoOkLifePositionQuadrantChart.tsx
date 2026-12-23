@@ -107,12 +107,18 @@ export default function EgoOkLifePositionQuadrantChart({
   iAxis: LifePositionAxisQuickRead;
 }) {
   const clipId = useId().replace(/:/g, '');
+  const otherArcId = useId().replace(/:/g, '');
+  const selfArcId = useId().replace(/:/g, '');
   const active = lifePositionActiveQuadrantId(uGap, iGap);
   const otherTier = lifePositionRadialFillTier(uGapPct);
   const selfTier = lifePositionRadialFillTier(iGapPct);
   const otherROuter = tierFillOuterRadius(otherTier);
   const selfROuter = tierFillOuterRadius(selfTier);
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
+  const otherPoleLabel = spacedInnerPoleLabel('other', uGap >= 0);
+  const selfPoleLabel = spacedInnerPoleLabel('self', iGap >= 0);
+  const otherLabelFill = uGap >= 0 ? POLE_LABEL_POSITIVE : POLE_LABEL_NEGATIVE;
+  const selfLabelFill = iGap >= 0 ? POLE_LABEL_POSITIVE : POLE_LABEL_NEGATIVE;
 
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
@@ -122,7 +128,7 @@ export default function EgoOkLifePositionQuadrantChart({
       </p>
       <div className="relative mx-auto mt-2 aspect-square w-full max-w-[min(100%,26rem)] px-3 pt-2 sm:max-w-[28rem]">
         <svg
-          viewBox="-13 -8 126 116"
+          viewBox="-12 -8 124 116"
           className="h-full w-full"
           role="img"
           aria-label={`인생태도 ${kind}`}
@@ -179,7 +185,28 @@ export default function EgoOkLifePositionQuadrantChart({
           <line x1={CX} y1="7" x2={CX} y2="93" stroke="#64748b" strokeWidth="0.55" />
           <line x1="7" y1={CY} x2="93" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
-          <InnerQuadrantArcLabels />
+          {otherROuter > R_INNER ? (
+            <WedgeArcPoleLabel
+              pathId={otherArcId}
+              tier={otherTier}
+              startDeg={activeQuad.other.start}
+              endDeg={activeQuad.other.end}
+              fill={otherLabelFill}
+            >
+              {otherPoleLabel}
+            </WedgeArcPoleLabel>
+          ) : null}
+          {selfROuter > R_INNER ? (
+            <WedgeArcPoleLabel
+              pathId={selfArcId}
+              tier={selfTier}
+              startDeg={activeQuad.self.start}
+              endDeg={activeQuad.self.end}
+              fill={selfLabelFill}
+            >
+              {selfPoleLabel}
+            </WedgeArcPoleLabel>
+          ) : null}
           <circle cx={CX} cy={CY} r={R_INNER} fill="#f8fafc" fillOpacity="0.95" stroke="#64748b" strokeWidth="0.5" />
           <text x={CX} y={CY - 2.5} textAnchor="middle" fill="#334155" fontSize="4" fontWeight="700">
             유형
@@ -214,17 +241,22 @@ export default function EgoOkLifePositionQuadrantChart({
   );
 }
 
-/** 원호 경로 — flipReadable이면 아랫쪽 사분면에서 글자가 똑바로 읽히도록 */
+function spacedInnerPoleLabel(axis: 'other' | 'self', positive: boolean): string {
+  const subject = axis === 'other' ? '타인' : '자기';
+  return `${subject} ${positive ? '긍정' : '부정'}`;
+}
+
+/** 동심 원호 — upper: 역방향(sweep=1), lower 반구: 정방향(sweep=0)으로 180° 읽기 맞춤 */
 function circleArcPathForLabel(
   r: number,
   startDeg: number,
   endDeg: number,
-  flipReadable = false,
+  lowerHemisphere: boolean,
 ): string {
   let span = endDeg - startDeg;
   if (span <= 0) span += 360;
   const large = span > 180 ? 1 : 0;
-  if (flipReadable) {
+  if (lowerHemisphere) {
     const s = polarXY(r, startDeg);
     const e = polarXY(r, endDeg);
     return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 0 ${e.x} ${e.y}`;
@@ -234,70 +266,77 @@ function circleArcPathForLabel(
   return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
 }
 
-/** 링 4등분의 두께 중앙 — 사분면 중심 원호 */
-const INNER_LABEL_R = R_INNER + R_FILL_SPAN / 2;
+function wedgeArcMidDeg(startDeg: number, endDeg: number): number {
+  let span = endDeg - startDeg;
+  if (span <= 0) span += 360;
+  return startDeg + span / 2;
+}
 
-/** 원 둘레 밖, 살짝만 간격 (원 안으로 들어오지 않음) */
-const OUTER_POLE_LABEL_GAP = 3.2;
-const OUTER_POLE_LABEL_R = R_OUTER + OUTER_POLE_LABEL_GAP;
+function isLowerHemisphereDeg(deg: number): boolean {
+  const a = ((deg % 360) + 360) % 360;
+  return a > 180 && a < 360;
+}
 
-/** 사분면(90°) 호 중앙 — 링 두께의 중간 반경 */
-const INNER_QUADRANT_ARC_LABELS = [
-  { start: 90, end: 180, flipReadable: false, text: '타인 긍정', positive: true },
-  { start: 0, end: 90, flipReadable: false, text: '자타 긍정', positive: true },
-  { start: 180, end: 270, flipReadable: true, text: '자타 부정', positive: false },
-  { start: 270, end: 360, flipReadable: true, text: '자기 긍정', positive: true },
-] as const;
+/** 현재 강도 tier 링의 반경 중앙 */
+function wedgeLabelRadius(tier: 1 | 2 | 3 | 4): number {
+  return R_INNER + (R_FILL_SPAN * (tier - 0.5)) / 4;
+}
 
 function tierFillOuterRadius(tier: 1 | 2 | 3 | 4): number {
   return R_INNER + (R_FILL_SPAN * tier) / 4;
 }
 
-function InnerQuadrantArcLabels() {
-  const idBase = useId().replace(/:/g, '');
+function WedgeArcPoleLabel({
+  pathId,
+  tier,
+  startDeg,
+  endDeg,
+  fill,
+  children,
+}: {
+  pathId: string;
+  tier: 1 | 2 | 3 | 4;
+  startDeg: number;
+  endDeg: number;
+  fill: string;
+  children: string;
+}) {
+  const r = wedgeLabelRadius(tier);
+  const lower = isLowerHemisphereDeg(wedgeArcMidDeg(startDeg, endDeg));
+  const d = circleArcPathForLabel(r, startDeg, endDeg, lower);
   return (
-    <>
-      {INNER_QUADRANT_ARC_LABELS.map((item, i) => {
-        const pathId = `${idBase}-iq-${i}`;
-        const fill = item.positive ? POLE_LABEL_POSITIVE : POLE_LABEL_NEGATIVE;
-        const d = circleArcPathForLabel(INNER_LABEL_R, item.start, item.end, item.flipReadable);
-        return (
-          <g key={pathId}>
-            <path id={pathId} d={d} fill="none" />
-            <text fill={fill} fontSize="3.85" fontWeight="800">
-              <textPath
-                href={`#${pathId}`}
-                startOffset="50%"
-                textAnchor="middle"
-                paintOrder="stroke"
-                stroke="#ffffff"
-                strokeWidth="0.55"
-              >
-                {item.text}
-              </textPath>
-            </text>
-          </g>
-        );
-      })}
-    </>
+    <g>
+      <path id={pathId} d={d} fill="none" />
+      <text fill={fill} fontSize="3.85" fontWeight="800">
+        <textPath
+          href={`#${pathId}`}
+          startOffset="50%"
+          textAnchor="middle"
+          paintOrder="stroke"
+          stroke="#ffffff"
+          strokeWidth="0.55"
+        >
+          {children}
+        </textPath>
+      </text>
+    </g>
   );
 }
 
 function CircleEdgePoleLabels() {
   const fontSize = '3.55';
   const fill = '#334155';
-  const r = OUTER_POLE_LABEL_R;
-  const top = polarXY(r, 90);
-  const bottom = polarXY(r, 270);
-  const left = polarXY(r, 180);
-  const right = polarXY(r, 0);
+  const topY = CY - R_OUTER - 1.1;
+  const bottomY = CY + R_OUTER + 1.1;
+  const leftX = CX - R_OUTER;
+  const rightX = CX + R_OUTER;
   return (
     <>
       <text
-        x={top.x}
-        y={top.y}
+        x={CX}
+        y={topY}
         textAnchor="middle"
-        dominantBaseline="middle"
+        dominantBaseline="auto"
         fill={fill}
         fontSize={fontSize}
         fontWeight="700"
@@ -305,19 +344,20 @@ function CircleEdgePoleLabels() {
         타인긍정
       </text>
       <text
-        x={bottom.x}
-        y={bottom.y}
+        x={CX}
+        y={bottomY}
         textAnchor="middle"
-        dominantBaseline="middle"
+        dominantBaseline="auto"
         fill={fill}
         fontSize={fontSize}
         fontWeight="700"
+        transform={`rotate(180 ${CX} ${bottomY})`}
       >
         타인부정
       </text>
       <text
-        x={left.x}
-        y={left.y}
+        x={leftX}
+        y={CY}
         textAnchor="end"
         dominantBaseline="middle"
         fill={fill}
@@ -327,8 +367,8 @@ function CircleEdgePoleLabels() {
         자기부정
       </text>
       <text
-        x={right.x}
-        y={right.y}
+        x={rightX}
+        y={CY}
         textAnchor="start"
         dominantBaseline="middle"
         fill={fill}
