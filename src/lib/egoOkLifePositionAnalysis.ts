@@ -195,7 +195,7 @@ export function formatLifePositionAxisGapPct(_signedGap: number, gapPct: number)
 }
 
 export function formatLifePositionAxisGapPctParen(gapPct: number): string {
-  return `(${gapPct}%)`;
+  return `(${gapPct} %)`;
 }
 
 export function classifyLifePositionAxisBand(gapPct: number): {
