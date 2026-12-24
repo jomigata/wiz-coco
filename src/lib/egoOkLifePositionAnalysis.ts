@@ -23,31 +23,44 @@ export const LIFE_POSITION_GAP_BAND_LABEL: Record<InnerMindGapBand, string> = {
   urgent: '한방향으로 고정',
 };
 
+/** 좌표 강도 막대 기준 — 칸 아래 짧은 라벨 */
+export const LIFE_POSITION_BAR_TIER_CAPTION: Record<InnerMindGapBand, string> = {
+  aligned: '균형',
+  mild: '살짝 기울',
+  notice: '한쪽 틀림',
+  urgent: '한쪽 몰입',
+};
+
 /** 속마음과 동일 차이% 구간 — 인생태도용 쉬운 제목 */
 export const LIFE_POSITION_GAP_PCT_RULES: readonly {
   band: InnerMindGapBand;
   rangeLabel: string;
   label: string;
+  shortCaption: string;
 }[] = [
   {
     band: 'aligned',
     rangeLabel: `0~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`,
     label: LIFE_POSITION_GAP_BAND_LABEL.aligned,
+    shortCaption: LIFE_POSITION_BAR_TIER_CAPTION.aligned,
   },
   {
     band: 'mild',
     rangeLabel: `${INNER_MIND_GAP_PCT_MILD_MIN}~${INNER_MIND_GAP_PCT_MILD_MAX}%`,
     label: LIFE_POSITION_GAP_BAND_LABEL.mild,
+    shortCaption: LIFE_POSITION_BAR_TIER_CAPTION.mild,
   },
   {
     band: 'notice',
     rangeLabel: `${INNER_MIND_GAP_PCT_NOTICE_MIN}~${INNER_MIND_GAP_PCT_NOTICE_MAX}%`,
     label: LIFE_POSITION_GAP_BAND_LABEL.notice,
+    shortCaption: LIFE_POSITION_BAR_TIER_CAPTION.notice,
   },
   {
     band: 'urgent',
     rangeLabel: `${INNER_MIND_GAP_PCT_URGENT_MIN}% 이상`,
     label: LIFE_POSITION_GAP_BAND_LABEL.urgent,
+    shortCaption: LIFE_POSITION_BAR_TIER_CAPTION.urgent,
   },
 ];
 

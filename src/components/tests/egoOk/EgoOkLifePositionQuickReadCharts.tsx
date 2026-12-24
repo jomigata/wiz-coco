@@ -121,13 +121,17 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
       </p>
       <div className="mt-1.5 flex gap-0.5">
         {LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
-          <div
-            key={rule.band}
-            className={`flex flex-1 items-center justify-center overflow-hidden rounded-[3px] bg-slate-200 px-0.5 ${INTENSITY_BAR_SEGMENT_HEIGHT}`}
-          >
-            <span className="text-center text-[8px] font-semibold leading-tight text-slate-600 sm:text-[10px]">
-              {rule.rangeLabel}
-            </span>
+          <div key={rule.band} className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div
+              className={`flex items-center justify-center overflow-hidden rounded-[3px] bg-slate-200 px-0.5 ${INTENSITY_BAR_SEGMENT_HEIGHT}`}
+            >
+              <span className="text-center text-[8px] font-semibold leading-tight text-slate-600 sm:text-[10px]">
+                {rule.rangeLabel}
+              </span>
+            </div>
+            <p className="text-center text-[9px] font-bold leading-tight text-slate-700 [word-break:keep-all] sm:text-[10px]">
+              {rule.shortCaption}
+            </p>
           </div>
         ))}
       </div>
