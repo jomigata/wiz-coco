@@ -325,6 +325,11 @@ export function classifyLifePositionAxisBand(gapPct: number): {
   return { band: 'urgent', bandLabel: LIFE_POSITION_GAP_BAND_LABEL.urgent };
 }
 
+export type LifePositionOkgramScoreChip = {
+  label: 'U+' | 'U−' | 'I+' | 'I−';
+  score: number;
+};
+
 export type LifePositionAnalysisRow = {
   id: LifePositionAxisId;
   ordinalLabel: string;
@@ -339,6 +344,8 @@ export type LifePositionAnalysisRow = {
   axisGapDisplay: string;
   band: LifePositionAxisBand;
   bandLabel: string;
+  /** 종합(1번) 행 — U+·U−·I+·I− 점수 */
+  okgramScores?: readonly LifePositionOkgramScoreChip[];
   summary: string;
   strengths: string[];
   weaknesses: string[];
@@ -539,6 +546,12 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     axisGapDisplay: `타인 ${uDisplay} · 자기 ${iDisplay}`,
     band: profile.band,
     bandLabel: kind,
+    okgramScores: [
+      { label: 'U+', score: uPlus },
+      { label: 'U−', score: uMinus },
+      { label: 'I+', score: iPlus },
+      { label: 'I−', score: iMinus },
+    ],
     summary:
       kind === '자타긍정'
         ? `인생태도 「${kind}」(${direction}). ${kindSummary}`

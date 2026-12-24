@@ -195,12 +195,29 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
 
   if (row.id === 'overall') {
     const lp = row;
+    const scores = lp.okgramScores ?? [];
     return (
       <div className={`${lifePositionMetricStripShell()} ${body}`}>
         <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
           <span className="text-slate-400">판정</span>
           <span className={`ml-1 font-semibold ${bandTextTone}`}>{lp.title}</span>
         </span>
+        {scores.map((chip) => {
+          const plus = chip.label === 'U+' || chip.label === 'I+';
+          return (
+            <span key={chip.label} className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className={METRIC_SEP} aria-hidden>
+                ·
+              </span>
+              <span className="text-slate-400">{chip.label}</span>
+              <span
+                className={`ml-1 font-semibold tabular-nums ${plus ? 'text-sky-200' : 'text-rose-200'}`}
+              >
+                {chip.score}점
+              </span>
+            </span>
+          );
+        })}
         <span className="ml-auto text-xs font-medium text-slate-400 sm:text-[13px]">{lp.bandLabel}</span>
       </div>
     );
