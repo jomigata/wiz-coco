@@ -15,7 +15,11 @@ import {
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
-import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import {
+  LifePositionJudgmentBracket,
+  LifePositionPoleSpan,
+  LifePositionProseText,
+} from '@/components/tests/egoOk/egoOkLifePositionProse';
 import {
   buildLifePositionAnalysisBundle,
   buildLifePositionOverviewSummary,
@@ -154,7 +158,9 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
       <div className={`${lifePositionMetricStripShell()} ${body}`}>
         <span className="inline-flex shrink-0 flex-wrap items-baseline gap-x-1 whitespace-normal sm:whitespace-nowrap">
           <span className="text-slate-400">판정</span>
-          <span className={`ml-1 font-semibold ${bandTextTone}`}>{judgment}</span>
+          <span className="ml-1 font-semibold">
+            <LifePositionJudgmentBracket bracket={judgment} />
+          </span>
         </span>
         {lp.selfPoleLabel && lp.iAxisGapDisplay != null ? (
           <>
@@ -162,7 +168,9 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
               ·
             </span>
             <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-              <span className="font-medium text-pink-200">{lp.selfPoleLabel}</span>
+              <LifePositionPoleSpan
+                token={lp.selfPoleOkgram === 'I+' ? '자기긍정' : '자기부정'}
+              />
               {lp.selfPoleOkgram ? (
                 <span className="ml-0.5 font-mono text-[0.85em] font-semibold text-slate-400">
                   ({lp.selfPoleOkgram})
@@ -178,7 +186,9 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
               ·
             </span>
             <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-              <span className="font-medium text-sky-200">{lp.otherPoleLabel}</span>
+              <LifePositionPoleSpan
+                token={lp.otherPoleOkgram === 'U+' ? '타인긍정' : '타인부정'}
+              />
               {lp.otherPoleOkgram ? (
                 <span className="ml-0.5 font-mono text-[0.85em] font-semibold text-slate-400">
                   ({lp.otherPoleOkgram})
@@ -255,7 +265,7 @@ function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePosition
             <div className={`mt-1.5 space-y-2 ${bodyLead}`}>
               {summaryLines.map((line, idx) => (
                 <p key={idx}>
-                  <Plus243KeyText text={line} />
+                  <LifePositionProseText text={line} />
                 </p>
               ))}
             </div>
@@ -263,17 +273,17 @@ function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePosition
         ) : null}
         <div className={summaryLines.length > 0 ? 'border-t border-white/10 pt-2.5' : ''}>
           <EgoOkReportInsightSectionLabel tone="strengths">장점</EgoOkReportInsightSectionLabel>
-          <EgoOkReportReadableLines lines={row.strengths} compact={compact} />
+          <EgoOkReportReadableLines lines={row.strengths} compact={compact} accent="lifePosition" />
         </div>
         {hasWeakness ? (
           <div className="border-t border-white/10 pt-2.5">
             <EgoOkReportInsightSectionLabel tone="caution">단점 · 주의</EgoOkReportInsightSectionLabel>
-            <EgoOkReportReadableLines lines={row.weaknesses} compact={compact} />
+            <EgoOkReportReadableLines lines={row.weaknesses} compact={compact} accent="lifePosition" />
           </div>
         ) : null}
         <div className="border-t border-white/10 pt-2.5">
           <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
-          <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} />
+          <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} accent="lifePosition" />
         </div>
       </div>
     </div>
@@ -334,7 +344,7 @@ export default function EgoOkLifePositionPanel({
         <div className={`flex w-full flex-col ${compactTab ? 'gap-2' : 'gap-3'}`}>
           <LifePositionHeroCard compact={compactTab} title="한눈 요약">
             <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-              {overview}
+              <LifePositionProseText text={overview} />
             </p>
           </LifePositionHeroCard>
           <LifePositionHeroCard
