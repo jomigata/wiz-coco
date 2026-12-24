@@ -2,6 +2,7 @@
 
 import { useId, type SVGProps } from 'react';
 import {
+  EGO_OK_OVERVIEW_BAR_TRACK_BG,
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
@@ -41,6 +42,11 @@ const WEDGE_PCT_R_OFFSET = 5.1;
 const WEDGE_LABEL_FONT = 4;
 const WEDGE_PCT_FONT = 3.9;
 const WEDGE_PCT_FILL = '#4b5563';
+
+/** 원 디스크·허브 바탕 — 속마음 막대 트랙과 같은 회청 톤 */
+const CIRCLE_DISC_FILL = '#e8ecf2';
+const HUB_GRADIENT_INNER = '#eff2f7';
+const HUB_GRADIENT_OUTER = '#d4dbe6';
 
 const QUADRANTS = [
   {
@@ -160,11 +166,11 @@ export default function EgoOkLifePositionQuadrantChart({
               <circle cx={CX} cy={CY} r={R_OUTER} />
             </clipPath>
             <radialGradient id={hubGradId} cx="50%" cy="42%" r="72%">
-              <stop offset="0%" stopColor="#f8fafc" />
-              <stop offset="100%" stopColor="#e7ecf3" />
+              <stop offset="0%" stopColor={HUB_GRADIENT_INNER} />
+              <stop offset="100%" stopColor={HUB_GRADIENT_OUTER} />
             </radialGradient>
           </defs>
-          <circle cx={CX} cy={CY} r={R_OUTER} fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.75" />
+          <circle cx={CX} cy={CY} r={R_OUTER} fill={CIRCLE_DISC_FILL} stroke="#94a3b8" strokeWidth="0.75" />
           <g clipPath={`url(#${clipId})`}>
             <g>
               {otherROuter > R_INNER ? (
@@ -374,7 +380,14 @@ function LifePositionHubCenter({
   return (
     <>
       <circle cx={CX} cy={CY} r={R_INNER} fill={`url(#${hubGradId})`} stroke="#94a3b8" strokeWidth="0.48" />
-      <circle cx={CX} cy={CY} r={R_INNER - 0.85} fill="#eef2f7" fillOpacity="0.72" stroke="none" />
+      <circle
+        cx={CX}
+        cy={CY}
+        r={R_INNER - 0.85}
+        fill={EGO_OK_OVERVIEW_BAR_TRACK_BG}
+        fillOpacity="0.85"
+        stroke="none"
+      />
       <text
         x={CX}
         y={CY}
