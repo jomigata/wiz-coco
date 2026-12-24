@@ -1,6 +1,8 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
+  LIFE_POSITION_BAR_TIER_FLEX_WEIGHT,
   LIFE_POSITION_GAP_PCT_RULES,
   lifePositionBarSegmentFillFromGapPct,
   type LifePositionAxisBand,
@@ -42,6 +44,28 @@ const INTENSITY_FILL_OTHER = '#38bdf8';
 const INTENSITY_FILL_SELF = '#f472b6';
 
 const INTENSITY_BAR_SEGMENT_HEIGHT = 'h-2.5 sm:h-3';
+
+function LifePositionIntensityBarRow({
+  segments,
+  className = '',
+}: {
+  segments: ReactNode[];
+  className?: string;
+}) {
+  return (
+    <div className={`flex w-full gap-0.5 ${className}`}>
+      {segments.map((segment, index) => (
+        <div
+          key={index}
+          className="min-w-0"
+          style={{ flex: `${LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[index]} 1 0%` }}
+        >
+          {segment}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** 좌표 카드 — 강도 막대 (원 옆 세로 2줄 또는 하단 2열) */
 export function LifePositionChartTypeIntensityFooter({
@@ -107,7 +131,7 @@ export function LifePositionChartTypeIntensityFooter({
   );
 }
 
-/** 강도 막대와 동일 4칸 — 색 채움 없이 구간 %만 표시 */
+/** 강도 막대와 동일 4단계 폭 — 색 채움 없이 %·라벨만 표시 */
 function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
   return (
     <li
@@ -115,16 +139,14 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
         compact ? 'px-2.5 py-2' : 'px-2 py-2'
       }`}
     >
-      <p className="text-sm font-bold leading-snug text-slate-700 [word-break:keep-all]">
-        긍정 · 부정 · 차이 · 긍정 · 부정 · 차이
-        <span className="font-semibold text-slate-600"> (% 구간)</span>
-      </p>
+      <p className="text-sm font-bold text-slate-700">긍정·부정 차이 (% - 4단계)</p>
       <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-        타인(U+−U−) · 자기(I+−I−) — 아래 색 막대와 동일한 해석 기준
+        아래 자기·타인 막대와 같은 4단계 폭·색 길이 기준
       </p>
-      <div className="mt-1.5 flex gap-0.5">
-        {LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
-          <div key={rule.band} className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <LifePositionIntensityBarRow
+        className="mt-1.5"
+        segments={LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
+          <div key={rule.band} className="flex flex-col gap-0.5">
             <div
               className={`flex items-center justify-center overflow-hidden rounded-[3px] bg-slate-200 px-0.5 ${INTENSITY_BAR_SEGMENT_HEIGHT}`}
             >
@@ -137,7 +159,7 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
             </p>
           </div>
         ))}
-      </div>
+      />
     </li>
   );
 }
@@ -197,13 +219,14 @@ function IntensitySignalRow({
       >
         {positive ? polePlus : poleMinus} 쪽 · {axis.axisGapDisplay}
       </p>
-      <div className={`flex gap-0.5 ${compact ? 'mt-1.5' : 'mt-1.5'}`}>
-        {([1, 2, 3, 4] as const).map((step) => {
+      <LifePositionIntensityBarRow
+        className={compact ? 'mt-1.5' : 'mt-1.5'}
+        segments={([1, 2, 3, 4] as const).map((step) => {
           const segFill = lifePositionBarSegmentFillFromGapPct(step, axis.axisGapPct);
           return (
             <div
               key={step}
-              className={`relative flex-1 overflow-hidden rounded-[3px] bg-slate-200 ${
+              className={`relative overflow-hidden rounded-[3px] bg-slate-200 ${
                 compact ? INTENSITY_BAR_SEGMENT_HEIGHT : 'h-2.5'
               }`}
             >
@@ -217,7 +240,7 @@ function IntensitySignalRow({
             </div>
           );
         })}
-      </div>
+      />
       <p
         className={`mt-1 font-medium ${bandOnLight} ${
           compact ? 'text-sm font-semibold sm:text-[15px]' : 'text-[10px]'

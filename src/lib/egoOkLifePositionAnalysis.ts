@@ -139,8 +139,37 @@ export function lifePositionAxisIntensityFillRatio(gapPct: number): number {
 }
 
 /**
- * 막대 4등분 칸별 채움 비율(0~1).
- * 1) 해석 tier로 해당 칸 2) 칸 안에서 차이 % 선형 보간 3) 아래 칸은 100% 4) 0% → 1%로 보간
+ * 강도 막대 가로 폭 — 1~3단계 합 50%(각 1/6), 4단계 50%
+ * (차이 % 스케일 18~100%가 넓어 4단계 칸을 넓게)
+ */
+export const LIFE_POSITION_BAR_TIER_FLEX_WEIGHT = [1, 1, 1, 3] as const;
+
+function lifePositionBarTierSegmentStart(tier: 1 | 2 | 3 | 4): number {
+  let start = 0;
+  for (let i = 0; i < tier - 1; i += 1) {
+    start += LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[i];
+  }
+  const total = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT.reduce((a, b) => a + b, 0);
+  return start / total;
+}
+
+/** 막대 전체 길이 대비 채움 끝 위치(0~1) — 가변 단계 폭 */
+export function lifePositionBarFillPosition(gapPct: number): number {
+  const tier = lifePositionRadialFillTier(gapPct);
+  const total = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT.reduce((a, b) => a + b, 0);
+  const segStart = lifePositionBarTierSegmentStart(tier);
+  const segWidth = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[tier - 1] / total;
+  const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
+  const fillPct = lifePositionGapPctForShapeFill(gapPct);
+  const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
+  const denom = maxPct - minPct;
+  const t = denom <= 0 ? 1 : (clamped - minPct) / denom;
+  return segStart + segWidth * t;
+}
+
+/**
+ * 막대 단계별 채움 비율(0~1).
+ * 1) 해석 tier 2) 단계 안 % 보간 3) 이전 단계 100% 4) 0% → 1% 강도
  */
 export function lifePositionBarSegmentFillFromGapPct(
   segment: 1 | 2 | 3 | 4,
@@ -149,11 +178,12 @@ export function lifePositionBarSegmentFillFromGapPct(
   const tier = lifePositionRadialFillTier(gapPct);
   if (segment < tier) return 1;
   if (segment > tier) return 0;
-  const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
-  const fillPct = lifePositionGapPctForShapeFill(gapPct);
-  const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
-  const denom = maxPct - minPct;
-  return denom <= 0 ? 1 : (clamped - minPct) / denom;
+  const pos = lifePositionBarFillPosition(gapPct);
+  const segStart = lifePositionBarTierSegmentStart(segment);
+  const total = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT.reduce((a, b) => a + b, 0);
+  const segWidth = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[segment - 1] / total;
+  if (segWidth <= 0) return 1;
+  return Math.max(0, Math.min(1, (pos - segStart) / segWidth));
 }
 
 /** 전체 막대 0~1 채움 (칸 분할용) */
