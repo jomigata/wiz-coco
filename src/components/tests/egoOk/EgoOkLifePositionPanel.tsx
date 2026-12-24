@@ -270,13 +270,7 @@ function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePosition
         {summaryLines.length > 0 ? (
           <div>
             <EgoOkReportInsightSectionLabel tone="summary">해석</EgoOkReportInsightSectionLabel>
-            <div className={`mt-1.5 space-y-2 ${bodyLead}`}>
-              {summaryLines.map((line, idx) => (
-                <p key={idx}>
-                  <LifePositionExplanationText text={line} />
-                </p>
-              ))}
-            </div>
+            <LifePositionReadableLines lines={summaryLines} compact={compact} className="mt-1.5" />
           </div>
         ) : null}
         <div className={summaryLines.length > 0 ? 'border-t border-white/10 pt-2.5' : ''}>

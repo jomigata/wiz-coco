@@ -578,7 +578,7 @@ function buildOverallLifePositionSummaryParts(input: {
   uPctExplain: string;
   uBandLabel: string;
 }): { summary: string; summaryLines: [string, string] } {
-  const gapLine = `${input.selfLabel} 차이 ${input.iPctExplain}(${input.iBandLabel}), ${input.otherLabel} 차이 ${input.uPctExplain}(${input.uBandLabel}).`;
+  const gapLine = `${input.selfLabel} 차이 ${input.iPctExplain}(${input.iBandLabel}), ${input.otherLabel} 차이 ${input.uPctExplain}(${input.uBandLabel})입니다.`;
   const leadLine = `인생태도 ${input.judgmentBracket}. ${input.kindSummary}`.trim();
   return {
     summary: `${leadLine} ${gapLine}`,
