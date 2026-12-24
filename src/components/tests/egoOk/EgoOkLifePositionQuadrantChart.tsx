@@ -17,6 +17,12 @@ import {
   lifePositionRadialTierTickRadii,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
+import {
+  LIFE_POSITION_CHART_OTHER_FILL,
+  LIFE_POSITION_CHART_SELF_FILL,
+  LIFE_POSITION_POLE_LABEL_NEGATIVE,
+  LIFE_POSITION_POLE_LABEL_POSITIVE,
+} from '@/lib/egoOkLifePositionChartColors';
 
 const CX = 50;
 const CY = 50;
@@ -24,14 +30,14 @@ const R_OUTER = 48;
 const R_INNER = 12.5;
 const R_FILL_SPAN = R_OUTER - R_INNER;
 
-const OTHER_FILL = '#38bdf8';
-const SELF_FILL = '#f472b6';
+const OTHER_FILL = LIFE_POSITION_CHART_OTHER_FILL;
+const SELF_FILL = LIFE_POSITION_CHART_SELF_FILL;
 
 /** 원 테두리와 바깥 라벨 사이 최소 간격 */
 const OUTER_LABEL_GAP = 2;
 
-const OUTER_POLE_POSITIVE = '#15803d';
-const OUTER_POLE_NEGATIVE = '#b91c1c';
+const OUTER_POLE_POSITIVE = LIFE_POSITION_POLE_LABEL_POSITIVE;
+const OUTER_POLE_NEGATIVE = LIFE_POSITION_POLE_LABEL_NEGATIVE;
 
 /** 칠하기 구간 4등분의 중앙 반경 — 강도 tier와 무관 */
 const WEDGE_LABEL_R = R_INNER + R_FILL_SPAN / 2;
@@ -268,7 +274,7 @@ function lifePositionPoleLabelFill(positive: boolean): string {
   return positive ? OUTER_POLE_POSITIVE : OUTER_POLE_NEGATIVE;
 }
 
-/** 검사 결과 극 — `자기긍정`·`타인부정` 등 (긍정=녹색, 부정=빨강) */
+/** 검사 결과 극 — `자기긍정`·`타인부정` 등 (긍정=파랑, 부정=빨강) */
 function formatInnerPoleLabel(axis: 'other' | 'self', positive: boolean): string {
   if (axis === 'other') return positive ? '타인긍정' : '타인부정';
   return positive ? '자기긍정' : '자기부정';

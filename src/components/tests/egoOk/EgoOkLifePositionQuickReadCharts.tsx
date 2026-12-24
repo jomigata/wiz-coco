@@ -11,6 +11,12 @@ import {
   type LifePositionAxisBand,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
+import {
+  LIFE_POSITION_BAND_CAPTION_CLASS,
+  LIFE_POSITION_CHART_OTHER_FILL,
+  LIFE_POSITION_CHART_SELF_FILL,
+  LIFE_POSITION_TIER_CAPTION_CLASS,
+} from '@/lib/egoOkLifePositionChartColors';
 
 export type LifePositionAxisQuickRead = {
   title: string;
@@ -43,8 +49,13 @@ export function lifePositionActiveQuadrantId(uGap: number, iGap: number): LifePo
   return 'br';
 }
 
-const INTENSITY_FILL_OTHER = '#38bdf8';
-const INTENSITY_FILL_SELF = '#f472b6';
+const INTENSITY_FILL_OTHER = LIFE_POSITION_CHART_OTHER_FILL;
+const INTENSITY_FILL_SELF = LIFE_POSITION_CHART_SELF_FILL;
+
+function lifePositionAxisPoleResultLabel(polePlus: string, positive: boolean): string {
+  if (polePlus.includes('자기')) return positive ? '자기긍정' : '자기부정';
+  return positive ? '타인긍정' : '타인부정';
+}
 
 const INTENSITY_BAR_SEGMENT_HEIGHT = 'h-2.5 sm:h-3';
 
@@ -159,7 +170,9 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
                 {rule.rangeLabel}
               </span>
             </div>
-            <p className="text-center text-[9px] font-bold leading-tight text-slate-700 [word-break:keep-all] sm:text-[10px]">
+            <p
+              className={`text-center text-[9px] font-bold leading-tight [word-break:keep-all] sm:text-[10px] ${LIFE_POSITION_TIER_CAPTION_CLASS}`}
+            >
               {rule.shortCaption}
             </p>
           </div>
@@ -196,15 +209,9 @@ function IntensitySignalRow({
   compact?: boolean;
 }) {
   const positive = axis.axisGap >= 0;
-  const valueTone = positive ? 'text-orange-600' : 'text-sky-700';
-  const bandOnLight =
-    axis.band === 'aligned'
-      ? 'text-emerald-700'
-      : axis.band === 'mild'
-        ? 'text-sky-700'
-        : axis.band === 'notice'
-          ? 'text-amber-700'
-          : 'text-rose-600';
+  const valueClass = positive ? 'text-green-700' : 'text-red-700';
+  const poleLabelClass = positive ? 'text-blue-700' : 'text-red-700';
+  const poleResultLabel = lifePositionAxisPoleResultLabel(polePlus, positive);
 
   return (
     <li
@@ -214,16 +221,17 @@ function IntensitySignalRow({
         {title ? (
           <p className="shrink-0 text-sm font-bold text-slate-800">{title}</p>
         ) : null}
-        <p className={`text-sm font-bold tabular-nums ${valueTone} ${title ? 'ml-auto' : ''}`}>
+        <p className={`text-sm font-bold tabular-nums ${valueClass} ${title ? 'ml-auto' : ''}`}>
           {axis.axisGapDisplay}
         </p>
       </div>
       <p
-        className={`mt-0.5 leading-snug text-slate-600 ${
+        className={`mt-0.5 leading-snug ${
           compact ? 'text-sm font-medium sm:text-[15px]' : 'text-[10px]'
         }`}
       >
-        {positive ? polePlus : poleMinus} 쪽 · {axis.axisGapDisplay}
+        <span className={`font-bold ${poleLabelClass}`}>{poleResultLabel}</span>
+        <span className={valueClass}> · {axis.axisGapDisplay}</span>
       </p>
       <LifePositionIntensityBarRow
         className={compact ? 'mt-1.5' : 'mt-1.5'}
@@ -247,8 +255,8 @@ function IntensitySignalRow({
         })}
       />
       <p
-        className={`mt-1 font-medium ${bandOnLight} ${
-          compact ? 'text-sm font-semibold sm:text-[15px]' : 'text-[10px]'
+        className={`mt-1 font-semibold ${LIFE_POSITION_BAND_CAPTION_CLASS} ${
+          compact ? 'text-sm sm:text-[15px]' : 'text-[10px]'
         }`}
       >
         {axis.bandLabel}
