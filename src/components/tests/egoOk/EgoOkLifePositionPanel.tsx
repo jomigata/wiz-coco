@@ -31,16 +31,10 @@ const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
 
-const LIFE_ANALYSIS_HINT = '판정·자기·타인 장단점과 상담 포인트를 한 블록에 정리했습니다.';
+const METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
 
-function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
-  return (
-    <p
-      className={`font-normal leading-snug text-slate-400/90 ${compact ? 'mb-1 text-[11px]' : 'mb-2 text-xs'}`}
-    >
-      {children}
-    </p>
-  );
+function lifePositionMetricStripShell(): string {
+  return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
 }
 
 function LifePositionInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
@@ -149,6 +143,88 @@ function LifePositionHeroCard({
   );
 }
 
+function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRow; compact?: boolean }) {
+  const bandTextTone = lifePositionBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
+  const body = compact ? 'text-xs leading-snug' : 'text-sm leading-snug';
+
+  if (row.id === 'overall') {
+    const lp = row;
+    const judgment = lp.judgmentBracket ?? `「${lp.title}」`;
+    return (
+      <div className={`${lifePositionMetricStripShell()} ${body}`}>
+        <span className="inline-flex shrink-0 flex-wrap items-baseline gap-x-1 whitespace-normal sm:whitespace-nowrap">
+          <span className="text-slate-400">판정</span>
+          <span className={`ml-1 font-semibold ${bandTextTone}`}>{judgment}</span>
+        </span>
+        {lp.selfPoleLabel && lp.iAxisGapDisplay != null ? (
+          <>
+            <span className={METRIC_SEP} aria-hidden>
+              ·
+            </span>
+            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className="font-medium text-pink-200">{lp.selfPoleLabel}</span>
+              {lp.selfPoleOkgram ? (
+                <span className="ml-0.5 font-mono text-[0.85em] font-semibold text-slate-400">
+                  ({lp.selfPoleOkgram})
+                </span>
+              ) : null}
+              <span className="ml-1 font-semibold tabular-nums text-emerald-300">{lp.iAxisGapDisplay}</span>
+            </span>
+          </>
+        ) : null}
+        {lp.otherPoleLabel && lp.uAxisGapDisplay != null ? (
+          <>
+            <span className={METRIC_SEP} aria-hidden>
+              ·
+            </span>
+            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className="font-medium text-sky-200">{lp.otherPoleLabel}</span>
+              {lp.otherPoleOkgram ? (
+                <span className="ml-0.5 font-mono text-[0.85em] font-semibold text-slate-400">
+                  ({lp.otherPoleOkgram})
+                </span>
+              ) : null}
+              <span className="ml-1 font-semibold tabular-nums text-emerald-300">{lp.uAxisGapDisplay}</span>
+            </span>
+          </>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${lifePositionMetricStripShell()} ${body}`}>
+      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+        <span className="text-slate-400">{row.positiveShort}</span>
+        <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.positiveScore}점</span>
+      </span>
+      <span className={METRIC_SEP} aria-hidden>
+        ·
+      </span>
+      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+        <span className="text-slate-400">{row.negativeShort}</span>
+        <span className="ml-1 font-semibold tabular-nums text-rose-200">{row.negativeScore}점</span>
+      </span>
+      <span className={METRIC_SEP} aria-hidden>
+        ·
+      </span>
+      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+        <span className="text-slate-300">차이</span>
+        <span
+          className={`ml-1 font-semibold tabular-nums ${
+            row.band === 'notice' || row.band === 'urgent' ? 'text-rose-300' : 'text-emerald-300'
+          }`}
+        >
+          {row.axisGapDisplay}
+        </span>
+      </span>
+      <span className="ml-auto text-xs font-medium sm:text-[13px]">
+        <span className={bandTextTone}>{row.bandLabel}</span>
+      </span>
+    </div>
+  );
+}
+
 function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePositionAnalysisRow; compact?: boolean }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const shellPad = compact ? 'px-2.5 py-2.5 sm:px-3' : 'px-3 py-3 sm:px-4';
@@ -165,22 +241,27 @@ function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePosition
       >
         <span className="text-slate-50">{row.title}</span>
       </p>
+      <div className={compact ? 'mt-1.5' : 'mt-2'}>
+        <LifePositionMetricStrip row={row} compact={compact} />
+      </div>
       <div
-        className={`${compact ? 'mt-2' : 'mt-2.5'} rounded-lg border border-white/15 bg-slate-950/45 ${
+        className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
           compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
         }`}
       >
-        <div>
-          <EgoOkReportInsightSectionLabel tone="summary">해석</EgoOkReportInsightSectionLabel>
-          <div className={`mt-1.5 space-y-2 ${bodyLead}`}>
-            {summaryLines.map((line, idx) => (
-              <p key={idx}>
-                <Plus243KeyText text={line} />
-              </p>
-            ))}
+        {summaryLines.length > 0 ? (
+          <div>
+            <EgoOkReportInsightSectionLabel tone="summary">해석</EgoOkReportInsightSectionLabel>
+            <div className={`mt-1.5 space-y-2 ${bodyLead}`}>
+              {summaryLines.map((line, idx) => (
+                <p key={idx}>
+                  <Plus243KeyText text={line} />
+                </p>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="border-t border-white/10 pt-2.5">
+        ) : null}
+        <div className={summaryLines.length > 0 ? 'border-t border-white/10 pt-2.5' : ''}>
           <EgoOkReportInsightSectionLabel tone="strengths">장점</EgoOkReportInsightSectionLabel>
           <EgoOkReportReadableLines lines={row.strengths} compact={compact} />
         </div>
@@ -297,7 +378,6 @@ export default function EgoOkLifePositionPanel({
               <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
                 인생태도 분석
               </p>
-              <EgoOkAnalysisSectionSubtitle compact={compactTab}>{LIFE_ANALYSIS_HINT}</EgoOkAnalysisSectionSubtitle>
             </div>
             <LifePositionAnalysisBlock row={analysisBlock} compact={compactTab} />
           </section>
