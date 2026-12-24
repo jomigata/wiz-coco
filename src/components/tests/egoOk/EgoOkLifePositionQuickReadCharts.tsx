@@ -140,9 +140,6 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
       }`}
     >
       <p className="text-sm font-bold text-slate-700">긍정·부정 차이 (% - 4단계)</p>
-      <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-        아래 자기·타인 막대와 같은 4단계 폭·색 길이 기준
-      </p>
       <LifePositionIntensityBarRow
         className="mt-1.5"
         segments={LIFE_POSITION_GAP_PCT_RULES.map((rule) => (

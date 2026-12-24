@@ -140,9 +140,6 @@ export default function EgoOkLifePositionQuadrantChart({
   return (
     <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
       <p className="text-center text-base font-bold leading-snug text-slate-800 sm:text-lg">인생태도 좌표</p>
-      <p className="mt-0.5 text-center text-xs leading-snug text-slate-600 sm:text-sm">
-        유형·강도 — 가로 자기 · 세로 타인 (4단계 %)
-      </p>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4">
         <div className="relative mx-auto aspect-square w-full max-w-[min(100%,27rem)] shrink-0 px-1 pt-1 sm:mx-0 sm:w-[min(62%,23rem)] sm:max-w-[25rem] md:max-w-[27rem]">
         <svg

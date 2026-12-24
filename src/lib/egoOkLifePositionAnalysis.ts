@@ -26,14 +26,14 @@ export const LIFE_POSITION_GAP_BAND_LABEL: Record<InnerMindGapBand, string> = {
   aligned: '긍정·부정 균형적',
   mild: '한쪽으로 살짝 기울음',
   notice: '한방향으로 기움',
-  urgent: '한방향으로 고정',
+  urgent: '한방향으로 몰입',
 };
 
 /** 좌표 강도 막대 기준 — 칸 아래 짧은 라벨 */
 export const LIFE_POSITION_BAR_TIER_CAPTION: Record<InnerMindGapBand, string> = {
   aligned: '균형',
   mild: '살짝 기울',
-  notice: '한쪽 틀림',
+  notice: '한쪽 기움',
   urgent: '한쪽 몰입',
 };
 
