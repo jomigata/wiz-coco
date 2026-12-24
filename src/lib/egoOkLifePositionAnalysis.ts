@@ -424,7 +424,9 @@ const LIFE_POSITION_POLE_COPY: Record<
         '타인 부정: 불안한 관계에서 스스로를 지키려는 방어가 작동할 수 있습니다.',
       ],
       weaknesses: ['타인 부정이 강하면 경계·비판·고립이 커져 신뢰 형성이 어려울 수 있습니다.'],
-      counsel: ['U+를 키우고 U− 비판·거리두기를 낮추는 상호작용 목표를 한 가지 정합니다.'],
+      counsel: [
+        'U+를 키우고 U− 비판·거리두기를 낮추는 말·행동·상호작용 목표를 한 가지 정합니다.',
+      ],
     },
   },
 };
@@ -448,29 +450,11 @@ function buildOverallLifePositionInsights(input: {
   const selfPole = lifePositionPoleCopy('self', input.iGap >= 0);
   const otherPole = lifePositionPoleCopy('other', input.uGap >= 0);
 
-  const strengths = [
-    `판정 ${input.judgmentBracket} — ${input.poles.pairDisplay}.`,
-    selfPole.strengths[0]!,
-    otherPole.strengths[0]!,
-  ];
+  const strengths = [selfPole.strengths[0]!, otherPole.strengths[0]!];
 
-  const weaknesses: string[] = [];
-  for (const line of [...selfPole.weaknesses, ...otherPole.weaknesses]) {
-    weaknesses.push(line);
-  }
-  weaknesses.push(
-    `자기 축: 차이 ${input.iPctExplain} (${LIFE_POSITION_GAP_BAND_LABEL[input.iBand]}).`,
-    `타인 축: 차이 ${input.uPctExplain} (${LIFE_POSITION_GAP_BAND_LABEL[input.uBand]}).`,
-  );
-  if (input.uBand === 'aligned' && input.iBand === 'aligned') {
-    weaknesses.push('양 축이 균형에 가까우나, 피로나 스트레스 때 한쪽이 먼저 무너지지 않는지 가끔 점검합니다.');
-  }
+  const weaknesses = [selfPole.weaknesses[0]!, otherPole.weaknesses[0]!];
 
-  const counselPoints = [
-    `판정 ${input.judgmentBracket}을 기준으로 자기·타인 축을 함께 짚으며 상담합니다.`,
-    selfPole.counsel[0]!,
-    otherPole.counsel[0]!,
-  ];
+  const counselPoints = lifePositionBlockCounselPoints(input.judgmentBracket, input.iGap, input.uGap);
 
   const watchSignals = [
     `${input.poles.selfLabel} 차이 ${input.iPctExplain} (${LIFE_POSITION_GAP_BAND_LABEL[input.iBand]}).`,
@@ -528,10 +512,12 @@ function axisRowCopy(
     axis === 'u'
       ? signedGap >= 0
         ? ['U+를 유지하며 U− 비판·거리두기가 과하지 않은지 최근 상황 하나를 짚습니다.']
-        : ['U+를 키우고 U−를 낮추는 말·행동 목표를 한 가지 정합니다.']
+        : [
+            'U+를 키우고 U− 비판·거리두기를 낮추는 말·행동·상호작용 목표를 한 가지 정합니다.',
+          ]
       : signedGap >= 0
         ? ['I+를 유지하며 I− 순응·자기억압이 과하지 않은지 확인합니다.']
-        : ['I+를 키우고 I−를 낮추는 작은 행동을 이번 주에 실천합니다.'];
+        : ['I+ 활력을 키우고 I− 순응·자기속박을 낮추는 행동 하나를 이번 주에 정합니다.'];
 
   return { summary, strengths, weaknesses, watchSignals, counselPoints };
 }
@@ -561,11 +547,33 @@ function uniqueNonEmptyLines(...groups: (string[] | undefined)[]): string[] {
   return out;
 }
 
+/** 종합 블록 상담 — 축 행·극 문안이 같은 주제면 한 문장으로 */
+function lifePositionBlockCounselPoints(
+  judgmentBracket: string,
+  iGap: number,
+  uGap: number,
+): string[] {
+  const selfPole = lifePositionPoleCopy('self', iGap >= 0);
+  const otherPole = lifePositionPoleCopy('other', uGap >= 0);
+  const intro = `판정 ${judgmentBracket}을 기준으로 자기·타인 축을 함께 짚으며 상담합니다.`;
+  const selfLine =
+    iGap >= 0
+      ? selfPole.counsel[0]!
+      : 'I+ 활력을 키우고 I− 순응·자기속박을 낮추는 행동 하나를 이번 주에 정합니다.';
+  const otherLine =
+    uGap >= 0
+      ? otherPole.counsel[0]!
+      : 'U+를 키우고 U− 비판·거리두기를 낮추는 말·행동·상호작용 목표를 한 가지 정합니다.';
+  return [intro, selfLine, otherLine];
+}
+
 function mergeLifePositionAnalysisBlock(
   overall: LifePositionAnalysisRow,
   iRow: LifePositionAnalysisRow,
   uRow: LifePositionAnalysisRow,
   okgram: ReturnType<typeof lifePositionDominantOkScaleIds>,
+  iGap: number,
+  uGap: number,
 ): LifePositionAnalysisRow {
   return {
     ...overall,
@@ -573,26 +581,10 @@ function mergeLifePositionAnalysisBlock(
     otherPoleOkgram: okgram.otherOkgram,
     summaryLines: uniqueNonEmptyLines([overall.summary], [iRow.summary], [uRow.summary]),
     summary: overall.summary,
-    strengths: uniqueNonEmptyLines(
-      overall.strengths.length > 0 ? [overall.strengths[0]] : undefined,
-      iRow.strengths,
-      uRow.strengths,
-      overall.strengths.length > 1 ? overall.strengths.slice(1) : undefined,
-    ),
-    weaknesses: uniqueNonEmptyLines(
-      overall.weaknesses,
-      iRow.weaknesses,
-      uRow.weaknesses,
-      iRow.watchSignals,
-      uRow.watchSignals,
-    ),
-    counselPoints: uniqueNonEmptyLines(
-      overall.counselPoints.length > 0 ? [overall.counselPoints[0]] : undefined,
-      iRow.counselPoints,
-      uRow.counselPoints,
-      overall.counselPoints.length > 1 ? overall.counselPoints.slice(1) : undefined,
-    ),
-    watchSignals: uniqueNonEmptyLines(overall.watchSignals, iRow.watchSignals, uRow.watchSignals),
+    strengths: [...overall.strengths],
+    weaknesses: [...overall.weaknesses],
+    counselPoints: lifePositionBlockCounselPoints(overall.judgmentBracket ?? overall.title, iGap, uGap),
+    watchSignals: overall.watchSignals,
   };
 }
 
@@ -713,7 +705,7 @@ export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositi
     ...iCopy,
   };
 
-  const block = mergeLifePositionAnalysisBlock(overall, iRow, uRow, okgramPoles);
+  const block = mergeLifePositionAnalysisBlock(overall, iRow, uRow, okgramPoles, iGap, uGap);
   return { block, uAxis: uRow, iAxis: iRow };
 }
 
