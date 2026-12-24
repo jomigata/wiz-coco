@@ -115,9 +115,12 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
         compact ? 'px-2.5 py-2' : 'px-2 py-2'
       }`}
     >
-      <p className="text-sm font-bold text-slate-700">차이 % 구간</p>
+      <p className="text-sm font-bold leading-snug text-slate-700 [word-break:keep-all]">
+        긍정 · 부정 · 차이 · 긍정 · 부정 · 차이
+        <span className="font-semibold text-slate-600"> (% 구간)</span>
+      </p>
       <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-        아래 막대 색 길이·해석 구간 기준
+        타인(U+−U−) · 자기(I+−I−) — 아래 색 막대와 동일한 해석 기준
       </p>
       <div className="mt-1.5 flex gap-0.5">
         {LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
