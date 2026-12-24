@@ -9,7 +9,11 @@ import {
   patternCodeFromNineStageLetters,
   resolveReportBasicPatternName,
 } from '@/lib/egoOkPattern44Match';
-import { classifyOkLifePosition } from '@/lib/egoOkOkLifePosition';
+import {
+  classifyOkLifePosition,
+  lifePositionJudgmentBracket,
+  lifePositionJudgmentCode,
+} from '@/lib/egoOkOkLifePosition';
 import {
   estimateMbtiFromEgoOkAnswers,
   type EgoOkMbtiEstimate,
@@ -97,6 +101,8 @@ export type EgoOkReport = {
     iAxis: number;
     kind: LifePositionKind;
     summary: string;
+    judgmentCode: string;
+    judgmentBracket: string;
   };
   /** @deprecated 비연속성 — 타당도(validity)로 대체. 구 세션 호환용 */
   nonContinuityPercent: number;
@@ -455,6 +461,8 @@ export function computeEgoOkReport(
       iAxis,
       kind: life.kind,
       summary: life.summary,
+      judgmentCode: lifePositionJudgmentCode(uAxis, iAxis),
+      judgmentBracket: lifePositionJudgmentBracket(uAxis, iAxis),
     },
     nonContinuityPercent: percent,
     nonContinuityPenalty: penalty,

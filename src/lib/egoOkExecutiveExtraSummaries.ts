@@ -61,7 +61,7 @@ export function buildExecutiveExtraSummaries(
       title: '인생태도 · 관계 태도',
       audience: 'client',
       relatedTabId: 'ok-life',
-      body: `인생태도 「${report.lifePosition.kind}」 — ${report.lifePosition.summary} (타인 축 ${report.lifePosition.uAxis >= 0 ? '+' : ''}${report.lifePosition.uAxis}, 자기 축 ${report.lifePosition.iAxis >= 0 ? '+' : ''}${report.lifePosition.iAxis})`,
+      body: `인생태도 ${report.lifePosition.judgmentBracket} — ${report.lifePosition.summary} (타인 축 ${report.lifePosition.uAxis >= 0 ? '+' : ''}${report.lifePosition.uAxis}, 자기 축 ${report.lifePosition.iAxis >= 0 ? '+' : ''}${report.lifePosition.iAxis})`,
     },
     {
       id: 'strength-energy',
@@ -136,7 +136,7 @@ export function buildExecutiveExtraSummaries(
         const peakId = peakEgograms[0]?.id ?? 'NP';
         const lowId = lowEgograms[0]?.id ?? 'A';
         const form = formLabel && formLabel !== '—' ? ` (${formLabel})` : '';
-        return `「${report.lifePosition.kind}」 인생태도${form}를 염두에 두고, 「${peakId} 에너지가 잘 드러난 최근 상황」과 「${lowId}이(가) 부족했다고 느낀 순간」을 각각 하나씩 이야기해 주실 수 있을까요?」로 시작하면 흐름 잡기 쉽습니다.`;
+        return `${report.lifePosition.judgmentBracket} 인생태도${form}를 염두에 두고, 「${peakId} 에너지가 잘 드러난 최근 상황」과 「${lowId}이(가) 부족했다고 느낀 순간」을 각각 하나씩 이야기해 주실 수 있을까요?」로 시작하면 흐름 잡기 쉽습니다.`;
       })(),
     },
   ];

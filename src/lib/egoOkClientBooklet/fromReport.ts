@@ -52,7 +52,7 @@ export function profileFromEgoOkReport(
       selfMinus: okById['I-'] ?? 0,
       otherPlus: okById['U+'] ?? 0,
       otherMinus: okById['U-'] ?? 0,
-      position: report.lifePosition.kind,
+      position: report.lifePosition.judgmentBracket,
     },
   };
 }

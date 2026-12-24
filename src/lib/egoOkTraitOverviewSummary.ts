@@ -1143,7 +1143,7 @@ export function buildIntegratedTraitSections(
 
   const composite = [
     buildEgogramContourSummary(report.egogram),
-    `오케이그램 인생태도 「${report.lifePosition.kind}」 — ${report.lifePosition.summary}`,
+    `오케이그램 인생태도 ${report.lifePosition.judgmentBracket} — ${report.lifePosition.summary}`,
     buildTraitPolaritySynthesis(report.egogram),
     '에너지는 한곳에 과몰입되거나 잠시 쉬는 상태일 수 있으며, 이는 고치려는 결함이라기보다 재배치·조율의 대상으로 이해하는 것이 도움이 됩니다.',
   ].join(' ');

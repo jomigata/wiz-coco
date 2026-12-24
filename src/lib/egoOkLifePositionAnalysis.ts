@@ -1,4 +1,9 @@
-import { lifePositionSelfOtherPoleLabels, okLifeAxes } from '@/lib/egoOkOkLifePosition';
+import {
+  lifePositionJudgmentBracket,
+  lifePositionJudgmentCode,
+  lifePositionSelfOtherPoleLabels,
+  okLifeAxes,
+} from '@/lib/egoOkOkLifePosition';
 import {
   computeInnerMindAppliedGap,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
@@ -346,7 +351,9 @@ export type LifePositionAnalysisRow = {
   bandLabel: string;
   /** 종합(1번) 행 — U+·U−·I+·I− 점수 */
   okgramScores?: readonly LifePositionOkgramScoreChip[];
-  /** 종합 — 자기 긍정 · 타인 긍정 등 쌍 */
+  /** 종합 — `자기긍정·타인부정` 판정 */
+  judgmentCode?: string;
+  judgmentBracket?: string;
   polePairDisplay?: string;
   selfPoleLabel?: string;
   otherPoleLabel?: string;
@@ -510,8 +517,8 @@ export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: Life
   const u = rows.find((r) => r.id === 'u');
   const i = rows.find((r) => r.id === 'i');
   const lead = KIND_ONE_LINER[kind] ?? report.lifePosition.summary;
-  const pair = overall?.polePairDisplay;
-  if (!u || !i) return `인생태도 「${kind}」 — ${lead}`;
+  const judgment = overall?.judgmentBracket ?? `「${kind}」`;
+  if (!u || !i) return `인생태도 ${judgment} — ${lead}`;
   const urgent =
     u.band === 'urgent' || i.band === 'urgent'
       ? '우선 손봐야 할 축이 있으니 타인·자기 순서를 정해 상담을 진행하면 좋습니다.'
@@ -520,8 +527,9 @@ export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: Life
         : '기울어진 축부터 짧게 점검하면 됩니다.';
   const uPct = formatLifePositionAxisGapPctExplain(u.axisGap, u.axisGapPct);
   const iPct = formatLifePositionAxisGapPctExplain(i.axisGap, i.axisGapPct);
-  const pairLead = pair ? `${pair}. ` : '';
-  return `인생태도 「${kind}」 — ${pairLead}${lead} 타인 축 ${uPct}(${u.bandLabel}), 자기 축 ${iPct}(${i.bandLabel}). ${urgent}`;
+  const selfLbl = overall?.selfPoleLabel ?? '자기';
+  const otherLbl = overall?.otherPoleLabel ?? '타인';
+  return `인생태도 ${judgment} — ${lead} ${selfLbl} 차이 ${iPct}(${i.bandLabel}), ${otherLbl} 차이 ${uPct}(${u.bandLabel}). ${urgent}`;
 }
 
 export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePositionAnalysisRow[] {
@@ -539,14 +547,16 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
   const uDisplay = formatLifePositionAxisGapPctVisual(uAxis.signedGap, uAxis.gapPct);
   const iDisplay = formatLifePositionAxisGapPctVisual(iAxis.signedGap, iAxis.gapPct);
   const poles = lifePositionSelfOtherPoleLabels(uGap, iGap);
+  const judgmentCode = lifePositionJudgmentCode(uGap, iGap);
+  const judgmentBracket = lifePositionJudgmentBracket(uGap, iGap);
   const uPctExplain = formatLifePositionAxisGapPctExplain(uAxis.signedGap, uAxis.gapPct);
   const iPctExplain = formatLifePositionAxisGapPctExplain(iAxis.signedGap, iAxis.gapPct);
 
   const overall: LifePositionAnalysisRow = {
     id: 'overall',
     ordinalLabel: '종합',
-    title: kind,
-    subtitle: `${poles.pairDisplay}. ${report.lifePosition.summary}`,
+    title: judgmentBracket,
+    subtitle: `${report.lifePosition.summary}`,
     positiveShort: '타인·자기',
     negativeShort: '—',
     positiveScore: 0,
@@ -555,30 +565,26 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     axisGapPct: Math.max(uAxis.gapPct, iAxis.gapPct),
     axisGapDisplay: `타인 ${uDisplay} · 자기 ${iDisplay}`,
     band: profile.band,
-    bandLabel: kind,
+    bandLabel: judgmentCode,
+    judgmentCode,
+    judgmentBracket,
     polePairDisplay: poles.pairDisplay,
     selfPoleLabel: poles.selfLabel,
     otherPoleLabel: poles.otherLabel,
     uAxisGapDisplay: uDisplay,
     iAxisGapDisplay: iDisplay,
-    okgramScores: [
-      { label: 'U+', score: uPlus },
-      { label: 'U−', score: uMinus },
-      { label: 'I+', score: iPlus },
-      { label: 'I−', score: iMinus },
-    ],
-    summary: `인생태도 「${kind}」 — ${poles.pairDisplay}. ${kindSummary} 타인(U+−U−) 차이 ${uPctExplain}(${uBand.bandLabel}), 자기(I+−I−) 차이 ${iPctExplain}(${iBand.bandLabel}).`,
+    summary: `인생태도 ${judgmentBracket}. ${kindSummary} ${poles.selfLabel} 차이 ${iPctExplain}(${iBand.bandLabel}), ${poles.otherLabel} 차이 ${uPctExplain}(${uBand.bandLabel}).`,
     strengths: [
-      `방향 결과: ${poles.pairDisplay} (유형 ${kind}).`,
+      `판정 ${judgmentBracket} — ${poles.pairDisplay}.`,
       ...profile.strengths,
     ],
     weaknesses: profile.weaknesses,
     watchSignals: [
-      `타인 축 ${poles.otherLabel} 방향 · 차이 ${uPctExplain} (${uBand.bandLabel}).`,
-      `자기 축 ${poles.selfLabel} 방향 · 차이 ${iPctExplain} (${iBand.bandLabel}).`,
+      `${poles.selfLabel} 차이 ${iPctExplain} (${iBand.bandLabel}).`,
+      `${poles.otherLabel} 차이 ${uPctExplain} (${uBand.bandLabel}).`,
     ],
     counselPoints: [
-      `${poles.pairDisplay} 조합을 기준으로, 타인·자기 축을 함께 짚으며 상담합니다.`,
+      `판정 ${judgmentBracket}을 기준으로 자기·타인 축을 함께 짚으며 상담합니다.`,
       ...profile.counsel,
     ],
   };

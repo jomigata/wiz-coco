@@ -52,7 +52,7 @@ export default function EgoOkReportBasicInfoSection({
           </div>
           <div>
             <dt className="text-[10px] font-semibold uppercase text-slate-400">인생태도</dt>
-            <dd className="font-semibold text-slate-900">{report.lifePosition.kind}</dd>
+            <dd className="font-semibold text-slate-900">{report.lifePosition.judgmentBracket}</dd>
           </div>
         </dl>
       </div>

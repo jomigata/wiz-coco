@@ -23,6 +23,17 @@ export function lifePositionSelfOtherPoleLabels(uGap: number, iGap: number): {
   };
 }
 
+/** 인생태도 판정 코드 — `자기긍정·타인부정` */
+export function lifePositionJudgmentCode(uGap: number, iGap: number): string {
+  const self = iGap >= 0 ? '자기긍정' : '자기부정';
+  const other = uGap >= 0 ? '타인긍정' : '타인부정';
+  return `${self}·${other}`;
+}
+
+export function lifePositionJudgmentBracket(uGap: number, iGap: number): string {
+  return `「${lifePositionJudgmentCode(uGap, iGap)}」`;
+}
+
 export function classifyOkLifePosition(uGap: number, iGap: number): { kind: LifePositionKind; summary: string } {
   const uPos = uGap >= 0;
   const iPos = iGap >= 0;
@@ -124,13 +135,14 @@ export function buildOkLifeOverviewBlock(
   uGap: number,
   iGap: number,
 ): OkLifeOverviewBlock {
+  const judgment = lifePositionJudgmentBracket(uGap, iGap);
   const poles = lifePositionSelfOtherPoleLabels(uGap, iGap);
   const lead =
     kind === '자타긍정'
-      ? `인생태도 결과는 ${poles.pairDisplay}이며, 유형은 「${kind}」입니다.`
-      : `인생태도 결과 ${poles.pairDisplay} (유형 「${kind}」) 쪽으로 형성되어 있습니다.`;
+      ? `인생태도 판정 ${judgment} (${poles.pairDisplay})입니다.`
+      : `인생태도 판정 ${judgment} — ${poles.pairDisplay} 쪽으로 형성되어 있습니다.`;
   return {
-    heading: `인생태도 : ${kind} (${poles.pairDisplay})`,
+    heading: `인생태도 : ${judgment}`,
     bullets: [lead, uAxisConfidenceBullet(uGap), iAxisConfidenceBullet(iGap)],
   };
 }
