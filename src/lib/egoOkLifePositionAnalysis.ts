@@ -1,4 +1,4 @@
-import { lifeDirectionPhrase, okLifeAxes } from '@/lib/egoOkOkLifePosition';
+import { lifePositionSelfOtherPoleLabels, okLifeAxes } from '@/lib/egoOkOkLifePosition';
 import {
   computeInnerMindAppliedGap,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
@@ -346,6 +346,12 @@ export type LifePositionAnalysisRow = {
   bandLabel: string;
   /** 종합(1번) 행 — U+·U−·I+·I− 점수 */
   okgramScores?: readonly LifePositionOkgramScoreChip[];
+  /** 종합 — 자기 긍정 · 타인 긍정 등 쌍 */
+  polePairDisplay?: string;
+  selfPoleLabel?: string;
+  otherPoleLabel?: string;
+  uAxisGapDisplay?: string;
+  iAxisGapDisplay?: string;
   summary: string;
   strengths: string[];
   weaknesses: string[];
@@ -500,9 +506,11 @@ export function lifePositionBandTone(band: LifePositionAxisBand): string {
 
 export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: LifePositionAnalysisRow[]): string {
   const kind = report.lifePosition.kind;
+  const overall = rows.find((r) => r.id === 'overall');
   const u = rows.find((r) => r.id === 'u');
   const i = rows.find((r) => r.id === 'i');
   const lead = KIND_ONE_LINER[kind] ?? report.lifePosition.summary;
+  const pair = overall?.polePairDisplay;
   if (!u || !i) return `인생태도 「${kind}」 — ${lead}`;
   const urgent =
     u.band === 'urgent' || i.band === 'urgent'
@@ -512,7 +520,8 @@ export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: Life
         : '기울어진 축부터 짧게 점검하면 됩니다.';
   const uPct = formatLifePositionAxisGapPctExplain(u.axisGap, u.axisGapPct);
   const iPct = formatLifePositionAxisGapPctExplain(i.axisGap, i.axisGapPct);
-  return `인생태도 「${kind}」 — ${lead} 타인 축 ${uPct}(${u.bandLabel}), 자기 축 ${iPct}(${i.bandLabel}). ${urgent}`;
+  const pairLead = pair ? `${pair}. ` : '';
+  return `인생태도 「${kind}」 — ${pairLead}${lead} 타인 축 ${uPct}(${u.bandLabel}), 자기 축 ${iPct}(${i.bandLabel}). ${urgent}`;
 }
 
 export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePositionAnalysisRow[] {
@@ -523,20 +532,21 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
   const { uGap, iGap } = okLifeAxes(uPlus, uMinus, iPlus, iMinus);
   const { kind, summary: kindSummary } = report.lifePosition;
   const profile = KIND_PROFILE[kind] ?? KIND_PROFILE.자타평평형;
-  const direction = lifeDirectionPhrase(kind);
-
   const uAxis = lifePositionAxisGapPercent(uPlus, uMinus);
   const iAxis = lifePositionAxisGapPercent(iPlus, iMinus);
   const uBand = classifyLifePositionAxisBand(uAxis.gapPct);
   const iBand = classifyLifePositionAxisBand(iAxis.gapPct);
   const uDisplay = formatLifePositionAxisGapPctVisual(uAxis.signedGap, uAxis.gapPct);
   const iDisplay = formatLifePositionAxisGapPctVisual(iAxis.signedGap, iAxis.gapPct);
+  const poles = lifePositionSelfOtherPoleLabels(uGap, iGap);
+  const uPctExplain = formatLifePositionAxisGapPctExplain(uAxis.signedGap, uAxis.gapPct);
+  const iPctExplain = formatLifePositionAxisGapPctExplain(iAxis.signedGap, iAxis.gapPct);
 
   const overall: LifePositionAnalysisRow = {
     id: 'overall',
     ordinalLabel: '종합',
     title: kind,
-    subtitle: report.lifePosition.summary,
+    subtitle: `${poles.pairDisplay}. ${report.lifePosition.summary}`,
     positiveShort: '타인·자기',
     negativeShort: '—',
     positiveScore: 0,
@@ -546,22 +556,31 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     axisGapDisplay: `타인 ${uDisplay} · 자기 ${iDisplay}`,
     band: profile.band,
     bandLabel: kind,
+    polePairDisplay: poles.pairDisplay,
+    selfPoleLabel: poles.selfLabel,
+    otherPoleLabel: poles.otherLabel,
+    uAxisGapDisplay: uDisplay,
+    iAxisGapDisplay: iDisplay,
     okgramScores: [
       { label: 'U+', score: uPlus },
       { label: 'U−', score: uMinus },
       { label: 'I+', score: iPlus },
       { label: 'I−', score: iMinus },
     ],
-    summary:
-      kind === '자타긍정'
-        ? `인생태도 「${kind}」(${direction}). ${kindSummary}`
-        : `인생태도 「${kind}」(${direction}) 쪽입니다. ${kindSummary}`,
-    strengths: profile.strengths,
+    summary: `인생태도 「${kind}」 — ${poles.pairDisplay}. ${kindSummary} 타인(U+−U−) 차이 ${uPctExplain}(${uBand.bandLabel}), 자기(I+−I−) 차이 ${iPctExplain}(${iBand.bandLabel}).`,
+    strengths: [
+      `방향 결과: ${poles.pairDisplay} (유형 ${kind}).`,
+      ...profile.strengths,
+    ],
     weaknesses: profile.weaknesses,
-    watchSignals: profile.weaknesses.length
-      ? [`「${kind}」에서는 ${profile.weaknesses[0]}`]
-      : ['현재 인생태도 방향이 안정적입니다.'],
-    counselPoints: profile.counsel,
+    watchSignals: [
+      `타인 축 ${poles.otherLabel} 방향 · 차이 ${uPctExplain} (${uBand.bandLabel}).`,
+      `자기 축 ${poles.selfLabel} 방향 · 차이 ${iPctExplain} (${iBand.bandLabel}).`,
+    ],
+    counselPoints: [
+      `${poles.pairDisplay} 조합을 기준으로, 타인·자기 축을 함께 짚으며 상담합니다.`,
+      ...profile.counsel,
+    ],
   };
 
   const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, uPlus, uMinus, uBand.band);

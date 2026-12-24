@@ -8,6 +8,21 @@ export function okLifeAxes(uPlus: number, uMinus: number, iPlus: number, iMinus:
   return { uGap, iGap, uOthersPositive: uGap >= 0, iSelfPositive: iGap >= 0 };
 }
 
+/** 자기·타인 축 방향 라벨 — 항상 쌍으로 표시 (자기 → 타인) */
+export function lifePositionSelfOtherPoleLabels(uGap: number, iGap: number): {
+  selfLabel: string;
+  otherLabel: string;
+  pairDisplay: string;
+} {
+  const selfLabel = iGap >= 0 ? '자기 긍정' : '자기 부정';
+  const otherLabel = uGap >= 0 ? '타인 긍정' : '타인 부정';
+  return {
+    selfLabel,
+    otherLabel,
+    pairDisplay: `${selfLabel} · ${otherLabel}`,
+  };
+}
+
 export function classifyOkLifePosition(uGap: number, iGap: number): { kind: LifePositionKind; summary: string } {
   const uPos = uGap >= 0;
   const iPos = iGap >= 0;
@@ -109,13 +124,13 @@ export function buildOkLifeOverviewBlock(
   uGap: number,
   iGap: number,
 ): OkLifeOverviewBlock {
-  const direction = lifeDirectionPhrase(kind);
+  const poles = lifePositionSelfOtherPoleLabels(uGap, iGap);
   const lead =
     kind === '자타긍정'
-      ? `인생태도의 방향은 '${direction}' 으로 아주 인생태도를 갖고 있다.`
-      : `인생태도의 방향은 '${direction}' 쪽으로 형성되어 있다.`;
+      ? `인생태도 결과는 ${poles.pairDisplay}이며, 유형은 「${kind}」입니다.`
+      : `인생태도 결과 ${poles.pairDisplay} (유형 「${kind}」) 쪽으로 형성되어 있습니다.`;
   return {
-    heading: `인생태도 : ${kind}`,
+    heading: `인생태도 : ${kind} (${poles.pairDisplay})`,
     bullets: [lead, uAxisConfidenceBullet(uGap), iAxisConfidenceBullet(iGap)],
   };
 }

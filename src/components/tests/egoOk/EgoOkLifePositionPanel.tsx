@@ -198,9 +198,17 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
     const scores = lp.okgramScores ?? [];
     return (
       <div className={`${lifePositionMetricStripShell()} ${body}`}>
-        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+        <span className="inline-flex shrink-0 flex-wrap items-baseline gap-x-1 whitespace-normal sm:whitespace-nowrap">
           <span className="text-slate-400">판정</span>
-          <span className={`ml-1 font-semibold ${bandTextTone}`}>{lp.title}</span>
+          {lp.polePairDisplay ? (
+            <span className="ml-0.5 inline-flex flex-wrap items-baseline gap-x-1 font-semibold">
+              <span className="text-pink-200">{lp.selfPoleLabel}</span>
+              <span className="text-slate-500">·</span>
+              <span className="text-sky-200">{lp.otherPoleLabel}</span>
+            </span>
+          ) : (
+            <span className={`ml-1 font-semibold ${bandTextTone}`}>{lp.title}</span>
+          )}
         </span>
         {scores.map((chip) => {
           const plus = chip.label === 'U+' || chip.label === 'I+';
@@ -218,6 +226,24 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
             </span>
           );
         })}
+        {lp.uAxisGapDisplay != null && lp.iAxisGapDisplay != null ? (
+          <>
+            <span className={METRIC_SEP} aria-hidden>
+              ·
+            </span>
+            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className="text-slate-400">차이 타인</span>
+              <span className="ml-1 font-semibold tabular-nums text-emerald-300">{lp.uAxisGapDisplay}</span>
+            </span>
+            <span className={METRIC_SEP} aria-hidden>
+              ·
+            </span>
+            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+              <span className="text-slate-400">차이 자기</span>
+              <span className="ml-1 font-semibold tabular-nums text-emerald-300">{lp.iAxisGapDisplay}</span>
+            </span>
+          </>
+        ) : null}
         <span className="ml-auto text-xs font-medium text-slate-400 sm:text-[13px]">{lp.bandLabel}</span>
       </div>
     );
