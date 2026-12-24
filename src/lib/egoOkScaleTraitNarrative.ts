@@ -152,7 +152,7 @@ export function buildOkPairTraitBullets(
 
   const diff = polePositive.raw - poleNegative.raw;
   if (diff >= 7) {
-    pushUnique(lines, seen, `${polePositive.label} 쪽이 ${poleNegative.label}보다 뚜렷해 타인·자기에 대한 긍정적 태도가 우세합니다.`);
+    pushUnique(lines, seen, `${polePositive.label} 쪽이 ${poleNegative.label}보다 뚜렷해 자기·타인에 대한 긍정적 태도가 우세합니다.`);
   } else if (diff <= -7) {
     pushUnique(lines, seen, `${poleNegative.label} 쪽이 더 높아 불안·회피·자기비하 등 부정 극성이 상대적으로 강합니다.`);
   } else {

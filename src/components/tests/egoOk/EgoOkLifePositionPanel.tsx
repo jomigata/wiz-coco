@@ -35,7 +35,7 @@ const HERO_CARD_TITLE: Record<string, string> = {
 };
 
 const LIFE_ANALYSIS_LIST_HINT =
-  '종합 인생태도와 타인·자기 축을 순서대로 봅니다. 축 차이가 부정 쪽이면 상담 우선순위를 높입니다.';
+  '종합 인생태도와 자기·타인 축을 순서대로 봅니다. 축 차이가 부정 쪽이면 상담 우선순위를 높입니다.';
 
 const METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
 
@@ -154,7 +154,7 @@ function LifePositionInterpretationCriteriaGrid({ compact }: { compact?: boolean
         </div>
       ))}
       <p className={`${compact ? 'text-[10px]' : 'text-[11px]'} leading-snug text-slate-500`}>
-        U+−U−(타인) · I+−I−(자기) 차이 % — 속마음 해석 구간과 동일
+        I+−I−(자기) · U+−U−(타인) 차이 % — 속마음 해석 단계와 동일
       </p>
     </div>
   );

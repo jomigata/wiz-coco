@@ -304,7 +304,7 @@ export function formatLifePositionAxisGapPctVisual(_signedGap: number, gapPct: n
   return gapPct === 0 ? LIFE_POSITION_ZERO_GAP_PCT_VISUAL : `${gapPct}%`;
 }
 
-/** 타인·자기 축 차이 % 표시 (시각용) */
+/** 자기·타인 축 차이 % 표시 (시각용) */
 export function formatLifePositionAxisGapPct(_signedGap: number, gapPct: number): string {
   return formatLifePositionAxisGapPctVisual(_signedGap, gapPct);
 }
@@ -370,8 +370,8 @@ const KIND_ONE_LINER: Record<LifePositionKind, string> = {
   자타긍정: '나와 타인을 함께 괜찮게 보려는 태도입니다.',
   자타부정: '나와 세상 모두를 힘들게 느끼기 쉬운 태도입니다.',
   자타평평형: '극단 없이 상황에 맞게 태도를 조절합니다.',
-  타인긍정: '타인은 괜찮게, 자기는 힘들게 느끼기 쉬운 태도입니다.',
-  타인부정: '타인을 경계하고 자기는 방어적으로 가는 태도입니다.',
+  타인긍정: '자기는 힘들게, 타인은 괜찮게 느끼기 쉬운 태도입니다.',
+  타인부정: '자기는 방어적이고 타인을 경계하기 쉬운 태도입니다.',
   자기긍정: '자기는 괜찮게, 타인은 거리 두기 쉬운 태도입니다.',
   자기부정: '자기를 낮추고 순응하기 쉬운 태도입니다.',
 };
@@ -389,7 +389,7 @@ const KIND_PROFILE: Record<
     weaknesses: ['과도한 낙관이나 피로 누적 시 방어가 약해질 수 있으니 점검이 도움이 됩니다.'],
     counsel: [
       '현재 균형이 잘 유지되고 있다고 인정하고, 유지에 도움이 되는 습관을 한 가지 짚습니다.',
-      '타인·자기 축 모두에서 무리 없이 에너지가 쓰이는지 일상 패턴을 짧게 돌아봅니다.',
+      '자기·타인 축 모두에서 무리 없이 에너지가 쓰이는지 일상 패턴을 짧게 돌아봅니다.',
     ],
   },
   자타부정: {
@@ -400,8 +400,8 @@ const KIND_PROFILE: Record<
       '비판·순응이 쌓이면 관계·자존감이 함께 낮아지기 쉽습니다.',
     ],
     counsel: [
-      '「지금 가장 힘든 축(타인/자기)」을 함께 명명하고, 부담을 한 단계 낮추는 작은 행동을 정합니다.',
-      'U+·I+를 키우고 U−·I−에 해당하는 과한 압박·자기비하를 완화하는 연습을 상담 주제로 둡니다.',
+      '「지금 가장 힘든 축(자기/타인)」을 함께 명명하고, 부담을 한 단계 낮추는 작은 행동을 정합니다.',
+      'I+·U+를 키우고 I−·U−에 해당하는 과한 자기비하·압박을 완화하는 연습을 상담 주제로 둡니다.',
     ],
   },
   자타평평형: {
@@ -409,7 +409,7 @@ const KIND_PROFILE: Record<
     strengths: ['극단으로 치우치지 않고 상황에 맞게 태도를 조절하려는 면이 있습니다.'],
     weaknesses: ['방향성이 흐려지면 관계·자기 요구를 동시에 놓치기 쉽습니다.'],
     counsel: [
-      '타인 축·자기 축 중 이번 주에 더 손보고 싶은 쪽을 하나만 고릅니다.',
+      '자기 축·타인 축 중 이번 주에 더 손보고 싶은 쪽을 하나만 고릅니다.',
       '작은 선택에서 「나에게 / 상대에게」 무엇이 더 맞는지 한 문장으로 말해 보게 합니다.',
     ],
   },
@@ -434,7 +434,7 @@ const KIND_PROFILE: Record<
   자기긍정: {
     band: 'notice',
     strengths: ['자기 원칙과 자유를 지키려는 태도가 보입니다.', '자기(I+−I−) 축이 긍정 방향이면 창의·자존감 자원이 있습니다.'],
-    weaknesses: ['남을 경계하거나 거리두기 쉬운 면이 있습니다.', '타인 축이 부정이면 고립·오해가 생기기 쉽습니다.'],
+    weaknesses: ['남을 경계하거나 거리두기 쉬운 면이 있습니다.', '자기 축은 긍정이어도 타인 축이 부정이면 고립·오해가 생기기 쉽습니다.'],
     counsel: [
       '자기 기준이 타인에게도 과하지 않은지, U축 대화로 균형을 짚습니다.',
       '관계에서 「거리 + 존중」을 유지하는 한 가지 표현을 연습합니다.',
@@ -521,7 +521,7 @@ export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: Life
   if (!u || !i) return `인생태도 ${judgment} — ${lead}`;
   const urgent =
     u.band === 'urgent' || i.band === 'urgent'
-      ? '우선 손봐야 할 축이 있으니 타인·자기 순서를 정해 상담을 진행하면 좋습니다.'
+      ? '우선 손봐야 할 축이 있으니 자기·타인 순서를 정해 상담을 진행하면 좋습니다.'
       : u.band === 'aligned' && i.band === 'aligned'
         ? '유지·강화 대화가 적합합니다.'
         : '기울어진 축부터 짧게 점검하면 됩니다.';
@@ -557,13 +557,13 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     ordinalLabel: '종합',
     title: judgmentBracket,
     subtitle: `${report.lifePosition.summary}`,
-    positiveShort: '타인·자기',
+    positiveShort: '자기·타인',
     negativeShort: '—',
     positiveScore: 0,
     negativeScore: 0,
     axisGap: uGap + iGap,
     axisGapPct: Math.max(uAxis.gapPct, iAxis.gapPct),
-    axisGapDisplay: `타인 ${uDisplay} · 자기 ${iDisplay}`,
+    axisGapDisplay: `자기 ${iDisplay} · 타인 ${uDisplay}`,
     band: profile.band,
     bandLabel: judgmentCode,
     judgmentCode,
@@ -625,7 +625,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     ...iCopy,
   };
 
-  return [overall, uRow, iRow];
+  return [overall, iRow, uRow];
 }
 
 /** @deprecated — lifePositionQuadrantDot 사용 */

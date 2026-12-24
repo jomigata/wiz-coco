@@ -61,7 +61,7 @@ export function buildExecutiveExtraSummaries(
       title: '인생태도 · 관계 태도',
       audience: 'client',
       relatedTabId: 'ok-life',
-      body: `인생태도 ${report.lifePosition.judgmentBracket} — ${report.lifePosition.summary} (타인 축 ${report.lifePosition.uAxis >= 0 ? '+' : ''}${report.lifePosition.uAxis}, 자기 축 ${report.lifePosition.iAxis >= 0 ? '+' : ''}${report.lifePosition.iAxis})`,
+      body: `인생태도 ${report.lifePosition.judgmentBracket} — ${report.lifePosition.summary} (자기 축 ${report.lifePosition.iAxis >= 0 ? '+' : ''}${report.lifePosition.iAxis}, 타인 축 ${report.lifePosition.uAxis >= 0 ? '+' : ''}${report.lifePosition.uAxis})`,
     },
     {
       id: 'strength-energy',

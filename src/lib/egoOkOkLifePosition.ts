@@ -1,7 +1,10 @@
 import type { OkScaleId } from '@/lib/egoOkScoring';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 
-/** 인생태도(오케이그램): 타인 U+−U− · 자기 I+−I− (0 이상이면 해당 축 긍정 방향) */
+/**
+ * 인생태도(오케이그램): U+−U−(타인) · I+−I−(자기)
+ * 문안 규칙: 자기·타인을 함께 쓸 때는 항상 **자기 → 타인** 순서
+ */
 export function okLifeAxes(uPlus: number, uMinus: number, iPlus: number, iMinus: number) {
   const uGap = uPlus - uMinus;
   const iGap = iPlus - iMinus;
@@ -40,24 +43,24 @@ export function classifyOkLifePosition(uGap: number, iGap: number): { kind: Life
   if (uPos && iPos) {
     return {
       kind: '자타긍정',
-      summary: '오케이그램에서 타인(U+·U−)·자기(I+·I−) 축 모두 긍정 방향입니다.',
+      summary: '오케이그램에서 자기(I+·I−)·타인(U+·U−) 축 모두 긍정 방향입니다.',
     };
   }
   if (!uPos && !iPos) {
     return {
       kind: '자타부정',
-      summary: '오케이그램에서 타인·자기 축 모두 부정 방향입니다.',
+      summary: '오케이그램에서 자기·타인 축 모두 부정 방향입니다.',
     };
   }
   if (uPos && !iPos) {
     return {
       kind: '타인긍정',
-      summary: '오케이그램에서 타인 축은 긍정, 자기 축은 부정입니다.',
+      summary: '오케이그램에서 자기 축은 부정, 타인 축은 긍정입니다.',
     };
   }
   return {
     kind: '자기긍정',
-    summary: '오케이그램에서 타인 축은 부정, 자기 축은 긍정입니다.',
+    summary: '오케이그램에서 자기 축은 긍정, 타인 축은 부정입니다.',
   };
 }
 
@@ -79,7 +82,7 @@ export function lifeDirectionPhrase(kind: LifePositionKind): string {
     case '자타부정':
       return '자기부정+타인부정';
     case '타인긍정':
-      return '타인긍정+자기부정';
+      return '자기부정+타인긍정';
     case '자기긍정':
       return '자기긍정+타인부정';
     default:
@@ -143,6 +146,6 @@ export function buildOkLifeOverviewBlock(
       : `인생태도 판정 ${judgment} — ${poles.pairDisplay} 쪽으로 형성되어 있습니다.`;
   return {
     heading: `인생태도 : ${judgment}`,
-    bullets: [lead, uAxisConfidenceBullet(uGap), iAxisConfidenceBullet(iGap)],
+    bullets: [lead, iAxisConfidenceBullet(iGap), uAxisConfidenceBullet(uGap)],
   };
 }

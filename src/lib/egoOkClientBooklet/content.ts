@@ -194,7 +194,7 @@ function okLifeApply(profile: ClientBookletProfile): string {
       : selfGap >= 0
         ? '자기긍정 : FC를 조금 더 둡니다.'
         : '자기부정 : FC를 키우고 AC는 낮춥니다.';
-  return `${other} / ${self}`;
+  return `${self} / ${other}`;
 }
 
 function glanceMind(profile: ClientBookletProfile): { strength: string; caution: string } {
