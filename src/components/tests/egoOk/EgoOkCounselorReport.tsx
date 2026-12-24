@@ -40,6 +40,7 @@ import {
   isUrgentRaiseStage,
 } from '@/lib/egogramManualNineStage';
 import { EgoOkSelfHelpTherapyPanel } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import { EgoOkCounselSessionFlowPanel } from '@/components/tests/egoOk/EgoOkCounselSessionFlowPanel';
 import EgoOkLifePositionPanel from '@/components/tests/egoOk/EgoOkLifePositionPanel';
 import {
   buildOkLifeOverviewBlock,
@@ -1578,6 +1579,21 @@ export default function EgoOkCounselorReport({
             subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
           >
             <EgoOkSelfHelpTherapyPanel egogram={report.egogram} />
+          </SectionCard>
+        ),
+      },
+      {
+        id: 'counsel-flow',
+        label: '상담 진행 순서',
+        short: '순서',
+        description: '급한 주제부터 · 짧은 대화 포인트 · 12번 자율치료 연계',
+        panel: (
+          <SectionCard
+            compact
+            pageTitle="상담 진행 순서"
+            subtitle="자율치료·대책과 각 탭을 바탕으로 이번 면담에서 다룰 순서"
+          >
+            <EgoOkCounselSessionFlowPanel report={report} />
           </SectionCard>
         ),
       },

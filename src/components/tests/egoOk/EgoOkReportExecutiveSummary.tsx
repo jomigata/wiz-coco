@@ -417,6 +417,12 @@ export default function EgoOkReportExecutiveSummary({
           </ul>
         </SummaryShell>
 
+        <SummaryShell title="상담 진행 순서" targetTabId="counsel-flow">
+          <p className="text-xs leading-relaxed text-slate-600">
+            타당도·인생태도·속마음·우선 이고그램 순으로 면담 주제를 짧게 정리한 13번 탭입니다.
+          </p>
+        </SummaryShell>
+
         <SummaryShell title="인생태도" targetTabId="ok-life">
           <MiniOkBars rows={okBarData} kind={report.lifePosition.kind} />
           <p className="mt-2 text-xs font-semibold text-slate-700">{okLifeHeading}</p>
