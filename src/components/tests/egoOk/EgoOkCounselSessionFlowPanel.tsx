@@ -1,10 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
-import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
-import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  counselFlowDetailViewLabel,
+  EgoOkCounselFlowStepDetailEmbed,
+  type EgoOkCounselFlowEmbedContext,
+} from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
 
 const URGENCY_BADGE: Record<CounselSessionFlowStep['urgency'], string> = {
   high: 'border-rose-400/40 bg-rose-500/15 text-rose-100',
@@ -18,9 +22,20 @@ const URGENCY_LABEL: Record<CounselSessionFlowStep['urgency'], string> = {
   routine: '진행',
 };
 
-function FlowStepCard({ step }: { step: CounselSessionFlowStep }) {
-  const nav = useEgoOkReportTabNav();
-  const scaleName = step.relatedScaleId ? EGO_ENERGY_DISPLAY_NAMES[step.relatedScaleId] : null;
+function FlowStepCard({
+  step,
+  report,
+  embed,
+  detailOpen,
+  onToggleDetail,
+}: {
+  step: CounselSessionFlowStep;
+  report: EgoOkReport;
+  embed: EgoOkCounselFlowEmbedContext;
+  detailOpen: boolean;
+  onToggleDetail: () => void;
+}) {
+  const detailLabel = counselFlowDetailViewLabel(step.relatedTabId, step.relatedScaleId);
 
   return (
     <article className="rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5">
@@ -43,27 +58,53 @@ function FlowStepCard({ step }: { step: CounselSessionFlowStep }) {
         ))}
       </ul>
 
-      {step.relatedTabId && nav ? (
-        <button
-          type="button"
-          className="mt-3 text-left text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline"
-          onClick={() => {
-            if (step.relatedScaleId && (step.relatedTabId === 'polarity' || step.relatedTabId === 'inner')) {
-              nav.openAnalysisDetail(step.relatedTabId, step.relatedScaleId);
-            }
-            nav.selectTab(step.relatedTabId!);
-          }}
-        >
-          {scaleName ? `${step.relatedScaleId} · ` : ''}
-          상세 탭으로 이동
-        </button>
+      {detailLabel && step.relatedTabId ? (
+        <>
+          <button
+            type="button"
+            className="mt-3 inline-flex items-center gap-1 text-left text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline"
+            aria-expanded={detailOpen}
+            onClick={onToggleDetail}
+          >
+            {detailOpen ? '상세 접기' : detailLabel}
+            <svg
+              className={`h-3.5 w-3.5 shrink-0 transition-transform ${detailOpen ? 'rotate-180' : ''}`}
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden
+            >
+              <path
+                fillRule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.94a.75.75 0 111.08 1.04l-4.24 4.5a.75.75 0 01-1.08 0l-4.24-4.5a.75.75 0 01.02-1.06z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </button>
+          {detailOpen ? (
+            <div className="mt-3">
+              <EgoOkCounselFlowStepDetailEmbed
+                report={report}
+                tabId={step.relatedTabId}
+                scaleId={step.relatedScaleId}
+                {...embed}
+              />
+            </div>
+          ) : null}
+        </>
       ) : null}
     </article>
   );
 }
 
-export function EgoOkCounselSessionFlowPanel({ report }: { report: EgoOkReport }) {
+export function EgoOkCounselSessionFlowPanel({
+  report,
+  embed,
+}: {
+  report: EgoOkReport;
+  embed: EgoOkCounselFlowEmbedContext;
+}) {
   const flow = buildEgoOkCounselSessionFlow(report);
+  const [openOrder, setOpenOrder] = useState<number | null>(null);
 
   return (
     <div className="space-y-4">
@@ -71,7 +112,15 @@ export function EgoOkCounselSessionFlowPanel({ report }: { report: EgoOkReport }
       <ol className="space-y-3">
         {flow.steps.map((step) => (
           <li key={step.order}>
-            <FlowStepCard step={step} />
+            <FlowStepCard
+              step={step}
+              report={report}
+              embed={embed}
+              detailOpen={openOrder === step.order}
+              onToggleDetail={() =>
+                setOpenOrder((prev) => (prev === step.order ? null : step.order))
+              }
+            />
           </li>
         ))}
       </ol>

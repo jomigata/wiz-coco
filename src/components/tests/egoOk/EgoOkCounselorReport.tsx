@@ -651,6 +651,37 @@ function InterpretationArticles({
   );
 }
 
+function EgoOkScaleAnalysisTabBody({
+  sectionKey,
+  scaleId,
+  scaleIndex,
+  report,
+  plus243Sections,
+}: {
+  sectionKey: string;
+  scaleId: EgoScaleId;
+  scaleIndex: number;
+  report: EgoOkReport;
+  plus243Sections: ReturnType<typeof buildPlus243InterpretationSections>;
+}) {
+  return (
+    <div className="space-y-2">
+      <ReportInsightBlock tone="indigo" compact className="!p-2.5">
+        <InterpretationArticles
+          sectionOrder={[sectionKey]}
+          sections={plus243Sections.sections}
+          sectionLabels={plus243Sections.sectionLabels}
+          egogram={report.egogram}
+          pattern243Plus={report.pattern243Plus}
+          layout="scale-blocks"
+          compact
+        />
+      </ReportInsightBlock>
+      <EgoOkScalePoster index={scaleIndex} scaleId={scaleId} report={report} compact />
+    </div>
+  );
+}
+
 const EGO_SCALE_RANK_ORDER: EgoScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
 function pickExtremeEgogramScale(scales: EgoOkScaleScore[], mode: 'max' | 'min'): EgoOkScaleScore {
@@ -1409,6 +1440,22 @@ export default function EgoOkCounselorReport({
     ...tab,
     label: `${tab.scaleId} 자아 분석`,
   }));
+  const counselFlowScaleDetails = useMemo(() => {
+    const map: Partial<Record<EgoScaleId, ReactNode>> = {};
+    plus243ScaleTabs.forEach((tab, index) => {
+      map[tab.scaleId] = (
+        <EgoOkScaleAnalysisTabBody
+          key={tab.scaleId}
+          sectionKey={tab.key}
+          scaleId={tab.scaleId}
+          scaleIndex={index}
+          report={report}
+          plus243Sections={plus243Sections}
+        />
+      );
+    });
+    return map;
+  }, [plus243Sections, report, plus243ScaleTabs]);
   const reportTabs = useMemo((): CounselorReportTab[] => {
     const tabs: CounselorReportTab[] = [
       {
@@ -1518,18 +1565,13 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard compact pageTitle={tab.label}>
             <div className="mx-auto w-full max-w-[753px] space-y-2">
-              <ReportInsightBlock tone="indigo" compact className="!p-2.5">
-                <InterpretationArticles
-                  sectionOrder={[tab.key]}
-                  sections={plus243Sections.sections}
-                  sectionLabels={plus243Sections.sectionLabels}
-                  egogram={report.egogram}
-                  pattern243Plus={report.pattern243Plus}
-                  layout="scale-blocks"
-                  compact
-                />
-              </ReportInsightBlock>
-              <EgoOkScalePoster index={index} scaleId={tab.scaleId} report={report} compact />
+              <EgoOkScaleAnalysisTabBody
+                sectionKey={tab.key}
+                scaleId={tab.scaleId}
+                scaleIndex={index}
+                report={report}
+                plus243Sections={plus243Sections}
+              />
             </div>
           </SectionCard>
         ),
@@ -1593,7 +1635,16 @@ export default function EgoOkCounselorReport({
             pageTitle="상담 진행 순서"
             subtitle="자율치료·대책과 각 탭을 바탕으로 이번 면담에서 다룰 순서"
           >
-            <EgoOkCounselSessionFlowPanel report={report} />
+            <EgoOkCounselSessionFlowPanel
+              report={report}
+              embed={{
+                answers,
+                innerMindPairs,
+                okBarFills,
+                chartGender,
+                scaleDetailById: counselFlowScaleDetails,
+              }}
+            />
           </SectionCard>
         ),
       },
@@ -1627,6 +1678,8 @@ export default function EgoOkCounselorReport({
     plus243Sections.sectionLabels,
     plus243Sections.sections,
     radarData,
+    answers,
+    counselFlowScaleDetails,
     report,
     testGender,
   ]);

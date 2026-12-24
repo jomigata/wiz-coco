@@ -397,16 +397,22 @@ function orderInnerMindRowsByGapPct(rows: InnerMindAnalysisRow[]): InnerMindAnal
 export default function EgoOkInnerMindPanel({
   pairs,
   compactTab = false,
+  defaultOpenEgoId = null,
+  embedMode = false,
 }: {
   pairs: InnerMindPair[];
   compactTab?: boolean;
+  /** 상담 순서 등 인라인 펼침 시 해당 자아 행 열기 */
+  defaultOpenEgoId?: EgoScaleId | null;
+  /** 탭 이동 없이 임베드 — 첫 행 자동 열기·스크롤 억제 */
+  embedMode?: boolean;
 }) {
   const rows = useMemo(() => buildInnerMindAnalysisRows(pairs), [pairs]);
   const chartRows = useMemo(() => orderInnerMindChartRowsByPattern(rows), [rows]);
   const analysisRows = useMemo(() => orderInnerMindRowsByGapPct(rows), [rows]);
   const overview = buildInnerMindOverviewSummary(rows);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
-  const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
+  const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(defaultOpenEgoId);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
   const openedFromDetailLinkRef = useRef(false);
@@ -428,6 +434,7 @@ export default function EgoOkInnerMindPanel({
   );
 
   useLayoutEffect(() => {
+    if (embedMode) return;
     const focus = tabNav?.analysisDetailFocus;
     if (focus?.tab !== 'inner') return;
     openedFromDetailLinkRef.current = true;
@@ -441,15 +448,16 @@ export default function EgoOkInnerMindPanel({
         );
       });
     });
-  }, [tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+  }, [embedMode, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
 
   useEffect(() => {
+    if (embedMode) return;
     if (openedFromDetailLinkRef.current) {
       openedFromDetailLinkRef.current = false;
       return;
     }
     setOpenEgoId(analysisRows[0]?.egoId ?? null);
-  }, [analysisRows]);
+  }, [analysisRows, embedMode]);
 
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
