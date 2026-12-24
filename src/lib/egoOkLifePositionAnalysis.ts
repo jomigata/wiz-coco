@@ -567,6 +567,25 @@ function lifePositionBlockCounselPoints(
   return [intro, selfLine, otherLine];
 }
 
+/** 종합 해석 — 축별 차이 % 문장은 줄바꿈 후 별도 단락 */
+function buildOverallLifePositionSummaryParts(input: {
+  judgmentBracket: string;
+  kindSummary: string;
+  selfLabel: string;
+  otherLabel: string;
+  iPctExplain: string;
+  iBandLabel: string;
+  uPctExplain: string;
+  uBandLabel: string;
+}): { summary: string; summaryLines: [string, string] } {
+  const gapLine = `${input.selfLabel} 차이 ${input.iPctExplain}(${input.iBandLabel}), ${input.otherLabel} 차이 ${input.uPctExplain}(${input.uBandLabel}).`;
+  const leadLine = `인생태도 ${input.judgmentBracket}. ${input.kindSummary}`.trim();
+  return {
+    summary: `${leadLine} ${gapLine}`,
+    summaryLines: [leadLine, gapLine],
+  };
+}
+
 function mergeLifePositionAnalysisBlock(
   overall: LifePositionAnalysisRow,
   iRow: LifePositionAnalysisRow,
@@ -579,7 +598,7 @@ function mergeLifePositionAnalysisBlock(
     ...overall,
     selfPoleOkgram: okgram.selfOkgram,
     otherPoleOkgram: okgram.otherOkgram,
-    summaryLines: [],
+    summaryLines: overall.summaryLines,
     summary: overall.summary,
     strengths: [...overall.strengths],
     weaknesses: [...overall.weaknesses],
@@ -662,7 +681,16 @@ export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositi
     otherPoleLabel: poles.otherLabel,
     uAxisGapDisplay: uDisplay,
     iAxisGapDisplay: iDisplay,
-    summary: `인생태도 ${judgmentBracket}. ${kindSummary} ${poles.selfLabel} 차이 ${iPctExplain}(${iBand.bandLabel}), ${poles.otherLabel} 차이 ${uPctExplain}(${uBand.bandLabel}).`,
+    ...buildOverallLifePositionSummaryParts({
+      judgmentBracket,
+      kindSummary,
+      selfLabel: poles.selfLabel,
+      otherLabel: poles.otherLabel,
+      iPctExplain,
+      iBandLabel: iBand.bandLabel,
+      uPctExplain,
+      uBandLabel: uBand.bandLabel,
+    }),
     strengths: overallInsights.strengths,
     weaknesses: overallInsights.weaknesses,
     watchSignals: overallInsights.watchSignals,
