@@ -2,6 +2,9 @@
 
 import type { ReactNode } from 'react';
 import {
+  EGO_OK_OVERVIEW_BAR_TRACK_BG,
+} from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
+import {
   LIFE_POSITION_BAR_TIER_FLEX_WEIGHT,
   LIFE_POSITION_GAP_PCT_RULES,
   lifePositionBarSegmentFillFromGapPct,
@@ -44,6 +47,12 @@ const INTENSITY_FILL_OTHER = '#38bdf8';
 const INTENSITY_FILL_SELF = '#f472b6';
 
 const INTENSITY_BAR_SEGMENT_HEIGHT = 'h-2.5 sm:h-3';
+
+const LP_INTENSITY_ROW_SHELL =
+  'list-none rounded-lg border border-slate-500/25 bg-[#e7ebf2]/35 ring-1 ring-slate-500/20';
+
+const intensityBarTrackClass = (heightClass: string) =>
+  `relative overflow-hidden rounded-[3px] ring-1 ring-slate-500/25 ${heightClass}`;
 
 function LifePositionIntensityBarRow({
   segments,
@@ -135,9 +144,7 @@ export function LifePositionChartTypeIntensityFooter({
 function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
   return (
     <li
-      className={`list-none rounded-lg border border-dashed border-slate-400/50 bg-slate-50/70 ring-1 ring-slate-300/30 ${
-        compact ? 'px-2.5 py-2' : 'px-2 py-2'
-      }`}
+      className={`${LP_INTENSITY_ROW_SHELL} ${compact ? 'px-2.5 py-2' : 'px-2 py-2'}`}
     >
       <p className="text-sm font-bold text-slate-700">긍정·부정 차이 (%)</p>
       <LifePositionIntensityBarRow
@@ -145,7 +152,8 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
         segments={LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
           <div key={rule.band} className="flex flex-col gap-0.5">
             <div
-              className={`flex items-center justify-center overflow-hidden rounded-[3px] bg-slate-200 px-0.5 ${INTENSITY_BAR_SEGMENT_HEIGHT}`}
+              className={`flex items-center justify-center overflow-hidden px-0.5 ${intensityBarTrackClass(INTENSITY_BAR_SEGMENT_HEIGHT)}`}
+              style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
             >
               <span className="text-center text-[8px] font-semibold leading-tight text-slate-600 sm:text-[10px]">
                 {rule.rangeLabel}
@@ -163,7 +171,10 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
 
 function AxisColumnTitle({ title }: { title: string }) {
   return (
-    <p className="rounded-lg bg-slate-100/90 py-1.5 text-center text-sm font-bold text-slate-800 ring-1 ring-slate-300/60">
+    <p
+      className="rounded-lg py-1.5 text-center text-sm font-bold text-slate-800 ring-1 ring-slate-500/25"
+      style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
+    >
       {title}
     </p>
   );
@@ -197,9 +208,7 @@ function IntensitySignalRow({
 
   return (
     <li
-      className={`list-none rounded-lg border border-slate-400/35 bg-slate-50/90 ring-1 ring-slate-300/40 ${
-        compact ? 'px-2.5 py-2' : 'px-2 py-2'
-      }`}
+      className={`${LP_INTENSITY_ROW_SHELL} ${compact ? 'px-2.5 py-2' : 'px-2 py-2'}`}
     >
       <div className="flex items-center justify-between gap-2">
         {title ? (
@@ -223,9 +232,8 @@ function IntensitySignalRow({
           return (
             <div
               key={step}
-              className={`relative overflow-hidden rounded-[3px] bg-slate-200 ${
-                compact ? INTENSITY_BAR_SEGMENT_HEIGHT : 'h-2.5'
-              }`}
+              className={intensityBarTrackClass(compact ? INTENSITY_BAR_SEGMENT_HEIGHT : 'h-2.5')}
+              style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
             >
               <div
                 className="absolute inset-y-0 left-0"

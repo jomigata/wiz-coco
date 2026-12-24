@@ -3,6 +3,9 @@
 import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
 import {
   INNER_MIND_GAP_BAR_VISUAL_SCALE,
+  EGO_OK_OVERVIEW_BAR_TRACK_BG,
+  EGO_OK_OVERVIEW_CHART_CARD_SHELL,
+  EGO_OK_OVERVIEW_CHART_SURFACE_BG,
   OVERVIEW_BAR_CHART_VALUE_COL_CLASS,
   OverviewBarPlot,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
@@ -30,7 +33,10 @@ const TITLE_DIAMOND_CLASS =
 /** 부정성 개요 차트와 동일 레이아웃 — 막대 길이 = 차이 % × 2 (표시는 우측 실제 %) */
 export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindAnalysisRow[] }) {
   return (
-    <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
+    <div
+      className={`w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL}`}
+      style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
+    >
       <p className="flex items-center justify-center gap-1.5 text-center text-sm font-bold leading-snug text-slate-800">
         <span className={TITLE_DIAMOND_CLASS} aria-hidden>
           ◈
@@ -55,7 +61,10 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
               >
                 {row.egoShort}
               </span>
-              <div className="relative h-3 overflow-hidden rounded-full bg-[#e7ebf2] ring-1 ring-slate-500/25">
+              <div
+                className="relative h-3 overflow-hidden rounded-full ring-1 ring-slate-500/25"
+                style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
+              >
                 <div
                   className={`h-full rounded-full ${gapBarClass(row.band)}`}
                   style={{

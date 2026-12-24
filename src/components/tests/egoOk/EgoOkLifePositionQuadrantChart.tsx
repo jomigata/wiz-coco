@@ -2,6 +2,10 @@
 
 import { useId, type SVGProps } from 'react';
 import {
+  EGO_OK_OVERVIEW_CHART_CARD_SHELL,
+  EGO_OK_OVERVIEW_CHART_SURFACE_BG,
+} from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
+import {
   LifePositionChartTypeIntensityFooter,
   lifePositionActiveQuadrantId,
   type LifePositionAxisQuickRead,
@@ -138,7 +142,10 @@ export default function EgoOkLifePositionQuadrantChart({
   const selfPoleLabel = formatInnerPoleLabel('self', iGapPct === 0 || iGap >= 0);
 
   return (
-    <div className="w-full max-w-full rounded-2xl border border-slate-400/70 bg-[#e8eaef] px-3 pb-3 pt-2.5 text-slate-800 shadow-sm">
+    <div
+      className={`w-full max-w-full ${EGO_OK_OVERVIEW_CHART_CARD_SHELL} pb-3`}
+      style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
+    >
       <p className="text-center text-base font-bold leading-snug text-slate-800 sm:text-lg">인생태도 좌표</p>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4">
         <div className="relative mx-auto aspect-square w-full max-w-[min(100%,27rem)] shrink-0 px-1 pt-1 sm:mx-0 sm:w-[min(62%,23rem)] sm:max-w-[25rem] md:max-w-[27rem]">

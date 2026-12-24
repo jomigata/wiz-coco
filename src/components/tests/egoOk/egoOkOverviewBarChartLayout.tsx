@@ -2,6 +2,15 @@
 
 import type { ReactNode } from 'react';
 
+/** 겉·속마음 등 상단 개요 막대 카드 배경 (인생태도 좌표와 동일) */
+export const EGO_OK_OVERVIEW_CHART_SURFACE_BG = '#cfd6e3';
+
+/** 개요 막대 트랙(빈 구간) 배경 */
+export const EGO_OK_OVERVIEW_BAR_TRACK_BG = '#e7ebf2';
+
+export const EGO_OK_OVERVIEW_CHART_CARD_SHELL =
+  'rounded-2xl border border-slate-400/70 px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm';
+
 /** 16.75rem 밝은 카드 — CP 라벨 | 막대 | % 열 (부정성·속마음 공통) */
 export const OVERVIEW_BAR_CHART_ROW_CLASS =
   'grid grid-cols-[2.25rem_1fr_2.5rem] items-center gap-x-2 gap-y-2.5';
