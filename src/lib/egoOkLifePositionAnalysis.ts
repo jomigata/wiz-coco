@@ -376,80 +376,103 @@ const KIND_ONE_LINER: Record<LifePositionKind, string> = {
   자기부정: '자기를 낮추고 순응하기 쉬운 태도입니다.',
 };
 
-const KIND_PROFILE: Record<
-  LifePositionKind,
-  { band: LifePositionAxisBand; strengths: string[]; weaknesses: string[]; counsel: string[] }
+type LifePositionPoleSide = 'self' | 'other';
+
+type LifePositionPoleCopy = {
+  strengths: string[];
+  weaknesses: string[];
+  counsel: string[];
+};
+
+/** 자기·타인 각 극(긍정/부정) — 종합(1번) 행에서 양 축 문안을 합칠 때 사용 */
+const LIFE_POSITION_POLE_COPY: Record<
+  LifePositionPoleSide,
+  { positive: LifePositionPoleCopy; negative: LifePositionPoleCopy }
 > = {
-  자타긍정: {
-    band: 'aligned',
-    strengths: [
-      '나와 타인 모두를 비교적 긍정적으로 바라보려는 인생태도가 형성되어 있습니다.',
-      '스트레스 상황에서도 관계와 자기 존재감을 함께 지키려는 기반이 있습니다.',
-    ],
-    weaknesses: ['과도한 낙관이나 피로 누적 시 방어가 약해질 수 있으니 점검이 도움이 됩니다.'],
-    counsel: [
-      '현재 균형이 잘 유지되고 있다고 인정하고, 유지에 도움이 되는 습관을 한 가지 짚습니다.',
-      '자기·타인 축 모두에서 무리 없이 에너지가 쓰이는지 일상 패턴을 짧게 돌아봅니다.',
-    ],
+  self: {
+    positive: {
+      strengths: [
+        '자기 긍정: 자존감·표현·욕구를 비교적 인정하고, 「나도 괜찮다」 쪽으로 에너지가 쓰입니다.',
+      ],
+      weaknesses: ['자기 긍정이 과하면 자기 기준이 주변과 어긋나거나 거리두기가 커질 수 있습니다.'],
+      counsel: ['I+를 유지하며 I− 순응·자기억압이 과하지 않은지 확인합니다.'],
+    },
+    negative: {
+      strengths: [
+        '자기 부정: 힘듦을 인정하고 돕기를 요청하려는 쪽으로, 솔직한 대화로 이어질 여지가 있습니다.',
+      ],
+      weaknesses: ['자기 부정이 강하면 순응·자기비하·무기력으로 이어지기 쉽습니다.'],
+      counsel: ['I+ 활력을 키우고 I− 자기속박을 낮추는 행동 하나를 이번 주에 정합니다.'],
+    },
   },
-  자타부정: {
-    band: 'urgent',
-    strengths: ['불안·경계가 높을수록 자기 보호를 먼저 하려는 신호로 이해할 수 있습니다.'],
-    weaknesses: [
-      '나와 세상을 함께 힘들게 느끼기 쉬운 방어적 기질이 깔릴 수 있습니다.',
-      '비판·순응이 쌓이면 관계·자존감이 함께 낮아지기 쉽습니다.',
-    ],
-    counsel: [
-      '「지금 가장 힘든 축(자기/타인)」을 함께 명명하고, 부담을 한 단계 낮추는 작은 행동을 정합니다.',
-      'I+·U+를 키우고 I−·U−에 해당하는 과한 자기비하·압박을 완화하는 연습을 상담 주제로 둡니다.',
-    ],
-  },
-  자타평평형: {
-    band: 'mild',
-    strengths: ['극단으로 치우치지 않고 상황에 맞게 태도를 조절하려는 면이 있습니다.'],
-    weaknesses: ['방향성이 흐려지면 관계·자기 요구를 동시에 놓치기 쉽습니다.'],
-    counsel: [
-      '자기 축·타인 축 중 이번 주에 더 손보고 싶은 쪽을 하나만 고릅니다.',
-      '작은 선택에서 「나에게 / 상대에게」 무엇이 더 맞는지 한 문장으로 말해 보게 합니다.',
-    ],
-  },
-  타인긍정: {
-    band: 'notice',
-    strengths: ['남을 믿고 돕는 쪽으로 마음이 기울어 관계 형성에 유리한 면이 있습니다.'],
-    weaknesses: ['스스로를 소홀히하거나 욕구를 누르기 쉽습니다.', '자기(I+−I−) 축이 부정 쪽이면 내적 불만이 쌓일 수 있습니다.'],
-    counsel: [
-      '돌봄·배려 뒤에 남은 찜찜함이 있는지 묻고, 거절·휴식 한 가지를 구체적으로 정합니다.',
-      'I+를 키우고 I− 순응·자기억압을 한 단계 낮추는 행동을 이번 주에 시도해 봅니다.',
-    ],
-  },
-  타인부정: {
-    band: 'urgent',
-    strengths: ['거리두기가 필요한 관계에서 스스로를 지키려는 방어가 작동할 수 있습니다.'],
-    weaknesses: ['타인을 과하게 경계·비판하기 쉬워 신뢰 형성이 어려울 수 있습니다.'],
-    counsel: [
-      'U+를 키우고 U− 비판·거리두기를 낮추는 「안전한 사람 한 명」 상호작용을 짧게 설계합니다.',
-      '비판이 습관이 되지 않았는지 최근 대화 한 가지를 예로 들어 점검합니다.',
-    ],
-  },
-  자기긍정: {
-    band: 'notice',
-    strengths: ['자기 원칙과 자유를 지키려는 태도가 보입니다.', '자기(I+−I−) 축이 긍정 방향이면 창의·자존감 자원이 있습니다.'],
-    weaknesses: ['남을 경계하거나 거리두기 쉬운 면이 있습니다.', '자기 축은 긍정이어도 타인 축이 부정이면 고립·오해가 생기기 쉽습니다.'],
-    counsel: [
-      '자기 기준이 타인에게도 과하지 않은지, U축 대화로 균형을 짚습니다.',
-      '관계에서 「거리 + 존중」을 유지하는 한 가지 표현을 연습합니다.',
-    ],
-  },
-  자기부정: {
-    band: 'urgent',
-    strengths: ['약함을 인정하려는 쪽으로 해석할 여지가 있어 솔직한 대화로 이어질 수 있습니다.'],
-    weaknesses: ['자기비판·순응이 높으면 우울·무기력으로 이어지기 쉽습니다.'],
-    counsel: [
-      'I+ 활력을 키우고 I− 자기속박을 낮추는 활동 하나를 날짜와 함께 정합니다.',
-      '「나는 괜찮다」에 가까운 경험을 최근 일주일에서 하나 찾아 말해 보게 합니다.',
-    ],
+  other: {
+    positive: {
+      strengths: [
+        '타인 긍정: 상대를 비교적 믿고 수용하는 쪽으로 마음이 기울어 관계를 맺기에 유리합니다.',
+      ],
+      weaknesses: ['타인 긍정만 앞서면 돌봄·배려 뒤에 자기 요구를 누르기 쉽습니다.'],
+      counsel: ['U+를 유지하며 U− 비판·거리두기가 습관이 되지 않았는지 짚습니다.'],
+    },
+    negative: {
+      strengths: [
+        '타인 부정: 불안한 관계에서 스스로를 지키려는 방어가 작동할 수 있습니다.',
+      ],
+      weaknesses: ['타인 부정이 강하면 경계·비판·고립이 커져 신뢰 형성이 어려울 수 있습니다.'],
+      counsel: ['U+를 키우고 U− 비판·거리두기를 낮추는 상호작용 목표를 한 가지 정합니다.'],
+    },
   },
 };
+
+function lifePositionPoleCopy(side: LifePositionPoleSide, positive: boolean): LifePositionPoleCopy {
+  return positive
+    ? LIFE_POSITION_POLE_COPY[side].positive
+    : LIFE_POSITION_POLE_COPY[side].negative;
+}
+
+function buildOverallLifePositionInsights(input: {
+  uGap: number;
+  iGap: number;
+  uBand: LifePositionAxisBand;
+  iBand: LifePositionAxisBand;
+  uPctExplain: string;
+  iPctExplain: string;
+  poles: ReturnType<typeof lifePositionSelfOtherPoleLabels>;
+  judgmentBracket: string;
+}): Pick<LifePositionAnalysisRow, 'strengths' | 'weaknesses' | 'watchSignals' | 'counselPoints'> {
+  const selfPole = lifePositionPoleCopy('self', input.iGap >= 0);
+  const otherPole = lifePositionPoleCopy('other', input.uGap >= 0);
+
+  const strengths = [
+    `판정 ${input.judgmentBracket} — ${input.poles.pairDisplay}.`,
+    selfPole.strengths[0]!,
+    otherPole.strengths[0]!,
+  ];
+
+  const weaknesses: string[] = [];
+  for (const line of [...selfPole.weaknesses, ...otherPole.weaknesses]) {
+    weaknesses.push(line);
+  }
+  weaknesses.push(
+    `자기 축: 차이 ${input.iPctExplain} (${LIFE_POSITION_GAP_BAND_LABEL[input.iBand]}).`,
+    `타인 축: 차이 ${input.uPctExplain} (${LIFE_POSITION_GAP_BAND_LABEL[input.uBand]}).`,
+  );
+  if (input.uBand === 'aligned' && input.iBand === 'aligned') {
+    weaknesses.push('양 축이 균형에 가까우나, 피로나 스트레스 때 한쪽이 먼저 무너지지 않는지 가끔 점검합니다.');
+  }
+
+  const counselPoints = [
+    `판정 ${input.judgmentBracket}을 기준으로 자기·타인 축을 함께 짚으며 상담합니다.`,
+    selfPole.counsel[0]!,
+    otherPole.counsel[0]!,
+  ];
+
+  const watchSignals = [
+    `${input.poles.selfLabel} 차이 ${input.iPctExplain} (${LIFE_POSITION_GAP_BAND_LABEL[input.iBand]}).`,
+    `${input.poles.otherLabel} 차이 ${input.uPctExplain} (${LIFE_POSITION_GAP_BAND_LABEL[input.uBand]}).`,
+  ];
+
+  return { strengths, weaknesses, watchSignals, counselPoints };
+}
 
 function axisRowCopy(
   axis: 'u' | 'i',
@@ -538,8 +561,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
   const iPlus = report.okgram.find((s) => s.id === 'I+')!.raw;
   const iMinus = report.okgram.find((s) => s.id === 'I-')!.raw;
   const { uGap, iGap } = okLifeAxes(uPlus, uMinus, iPlus, iMinus);
-  const { kind, summary: kindSummary } = report.lifePosition;
-  const profile = KIND_PROFILE[kind] ?? KIND_PROFILE.자타평평형;
+  const { summary: kindSummary } = report.lifePosition;
   const uAxis = lifePositionAxisGapPercent(uPlus, uMinus);
   const iAxis = lifePositionAxisGapPercent(iPlus, iMinus);
   const uBand = classifyLifePositionAxisBand(uAxis.gapPct);
@@ -551,6 +573,17 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
   const judgmentBracket = lifePositionJudgmentBracket(uGap, iGap);
   const uPctExplain = formatLifePositionAxisGapPctExplain(uAxis.signedGap, uAxis.gapPct);
   const iPctExplain = formatLifePositionAxisGapPctExplain(iAxis.signedGap, iAxis.gapPct);
+  const overallBand = lifePositionWorseBand(uBand.band, iBand.band);
+  const overallInsights = buildOverallLifePositionInsights({
+    uGap,
+    iGap,
+    uBand: uBand.band,
+    iBand: iBand.band,
+    uPctExplain,
+    iPctExplain,
+    poles,
+    judgmentBracket,
+  });
 
   const overall: LifePositionAnalysisRow = {
     id: 'overall',
@@ -564,7 +597,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     axisGap: uGap + iGap,
     axisGapPct: Math.max(uAxis.gapPct, iAxis.gapPct),
     axisGapDisplay: `자기 ${iDisplay} · 타인 ${uDisplay}`,
-    band: profile.band,
+    band: overallBand,
     bandLabel: judgmentCode,
     judgmentCode,
     judgmentBracket,
@@ -574,19 +607,10 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     uAxisGapDisplay: uDisplay,
     iAxisGapDisplay: iDisplay,
     summary: `인생태도 ${judgmentBracket}. ${kindSummary} ${poles.selfLabel} 차이 ${iPctExplain}(${iBand.bandLabel}), ${poles.otherLabel} 차이 ${uPctExplain}(${uBand.bandLabel}).`,
-    strengths: [
-      `판정 ${judgmentBracket} — ${poles.pairDisplay}.`,
-      ...profile.strengths,
-    ],
-    weaknesses: profile.weaknesses,
-    watchSignals: [
-      `${poles.selfLabel} 차이 ${iPctExplain} (${iBand.bandLabel}).`,
-      `${poles.otherLabel} 차이 ${uPctExplain} (${uBand.bandLabel}).`,
-    ],
-    counselPoints: [
-      `판정 ${judgmentBracket}을 기준으로 자기·타인 축을 함께 짚으며 상담합니다.`,
-      ...profile.counsel,
-    ],
+    strengths: overallInsights.strengths,
+    weaknesses: overallInsights.weaknesses,
+    watchSignals: overallInsights.watchSignals,
+    counselPoints: overallInsights.counselPoints,
   };
 
   const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, uPlus, uMinus, uBand.band);
