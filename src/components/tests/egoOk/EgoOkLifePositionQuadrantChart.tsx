@@ -26,8 +26,6 @@ const R_FILL_SPAN = R_OUTER - R_INNER;
 
 const OTHER_FILL = '#38bdf8';
 const SELF_FILL = '#f472b6';
-const OTHER_LABEL_FILL = '#0369a1';
-const SELF_LABEL_FILL = '#be185d';
 
 /** 원 테두리와 바깥 라벨 사이 최소 간격 */
 const OUTER_LABEL_GAP = 2;
@@ -144,8 +142,10 @@ export default function EgoOkLifePositionQuadrantChart({
   const otherROuter = lifePositionRadialFillOuterRadius(uGapPct, R_INNER, R_OUTER);
   const selfROuter = lifePositionRadialFillOuterRadius(iGapPct, R_INNER, R_OUTER);
   const activeQuad = QUADRANTS.find((q) => q.key === active)!;
-  const otherPoleLabel = formatInnerPoleLabel('other', uGapPct === 0 || uGap >= 0);
-  const selfPoleLabel = formatInnerPoleLabel('self', iGapPct === 0 || iGap >= 0);
+  const otherPositive = uGapPct === 0 || uGap >= 0;
+  const selfPositive = iGapPct === 0 || iGap >= 0;
+  const otherPoleLabel = formatInnerPoleLabel('other', otherPositive);
+  const selfPoleLabel = formatInnerPoleLabel('self', selfPositive);
 
   return (
     <div
@@ -224,7 +224,7 @@ export default function EgoOkLifePositionQuadrantChart({
               startDeg={activeQuad.other.start}
               endDeg={activeQuad.other.end}
               gapPct={uGapPct}
-              fill={OTHER_LABEL_FILL}
+              fill={lifePositionPoleLabelFill(otherPositive)}
             >
               {otherPoleLabel}
             </WedgeArcPoleLabel>
@@ -236,7 +236,7 @@ export default function EgoOkLifePositionQuadrantChart({
               startDeg={activeQuad.self.start}
               endDeg={activeQuad.self.end}
               gapPct={iGapPct}
-              fill={SELF_LABEL_FILL}
+              fill={lifePositionPoleLabelFill(selfPositive)}
             >
               {selfPoleLabel}
             </WedgeArcPoleLabel>
@@ -245,6 +245,8 @@ export default function EgoOkLifePositionQuadrantChart({
             hubGradId={hubGradId}
             selfLabel={selfPoleLabel}
             otherLabel={otherPoleLabel}
+            selfLabelFill={lifePositionPoleLabelFill(selfPositive)}
+            otherLabelFill={lifePositionPoleLabelFill(otherPositive)}
           />
           <CircleEdgePoleLabels />
         </svg>
@@ -262,9 +264,14 @@ export default function EgoOkLifePositionQuadrantChart({
   );
 }
 
+function lifePositionPoleLabelFill(positive: boolean): string {
+  return positive ? OUTER_POLE_POSITIVE : OUTER_POLE_NEGATIVE;
+}
+
+/** 검사 결과 극 — `자기긍정`·`타인부정` 등 (긍정=녹색, 부정=빨강) */
 function formatInnerPoleLabel(axis: 'other' | 'self', positive: boolean): string {
-  if (axis === 'other') return positive ? '타인 긍정' : '타인 부정';
-  return positive ? '자기 긍정' : '자기 부정';
+  if (axis === 'other') return positive ? '타인긍정' : '타인부정';
+  return positive ? '자기긍정' : '자기부정';
 }
 
 /** 상단 반원: 역방향(sweep=1). 하단 반원: flip으로 좌→우 읽기 */
@@ -370,10 +377,14 @@ function LifePositionHubCenter({
   hubGradId,
   selfLabel,
   otherLabel,
+  selfLabelFill,
+  otherLabelFill,
 }: {
   hubGradId: string;
   selfLabel: string;
   otherLabel: string;
+  selfLabelFill: string;
+  otherLabelFill: string;
 }) {
   const lineFont = 4.05;
   const lineStep = lineFont * 1.12;
@@ -399,10 +410,10 @@ function LifePositionHubCenter({
         stroke="#ffffff"
         strokeWidth="0.45"
       >
-        <tspan x={CX} dy={-lineStep / 2} fill={SELF_LABEL_FILL}>
+        <tspan x={CX} dy={-lineStep / 2} fill={selfLabelFill}>
           {selfLabel}
         </tspan>
-        <tspan x={CX} dy={lineStep} fill={OTHER_LABEL_FILL}>
+        <tspan x={CX} dy={lineStep} fill={otherLabelFill}>
           {otherLabel}
         </tspan>
       </text>
