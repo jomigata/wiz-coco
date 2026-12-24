@@ -15,10 +15,12 @@ import {
   LIFE_POSITION_BAND_CAPTION_CLASS,
   LIFE_POSITION_CHART_OTHER_FILL,
   LIFE_POSITION_CHART_SELF_FILL,
-  LIFE_POSITION_POLE_LABEL_OTHER_POSITIVE_CLASS,
-  LIFE_POSITION_POLE_LABEL_SELF_POSITIVE_CLASS,
   LIFE_POSITION_TIER_CAPTION_CLASS,
 } from '@/lib/egoOkLifePositionChartColors';
+import {
+  LifePositionPoleCompoundLabel,
+  lifePositionAxisPositiveFromPolePlus,
+} from '@/components/tests/egoOk/LifePositionPoleLabelText';
 
 export type LifePositionAxisQuickRead = {
   title: string;
@@ -54,10 +56,6 @@ export function lifePositionActiveQuadrantId(uGap: number, iGap: number): LifePo
 const INTENSITY_FILL_OTHER = LIFE_POSITION_CHART_OTHER_FILL;
 const INTENSITY_FILL_SELF = LIFE_POSITION_CHART_SELF_FILL;
 
-function lifePositionAxisPoleResultLabel(polePlus: string, positive: boolean): string {
-  if (polePlus.includes('자기')) return positive ? '자기긍정' : '자기부정';
-  return positive ? '타인긍정' : '타인부정';
-}
 
 const INTENSITY_BAR_SEGMENT_HEIGHT = 'h-2.5 sm:h-3';
 
@@ -212,12 +210,7 @@ function IntensitySignalRow({
 }) {
   const positive = axis.axisGap >= 0;
   const valueClass = positive ? 'text-green-700' : 'text-red-700';
-  const poleLabelClass = !positive
-    ? 'text-red-700'
-    : polePlus.includes('타인')
-      ? LIFE_POSITION_POLE_LABEL_OTHER_POSITIVE_CLASS
-      : LIFE_POSITION_POLE_LABEL_SELF_POSITIVE_CLASS;
-  const poleResultLabel = lifePositionAxisPoleResultLabel(polePlus, positive);
+  const poleAxis = lifePositionAxisPositiveFromPolePlus(polePlus, positive);
 
   return (
     <li
@@ -236,7 +229,13 @@ function IntensitySignalRow({
           compact ? 'text-sm font-medium sm:text-[15px]' : 'text-[10px]'
         }`}
       >
-        <span className={`font-bold ${poleLabelClass}`}>{poleResultLabel}</span>
+        <span className="font-bold">
+          <LifePositionPoleCompoundLabel
+            axis={poleAxis.axis}
+            positive={poleAxis.positive}
+            onLight
+          />
+        </span>
         <span className={valueClass}> · {axis.axisGapDisplay}</span>
       </p>
       <LifePositionIntensityBarRow

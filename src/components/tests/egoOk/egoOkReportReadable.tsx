@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
-import { LifePositionProseText } from '@/components/tests/egoOk/egoOkLifePositionProse';
 import {
   normalizeReportProse,
   parseReportProseStructure,
@@ -101,13 +100,10 @@ export function EgoOkReportReadableLines({
   lines,
   compact = false,
   className = '',
-  accent = 'default',
 }: {
   lines: string[];
   compact?: boolean;
   className?: string;
-  /** 인생태도 — 자기·타인 극 파랑/빨강 */
-  accent?: 'default' | 'lifePosition';
 }) {
   const body = compact ? EGO_OK_REPORT_BULLET_BODY_COMPACT : EGO_OK_REPORT_BULLET_BODY;
   const gap = compact ? 'space-y-1.5' : 'space-y-2';
@@ -123,11 +119,7 @@ export function EgoOkReportReadableLines({
               className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${compact ? 'mt-[0.5rem]' : 'mt-[0.58rem]'}`}
             />
             <span className="min-w-0 flex-1">
-              {accent === 'lifePosition' ? (
-                <LifePositionProseText text={normalized} />
-              ) : (
-                <Plus243KeyText text={normalized} />
-              )}
+              <Plus243KeyText text={normalized} />
             </span>
           </li>
         );
