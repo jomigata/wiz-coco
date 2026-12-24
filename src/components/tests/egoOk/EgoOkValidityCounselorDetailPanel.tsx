@@ -1,7 +1,10 @@
 'use client';
 
 import { EgoOkValidityEvidenceParts } from '@/components/tests/egoOk/EgoOkValidityEvidenceBody';
-import type { ValidityCounselorScaleDetail } from '@/lib/egoOkValidityCounselorDetail';
+import {
+  VALIDITY_SCALE_CRITERIA_LABEL,
+  type ValidityCounselorScaleDetail,
+} from '@/lib/egoOkValidityCounselorDetail';
 import type { ValidityScaleEvidenceBlock } from '@/lib/egoOkValidityDisplay';
 const COUNSELOR_EVIDENCE_HEADINGS = new Set(['검사 구성', '이번 결과', '해석']);
 
@@ -24,7 +27,7 @@ export function EgoOkValidityCounselorInlineDetail({
     >
       <p className="mb-2 text-xs leading-snug text-slate-400 sm:text-sm">
         <span className="font-semibold text-sky-200/90">{detail.fullLabel}</span>
-        <span className="text-slate-500"> · </span>
+        <span className="text-slate-500">{VALIDITY_SCALE_CRITERIA_LABEL}</span>
         {detail.scoringDetailLine}
       </p>
 

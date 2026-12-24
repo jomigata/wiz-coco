@@ -1,5 +1,8 @@
 import { computeEgoOkValidityProfile } from '@/lib/egoOkValidity';
-import { buildValidityCounselorScaleDetails } from '@/lib/egoOkValidityCounselorDetail';
+import {
+  buildValidityCounselorScaleDetails,
+  formatValidityScaleCriteriaHeader,
+} from '@/lib/egoOkValidityCounselorDetail';
 
 function answersForNos(entries: [number, number][]): Record<string, number> {
   const out: Record<string, number> = {};
@@ -10,6 +13,12 @@ function answersForNos(entries: [number, number][]): Record<string, number> {
 }
 
 describe('egoOkValidityCounselorDetail', () => {
+  it('formats scale top line with 기준 label', () => {
+    expect(
+      formatValidityScaleCriteriaHeader('4. 일관성 (VRIN)', '불일치 쌍 2개 이상 무효 · 1개 주의'),
+    ).toBe('4. 일관성 (VRIN) - 기준 : 불일치 쌍 2개 이상 무효 · 1개 주의');
+  });
+
   it('builds four scale details with item lists and VRIN pair texts', () => {
     const answers = answersForNos([[38, 2]]);
     const validity = computeEgoOkValidityProfile(answers);

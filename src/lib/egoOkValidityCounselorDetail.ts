@@ -55,6 +55,13 @@ export function formatValidityLikertChoice(raw: number): string {
   return `${Math.round(raw)}점`;
 }
 
+/** 타당도 지표 상단 — `4. 일관성 (VRIN) - 기준 : 불일치 쌍 …` */
+export const VALIDITY_SCALE_CRITERIA_LABEL = ' - 기준 : ';
+
+export function formatValidityScaleCriteriaHeader(fullLabel: string, criteriaDetail: string): string {
+  return `${fullLabel}${VALIDITY_SCALE_CRITERIA_LABEL}${criteriaDetail}`;
+}
+
 const CRITERION_RULE: Record<'imc' | 'lie' | 'infreq', string> = {
   imc: '3점 이하일 때 해당',
   lie: '2점 이하일 때 해당',
