@@ -31,14 +31,7 @@ const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
 };
 
-const LIFE_ANALYSIS_HINT =
-  '판정·자기(I) 축·타인(U) 축 해석을 한 블록에 모았습니다. 괄호 안 기호(I+/U− 등)는 오케이그램 극입니다.';
-
-const METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
-
-function lifePositionMetricStripShell(): string {
-  return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
-}
+const LIFE_ANALYSIS_HINT = '판정·자기·타인 장단점과 상담 포인트를 한 블록에 정리했습니다.';
 
 function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
   return (
@@ -156,88 +149,6 @@ function LifePositionHeroCard({
   );
 }
 
-function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRow; compact?: boolean }) {
-  const bandTextTone = lifePositionBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
-  const body = compact ? 'text-xs leading-snug' : 'text-sm leading-snug';
-
-  if (row.id === 'overall') {
-    const lp = row;
-    const judgment = lp.judgmentBracket ?? `「${lp.title}」`;
-    return (
-      <div className={`${lifePositionMetricStripShell()} ${body}`}>
-        <span className="inline-flex shrink-0 flex-wrap items-baseline gap-x-1 whitespace-normal sm:whitespace-nowrap">
-          <span className="text-slate-400">판정</span>
-          <span className={`ml-1 font-semibold ${bandTextTone}`}>{judgment}</span>
-        </span>
-        {lp.selfPoleLabel && lp.iAxisGapDisplay != null ? (
-          <>
-            <span className={METRIC_SEP} aria-hidden>
-              ·
-            </span>
-            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-              <span className="font-medium text-pink-200">{lp.selfPoleLabel}</span>
-              {lp.selfPoleOkgram ? (
-                <span className="ml-0.5 font-mono text-[0.85em] font-semibold text-slate-400">
-                  ({lp.selfPoleOkgram})
-                </span>
-              ) : null}
-              <span className="ml-1 font-semibold tabular-nums text-emerald-300">{lp.iAxisGapDisplay}</span>
-            </span>
-          </>
-        ) : null}
-        {lp.otherPoleLabel && lp.uAxisGapDisplay != null ? (
-          <>
-            <span className={METRIC_SEP} aria-hidden>
-              ·
-            </span>
-            <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-              <span className="font-medium text-sky-200">{lp.otherPoleLabel}</span>
-              {lp.otherPoleOkgram ? (
-                <span className="ml-0.5 font-mono text-[0.85em] font-semibold text-slate-400">
-                  ({lp.otherPoleOkgram})
-                </span>
-              ) : null}
-              <span className="ml-1 font-semibold tabular-nums text-emerald-300">{lp.uAxisGapDisplay}</span>
-            </span>
-          </>
-        ) : null}
-      </div>
-    );
-  }
-
-  return (
-    <div className={`${lifePositionMetricStripShell()} ${body}`}>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-400">{row.positiveShort}</span>
-        <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.positiveScore}점</span>
-      </span>
-      <span className={METRIC_SEP} aria-hidden>
-        ·
-      </span>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-400">{row.negativeShort}</span>
-        <span className="ml-1 font-semibold tabular-nums text-rose-200">{row.negativeScore}점</span>
-      </span>
-      <span className={METRIC_SEP} aria-hidden>
-        ·
-      </span>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-300">차이</span>
-        <span
-          className={`ml-1 font-semibold tabular-nums ${
-            row.band === 'notice' || row.band === 'urgent' ? 'text-rose-300' : 'text-emerald-300'
-          }`}
-        >
-          {row.axisGapDisplay}
-        </span>
-      </span>
-      <span className="ml-auto text-xs font-medium sm:text-[13px]">
-        <span className={bandTextTone}>{row.bandLabel}</span>
-      </span>
-    </div>
-  );
-}
-
 function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePositionAnalysisRow; compact?: boolean }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const shellPad = compact ? 'px-2.5 py-2.5 sm:px-3' : 'px-3 py-3 sm:px-4';
@@ -253,13 +164,9 @@ function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePosition
         className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
       >
         <span className="text-slate-50">{row.title}</span>
-        <span className="ml-1.5 font-normal text-slate-400">{row.subtitle}</span>
       </p>
-      <div className={compact ? 'mt-1.5' : 'mt-2'}>
-        <LifePositionMetricStrip row={row} compact={compact} />
-      </div>
       <div
-        className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
+        className={`${compact ? 'mt-2' : 'mt-2.5'} rounded-lg border border-white/15 bg-slate-950/45 ${
           compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
         }`}
       >

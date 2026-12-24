@@ -579,8 +579,8 @@ function mergeLifePositionAnalysisBlock(
     ...overall,
     selfPoleOkgram: okgram.selfOkgram,
     otherPoleOkgram: okgram.otherOkgram,
-    summaryLines: uniqueNonEmptyLines([overall.summary], [iRow.summary], [uRow.summary]),
-    summary: overall.summary,
+    summaryLines: [`인생태도 ${overall.judgmentBracket ?? overall.title}`],
+    summary: `인생태도 ${overall.judgmentBracket ?? overall.title}`,
     strengths: [...overall.strengths],
     weaknesses: [...overall.weaknesses],
     counselPoints: lifePositionBlockCounselPoints(overall.judgmentBracket ?? overall.title, iGap, uGap),
@@ -616,7 +616,6 @@ export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositi
   const iPlus = report.okgram.find((s) => s.id === 'I+')!.raw;
   const iMinus = report.okgram.find((s) => s.id === 'I-')!.raw;
   const { uGap, iGap } = okLifeAxes(uPlus, uMinus, iPlus, iMinus);
-  const { summary: kindSummary } = report.lifePosition;
   const uAxis = lifePositionAxisGapPercent(uPlus, uMinus);
   const iAxis = lifePositionAxisGapPercent(iPlus, iMinus);
   const uBand = classifyLifePositionAxisBand(uAxis.gapPct);
@@ -645,7 +644,7 @@ export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositi
     id: 'overall',
     ordinalLabel: '종합',
     title: judgmentBracket,
-    subtitle: `${report.lifePosition.summary}`,
+    subtitle: '',
     positiveShort: '자기·타인',
     negativeShort: '—',
     positiveScore: 0,
@@ -662,7 +661,7 @@ export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositi
     otherPoleLabel: poles.otherLabel,
     uAxisGapDisplay: uDisplay,
     iAxisGapDisplay: iDisplay,
-    summary: `인생태도 ${judgmentBracket}. ${kindSummary} ${poles.selfLabel} 차이 ${iPctExplain}(${iBand.bandLabel}), ${poles.otherLabel} 차이 ${uPctExplain}(${uBand.bandLabel}).`,
+    summary: `인생태도 ${judgmentBracket}`,
     strengths: overallInsights.strengths,
     weaknesses: overallInsights.weaknesses,
     watchSignals: overallInsights.watchSignals,
