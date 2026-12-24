@@ -112,59 +112,66 @@ export function lifePositionTierGapPctBand(tier: 1 | 2 | 3 | 4): {
 }
 
 /**
- * 1차: 해석 기준 tier → 반경 4등분 칸
- * 2차: 해당 칸 안에서 차이 %로 채움 길이 보간
- */
-export function lifePositionRadialFillOuterRadius(
-  gapPct: number,
-  rInner: number,
-  rOuter = 48,
-): number {
-  const span = rOuter - rInner;
-  const tier = lifePositionRadialFillTier(gapPct);
-  const bandInner = rInner + (span * (tier - 1)) / 4;
-  const bandOuter = rInner + (span * tier) / 4;
-  const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
-  const fillPct = lifePositionGapPctForShapeFill(gapPct);
-  const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
-  const denom = maxPct - minPct;
-  const t = denom <= 0 ? 1 : (clamped - minPct) / denom;
-  const fill = bandInner + (bandOuter - bandInner) * t;
-  return Math.max(rInner, Math.min(rOuter, fill));
-}
-
-/** 막대 강도 — 좌표 원과 동일 1·2차 보간, 반환 0~1 */
-export function lifePositionAxisIntensityFillRatio(gapPct: number): number {
-  return lifePositionRadialFillOuterRadius(gapPct, 0, 1);
-}
-
-/**
- * 강도 막대 가로 폭 — 1~3단계 합 50%(각 1/6), 4단계 50%
+ * 강도 막대·원형 채움 공통 — 1~3단계 합 50%(각 1/6), 4단계 50%
  * (차이 % 스케일 18~100%가 넓어 4단계 칸을 넓게)
  */
 export const LIFE_POSITION_BAR_TIER_FLEX_WEIGHT = [1, 1, 1, 3] as const;
+
+const LIFE_POSITION_TIER_WEIGHT_SUM = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT.reduce(
+  (a, b) => a + b,
+  0,
+);
 
 function lifePositionBarTierSegmentStart(tier: 1 | 2 | 3 | 4): number {
   let start = 0;
   for (let i = 0; i < tier - 1; i += 1) {
     start += LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[i];
   }
-  const total = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT.reduce((a, b) => a + b, 0);
-  return start / total;
+  return start / LIFE_POSITION_TIER_WEIGHT_SUM;
 }
 
-/** 막대 전체 길이 대비 채움 끝 위치(0~1) — 가변 단계 폭 */
-export function lifePositionBarFillPosition(gapPct: number): number {
+/** 막대·원형 공통 — 채움 끝 위치(0~1), 2차 % 보간 포함 */
+export function lifePositionIntensityFillPosition(gapPct: number): number {
   const tier = lifePositionRadialFillTier(gapPct);
-  const total = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT.reduce((a, b) => a + b, 0);
   const segStart = lifePositionBarTierSegmentStart(tier);
-  const segWidth = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[tier - 1] / total;
+  const segWidth = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[tier - 1] / LIFE_POSITION_TIER_WEIGHT_SUM;
   const { minPct, maxPct } = lifePositionTierGapPctBand(tier);
   const fillPct = lifePositionGapPctForShapeFill(gapPct);
   const clamped = Math.max(minPct, Math.min(maxPct, fillPct));
   const denom = maxPct - minPct;
   const t = denom <= 0 ? 1 : (clamped - minPct) / denom;
   return segStart + segWidth * t;
+}
+
+/** @deprecated alias — 막대 전체 길이 대비 0~1 */
+export function lifePositionBarFillPosition(gapPct: number): number {
+  return lifePositionIntensityFillPosition(gapPct);
+}
+
+/** 1·2차 보간 반경 — 막대와 동일 단계 폭 */
+export function lifePositionRadialFillOuterRadius(
+  gapPct: number,
+  rInner: number,
+  rOuter = 48,
+): number {
+  const span = rOuter - rInner;
+  const pos = lifePositionIntensityFillPosition(gapPct);
+  return Math.max(rInner, Math.min(rOuter, rInner + span * pos));
+}
+
+/** 막대·원 강도 — 채움 비율 0~1 */
+export function lifePositionAxisIntensityFillRatio(gapPct: number): number {
+  return lifePositionIntensityFillPosition(gapPct);
+}
+
+/** 원형 눈금 — 4단계 경계 반경 (rInner~rOuter) */
+export function lifePositionRadialTierTickRadii(rInner: number, rOuter: number): number[] {
+  const span = rOuter - rInner;
+  let cum = 0;
+  return ([1, 2, 3, 4] as const).map((tier) => {
+    cum += LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[tier - 1];
+    return rInner + (span * cum) / LIFE_POSITION_TIER_WEIGHT_SUM;
+  });
 }
 
 /**
@@ -178,7 +185,7 @@ export function lifePositionBarSegmentFillFromGapPct(
   const tier = lifePositionRadialFillTier(gapPct);
   if (segment < tier) return 1;
   if (segment > tier) return 0;
-  const pos = lifePositionBarFillPosition(gapPct);
+  const pos = lifePositionIntensityFillPosition(gapPct);
   const segStart = lifePositionBarTierSegmentStart(segment);
   const total = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT.reduce((a, b) => a + b, 0);
   const segWidth = LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[segment - 1] / total;

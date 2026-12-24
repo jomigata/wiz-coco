@@ -9,6 +9,7 @@ import {
 import {
   formatLifePositionAxisGapPctParen,
   lifePositionRadialFillOuterRadius,
+  lifePositionRadialTierTickRadii,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 
@@ -42,15 +43,16 @@ const QUADRANTS = [
     key: 'tl',
     label: '타인긍정',
     base: { start: 90, end: 180 },
-    other: { start: 90, end: 135 },
-    self: { start: 135, end: 180 },
+    /** 상단: 화면 왼쪽 자기 · 오른쪽 타인 */
+    self: { start: 90, end: 135 },
+    other: { start: 135, end: 180 },
   },
   {
     key: 'tr',
     label: '자타긍정',
     base: { start: 0, end: 90 },
-    other: { start: 45, end: 90 },
-    self: { start: 0, end: 45 },
+    self: { start: 45, end: 90 },
+    other: { start: 0, end: 45 },
   },
   {
     key: 'bl',
@@ -457,7 +459,7 @@ function CircleEdgePoleLabels() {
 
 function AxisScaleTicks() {
   const len = 1.8;
-  const dists = [1, 2, 3, 4].map((k) => R_INNER + (R_FILL_SPAN * k) / 4);
+  const dists = lifePositionRadialTierTickRadii(R_INNER, R_OUTER);
   const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
   for (const d of dists) {
     lines.push({ x1: CX - len, y1: CY - d, x2: CX + len, y2: CY - d });
