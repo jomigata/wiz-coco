@@ -1,4 +1,5 @@
 import {
+  lifePositionDominantOkScaleIds,
   lifePositionJudgmentBracket,
   lifePositionJudgmentCode,
   lifePositionSelfOtherPoleLabels,
@@ -359,6 +360,11 @@ export type LifePositionAnalysisRow = {
   otherPoleLabel?: string;
   uAxisGapDisplay?: string;
   iAxisGapDisplay?: string;
+  /** 종합 블록 — 자기·타인 극에 해당하는 오케이그램 기호 */
+  selfPoleOkgram?: 'I+' | 'I−';
+  otherPoleOkgram?: 'U+' | 'U−';
+  /** 종합 블록 — 종합 + 축별 해석 문단 */
+  summaryLines?: string[];
   summary: string;
   strengths: string[];
   weaknesses: string[];
@@ -534,11 +540,68 @@ export function lifePositionBandTone(band: LifePositionAxisBand): string {
   return innerMindBandTone(band);
 }
 
-export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: LifePositionAnalysisRow[]): string {
+export type LifePositionAnalysisBundle = {
+  block: LifePositionAnalysisRow;
+  uAxis: LifePositionAnalysisRow;
+  iAxis: LifePositionAnalysisRow;
+};
+
+function uniqueNonEmptyLines(...groups: (string[] | undefined)[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const g of groups) {
+    if (!g) continue;
+    for (const line of g) {
+      const t = line.trim();
+      if (!t || seen.has(t)) continue;
+      seen.add(t);
+      out.push(line);
+    }
+  }
+  return out;
+}
+
+function mergeLifePositionAnalysisBlock(
+  overall: LifePositionAnalysisRow,
+  iRow: LifePositionAnalysisRow,
+  uRow: LifePositionAnalysisRow,
+  okgram: ReturnType<typeof lifePositionDominantOkScaleIds>,
+): LifePositionAnalysisRow {
+  return {
+    ...overall,
+    selfPoleOkgram: okgram.selfOkgram,
+    otherPoleOkgram: okgram.otherOkgram,
+    summaryLines: uniqueNonEmptyLines([overall.summary], [iRow.summary], [uRow.summary]),
+    summary: overall.summary,
+    strengths: uniqueNonEmptyLines(
+      overall.strengths.length > 0 ? [overall.strengths[0]] : undefined,
+      iRow.strengths,
+      uRow.strengths,
+      overall.strengths.length > 1 ? overall.strengths.slice(1) : undefined,
+    ),
+    weaknesses: uniqueNonEmptyLines(
+      overall.weaknesses,
+      iRow.weaknesses,
+      uRow.weaknesses,
+      iRow.watchSignals,
+      uRow.watchSignals,
+    ),
+    counselPoints: uniqueNonEmptyLines(
+      overall.counselPoints.length > 0 ? [overall.counselPoints[0]] : undefined,
+      iRow.counselPoints,
+      uRow.counselPoints,
+      overall.counselPoints.length > 1 ? overall.counselPoints.slice(1) : undefined,
+    ),
+    watchSignals: uniqueNonEmptyLines(overall.watchSignals, iRow.watchSignals, uRow.watchSignals),
+  };
+}
+
+export function buildLifePositionOverviewSummary(
+  report: EgoOkReport,
+  bundle?: LifePositionAnalysisBundle,
+): string {
+  const { block: overall, uAxis: u, iAxis: i } = bundle ?? buildLifePositionAnalysisBundle(report);
   const kind = report.lifePosition.kind;
-  const overall = rows.find((r) => r.id === 'overall');
-  const u = rows.find((r) => r.id === 'u');
-  const i = rows.find((r) => r.id === 'i');
   const lead = KIND_ONE_LINER[kind] ?? report.lifePosition.summary;
   const judgment = overall?.judgmentBracket ?? `「${kind}」`;
   if (!u || !i) return `인생태도 ${judgment} — ${lead}`;
@@ -555,7 +618,7 @@ export function buildLifePositionOverviewSummary(report: EgoOkReport, rows: Life
   return `인생태도 ${judgment} — ${lead} ${selfLbl} 차이 ${iPct}(${i.bandLabel}), ${otherLbl} 차이 ${uPct}(${u.bandLabel}). ${urgent}`;
 }
 
-export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePositionAnalysisRow[] {
+export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositionAnalysisBundle {
   const uPlus = report.okgram.find((s) => s.id === 'U+')!.raw;
   const uMinus = report.okgram.find((s) => s.id === 'U-')!.raw;
   const iPlus = report.okgram.find((s) => s.id === 'I+')!.raw;
@@ -569,6 +632,7 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
   const uDisplay = formatLifePositionAxisGapPctVisual(uAxis.signedGap, uAxis.gapPct);
   const iDisplay = formatLifePositionAxisGapPctVisual(iAxis.signedGap, iAxis.gapPct);
   const poles = lifePositionSelfOtherPoleLabels(uGap, iGap);
+  const okgramPoles = lifePositionDominantOkScaleIds(uGap, iGap);
   const judgmentCode = lifePositionJudgmentCode(uGap, iGap);
   const judgmentBracket = lifePositionJudgmentBracket(uGap, iGap);
   const uPctExplain = formatLifePositionAxisGapPctExplain(uAxis.signedGap, uAxis.gapPct);
@@ -649,7 +713,13 @@ export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePosition
     ...iCopy,
   };
 
-  return [overall, iRow, uRow];
+  const block = mergeLifePositionAnalysisBlock(overall, iRow, uRow, okgramPoles);
+  return { block, uAxis: uRow, iAxis: iRow };
+}
+
+/** 인생태도 분석 UI — 단일 종합 블록 */
+export function buildLifePositionAnalysisRows(report: EgoOkReport): LifePositionAnalysisRow[] {
+  return [buildLifePositionAnalysisBundle(report).block];
 }
 
 /** @deprecated — lifePositionQuadrantDot 사용 */

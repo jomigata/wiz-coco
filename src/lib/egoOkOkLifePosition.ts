@@ -37,6 +37,17 @@ export function lifePositionJudgmentBracket(uGap: number, iGap: number): string 
   return `「${lifePositionJudgmentCode(uGap, iGap)}」`;
 }
 
+/** 판정 극에 대응하는 오케이그램 척도 — 자기 긍정 I+, 타인 부정 U− 등 */
+export function lifePositionDominantOkScaleIds(uGap: number, iGap: number): {
+  selfOkgram: 'I+' | 'I−';
+  otherOkgram: 'U+' | 'U−';
+} {
+  return {
+    selfOkgram: iGap >= 0 ? 'I+' : 'I−',
+    otherOkgram: uGap >= 0 ? 'U+' : 'U−',
+  };
+}
+
 export function classifyOkLifePosition(uGap: number, iGap: number): { kind: LifePositionKind; summary: string } {
   const uPos = uGap >= 0;
   const iPos = iGap >= 0;
