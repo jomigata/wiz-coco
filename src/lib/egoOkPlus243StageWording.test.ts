@@ -1,0 +1,29 @@
+import {
+  applyPlus243StageWording,
+  formatScaleIdWithExactStage,
+  personalizeCounselorTaskLine,
+} from '@/lib/egoOkPlus243StageWording';
+import { formatCurrentStageLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+
+describe('egoOkPlus243StageWording', () => {
+  it('formats exact scale stage chip', () => {
+    expect(formatScaleIdWithExactStage('CP', 7)).toBe('CP (7단계)');
+  });
+
+  it('current stage lead-in uses band only', () => {
+    const excess = rawScoreToPlus243Tier(37);
+    expect(formatCurrentStageLeadIn(excess)).toMatch(/현재 7단계 \(과잉\) ·/);
+    expect(formatCurrentStageLeadIn(excess)).not.toMatch(/7~9/);
+  });
+
+  it('personalizes excess CP counselor task', () => {
+    const line = '과잉 CP(7~9단계)의 비판·통제가 관계에 미치는 영향을 사실 위주로 정리합니다.';
+    const out = personalizeCounselorTaskLine(line, 'CP', 7);
+    expect(out).toContain('과잉 CP (7단계)');
+    expect(out).not.toMatch(/7~9/);
+  });
+
+  it('normalizes recommended range label', () => {
+    expect(applyPlus243StageWording('권장(4~6)보다 낮습니다.')).toContain('권장구간 (4,5,6단계)');
+  });
+});

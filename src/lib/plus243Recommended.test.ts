@@ -80,7 +80,8 @@ describe('243+ recommended stage (single source of truth)', () => {
   it('stage lead-in avoids raw score', () => {
     const tier = rawScoreToPlus243Tier(30);
     const lead = formatCurrentStageLeadIn(tier);
-    expect(lead).toMatch(/현재 5단계\(권장구간 4~6단계\)/);
+    expect(lead).toMatch(/현재 5단계 ·/);
+    expect(lead).not.toMatch(/4~6/);
     expect(lead).not.toMatch(/점/);
   });
 
@@ -89,7 +90,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(plan.inRecommended).toBe(true);
     expect(plan.summary).not.toMatch(/권장 밖/);
     expect(plan.guidanceLines.some((l) => l.includes('유지'))).toBe(true);
-    expect(plan.guidanceLines.some((l) => l.includes('4·5·6'))).toBe(true);
+    expect(plan.guidanceLines.some((l) => l.includes('권장구간 (4,5,6단계)'))).toBe(true);
   });
 
   it('stage 5 has maintain only; stage 6 warns on move to 7', () => {

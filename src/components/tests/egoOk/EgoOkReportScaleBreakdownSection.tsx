@@ -1156,7 +1156,7 @@ export default function EgoOkReportScaleBreakdownSection({
       <div className="rounded-lg bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-slate-300 ring-1 ring-white/10 sm:text-base">
         <p className="font-semibold text-slate-200">상담 적용</p>
         <p className="mt-1 text-slate-400">
-          243+ 4~6단계(권장) 대비, 긍·부 비율이 높은 이고그램을 상담에서 우선 연결해 주십시오.
+          243+ 권장구간 (4,5,6단계) 대비, 긍·부 비율이 높은 이고그램을 상담에서 우선 연결해 주십시오.
         </p>
       </div>
     </section>

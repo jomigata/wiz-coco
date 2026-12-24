@@ -21,7 +21,7 @@ export function accentTokenPriority(token: string): number {
   if (/\(부정\)$/.test(token)) return 95;
   if (/^\d+%$/.test(token)) return 94;
   if (/^\d+단계$/.test(token) || /^\d+~\d+단계$/.test(token)) return 90;
-  if (token === '권장 구간' || token === '4~6단계') return 88;
+  if (token === '권장 구간' || token === '4~6단계' || token === '권장구간 (4,5,6단계)') return 88;
   if (token === '권장' || token === '유지') return 82;
   if (token === '부족' || token === '매우 낮음' || token === '과잉') return 80;
   if (token === '강한 주의' || token === '고강도 주의' || token === '즉시 개입') return 78;

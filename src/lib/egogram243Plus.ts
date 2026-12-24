@@ -279,14 +279,14 @@ export function formatTraitStageLead(tier: Plus243Tier): string {
   return `${tier.letter} (${tier.stage}단계)`;
 }
 
-/** 최초 단계 언급(점수 없음) — 권장이면 (권장구간 4~6단계) */
+/** 최초 단계 언급(점수 없음) — 예: 현재 7단계 (과잉) · A */
 export function formatCurrentStageLeadIn(tier: Plus243Tier): string {
   const tag = ` · ${tier.label}`;
   if (isPlus243RecommendedStage(tier.stage)) {
-    return `현재 ${tier.stage}단계(권장구간 4~6단계)${tag}`;
+    return `현재 ${tier.stage}단계${tag}`;
   }
   if (tier.stage <= 3) {
-    return `현재 ${tier.stage}단계(부족 1~3단계)${tag}`;
+    return `현재 ${tier.stage}단계 (부족)${tag}`;
   }
-  return `현재 ${tier.stage}단계(과잉 7~9단계)${tag}`;
+  return `현재 ${tier.stage}단계 (과잉)${tag}`;
 }

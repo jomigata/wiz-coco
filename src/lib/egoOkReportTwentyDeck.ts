@@ -292,7 +292,7 @@ export function buildEgoOkTwentyDeck(report: EgoOkReport, clientName?: string): 
         return [id, entry.tier.label, `${entry.tier.stage}`, plus243StageBandLabel(plus243StageBand(entry.tier.stage))];
       }),
       lead: `243+ ${report.pattern243Plus.codeLabel}. 단계 막대는 1~9단계 위치입니다.`,
-      summary: '4~6단계는 권장 에너지, 1~3은 부족, 7~9는 과함입니다.',
+      summary: '권장구간 (4,5,6단계)는 권장 에너지, 부족·과잉은 각 검사 단계(1~9)로 표기합니다.',
       implication: '그룹 합(CP+NP, A, FC+AC)은 개별 척도 장을 열기 전에 보는 결과입니다.',
     },
     {

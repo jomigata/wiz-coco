@@ -72,6 +72,7 @@ export function egoOkReportAccentEgogramToken(token: string): string | undefined
     /^\d+~\d+단계$/.test(token) ||
     token === '권장 구간' ||
     token === '4~6단계' ||
+    token === '권장구간 (4,5,6단계)' ||
     token === '6단계 이하' ||
     token === '6단계 방향'
   ) {

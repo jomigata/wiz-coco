@@ -3,6 +3,8 @@
  * 문장부호 · 가운뎃점 목록 · 공백 · 진단/행동 분리.
  */
 
+import { applyPlus243StageWording } from '@/lib/egoOkPlus243StageWording';
+
 export type ReportProseStructure = {
   /** 연속 문단(진단·설명) */
   diagnosis: string;
@@ -54,6 +56,7 @@ export function normalizeReportProse(text: string): string {
     .split('\n')
     .map((line) => collapseReportWhitespace(line))
     .join('\n');
+  t = applyPlus243StageWording(t);
   return collapseReportWhitespace(t.replace(/\n{3,}/g, '\n\n'));
 }
 

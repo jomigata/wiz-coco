@@ -20,6 +20,7 @@ import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight'
 import { ScaleGraphSideCard } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { egoOkValidityJudgmentAccentClass } from '@/lib/egoOkValidityStatusStyle';
 import { EGO_OK_REPORT_READABLE_BODY_COMPACT } from '@/components/tests/egoOk/egoOkReportReadable';
+import { PLUS243_RECOMMENDED_RANGE_LABEL } from '@/lib/egoOkPlus243StageWording';
 
 /** 타당도 탭 차트·판정과 동일 계열 (#34d399 · #facc15 · #ef4444) */
 function meterCellClass(stage: number, index: number): string {
@@ -194,7 +195,7 @@ function HeroSideCard({ title, children }: { title: string; children: ReactNode 
 const ENERGY_TIE_META = '(같음)';
 
 function recommendedBandMeta(): string {
-  return `(권장구간 ${PLUS243_RECOMMENDED_STAGE_MIN}~${PLUS243_RECOMMENDED_STAGE_MAX}단계)`;
+  return `(${PLUS243_RECOMMENDED_RANGE_LABEL})`;
 }
 
 /** CP / A — 7단계 · 동일 단계면 뒤에 (같음) */

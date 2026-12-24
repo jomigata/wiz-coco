@@ -5,6 +5,11 @@
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import type { Plus243Stage, Plus243Tier } from '@/lib/egogram243Plus';
 import {
+  PLUS243_RECOMMENDED_RANGE_LABEL,
+  applyPlus243StageWording,
+  personalizeCounselorTaskLine,
+} from '@/lib/egoOkPlus243StageWording';
+import {
   formatCurrentStageLeadIn,
   formatTraitStageLead,
   isPlus243RecommendedStage,
@@ -304,7 +309,7 @@ export function stagesFromEgogram(egogram: readonly EgoOkScaleScore[]): EgogramS
  * 관련: mayUseExcessWording(≤5에 과잉 금지) · isUrgentRaiseStage(≤2는 키우기 급선무)
  */
 export function bothDeficitRaisePriorityLine(leftId: EgoScaleId, rightId: EgoScaleId): string {
-  return `${leftId}와 ${rightId} 에너지가 모두 낮은 편(1~3단계)입니다. 서로 영향을 주고받을 힘이 약하므로, 높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.`;
+  return `${leftId}와 ${rightId} 에너지가 모두 낮은 편(부족)입니다. 서로 영향을 주고받을 힘이 약하므로, 높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.`;
 }
 
 function stageBandPlainKo(stage: number): string {
@@ -512,23 +517,24 @@ export function buildPlus243StageGuidance(
   const head = `${scaleId} ·`;
   const adaptedCautions = adaptCrossScaleCautionLines(block.cautions, stages, scaleId);
 
+  const rec = PLUS243_RECOMMENDED_RANGE_LABEL;
   if (isPlus243RecommendedStage(stage)) {
     const strengthText = block.strengths.filter(Boolean).slice(0, 2).join(' ');
     lines.push(
-      `${head} 지금 ${stage}단계(권장 4~6)를 유지하는 것이 좋습니다. ${strengthText} 에너지를 한 단계만 키우거나 낮춰도 4·5·6단계 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`,
+      `${head} 지금 ${stage}단계를 유지하는 것이 좋습니다 (${rec}). ${strengthText} 에너지를 한 단계만 키우거나 낮춰도 ${rec} 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`,
     );
     if (prev === 3) {
       const b = getManualNineStageBlock(scaleId, 3);
       const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId).filter(Boolean).slice(0, 2).join(' ');
       lines.push(
-        `${head} 주의: 한 단계 내려 3단계(부족)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
+        `${head} 주의: 한 단계 내려 3단계 (부족)가 되면 ${rec}을 벗어납니다. ${downs || b.trait}`,
       );
     }
     if (next === 7) {
       const b = getManualNineStageBlock(scaleId, 7);
       const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId).filter(Boolean).slice(0, 2).join(' ');
       lines.push(
-        `${head} 주의: 한 단계 올려 7단계(과잉)가 되면 권장 구간을 벗어납니다. ${downs || b.trait}`,
+        `${head} 주의: 한 단계 올려 7단계 (과잉)가 되면 ${rec}을 벗어납니다. ${downs || b.trait}`,
       );
     }
     return lines;
@@ -541,15 +547,15 @@ export function buildPlus243StageGuidance(
         : stage === 2
           ? '에너지가 꽤 부족한 편입니다.'
           : '에너지가 부족한 편입니다.';
-    lines.push(`${head} 현재 ${stage}단계(부족 1~3)입니다. ${lack} ${adaptedCautions[0] ?? block.trait}`);
+    lines.push(`${head} 현재 ${stage}단계 (부족)입니다. ${lack} ${adaptedCautions[0] ?? block.trait}`);
     if (isPlus243RecommendedStage(next)) {
       const b4 = getManualNineStageBlock(scaleId, next);
       lines.push(
-        `${head} 권장: 한 단계 올리면 ${next}단계(권장 4~6)에 들어옵니다. ${b4.strengths[0] ?? b4.trait} 급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`,
+        `${head} 권장: 한 단계 올리면 ${next}단계에 들어옵니다 (${rec}). ${b4.strengths[0] ?? b4.trait} 급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`,
       );
     } else {
       lines.push(
-        `${head} 권장: 한 단계 올려도 아직 부족 구간일 수 있습니다. 조금씩 4~6단계를 향해 가세요.`,
+        `${head} 권장: 한 단계 올려도 아직 부족 구간일 수 있습니다. 조금씩 ${rec}을 향해 가세요.`,
       );
       for (const measure of block.raiseMeasures.slice(0, 3)) {
         lines.push(`• ${measure}`);
@@ -562,16 +568,16 @@ export function buildPlus243StageGuidance(
     const heavy =
       stage >= 9 ? '에너지가 매우 과한 편입니다.' : stage === 8 ? '에너지가 꽤 과한 편입니다.' : '에너지가 과한 편입니다.';
     lines.push(
-      `${head} 현재 ${stage}단계(과잉 7~9)입니다. ${heavy} ${adaptedCautions.filter(Boolean).slice(0, 2).join(' ')}`,
+      `${head} 현재 ${stage}단계 (과잉)입니다. ${heavy} ${adaptedCautions.filter(Boolean).slice(0, 2).join(' ')}`,
     );
     if (isPlus243RecommendedStage(prev)) {
       const b6 = getManualNineStageBlock(scaleId, prev);
       lines.push(
-        `${head} 권장: 한 단계 내리면 ${prev}단계(권장 4~6)에 가까워집니다. ${b6.strengths[0] ?? b6.trait} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`,
+        `${head} 권장: 한 단계 내리면 ${prev}단계에 가까워집니다 (${rec}). ${b6.strengths[0] ?? b6.trait} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`,
       );
     } else {
       lines.push(
-        `${head} 권장: 한 단계 내려도 아직 과잉일 수 있습니다. 조금씩 4~6단계를 향해 가세요.`,
+        `${head} 권장: 한 단계 내려도 아직 과잉일 수 있습니다. 조금씩 ${rec}을 향해 가세요.`,
       );
       for (const measure of block.lowerMeasures.slice(0, 3)) {
         lines.push(`• ${measure}`);
@@ -642,17 +648,15 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
   let aTail =
     '성인(A) 점수가 중간이면, 위처럼 문제와 목표를 글로 정리한 뒤 다른 에너지 조절로 이어갑니다.';
   if (aLow) {
-    aTail =
-      '성인(A) 점수가 낮으면(1~3단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.';
+    aTail = `성인(A) 점수가 낮으면 (${aSt}단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.`;
   } else if (aHigh) {
-    aTail =
-      '성인(A) 점수가 높으면(7~9단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.';
+    aTail = `성인(A) 점수가 높으면 (${aSt}단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
   }
   lines.push(
     `A(성인) ${aSt}단계: 다른 에너지를 바꾸기 전에 「지금 무엇이 문제인지」「한 가지만 바꾸면 뭐가 좋아질지」를 글로 적게 합니다. ${aTail}`,
   );
 
-  return lines;
+  return lines.map((line) => applyPlus243StageWording(line));
 }
 
 /** 내담자 자율치료 — 상담사가 설명·과제로 전달하는 문장 */
@@ -794,7 +798,7 @@ export function buildManualNineStageInsight(
 
   let trait = `${stageLead} ${adaptedTrait}`;
   if (role === 'offRange') {
-    trait = `${stageLead} 권장 구간(4~6단계) 밖입니다. ${adaptedTrait}`;
+    trait = `${stageLead} ${PLUS243_RECOMMENDED_RANGE_LABEL} 밖입니다. ${adaptedTrait}`;
   }
 
   const measures =
@@ -852,6 +856,7 @@ export function buildSelfHelpTherapyScalePlan(
       counselorTasks = counselorTasks.filter((line) => !line.includes('CP도 부족(1~3)이면'));
     }
   }
+  const wordingCtx = { scaleId: scale.id, stage: tier.stage };
   return {
     scaleId: scale.id,
     displayName: scale.label,
@@ -859,10 +864,14 @@ export function buildSelfHelpTherapyScalePlan(
     stage: tier.stage,
     tierLabel: tier.label,
     stageLeadIn: formatCurrentStageLeadIn(tier),
-    summary: focused.trait,
+    summary: applyPlus243StageWording(focused.trait, wordingCtx),
     inRecommended,
-    guidanceLines: buildPlus243StageGuidance(scale.id, tier.stage, stages),
-    counselorTasks,
-    clientTasks: focused.measures,
+    guidanceLines: buildPlus243StageGuidance(scale.id, tier.stage, stages).map((line) =>
+      applyPlus243StageWording(line, wordingCtx),
+    ),
+    counselorTasks: counselorTasks.map((line) =>
+      personalizeCounselorTaskLine(line, scale.id, tier.stage, stages),
+    ),
+    clientTasks: focused.measures.map((line) => applyPlus243StageWording(line, wordingCtx)),
   };
 }

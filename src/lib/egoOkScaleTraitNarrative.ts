@@ -589,10 +589,11 @@ function linkagePairReading(selfId: EgoScaleId, selfStage: number, peerId: EgoSc
 
   if (selfLow && peerLow) {
     const raise = bothDeficitRaisePriorityLine(selfId, peerId);
+    const stagePair = `${selfId} (${selfStage}단계) · ${peerId} (${peerStage}단계)`;
     const caution =
       gap === 0
-        ? `둘 다 1~3단계의 C패턴이라 에너지가 낮아, 서로 영향을 주고받을 힘도 약합니다. ${raise}`
-        : `둘 다 1~3단계의 C패턴이라 에너지가 낮고(차이 ${gap}단계), 서로 영향을 주고받을 힘이 약합니다. ${raise}`;
+        ? `둘 다 ${stagePair}라 에너지가 낮아, 서로 영향을 주고받을 힘도 약합니다. ${raise}`
+        : `둘 다 ${stagePair}라 에너지가 낮고(차이 ${gap}단계), 서로 영향을 주고받을 힘이 약합니다. ${raise}`;
     return `${traits} ${caution}`;
   }
 
