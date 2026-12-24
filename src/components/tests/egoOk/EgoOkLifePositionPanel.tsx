@@ -155,11 +155,12 @@ function LifePositionMetricStrip({ row, compact }: { row: LifePositionAnalysisRo
     const lp = row;
     const selfPos = lp.selfPoleOkgram === 'I+' || Boolean(lp.selfPoleLabel?.includes('긍정'));
     const otherPos = lp.otherPoleOkgram === 'U+' || Boolean(lp.otherPoleLabel?.includes('긍정'));
+    const overallBody = compact ? 'text-sm leading-snug' : 'text-base leading-snug sm:text-lg';
     return (
-      <div className={`${lifePositionMetricStripShell()} ${body}`}>
+      <div className={`${lifePositionMetricStripShell()} ${overallBody}`}>
         <span className="inline-flex shrink-0 flex-wrap items-baseline gap-x-1 whitespace-normal sm:whitespace-nowrap">
           <span className="text-slate-400">판정</span>
-          <span className={`ml-1 font-semibold ${bandTextTone}`}>
+          <span className="ml-1 font-semibold text-slate-100">
             {lp.judgmentBracket ? (
               <LifePositionJudgmentBracketRich uGap={otherPos ? 1 : -1} iGap={selfPos ? 1 : -1} />
             ) : (
@@ -251,12 +252,14 @@ function LifePositionAnalysisBlock({ row, compact = false }: { row: LifePosition
     <div
       className={`rounded-xl border border-white/10 bg-black/15 ${shellPad} ${bodyLead}`}
     >
-      <p
-        className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-      >
-        <span className="text-slate-50">{row.title}</span>
-      </p>
-      <div className={compact ? 'mt-1.5' : 'mt-2'}>
+      {row.id !== 'overall' ? (
+        <p
+          className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+        >
+          <span className="text-slate-50">{row.title}</span>
+        </p>
+      ) : null}
+      <div className={row.id === 'overall' ? '' : compact ? 'mt-1.5' : 'mt-2'}>
         <LifePositionMetricStrip row={row} compact={compact} />
       </div>
       <div
