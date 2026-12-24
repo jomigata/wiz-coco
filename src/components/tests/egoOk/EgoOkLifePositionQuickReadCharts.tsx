@@ -15,6 +15,8 @@ import {
   LIFE_POSITION_BAND_CAPTION_CLASS,
   LIFE_POSITION_CHART_OTHER_FILL,
   LIFE_POSITION_CHART_SELF_FILL,
+  LIFE_POSITION_POLE_LABEL_OTHER_POSITIVE_CLASS,
+  LIFE_POSITION_POLE_LABEL_SELF_POSITIVE_CLASS,
   LIFE_POSITION_TIER_CAPTION_CLASS,
 } from '@/lib/egoOkLifePositionChartColors';
 
@@ -210,7 +212,11 @@ function IntensitySignalRow({
 }) {
   const positive = axis.axisGap >= 0;
   const valueClass = positive ? 'text-green-700' : 'text-red-700';
-  const poleLabelClass = positive ? 'text-blue-700' : 'text-red-700';
+  const poleLabelClass = !positive
+    ? 'text-red-700'
+    : polePlus.includes('타인')
+      ? LIFE_POSITION_POLE_LABEL_OTHER_POSITIVE_CLASS
+      : LIFE_POSITION_POLE_LABEL_SELF_POSITIVE_CLASS;
   const poleResultLabel = lifePositionAxisPoleResultLabel(polePlus, positive);
 
   return (
