@@ -139,7 +139,7 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
         compact ? 'px-2.5 py-2' : 'px-2 py-2'
       }`}
     >
-      <p className="text-sm font-bold text-slate-700">긍정·부정 차이 (% - 4단계)</p>
+      <p className="text-sm font-bold text-slate-700">긍정·부정 차이 (%)</p>
       <LifePositionIntensityBarRow
         className="mt-1.5"
         segments={LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
