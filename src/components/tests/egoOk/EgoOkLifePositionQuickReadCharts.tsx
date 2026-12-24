@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  LIFE_POSITION_GAP_PCT_RULES,
   lifePositionBarSegmentFillFromGapPct,
   type LifePositionAxisBand,
 } from '@/lib/egoOkLifePositionAnalysis';
@@ -40,6 +41,8 @@ export function lifePositionActiveQuadrantId(uGap: number, iGap: number): LifePo
 const INTENSITY_FILL_OTHER = '#38bdf8';
 const INTENSITY_FILL_SELF = '#f472b6';
 
+const INTENSITY_BAR_SEGMENT_HEIGHT = 'h-2.5 sm:h-3';
+
 /** 좌표 카드 — 강도 막대 (원 옆 세로 2줄 또는 하단 2열) */
 export function LifePositionChartTypeIntensityFooter({
   kind: _kind,
@@ -59,6 +62,7 @@ export function LifePositionChartTypeIntensityFooter({
   if (layout === 'beside') {
     return (
       <ul className="flex min-w-0 flex-1 flex-col justify-center gap-2.5 sm:gap-3">
+        <IntensityBarTierReference compact />
         <IntensitySignalRow
           title="자기"
           axis={iAxis}
@@ -100,6 +104,34 @@ export function LifePositionChartTypeIntensityFooter({
         />
       </ul>
     </div>
+  );
+}
+
+/** 강도 막대와 동일 4칸 — 색 채움 없이 구간 %만 표시 */
+function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
+  return (
+    <li
+      className={`list-none rounded-lg border border-dashed border-slate-400/50 bg-slate-50/70 ring-1 ring-slate-300/30 ${
+        compact ? 'px-2.5 py-2' : 'px-2 py-2'
+      }`}
+    >
+      <p className="text-sm font-bold text-slate-700">차이 % 구간</p>
+      <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
+        아래 막대 색 길이·해석 구간 기준
+      </p>
+      <div className="mt-1.5 flex gap-0.5">
+        {LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
+          <div
+            key={rule.band}
+            className={`flex flex-1 items-center justify-center overflow-hidden rounded-[3px] bg-slate-200 px-0.5 ${INTENSITY_BAR_SEGMENT_HEIGHT}`}
+          >
+            <span className="text-center text-[8px] font-semibold leading-tight text-slate-600 sm:text-[10px]">
+              {rule.rangeLabel}
+            </span>
+          </div>
+        ))}
+      </div>
+    </li>
   );
 }
 
@@ -165,7 +197,7 @@ function IntensitySignalRow({
             <div
               key={step}
               className={`relative flex-1 overflow-hidden rounded-[3px] bg-slate-200 ${
-                compact ? 'h-2.5 sm:h-3' : 'h-2.5'
+                compact ? INTENSITY_BAR_SEGMENT_HEIGHT : 'h-2.5'
               }`}
             >
               <div
