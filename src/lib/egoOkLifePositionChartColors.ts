@@ -1,23 +1,7 @@
-/** 인생태도 좌표 — 자기(I) 축 막대·원 채움 (밝은→짙은 핑크) */
-export const LIFE_POSITION_SELF_TIER_FILL = [
-  '#fce7f3',
-  '#f9a8d4',
-  '#f472b6',
-  '#db2777',
-] as const;
-
-/** 타인(U) 축 막대·원 채움 (밝은→짙은 녹색) */
-export const LIFE_POSITION_OTHER_TIER_FILL = [
-  '#dcfce7',
-  '#86efac',
-  '#4ade80',
-  '#16a34a',
-] as const;
-
-/** @deprecated 단색 채움 — tier 배열 사용 권장 */
-export const LIFE_POSITION_CHART_SELF_FILL = LIFE_POSITION_SELF_TIER_FILL[2];
-/** @deprecated 단색 채움 — tier 배열 사용 권장 */
-export const LIFE_POSITION_CHART_OTHER_FILL = LIFE_POSITION_OTHER_TIER_FILL[2];
+/** 인생태도 좌표 원호 채움 · 우측 강도 막대 (연한 톤) */
+export const LIFE_POSITION_CHART_SELF_FILL = '#f9a8d4';
+/** 타인(U) 축 — 밝은 녹색 */
+export const LIFE_POSITION_CHART_OTHER_FILL = '#86efac';
 
 /** 좌표 결과 극 라벨 — `타인긍정`·`자기긍정` */
 export const LIFE_POSITION_POLE_LABEL_POSITIVE = '#2563eb';
@@ -33,13 +17,13 @@ export const LIFE_POSITION_BAR_VALUE_NEGATIVE = '#b91c1c';
 export const LIFE_POSITION_BAND_CAPTION_CLASS = 'text-slate-900';
 export const LIFE_POSITION_TIER_CAPTION_CLASS = 'text-slate-800';
 
-/** 긍정·부정 차이(%) 범례·원형·막대 트랙 — 왼쪽(균형)→오른쪽(몰입) 밝은→짙은 회색 */
+/** 긍정·부정 차이(%)·원형 강도 — 왼쪽(균형)→오른쪽(몰입) 밝은→짙은 회색 */
 export const LIFE_POSITION_GAP_TIER_TRACK_BG = [
   '#e8edf3',
   '#d4dbe4',
-  '#a8b4c4',
-  '#92a0b0',
+  '#b8c4d0',
+  '#a3b2bf',
 ] as const;
 
-/** 범례 %·라벨 — 검정 계열 (배경 대비 가독) */
-export const LIFE_POSITION_GAP_TIER_TEXT = '#0f172a';
+/** 구간·라벨 공통 — 검정 (배경 대비·흰 stroke는 UI에서 선택 적용) */
+export const LIFE_POSITION_GAP_TIER_LABEL_TEXT = '#0f172a';
