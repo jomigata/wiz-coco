@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
@@ -27,6 +27,28 @@ function DetailToggleChevron({ open }: { open: boolean }) {
         clipRule="evenodd"
       />
     </svg>
+  );
+}
+
+function DetailToggleButton({
+  detailOpen,
+  onPress,
+  className = '',
+}: {
+  detailOpen: boolean;
+  onPress: (e: MouseEvent) => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={`inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline ${className}`}
+      aria-expanded={detailOpen}
+      onClick={onPress}
+    >
+      {detailOpen ? '상세 접기' : '상세보기'}
+      <DetailToggleChevron open={detailOpen} />
+    </button>
   );
 }
 
@@ -60,7 +82,16 @@ function FlowStepCard({
     scrollBlockToPanelTop();
   };
 
-  const onDetailKeyDown = (e: KeyboardEvent) => {
+  const onDetailButton = (e: MouseEvent) => {
+    e.stopPropagation();
+    toggleWithScroll();
+  };
+
+  const onBlockClick = () => {
+    toggleWithScroll();
+  };
+
+  const onBlockKeyDown = (e: KeyboardEvent) => {
     if (!hasDetail) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -71,7 +102,14 @@ function FlowStepCard({
   return (
     <article
       ref={blockRef}
-      className="rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5"
+      role={hasDetail ? 'button' : undefined}
+      tabIndex={hasDetail ? 0 : undefined}
+      aria-expanded={hasDetail ? detailOpen : undefined}
+      onClick={hasDetail ? onBlockClick : undefined}
+      onKeyDown={hasDetail ? onBlockKeyDown : undefined}
+      className={`rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5 ${
+        hasDetail ? 'cursor-pointer transition-colors hover:bg-white/[0.05]' : ''
+      }`}
     >
       <header className="flex flex-wrap items-start gap-2 gap-y-1 border-b border-white/10 pb-3">
         <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
@@ -80,35 +118,24 @@ function FlowStepCard({
             <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
             <p className="mt-1 text-xs leading-relaxed text-slate-400">{step.topic}</p>
           </div>
-          {hasDetail ? (
-            <button
-              type="button"
-              className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline"
-              aria-expanded={detailOpen}
-              onClick={toggleWithScroll}
-            >
-              {detailOpen ? '상세 접기' : '상세보기'}
-              <DetailToggleChevron open={detailOpen} />
-            </button>
-          ) : null}
+          {hasDetail ? <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} /> : null}
         </div>
       </header>
 
-      <PromptClickArea
-        hasDetail={hasDetail}
-        detailOpen={detailOpen}
-        onClick={toggleWithScroll}
-        onKeyDown={onDetailKeyDown}
-      >
-        <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-300">
-          {step.prompts.map((p) => (
-            <li key={p.slice(0, 48)}>{p}</li>
-          ))}
-        </ul>
-      </PromptClickArea>
+      <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-300">
+        {step.prompts.map((p) => (
+          <li key={p.slice(0, 48)}>{p}</li>
+        ))}
+      </ul>
+
+      {hasDetail ? (
+        <div className="mt-3 flex justify-end">
+          <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
+        </div>
+      ) : null}
 
       {hasDetail && detailOpen ? (
-        <div className="mt-3">
+        <div className="mt-3" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <EgoOkCounselFlowStepDetailEmbed
             report={report}
             tabId={step.relatedTabId!}
@@ -118,37 +145,6 @@ function FlowStepCard({
         </div>
       ) : null}
     </article>
-  );
-}
-
-function PromptClickArea({
-  hasDetail,
-  detailOpen,
-  onClick,
-  onKeyDown,
-  children,
-}: {
-  hasDetail: boolean;
-  detailOpen: boolean;
-  onClick: () => void;
-  onKeyDown: (e: KeyboardEvent) => void;
-  children: ReactNode;
-}) {
-  if (!hasDetail) {
-    return <>{children}</>;
-  }
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-expanded={detailOpen}
-      aria-label={detailOpen ? '설명 접기' : '설명을 눌러 상세보기'}
-      onClick={onClick}
-      onKeyDown={onKeyDown}
-      className="-mx-1 cursor-pointer rounded-lg px-1 transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50"
-    >
-      {children}
-    </div>
   );
 }
 

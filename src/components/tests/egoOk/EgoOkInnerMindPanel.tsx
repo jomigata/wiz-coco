@@ -11,7 +11,11 @@ import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
-import { INNER_MIND_GAP_SIGN_CLASS } from '@/lib/egoOkInnerMind';
+import {
+  INNER_MIND_GAP_SIGN_CLASS,
+  innerMindCriteriaPctColumnClass,
+  innerMindGapValueTextClass,
+} from '@/lib/egoOkInnerMind';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EgoOkScaleOrdinalBadge,
@@ -99,10 +103,6 @@ function InnerMindInterpretationCriteriaTitle({ compact }: { compact?: boolean }
   );
 }
 
-function innerMindCriteriaPctTone(band: InnerMindGapBand): string {
-  return innerMindBandTone(band).split(' ')[0] ?? 'text-slate-200';
-}
-
 function innerMindCriteriaCellShell(compact: boolean | undefined, children: ReactNode) {
   const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
   return (
@@ -148,13 +148,15 @@ function InnerMindSignCriteriaCell({
 function InnerMindGapCriteriaCell({
   rule,
   compact,
+  columnIndex,
 }: {
   rule: (typeof INNER_MIND_GAP_PCT_RULES)[number];
   compact?: boolean;
+  columnIndex: number;
 }) {
   const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
   const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const tone = innerMindCriteriaPctTone(rule.band);
+  const tone = innerMindCriteriaPctColumnClass(columnIndex);
   const range = rule.rangeLabel;
   const suffixMatch = range.match(/^(.+?)\s+(이상)$/);
 
@@ -205,8 +207,13 @@ function InnerMindInterpretationCriteriaGrid({ compact }: { compact?: boolean })
       </div>
       {gapRows.map((pair, rowIndex) => (
         <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
-          {pair.map((rule) => (
-            <InnerMindGapCriteriaCell key={rule.band} rule={rule} compact={compact} />
+          {pair.map((rule, columnIndex) => (
+            <InnerMindGapCriteriaCell
+              key={rule.band}
+              rule={rule}
+              compact={compact}
+              columnIndex={columnIndex}
+            />
           ))}
         </div>
       ))}
@@ -323,11 +330,7 @@ function InnerMindAnalysisRow({
                   tone="onDark"
                   attachSignToValue
                   className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
-                  valueClassName={`font-semibold tabular-nums ${
-                    row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN
-                      ? 'text-rose-300'
-                      : 'text-emerald-300'
-                  }`}
+                  valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
                 />
                 <span className="text-slate-300">)</span>
               </span>

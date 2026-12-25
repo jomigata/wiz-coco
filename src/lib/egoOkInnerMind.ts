@@ -135,6 +135,26 @@ export const INNER_MIND_GAP_SIGN_CLASS = {
   },
 } as const;
 
+/** 속(오케이)−겉(이고) 차이 — 0 이상 주황, 0 미만 하늘 (막대 채움) */
+export function innerMindGapBarFillClass(okMinusEgo: number): string {
+  return okMinusEgo >= 0 ? 'bg-orange-500' : 'bg-sky-500';
+}
+
+export function innerMindGapValueTextClass(
+  okMinusEgo: number,
+  tone: keyof typeof INNER_MIND_GAP_SIGN_CLASS.plus = 'onLight',
+): string {
+  if (okMinusEgo === 0) return tone === 'onLight' ? 'text-slate-700' : 'text-slate-300';
+  return okMinusEgo > 0
+    ? INNER_MIND_GAP_SIGN_CLASS.plus[tone]
+    : INNER_MIND_GAP_SIGN_CLASS.minus[tone];
+}
+
+/** 해석 기준 차이% 열 — 위 +/− 열과 동일 색(좌 주황 · 우 하늘) */
+export function innerMindCriteriaPctColumnClass(columnIndex: number): string {
+  return columnIndex === 0 ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
+}
+
 export type InnerMindAppliedGapBreakdown = {
   /** 상담·구간 판정에 쓰는 차이% (0~100) */
   appliedPct: number;

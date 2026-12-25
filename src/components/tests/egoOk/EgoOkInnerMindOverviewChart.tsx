@@ -16,16 +16,11 @@ import {
   INNER_MIND_GAP_PCT_NOTICE_MIN,
   INNER_MIND_GAP_PCT_NOTICE_MAX,
   INNER_MIND_GAP_PCT_URGENT_MIN,
+  innerMindGapBarFillClass,
+  innerMindGapValueTextClass,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
-
-function gapBarClass(band: InnerMindAnalysisRow['band']): string {
-  if (band === 'aligned') return 'bg-emerald-500';
-  if (band === 'mild') return 'bg-sky-500';
-  if (band === 'notice') return 'bg-amber-500';
-  return 'bg-rose-500';
-}
 
 const TITLE_DIAMOND_CLASS =
   'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-violet-500/15 text-xs font-black leading-none text-violet-700';
@@ -66,7 +61,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                 style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
               >
                 <div
-                  className={`h-full rounded-full ${gapBarClass(row.band)}`}
+                  className={`h-full rounded-full ${innerMindGapBarFillClass(row.okMinusEgo)}`}
                   style={{
                     width: `${Math.min(100, row.gapPct * INNER_MIND_GAP_BAR_VISUAL_SCALE)}%`,
                   }}
@@ -78,9 +73,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                 tone="onLight"
                 attachSignToValue
                 signGlyphClassName="text-sm font-black leading-none sm:text-base"
-                valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${
-                  row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN ? 'text-rose-700' : 'text-emerald-700'
-                }`}
+                valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${innerMindGapValueTextClass(row.okMinusEgo, 'onLight')}`}
               />
             </div>
           ))}
