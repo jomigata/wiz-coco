@@ -1,28 +1,29 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
 import {
-  counselFlowDetailViewLabel,
   EgoOkCounselFlowStepDetailEmbed,
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
-import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
-import {
-  CounselFlowPromptBlock,
-  CounselFlowTopicLine,
-} from '@/components/tests/egoOk/CounselFlowStepRichText';
-import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
-function stepClipboardText(step: CounselSessionFlowStep): string {
-  const lines = [
-    `${step.order}. ${step.title}`,
-    step.topic,
-    ...step.prompts,
-  ];
-  return lines.join('\n');
+function DetailToggleChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path
+        fillRule="evenodd"
+        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.94a.75.75 0 111.08 1.04l-4.24 4.5a.75.75 0 01-1.08 0l-4.24-4.5a.75.75 0 01.02-1.06z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
 }
 
 function FlowStepCard({
@@ -38,60 +39,62 @@ function FlowStepCard({
   detailOpen: boolean;
   onToggleDetail: () => void;
 }) {
-  const detailLabel = counselFlowDetailViewLabel(step.relatedTabId, step.relatedScaleId);
-  const canDetail = Boolean(detailLabel && step.relatedTabId);
-  const topicVariant =
-    step.topicKind === 'life'
-      ? 'life'
-      : step.topicKind === 'scale'
-        ? 'scale'
-        : step.topicKind === 'validity'
-          ? 'validity'
-          : 'default';
+  const hasDetail = Boolean(step.relatedTabId);
 
-  const copyStep = useCallback(async () => {
-    const text = stepClipboardText(step);
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      /* ignore */
+  const toggleIfDetail = () => {
+    if (hasDetail) onToggleDetail();
+  };
+
+  const onDetailKeyDown = (e: KeyboardEvent) => {
+    if (!hasDetail) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onToggleDetail();
     }
-  }, [step]);
+  };
 
   return (
     <article className="rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5">
       <header className="flex flex-wrap items-start gap-2 gap-y-1 border-b border-white/10 pb-3">
         <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
-        <div className="min-w-0 flex-1">
-          <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
+        <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">{step.topic}</p>
+          </div>
+          {hasDetail ? (
+            <button
+              type="button"
+              className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline"
+              aria-expanded={detailOpen}
+              onClick={onToggleDetail}
+            >
+              {detailOpen ? '상세 접기' : '상세보기'}
+              <DetailToggleChevron open={detailOpen} />
+            </button>
+          ) : null}
         </div>
-        <button
-          type="button"
-          onClick={() => void copyStep()}
-          className="shrink-0 rounded-md border border-white/15 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-slate-200 transition hover:border-violet-400/35 hover:bg-violet-500/10 hover:text-violet-100"
-        >
-          복사
-        </button>
       </header>
 
-      <div className="mt-2">
-        <CounselFlowTopicLine text={step.topic} variant={topicVariant} />
-      </div>
+      <PromptClickArea
+        hasDetail={hasDetail}
+        detailOpen={detailOpen}
+        onClick={toggleIfDetail}
+        onKeyDown={onDetailKeyDown}
+      >
+        <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-300">
+          {step.prompts.map((p) => (
+            <li key={p.slice(0, 48)}>{p}</li>
+          ))}
+        </ul>
+      </PromptClickArea>
 
-      <CounselFlowPromptBlock
-        prompts={step.prompts}
-        lifeTone={step.topicKind === 'life' || step.relatedTabId === 'ok-life'}
-        onActivate={canDetail ? onToggleDetail : undefined}
-      />
-
-      {canDetail && detailOpen ? (
+      {hasDetail && detailOpen ? (
         <div className="mt-3">
-          <p className="mb-2 text-[11px] font-medium text-violet-300/90">{detailLabel}</p>
           <EgoOkCounselFlowStepDetailEmbed
             report={report}
             tabId={step.relatedTabId!}
             scaleId={step.relatedScaleId}
-            embedScope={step.embedScope}
             {...embed}
           />
         </div>
@@ -100,25 +103,34 @@ function FlowStepCard({
   );
 }
 
-function SupplementBlock({
-  title,
-  resultBrief,
-  positiveMessage,
+function PromptClickArea({
+  hasDetail,
+  detailOpen,
+  onClick,
+  onKeyDown,
+  children,
 }: {
-  title: string;
-  resultBrief: string;
-  positiveMessage: string;
+  hasDetail: boolean;
+  detailOpen: boolean;
+  onClick: () => void;
+  onKeyDown: (e: KeyboardEvent) => void;
+  children: ReactNode;
 }) {
+  if (!hasDetail) {
+    return <>{children}</>;
+  }
   return (
-    <article className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4 sm:p-5">
-      <h4 className="text-sm font-bold text-slate-100 sm:text-base">{title}</h4>
-      <p className="mt-2 text-sm font-semibold text-sky-200/95 sm:text-base">
-        <Plus243KeyText text={resultBrief} />
-      </p>
-      <p className="mt-2 text-sm leading-relaxed text-slate-400">
-        <Plus243KeyText text={positiveMessage} />
-      </p>
-    </article>
+    <div
+      role="button"
+      tabIndex={0}
+      aria-expanded={detailOpen}
+      aria-label={detailOpen ? '설명 접기' : '설명을 눌러 상세보기'}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+      className="-mx-1 cursor-pointer rounded-lg px-1 transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50"
+    >
+      {children}
+    </div>
   );
 }
 
@@ -130,19 +142,7 @@ export function EgoOkCounselSessionFlowPanel({
   embed: EgoOkCounselFlowEmbedContext;
 }) {
   const flow = buildEgoOkCounselSessionFlow(report);
-  const tabNav = useEgoOkReportTabNav();
   const [openOrder, setOpenOrder] = useState<number | null>(null);
-
-  useEffect(() => {
-    tabNav?.setCounselFlowOpenStep(openOrder);
-  }, [openOrder, tabNav]);
-
-  useEffect(() => {
-    const restore = tabNav?.consumeCounselFlowRestore();
-    if (restore != null) {
-      setOpenOrder(restore);
-    }
-  }, [tabNav, tabNav?.pendingCounselFlowRestore]);
 
   return (
     <div className="space-y-4">
@@ -162,19 +162,6 @@ export function EgoOkCounselSessionFlowPanel({
           </li>
         ))}
       </ol>
-
-      {flow.supplements.length > 0 ? (
-        <section className="space-y-3 border-t border-white/10 pt-4">
-          <h3 className="text-sm font-semibold text-slate-200 sm:text-base">
-            이번 순서에 넣지 않은 측도 — 내담자에게 전할 긍정 메시지
-          </h3>
-          <div className="space-y-3">
-            {flow.supplements.map((block) => (
-              <SupplementBlock key={block.title} {...block} />
-            ))}
-          </div>
-        </section>
-      ) : null}
     </div>
   );
 }
