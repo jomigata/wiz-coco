@@ -154,33 +154,38 @@ function InnerMindGapCriteriaCell({
 }) {
   const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
   const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const tone = INNER_MIND_CRITERIA_PCT_RANGE_CLASS;
+  const pctTone = INNER_MIND_CRITERIA_PCT_RANGE_CLASS;
+  const bandTone = innerMindBandTone(rule.band).split(' ')[0] ?? 'text-slate-200';
   const range = rule.rangeLabel;
   const suffixMatch = range.match(/^(.+?)\s+(이상)$/);
 
   return innerMindCriteriaCellShell(
     compact,
-    <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
-      {suffixMatch ? (
-        <>
-          <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${tone}`}>
-            {suffixMatch[1]}
+    <div className="flex w-full flex-col items-center justify-center text-center leading-snug [word-break:keep-all]">
+      <p className="flex flex-wrap items-baseline justify-center gap-x-1">
+        {suffixMatch ? (
+          <>
+            <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${pctTone}`}>
+              {suffixMatch[1]}
+            </span>
+            <span
+              className={`font-normal text-slate-300 ${compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm'}`}
+            >
+              {suffixMatch[2]}
+            </span>
+          </>
+        ) : (
+          <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${pctTone}`}>
+            {range}
           </span>
-          <span
-            className={`ml-0.5 font-normal text-slate-300 ${compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm'}`}
-          >
-            {suffixMatch[2]}
-          </span>
-        </>
-      ) : (
-        <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${tone}`}>{range}</span>
-      )}
-      <span className={`font-normal text-slate-100 ${parenSize}`}>
+        )}
+      </p>
+      <p className={`mt-0.5 font-semibold ${parenSize} ${bandTone}`}>
         <span className="font-normal text-slate-500">(</span>
         {rule.label}
         <span className="font-normal text-slate-500">)</span>
-      </span>
-    </p>,
+      </p>
+    </div>,
   );
 }
 
