@@ -13,11 +13,10 @@ import {
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 import {
   LIFE_POSITION_BAND_CAPTION_CLASS,
-  LIFE_POSITION_CHART_OTHER_FILL,
-  LIFE_POSITION_CHART_SELF_FILL,
-  LIFE_POSITION_GAP_TIER_CAPTION_TEXT,
-  LIFE_POSITION_GAP_TIER_RANGE_TEXT,
+  LIFE_POSITION_GAP_TIER_TEXT,
   LIFE_POSITION_GAP_TIER_TRACK_BG,
+  LIFE_POSITION_OTHER_TIER_FILL,
+  LIFE_POSITION_SELF_TIER_FILL,
 } from '@/lib/egoOkLifePositionChartColors';
 import {
   LifePositionPoleCompoundLabel,
@@ -55,8 +54,8 @@ export function lifePositionActiveQuadrantId(uGap: number, iGap: number): LifePo
   return 'br';
 }
 
-const INTENSITY_FILL_OTHER = LIFE_POSITION_CHART_OTHER_FILL;
-const INTENSITY_FILL_SELF = LIFE_POSITION_CHART_SELF_FILL;
+const INTENSITY_FILL_OTHER = 'other';
+const INTENSITY_FILL_SELF = 'self';
 
 
 const INTENSITY_BAR_SEGMENT_HEIGHT = 'h-2.5 sm:h-3';
@@ -170,14 +169,14 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
             >
               <span
                 className="text-center text-[8px] font-semibold leading-tight sm:text-[10px]"
-                style={{ color: LIFE_POSITION_GAP_TIER_RANGE_TEXT[tierIndex] }}
+                style={{ color: LIFE_POSITION_GAP_TIER_TEXT }}
               >
                 {rule.rangeLabel}
               </span>
             </div>
             <p
               className="text-center text-[10px] font-bold leading-tight [word-break:keep-all] sm:text-[11px]"
-              style={{ color: LIFE_POSITION_GAP_TIER_CAPTION_TEXT[tierIndex] }}
+              style={{ color: LIFE_POSITION_GAP_TIER_TEXT }}
             >
               {rule.shortCaption}
             </p>
@@ -211,12 +210,14 @@ function IntensitySignalRow({
   polePlus: string;
   poleMinus: string;
   axis: LifePositionAxisQuickRead;
-  fillColor: string;
+  fillColor: typeof INTENSITY_FILL_SELF | typeof INTENSITY_FILL_OTHER;
   compact?: boolean;
 }) {
   const positive = axis.axisGap >= 0;
   const valueClass = positive ? 'text-green-700' : 'text-red-700';
   const poleAxis = lifePositionAxisPositiveFromPolePlus(polePlus, positive);
+  const tierPalette =
+    fillColor === INTENSITY_FILL_SELF ? LIFE_POSITION_SELF_TIER_FILL : LIFE_POSITION_OTHER_TIER_FILL;
 
   return (
     <li
@@ -248,17 +249,18 @@ function IntensitySignalRow({
         className={compact ? 'mt-1.5' : 'mt-1.5'}
         segments={([1, 2, 3, 4] as const).map((step) => {
           const segFill = lifePositionBarSegmentFillFromGapPct(step, axis.axisGapPct);
+          const tierIndex = step - 1;
           return (
             <div
               key={step}
               className={intensityBarTrackClass(compact ? INTENSITY_BAR_SEGMENT_HEIGHT : 'h-2.5')}
-              style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
+              style={{ backgroundColor: LIFE_POSITION_GAP_TIER_TRACK_BG[tierIndex] }}
             >
               <div
                 className="absolute inset-y-0 left-0"
                 style={{
                   width: `${segFill * 100}%`,
-                  backgroundColor: fillColor,
+                  backgroundColor: tierPalette[tierIndex],
                 }}
               />
             </div>

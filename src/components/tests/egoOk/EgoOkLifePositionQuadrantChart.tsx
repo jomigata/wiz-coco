@@ -13,15 +13,17 @@ import {
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
 import {
   formatLifePositionAxisGapPctParen,
+  lifePositionBarSegmentFillFromGapPct,
   lifePositionRadialFillOuterRadius,
   lifePositionRadialTierTickRadii,
 } from '@/lib/egoOkLifePositionAnalysis';
 import type { LifePositionKind } from '@/lib/egoOkScoring';
 import {
-  LIFE_POSITION_CHART_OTHER_FILL,
-  LIFE_POSITION_CHART_SELF_FILL,
+  LIFE_POSITION_GAP_TIER_TRACK_BG,
+  LIFE_POSITION_OTHER_TIER_FILL,
   LIFE_POSITION_POLE_LABEL_NEGATIVE,
   LIFE_POSITION_POLE_LABEL_POSITIVE,
+  LIFE_POSITION_SELF_TIER_FILL,
 } from '@/lib/egoOkLifePositionChartColors';
 
 const CX = 50;
@@ -29,9 +31,6 @@ const CY = 50;
 const R_OUTER = 48;
 const R_INNER = 12.5;
 const R_FILL_SPAN = R_OUTER - R_INNER;
-
-const OTHER_FILL = LIFE_POSITION_CHART_OTHER_FILL;
-const SELF_FILL = LIFE_POSITION_CHART_SELF_FILL;
 
 /** 원 테두리와 바깥 라벨 사이 최소 간격 */
 const OUTER_LABEL_GAP = 2;
@@ -47,8 +46,6 @@ const WEDGE_LABEL_FONT = 4;
 const WEDGE_PCT_FONT = 3.9;
 const WEDGE_PCT_FILL = '#4b5563';
 
-/** 원 디스크·허브 바탕 — 속마음 막대 트랙과 같은 회청 톤 */
-const CIRCLE_DISC_FILL = '#e8ecf2';
 const HUB_GRADIENT_INNER = '#eff2f7';
 const HUB_GRADIENT_OUTER = '#d4dbe6';
 
@@ -145,9 +142,10 @@ export default function EgoOkLifePositionQuadrantChart({
   const selfPctArcId = useId().replace(/:/g, '');
   const hubGradId = useId().replace(/:/g, '');
   const active = lifePositionActiveQuadrantId(uGap, iGap);
+  const activeQuad = QUADRANTS.find((q) => q.key === active)!;
+  const tierRadii = lifePositionRadialTierTickRadii(R_INNER, R_OUTER);
   const otherROuter = lifePositionRadialFillOuterRadius(uGapPct, R_INNER, R_OUTER);
   const selfROuter = lifePositionRadialFillOuterRadius(iGapPct, R_INNER, R_OUTER);
-  const activeQuad = QUADRANTS.find((q) => q.key === active)!;
   const otherPositive = uGapPct === 0 || uGap >= 0;
   const selfPositive = iGapPct === 0 || iGap >= 0;
   const otherPoleLabel = formatInnerPoleLabel('other', otherPositive);
@@ -176,33 +174,34 @@ export default function EgoOkLifePositionQuadrantChart({
               <stop offset="100%" stopColor={HUB_GRADIENT_OUTER} />
             </radialGradient>
           </defs>
-          <circle cx={CX} cy={CY} r={R_OUTER} fill={CIRCLE_DISC_FILL} stroke="#94a3b8" strokeWidth="0.75" />
+          <circle cx={CX} cy={CY} r={R_OUTER} fill={LIFE_POSITION_GAP_TIER_TRACK_BG[0]} stroke="#94a3b8" strokeWidth="0.75" />
           <g clipPath={`url(#${clipId})`}>
             <g>
-              {otherROuter > R_INNER ? (
-                <path
-                  d={pieSectorPath(
-                    otherROuter,
-                    activeQuad.other.start,
-                    activeQuad.other.end,
-                    R_INNER,
-                  )}
-                  fill={OTHER_FILL}
-                  fillOpacity={0.95}
-                />
-              ) : null}
-              {selfROuter > R_INNER ? (
-                <path
-                  d={pieSectorPath(
-                    selfROuter,
-                    activeQuad.self.start,
-                    activeQuad.self.end,
-                    R_INNER,
-                  )}
-                  fill={SELF_FILL}
-                  fillOpacity={0.95}
-                />
-              ) : null}
+              {([1, 2, 3, 4] as const).map((tier) => {
+                const rBandInner = tier === 1 ? R_INNER : tierRadii[tier - 2]!;
+                const rBandOuter = tierRadii[tier - 1]!;
+                return (
+                  <path
+                    key={`tier-bg-${tier}`}
+                    d={pieSectorPath(rBandOuter, 0, 360, rBandInner)}
+                    fill={LIFE_POSITION_GAP_TIER_TRACK_BG[tier - 1]}
+                  />
+                );
+              })}
+              {lifePositionWedgeTierFills(
+                uGapPct,
+                activeQuad.other.start,
+                activeQuad.other.end,
+                tierRadii,
+                LIFE_POSITION_OTHER_TIER_FILL,
+              )}
+              {lifePositionWedgeTierFills(
+                iGapPct,
+                activeQuad.self.start,
+                activeQuad.self.end,
+                tierRadii,
+                LIFE_POSITION_SELF_TIER_FILL,
+              )}
             </g>
             {QUADRANTS.filter((q) => q.key !== active).map((q) => {
               const edge = polarXY(R_OUTER, q.base.start);
@@ -268,6 +267,31 @@ export default function EgoOkLifePositionQuadrantChart({
       </div>
     </div>
   );
+}
+
+function lifePositionWedgeTierFills(
+  gapPct: number,
+  startDeg: number,
+  endDeg: number,
+  tierRadii: number[],
+  tierColors: readonly string[],
+) {
+  return ([1, 2, 3, 4] as const).map((tier) => {
+    const segFill = lifePositionBarSegmentFillFromGapPct(tier, gapPct);
+    if (segFill <= 0) return null;
+    const rBandInner = tier === 1 ? R_INNER : tierRadii[tier - 2]!;
+    const rBandOuter = tierRadii[tier - 1]!;
+    const rFillOuter = rBandInner + (rBandOuter - rBandInner) * segFill;
+    if (rFillOuter <= rBandInner + 0.02) return null;
+    return (
+      <path
+        key={`${startDeg}-${tier}`}
+        d={pieSectorPath(rFillOuter, startDeg, endDeg, rBandInner)}
+        fill={tierColors[tier - 1]}
+        fillOpacity={0.92}
+      />
+    );
+  });
 }
 
 function lifePositionPoleLabelFill(positive: boolean): string {
