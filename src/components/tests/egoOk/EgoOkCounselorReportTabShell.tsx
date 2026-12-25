@@ -24,6 +24,7 @@ import {
   isEgoOkScaleAnalysisTabId,
   type EgoOkAnalysisDetailTab,
   type EgoOkAnalysisReturnTarget,
+  type EgoOkCounselFlowScrollTarget,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -116,7 +117,8 @@ export default function EgoOkCounselorReportTabShell({
   const [analysisReturnTarget, setAnalysisReturnTarget] =
     useState<EgoOkAnalysisReturnTarget | null>(null);
   const counselFlowOpenStepRef = useRef<number | null>(null);
-  const [counselFlowScrollToStep, setCounselFlowScrollToStep] = useState<number | null>(null);
+  const [counselFlowScrollToStep, setCounselFlowScrollToStep] =
+    useState<EgoOkCounselFlowScrollTarget | null>(null);
 
   const setCounselFlowOpenStep = useCallback((order: number | null) => {
     counselFlowOpenStepRef.current = order;
@@ -133,6 +135,7 @@ export default function EgoOkCounselorReportTabShell({
         setAnalysisReturnTarget({
           kind: 'counsel-flow',
           stepOrder: counselFlowOpenStepRef.current,
+          scaleId: egoId,
           panelScrollTop,
         });
       } else if (isEgoOkScaleAnalysisTabId(activeId)) {
@@ -158,7 +161,7 @@ export default function EgoOkCounselorReportTabShell({
     const target = analysisReturnTarget;
     if (!target) return;
     if (target.kind === 'counsel-flow') {
-      setCounselFlowScrollToStep(target.stepOrder);
+      setCounselFlowScrollToStep({ stepOrder: target.stepOrder, scaleId: target.scaleId });
       selectTab('counsel-flow');
       return;
     }

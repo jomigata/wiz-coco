@@ -37,6 +37,7 @@ import {
 } from '@/lib/egoOkScaleTraitNarrative';
 import {
   egoOkReportSectionNumber,
+  egoOkScaleSummaryPosterElementId,
   EGO_OK_SCALE_ANALYSIS_TAB,
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
@@ -923,7 +924,11 @@ export function EgoOkScalePoster({
   const titleText = compact ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
   return (
-    <div ref={anchorRef} id={`ego-ok-scale-${scaleId}`}>
+    <div
+      ref={anchorRef}
+      id={egoOkScaleSummaryPosterElementId(scaleId)}
+      data-ego-ok-scale-summary-poster={scaleId}
+    >
       <ReportInsightBlock
         tone="sky"
         compact={compact}

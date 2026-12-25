@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
   egoOkCounselFlowStepElementId,
+  egoOkScaleSummaryPosterElementId,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
+  type EgoOkCounselFlowScrollTarget,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
@@ -156,6 +158,7 @@ export function EgoOkCounselSessionFlowPanel({
 }) {
   const flow = buildEgoOkCounselSessionFlow(report);
   const [openOrder, setOpenOrder] = useState<number | null>(null);
+  const counselFlowScrollPendingRef = useRef<EgoOkCounselFlowScrollTarget | null>(null);
   const tabNav = useEgoOkReportTabNav();
 
   useEffect(() => {
@@ -164,18 +167,28 @@ export function EgoOkCounselSessionFlowPanel({
 
   useEffect(() => {
     if (!tabNav) return;
-    const scrollOrder = tabNav.counselFlowScrollToStep;
-    if (scrollOrder == null) return;
-    setOpenOrder(scrollOrder);
+    const scrollTarget = tabNav.counselFlowScrollToStep;
+    if (scrollTarget == null) return;
+    counselFlowScrollPendingRef.current = scrollTarget;
+    setOpenOrder(scrollTarget.stepOrder);
     tabNav.clearCounselFlowScrollToStep();
+  }, [tabNav, tabNav?.counselFlowScrollToStep]);
+
+  useEffect(() => {
+    const pending = counselFlowScrollPendingRef.current;
+    if (!pending || openOrder !== pending.stepOrder) return;
+    counselFlowScrollPendingRef.current = null;
+    const summaryId = egoOkScaleSummaryPosterElementId(pending.scaleId);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
+        const summaryEl = document.getElementById(summaryId);
         scrollReportPanelElementToVisibleTop(
-          document.getElementById(egoOkCounselFlowStepElementId(scrollOrder)),
+          summaryEl ??
+            document.getElementById(egoOkCounselFlowStepElementId(pending.stepOrder)),
         );
       });
     });
-  }, [tabNav, tabNav?.counselFlowScrollToStep]);
+  }, [openOrder]);
 
   return (
     <div className="space-y-4">

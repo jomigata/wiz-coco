@@ -17,13 +17,23 @@ export type EgoOkReportTabNav = {
   returnToAnalysisOrigin: () => void;
   /** 13번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
   setCounselFlowOpenStep: (order: number | null) => void;
-  /** 속마음·부정성에서 복귀 — 해당 단계 상세 유지·블록 상단으로 스크롤 */
-  counselFlowScrollToStep: number | null;
+  /** 속마음·부정성에서 복귀 — 해당 단계 상세 유지·자아 요약 블록 상단으로 스크롤 */
+  counselFlowScrollToStep: EgoOkCounselFlowScrollTarget | null;
   clearCounselFlowScrollToStep: () => void;
+};
+
+export type EgoOkCounselFlowScrollTarget = {
+  stepOrder: number;
+  scaleId: EgoScaleId;
 };
 
 export function egoOkCounselFlowStepElementId(order: number): string {
   return `ego-ok-counsel-flow-step-${order}`;
+}
+
+/** CP~AC 분석 — 그래프 아래 「NP (양육적 부모) 요약」 등 포스터 블록 */
+export function egoOkScaleSummaryPosterElementId(scaleId: EgoScaleId): string {
+  return `ego-ok-scale-${scaleId}`;
 }
 
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */
@@ -95,6 +105,7 @@ export type EgoOkAnalysisReturnTarget =
   | {
       kind: 'counsel-flow';
       stepOrder: number;
+      scaleId: EgoScaleId;
       panelScrollTop: number;
     }
   | {
