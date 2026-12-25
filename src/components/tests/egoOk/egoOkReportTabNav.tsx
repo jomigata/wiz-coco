@@ -134,6 +134,12 @@ const EGO_SCALE_TAB_MENU_LABEL: Partial<Record<EgoOkReportTabId, string>> = {
   'counsel-flow': '상담 순서',
 };
 
+/** 4~8 자아 분석 탭 짧은 제목 — 예: CP 자아 */
+export function egoOkScaleAnalysisTitle(scaleId: EgoScaleId): string {
+  const tabId = EGO_OK_SCALE_ANALYSIS_TAB[scaleId];
+  return EGO_SCALE_TAB_MENU_LABEL[tabId] ?? `${scaleId} 자아`;
+}
+
 /** 탭 바에 쓰는 짧은 제목 (패널 헤더 문구와 다를 수 있음) */
 export function egoOkReportTabMenuLabel(tabId: string, panelTitle: string): string {
   if (tabId === 'ktaa') return '그래프';
