@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 import { EgoOkScaleAnalysisShortcutLink } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
@@ -14,7 +15,17 @@ import {
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
-/** 상담 포인트 마지막 줄 — 줄바꿈 시 돌아가기는 마지막 텍스트 줄의 오른쪽 끝 */
+const HANG_GAP_PX = 6;
+
+function lastTextLineRect(textEl: HTMLElement): DOMRect | null {
+  const range = document.createRange();
+  range.selectNodeContents(textEl);
+  const rects = range.getClientRects();
+  if (!rects.length) return null;
+  return rects[rects.length - 1] ?? null;
+}
+
+/** 상담 포인트 마지막 줄 — 줄바꿈된 문장의 마지막 줄 텍스트 끝(또는 그 줄 우측)에 돌아가기 */
 export function EgoOkCounselPointLastLineWithReturn({
   scaleId,
   compact = false,
@@ -30,22 +41,52 @@ export function EgoOkCounselPointLastLineWithReturn({
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const hangRef = useRef<HTMLSpanElement>(null);
-  const [hangOnOwnLine, setHangOnOwnLine] = useState(false);
+  const [hangStyle, setHangStyle] = useState<CSSProperties>({
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    visibility: 'hidden',
+  });
+  const [blockPadBottom, setBlockPadBottom] = useState(0);
 
   const measure = useCallback(() => {
+    const container = containerRef.current;
     const textEl = textRef.current;
     const hangEl = hangRef.current;
-    if (!textEl || !hangEl) return;
-    const textRect = textEl.getBoundingClientRect();
-    const hangRect = hangEl.getBoundingClientRect();
-    if (textRect.width < 1 || textRect.height < 1) return;
-    const lineHeight = Math.max(hangRect.height, 14);
-    const lastLineTop = textRect.bottom - lineHeight;
-    const onLastTextLine =
-      hangRect.top <= lastLineTop + 3 && hangRect.top >= lastLineTop - 3;
-    const onLineBelowText =
-      hangRect.top >= textRect.bottom - 2 && hangRect.top <= textRect.bottom + lineHeight;
-    setHangOnOwnLine(onLineBelowText && !onLastTextLine);
+    if (!container || !textEl || !hangEl) return;
+
+    const lastLine = lastTextLineRect(textEl);
+    if (!lastLine || lastLine.width < 1) {
+      setHangStyle({ position: 'absolute', left: 0, top: 0, visibility: 'hidden' });
+      setBlockPadBottom(0);
+      return;
+    }
+
+    const cRect = container.getBoundingClientRect();
+    const hangWidth = hangEl.offsetWidth;
+    const hangHeight = hangEl.offsetHeight;
+    if (hangWidth < 1) return;
+
+    const textEndX = lastLine.right - cRect.left;
+    const lastLineTop = lastLine.top - cRect.top;
+    const lastLineBottom = lastLine.bottom - cRect.top;
+
+    let left = textEndX + HANG_GAP_PX;
+    const top = lastLineTop;
+
+    if (left + hangWidth > cRect.width + 0.5) {
+      left = Math.max(0, cRect.width - hangWidth);
+    }
+
+    const hangBottom = top + hangHeight;
+    setBlockPadBottom(hangBottom > lastLineBottom ? Math.ceil(hangBottom - lastLineBottom) + 2 : 0);
+
+    setHangStyle({
+      position: 'absolute',
+      left: `${left}px`,
+      top: `${top}px`,
+      visibility: 'visible',
+    });
   }, []);
 
   useLayoutEffect(() => {
@@ -55,31 +96,20 @@ export function EgoOkCounselPointLastLineWithReturn({
     const ro = new ResizeObserver(() => measure());
     ro.observe(root);
     if (textRef.current) ro.observe(textRef.current);
+    if (hangRef.current) ro.observe(hangRef.current);
     return () => ro.disconnect();
   }, [measure, children, compact]);
-
-  useLayoutEffect(() => {
-    if (!hangOnOwnLine) return;
-    requestAnimationFrame(() => measure());
-  }, [hangOnOwnLine, measure]);
 
   return (
     <div
       ref={containerRef}
-      className={`w-full text-left text-slate-200 [word-break:keep-all] ${bodyLead} ${className}`.trim()}
+      className={`relative w-full text-left text-slate-200 [word-break:keep-all] ${bodyLead} ${className}`.trim()}
+      style={blockPadBottom > 0 ? { paddingBottom: blockPadBottom } : undefined}
     >
       <span ref={textRef} className="inline min-w-0 align-baseline">
         {children}
       </span>
-      <span className="inline-block w-[0.35rem] shrink-0" aria-hidden />
-      <span
-        ref={hangRef}
-        className={
-          hangOnOwnLine
-            ? 'mt-0.5 block w-full text-right'
-            : 'inline whitespace-nowrap align-baseline'
-        }
-      >
+      <span ref={hangRef} className="z-[1] whitespace-nowrap" style={hangStyle}>
         <EgoOkScaleAnalysisShortcutLink scaleId={scaleId} compact={compact} />
       </span>
     </div>
