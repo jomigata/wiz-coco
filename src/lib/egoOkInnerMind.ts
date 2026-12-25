@@ -63,7 +63,7 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
   {
     band: 'aligned',
     label: INNER_MIND_GAP_BAND_LABEL.aligned,
-    rangeLabel: `0~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`,
+    rangeLabel: `${INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하`,
     counselHint: '겉·속 균형과 강점을 이어 가기',
   },
   {

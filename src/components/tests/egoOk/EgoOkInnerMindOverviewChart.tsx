@@ -11,16 +11,20 @@ import {
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
-  INNER_MIND_GAP_PCT_MILD_MAX,
-  INNER_MIND_GAP_PCT_MILD_MIN,
-  INNER_MIND_GAP_PCT_NOTICE_MIN,
-  INNER_MIND_GAP_PCT_NOTICE_MAX,
-  INNER_MIND_GAP_PCT_URGENT_MIN,
+  INNER_MIND_GAP_PCT_RULES,
   innerMindGapBarFillClass,
   innerMindGapValueTextClass,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import type { InnerMindGapBand } from '@/lib/egoOkInnerMind';
+
+const INNER_MIND_LEGEND_DOT_CLASS: Record<InnerMindGapBand, string> = {
+  aligned: 'bg-emerald-500',
+  mild: 'bg-sky-500',
+  notice: 'bg-amber-500',
+  urgent: 'bg-rose-500',
+};
 
 const TITLE_DIAMOND_CLASS =
   'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-violet-500/15 text-xs font-black leading-none text-violet-700';
@@ -84,22 +88,14 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
           ))}
         </OverviewBarPlot>
         <div className="mt-3 flex flex-wrap justify-center gap-x-2 gap-y-1 text-center text-[10px] text-slate-600">
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-            ≤{INNER_MIND_GAP_PCT_ALIGNED_MAX}% 균형
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-sky-500" />
-            {INNER_MIND_GAP_PCT_MILD_MIN}~{INNER_MIND_GAP_PCT_MILD_MAX}%
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
-            {INNER_MIND_GAP_PCT_NOTICE_MIN}~{INNER_MIND_GAP_PCT_NOTICE_MAX}%
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-rose-500" />
-            {INNER_MIND_GAP_PCT_URGENT_MIN}%+
-          </span>
+          {INNER_MIND_GAP_PCT_RULES.map((rule) => (
+            <span key={rule.band} className="flex items-center gap-1 whitespace-nowrap">
+              <span
+                className={`inline-block h-2 w-2 rounded-full ${INNER_MIND_LEGEND_DOT_CLASS[rule.band]}`}
+              />
+              {rule.rangeLabel} ({rule.label})
+            </span>
+          ))}
         </div>
       </div>
     </div>
