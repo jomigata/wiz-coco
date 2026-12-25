@@ -5,6 +5,7 @@ import {
   LIFE_POSITION_POLE_LABEL_POSITIVE,
 } from '@/lib/egoOkLifePositionChartColors';
 import type { LifePositionOkgramDataSummary } from '@/lib/egoOkLifePositionAnalysis';
+import { lifePositionBandTone } from '@/lib/egoOkLifePositionAnalysis';
 import { LifePositionPoleCompoundLabel } from '@/components/tests/egoOk/LifePositionPoleLabelText';
 
 function ScaleScoreChip({
@@ -40,8 +41,11 @@ function AxisSummaryBlock({
 }) {
   const gapTone = block.positive ? 'text-emerald-300' : 'text-rose-300';
   const body = compact ? 'text-xs leading-relaxed' : 'text-sm leading-relaxed';
+  const poleSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-[1.05rem]';
+  const bandTone = lifePositionBandTone(block.band);
+
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5 ring-1 ring-white/[0.05] sm:p-3">
+    <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.03] p-2.5 ring-1 ring-white/[0.05] sm:p-3">
       <p className={`font-semibold text-slate-200 ${compact ? 'text-xs' : 'text-sm'}`}>
         {block.axisTitle}{' '}
         <span className="font-mono text-[0.9em] font-normal text-slate-500">{block.formula}</span>
@@ -50,29 +54,27 @@ function AxisSummaryBlock({
         <ScaleScoreChip id={block.positiveScale} score={block.positiveScore} compact={compact} />
         <ScaleScoreChip id={block.negativeScale} score={block.negativeScore} compact={compact} />
       </p>
-      <dl className={`mt-2.5 grid gap-1.5 ${body} text-slate-300`}>
+      <dl className={`mt-2.5 grid gap-2 ${body} text-slate-300`}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-          <dt className="text-slate-400">차이</dt>
-          <dd className={`font-semibold tabular-nums ${gapTone}`}>
+          <dt className="shrink-0 text-slate-400">차이 · %</dt>
+          <dd className={`text-right font-semibold tabular-nums ${gapTone}`}>
             {block.signedGap >= 0 ? '+' : ''}
             {block.signedGap}점
+            <span className="mx-1 font-normal text-slate-500">·</span>
+            {block.gapDisplay}
           </dd>
         </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-          <dt className="text-slate-400">차이 %</dt>
-          <dd className="font-semibold tabular-nums text-slate-100">
-            {block.gapExplain}
-            <span className="ml-1 font-normal text-slate-500">({block.gapDisplay})</span>
-          </dd>
-        </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-          <dt className="text-slate-400">해당 극</dt>
-          <dd className="font-medium text-slate-100">
-            <LifePositionPoleCompoundLabel
-              axis={block.axis}
-              positive={block.positive}
-            />{' '}
-            <span className="text-slate-500">· {block.bandLabel}</span>
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-x-2">
+          <dt className="shrink-0 text-slate-400">인생태도</dt>
+          <dd className="min-w-0 text-right sm:max-w-[min(100%,14rem)]">
+            <span className={`inline-block font-semibold leading-snug text-slate-50 ${poleSize}`}>
+              <LifePositionPoleCompoundLabel axis={block.axis} positive={block.positive} />
+            </span>
+            <span
+              className={`mt-1.5 inline-block max-w-full rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 text-left text-[0.9em] font-medium leading-snug ${bandTone} sm:mt-1`}
+            >
+              {block.bandLabel}
+            </span>
           </dd>
         </div>
       </dl>
@@ -90,12 +92,7 @@ export function LifePositionOkgramDataSummaryCard({
   const foot = compact ? 'text-[10px]' : 'text-[11px]';
   return (
     <div className="space-y-2">
-      <p className={`${compact ? 'text-[11px]' : 'text-xs'} leading-snug text-slate-400`}>
-        U+−U− ≥ 0이면 <span className="text-slate-300">타인긍정</span>, I+−I− ≥ 0이면{' '}
-        <span className="text-slate-300">자기긍정</span>입니다. 그렇지 않으면 각 축의 부정 극에
-        해당합니다. 차이 % = |긍정−부정| ÷ {summary.gapPctBasis} × 100.
-      </p>
-      <div className={`grid gap-2 ${compact ? '' : 'sm:grid-cols-2'}`}>
+      <div className="grid grid-cols-2 gap-2">
         <AxisSummaryBlock block={summary.other} compact={compact} />
         <AxisSummaryBlock block={summary.self} compact={compact} />
       </div>

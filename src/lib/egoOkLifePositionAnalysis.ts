@@ -305,6 +305,7 @@ export type LifePositionOkgramAxisSummary = {
   gapExplain: string;
   poleLabel: string;
   positive: boolean;
+  band: LifePositionAxisBand;
   bandLabel: string;
 };
 
@@ -351,6 +352,7 @@ export function buildLifePositionOkgramDataSummary(report: EgoOkReport): LifePos
       gapExplain: formatLifePositionAxisGapPctExplain(uAxis.signedGap, uAxis.gapPct),
       poleLabel: poles.otherLabel,
       positive: otherPositive,
+      band: uBand.band,
       bandLabel: uBand.bandLabel,
     },
     self: {
@@ -367,6 +369,7 @@ export function buildLifePositionOkgramDataSummary(report: EgoOkReport): LifePos
       gapExplain: formatLifePositionAxisGapPctExplain(iAxis.signedGap, iAxis.gapPct),
       poleLabel: poles.selfLabel,
       positive: selfPositive,
+      band: iBand.band,
       bandLabel: iBand.bandLabel,
     },
   };
