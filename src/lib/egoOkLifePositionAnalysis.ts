@@ -3,10 +3,8 @@ import {
   lifePositionJudgmentBracket,
   lifePositionJudgmentCode,
   lifePositionSelfOtherPoleLabels,
-  okLifeAxes,
 } from '@/lib/egoOkOkLifePosition';
 import {
-  computeInnerMindAppliedGap,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
   INNER_MIND_GAP_PCT_MILD_MAX,
   INNER_MIND_GAP_PCT_MILD_MIN,
@@ -273,13 +271,25 @@ export function lifePositionQuadrantDot(
 export const LIFE_POSITION_AXIS_GAP_RULES = LIFE_POSITION_GAP_PCT_RULES;
 export const LIFE_POSITION_AXIS_GAP_FAVORABLE_MIN = INNER_MIND_GAP_PCT_ALIGNED_MAX;
 
+/** 긍정·부정 차이 % — 전체 40점 기준: |양극 차이| ÷ 40 × 100 */
+export const LIFE_POSITION_GAP_PCT_DENOMINATOR = 40;
+
+/**
+ * 인생태도 차이 % (이고그램 쌍)
+ * - 타인: NP−CP (≥0 → 타인긍정, <0 → 타인부정)
+ * - 자기: FC−AC (≥0 → 자기긍정, <0 → 자기부정)
+ */
 export function lifePositionAxisGapPercent(
   positiveRaw: number,
   negativeRaw: number,
 ): { signedGap: number; gapPct: number } {
   const signedGap = positiveRaw - negativeRaw;
   const absGap = Math.abs(signedGap);
-  const gapPct = computeInnerMindAppliedGap(positiveRaw, negativeRaw, absGap).appliedPct;
+  if (absGap === 0) return { signedGap: 0, gapPct: 0 };
+  const gapPct = Math.min(
+    100,
+    Math.round((absGap / LIFE_POSITION_GAP_PCT_DENOMINATOR) * 100),
+  );
   return { signedGap, gapPct };
 }
 
@@ -473,8 +483,8 @@ function axisRowCopy(
   band: LifePositionAxisBand,
 ): Pick<LifePositionAnalysisRow, 'summary' | 'strengths' | 'weaknesses' | 'watchSignals' | 'counselPoints'> {
   const gapExplain = formatLifePositionAxisGapPctExplain(signedGap, gapPct);
-  const posName = axis === 'u' ? 'U+' : 'I+';
-  const negName = axis === 'u' ? 'U−' : 'I−';
+  const posName = axis === 'u' ? 'NP' : 'FC';
+  const negName = axis === 'u' ? 'CP' : 'AC';
   const axisName = axis === 'u' ? '타인' : '자기';
   const polePositive = axis === 'u' ? '타인 긍정' : '자기 긍정';
   const poleNegative = axis === 'u' ? '타인 부정' : '자기 부정';
@@ -630,14 +640,15 @@ export function buildLifePositionOverviewSummary(
 }
 
 export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositionAnalysisBundle {
-  const uPlus = report.okgram.find((s) => s.id === 'U+')!.raw;
-  const uMinus = report.okgram.find((s) => s.id === 'U-')!.raw;
-  const iPlus = report.okgram.find((s) => s.id === 'I+')!.raw;
-  const iMinus = report.okgram.find((s) => s.id === 'I-')!.raw;
-  const { uGap, iGap } = okLifeAxes(uPlus, uMinus, iPlus, iMinus);
+  const cp = report.egogram.find((s) => s.id === 'CP')!.raw;
+  const np = report.egogram.find((s) => s.id === 'NP')!.raw;
+  const fc = report.egogram.find((s) => s.id === 'FC')!.raw;
+  const ac = report.egogram.find((s) => s.id === 'AC')!.raw;
+  const uGap = np - cp;
+  const iGap = fc - ac;
   const { summary: kindSummary } = report.lifePosition;
-  const uAxis = lifePositionAxisGapPercent(uPlus, uMinus);
-  const iAxis = lifePositionAxisGapPercent(iPlus, iMinus);
+  const uAxis = lifePositionAxisGapPercent(np, cp);
+  const iAxis = lifePositionAxisGapPercent(fc, ac);
   const uBand = classifyLifePositionAxisBand(uAxis.gapPct);
   const iBand = classifyLifePositionAxisBand(iAxis.gapPct);
   const uDisplay = formatLifePositionAxisGapPctVisual(uAxis.signedGap, uAxis.gapPct);
@@ -697,16 +708,16 @@ export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositi
     counselPoints: overallInsights.counselPoints,
   };
 
-  const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, uPlus, uMinus, uBand.band);
+  const uCopy = axisRowCopy('u', uAxis.signedGap, uAxis.gapPct, np, cp, uBand.band);
   const uRow: LifePositionAnalysisRow = {
     id: 'u',
     ordinalLabel: '타인',
     title: '타인(U) 축',
-    subtitle: 'U+ − U−',
-    positiveShort: 'U+',
-    negativeShort: 'U−',
-    positiveScore: uPlus,
-    negativeScore: uMinus,
+    subtitle: 'NP − CP',
+    positiveShort: 'NP',
+    negativeShort: 'CP',
+    positiveScore: np,
+    negativeScore: cp,
     axisGap: uGap,
     axisGapPct: uAxis.gapPct,
     axisGapDisplay: uDisplay,
@@ -715,16 +726,16 @@ export function buildLifePositionAnalysisBundle(report: EgoOkReport): LifePositi
     ...uCopy,
   };
 
-  const iCopy = axisRowCopy('i', iAxis.signedGap, iAxis.gapPct, iPlus, iMinus, iBand.band);
+  const iCopy = axisRowCopy('i', iAxis.signedGap, iAxis.gapPct, fc, ac, iBand.band);
   const iRow: LifePositionAnalysisRow = {
     id: 'i',
     ordinalLabel: '자기',
     title: '자기(I) 축',
-    subtitle: 'I+ − I−',
-    positiveShort: 'I+',
-    negativeShort: 'I−',
-    positiveScore: iPlus,
-    negativeScore: iMinus,
+    subtitle: 'FC − AC',
+    positiveShort: 'FC',
+    negativeShort: 'AC',
+    positiveScore: fc,
+    negativeScore: ac,
     axisGap: iGap,
     axisGapPct: iAxis.gapPct,
     axisGapDisplay: iDisplay,
