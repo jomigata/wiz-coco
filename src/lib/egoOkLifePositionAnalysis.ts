@@ -409,25 +409,54 @@ export function formatLifePositionAxisGapPctParen(gapPct: number): string {
 
 export type LifePositionChartQuadrantId = 'tl' | 'tr' | 'bl' | 'br';
 
-/**
- * 활성 사분면(칠해지는 면) 기준 인생태도 좌표 % 눈금 위치.
- * 1(tr 자타긍정): Y 왼쪽·X 아래 | 2(tl 타인긍정): 왼쪽·위 | 3(bl): 오른쪽·위 | 4(br): 오른쪽·아래
- */
-export function lifePositionAxisGapLabelPlacement(quadrantId: LifePositionChartQuadrantId): {
+export type LifePositionAxisGapLabelPlacement = {
+  /** Y축(자기) % 라벨 — 수직축 기준 좌·우 */
   ySide: 'left' | 'right';
+  /** X축(타인) % 라벨 — 수평축 기준 위·아래 */
   xSide: 'top' | 'bottom';
+  /** 강도 링이 보이는 수직축 구간(북쪽 반축 vs 남쪽 반축) */
   yAlongNorth: boolean;
+  /** 강도 링이 보이는 수평축 구간(동쪽 반축 vs 서쪽 반축) */
   xAlongEast: boolean;
-} {
+};
+
+/**
+ * U+/−·I+/− 차이 부호에 따른 % 눈금 위치(활성 사분면).
+ * - 타인·자기 모두 긍정: Y 왼쪽 · X 아래
+ * - 모두 부정: Y 오른쪽 · X 위
+ * - 타인긍정·자기부정: Y 오른쪽 · X 아래
+ * - 타인부정·자기긍정: Y 왼쪽 · X 위
+ */
+export function lifePositionAxisGapLabelPlacementFromGaps(
+  uGap: number,
+  iGap: number,
+): LifePositionAxisGapLabelPlacement {
+  const uPos = uGap >= 0;
+  const iPos = iGap >= 0;
+  if (uPos && iPos) {
+    return { ySide: 'left', xSide: 'bottom', yAlongNorth: true, xAlongEast: true };
+  }
+  if (!uPos && !iPos) {
+    return { ySide: 'right', xSide: 'top', yAlongNorth: false, xAlongEast: false };
+  }
+  if (uPos && !iPos) {
+    return { ySide: 'right', xSide: 'bottom', yAlongNorth: true, xAlongEast: false };
+  }
+  return { ySide: 'left', xSide: 'top', yAlongNorth: false, xAlongEast: true };
+}
+
+export function lifePositionAxisGapLabelPlacement(
+  quadrantId: LifePositionChartQuadrantId,
+): LifePositionAxisGapLabelPlacement {
   switch (quadrantId) {
     case 'tr':
-      return { ySide: 'left', xSide: 'bottom', yAlongNorth: true, xAlongEast: true };
+      return lifePositionAxisGapLabelPlacementFromGaps(1, 1);
     case 'tl':
-      return { ySide: 'left', xSide: 'top', yAlongNorth: true, xAlongEast: false };
+      return lifePositionAxisGapLabelPlacementFromGaps(1, -1);
     case 'bl':
-      return { ySide: 'right', xSide: 'top', yAlongNorth: false, xAlongEast: false };
+      return lifePositionAxisGapLabelPlacementFromGaps(-1, -1);
     case 'br':
-      return { ySide: 'right', xSide: 'bottom', yAlongNorth: false, xAlongEast: true };
+      return lifePositionAxisGapLabelPlacementFromGaps(-1, 1);
   }
 }
 

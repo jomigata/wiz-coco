@@ -13,7 +13,7 @@ import {
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
 import {
   formatLifePositionAxisGapPctParen,
-  lifePositionAxisGapLabelPlacement,
+  lifePositionAxisGapLabelPlacementFromGaps,
   lifePositionRadialFillOuterRadius,
   lifePositionRadialTierTickRadii,
 } from '@/lib/egoOkLifePositionAnalysis';
@@ -258,8 +258,8 @@ export default function EgoOkLifePositionQuadrantChart({
           </g>
           <line x1={CX} y1="7" x2={CX} y2="93" stroke="#64748b" strokeWidth="0.55" />
           <line x1="7" y1={CY} x2="93" y2={CY} stroke="#64748b" strokeWidth="0.55" />
-          <AxisScaleTicks />
-          <AxisGapPctScaleLabels activeQuadrantId={active} />
+          <AxisScaleTicks uGap={uGap} iGap={iGap} />
+          <AxisGapPctScaleLabels uGap={uGap} iGap={iGap} />
           {otherROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={otherArcId}
@@ -533,10 +533,16 @@ function radialGapPctLabelRadius(pct: number): number {
   return lifePositionRadialFillOuterRadius(pct, R_INNER, R_OUTER);
 }
 
-/** x·y축 — 막대·원과 동일 스케일의 5·10·18·100% */
-function AxisGapPctScaleLabels({ activeQuadrantId }: { activeQuadrantId: LifePositionQuadrantId }) {
+function labelRadiusInIntensityBand(pct: number): number | null {
+  const r = radialGapPctLabelRadius(pct);
+  if (r < R_INNER) return null;
+  return r;
+}
+
+/** x·y축 — 막대·원과 동일 스케일의 5·10·18·100% (활성 사분면 강도 링 축에만) */
+function AxisGapPctScaleLabels({ uGap, iGap }: { uGap: number; iGap: number }) {
   const { ySide, xSide, yAlongNorth, xAlongEast } =
-    lifePositionAxisGapLabelPlacement(activeQuadrantId);
+    lifePositionAxisGapLabelPlacementFromGaps(uGap, iGap);
   const yLabelX =
     ySide === 'left' ? CX - RADIAL_PCT_LABEL_PAD : CX + RADIAL_PCT_LABEL_PAD;
   const yTextAnchor = ySide === 'left' ? 'end' : 'start';
@@ -551,7 +557,8 @@ function AxisGapPctScaleLabels({ activeQuadrantId }: { activeQuadrantId: LifePos
       fill={LIFE_POSITION_GAP_TIER_LABEL_TEXT}
     >
       {RADIAL_AXIS_PCT_TICKS.map((pct) => {
-        const r = radialGapPctLabelRadius(pct);
+        const r = labelRadiusInIntensityBand(pct);
+        if (r == null) return null;
         const label = `${pct}%`;
         const yTickY = yAlongNorth ? CY - r : CY + r;
         const xTickX = xAlongEast ? CX + r : CX - r;
@@ -586,15 +593,24 @@ function AxisGapPctScaleLabels({ activeQuadrantId }: { activeQuadrantId: LifePos
   );
 }
 
-function AxisScaleTicks() {
+/** 강도 4단 링이 보이는 활성 사분면 축 구간에만 눈금 */
+function AxisScaleTicks({ uGap, iGap }: { uGap: number; iGap: number }) {
+  const { yAlongNorth, xAlongEast } = lifePositionAxisGapLabelPlacementFromGaps(uGap, iGap);
   const len = 1.8;
   const dists = lifePositionRadialTierTickRadii(R_INNER, R_OUTER);
   const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
   for (const d of dists) {
-    lines.push({ x1: CX - len, y1: CY - d, x2: CX + len, y2: CY - d });
-    lines.push({ x1: CX - len, y1: CY + d, x2: CX + len, y2: CY + d });
-    lines.push({ x1: CX - d, y1: CY - len, x2: CX - d, y2: CY + len });
-    lines.push({ x1: CX + d, y1: CY - len, x2: CX + d, y2: CY + len });
+    if (d < R_INNER) continue;
+    if (yAlongNorth) {
+      lines.push({ x1: CX - len, y1: CY - d, x2: CX + len, y2: CY - d });
+    } else {
+      lines.push({ x1: CX - len, y1: CY + d, x2: CX + len, y2: CY + d });
+    }
+    if (xAlongEast) {
+      lines.push({ x1: CX + d, y1: CY - len, x2: CX + d, y2: CY + len });
+    } else {
+      lines.push({ x1: CX - d, y1: CY - len, x2: CX - d, y2: CY + len });
+    }
   }
   return (
     <g stroke="#94a3b8" strokeWidth="0.4">
