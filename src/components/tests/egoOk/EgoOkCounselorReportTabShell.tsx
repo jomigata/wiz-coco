@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -22,6 +23,7 @@ import {
   egoScaleIdFromAnalysisTab,
   formatEgoOkSectionTitle,
   isEgoOkScaleAnalysisTabId,
+  scrollEgoScaleSummaryTitleToPanelTop,
   type EgoOkAnalysisDetailTab,
   type EgoOkAnalysisReturnTarget,
   type EgoOkCounselFlowScrollTarget,
@@ -115,11 +117,21 @@ export default function EgoOkCounselorReportTabShell({
   const counselFlowOpenStepRef = useRef<number | null>(null);
   const [counselFlowScrollToStep, setCounselFlowScrollToStep] =
     useState<EgoOkCounselFlowScrollTarget | null>(null);
+  const [scaleAnalysisScrollToSummary, setScaleAnalysisScrollToSummary] =
+    useState<EgoScaleId | null>(null);
 
   useLayoutEffect(() => {
-    if (counselFlowScrollToStep != null) return;
+    if (counselFlowScrollToStep != null || scaleAnalysisScrollToSummary != null) return;
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeId, counselFlowScrollToStep]);
+  }, [activeId, counselFlowScrollToStep, scaleAnalysisScrollToSummary]);
+
+  useEffect(() => {
+    const scaleId = scaleAnalysisScrollToSummary;
+    if (!scaleId || !isEgoOkScaleAnalysisTabId(activeId)) return;
+    if (egoScaleIdFromAnalysisTab(activeId) !== scaleId) return;
+    setScaleAnalysisScrollToSummary(null);
+    scrollEgoScaleSummaryTitleToPanelTop(scaleId);
+  }, [activeId, scaleAnalysisScrollToSummary]);
 
   const setCounselFlowOpenStep = useCallback((order: number | null) => {
     counselFlowOpenStepRef.current = order;
@@ -166,10 +178,8 @@ export default function EgoOkCounselorReportTabShell({
       selectTab('counsel-flow');
       return;
     }
+    setScaleAnalysisScrollToSummary(target.scaleId);
     selectTab(target.tabId);
-    requestAnimationFrame(() => {
-      scrollRef.current?.scrollTo({ top: target.panelScrollTop, behavior: 'auto' });
-    });
   }, [analysisReturnTarget, selectTab]);
 
   const tabNav = useMemo(

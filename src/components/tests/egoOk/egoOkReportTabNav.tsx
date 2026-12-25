@@ -17,7 +17,7 @@ export type EgoOkReportTabNav = {
   returnToAnalysisOrigin: () => void;
   /** 13번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
   setCounselFlowOpenStep: (order: number | null) => void;
-  /** 속마음·부정성에서 복귀 — 해당 단계 상세 유지·자아 요약 블록 상단으로 스크롤 */
+  /** 속마음·부정성에서 13번 복귀 — 단계 상세 유지·요약 타이틀 상단 스크롤 */
   counselFlowScrollToStep: EgoOkCounselFlowScrollTarget | null;
   clearCounselFlowScrollToStep: () => void;
 };
@@ -41,14 +41,15 @@ export function egoOkScaleSummaryTitleElementId(scaleId: EgoScaleId): string {
   return `ego-ok-scale-summary-title-${scaleId}`;
 }
 
-const COUNSEL_FLOW_SUMMARY_SCROLL_MAX_ATTEMPTS = 16;
+const SCALE_SUMMARY_SCROLL_MAX_ATTEMPTS = 16;
 
-/** 13번 복귀 — 요약 타이틀이 패널 최상단에 오도록 (임베드 펼침 후 재시도) */
-export function scrollCounselFlowScaleSummaryTitleToPanelTop(
+/** 4~8·13번 복귀 — 「CP (비판적 부모) 요약」 타이틀이 패널 최상단에 오도록 */
+export function scrollEgoScaleSummaryTitleToPanelTop(
   scaleId: EgoScaleId,
-  stepOrder: number,
+  options?: { counselFlowStepOrder?: number },
 ) {
   let attempts = 0;
+  const stepOrder = options?.counselFlowStepOrder;
 
   const align = (element: HTMLElement) => {
     const scroller = element.closest('[data-ego-ok-report-panel-scroll]') as HTMLElement | null;
@@ -67,7 +68,7 @@ export function scrollCounselFlowScaleSummaryTitleToPanelTop(
     const target =
       document.getElementById(egoOkScaleSummaryTitleElementId(scaleId)) ??
       document.getElementById(egoOkScaleSummaryPosterElementId(scaleId)) ??
-      document.getElementById(egoOkCounselFlowStepElementId(stepOrder));
+      (stepOrder != null ? document.getElementById(egoOkCounselFlowStepElementId(stepOrder)) : null);
 
     if (target) {
       requestAnimationFrame(() => align(target));
@@ -75,12 +76,20 @@ export function scrollCounselFlowScaleSummaryTitleToPanelTop(
     }
 
     attempts += 1;
-    if (attempts < COUNSEL_FLOW_SUMMARY_SCROLL_MAX_ATTEMPTS) {
+    if (attempts < SCALE_SUMMARY_SCROLL_MAX_ATTEMPTS) {
       requestAnimationFrame(tryScroll);
     }
   };
 
   requestAnimationFrame(tryScroll);
+}
+
+/** @deprecated use scrollEgoScaleSummaryTitleToPanelTop */
+export function scrollCounselFlowScaleSummaryTitleToPanelTop(
+  scaleId: EgoScaleId,
+  stepOrder: number,
+) {
+  scrollEgoScaleSummaryTitleToPanelTop(scaleId, { counselFlowStepOrder: stepOrder });
 }
 
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */

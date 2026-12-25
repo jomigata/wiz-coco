@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
   egoOkCounselFlowStepElementId,
-  scrollCounselFlowScaleSummaryTitleToPanelTop,
+  scrollEgoScaleSummaryTitleToPanelTop,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
   type EgoOkCounselFlowScrollTarget,
@@ -178,7 +178,9 @@ export function EgoOkCounselSessionFlowPanel({
     const pending = counselFlowScrollPendingRef.current;
     if (!pending || openOrder !== pending.stepOrder) return;
     counselFlowScrollPendingRef.current = null;
-    scrollCounselFlowScaleSummaryTitleToPanelTop(pending.scaleId, pending.stepOrder);
+    scrollEgoScaleSummaryTitleToPanelTop(pending.scaleId, {
+      counselFlowStepOrder: pending.stepOrder,
+    });
   }, [openOrder]);
 
   return (
