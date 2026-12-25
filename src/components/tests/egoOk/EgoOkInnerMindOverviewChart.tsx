@@ -36,7 +36,12 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         <span className={TITLE_DIAMOND_CLASS} aria-hidden>
           ◈
         </span>
-        <span>겉·속마음 차이</span>
+        <span>
+          <span className="text-sky-600">겉</span>
+          <span className="text-slate-800">·</span>
+          <span className="text-orange-600">속마음</span>
+          <span className="text-slate-800"> 차이</span>
+        </span>
         <span className={TITLE_DIAMOND_CLASS} aria-hidden>
           ◈
         </span>

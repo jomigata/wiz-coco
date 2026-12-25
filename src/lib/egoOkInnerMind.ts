@@ -150,10 +150,8 @@ export function innerMindGapValueTextClass(
     : INNER_MIND_GAP_SIGN_CLASS.minus[tone];
 }
 
-/** 해석 기준 차이% 열 — 위 +/− 열과 동일 색(좌 주황 · 우 하늘) */
-export function innerMindCriteriaPctColumnClass(columnIndex: number): string {
-  return columnIndex === 0 ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
-}
+/** 해석 기준 — 차이 % 구간 숫자(4칸 공통) */
+export const INNER_MIND_CRITERIA_PCT_RANGE_CLASS = 'text-slate-300';
 
 export type InnerMindAppliedGapBreakdown = {
   /** 상담·구간 판정에 쓰는 차이% (0~100) */

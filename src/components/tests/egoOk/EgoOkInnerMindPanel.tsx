@@ -13,7 +13,7 @@ import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMind
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import {
   INNER_MIND_GAP_SIGN_CLASS,
-  innerMindCriteriaPctColumnClass,
+  INNER_MIND_CRITERIA_PCT_RANGE_CLASS,
   innerMindGapValueTextClass,
 } from '@/lib/egoOkInnerMind';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -148,15 +148,13 @@ function InnerMindSignCriteriaCell({
 function InnerMindGapCriteriaCell({
   rule,
   compact,
-  columnIndex,
 }: {
   rule: (typeof INNER_MIND_GAP_PCT_RULES)[number];
   compact?: boolean;
-  columnIndex: number;
 }) {
   const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
   const pctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const tone = innerMindCriteriaPctColumnClass(columnIndex);
+  const tone = INNER_MIND_CRITERIA_PCT_RANGE_CLASS;
   const range = rule.rangeLabel;
   const suffixMatch = range.match(/^(.+?)\s+(이상)$/);
 
@@ -207,13 +205,8 @@ function InnerMindInterpretationCriteriaGrid({ compact }: { compact?: boolean })
       </div>
       {gapRows.map((pair, rowIndex) => (
         <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
-          {pair.map((rule, columnIndex) => (
-            <InnerMindGapCriteriaCell
-              key={rule.band}
-              rule={rule}
-              compact={compact}
-              columnIndex={columnIndex}
-            />
+          {pair.map((rule) => (
+            <InnerMindGapCriteriaCell key={rule.band} rule={rule} compact={compact} />
           ))}
         </div>
       ))}
