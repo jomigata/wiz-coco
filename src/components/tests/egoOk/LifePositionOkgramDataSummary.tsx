@@ -50,21 +50,26 @@ function AxisSummaryBlock({
         {block.axisTitle}{' '}
         <span className="font-mono text-[0.9em] font-normal text-slate-500">{block.formula}</span>
       </p>
-      <p className={`mt-2 flex flex-wrap items-center gap-1.5 ${body}`}>
-        <ScaleScoreChip id={block.positiveScale} score={block.positiveScore} compact={compact} />
-        <ScaleScoreChip id={block.negativeScale} score={block.negativeScore} compact={compact} />
-      </p>
-      <dl className={`mt-2.5 ${body} text-slate-300`}>
+      <div className={`mt-2 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 ${body}`}>
+        <p className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <ScaleScoreChip id={block.positiveScale} score={block.positiveScore} compact={compact} />
+          <ScaleScoreChip id={block.negativeScale} score={block.negativeScore} compact={compact} />
+        </p>
+        <p className="ml-auto flex shrink-0 flex-wrap items-baseline justify-end gap-x-1.5 text-slate-300">
+          <span className="text-slate-400">차이 · %</span>
+          <span className={`font-semibold tabular-nums ${gapTone}`}>
+            {block.signedGap >= 0 ? '+' : ''}
+            {block.signedGap}점
+            <span className="mx-1 font-normal text-slate-500">·</span>
+            {block.gapDisplay}
+          </span>
+        </p>
+      </div>
+      <dl className={`mt-2.5 grid gap-2 ${body} text-slate-300`}>
         <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-x-2">
           <dt className="shrink-0 text-slate-400">인생태도</dt>
-          <dd className="min-w-0 text-right sm:max-w-[min(100%,16rem)]">
-            <p className={`font-semibold tabular-nums leading-snug ${gapTone}`}>
-              차이 {block.signedGap >= 0 ? '+' : ''}
-              {block.signedGap}점
-              <span className="mx-1 font-normal text-slate-500">·</span>
-              {block.gapDisplay}
-            </p>
-            <span className={`mt-1 inline-block font-semibold leading-snug text-slate-50 ${poleSize}`}>
+          <dd className="min-w-0 text-right sm:max-w-[min(100%,14rem)]">
+            <span className={`inline-block font-semibold leading-snug text-slate-50 ${poleSize}`}>
               <LifePositionPoleCompoundLabel axis={block.axis} positive={block.positive} />
             </span>
             <span
