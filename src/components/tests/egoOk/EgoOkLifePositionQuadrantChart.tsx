@@ -9,6 +9,7 @@ import {
   LifePositionChartTypeIntensityFooter,
   lifePositionActiveQuadrantId,
   type LifePositionAxisQuickRead,
+  type LifePositionQuadrantId,
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
 import {
   formatLifePositionAxisGapPctParen,
@@ -52,6 +53,8 @@ const WEDGE_PCT_FILL = '#4b5563';
 const RADIAL_AXIS_PCT_TICKS = [5, 10, 18, 100] as const;
 const RADIAL_PCT_LABEL_FONT = 2.55;
 const RADIAL_PCT_LABEL_PAD = 1.05;
+/** 100% 눈금 — 원 둘레 안쪽 */
+const RADIAL_PCT_100_INSET = 3.2;
 
 const HUB_GRADIENT_INNER = LIFE_POSITION_GAP_TIER_TRACK_BG[0];
 const HUB_GRADIENT_OUTER = LIFE_POSITION_GAP_TIER_TRACK_BG[1];
@@ -255,7 +258,7 @@ export default function EgoOkLifePositionQuadrantChart({
           <line x1={CX} y1="7" x2={CX} y2="93" stroke="#64748b" strokeWidth="0.55" />
           <line x1="7" y1={CY} x2="93" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
-          <AxisGapPctScaleLabels />
+          <AxisGapPctScaleLabels activeQuadrantId={active} />
           {otherROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={otherArcId}
@@ -524,8 +527,22 @@ function CircleEdgePoleLabels() {
   );
 }
 
-/** x·y축 바깥 — 막대·원과 동일 스케일의 5·10·18·100% */
-function AxisGapPctScaleLabels() {
+function radialGapPctLabelRadius(pct: number): number {
+  if (pct === 100) return R_OUTER - RADIAL_PCT_100_INSET;
+  return lifePositionRadialFillOuterRadius(pct, R_INNER, R_OUTER);
+}
+
+/** 채움 부채꼴이 중심선 오른쪽이면 Y 눈금은 왼쪽(반대) */
+function lifePositionFillOnEastHalf(quadrantId: LifePositionQuadrantId): boolean {
+  return quadrantId === 'tr' || quadrantId === 'br';
+}
+
+/** x·y축 — 막대·원과 동일 스케일의 5·10·18·100% */
+function AxisGapPctScaleLabels({ activeQuadrantId }: { activeQuadrantId: LifePositionQuadrantId }) {
+  const fillOnEast = lifePositionFillOnEastHalf(activeQuadrantId);
+  const yLabelX = fillOnEast ? CX - RADIAL_PCT_LABEL_PAD : CX + RADIAL_PCT_LABEL_PAD;
+  const yTextAnchor = fillOnEast ? 'end' : 'start';
+
   return (
     <g
       fontSize={RADIAL_PCT_LABEL_FONT}
@@ -533,17 +550,14 @@ function AxisGapPctScaleLabels() {
       fill={LIFE_POSITION_GAP_TIER_LABEL_TEXT}
     >
       {RADIAL_AXIS_PCT_TICKS.map((pct) => {
-        const r =
-          pct === 100
-            ? R_OUTER
-            : lifePositionRadialFillOuterRadius(pct, R_INNER, R_OUTER);
+        const r = radialGapPctLabelRadius(pct);
         const label = `${pct}%`;
         return (
           <g key={pct}>
             <text
-              x={CX + RADIAL_PCT_LABEL_PAD}
+              x={yLabelX}
               y={CY - r}
-              textAnchor="start"
+              textAnchor={yTextAnchor}
               dominantBaseline="middle"
               paintOrder="stroke"
               stroke="#ffffff"
