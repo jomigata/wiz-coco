@@ -17,6 +17,7 @@ import {
   LIFE_POSITION_CHART_SELF_FILL,
   LIFE_POSITION_GAP_TIER_LABEL_TEXT,
   LIFE_POSITION_GAP_TIER_TRACK_BG,
+  LIFE_POSITION_INTENSITY_BAR_TRACK_BG,
 } from '@/lib/egoOkLifePositionChartColors';
 import {
   LifePositionPoleCompoundLabel,
@@ -250,19 +251,17 @@ function IntensitySignalRow({
         className={compact ? 'mt-1.5' : 'mt-1.5'}
         segments={([1, 2, 3, 4] as const).map((step) => {
           const segFill = lifePositionBarSegmentFillFromGapPct(step, axis.axisGapPct);
-          const tierIndex = step - 1;
           return (
             <div
               key={step}
               className={intensityBarTrackClass(compact ? INTENSITY_BAR_SEGMENT_HEIGHT : 'h-2.5')}
-              style={{ backgroundColor: LIFE_POSITION_GAP_TIER_TRACK_BG[tierIndex] }}
+              style={{ backgroundColor: LIFE_POSITION_INTENSITY_BAR_TRACK_BG }}
             >
               <div
                 className="absolute inset-y-0 left-0"
                 style={{
                   width: `${segFill * 100}%`,
                   backgroundColor: fillColor,
-                  opacity: 0.92,
                 }}
               />
             </div>

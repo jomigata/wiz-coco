@@ -1,7 +1,10 @@
-/** 인생태도 좌표 원호 채움 · 우측 강도 막대 (연한 톤) */
-export const LIFE_POSITION_CHART_SELF_FILL = '#f9a8d4';
-/** 타인(U) 축 — 밝은 녹색 */
-export const LIFE_POSITION_CHART_OTHER_FILL = '#86efac';
+/** 인생태도 좌표 원호 채움 · 우측 강도 막대 — 자기(핑크) */
+export const LIFE_POSITION_CHART_SELF_FILL = '#f472b6';
+/** 타인(U) 축 — 녹색 */
+export const LIFE_POSITION_CHART_OTHER_FILL = '#4ade80';
+
+/** 자기·타인 적용 막대 트랙 배경 */
+export const LIFE_POSITION_INTENSITY_BAR_TRACK_BG = '#ffffff';
 
 /** 좌표 결과 극 라벨 — `타인긍정`·`자기긍정` */
 export const LIFE_POSITION_POLE_LABEL_POSITIVE = '#2563eb';

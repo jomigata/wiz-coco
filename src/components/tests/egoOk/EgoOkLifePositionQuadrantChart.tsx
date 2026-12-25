@@ -214,7 +214,7 @@ export default function EgoOkLifePositionQuadrantChart({
                     R_INNER,
                   )}
                   fill={OTHER_FILL}
-                  fillOpacity={0.92}
+                  fillOpacity={0.96}
                 />
               ) : null}
               {selfROuter > R_INNER ? (
@@ -226,7 +226,7 @@ export default function EgoOkLifePositionQuadrantChart({
                     R_INNER,
                   )}
                   fill={SELF_FILL}
-                  fillOpacity={0.92}
+                  fillOpacity={0.96}
                 />
               ) : null}
             </g>
