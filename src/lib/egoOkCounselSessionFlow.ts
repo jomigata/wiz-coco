@@ -295,16 +295,17 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     pushStep(steps, {
       urgency: 'routine',
       title: 'CP↔NP · FC↔AC · A(어른) 조율',
-      topic: 'CP↔NP · FC↔AC · A(어른) 한 줄씩',
+      topic: '',
       prompts: pairLines.slice(0, 3).map((line) => briefClause(line, 110)),
       relatedTabId: 'self-help',
     });
   }
 
+  const closingLead = `${priorityPlan.scaleId} 우선 · 인접 단계만`;
   pushStep(steps, {
     urgency: 'routine',
     title: '마무리 — 자율 실천 1가지',
-    topic: `${priorityPlan.scaleId} 우선 · 인접 단계만`,
+    topic: closingLead,
     prompts: [
       priorityPlan.clientTasks[0]
         ? `내담자와 「${briefClause(priorityPlan.clientTasks[0], 72)}」 중 하나만 골라 다음 면담까지 실천합니다.`

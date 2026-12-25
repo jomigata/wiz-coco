@@ -15,7 +15,7 @@ import {
   EgoOkCounselFlowStepDetailEmbed,
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
-import { CounselFlowStepTopic } from '@/components/tests/egoOk/CounselFlowStepTopic';
+import { CounselFlowResultHighlight } from '@/components/tests/egoOk/CounselFlowResultHighlight';
 
 function DetailToggleChevron({ open }: { open: boolean }) {
   return (
@@ -120,15 +120,21 @@ function FlowStepCard({
         <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
         <div className="min-w-0 flex-1">
           <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
-          <CounselFlowStepTopic text={step.topic} />
         </div>
       </header>
 
-      <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-300">
-        {step.prompts.map((p) => (
-          <li key={p.slice(0, 48)}>{p}</li>
-        ))}
-      </ul>
+      <div className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300 [word-break:keep-all]">
+        {step.topic.trim() ? (
+          <p className="m-0 font-medium text-slate-300">
+            <CounselFlowResultHighlight text={step.topic} />
+          </p>
+        ) : null}
+        <ul className={`m-0 list-inside list-disc space-y-2 ${step.topic.trim() ? 'pt-0.5' : ''}`}>
+          {step.prompts.map((p) => (
+            <li key={p.slice(0, 48)}>{p}</li>
+          ))}
+        </ul>
+      </div>
 
       {hasDetail ? (
         <div className="mt-3 flex justify-end">
