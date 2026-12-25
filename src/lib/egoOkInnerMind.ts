@@ -355,7 +355,7 @@ function innerMindWatchAndCounsel(
     const counsel =
       band === 'urgent'
         ? [
-            '역할 기대를 낮추고 속마음을 인정하는 대화(감정·욕구 명명)를 먼저 합니다.',
+            '역할 기대를 낮추고 속마음을 인정하는 대화(감정·욕구를 말로 꺼내기)를 먼저 합니다.',
             innerMindUrgentInnerHigherDailyPattern(egoId),
           ]
         : ['I-메시지·짧은 휴식으로 겉맞춤 부담을 한 단계 낮춥니다.'];
