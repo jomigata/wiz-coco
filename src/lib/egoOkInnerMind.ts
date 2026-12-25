@@ -63,7 +63,7 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
   {
     band: 'aligned',
     label: INNER_MIND_GAP_BAND_LABEL.aligned,
-    rangeLabel: `${INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하`,
+    rangeLabel: `0~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`,
     counselHint: '겉·속 균형과 강점을 이어 가기',
   },
   {
@@ -145,6 +145,9 @@ export function innerMindGapValueTextClass(
   tone: keyof typeof INNER_MIND_GAP_SIGN_CLASS.plus = 'onLight',
 ): string {
   if (okMinusEgo === 0) return tone === 'onLight' ? 'text-slate-700' : 'text-slate-300';
+  if (tone === 'onLight') {
+    return okMinusEgo > 0 ? 'text-orange-500' : 'text-sky-500';
+  }
   return okMinusEgo > 0
     ? INNER_MIND_GAP_SIGN_CLASS.plus[tone]
     : INNER_MIND_GAP_SIGN_CLASS.minus[tone];

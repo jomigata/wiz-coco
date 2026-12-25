@@ -1,6 +1,5 @@
 'use client';
 
-import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
 import {
   INNER_MIND_GAP_BAR_VISUAL_SCALE,
   EGO_OK_OVERVIEW_BAR_TRACK_BG,
@@ -10,21 +9,13 @@ import {
   OverviewBarPlot,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
+  INNER_MIND_GAP_BAND_LABEL,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
-  INNER_MIND_GAP_PCT_RULES,
   innerMindGapBarFillClass,
   innerMindGapValueTextClass,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
-import type { InnerMindGapBand } from '@/lib/egoOkInnerMind';
-
-const INNER_MIND_LEGEND_DOT_CLASS: Record<InnerMindGapBand, string> = {
-  aligned: 'bg-emerald-500',
-  mild: 'bg-sky-500',
-  notice: 'bg-amber-500',
-  urgent: 'bg-rose-500',
-};
 
 const TITLE_DIAMOND_CLASS =
   'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-violet-500/15 text-xs font-black leading-none text-violet-700';
@@ -57,12 +48,11 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
           refLabelPercent={INNER_MIND_GAP_PCT_ALIGNED_MAX}
           rowClassName={OVERVIEW_BAR_CHART_VALUE_COL_CLASS}
         >
-          {rows.map((row) => (
+          {rows.map((row) => {
+            const valueTone = innerMindGapValueTextClass(row.okMinusEgo, 'onLight');
+            return (
             <div key={row.egoId} className="contents">
-              <span
-                className="font-mono text-xs font-bold"
-                style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.egoId] }}
-              >
+              <span className="font-mono text-xs font-bold text-slate-700">
                 {row.egoShort}
               </span>
               <div
@@ -81,22 +71,17 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                 gapPct={row.gapPct}
                 tone="onLight"
                 attachSignToValue
-                signGlyphClassName="text-sm font-black leading-none sm:text-base"
-                valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${innerMindGapValueTextClass(row.okMinusEgo, 'onLight')}`}
+                signFollowsValueColor
+                signGlyphClassName={`text-sm font-black leading-none sm:text-base ${valueTone}`}
+                valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${valueTone}`}
               />
             </div>
-          ))}
+          );
+          })}
         </OverviewBarPlot>
-        <div className="mt-3 flex flex-wrap justify-center gap-x-2 gap-y-1 text-center text-[10px] text-slate-600">
-          {INNER_MIND_GAP_PCT_RULES.map((rule) => (
-            <span key={rule.band} className="flex items-center gap-1 whitespace-nowrap">
-              <span
-                className={`inline-block h-2 w-2 rounded-full ${INNER_MIND_LEGEND_DOT_CLASS[rule.band]}`}
-              />
-              {rule.rangeLabel} ({rule.label})
-            </span>
-          ))}
-        </div>
+        <p className="mt-3 text-center text-[10px] font-semibold leading-snug text-slate-600">
+          {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하 ({INNER_MIND_GAP_BAND_LABEL.aligned})
+        </p>
       </div>
     </div>
   );

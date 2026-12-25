@@ -22,6 +22,7 @@ export function InnerMindGapPctLabel({
   valueClassName = 'text-xs font-bold tabular-nums',
   signGlyphClassName = GAP_SIGN_GLYPH_CLASS,
   attachSignToValue = false,
+  signFollowsValueColor = false,
   className,
 }: {
   okMinusEgo: number;
@@ -31,6 +32,8 @@ export function InnerMindGapPctLabel({
   signGlyphClassName?: string;
   /** 그래프 등 — 부호를 % 숫자에 바로 붙임 */
   attachSignToValue?: boolean;
+  /** 막대색과 동일 — 부호에 기본 주황/파랑 대신 `signGlyphClassName` 색 사용 */
+  signFollowsValueColor?: boolean;
   className?: string;
 }) {
   const { sign, gapPct: pct } = splitInnerMindGapPct(okMinusEgo, gapPct);
@@ -42,8 +45,9 @@ export function InnerMindGapPctLabel({
 
   if (attachSignToValue) {
     const glyph = `${signGlyphClassName} inline-flex items-center justify-end leading-none`;
-    const signTone =
-      sign === '+'
+    const signTone = signFollowsValueColor
+      ? ''
+      : sign === '+'
         ? INNER_MIND_GAP_SIGN_CLASS.plus[tone]
         : sign === '−'
           ? INNER_MIND_GAP_SIGN_CLASS.minus[tone]

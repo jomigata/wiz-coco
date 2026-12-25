@@ -12,7 +12,6 @@ import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import {
-  INNER_MIND_GAP_SIGN_CLASS,
   INNER_MIND_CRITERIA_PCT_RANGE_CLASS,
   innerMindGapValueTextClass,
 } from '@/lib/egoOkInnerMind';
@@ -122,25 +121,18 @@ function InnerMindSignCriteriaCell({
   compact?: boolean;
 }) {
   const isPlus = sign === '+';
-  const signTone = isPlus ? INNER_MIND_GAP_SIGN_CLASS.plus.onDark : INNER_MIND_GAP_SIGN_CLASS.minus.onDark;
-  const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
-  const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
-  const label = isPlus ? '속마음(에너지)가 더 큼' : '겉모습(에너지)가 더 큼';
+  const body = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const label = isPlus ? '속마음이 클 때' : '겉모습이 클 때';
 
   return innerMindCriteriaCellShell(
     compact,
-    <p className="flex flex-wrap items-baseline gap-x-1.5 leading-snug [word-break:keep-all]">
-      <span
-        className={`inline-flex w-[1.15em] shrink-0 items-center justify-center font-mono font-normal tabular-nums leading-none ${signSize} ${signTone}`}
-        aria-hidden
-      >
+    <p
+      className={`text-center font-medium leading-snug text-slate-500 ${body} [word-break:keep-all]`}
+    >
+      <span className="font-mono font-semibold tabular-nums text-slate-600" aria-hidden>
         {sign}
-      </span>
-      <span className={`font-normal text-slate-100 ${parenSize}`}>
-        <span className="font-normal text-slate-500">(</span>
-        {label}
-        <span className="font-normal text-slate-500">)</span>
-      </span>
+      </span>{' '}
+      ({label})
     </p>,
   );
 }
