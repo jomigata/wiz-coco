@@ -14,17 +14,24 @@ const STEPS = [1, 2, 3, 4] as const;
 const TRACK_CLASS =
   'relative h-3 min-w-0 overflow-hidden rounded-[2px] ring-1 ring-slate-500/20';
 
-function GapBarHalf({
+function InactiveGapBarHalf() {
+  return (
+    <div className="flex min-w-0 flex-1">
+      <div
+        className={`${TRACK_CLASS} min-w-0 flex-1 rounded-[2px]`}
+        style={{ backgroundColor: LIFE_POSITION_INTENSITY_BAR_TRACK_BG }}
+      />
+    </div>
+  );
+}
+
+function ActiveGapBarHalf({
   side,
-  okMinusEgo,
   gapPct,
 }: {
   side: 'left' | 'right';
-  okMinusEgo: number;
   gapPct: number;
 }) {
-  const active =
-    side === 'right' ? okMinusEgo > 0 : okMinusEgo < 0;
   const fillColor = side === 'right' ? INNER_MIND_BAR_PLUS_FILL : INNER_MIND_BAR_MINUS_FILL;
 
   return (
@@ -32,9 +39,7 @@ function GapBarHalf({
       className={`flex min-w-0 flex-1 gap-0.5 ${side === 'left' ? 'flex-row-reverse' : 'flex-row'}`}
     >
       {STEPS.map((step, tierIndex) => {
-        const segFill = active
-          ? lifePositionBarSegmentFillFromGapPct(step, gapPct)
-          : 0;
+        const segFill = lifePositionBarSegmentFillFromGapPct(step, gapPct);
         return (
           <div
             key={step}
@@ -58,6 +63,23 @@ function GapBarHalf({
       })}
     </div>
   );
+}
+
+function GapBarHalf({
+  side,
+  okMinusEgo,
+  gapPct,
+}: {
+  side: 'left' | 'right';
+  okMinusEgo: number;
+  gapPct: number;
+}) {
+  const active =
+    side === 'right' ? okMinusEgo > 0 : okMinusEgo < 0;
+  if (!active) {
+    return <InactiveGapBarHalf />;
+  }
+  return <ActiveGapBarHalf side={side} gapPct={gapPct} />;
 }
 
 /** 인생태도 강도 막대와 동일 4단 폭·채움 — 중앙 0%, −는 좌(파랑), +는 우(주황) */
