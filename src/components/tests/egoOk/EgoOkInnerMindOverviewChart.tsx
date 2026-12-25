@@ -1,17 +1,14 @@
 'use client';
 
+import { InnerMindBidirectionalGapBar } from '@/components/tests/egoOk/InnerMindBidirectionalGapBar';
 import {
-  INNER_MIND_GAP_BAR_VISUAL_SCALE,
-  EGO_OK_OVERVIEW_BAR_TRACK_BG,
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
   OVERVIEW_BAR_CHART_VALUE_COL_CLASS,
-  OverviewBarPlot,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import {
   INNER_MIND_GAP_BAND_LABEL,
   INNER_MIND_GAP_PCT_ALIGNED_MAX,
-  innerMindGapBarFillClass,
   innerMindGapValueTextClass,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
@@ -20,7 +17,7 @@ import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLa
 const TITLE_DIAMOND_CLASS =
   'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-violet-500/15 text-xs font-black leading-none text-violet-700';
 
-/** 부정성 개요 차트와 동일 레이아웃 — 막대 길이 = 차이 % × 2 (표시는 우측 실제 %) */
+/** 겉·속 차이 — 중앙 0%, 인생태도와 동일 4단 강도 막대(− 좌 · + 우) */
 export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindAnalysisRow[] }) {
   return (
     <div
@@ -43,42 +40,34 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
       <div className="pt-3">
-        <OverviewBarPlot
-          refPercentOnTrack={INNER_MIND_GAP_PCT_ALIGNED_MAX * INNER_MIND_GAP_BAR_VISUAL_SCALE}
-          refLabelPercent={INNER_MIND_GAP_PCT_ALIGNED_MAX}
-          rowClassName={OVERVIEW_BAR_CHART_VALUE_COL_CLASS}
-        >
+        <div className={`${OVERVIEW_BAR_CHART_VALUE_COL_CLASS} mb-2`}>
+          <span aria-hidden />
+          <p className="text-center text-[10px] font-semibold leading-none text-slate-700">0%</p>
+          <span aria-hidden />
+        </div>
+        <div className={OVERVIEW_BAR_CHART_VALUE_COL_CLASS}>
           {rows.map((row) => {
             const valueTone = innerMindGapValueTextClass(row.okMinusEgo, 'onLight');
             return (
-            <div key={row.egoId} className="contents">
-              <span className="font-mono text-xs font-bold text-slate-700">
-                {row.egoShort}
-              </span>
-              <div
-                className="relative h-3 overflow-hidden rounded-full ring-1 ring-slate-500/25"
-                style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
-              >
-                <div
-                  className={`h-full rounded-full ${innerMindGapBarFillClass(row.okMinusEgo)}`}
-                  style={{
-                    width: `${Math.min(100, row.gapPct * INNER_MIND_GAP_BAR_VISUAL_SCALE)}%`,
-                  }}
+              <div key={row.egoId} className="contents">
+                <span className="font-mono text-xs font-bold text-slate-700">{row.egoShort}</span>
+                <InnerMindBidirectionalGapBar
+                  okMinusEgo={row.okMinusEgo}
+                  gapPct={row.gapPct}
+                />
+                <InnerMindGapPctLabel
+                  okMinusEgo={row.okMinusEgo}
+                  gapPct={row.gapPct}
+                  tone="onLight"
+                  attachSignToValue
+                  signFollowsValueColor
+                  signGlyphClassName={`text-sm font-black leading-none sm:text-base ${valueTone}`}
+                  valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${valueTone}`}
                 />
               </div>
-              <InnerMindGapPctLabel
-                okMinusEgo={row.okMinusEgo}
-                gapPct={row.gapPct}
-                tone="onLight"
-                attachSignToValue
-                signFollowsValueColor
-                signGlyphClassName={`text-sm font-black leading-none sm:text-base ${valueTone}`}
-                valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${valueTone}`}
-              />
-            </div>
-          );
+            );
           })}
-        </OverviewBarPlot>
+        </div>
         <p className="mt-3 text-center text-[10px] font-semibold leading-snug text-slate-600">
           {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하 ({INNER_MIND_GAP_BAND_LABEL.aligned})
         </p>
