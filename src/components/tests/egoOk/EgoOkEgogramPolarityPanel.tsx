@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { EgoOkScaleAnalysisShortcutLink } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
+import { EgoOkCounselPointLastLineWithReturn } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
@@ -330,14 +330,13 @@ function PolarityReadingSubsections({
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
   const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
   const gap = compact ? 'space-y-2.5' : 'space-y-3';
+  const counselLead = counselLines.slice(0, -1);
+  const counselLast = counselLines.length > 0 ? counselLines[counselLines.length - 1]! : null;
 
   return (
     <div className={gap}>
       <div>
-        <div className="flex items-center justify-between gap-2">
-          <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
-          <EgoOkScaleAnalysisShortcutLink scaleId={scaleId} compact={compact} />
-        </div>
+        <EgoOkReportInsightSectionLabel tone="strengths">긍정</EgoOkReportInsightSectionLabel>
         <PolarityPoleTraitList
           traitLine={positiveBody}
           observationLine={traitSideLines?.positiveLine}
@@ -355,7 +354,7 @@ function PolarityReadingSubsections({
       <div className="border-t border-white/10 pt-2.5">
         <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
         <div className={`mt-1.5 ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
-          {counselLines.map((line, index) => (
+          {counselLead.map((line, index) => (
             <PolarityAccentBody
               key={`${line.slice(0, 24)}-${index}`}
               text={line}
@@ -363,6 +362,15 @@ function PolarityReadingSubsections({
               compact={compact}
             />
           ))}
+          {counselLast ? (
+            <EgoOkCounselPointLastLineWithReturn scaleId={scaleId} compact={compact}>
+              <PolarityAccentBody
+                text={counselLast}
+                highlightShares={counselLines.length === 1}
+                compact={compact}
+              />
+            </EgoOkCounselPointLastLineWithReturn>
+          ) : null}
         </div>
       </div>
     </div>

@@ -20,8 +20,8 @@ export const EGO_OK_REPORT_READABLE_BODY = `text-sm ${EGO_OK_REPORT_READABLE_LEA
 
 export const EGO_OK_REPORT_READABLE_BODY_COMPACT = `text-sm ${EGO_OK_REPORT_READABLE_LEADING_COMPACT} text-slate-100 [word-break:keep-all]`;
 
-const EGO_OK_REPORT_BULLET_BODY = `text-sm ${EGO_OK_REPORT_BULLET_LEADING} text-slate-100 [word-break:keep-all]`;
-const EGO_OK_REPORT_BULLET_BODY_COMPACT = `text-sm ${EGO_OK_REPORT_BULLET_LEADING_COMPACT} text-slate-100 [word-break:keep-all]`;
+export const EGO_OK_REPORT_BULLET_BODY = `text-sm ${EGO_OK_REPORT_BULLET_LEADING} text-slate-100 [word-break:keep-all]`;
+export const EGO_OK_REPORT_BULLET_BODY_COMPACT = `text-sm ${EGO_OK_REPORT_BULLET_LEADING_COMPACT} text-slate-100 [word-break:keep-all]`;
 
 const SECTION_LABEL: Record<'strengths' | 'caution' | 'remedy' | 'summary', string> = {
   strengths: 'text-emerald-200/95',
