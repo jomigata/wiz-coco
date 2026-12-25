@@ -6,12 +6,7 @@ import {
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
   OVERVIEW_BAR_CHART_VALUE_COL_CLASS,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
-import {
-  INNER_MIND_GAP_BAND_LABEL,
-  INNER_MIND_GAP_PCT_ALIGNED_MAX,
-  innerMindGapValueTextClass,
-  type InnerMindAnalysisRow,
-} from '@/lib/egoOkInnerMind';
+import { innerMindGapValueTextClass, type InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 
 const TITLE_DIAMOND_CLASS =
@@ -68,9 +63,6 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
             );
           })}
         </div>
-        <p className="mt-3 text-center text-[10px] font-semibold leading-snug text-slate-600">
-          {INNER_MIND_GAP_PCT_ALIGNED_MAX}%이하 ({INNER_MIND_GAP_BAND_LABEL.aligned})
-        </p>
       </div>
     </div>
   );

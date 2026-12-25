@@ -4,7 +4,7 @@ import {
   LIFE_POSITION_BAR_TIER_FLEX_WEIGHT,
   lifePositionBarSegmentFillFromGapPct,
 } from '@/lib/egoOkLifePositionAnalysis';
-import { LIFE_POSITION_GAP_TIER_TRACK_BG } from '@/lib/egoOkLifePositionChartColors';
+import { LIFE_POSITION_INTENSITY_BAR_TRACK_BG } from '@/lib/egoOkLifePositionChartColors';
 
 const INNER_MIND_BAR_MINUS_FILL = '#0ea5e9';
 const INNER_MIND_BAR_PLUS_FILL = '#f97316';
@@ -41,7 +41,7 @@ function GapBarHalf({
             className={TRACK_CLASS}
             style={{
               flex: `${LIFE_POSITION_BAR_TIER_FLEX_WEIGHT[tierIndex]} 1 0%`,
-              backgroundColor: LIFE_POSITION_GAP_TIER_TRACK_BG[tierIndex],
+              backgroundColor: LIFE_POSITION_INTENSITY_BAR_TRACK_BG,
             }}
           >
             {segFill > 0 ? (
