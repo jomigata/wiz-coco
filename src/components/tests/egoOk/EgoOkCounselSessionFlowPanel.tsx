@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
+  egoOkCounselFlowStepElementId,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -101,6 +102,7 @@ function FlowStepCard({
 
   return (
     <article
+      id={egoOkCounselFlowStepElementId(step.order)}
       ref={blockRef}
       role={hasDetail ? 'button' : undefined}
       tabIndex={hasDetail ? 0 : undefined}
@@ -165,11 +167,18 @@ export function EgoOkCounselSessionFlowPanel({
 
   useEffect(() => {
     if (!tabNav) return;
-    const restore = tabNav.counselFlowStepToRestore;
-    if (restore == null) return;
-    setOpenOrder(restore);
-    tabNav.clearCounselFlowStepRestore();
-  }, [tabNav, tabNav?.counselFlowStepToRestore]);
+    const scrollOrder = tabNav.counselFlowScrollToStep;
+    if (scrollOrder == null) return;
+    setOpenOrder(null);
+    tabNav.clearCounselFlowScrollToStep();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        scrollReportPanelElementToVisibleTop(
+          document.getElementById(egoOkCounselFlowStepElementId(scrollOrder)),
+        );
+      });
+    });
+  }, [tabNav, tabNav?.counselFlowScrollToStep]);
 
   return (
     <div className="space-y-4">

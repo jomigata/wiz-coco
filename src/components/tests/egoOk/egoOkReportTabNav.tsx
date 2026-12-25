@@ -17,9 +17,14 @@ export type EgoOkReportTabNav = {
   returnToAnalysisOrigin: () => void;
   /** 13번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
   setCounselFlowOpenStep: (order: number | null) => void;
-  counselFlowStepToRestore: number | null;
-  clearCounselFlowStepRestore: () => void;
+  /** 속마음·부정성에서 복귀 — 상세 닫고 해당 단계 요약 블록 상단으로 스크롤 */
+  counselFlowScrollToStep: number | null;
+  clearCounselFlowScrollToStep: () => void;
 };
+
+export function egoOkCounselFlowStepElementId(order: number): string {
+  return `ego-ok-counsel-flow-step-${order}`;
+}
 
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */
 export function alignElementToScrollContainerTop(scroller: HTMLElement, element: HTMLElement) {
