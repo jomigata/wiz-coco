@@ -15,6 +15,7 @@ import {
   innerMindCounselRelativeSizePhrase,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
+import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 /** 상담 포인트 본문 — ScaleNoteLine과 동일 다이아몬드 */
@@ -41,10 +42,10 @@ function CounselMetricDetailLink({
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 self-center transition-colors ${size} hover:opacity-90`}
+      className={`inline-flex shrink-0 items-center gap-0.5 self-center transition-colors ${size} hover:opacity-90`}
     >
       <span className="font-normal text-white">{linkLabel}</span>
-      <span className="font-semibold text-sky-300"> -&gt;</span>
+      <EgoOkReportNavTriangle direction="right" />
     </button>
   );
 }

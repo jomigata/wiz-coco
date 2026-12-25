@@ -5,20 +5,8 @@ import {
   egoOkScaleAnalysisTitle,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
-
-function ReturnTriangleIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      className={`inline-block h-[0.65em] w-[0.65em] shrink-0 align-middle ${className}`}
-      viewBox="0 0 8 10"
-      fill="currentColor"
-      aria-hidden
-    >
-      <path d="M8 0 L0 5 L8 10 Z" />
-    </svg>
-  );
-}
 
 /** 9·10번 상세 — 자아 타이틀 복귀(4~8 탭 또는 13번 상담 순서 상세) */
 export function EgoOkScaleAnalysisShortcutLink({
@@ -49,7 +37,7 @@ export function EgoOkScaleAnalysisShortcutLink({
     >
       <span className="font-normal text-white">
         ({scaleTitle} 돌아가기{' '}
-        <ReturnTriangleIcon className="text-red-500" />)
+        <EgoOkReportNavTriangle direction="left" />)
       </span>
     </button>
   );
