@@ -121,18 +121,21 @@ function InnerMindSignCriteriaCell({
   compact?: boolean;
 }) {
   const isPlus = sign === '+';
+  const signSize = compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[1.65rem]';
   const body = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
-  const label = isPlus ? '속마음이 클 때' : '겉모습이 클 때';
+  const signTone = isPlus ? 'text-orange-500' : 'text-sky-500';
+  const label = isPlus ? '속마음(%)가 클 때' : '겉모습(%)가 클 때';
 
   return innerMindCriteriaCellShell(
     compact,
-    <p
-      className={`text-center font-medium leading-snug text-slate-500 ${body} [word-break:keep-all]`}
-    >
-      <span className="font-mono font-semibold tabular-nums text-slate-600" aria-hidden>
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 leading-snug [word-break:keep-all]">
+      <span
+        className={`inline-flex shrink-0 items-center justify-center font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
+        aria-hidden
+      >
         {sign}
-      </span>{' '}
-      ({label})
+      </span>
+      <span className={`font-medium text-slate-400 ${body}`}>{label}</span>
     </p>,
   );
 }
