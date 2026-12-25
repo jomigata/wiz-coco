@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   buildCounselorPairAndAdultGuidance,
@@ -9,14 +8,9 @@ import {
   formatClientTasksForCounselor,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
-import { formatCurrentStageBandOnly, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
-
-export type EgoOkSelfHelpTherapyPanelMode =
-  | 'full'
-  | 'pair-guidance'
-  | 'priority-plan';
 
 function guidanceTone(line: string): string {
   if (line.includes('주의:')) return 'text-amber-100/90';
@@ -24,55 +18,24 @@ function guidanceTone(line: string): string {
   return 'text-slate-300';
 }
 
-function CounselorScaleBlock({
-  index,
-  plan,
-  collapsible = false,
-  defaultOpen = false,
-}: {
-  index: number;
-  plan: SelfHelpTherapyScalePlan;
-  collapsible?: boolean;
-  defaultOpen?: boolean;
-}) {
+function CounselorScaleBlock({ index, plan }: { index: number; plan: SelfHelpTherapyScalePlan }) {
   const name = EGO_ENERGY_DISPLAY_NAMES[plan.scaleId];
   const clientExplain = formatClientTasksForCounselor(plan.scaleId, plan.clientTasks);
-  const [open, setOpen] = useState(defaultOpen);
-  const stageLine = formatCurrentStageBandOnly(rawScoreToPlus243Tier(plan.raw));
 
-  const header = (
-    <header
-      className={collapsible ? 'cursor-pointer select-none' : 'border-b border-white/10 pb-4'}
-      onClick={collapsible ? () => setOpen((v) => !v) : undefined}
-      onKeyDown={
-        collapsible
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setOpen((v) => !v);
-              }
-            }
-          : undefined
-      }
-      role={collapsible ? 'button' : undefined}
-      tabIndex={collapsible ? 0 : undefined}
-      aria-expanded={collapsible ? open : undefined}
-    >
-      <h4 className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-lg font-bold tracking-tight text-white sm:text-xl">
-        <span className="font-mono text-base font-extrabold text-violet-300 tabular-nums">{index}.</span>
-        <span>
-          {plan.scaleId} · {name}
-        </span>
-        {collapsible ? (
-          <span className="ml-auto text-xs font-medium text-violet-300/80">{open ? '접기' : '상세보기'}</span>
-        ) : null}
-      </h4>
-      <p className="mt-2 text-sm font-medium leading-snug text-slate-200">{stageLine}</p>
-    </header>
-  );
+  return (
+    <article className="rounded-xl border border-white/10 bg-white/[0.03] p-5 shadow-sm ring-1 ring-white/5">
+      <header className="border-b border-white/10 pb-4">
+        <h4 className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-lg font-bold tracking-tight text-white sm:text-xl">
+          <span className="font-mono text-base font-extrabold text-violet-300 tabular-nums">{index}.</span>
+          <span>
+            {plan.scaleId} · {name}
+          </span>
+        </h4>
+        <p className="mt-2 text-sm font-medium leading-snug text-slate-200">
+          {formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
+        </p>
+      </header>
 
-  const body = (
-    <>
       <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-violet-300/80">상담 관찰 · 설명</p>
       <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{plan.summary}</p>
 
@@ -115,75 +78,17 @@ function CounselorScaleBlock({
           </ul>
         </>
       ) : null}
-    </>
-  );
-
-  if (collapsible && !open) {
-    return (
-      <article className="rounded-xl border border-white/10 bg-white/[0.03] p-5 shadow-sm ring-1 ring-white/5">
-        {header}
-      </article>
-    );
-  }
-
-  return (
-    <article className="rounded-xl border border-white/10 bg-white/[0.03] p-5 shadow-sm ring-1 ring-white/5">
-      {header}
-      {!collapsible ? <div className="border-b border-white/10 pb-4" /> : null}
-      {body}
     </article>
   );
 }
 
-export function EgoOkSelfHelpTherapyPanel({
-  egogram,
-  mode = 'full',
-  priorityScaleId,
-}: {
-  egogram: EgoOkScaleScore[];
-  mode?: EgoOkSelfHelpTherapyPanelMode;
-  priorityScaleId?: EgoScaleId;
-}) {
+export function EgoOkSelfHelpTherapyPanel({ egogram }: { egogram: EgoOkScaleScore[] }) {
   const byId = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const plans = SCALE_ORDER.flatMap((id) => {
     const s = byId[id];
     return s ? [buildSelfHelpTherapyScalePlan(s, egogram)] : [];
   });
   const pairNotes = buildCounselorPairAndAdultGuidance(egogram);
-  const collapsibleScales = mode === 'full';
-
-  if (mode === 'pair-guidance') {
-    return (
-      <div className="mx-auto max-w-3xl space-y-4">
-        {pairNotes.length > 0 ? (
-          <section className="rounded-2xl border border-indigo-500/30 bg-indigo-950/25 p-5">
-            <h3 className="text-base font-semibold text-indigo-100">
-              CP↔NP · FC↔AC · A(어른) 조율 (상담 설명용)
-            </h3>
-            <ul className="mt-3 space-y-3">
-              {pairNotes.map((line) => (
-                <li key={line} className="text-sm leading-relaxed text-slate-300">
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : (
-          <p className="text-sm text-slate-400">조율 안내 문구가 없습니다.</p>
-        )}
-      </div>
-    );
-  }
-
-  if (mode === 'priority-plan') {
-    const plan = plans.find((p) => p.scaleId === priorityScaleId) ?? plans[0];
-    if (!plan) return null;
-    return (
-      <div className="mx-auto max-w-3xl">
-        <CounselorScaleBlock index={1} plan={plan} collapsible={false} defaultOpen />
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -212,13 +117,7 @@ export function EgoOkSelfHelpTherapyPanel({
 
       <div className="flex flex-col gap-5">
         {plans.map((plan, index) => (
-          <CounselorScaleBlock
-            key={plan.scaleId}
-            index={index + 1}
-            plan={plan}
-            collapsible={collapsibleScales}
-            defaultOpen={index === 0}
-          />
+          <CounselorScaleBlock key={plan.scaleId} index={index + 1} plan={plan} />
         ))}
       </div>
     </div>

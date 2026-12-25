@@ -5,11 +5,6 @@ import type { EgoScaleId } from '@/lib/egoOkScoring';
 
 export type EgoOkAnalysisDetailTab = 'polarity' | 'inner';
 
-/** 부정성·속마음 상세에서 「이전으로 돌아가기」 복귀 대상 */
-export type EgoOkAnalysisReturnTarget =
-  | { kind: 'report-tab'; tabId: string }
-  | { kind: 'counsel-flow'; stepOrder: number };
-
 export type EgoOkReportTabNav = {
   selectTab: (id: string) => void;
   /** 탭 패널 스크롤 영역 — 고정 패널 안에서만 이동 (document scroll 금지) */
@@ -18,15 +13,12 @@ export type EgoOkReportTabNav = {
   analysisDetailFocus: { tab: EgoOkAnalysisDetailTab; egoId: EgoScaleId } | null;
   openAnalysisDetail: (tab: EgoOkAnalysisDetailTab, egoId: EgoScaleId) => void;
   clearAnalysisDetailFocus: (tab: EgoOkAnalysisDetailTab) => void;
-  /** 13번 상담순서 — 펼친 단계 (부정성·속마음 복귀용) */
-  counselFlowOpenStep: number | null;
-  setCounselFlowOpenStep: (order: number | null) => void;
-  /** openAnalysisDetail 직전 화면 */
   analysisReturnTarget: EgoOkAnalysisReturnTarget | null;
-  returnFromAnalysisDetail: () => void;
-  /** 상담순서 탭 복귀 후 단계 복원 */
-  pendingCounselFlowRestore: number | null;
-  consumeCounselFlowRestore: () => number | null;
+  returnToAnalysisOrigin: () => void;
+  /** 13번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
+  setCounselFlowOpenStep: (order: number | null) => void;
+  counselFlowStepToRestore: number | null;
+  clearCounselFlowStepRestore: () => void;
 };
 
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */
@@ -92,6 +84,31 @@ export const EGO_OK_SCALE_ANALYSIS_TAB = {
 } as const;
 
 export type EgoOkReportTabId = (typeof EGO_OK_REPORT_TAB_IDS)[number];
+
+/** 9·10번 상세 → 4~8 또는 13번 상담 순서 상세로 되돌아갈 때 */
+export type EgoOkAnalysisReturnTarget =
+  | {
+      kind: 'counsel-flow';
+      stepOrder: number;
+      panelScrollTop: number;
+    }
+  | {
+      kind: 'scale-analysis';
+      tabId: EgoOkReportTabId;
+      panelScrollTop: number;
+      scaleId: EgoScaleId;
+    };
+
+const EGO_OK_SCALE_ANALYSIS_TAB_ID_SET = new Set<string>(Object.values(EGO_OK_SCALE_ANALYSIS_TAB));
+
+export function isEgoOkScaleAnalysisTabId(tabId: string): tabId is EgoOkReportTabId {
+  return EGO_OK_SCALE_ANALYSIS_TAB_ID_SET.has(tabId);
+}
+
+export function egoScaleIdFromAnalysisTab(tabId: string): EgoScaleId | null {
+  const entry = Object.entries(EGO_OK_SCALE_ANALYSIS_TAB).find(([, id]) => id === tabId);
+  return entry ? (entry[0] as EgoScaleId) : null;
+}
 
 export function egoOkReportSectionNumber(tabId: string): number | undefined {
   if (tabId === 'cover') return undefined;

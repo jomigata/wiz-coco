@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
@@ -143,6 +144,19 @@ export function EgoOkCounselSessionFlowPanel({
 }) {
   const flow = buildEgoOkCounselSessionFlow(report);
   const [openOrder, setOpenOrder] = useState<number | null>(null);
+  const tabNav = useEgoOkReportTabNav();
+
+  useEffect(() => {
+    tabNav?.setCounselFlowOpenStep(openOrder);
+  }, [openOrder, tabNav]);
+
+  useEffect(() => {
+    if (!tabNav) return;
+    const restore = tabNav.counselFlowStepToRestore;
+    if (restore == null) return;
+    setOpenOrder(restore);
+    tabNav.clearCounselFlowStepRestore();
+  }, [tabNav, tabNav?.counselFlowStepToRestore]);
 
   return (
     <div className="space-y-4">
@@ -162,6 +176,27 @@ export function EgoOkCounselSessionFlowPanel({
           </li>
         ))}
       </ol>
+      {flow.omitted.length > 0 ? (
+        <section className="border-t border-white/10 pt-4">
+          <h3 className="text-sm font-semibold text-slate-200">이번 순서에 넣지 않은 측도</h3>
+          <p className="mt-1 text-xs text-slate-500">검사 결과를 짧게 요약했습니다. 유지·강화에 참고하세요.</p>
+          <ul className="mt-3 space-y-3">
+            {flow.omitted.map((block) => (
+              <li
+                key={block.title}
+                className="rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 sm:px-4 sm:py-3"
+              >
+                <p className="text-sm font-semibold text-slate-100">{block.title}</p>
+                <ul className="mt-2 list-inside list-disc space-y-1.5 text-sm leading-relaxed text-slate-400">
+                  {block.lines.map((line) => (
+                    <li key={line.slice(0, 40)}>{line}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

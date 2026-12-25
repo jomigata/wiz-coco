@@ -279,32 +279,8 @@ export function formatTraitStageLead(tier: Plus243Tier): string {
   return `${tier.letter} (${tier.stage}단계)`;
 }
 
-/** 최초 단계 언급(점수 없음) — 예: 현재 7단계 (과잉) · A */
-export function formatCurrentStageLeadIn(tier: Plus243Tier): string {
-  const tag = ` · ${tier.label}`;
-  if (isPlus243RecommendedStage(tier.stage)) {
-    return `현재 ${tier.stage}단계${tag}`;
-  }
-  if (tier.stage <= 3) {
-    return `현재 ${tier.stage}단계 (부족)${tag}`;
-  }
-  return `현재 ${tier.stage}단계 (과잉)${tag}`;
-}
-
-/** 상담순서·자율치료 헤더 — 243+ 등급 라벨 대신 척도 ID만 */
-export function formatCurrentStageLeadInForScale(scaleId: string, tier: Plus243Tier): string {
-  const tag = ` · ${scaleId}`;
-  if (isPlus243RecommendedStage(tier.stage)) {
-    return `현재 ${tier.stage}단계${tag}`;
-  }
-  if (tier.stage <= 3) {
-    return `현재 ${tier.stage}단계 (부족)${tag}`;
-  }
-  return `현재 ${tier.stage}단계 (과잉)${tag}`;
-}
-
-/** 자율치료 카드 — 끝 등급 라벨 없이 단계만 */
-export function formatCurrentStageBandOnly(tier: Plus243Tier): string {
+/** 단계만 — 예: 현재 7단계 (과잉) */
+export function formatCurrentStageStageOnlyLeadIn(tier: Plus243Tier): string {
   if (isPlus243RecommendedStage(tier.stage)) {
     return `현재 ${tier.stage}단계`;
   }
@@ -312,4 +288,17 @@ export function formatCurrentStageBandOnly(tier: Plus243Tier): string {
     return `현재 ${tier.stage}단계 (부족)`;
   }
   return `현재 ${tier.stage}단계 (과잉)`;
+}
+
+/** 최초 단계 언급(점수 없음) — 예: 현재 7단계 (과잉) · A */
+export function formatCurrentStageLeadIn(tier: Plus243Tier): string {
+  return `${formatCurrentStageStageOnlyLeadIn(tier)} · ${tier.label}`;
+}
+
+/** 상담 순서 등 — 자아 ID로 끝맺음: 현재 8단계 (과잉) · CP */
+export function formatCurrentStageLeadInWithScaleId(
+  scaleId: string,
+  tier: Plus243Tier,
+): string {
+  return `${formatCurrentStageStageOnlyLeadIn(tier)} · ${scaleId}`;
 }

@@ -3,7 +3,9 @@ import {
   buildSelfHelpTherapyScalePlan,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
-import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { formatCurrentStageLeadInWithScaleId, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { buildEgogramPolarityOverviewSummary } from '@/lib/egoOkEgogramPolarity';
+import { validityOverallBlurb } from '@/lib/egoOkValidityDisplay';
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindPairs,
@@ -38,10 +40,29 @@ export type CounselSessionFlowStep = {
   relatedScaleId?: EgoScaleId;
 };
 
+export type CounselSessionOmittedBlock = {
+  title: string;
+  lines: string[];
+};
+
 export type EgoOkCounselSessionFlow = {
   lead: string;
   steps: CounselSessionFlowStep[];
+  /** 상담 순서에 넣지 않은 측도 — 하단 요약 */
+  omitted: CounselSessionOmittedBlock[];
 };
+
+const LIFE_KIND_POSITIVE: Record<LifePositionKind, string> = {
+  자타긍정: '나와 타인을 함께 괜찮게 보는 태도로, 관계·자기 신뢰를 유지·강화하기 좋습니다.',
+  자타부정: '극단적 자기·타인 해석이 부담일 수 있어, 작은 긍정 경험을 짧게 확인하는 대화가 도움이 됩니다.',
+  자타평평형: '극단 없이 상황에 맞게 태도를 조절하는 편으로, 균형을 유지하는 대화가 적합합니다.',
+  타인긍정: '타인을 비교적 긍정적으로 보는 경향이 있어, 관계 자원을 살리는 대화가 유리합니다.',
+  타인부정: '타인을 경계하기 쉬워 보여도, 안전한 관계 한 가지를 짚는 것부터 시작할 수 있습니다.',
+  자기긍정: '자기를 괜찮게 보는 힘이 있어, 자기 신뢰를 이어 가는 대화가 잘 맞습니다.',
+  자기부정: '자기를 낮추는 경향이 있어도, 이미 잘하고 있는 일 한 가지를 짧게 인정할 여지가 있습니다.',
+};
+
+const ALL_EGO_SCALES: EgoScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
 function briefClause(text: string, max = 96): string {
   const t = text.trim().replace(/\s+/g, ' ');
@@ -82,6 +103,89 @@ function pushStep(
   step: Omit<CounselSessionFlowStep, 'order'>,
 ) {
   out.push(step);
+}
+
+function positiveOmittedScaleLines(plan: SelfHelpTherapyScalePlan): string[] {
+  if (plan.inRecommended) {
+    return [
+      `${plan.scaleId} 자아는 권장 구간(4~6단계)에 가깝습니다.`,
+      briefClause(plan.summary, 96),
+    ];
+  }
+  const rec = plan.guidanceLines.find((line) => line.includes('권장'));
+  if (rec) {
+    return [briefClause(rec.replace(/^권장:\s*/, '').trim() || plan.summary, 100)];
+  }
+  return [briefClause(plan.summary, 100)];
+}
+
+function buildCounselFlowOmittedBlocks(
+  report: EgoOkReport,
+  steps: CounselSessionFlowStep[],
+  plans: SelfHelpTherapyScalePlan[],
+): CounselSessionOmittedBlock[] {
+  const out: CounselSessionOmittedBlock[] = [];
+  const hasValidity = steps.some((s) => s.relatedTabId === 'validity');
+  const hasOkLife = steps.some((s) => s.relatedTabId === 'ok-life');
+  const hasInner = steps.some((s) => s.relatedTabId === 'inner');
+  const includedScales = new Set<EgoScaleId>();
+  for (const s of steps) {
+    if (s.relatedScaleId) includedScales.add(s.relatedScaleId);
+  }
+
+  const validity = report.validity;
+  if (validity && !hasValidity) {
+    out.push({
+      title: '타당도',
+      lines: [briefClause(validityOverallBlurb(validity), 120)],
+    });
+  }
+
+  if (!hasOkLife) {
+    const kind = report.lifePosition.kind;
+    out.push({
+      title: '인생태도',
+      lines: [
+        `인생태도 ${kind}.`,
+        LIFE_KIND_POSITIVE[kind] ?? briefClause(report.lifePosition.summary, 100),
+      ],
+    });
+  }
+
+  if (!hasInner) {
+    out.push({
+      title: '속마음',
+      lines: ['겉과 속 에너지 차이가 크지 않아, 일관된 모습으로 해석·대화하기 쉽습니다.'],
+    });
+  }
+
+  if (!steps.some((s) => s.relatedTabId === 'polarity')) {
+    const polarityLine = buildEgogramPolarityOverviewSummary(report.egogram);
+    const positivePolarity =
+      polarityLine.includes('40% 이하') || polarityLine.includes('권장')
+        ? polarityLine
+        : `부정 반응은 ${briefClause(polarityLine, 72)} 긍정·강점 쪽을 함께 보면 균형 잡힌 대화가 가능합니다.`;
+    out.push({
+      title: '부정성',
+      lines: [positivePolarity],
+    });
+  }
+
+  const planById = Object.fromEntries(plans.map((p) => [p.scaleId, p])) as Record<
+    EgoScaleId,
+    SelfHelpTherapyScalePlan
+  >;
+  for (const id of ALL_EGO_SCALES) {
+    if (includedScales.has(id)) continue;
+    const plan = planById[id];
+    if (!plan) continue;
+    out.push({
+      title: `${id} 자아`,
+      lines: positiveOmittedScaleLines(plan),
+    });
+  }
+
+  return out;
 }
 
 function lifePositionNeedsEarly(kind: LifePositionKind, uBand: string, iBand: string): boolean {
@@ -173,10 +277,13 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
       linkage,
     ].filter((p): p is string => Boolean(p));
 
+    const tier = rawScoreToPlus243Tier(
+      egogram.find((s) => s.id === plan.scaleId)!.raw,
+    );
     pushStep(steps, {
       urgency: planSeverity(plan) >= 20 ? 'high' : planSeverity(plan) > 0 ? 'medium' : 'routine',
-      title: `${plan.scaleId} — ${plan.tierLabel}`,
-      topic: briefClause(plan.stageLeadIn, 100),
+      title: `${plan.scaleId} 자아`,
+      topic: formatCurrentStageLeadInWithScaleId(plan.scaleId, tier),
       prompts: prompts.slice(0, 3),
       relatedTabId: EGO_OK_SCALE_ANALYSIS_TAB[plan.scaleId],
       relatedScaleId: plan.scaleId,
@@ -187,8 +294,8 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   if (pairLines.length > 0) {
     pushStep(steps, {
       urgency: 'routine',
-      title: '부모·아이·성인 조율',
-      topic: 'CP↔NP · FC↔AC · A(성인) 한 줄씩',
+      title: 'CP↔NP · FC↔AC · A(어른) 조율',
+      topic: 'CP↔NP · FC↔AC · A(어른) 한 줄씩',
       prompts: pairLines.slice(0, 3).map((line) => briefClause(line, 110)),
       relatedTabId: 'self-help',
     });
@@ -209,10 +316,12 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   });
 
   const numbered = steps.map((s, i) => ({ ...s, order: i + 1 }));
+  const omitted = buildCounselFlowOmittedBlocks(report, numbered, plans);
 
   return {
     lead:
       '12번 자율치료·대책과 각 탭 해석을 바탕으로, 이번 면담에서 다룰 순서입니다. 위에서부터 짧게 확인하고, 한 주제씩 넘어갑니다.',
     steps: numbered,
+    omitted,
   };
 }
