@@ -224,7 +224,7 @@ function enrichTopic(
     };
   }
 
-  if (topic.title.includes('성인 자아') || (topic.title.includes('A') && topic.title.includes('조율'))) {
+  if (topic.title.includes('어른 자아') || (topic.title.includes('A') && topic.title.includes('조율'))) {
     const adult = brief.pairs.find((row) => row.id === 'A');
     if (adult) {
       return {

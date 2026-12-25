@@ -31,8 +31,8 @@ export function classifyEgogramContour(egogram: EgoOkScaleScore[]): EgogramConto
 const CONTOUR_LABEL: Record<EgogramContourKind, string> = {
   N: 'N형(부모·규범 쪽 상단)',
   'inverted-N': '역N형(아이·감정 쪽 상단)',
-  V: 'V형(양 끝·중앙 성인)',
-  M: 'M형(성인 A 중심)',
+  V: 'V형(양 끝·중앙 어른)',
+  M: 'M형(어른 A 중심)',
   flat: '평탄형(다섯 척도 고른 편)',
   mixed: '복합형(뚜렷한 단일 곡선보다는 척도별 차이)',
 };

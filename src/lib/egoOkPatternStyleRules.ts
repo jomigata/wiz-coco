@@ -74,7 +74,7 @@ export const SINGLE_EGO_STYLE_TRAITS: Record<
       { word: '우유부단', polarity: 'caution', note: 'A 저활성 시 결정 지연' },
     ],
     normal: [
-      { word: '이성', polarity: 'recommend', note: '권장 구간의 성인 자아' },
+      { word: '이성', polarity: 'recommend', note: '권장 구간의 어른 자아' },
       { word: '판단', polarity: 'recommend', note: '계획·분석 안정' },
       { word: '차분', polarity: 'recommend', note: '조율 가능한 A' },
     ],
@@ -152,7 +152,7 @@ export const PAIR_STYLE_TRAIT_CATALOG: readonly {
       { word: '이성과충동', polarity: 'tension', note: 'A 과잉·FC 과잉' },
       { word: '억제', polarity: 'tension', note: 'A 높고 FC 낮음' },
     ],
-    note: '성인–자유 아이',
+    note: '어른–자유 아이',
   },
   {
     pair: ['A', 'FC'],
@@ -192,13 +192,13 @@ export const PAIR_STYLE_TRAIT_CATALOG: readonly {
     pair: ['A', 'CP'],
     kind: 'synergy',
     words: [{ word: '원칙적판단', polarity: 'recommend', note: 'A·CP 권장' }],
-    note: '성인–비판 부모 권장',
+    note: '어른–비판 부모 권장',
   },
   {
     pair: ['A', 'NP'],
     kind: 'synergy',
     words: [{ word: '따뜻한판단', polarity: 'recommend', note: 'A·NP 권장' }],
-    note: '성인–양육 부모 권장',
+    note: '어른–양육 부모 권장',
   },
 ];
 

@@ -500,7 +500,7 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
         rows: [
           { easy: '기준', pro: 'CP · 비판적 부모', now: shortNow(profile, 'CP') },
           { easy: '돌봄', pro: 'NP · 양육적 부모', now: shortNow(profile, 'NP') },
-          { easy: '현실', pro: 'A · 성인', now: shortNow(profile, 'A') },
+          { easy: '현실', pro: 'A · 어른', now: shortNow(profile, 'A') },
           { easy: '자유', pro: 'FC · 자유 아동', now: shortNow(profile, 'FC') },
           { easy: '맞춤', pro: 'AC · 순응 아동', now: shortNow(profile, 'AC') },
           { easy: '나와 타인', pro: '오케이그램 I± · U±', now: ok.position },

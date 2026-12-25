@@ -52,7 +52,7 @@ export type PrimaryReadout = {
 const NAME: Record<BookletScaleId, string> = {
   CP: 'CP 통제적 부모',
   NP: 'NP 양육적 부모',
-  A: 'A 성인',
+  A: 'A 어른',
   FC: 'FC 자유 아동',
   AC: 'AC 순응 아동',
 };
@@ -209,12 +209,12 @@ function findings(profile: ClientBookletProfile, rows: PrimaryEgoRow[]): Primary
       brief: '차이 8점 이상이면 높은 쪽을 낮추기보다 낮은 쪽에 한 문장 과제를 줍니다.',
     },
     {
-      area: '성인 A 조율',
+      area: '어른 A 조율',
       result: `A ${adult.raw}점 · 긍정 ${adult.positive} / 부정 ${adult.negative}.`,
       cause:
         adult.band === '낮음'
-          ? '성인 자아가 낮아 부모·아동 자아의 자동 반응이 걸러지지 않기 쉽습니다.'
-          : '성인 자아가 중간 이상이라 사실과 선택을 개입의 축으로 쓸 수 있습니다.',
+          ? '어른 자아가 낮아 부모·아동 자아의 자동 반응이 걸러지지 않기 쉽습니다.'
+          : '어른 자아가 중간 이상이라 사실과 선택을 개입의 축으로 쓸 수 있습니다.',
       brief: '결정 장면에서 사실 한 줄과 욕구 한 줄을 나누는 60초 절차만 안내합니다.',
     },
     {

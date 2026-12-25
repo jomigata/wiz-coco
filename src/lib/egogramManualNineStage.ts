@@ -321,7 +321,7 @@ function stageBandPlainKo(stage: number): string {
 const SCALE_KO: Record<EgoScaleId, string> = {
   CP: '비판적 부모(CP)',
   NP: '양육적 부모(NP)',
-  A: '성인(A)',
+  A: '어른(A)',
   FC: '자유로운 아이(FC)',
   AC: '순응하는 아이(AC)',
 };
@@ -450,9 +450,9 @@ function aExcessFcCautionLine(stages: EgogramStageMap): string {
   const fc = stages.FC;
   if (a == null || !isExcessStage(a)) return '';
   if (fc != null && isDeficitStage(fc)) {
-    return '성인(A)가 높고 FC가 낮을 때 일에만 몰입하는 경향을 함께 살펴보세요.';
+    return '어른(A)가 높고 FC가 낮을 때 일에만 몰입하는 경향을 함께 살펴보세요.';
   }
-  return '성인(A)가 과할 때는 감정·관계 배려 균형을 함께 살펴보세요.';
+  return '어른(A)가 과할 때는 감정·관계 배려 균형을 함께 살펴보세요.';
 }
 
 /** 상대 척도 가정(높다/낮다)이 실제 단계와 어긋나는 문장을 규정에 맞게 고친다. */
@@ -646,11 +646,11 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
   const aLow = aSt <= 3;
   const aHigh = aSt >= 7;
   let aTail =
-    '성인(A) 점수가 중간이면, 위처럼 문제와 목표를 글로 정리한 뒤 다른 에너지 조절로 이어갑니다.';
+    '어른(A) 점수가 중간이면, 위처럼 문제와 목표를 글로 정리한 뒤 다른 에너지 조절로 이어갑니다.';
   if (aLow) {
-    aTail = `성인(A) 점수가 낮으면 (${aSt}단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.`;
+    aTail = `어른(A) 점수가 낮으면 (${aSt}단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.`;
   } else if (aHigh) {
-    aTail = `성인(A) 점수가 높으면 (${aSt}단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
+    aTail = `어른(A) 점수가 높으면 (${aSt}단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
   }
   lines.push(
     `A(어른) ${aSt}단계: 다른 에너지를 바꾸기 전에 「지금 무엇이 문제인지」「한 가지만 바꾸면 뭐가 좋아질지」를 글로 적게 합니다. ${aTail}`,
@@ -659,13 +659,20 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
   return lines.map((line) => applyPlus243StageWording(line));
 }
 
-/** 내담자 자율치료 — 상담사가 설명·과제로 전달하는 문장 */
-export function formatClientTasksForCounselor(scaleId: EgoScaleId, tasks: string[]): string[] {
-  if (tasks.length === 0) return [];
-  const topics = tasks.map((task, index) => `${index + 1}. 「${task}」`);
-  return [
-    `내담자에게 자율치료로 설명할 주제 — ${topics.join(' ')} — 이번 상담·다음 면담까지 ${scaleId} 관련 실천 1가지만 골라 과제로 정합니다.`,
-  ];
+export type ClientTasksForCounselorBlock = {
+  instruction: string;
+  practiceTopics: string[];
+};
+
+/** 내담자 자율치료 — 공통 지시 1문장 + 실천 주제 목록 */
+export function formatClientTasksForCounselor(
+  scaleId: EgoScaleId,
+  tasks: string[],
+): ClientTasksForCounselorBlock {
+  return {
+    instruction: `내담자에게 자율치료로 아래 실천 주제를 설명하고, 이번 상담·다음 면담까지 ${scaleId} 관련 실천 1가지만 골라 과제로 정합니다.`,
+    practiceTopics: tasks,
+  };
 }
 
 /** @deprecated buildPlus243StageGuidance 사용 */

@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { CounselSessionFlowEmbedScope } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import EgoOkValiditySection from '@/components/tests/egoOk/EgoOkValiditySection';
 import EgoOkLifePositionPanel from '@/components/tests/egoOk/EgoOkLifePositionPanel';
@@ -25,7 +24,6 @@ type Props = EgoOkCounselFlowEmbedContext & {
   report: EgoOkReport;
   tabId: EgoOkReportTabId;
   scaleId?: EgoScaleId;
-  embedScope?: CounselSessionFlowEmbedScope;
 };
 
 /** 상담 진행 순서 — 각 단계 아래에 펼치는 탭 본문(타당도·인생태도 등과 동일) */
@@ -37,7 +35,6 @@ export function EgoOkCounselFlowStepDetailEmbed({
   innerMindPairs,
   okBarFills,
   scaleDetailById,
-  embedScope,
 }: Props) {
   const scalePanel = scaleId ? scaleDetailById[scaleId] : null;
   const isScaleTab = scaleId != null && tabId === EGO_OK_SCALE_ANALYSIS_TAB[scaleId];
@@ -70,14 +67,8 @@ export function EgoOkCounselFlowStepDetailEmbed({
       {tabId === 'self-help' ? (
         <EgoOkSelfHelpTherapyPanel
           egogram={report.egogram}
-          mode={
-            embedScope === 'pair-guidance'
-              ? 'pair-guidance'
-              : embedScope === 'priority-plan'
-                ? 'priority-plan'
-                : 'full'
-          }
-          priorityScaleId={embedScope === 'priority-plan' ? scaleId : undefined}
+          embedMode
+          focusScaleId={scaleId ?? null}
         />
       ) : null}
     </div>

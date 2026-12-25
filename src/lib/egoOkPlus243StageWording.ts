@@ -61,12 +61,12 @@ export function applyPlus243StageWording(text: string, ctx: Plus243StageWordingC
     s = s.replace(new RegExp(`${id}\\s*\\(\\s*7~9단계\\s*\\)`, 'g'), `${scaleId} (${stage}단계)`);
     s = s.replace(new RegExp(`^${id}\\s*부족\\s*시`, 'g'), `${scaleId} (${stage}단계)·부족 시`);
     s = s.replace(
-      new RegExp(`성인\\(${id}\\)\\s*점수가\\s*낮으면\\(1~3단계\\)`, 'g'),
-      `성인(${scaleId}) 점수가 낮으면 (${stage}단계)`,
+      new RegExp(`어른\\(${id}\\)\\s*점수가\\s*낮으면\\(1~3단계\\)`, 'g'),
+      `어른(${scaleId}) 점수가 낮으면 (${stage}단계)`,
     );
     s = s.replace(
-      new RegExp(`성인\\(${id}\\)\\s*점수가\\s*높으면\\(7~9단계\\)`, 'g'),
-      `성인(${scaleId}) 점수가 높으면 (${stage}단계)`,
+      new RegExp(`어른\\(${id}\\)\\s*점수가\\s*높으면\\(7~9단계\\)`, 'g'),
+      `어른(${scaleId}) 점수가 높으면 (${stage}단계)`,
     );
     s = s.replace(new RegExp(`7~9단계\\s*${id}는`, 'g'), `${scaleId} (${stage}단계)는`);
   }

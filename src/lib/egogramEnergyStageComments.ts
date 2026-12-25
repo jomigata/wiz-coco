@@ -29,7 +29,7 @@ export type EgogramEnergyInsight = {
 export const EGO_ENERGY_DISPLAY_NAMES: Record<EgoScaleId, string> = {
   CP: '비판적 부모',
   NP: '양육적 부모',
-  A: '성인 자아',
+  A: '어른 자아',
   FC: '자유로운 아이',
   AC: '순응하는 아이',
 };

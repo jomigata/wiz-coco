@@ -270,7 +270,7 @@ function plus243GroupTitle(key: string, heading: string, line: string, mode: 'ov
   if (mode === 'high' || line.includes('최고 사용 에너지 안내') || line.includes('최고 쪽')) return '최고 사용 에너지 안내';
   if (mode === 'low' || line.includes('최저 사용 에너지 안내') || line.includes('최저 쪽')) return '최저 사용 에너지 안내';
   if (heading === '최고 사용' || heading === '최저 사용' || heading === '에너지 방향') return '사용 에너지';
-  if (heading === '정리' || heading === '어른 자아' || heading === '성인 자아') return '조절 방향';
+  if (heading === '정리' || heading === '어른 자아') return '조절 방향';
   return heading;
 }
 

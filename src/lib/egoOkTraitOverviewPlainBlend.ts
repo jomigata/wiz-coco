@@ -29,7 +29,7 @@ type EnergyProfile = {
 };
 
 const JARGON_STRIP =
-  /(?:\b(?:CP|NP|FC|AC)\b|243\+?|이고그램|오케이(?:그램)?|비판적\s*부모|양육적\s*부모|자유로운\s*아이|순응하는\s*아이|성인\s*자아|성인\s*기능|\d+%|\d+\s*점|\d+\s*단계|N형|역N형|V형|역V형|M형|평탄형|복합형|인생태도|243)/gi;
+  /(?:\b(?:CP|NP|FC|AC)\b|243\+?|이고그램|오케이(?:그램)?|비판적\s*부모|양육적\s*부모|자유로운\s*아이|순응하는\s*아이|어른\s*자아|어른\s*기능|\d+%|\d+\s*점|\d+\s*단계|N형|역N형|V형|역V형|M형|평탄형|복합형|인생태도|243)/gi;
 
 /** 수치·전문 용어 제거 — 전체적인 성격특성 장·단점 전용 */
 export function sanitizeTraitOverviewPlainText(input: string): string {

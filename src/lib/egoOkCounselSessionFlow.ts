@@ -344,7 +344,7 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
       prompts: [
         priorityPlan.clientTasks[0]
           ? `내담자와 「${briefClause(priorityPlan.clientTasks[0], 72)}」 중 하나만 골라 다음 면담까지 실천합니다.`
-          : '자율치료 탭에서 척도별 과제 1개만 정하고, 성인(A)으로 목표·장애를 한 줄 적게 합니다.',
+          : '자율치료 탭에서 척도별 과제 1개만 정하고, 어른(A)으로 목표·장애를 한 줄 적게 합니다.',
         '한 번에 한 에너지·한 단계만 바꾼다고 합의합니다.',
       ],
       relatedTabId: 'self-help',

@@ -18,7 +18,7 @@ import { buildPlus243CounselPage } from '@/lib/egoOkPlus243CounselPage';
 
 const sampleScale = {
   id: 'A' as const,
-  label: '성인 자아',
+  label: '어른 자아',
   raw: 30,
   max: 50,
   min: 10,
@@ -245,8 +245,8 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(cpNp?.counsel).not.toMatch(/키웁니다/);
     expect(brief.scales.find((row) => row.id === 'CP')?.focus).toMatch(/비판과 통제/);
     const adult = brief.pairs.find((row) => row.id === 'A');
-    expect(adult?.influence).toMatch(/성인 자아\(A\)가 머리로 먼저 결론/);
-    expect(adult?.counsel).toMatch(/성인 자아\(A\)는 한 단계만 낮춥니다/);
+    expect(adult?.influence).toMatch(/어른 자아\(A\)가 머리로 먼저 결론/);
+    expect(adult?.counsel).toMatch(/어른 자아\(A\)는 한 단계만 낮춥니다/);
   });
 
   it('counsel page for NP-high FC-low N-style profile adds extended NP burnout topic', () => {
@@ -295,7 +295,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     ];
     const page = buildPlus243CounselPage(egogram, buildPattern243Plus(egogram));
     const cpNp = page.topics.find((topic) => topic.title.includes('CP') && topic.title.includes('NP'));
-    const adult = page.topics.find((topic) => topic.title.includes('성인 자아'));
+    const adult = page.topics.find((topic) => topic.title.includes('어른 자아'));
     expect(cpNp?.phenomenon).toBeTruthy();
     expect(cpNp?.dynamics).toMatch(/과한 특성/);
     expect(cpNp?.phenomenon).not.toBe(cpNp?.dynamics);
