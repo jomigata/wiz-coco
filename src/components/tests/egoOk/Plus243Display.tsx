@@ -378,7 +378,7 @@ export function Plus243TierToken({ tier, className }: { tier: Plus243Tier; class
 
 /** 해석 문장에서 자아·특성·단계·구간 등 핵심 단어만 색으로 구분 (긴 구문 우선) */
 const PLUS243_KEY_TOKEN =
-  /(「[^」]+」|\((?:CP|NP|A|FC|AC)\)|AC 억압 · 독단|억압 · 독단|구체적 요청|스트레스 누적|비판적 부모|양육적 부모|어른 자아|자유로운 아이|순응하는 아이|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|책임·원칙|돌봄·배려|이성·판단|감정·표현|순응·협조|규칙과 책임|원칙과 책임|비판과 통제|돌봄과 격려|배려와 격려|사실과 계획|표현과 즐거움|자발적인 표현|충동과 즉흥|협력과 경청|머리로 먼저 결론|눈치보거나 맞추려는 힘|맞추는 힘|자기 욕구|과민|불평|CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|권장 구간|권장|부족|과잉|주의|유지|급선무|한 단계|매우 낮음|올리기|내리기|키우기)/g;
+  /(「[^」]+」|\((?:CP|NP|A|FC|AC)\)|AC 억압 · 독단|억압 · 독단|구체적 요청|스트레스 누적|비판적 부모|양육적 부모|성인 자아|자유로운 아이|순응하는 아이|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|책임·원칙|돌봄·배려|이성·판단|감정·표현|순응·협조|규칙과 책임|원칙과 책임|비판과 통제|돌봄과 격려|배려와 격려|사실과 계획|표현과 즐거움|자발적인 표현|충동과 즉흥|협력과 경청|머리로 먼저 결론|눈치보거나 맞추려는 힘|맞추는 힘|자기 욕구|과민|불평|재검사 권고|조건부 해석|유효한 프로파일|강한 불일치|주의 요함|조금주의|동일수준|자타긍정|자타부정|자타평평형|타인긍정|타인부정|자기긍정|자기부정|무효|CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|U\+|U−|I\+|I−|[0-9]+단계|권장 구간|권장|부족|과잉|주의|정상|유지|급선무|한 단계|매우 낮음|올리기|내리기|키우기)/g;
 
 type Plus243KeyPalette = {
   cp: string;
@@ -424,7 +424,7 @@ const NP_TRAITS = new Set([
   '돌봄·배려',
   '챙김',
 ]);
-const A_TRAITS = new Set(['A', '어른 자아', '생각·판단', '이성·판단', '사실과 계획', '머리로 먼저 결론']);
+const A_TRAITS = new Set(['A', '성인 자아', '생각·판단', '이성·판단', '사실과 계획', '머리로 먼저 결론']);
 const FC_TRAITS = new Set([
   'FC',
   '자유로운 아이',
@@ -464,6 +464,32 @@ function plus243KeyTone(token: string, palette: Plus243KeyPalette): string | und
   if (token === '권장' || token === '권장 구간' || token === '유지') return palette.ok;
   if (token === '부족' || token === '매우 낮음' || token === '올리기' || token === '키우기') return palette.low;
   if (token === '과잉' || token === '주의' || token === '급선무' || token === '내리기') return palette.high;
+  if (token === '무효' || token === '재검사 권고' || token === '강한 불일치') return palette.high;
+  if (
+    token === '조건부 해석' ||
+    token === '주의 요함' ||
+    token === '조금주의'
+  ) {
+    return palette.stage;
+  }
+  if (token === '정상' || token === '유효한 프로파일' || token === '동일수준') return palette.ok;
+  if (
+    token === '자타긍정' ||
+    token === '타인긍정' ||
+    token === '자기긍정'
+  ) {
+    return palette.ok;
+  }
+  if (
+    token === '자타부정' ||
+    token === '타인부정' ||
+    token === '자기부정'
+  ) {
+    return palette.high;
+  }
+  if (token === '자타평평형') return palette.a;
+  if (token === 'U+' || token === 'I+') return palette.ok;
+  if (token === 'U−' || token === 'I−') return palette.high;
   return undefined;
 }
 
@@ -758,7 +784,7 @@ export function TraitOverviewKeyText({ text }: { text: string }) {
 
 /** 상담 필수 주제 — 타이틀·근거 줄·본문 각각 최소 토큰만 은은하게 강조 */
 const TOPIC_TITLE_TOKEN =
-  /(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|권장 구간을 유지하며 원하는 특성만 맞추기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형|부정성\((?:CP|NP|A|FC|AC)\) 주의|규칙·책임\(CP\)|돌봄·격려\(NP\)|생각·판단\(A\)|표현·즐거움\(FC\)|배려·맞춤\(AC\)|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|어른 자아\(A\))/g;
+  /(다섯 자아를 한 단계씩 키우기|부족한 에너지를 먼저 키우기|권장 구간을 유지하며 원하는 특성만 맞추기|한 단계 내리기|한 단계 올리기|먼저 키우기|조율하기|균형|부정성\((?:CP|NP|A|FC|AC)\) 주의|규칙·책임\(CP\)|돌봄·격려\(NP\)|생각·판단\(A\)|표현·즐거움\(FC\)|배려·맞춤\(AC\)|규칙·책임|돌봄·격려|생각·판단|표현·즐거움|배려·맞춤|성인 자아\(A\))/g;
 
 const TOPIC_LABEL_TOKEN =
   /(CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|[0-9]+%|부정|매우 낮음|부족|과잉|권장|경미 주의|강한 주의|고강도 주의|즉시 개입|주의)/g;
@@ -774,7 +800,7 @@ const TOPIC_ACTION_PHRASE =
 
 function plus243TopicTitleTone(token: string): string | undefined {
   if (TOPIC_ACTION_PHRASE.test(token)) return TOPIC_ACTION_COLOR;
-  if (token.startsWith('어른 자아')) return TOPIC_TRAIT_MUTED.a;
+  if (token.startsWith('성인 자아')) return TOPIC_TRAIT_MUTED.a;
   return plus243KeyTone(token, TOPIC_TRAIT_MUTED);
 }
 

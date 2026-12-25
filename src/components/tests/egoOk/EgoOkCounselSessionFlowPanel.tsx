@@ -8,16 +8,14 @@ import {
   useEgoOkReportTabNav,
   type EgoOkCounselFlowScrollTarget,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
-import type {
-  CounselSessionFlowStep,
-  CounselSessionFlowUrgency,
-} from '@/lib/egoOkCounselSessionFlow';
+import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
 import {
   EgoOkCounselFlowStepDetailEmbed,
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
+import { CounselFlowStepTopic } from '@/components/tests/egoOk/CounselFlowStepTopic';
 
 function DetailToggleChevron({ open }: { open: boolean }) {
   return (
@@ -33,75 +31,6 @@ function DetailToggleChevron({ open }: { open: boolean }) {
         clipRule="evenodd"
       />
     </svg>
-  );
-}
-
-function parseCounselFlowTopic(topic: string): { primary: string; secondary: string | null } {
-  const trimmed = topic.trim();
-  const parenEnd = trimmed.match(/^(.+?)\s*(\([^)]+\))\s*$/);
-  if (parenEnd) {
-    return { primary: parenEnd[1]!.trim(), secondary: parenEnd[2]!.trim() };
-  }
-  if (trimmed.includes(' · ')) {
-    const idx = trimmed.indexOf(' · ');
-    return {
-      primary: trimmed.slice(0, idx).trim(),
-      secondary: trimmed.slice(idx + 3).trim(),
-    };
-  }
-  return { primary: trimmed, secondary: null };
-}
-
-function counselFlowTopicShellClass(topic: string, urgency: CounselSessionFlowUrgency): string {
-  if (/\b무효\b/.test(topic)) {
-    return 'border-red-400/40 bg-red-950/40 ring-red-400/25';
-  }
-  if (/\b주의\b/.test(topic)) {
-    return 'border-amber-400/35 bg-amber-950/30 ring-amber-400/20';
-  }
-  if (topic.startsWith('정상')) {
-    return 'border-emerald-400/30 bg-emerald-950/25 ring-emerald-400/15';
-  }
-  switch (urgency) {
-    case 'high':
-      return 'border-rose-400/30 bg-rose-950/20 ring-rose-400/15';
-    case 'medium':
-      return 'border-amber-400/20 bg-white/[0.05] ring-amber-400/10';
-    default:
-      return 'border-white/12 bg-white/[0.04] ring-white/[0.08]';
-  }
-}
-
-function counselFlowTopicPrimaryClass(topic: string): string {
-  if (/\b무효\b/.test(topic)) return 'text-red-100';
-  if (/\b주의\b/.test(topic)) return 'text-amber-100';
-  if (topic.startsWith('정상')) return 'text-emerald-100';
-  return 'text-slate-50';
-}
-
-function FlowStepTopicResult({
-  topic,
-  urgency,
-}: {
-  topic: string;
-  urgency: CounselSessionFlowUrgency;
-}) {
-  const { primary, secondary } = parseCounselFlowTopic(topic);
-  return (
-    <div
-      className={`mt-2 rounded-lg border px-3 py-2 ring-1 ${counselFlowTopicShellClass(topic, urgency)}`}
-    >
-      <p
-        className={`text-base font-bold leading-snug tracking-tight sm:text-lg ${counselFlowTopicPrimaryClass(topic)}`}
-      >
-        {primary}
-      </p>
-      {secondary ? (
-        <p className="mt-1 text-sm font-medium leading-snug text-slate-200 sm:text-[15px]">
-          {secondary}
-        </p>
-      ) : null}
-    </div>
   );
 }
 
@@ -191,7 +120,7 @@ function FlowStepCard({
         <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
         <div className="min-w-0 flex-1">
           <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
-          <FlowStepTopicResult topic={step.topic} urgency={step.urgency} />
+          <CounselFlowStepTopic text={step.topic} />
         </div>
       </header>
 
