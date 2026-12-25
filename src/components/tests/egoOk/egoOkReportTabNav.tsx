@@ -36,6 +36,53 @@ export function egoOkScaleSummaryPosterElementId(scaleId: EgoScaleId): string {
   return `ego-ok-scale-${scaleId}`;
 }
 
+/** 「CP (비판적 부모) 요약」 제목 줄 — 상담 순서 복귀 스크롤 앵커 */
+export function egoOkScaleSummaryTitleElementId(scaleId: EgoScaleId): string {
+  return `ego-ok-scale-summary-title-${scaleId}`;
+}
+
+const COUNSEL_FLOW_SUMMARY_SCROLL_MAX_ATTEMPTS = 16;
+
+/** 13번 복귀 — 요약 타이틀이 패널 최상단에 오도록 (임베드 펼침 후 재시도) */
+export function scrollCounselFlowScaleSummaryTitleToPanelTop(
+  scaleId: EgoScaleId,
+  stepOrder: number,
+) {
+  let attempts = 0;
+
+  const align = (element: HTMLElement) => {
+    const scroller = element.closest('[data-ego-ok-report-panel-scroll]') as HTMLElement | null;
+    if (!scroller) {
+      element.scrollIntoView({ behavior: 'auto', block: 'start' });
+      return;
+    }
+    const nextTop =
+      scroller.scrollTop +
+      (element.getBoundingClientRect().top - scroller.getBoundingClientRect().top) -
+      scroller.clientTop;
+    scroller.scrollTo({ top: Math.max(0, nextTop), behavior: 'auto' });
+  };
+
+  const tryScroll = () => {
+    const target =
+      document.getElementById(egoOkScaleSummaryTitleElementId(scaleId)) ??
+      document.getElementById(egoOkScaleSummaryPosterElementId(scaleId)) ??
+      document.getElementById(egoOkCounselFlowStepElementId(stepOrder));
+
+    if (target) {
+      requestAnimationFrame(() => align(target));
+      return;
+    }
+
+    attempts += 1;
+    if (attempts < COUNSEL_FLOW_SUMMARY_SCROLL_MAX_ATTEMPTS) {
+      requestAnimationFrame(tryScroll);
+    }
+  };
+
+  requestAnimationFrame(tryScroll);
+}
+
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */
 export function alignElementToScrollContainerTop(scroller: HTMLElement, element: HTMLElement) {
   const nextTop =

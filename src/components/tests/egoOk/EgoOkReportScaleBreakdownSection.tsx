@@ -38,6 +38,7 @@ import {
 import {
   egoOkReportSectionNumber,
   egoOkScaleSummaryPosterElementId,
+  egoOkScaleSummaryTitleElementId,
   EGO_OK_SCALE_ANALYSIS_TAB,
   formatEgoOkSectionTitle,
   useEgoOkReportTabNav,
@@ -936,7 +937,10 @@ export function EgoOkScalePoster({
       >
       <div className={compact ? 'grid gap-2' : 'grid gap-5'}>
         <section className={compact ? 'space-y-1.5' : 'space-y-3'}>
-          <p className={`${compact ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}>
+          <p
+            id={egoOkScaleSummaryTitleElementId(scaleId)}
+            className={`${compact ? 'mb-1' : 'mb-2'} font-semibold text-slate-100 ${titleText}`}
+          >
             {scaleId} ({EGO_ENERGY_DISPLAY_NAMES[scaleId]}) 요약
           </p>
           <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">

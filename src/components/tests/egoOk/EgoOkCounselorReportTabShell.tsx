@@ -87,10 +87,6 @@ export default function EgoOkCounselorReportTabShell({
     setPreviewId(null);
   }, []);
 
-  useLayoutEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeId]);
-
   const onTabEnter = useCallback((id: string) => {
     setPreviewId(id);
   }, []);
@@ -119,6 +115,11 @@ export default function EgoOkCounselorReportTabShell({
   const counselFlowOpenStepRef = useRef<number | null>(null);
   const [counselFlowScrollToStep, setCounselFlowScrollToStep] =
     useState<EgoOkCounselFlowScrollTarget | null>(null);
+
+  useLayoutEffect(() => {
+    if (counselFlowScrollToStep != null) return;
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeId, counselFlowScrollToStep]);
 
   const setCounselFlowOpenStep = useCallback((order: number | null) => {
     counselFlowOpenStepRef.current = order;
