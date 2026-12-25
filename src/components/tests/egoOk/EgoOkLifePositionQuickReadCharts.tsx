@@ -15,7 +15,9 @@ import {
   LIFE_POSITION_BAND_CAPTION_CLASS,
   LIFE_POSITION_CHART_OTHER_FILL,
   LIFE_POSITION_CHART_SELF_FILL,
-  LIFE_POSITION_TIER_CAPTION_CLASS,
+  LIFE_POSITION_GAP_TIER_CAPTION_TEXT,
+  LIFE_POSITION_GAP_TIER_RANGE_TEXT,
+  LIFE_POSITION_GAP_TIER_TRACK_BG,
 } from '@/lib/egoOkLifePositionChartColors';
 import {
   LifePositionPoleCompoundLabel,
@@ -160,18 +162,22 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
       <p className="text-sm font-bold text-slate-700">긍정·부정 차이 (%)</p>
       <LifePositionIntensityBarRow
         className="mt-1.5"
-        segments={LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
+        segments={LIFE_POSITION_GAP_PCT_RULES.map((rule, tierIndex) => (
           <div key={rule.band} className="flex flex-col gap-0.5">
             <div
               className={`flex items-center justify-center overflow-hidden px-0.5 ${intensityBarTrackClass(INTENSITY_BAR_SEGMENT_HEIGHT)}`}
-              style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
+              style={{ backgroundColor: LIFE_POSITION_GAP_TIER_TRACK_BG[tierIndex] }}
             >
-              <span className="text-center text-[8px] font-semibold leading-tight text-slate-600 sm:text-[10px]">
+              <span
+                className="text-center text-[8px] font-semibold leading-tight sm:text-[10px]"
+                style={{ color: LIFE_POSITION_GAP_TIER_RANGE_TEXT[tierIndex] }}
+              >
                 {rule.rangeLabel}
               </span>
             </div>
             <p
-              className={`text-center text-[10px] font-bold leading-tight [word-break:keep-all] sm:text-[11px] ${LIFE_POSITION_TIER_CAPTION_CLASS}`}
+              className="text-center text-[10px] font-bold leading-tight [word-break:keep-all] sm:text-[11px]"
+              style={{ color: LIFE_POSITION_GAP_TIER_CAPTION_TEXT[tierIndex] }}
             >
               {rule.shortCaption}
             </p>
