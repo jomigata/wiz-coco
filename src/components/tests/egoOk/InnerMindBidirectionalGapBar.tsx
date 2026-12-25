@@ -69,7 +69,7 @@ export function InnerMindBidirectionalGapBar({
   gapPct: number;
 }) {
   return (
-    <div className="flex w-full min-w-0 items-stretch gap-0.5">
+    <div className="flex w-full min-w-0 items-stretch">
       <GapBarHalf side="left" okMinusEgo={okMinusEgo} gapPct={gapPct} />
       <GapBarHalf side="right" okMinusEgo={okMinusEgo} gapPct={gapPct} />
     </div>

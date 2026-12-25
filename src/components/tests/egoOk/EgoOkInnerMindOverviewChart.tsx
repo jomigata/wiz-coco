@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import { InnerMindBidirectionalGapBar } from '@/components/tests/egoOk/InnerMindBidirectionalGapBar';
 import {
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
@@ -11,8 +12,12 @@ import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLa
 const TITLE_DIAMOND_CLASS =
   'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-violet-500/15 text-xs font-black leading-none text-violet-700';
 
-const INNER_MIND_BAR_ROW =
-  'grid grid-cols-[2.25rem_1fr_3.35rem] items-center gap-x-2 gap-y-2.5';
+const BAR_GRID_CLASS =
+  'relative grid grid-cols-[2.25rem_1fr_3.35rem] items-center gap-x-2 gap-y-2.5';
+
+/** 0% 기준선 — 막대 열 중앙, 상·하로 그래프 밖으로 약간 돌출 */
+const ZERO_LINE_CLASS =
+  'pointer-events-none absolute left-1/2 top-[-3px] bottom-[-3px] z-10 w-px -translate-x-1/2 bg-emerald-600';
 
 /** 겉·속 차이 — 중앙 0%, 인생태도와 동일 4단 강도 막대(− 좌 · + 우) */
 export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindAnalysisRow[] }) {
@@ -36,22 +41,24 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         </span>
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
-      <div className="relative pt-3">
-        <div className={`pointer-events-none absolute inset-0 z-10 ${INNER_MIND_BAR_ROW}`} aria-hidden>
-          <span />
-          <div className="relative min-h-full">
-            <div className="absolute bottom-[-7px] left-1/2 top-[-7px] w-[2px] -translate-x-1/2 bg-emerald-600" />
+      <div className="pt-3">
+        <div className="relative pt-4">
+          <div
+            className="pointer-events-none absolute bottom-0 left-[calc(2.25rem+0.5rem)] right-[calc(3.35rem+0.5rem)] top-4 z-10"
+            aria-hidden
+          >
+            <div className="relative h-full">
+              <div className={ZERO_LINE_CLASS} />
+              <span className="absolute left-1/2 top-[-15px] -translate-x-1/2 text-[10px] font-semibold leading-none text-emerald-800">
+                0%
+              </span>
+            </div>
           </div>
-          <span />
-        </div>
-        <div className={INNER_MIND_BAR_ROW}>
-          <span aria-hidden />
-          <p className="mb-2 text-center text-[10px] font-semibold leading-none text-emerald-800">0%</p>
-          <span aria-hidden />
+          <div className={BAR_GRID_CLASS}>
           {rows.map((row) => {
             const valueTone = innerMindGapValueTextClass(row.okMinusEgo, 'onLight');
             return (
-              <div key={row.egoId} className="contents">
+              <Fragment key={row.egoId}>
                 <span className="font-mono text-xs font-bold text-slate-700">{row.egoShort}</span>
                 <InnerMindBidirectionalGapBar
                   okMinusEgo={row.okMinusEgo}
@@ -66,9 +73,10 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
                   signGlyphClassName={`text-sm font-black leading-none sm:text-base ${valueTone}`}
                   valueClassName={`font-mono text-xs font-bold tabular-nums tracking-tight sm:text-[13px] ${valueTone}`}
                 />
-              </div>
+              </Fragment>
             );
           })}
+          </div>
         </div>
       </div>
     </div>
