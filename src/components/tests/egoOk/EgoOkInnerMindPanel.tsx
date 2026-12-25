@@ -161,31 +161,33 @@ function InnerMindGapCriteriaCell({
 
   return innerMindCriteriaCellShell(
     compact,
-    <div className="flex w-full flex-col items-center justify-center text-center leading-snug [word-break:keep-all]">
-      <p className="flex flex-wrap items-baseline justify-center gap-x-1">
-        {suffixMatch ? (
-          <>
-            <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${pctTone}`}>
-              {suffixMatch[1]}
-            </span>
-            <span
-              className={`font-normal text-slate-300 ${compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm'}`}
-            >
-              {suffixMatch[2]}
-            </span>
-          </>
-        ) : (
-          <span className={`font-mono font-normal tabular-nums tracking-tight ${pctSize} ${pctTone}`}>
-            {range}
+    <p className="flex w-full flex-wrap items-baseline justify-center gap-x-1 text-center leading-snug [word-break:keep-all]">
+      {suffixMatch ? (
+        <>
+          <span
+            className={`shrink-0 whitespace-nowrap font-mono font-normal tabular-nums tracking-tight ${pctSize} ${pctTone}`}
+          >
+            {suffixMatch[1]}
           </span>
-        )}
-      </p>
-      <p className={`mt-0.5 font-semibold ${parenSize} ${bandTone}`}>
+          <span
+            className={`shrink-0 whitespace-nowrap font-normal text-slate-300 ${compact ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm'}`}
+          >
+            {suffixMatch[2]}
+          </span>
+        </>
+      ) : (
+        <span
+          className={`shrink-0 whitespace-nowrap font-mono font-normal tabular-nums tracking-tight ${pctSize} ${pctTone}`}
+        >
+          {range}
+        </span>
+      )}
+      <span className={`shrink-0 whitespace-nowrap font-semibold ${parenSize} ${bandTone}`}>
         <span className="font-normal text-slate-500">(</span>
         {rule.label}
         <span className="font-normal text-slate-500">)</span>
-      </p>
-    </div>,
+      </span>
+    </p>,
   );
 }
 
