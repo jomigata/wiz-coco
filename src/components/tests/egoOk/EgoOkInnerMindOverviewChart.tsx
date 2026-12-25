@@ -4,13 +4,15 @@ import { InnerMindBidirectionalGapBar } from '@/components/tests/egoOk/InnerMind
 import {
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
-  OVERVIEW_BAR_CHART_VALUE_COL_CLASS,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import { innerMindGapValueTextClass, type InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 
 const TITLE_DIAMOND_CLASS =
   'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-violet-500/15 text-xs font-black leading-none text-violet-700';
+
+const INNER_MIND_BAR_ROW =
+  'grid grid-cols-[2.25rem_1fr_3.35rem] items-center gap-x-2 gap-y-2.5';
 
 /** 겉·속 차이 — 중앙 0%, 인생태도와 동일 4단 강도 막대(− 좌 · + 우) */
 export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindAnalysisRow[] }) {
@@ -34,13 +36,18 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         </span>
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
-      <div className="pt-3">
-        <div className={`${OVERVIEW_BAR_CHART_VALUE_COL_CLASS} mb-2`}>
-          <span aria-hidden />
-          <p className="text-center text-[10px] font-semibold leading-none text-slate-700">0%</p>
-          <span aria-hidden />
+      <div className="relative pt-3">
+        <div className={`pointer-events-none absolute inset-0 z-10 ${INNER_MIND_BAR_ROW}`} aria-hidden>
+          <span />
+          <div className="relative min-h-full">
+            <div className="absolute bottom-[-7px] left-1/2 top-[-7px] w-[2px] -translate-x-1/2 bg-emerald-600" />
+          </div>
+          <span />
         </div>
-        <div className={OVERVIEW_BAR_CHART_VALUE_COL_CLASS}>
+        <div className={INNER_MIND_BAR_ROW}>
+          <span aria-hidden />
+          <p className="mb-2 text-center text-[10px] font-semibold leading-none text-emerald-800">0%</p>
+          <span aria-hidden />
           {rows.map((row) => {
             const valueTone = innerMindGapValueTextClass(row.okMinusEgo, 'onLight');
             return (
