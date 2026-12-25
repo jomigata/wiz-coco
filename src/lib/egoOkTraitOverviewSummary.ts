@@ -388,7 +388,7 @@ function extractTraitDescriptorPhrase(scaleId: EgoScaleId, trait: string): strin
  * 1차 3블록 → 최종 2블록(장점·단점, 각 2문장) 파이프라인
  *
  * Phase1-1: 이고그램 곡선 + 비판적·양육적 부모 특성 키워드 (자아명 없이 연결)
- * Phase1-2: 성인 자아만 — 「그리고 …」
+ * Phase1-2: 어른 자아만 — 「그리고 …」
  * Phase1-3: 자유·순응 아이 — 「마지막으로 …」「그리고 …(주의)」
  *
  * Final 장점: 부모·성인 긍정 키워드 1문장 + 자유·순응 긍정 1문장
@@ -639,11 +639,11 @@ function adultManifestPhrase(pack: ScaleTraitPack): string {
 
 function buildPhase1Adult(pack: ScaleTraitPack): string {
   if (pack.band === 'deficit') {
-    return '그리고 성인 자아의 판단·계획 특성은 이번에는 약하게 잡혀 덜 드러날 수 있습니다.';
+    return '그리고 어른 자아의 판단·계획 특성은 이번에는 약하게 잡혀 덜 드러날 수 있습니다.';
   }
   const phrase = adultManifestPhrase(pack);
   if (!phrase) {
-    return '그리고 성인 자아에서는 상황에 맞게 판단하는 면이 무난하게 나타날 수 있습니다.';
+    return '그리고 어른 자아에서는 상황에 맞게 판단하는 면이 무난하게 나타날 수 있습니다.';
   }
   return `그리고 ${phrase} 면이 비교적 또렷하게 드러납니다.`;
 }

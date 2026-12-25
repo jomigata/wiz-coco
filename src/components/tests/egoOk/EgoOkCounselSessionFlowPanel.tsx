@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
@@ -9,18 +9,21 @@ import {
   EgoOkCounselFlowStepDetailEmbed,
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
+import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  CounselFlowPromptBlock,
+  CounselFlowTopicLine,
+} from '@/components/tests/egoOk/CounselFlowStepRichText';
+import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
-const URGENCY_BADGE: Record<CounselSessionFlowStep['urgency'], string> = {
-  high: 'border-rose-400/40 bg-rose-500/15 text-rose-100',
-  medium: 'border-amber-400/35 bg-amber-500/12 text-amber-100',
-  routine: 'border-white/15 bg-white/[0.04] text-slate-300',
-};
-
-const URGENCY_LABEL: Record<CounselSessionFlowStep['urgency'], string> = {
-  high: '우선',
-  medium: '다음',
-  routine: '진행',
-};
+function stepClipboardText(step: CounselSessionFlowStep): string {
+  const lines = [
+    `${step.order}. ${step.title}`,
+    step.topic,
+    ...step.prompts,
+  ];
+  return lines.join('\n');
+}
 
 function FlowStepCard({
   step,
@@ -36,6 +39,24 @@ function FlowStepCard({
   onToggleDetail: () => void;
 }) {
   const detailLabel = counselFlowDetailViewLabel(step.relatedTabId, step.relatedScaleId);
+  const canDetail = Boolean(detailLabel && step.relatedTabId);
+  const topicVariant =
+    step.topicKind === 'life'
+      ? 'life'
+      : step.topicKind === 'scale'
+        ? 'scale'
+        : step.topicKind === 'validity'
+          ? 'validity'
+          : 'default';
+
+  const copyStep = useCallback(async () => {
+    const text = stepClipboardText(step);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* ignore */
+    }
+  }, [step]);
 
   return (
     <article className="rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5">
@@ -43,55 +64,60 @@ function FlowStepCard({
         <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
         <div className="min-w-0 flex-1">
           <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">{step.topic}</p>
         </div>
-        <span
-          className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${URGENCY_BADGE[step.urgency]}`}
+        <button
+          type="button"
+          onClick={() => void copyStep()}
+          className="shrink-0 rounded-md border border-white/15 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-slate-200 transition hover:border-violet-400/35 hover:bg-violet-500/10 hover:text-violet-100"
         >
-          {URGENCY_LABEL[step.urgency]}
-        </span>
+          복사
+        </button>
       </header>
 
-      <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-300">
-        {step.prompts.map((p) => (
-          <li key={p.slice(0, 48)}>{p}</li>
-        ))}
-      </ul>
+      <div className="mt-2">
+        <CounselFlowTopicLine text={step.topic} variant={topicVariant} />
+      </div>
 
-      {detailLabel && step.relatedTabId ? (
-        <>
-          <button
-            type="button"
-            className="mt-3 inline-flex items-center gap-1 text-left text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline"
-            aria-expanded={detailOpen}
-            onClick={onToggleDetail}
-          >
-            {detailOpen ? '상세 접기' : detailLabel}
-            <svg
-              className={`h-3.5 w-3.5 shrink-0 transition-transform ${detailOpen ? 'rotate-180' : ''}`}
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              aria-hidden
-            >
-              <path
-                fillRule="evenodd"
-                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.94a.75.75 0 111.08 1.04l-4.24 4.5a.75.75 0 01-1.08 0l-4.24-4.5a.75.75 0 01.02-1.06z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </button>
-          {detailOpen ? (
-            <div className="mt-3">
-              <EgoOkCounselFlowStepDetailEmbed
-                report={report}
-                tabId={step.relatedTabId}
-                scaleId={step.relatedScaleId}
-                {...embed}
-              />
-            </div>
-          ) : null}
-        </>
+      <CounselFlowPromptBlock
+        prompts={step.prompts}
+        lifeTone={step.topicKind === 'life' || step.relatedTabId === 'ok-life'}
+        onActivate={canDetail ? onToggleDetail : undefined}
+      />
+
+      {canDetail && detailOpen ? (
+        <div className="mt-3">
+          <p className="mb-2 text-[11px] font-medium text-violet-300/90">{detailLabel}</p>
+          <EgoOkCounselFlowStepDetailEmbed
+            report={report}
+            tabId={step.relatedTabId!}
+            scaleId={step.relatedScaleId}
+            embedScope={step.embedScope}
+            {...embed}
+          />
+        </div>
       ) : null}
+    </article>
+  );
+}
+
+function SupplementBlock({
+  title,
+  resultBrief,
+  positiveMessage,
+}: {
+  title: string;
+  resultBrief: string;
+  positiveMessage: string;
+}) {
+  return (
+    <article className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4 sm:p-5">
+      <h4 className="text-sm font-bold text-slate-100 sm:text-base">{title}</h4>
+      <p className="mt-2 text-sm font-semibold text-sky-200/95 sm:text-base">
+        <Plus243KeyText text={resultBrief} />
+      </p>
+      <p className="mt-2 text-sm leading-relaxed text-slate-400">
+        <Plus243KeyText text={positiveMessage} />
+      </p>
     </article>
   );
 }
@@ -104,7 +130,19 @@ export function EgoOkCounselSessionFlowPanel({
   embed: EgoOkCounselFlowEmbedContext;
 }) {
   const flow = buildEgoOkCounselSessionFlow(report);
+  const tabNav = useEgoOkReportTabNav();
   const [openOrder, setOpenOrder] = useState<number | null>(null);
+
+  useEffect(() => {
+    tabNav?.setCounselFlowOpenStep(openOrder);
+  }, [openOrder, tabNav]);
+
+  useEffect(() => {
+    const restore = tabNav?.consumeCounselFlowRestore();
+    if (restore != null) {
+      setOpenOrder(restore);
+    }
+  }, [tabNav, tabNav?.pendingCounselFlowRestore]);
 
   return (
     <div className="space-y-4">
@@ -124,6 +162,19 @@ export function EgoOkCounselSessionFlowPanel({
           </li>
         ))}
       </ol>
+
+      {flow.supplements.length > 0 ? (
+        <section className="space-y-3 border-t border-white/10 pt-4">
+          <h3 className="text-sm font-semibold text-slate-200 sm:text-base">
+            이번 순서에 넣지 않은 측도 — 내담자에게 전할 긍정 메시지
+          </h3>
+          <div className="space-y-3">
+            {flow.supplements.map((block) => (
+              <SupplementBlock key={block.title} {...block} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

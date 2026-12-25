@@ -3,7 +3,6 @@ import {
   buildSelfHelpTherapyScalePlan,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
-import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindPairs,
@@ -25,8 +24,11 @@ import {
 } from '@/lib/egoOkScaleTraitNarrative';
 import type { EgoOkReportTabId } from '@/components/tests/egoOk/egoOkReportTabNav';
 import { EGO_OK_SCALE_ANALYSIS_TAB } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { formatCurrentStageLeadInForScale, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
 export type CounselSessionFlowUrgency = 'high' | 'medium' | 'routine';
+
+export type CounselSessionFlowEmbedScope = 'pair-guidance' | 'priority-plan' | 'full';
 
 export type CounselSessionFlowStep = {
   order: number;
@@ -36,11 +38,21 @@ export type CounselSessionFlowStep = {
   prompts: string[];
   relatedTabId?: EgoOkReportTabId;
   relatedScaleId?: EgoScaleId;
+  embedScope?: CounselSessionFlowEmbedScope;
+  /** 해석 강조용 */
+  topicKind?: 'validity' | 'life' | 'scale' | 'default';
+};
+
+export type CounselFlowSupplementBlock = {
+  title: string;
+  resultBrief: string;
+  positiveMessage: string;
 };
 
 export type EgoOkCounselSessionFlow = {
   lead: string;
   steps: CounselSessionFlowStep[];
+  supplements: CounselFlowSupplementBlock[];
 };
 
 function briefClause(text: string, max = 96): string {
@@ -121,6 +133,7 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
         '집중·성실도·일관성 중 무효 지표를 짧게 짚고, 재검사·컨디션 점검을 권합니다.',
       ],
       relatedTabId: 'validity',
+      topicKind: 'validity',
     });
   } else if (validity?.overall === 'caution') {
     pushStep(steps, {
@@ -129,9 +142,10 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
       topic: validity.overallTitle,
       prompts: [
         briefClause(validity.overallSummary, 100),
-        '프로파일 해석 전에 응답 태도·속도를 1~2문항만 되짚습니다.',
+        '종합 해석 전에 응답 시 상황(태도·속도·집중 등)을 함께 확인합니다.',
       ],
       relatedTabId: 'validity',
+      topicKind: 'validity',
     });
   }
 
@@ -145,11 +159,15 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
       urgency: kind === '자타부정' || uBand === 'urgent' || iBand === 'urgent' ? 'high' : 'medium',
       title: '인생태도 — 자기·타인 축',
       topic: `${lpBundle.block.judgmentBracket ?? kind} · ${kind}`,
-      prompts: [
-        briefClause(pts[0] ?? lpBundle.block.summary, 100),
-        briefClause(pts[1] ?? '기울어진 축(자기→타인 순)부터 짧게 확인합니다.', 100),
-      ].slice(0, 2),
+      prompts: (pts.length > 0
+        ? pts
+        : [
+            briefClause(lpBundle.block.summary, 100),
+            '기울어진 축(자기→타인 순)부터 짧게 확인합니다.',
+          ]
+      ).map((p) => briefClause(p, 140)),
       relatedTabId: 'ok-life',
+      topicKind: 'life',
     });
   }
 
@@ -173,13 +191,15 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
       linkage,
     ].filter((p): p is string => Boolean(p));
 
+    const tier = rawScoreToPlus243Tier(plan.raw);
     pushStep(steps, {
       urgency: planSeverity(plan) >= 20 ? 'high' : planSeverity(plan) > 0 ? 'medium' : 'routine',
-      title: `${plan.scaleId} — ${plan.tierLabel}`,
-      topic: briefClause(plan.stageLeadIn, 100),
+      title: `${plan.scaleId} 자아`,
+      topic: formatCurrentStageLeadInForScale(plan.scaleId, tier),
       prompts: prompts.slice(0, 3),
       relatedTabId: EGO_OK_SCALE_ANALYSIS_TAB[plan.scaleId],
       relatedScaleId: plan.scaleId,
+      topicKind: 'scale',
     });
   }
 
@@ -187,10 +207,11 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   if (pairLines.length > 0) {
     pushStep(steps, {
       urgency: 'routine',
-      title: '부모·아이·성인 조율',
-      topic: 'CP↔NP · FC↔AC · A(성인) 한 줄씩',
+      title: 'CP↔NP · FC↔AC · A(어른) 조율',
+      topic: 'CP↔NP · FC↔AC · A(어른) 조율 요약',
       prompts: pairLines.slice(0, 3).map((line) => briefClause(line, 110)),
       relatedTabId: 'self-help',
+      embedScope: 'pair-guidance',
     });
   }
 
@@ -201,18 +222,75 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     prompts: [
       priorityPlan.clientTasks[0]
         ? `내담자와 「${briefClause(priorityPlan.clientTasks[0], 72)}」 중 하나만 골라 다음 면담까지 실천합니다.`
-        : '자율치료 탭에서 척도별 과제 1개만 정하고, 성인(A)으로 목표·장애를 한 줄 적게 합니다.',
+        : '자율치료 탭에서 척도별 과제 1개만 정하고, 어른(A)으로 목표·장애를 한 줄 적게 합니다.',
       '한 번에 한 에너지·한 단계만 바꾼다고 합의합니다.',
     ],
     relatedTabId: 'self-help',
     relatedScaleId: priorityPlan.scaleId,
+    embedScope: 'priority-plan',
   });
 
   const numbered = steps.map((s, i) => ({ ...s, order: i + 1 }));
+  const supplements = buildCounselFlowSupplements(report, numbered);
 
   return {
     lead:
       '12번 자율치료·대책과 각 탭 해석을 바탕으로, 이번 면담에서 다룰 순서입니다. 위에서부터 짧게 확인하고, 한 주제씩 넘어갑니다.',
     steps: numbered,
+    supplements,
   };
+}
+
+function buildCounselFlowSupplements(
+  report: EgoOkReport,
+  steps: CounselSessionFlowStep[],
+): CounselFlowSupplementBlock[] {
+  const coveredTabs = new Set(
+    steps.map((s) => s.relatedTabId).filter((id): id is EgoOkReportTabId => id != null),
+  );
+  const coveredScales = new Set(
+    steps.map((s) => s.relatedScaleId).filter((id): id is EgoScaleId => id != null),
+  );
+  const out: CounselFlowSupplementBlock[] = [];
+
+  if (!coveredTabs.has('ktaa')) {
+    out.push({
+      title: '그래프 (KTAA)',
+      resultBrief: '종합 이고·오케이 프로파일을 한 화면에서 봅니다.',
+      positiveMessage:
+        '그림으로 강점이 보이면 내담자가 「나도 이런 면이 있구나」 하고 자신감을 회복하기 쉽습니다.',
+    });
+  }
+
+  if (!coveredTabs.has('plus243')) {
+    out.push({
+      title: '243+ 패턴',
+      resultBrief: report.pattern243.basicPattern,
+      positiveMessage:
+        '패턴 이름보다 지금 잘 버티고 있는 장면부터 짚어 주면, 변화 요청이 부담이 되지 않습니다.',
+    });
+  }
+
+  if (!coveredTabs.has('polarity')) {
+    out.push({
+      title: '부정성 분석',
+      resultBrief: '자아별 긍정·부정 비율과 주의 신호를 참고합니다.',
+      positiveMessage:
+        '부정 에너지도 자기 보호 신호일 수 있음을 나누고, 조절 가능한 한 단계만 함께 정합니다.',
+    });
+  }
+
+  for (const id of EGO_SCALE_PATTERN_ORDER) {
+    if (coveredScales.has(id)) continue;
+    const scale = report.egogram.find((s) => s.id === id);
+    if (!scale) continue;
+    const tier = rawScoreToPlus243Tier(scale.raw);
+    out.push({
+      title: `${id} 자아`,
+      resultBrief: formatCurrentStageLeadInForScale(id, tier),
+      positiveMessage: `${id}에서 이미 도움이 된 행동·말 한 가지를 찾아 인정해 주세요.`,
+    });
+  }
+
+  return out;
 }

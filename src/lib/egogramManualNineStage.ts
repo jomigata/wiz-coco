@@ -653,7 +653,7 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
     aTail = `성인(A) 점수가 높으면 (${aSt}단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
   }
   lines.push(
-    `A(성인) ${aSt}단계: 다른 에너지를 바꾸기 전에 「지금 무엇이 문제인지」「한 가지만 바꾸면 뭐가 좋아질지」를 글로 적게 합니다. ${aTail}`,
+    `A(어른) ${aSt}단계: 다른 에너지를 바꾸기 전에 「지금 무엇이 문제인지」「한 가지만 바꾸면 뭐가 좋아질지」를 글로 적게 합니다. ${aTail}`,
   );
 
   return lines.map((line) => applyPlus243StageWording(line));
@@ -661,10 +661,11 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
 
 /** 내담자 자율치료 — 상담사가 설명·과제로 전달하는 문장 */
 export function formatClientTasksForCounselor(scaleId: EgoScaleId, tasks: string[]): string[] {
-  return tasks.map(
-    (task) =>
-      `내담자에게 자율치료로 설명: 「${task}」— 이번 상담·다음 면담까지 ${scaleId} 관련 실천 1가지만 골라 과제로 정합니다.`,
-  );
+  if (tasks.length === 0) return [];
+  const topics = tasks.map((task, index) => `${index + 1}. 「${task}」`);
+  return [
+    `내담자에게 자율치료로 설명할 주제 — ${topics.join(' ')} — 이번 상담·다음 면담까지 ${scaleId} 관련 실천 1가지만 골라 과제로 정합니다.`,
+  ];
 }
 
 /** @deprecated buildPlus243StageGuidance 사용 */

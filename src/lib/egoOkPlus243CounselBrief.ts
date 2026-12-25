@@ -68,7 +68,7 @@ const PATTERN_TRAIT = EGO_PATTERN_TRAIT_LABEL;
 
 /** A 과잉 — 상담 주제 카드에만 쓰는 전체 문장 (표·musts와 중복하지 않음) */
 const A_EXCESS_TOPIC_COUNSEL =
-  '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼내고, 성인 자아(A)는 한 단계만 낮춥니다.';
+  '결론을 말하기 전에 내 기분 하나, 상대 마음 하나를 말로 꺼내고, 어른 자아(A)는 한 단계만 낮춥니다.';
 
 const PLAIN_NAME: Record<EgoScaleId, string> = {
   CP: '규칙·책임(CP)',
@@ -194,20 +194,20 @@ function pairInfluence(leftId: EgoScaleId, leftStage: number, rightId: EgoScaleI
 }
 
 function adultRow(stage: number): CounselPairRow {
-  let influence = '성인 자아(A)로, 다른 자아를 바꾸기 전에 문제와 목표를 한 줄로 정리하는 자리입니다.';
-  let counsel = '성인 자아(A)는 지금 높이로 조율합니다.';
+  let influence = '어른 자아(A)로, 다른 자아를 바꾸기 전에 문제와 목표를 한 줄로 정리하는 자리입니다.';
+  let counsel = '어른 자아(A)는 지금 높이로 조율합니다.';
   let attention = false;
   if (isUrgentRaiseStage(stage)) {
     influence = '생각·판단(A)이 매우 낮아, 다른 자아를 조율할 힘이 약합니다.';
-    counsel = '성인 자아(A)도 한 단계 키우는 것을 먼저 정합니다.';
+    counsel = '어른 자아(A)도 한 단계 키우는 것을 먼저 정합니다.';
     attention = true;
   } else if (isDeficitStage(stage)) {
-    influence = '성인 자아(A)로 조율은 가능하지만, 아직 권장보다 낮습니다.';
-    counsel = '성인 자아(A)를 한 단계 올려 권장 구간으로 갑니다.';
+    influence = '어른 자아(A)로 조율은 가능하지만, 아직 권장보다 낮습니다.';
+    counsel = '어른 자아(A)를 한 단계 올려 권장 구간으로 갑니다.';
     attention = true;
   } else if (isExcessStage(stage)) {
-    influence = '성인 자아(A)가 머리로 먼저 결론을 내면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
-    counsel = '감정·상대 마음을 먼저 말한 뒤, 성인 자아(A)는 한 단계만 낮춥니다.';
+    influence = '어른 자아(A)가 머리로 먼저 결론을 내면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
+    counsel = '감정·상대 마음을 먼저 말한 뒤, 어른 자아(A)는 한 단계만 낮춥니다.';
     attention = true;
   }
   return {
@@ -236,7 +236,7 @@ function adultPairTopicActive(pairs: CounselPairRow[]): boolean {
 function topicFromPair(pair: CounselPairRow): CounselTopic {
   const title =
     pair.id === 'A'
-      ? '성인 자아(A)로 조율하기'
+      ? '어른 자아(A)로 조율하기'
       : pair.id === 'CP-NP'
         ? '규칙·책임(CP)과 돌봄·격려(NP)의 균형'
         : '표현·즐거움(FC)과 배려·맞춤(AC)의 균형';

@@ -11,9 +11,11 @@ import {
 } from '@/components/tests/egoOk/egoOkReportChrome';
 import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
+  EGO_OK_SCALE_ANALYSIS_TAB,
   EgoOkReportTabNavContext,
   formatEgoOkSectionTitle,
   type EgoOkAnalysisDetailTab,
+  type EgoOkAnalysisReturnTarget,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -45,6 +47,8 @@ export default function EgoOkCounselorReportTabShell({
 }: Props) {
   const firstId = tabs[0]?.id ?? '';
   const [activeId, setActiveId] = useState(defaultTabId ?? firstId);
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
   const [previewId, setPreviewId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const tabScrollRef = useRef<HTMLDivElement>(null);
@@ -103,9 +107,23 @@ export default function EgoOkCounselorReportTabShell({
     tab: EgoOkAnalysisDetailTab;
     egoId: EgoScaleId;
   } | null>(null);
+  const [analysisReturnTarget, setAnalysisReturnTarget] = useState<EgoOkAnalysisReturnTarget | null>(
+    null,
+  );
+  const [counselFlowOpenStep, setCounselFlowOpenStep] = useState<number | null>(null);
+  const counselFlowOpenStepRef = useRef(counselFlowOpenStep);
+  counselFlowOpenStepRef.current = counselFlowOpenStep;
+  const [pendingCounselFlowRestore, setPendingCounselFlowRestore] = useState<number | null>(null);
 
   const openAnalysisDetail = useCallback(
     (tab: EgoOkAnalysisDetailTab, egoId: EgoScaleId) => {
+      const fromTab = activeIdRef.current;
+      const step = counselFlowOpenStepRef.current;
+      setAnalysisReturnTarget(
+        fromTab === 'counsel-flow' && step != null
+          ? { kind: 'counsel-flow', stepOrder: step }
+          : { kind: 'report-tab', tabId: fromTab },
+      );
       setAnalysisDetailFocus({ tab, egoId });
       selectTab(tab);
     },
@@ -116,6 +134,33 @@ export default function EgoOkCounselorReportTabShell({
     setAnalysisDetailFocus((prev) => (prev?.tab === tab ? null : prev));
   }, []);
 
+  const returnFromAnalysisDetail = useCallback(() => {
+    const target = analysisReturnTarget;
+    const focus = analysisDetailFocus;
+    if (focus) {
+      clearAnalysisDetailFocus(focus.tab);
+    }
+    if (!target) {
+      if (focus) {
+        selectTab(EGO_OK_SCALE_ANALYSIS_TAB[focus.egoId]);
+      }
+      return;
+    }
+    if (target.kind === 'counsel-flow') {
+      setPendingCounselFlowRestore(target.stepOrder);
+      selectTab('counsel-flow');
+    } else {
+      selectTab(target.tabId);
+    }
+    setAnalysisReturnTarget(null);
+  }, [analysisReturnTarget, analysisDetailFocus, clearAnalysisDetailFocus, selectTab]);
+
+  const consumeCounselFlowRestore = useCallback(() => {
+    const order = pendingCounselFlowRestore;
+    setPendingCounselFlowRestore(null);
+    return order;
+  }, [pendingCounselFlowRestore]);
+
   const tabNav = useMemo(
     () => ({
       selectTab,
@@ -123,6 +168,12 @@ export default function EgoOkCounselorReportTabShell({
       analysisDetailFocus,
       openAnalysisDetail,
       clearAnalysisDetailFocus,
+      counselFlowOpenStep,
+      setCounselFlowOpenStep,
+      analysisReturnTarget,
+      returnFromAnalysisDetail,
+      pendingCounselFlowRestore,
+      consumeCounselFlowRestore,
     }),
     [
       selectTab,
@@ -130,6 +181,11 @@ export default function EgoOkCounselorReportTabShell({
       analysisDetailFocus,
       openAnalysisDetail,
       clearAnalysisDetailFocus,
+      counselFlowOpenStep,
+      analysisReturnTarget,
+      returnFromAnalysisDetail,
+      pendingCounselFlowRestore,
+      consumeCounselFlowRestore,
     ],
   );
 

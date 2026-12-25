@@ -80,7 +80,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
   },
   {
     major: '이고-오케이 90문항',
-    middle: '이고그램 · A (성인)',
+    middle: '이고그램 · A (어른)',
     minor: 'A 긍정 (5문항)',
     formTag: 'A · 긍',
     scaleType: 'a_positive',
@@ -91,7 +91,7 @@ export const EGO_OK_PERSONALITY_SCALE_TAXONOMY: EgoOkScaleTaxonomyNode[] = [
   },
   {
     major: '이고-오케이 90문항',
-    middle: '이고그램 · A (성인)',
+    middle: '이고그램 · A (어른)',
     minor: 'A 부정 (5문항)',
     formTag: 'A · 부',
     scaleType: 'a_negative',

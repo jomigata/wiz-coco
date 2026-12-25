@@ -136,7 +136,7 @@ const COMPOSITE_COLUMN_META: Record<
 const EGO_LABELS: Record<EgoScaleId, string> = {
   CP: '비판적 부모 (CP)',
   NP: '양육적 부모 (NP)',
-  A: '성인 (A)',
+  A: '어른 (A)',
   FC: '자유로운 아이 (FC)',
   AC: '순응하는 아이 (AC)',
 };

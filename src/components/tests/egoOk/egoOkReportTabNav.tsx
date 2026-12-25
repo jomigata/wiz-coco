@@ -5,6 +5,11 @@ import type { EgoScaleId } from '@/lib/egoOkScoring';
 
 export type EgoOkAnalysisDetailTab = 'polarity' | 'inner';
 
+/** 부정성·속마음 상세에서 「이전으로 돌아가기」 복귀 대상 */
+export type EgoOkAnalysisReturnTarget =
+  | { kind: 'report-tab'; tabId: string }
+  | { kind: 'counsel-flow'; stepOrder: number };
+
 export type EgoOkReportTabNav = {
   selectTab: (id: string) => void;
   /** 탭 패널 스크롤 영역 — 고정 패널 안에서만 이동 (document scroll 금지) */
@@ -13,6 +18,15 @@ export type EgoOkReportTabNav = {
   analysisDetailFocus: { tab: EgoOkAnalysisDetailTab; egoId: EgoScaleId } | null;
   openAnalysisDetail: (tab: EgoOkAnalysisDetailTab, egoId: EgoScaleId) => void;
   clearAnalysisDetailFocus: (tab: EgoOkAnalysisDetailTab) => void;
+  /** 13번 상담순서 — 펼친 단계 (부정성·속마음 복귀용) */
+  counselFlowOpenStep: number | null;
+  setCounselFlowOpenStep: (order: number | null) => void;
+  /** openAnalysisDetail 직전 화면 */
+  analysisReturnTarget: EgoOkAnalysisReturnTarget | null;
+  returnFromAnalysisDetail: () => void;
+  /** 상담순서 탭 복귀 후 단계 복원 */
+  pendingCounselFlowRestore: number | null;
+  consumeCounselFlowRestore: () => number | null;
 };
 
 /** 패널 보이는 영역 최상단과 element 최상단을 맞춤 */

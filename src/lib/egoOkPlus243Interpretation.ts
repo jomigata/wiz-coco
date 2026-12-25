@@ -26,7 +26,7 @@ const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
 const SECTION_LABELS: Record<string, string> = {
   '1': 'CP (비판적 부모)',
   '2': 'NP (양육적 부모)',
-  '3': '성인 자아 (A)',
+  '3': '어른 자아 (A)',
   '4': 'FC (자유로운 아이)',
   '5': 'AC (순응하는 아이)',
   '6': LABEL_PLUS243_PATTERN_EVAL,
@@ -138,15 +138,15 @@ function simpleBalanceHint(
 
   if (isUrgentRaiseStage(aStage) || profileUrgent || profileAllDeficit) {
     line +=
-      `성인 자아(A ${aStage}단계)로 「어느 자아를 먼저 한 단계 키울지」를 말로 정리합니다. ` +
+      `어른 자아(A ${aStage}단계)로 「어느 자아를 먼저 한 단계 키울지」를 말로 정리합니다. ` +
       `지금은 서로 도움을 주고받을 힘이 약하므로, 낮은 쪽부터 한 단계씩 키우는 실천을 우선합니다.`;
   } else if (aStage <= 5) {
     line +=
-      `성인 자아(A ${aStage}단계)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리합니다. ` +
+      `어른 자아(A ${aStage}단계)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리합니다. ` +
       `부족 쪽은 키우고, 권장 구간에 있는 쪽은 지금 높이를 유지한 뒤, 다음 조율 대상을 찾습니다.`;
   } else {
     line +=
-      `성인 자아(A ${aStage}단계)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리하고, ` +
+      `어른 자아(A ${aStage}단계)로 「어떤 자아를 먼저 한 단계만 바꿀지」를 말로 정리하고, ` +
       `나머지 자아는 유지한 뒤, 변화가 생긴 다음 조율 대상을 찾습니다.`;
   }
   return line;

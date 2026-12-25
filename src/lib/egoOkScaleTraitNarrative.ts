@@ -254,7 +254,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
   A: [
     {
       title: '특성',
-      lines: ['성인 자아(A)는 이성·합리·판단·계획·사실 수집을 뜻합니다.'],
+      lines: ['어른 자아(A)는 이성·합리·판단·계획·사실 수집을 뜻합니다.'],
     },
     {
       title: '상담 포인트',

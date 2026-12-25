@@ -408,7 +408,7 @@ export default function EgoOkReportExecutiveSummary({
 
         <SummaryShell title="자율치료 · 대책" targetTabId="self-help">
           <p className="text-xs leading-relaxed text-slate-600">
-            CP↔NP · FC↔AC 관계와 성인(A) 조율을 중심으로 상담합니다. 아래는 핵심 한 줄 요약입니다.
+            CP↔NP · FC↔AC 관계와 어른(A) 조율을 중심으로 상담합니다. 아래는 핵심 한 줄 요약입니다.
           </p>
           <ul className="mt-2 list-inside list-disc space-y-2 text-xs leading-relaxed text-slate-700">
             {pairGuidance.slice(0, 3).map((line) => (

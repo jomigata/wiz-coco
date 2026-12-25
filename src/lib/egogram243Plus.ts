@@ -290,3 +290,26 @@ export function formatCurrentStageLeadIn(tier: Plus243Tier): string {
   }
   return `현재 ${tier.stage}단계 (과잉)${tag}`;
 }
+
+/** 상담순서·자율치료 헤더 — 243+ 등급 라벨 대신 척도 ID만 */
+export function formatCurrentStageLeadInForScale(scaleId: string, tier: Plus243Tier): string {
+  const tag = ` · ${scaleId}`;
+  if (isPlus243RecommendedStage(tier.stage)) {
+    return `현재 ${tier.stage}단계${tag}`;
+  }
+  if (tier.stage <= 3) {
+    return `현재 ${tier.stage}단계 (부족)${tag}`;
+  }
+  return `현재 ${tier.stage}단계 (과잉)${tag}`;
+}
+
+/** 자율치료 카드 — 끝 등급 라벨 없이 단계만 */
+export function formatCurrentStageBandOnly(tier: Plus243Tier): string {
+  if (isPlus243RecommendedStage(tier.stage)) {
+    return `현재 ${tier.stage}단계`;
+  }
+  if (tier.stage <= 3) {
+    return `현재 ${tier.stage}단계 (부족)`;
+  }
+  return `현재 ${tier.stage}단계 (과잉)`;
+}

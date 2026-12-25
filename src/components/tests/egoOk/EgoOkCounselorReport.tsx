@@ -238,7 +238,7 @@ function plus243DetailHeading(line: string): string {
   if (/^FC \d/.test(line) || line.startsWith('FC와')) return 'FC·AC';
   if (line.startsWith('정리하면')) return '정리';
   if (line.includes('단계 안내')) return '단계 안내';
-  if (line.startsWith('A ') || line.includes('성인')) return '성인 자아';
+  if (line.startsWith('A ') || line.includes('어른')) return '어른 자아';
   if (line.includes('주의')) return '주의';
   if (line.includes('권장:') || line.startsWith('권장')) return '권장';
   if (line.includes('유지하는 것이 좋습니다')) return '유지';
@@ -270,7 +270,7 @@ function plus243GroupTitle(key: string, heading: string, line: string, mode: 'ov
   if (mode === 'high' || line.includes('최고 사용 에너지 안내') || line.includes('최고 쪽')) return '최고 사용 에너지 안내';
   if (mode === 'low' || line.includes('최저 사용 에너지 안내') || line.includes('최저 쪽')) return '최저 사용 에너지 안내';
   if (heading === '최고 사용' || heading === '최저 사용' || heading === '에너지 방향') return '사용 에너지';
-  if (heading === '정리' || heading === '성인 자아') return '조절 방향';
+  if (heading === '정리' || heading === '어른 자아' || heading === '성인 자아') return '조절 방향';
   return heading;
 }
 
@@ -293,7 +293,7 @@ function groupPlus243Notes(key: string, lines: string[]) {
         ? 'CP·NP'
         : mode === 'pair-fc'
           ? 'FC·AC'
-          : mode === 'balance' && !line.startsWith('정리하면') && !line.startsWith('A ') && !line.startsWith('성인 자아')
+          : mode === 'balance' && !line.startsWith('정리하면') && !line.startsWith('A ') && !line.startsWith('어른 자아')
             ? '정리'
             : plus243DetailHeading(line);
     const tone = plus243HeadingTone(heading, line);

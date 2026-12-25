@@ -27,7 +27,7 @@ export const EGO_CBA_INTERACTION_PRINCIPLES_KO = [
 export const EGO_PATTERN_TRAIT_LABEL: Record<EgoScaleId, string> = {
   CP: '비판적 부모(CP)',
   NP: '양육적 부모(NP)',
-  A: '성인 자아(A)',
+  A: '어른 자아(A)',
   FC: '자유로운 아이(FC)',
   AC: '순응하는 아이(AC)',
 };
