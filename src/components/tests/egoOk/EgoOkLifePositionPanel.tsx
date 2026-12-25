@@ -22,13 +22,14 @@ import {
 } from '@/components/tests/egoOk/LifePositionPoleLabelText';
 import {
   buildLifePositionAnalysisBundle,
+  buildLifePositionOkgramDataSummary,
   buildLifePositionOverviewSummary,
   formatLifePositionAxisGapPctVisual,
-  LIFE_POSITION_AXIS_GAP_RULES,
   LIFE_POSITION_ZERO_GAP_PCT_VISUAL,
   lifePositionBandTone,
   type LifePositionAnalysisRow,
 } from '@/lib/egoOkLifePositionAnalysis';
+import { LifePositionOkgramDataSummaryCard } from '@/components/tests/egoOk/LifePositionOkgramDataSummary';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 
 const HERO_CARD_TITLE: Record<string, string> = {
@@ -39,83 +40,6 @@ const METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
 
 function lifePositionMetricStripShell(): string {
   return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
-}
-
-function LifePositionInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
-  const main = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
-  const badge = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
-  return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-      <span className={`${main} font-semibold text-slate-300`}>해석 기준</span>
-      <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-sky-200/90 ring-1 ring-white/10 ${badge}`}
-      >
-        차이 %
-      </span>
-    </span>
-  );
-}
-
-function criteriaCellShell(compact: boolean | undefined, children: ReactNode) {
-  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
-  return (
-    <div
-      className={`min-w-0 rounded-lg border border-white/10 bg-white/[0.04] ring-1 ring-white/[0.06] ${pad}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function LifePositionGapCriteriaCell({
-  rule,
-  compact,
-}: {
-  rule: (typeof LIFE_POSITION_AXIS_GAP_RULES)[number];
-  compact?: boolean;
-}) {
-  const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
-  const rangeSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
-  const tone = lifePositionBandTone(rule.band).split(' ')[0] ?? 'text-slate-200';
-  return criteriaCellShell(
-    compact,
-    <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
-      <span className={`font-mono font-normal tabular-nums tracking-tight ${rangeSize} ${tone}`}>
-        {rule.rangeLabel}
-      </span>
-      <span className={`font-normal text-slate-100 ${parenSize}`}>
-        <span className="font-normal text-slate-500">(</span>
-        {rule.label}
-        <span className="font-normal text-slate-500">)</span>
-      </span>
-    </p>,
-  );
-}
-
-function LifePositionInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
-  const rules = [...LIFE_POSITION_AXIS_GAP_RULES];
-  const rows: (typeof LIFE_POSITION_AXIS_GAP_RULES)[number][][] = [];
-  for (let i = 0; i < rules.length; i += 2) {
-    rows.push(rules.slice(i, i + 2));
-  }
-  const rowGap = compact ? 'gap-1.5' : 'gap-2';
-  const stackGap = compact ? 'space-y-1.5' : 'space-y-2';
-  return (
-    <div
-      className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
-    >
-      {rows.map((pair, rowIndex) => (
-        <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
-          {pair.map((rule) => (
-            <LifePositionGapCriteriaCell key={rule.band} rule={rule} compact={compact} />
-          ))}
-        </div>
-      ))}
-      <p className={`${compact ? 'text-[10px]' : 'text-[11px]'} leading-snug text-slate-500`}>
-        I+−I−(자기) · U+−U−(타인) 긍정·부정 차이 % — 속마음 해석 구간과 동일
-      </p>
-    </div>
-  );
 }
 
 function LifePositionHeroCard({
@@ -302,6 +226,7 @@ export default function EgoOkLifePositionPanel({
   compactTab?: boolean;
 }) {
   const analysisBundle = useMemo(() => buildLifePositionAnalysisBundle(report), [report]);
+  const okgramSummary = useMemo(() => buildLifePositionOkgramDataSummary(report), [report]);
   const analysisBlock = analysisBundle.block;
   const overview = useMemo(
     () => buildLifePositionOverviewSummary(report, analysisBundle),
@@ -349,11 +274,8 @@ export default function EgoOkLifePositionPanel({
               <LifePositionExplanationText text={overview} />
             </p>
           </LifePositionHeroCard>
-          <LifePositionHeroCard
-            compact={compactTab}
-            titleNode={<LifePositionInterpretationCriteriaTitle compact={compactTab} />}
-          >
-            <LifePositionInterpretationCriteriaGrid compact={compactTab} />
+          <LifePositionHeroCard compact={compactTab} title="오케이그램 원점수 · 차이">
+            <LifePositionOkgramDataSummaryCard summary={okgramSummary} compact={compactTab} />
           </LifePositionHeroCard>
           {uQuick && iQuick ? (
             <EgoOkLifePositionQuadrantChart
