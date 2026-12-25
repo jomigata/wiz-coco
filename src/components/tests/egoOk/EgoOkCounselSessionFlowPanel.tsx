@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  scrollReportPanelElementToVisibleTop,
+  useEgoOkReportTabNav,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
@@ -41,21 +44,35 @@ function FlowStepCard({
   onToggleDetail: () => void;
 }) {
   const hasDetail = Boolean(step.relatedTabId);
+  const blockRef = useRef<HTMLElement>(null);
 
-  const toggleIfDetail = () => {
-    if (hasDetail) onToggleDetail();
+  const scrollBlockToPanelTop = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        scrollReportPanelElementToVisibleTop(blockRef.current);
+      });
+    });
+  };
+
+  const toggleWithScroll = () => {
+    if (!hasDetail) return;
+    onToggleDetail();
+    scrollBlockToPanelTop();
   };
 
   const onDetailKeyDown = (e: KeyboardEvent) => {
     if (!hasDetail) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      onToggleDetail();
+      toggleWithScroll();
     }
   };
 
   return (
-    <article className="rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5">
+    <article
+      ref={blockRef}
+      className="rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5"
+    >
       <header className="flex flex-wrap items-start gap-2 gap-y-1 border-b border-white/10 pb-3">
         <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
         <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
@@ -68,7 +85,7 @@ function FlowStepCard({
               type="button"
               className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline"
               aria-expanded={detailOpen}
-              onClick={onToggleDetail}
+              onClick={toggleWithScroll}
             >
               {detailOpen ? '상세 접기' : '상세보기'}
               <DetailToggleChevron open={detailOpen} />
@@ -80,7 +97,7 @@ function FlowStepCard({
       <PromptClickArea
         hasDetail={hasDetail}
         detailOpen={detailOpen}
-        onClick={toggleIfDetail}
+        onClick={toggleWithScroll}
         onKeyDown={onDetailKeyDown}
       >
         <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-300">
