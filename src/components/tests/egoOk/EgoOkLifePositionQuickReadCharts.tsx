@@ -157,7 +157,7 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
     <li
       className={`${LP_INTENSITY_ROW_SHELL} ${compact ? 'px-2.5 py-2' : 'px-2 py-2'}`}
     >
-      <p className="text-sm font-bold text-slate-700">긍정·부정 차이 (%)</p>
+      <p className="text-sm font-bold text-slate-700 sm:text-base">긍정·부정 차이 (%)</p>
       <LifePositionIntensityBarRow
         className="mt-1.5"
         segments={LIFE_POSITION_GAP_PCT_RULES.map((rule) => (
@@ -166,12 +166,12 @@ function IntensityBarTierReference({ compact = false }: { compact?: boolean }) {
               className={`flex items-center justify-center overflow-hidden px-0.5 ${intensityBarTrackClass(INTENSITY_BAR_SEGMENT_HEIGHT)}`}
               style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
             >
-              <span className="text-center text-[8px] font-semibold leading-tight text-slate-600 sm:text-[10px]">
+              <span className="text-center text-[10px] font-semibold leading-tight text-slate-600 sm:text-xs">
                 {rule.rangeLabel}
               </span>
             </div>
             <p
-              className={`text-center text-[9px] font-bold leading-tight [word-break:keep-all] sm:text-[10px] ${LIFE_POSITION_TIER_CAPTION_CLASS}`}
+              className={`text-center text-xs font-bold leading-snug [word-break:keep-all] sm:text-sm ${LIFE_POSITION_TIER_CAPTION_CLASS}`}
             >
               {rule.shortCaption}
             </p>
