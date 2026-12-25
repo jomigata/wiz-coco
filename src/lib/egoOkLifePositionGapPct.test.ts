@@ -1,4 +1,5 @@
 import {
+  formatLifePositionOkgramSummaryGapPctVisual,
   LIFE_POSITION_GAP_PERCENT_DENOMINATOR,
   lifePositionAxisGapPercent,
 } from './egoOkLifePositionAnalysis';
@@ -17,5 +18,10 @@ describe('lifePositionAxisGapPercent (40pt basis)', () => {
 
   it('caps at 100%', () => {
     expect(lifePositionAxisGapPercent(50, 5).gapPct).toBe(100);
+  });
+
+  it('okgram summary shows 0~5% when signed gap is zero', () => {
+    expect(formatLifePositionOkgramSummaryGapPctVisual(0, 0)).toBe('0~5%');
+    expect(formatLifePositionOkgramSummaryGapPctVisual(8, 20)).toBe('20%');
   });
 });

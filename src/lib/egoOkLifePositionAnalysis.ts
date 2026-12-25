@@ -348,7 +348,7 @@ export function buildLifePositionOkgramDataSummary(report: EgoOkReport): LifePos
       negativeScore: uMinus,
       signedGap: uAxis.signedGap,
       gapPct: uAxis.gapPct,
-      gapDisplay: formatLifePositionAxisGapPctVisual(uAxis.signedGap, uAxis.gapPct),
+      gapDisplay: formatLifePositionOkgramSummaryGapPctVisual(uAxis.signedGap, uAxis.gapPct),
       gapExplain: formatLifePositionAxisGapPctExplain(uAxis.signedGap, uAxis.gapPct),
       poleLabel: poles.otherLabel,
       positive: otherPositive,
@@ -365,7 +365,7 @@ export function buildLifePositionOkgramDataSummary(report: EgoOkReport): LifePos
       negativeScore: iMinus,
       signedGap: iAxis.signedGap,
       gapPct: iAxis.gapPct,
-      gapDisplay: formatLifePositionAxisGapPctVisual(iAxis.signedGap, iAxis.gapPct),
+      gapDisplay: formatLifePositionOkgramSummaryGapPctVisual(iAxis.signedGap, iAxis.gapPct),
       gapExplain: formatLifePositionAxisGapPctExplain(iAxis.signedGap, iAxis.gapPct),
       poleLabel: poles.selfLabel,
       positive: selfPositive,
@@ -395,6 +395,17 @@ export function formatLifePositionAxisGapPctExplain(_signedGap: number, gapPct: 
 
 export function formatLifePositionAxisGapPctVisual(_signedGap: number, gapPct: number): string {
   return gapPct === 0 ? LIFE_POSITION_ZERO_GAP_PCT_VISUAL : `${gapPct}%`;
+}
+
+/** 오케이그램 요약 카드 「차이 · %」 — 점수 차이 0점이면 구간 표기 `0~5%` */
+export const LIFE_POSITION_ZERO_SIGNED_GAP_OKGRAM_PCT_VISUAL = `0~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`;
+
+export function formatLifePositionOkgramSummaryGapPctVisual(
+  signedGap: number,
+  gapPct: number,
+): string {
+  if (signedGap === 0) return LIFE_POSITION_ZERO_SIGNED_GAP_OKGRAM_PCT_VISUAL;
+  return formatLifePositionAxisGapPctVisual(signedGap, gapPct);
 }
 
 /** 자기·타인 축 차이 % 표시 (시각용) */
