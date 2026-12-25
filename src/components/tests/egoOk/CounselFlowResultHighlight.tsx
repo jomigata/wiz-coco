@@ -5,10 +5,13 @@ import { normalizeReportProse } from '@/lib/egoOkReportProseFormat';
 
 /** 상담 순서 — 결과 한 줄 강조 (타당도·단계·자아·인생태도 등) */
 const COUNSEL_FLOW_RESULT_TOKEN =
-  /(무효|재검사 권고|조건부 해석|유효한 프로파일|정상|강한 불일치|주의 요함|조금주의|동일수준|자타긍정|자타부정|타인긍정|타인부정|자기긍정|자기부정|자타평평형|CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|차이 [0-9]+%|\+[0-9]+%|−[0-9]+%)/g;
+  /(무효|재검사 권고|재검사·면담 우선|주의 구간 확인|조건부 해석|유효한 프로파일|정상|겉·속 불일치|자기·타인 축|강한 불일치|주의 요함|조금주의|동일수준|자율 실천 1가지|자타긍정|자타부정|타인긍정|타인부정|자기긍정|자기부정|자타평평형|CP|NP|FC|AC|(?<![A-Za-z])A(?![A-Za-z])|[0-9]+단계|차이 [0-9]+%|\+[0-9]+%|−[0-9]+%)/g;
 
 function counselFlowResultTone(token: string): string | undefined {
-  if (token === '무효' || token === '재검사 권고') return '#f87171';
+  if (token === '무효' || token === '재검사 권고' || token === '재검사·면담 우선') {
+    return '#f87171';
+  }
+  if (token === '주의 구간 확인') return '#facc15';
   if (token === '정상' || token === '유효한 프로파일') return '#34d399';
   if (token === '조건부 해석' || token === '주의 요함' || token === '조금주의') return '#facc15';
   if (token === '강한 불일치') return '#fb923c';

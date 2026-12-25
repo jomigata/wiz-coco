@@ -105,6 +105,30 @@ function pushStep(
   out.push(step);
 }
 
+/** `타당도 — …` 형태 제목 → 짧은 타이틀 + 보조 문구를 결과 줄(topic)에 병합 */
+function mergeCounselFlowTitleAndResult(
+  titleWithOptionalSuffix: string,
+  resultLine: string,
+): { title: string; topic: string } {
+  const dash = titleWithOptionalSuffix.indexOf(' — ');
+  if (dash < 0) {
+    return { title: titleWithOptionalSuffix, topic: resultLine.trim() };
+  }
+  const title = titleWithOptionalSuffix.slice(0, dash).trim();
+  const suffix = titleWithOptionalSuffix.slice(dash + 3).trim();
+  const rest = resultLine.trim();
+  if (!suffix) return { title, topic: rest };
+  if (!rest) return { title, topic: suffix };
+  return { title, topic: `${suffix} — ${rest}` };
+}
+
+function counselFlowStep(
+  step: Omit<CounselSessionFlowStep, 'order'> & { title: string; topic: string },
+): Omit<CounselSessionFlowStep, 'order'> {
+  const { title, topic } = mergeCounselFlowTitleAndResult(step.title, step.topic);
+  return { ...step, title, topic };
+}
+
 function positiveOmittedScaleLines(plan: SelfHelpTherapyScalePlan): string[] {
   if (plan.inRecommended) {
     return [
@@ -194,7 +218,7 @@ function lifePositionNeedsEarly(kind: LifePositionKind, uBand: string, iBand: st
 }
 
 function innerMindRowForStep(row: InnerMindAnalysisRow): Omit<CounselSessionFlowStep, 'order'> {
-  return {
+  return counselFlowStep({
     urgency: row.band === 'urgent' ? 'high' : 'medium',
     title: '속마음 — 겉·속 불일치',
     topic: `${row.egoShort}·${row.okShort} (${row.bandLabel}, 차이 ${row.gapPct}%)`,
@@ -204,7 +228,7 @@ function innerMindRowForStep(row: InnerMindAnalysisRow): Omit<CounselSessionFlow
     ].filter(Boolean),
     relatedTabId: 'inner',
     relatedScaleId: row.egoId,
-  };
+  });
 }
 
 /** 자율치료·대책(12번)과 이고 탭 자료를 바탕으로 면담 진행 순서(급한 주제 → 대화 포인트) */
@@ -216,27 +240,33 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
 
   const validity = report.validity;
   if (validity?.overall === 'invalid') {
-    pushStep(steps, {
-      urgency: 'high',
-      title: '타당도 — 재검사·면담 우선',
-      topic: validity.overallTitle,
-      prompts: [
-        briefClause(validity.overallSummary, 100),
-        '집중·성실도·일관성 중 무효 지표를 짧게 짚고, 재검사·컨디션 점검을 권합니다.',
-      ],
-      relatedTabId: 'validity',
-    });
+    pushStep(
+      steps,
+      counselFlowStep({
+        urgency: 'high',
+        title: '타당도 — 재검사·면담 우선',
+        topic: validity.overallTitle,
+        prompts: [
+          briefClause(validity.overallSummary, 100),
+          '집중·성실도·일관성 중 무효 지표를 짧게 짚고, 재검사·컨디션 점검을 권합니다.',
+        ],
+        relatedTabId: 'validity',
+      }),
+    );
   } else if (validity?.overall === 'caution') {
-    pushStep(steps, {
-      urgency: 'medium',
-      title: '타당도 — 주의 구간 확인',
-      topic: validity.overallTitle,
-      prompts: [
-        briefClause(validity.overallSummary, 100),
-        '종합 해석 전에 응답 시 상황(태도·속도 등)을 확인하도록 안내합니다.',
-      ],
-      relatedTabId: 'validity',
-    });
+    pushStep(
+      steps,
+      counselFlowStep({
+        urgency: 'medium',
+        title: '타당도 — 주의 구간 확인',
+        topic: validity.overallTitle,
+        prompts: [
+          briefClause(validity.overallSummary, 100),
+          '종합 해석 전에 응답 시 상황(태도·속도 등)을 확인하도록 안내합니다.',
+        ],
+        relatedTabId: 'validity',
+      }),
+    );
   }
 
   const lpBundle = buildLifePositionAnalysisBundle(report);
@@ -245,16 +275,19 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   const kind = report.lifePosition.kind;
   if (lifePositionNeedsEarly(kind, uBand, iBand)) {
     const pts = lpBundle.block.counselPoints.filter((p) => p.trim().length > 0);
-    pushStep(steps, {
-      urgency: kind === '자타부정' || uBand === 'urgent' || iBand === 'urgent' ? 'high' : 'medium',
-      title: '인생태도 — 자기·타인 축',
-      topic: `${lpBundle.block.judgmentBracket ?? kind} · ${kind}`,
-      prompts:
-        pts.length > 0
-          ? pts
-          : [briefClause(lpBundle.block.summary, 160), '기울어진 축(자기→타인 순)부터 짧게 확인합니다.'],
-      relatedTabId: 'ok-life',
-    });
+    pushStep(
+      steps,
+      counselFlowStep({
+        urgency: kind === '자타부정' || uBand === 'urgent' || iBand === 'urgent' ? 'high' : 'medium',
+        title: '인생태도 — 자기·타인 축',
+        topic: `${lpBundle.block.judgmentBracket ?? kind} · ${kind}`,
+        prompts:
+          pts.length > 0
+            ? pts
+            : [briefClause(lpBundle.block.summary, 160), '기울어진 축(자기→타인 순)부터 짧게 확인합니다.'],
+        relatedTabId: 'ok-life',
+      }),
+    );
   }
 
   const innerRows = buildInnerMindAnalysisRows(buildInnerMindPairs(egogram, report.okgram));
@@ -302,19 +335,22 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   }
 
   const closingLead = `${priorityPlan.scaleId} 우선 · 인접 단계만`;
-  pushStep(steps, {
-    urgency: 'routine',
-    title: '마무리 — 자율 실천 1가지',
-    topic: closingLead,
-    prompts: [
-      priorityPlan.clientTasks[0]
-        ? `내담자와 「${briefClause(priorityPlan.clientTasks[0], 72)}」 중 하나만 골라 다음 면담까지 실천합니다.`
-        : '자율치료 탭에서 척도별 과제 1개만 정하고, 성인(A)으로 목표·장애를 한 줄 적게 합니다.',
-      '한 번에 한 에너지·한 단계만 바꾼다고 합의합니다.',
-    ],
-    relatedTabId: 'self-help',
-    relatedScaleId: priorityPlan.scaleId,
-  });
+  pushStep(
+    steps,
+    counselFlowStep({
+      urgency: 'routine',
+      title: '마무리 — 자율 실천 1가지',
+      topic: closingLead,
+      prompts: [
+        priorityPlan.clientTasks[0]
+          ? `내담자와 「${briefClause(priorityPlan.clientTasks[0], 72)}」 중 하나만 골라 다음 면담까지 실천합니다.`
+          : '자율치료 탭에서 척도별 과제 1개만 정하고, 성인(A)으로 목표·장애를 한 줄 적게 합니다.',
+        '한 번에 한 에너지·한 단계만 바꾼다고 합의합니다.',
+      ],
+      relatedTabId: 'self-help',
+      relatedScaleId: priorityPlan.scaleId,
+    }),
+  );
 
   const numbered = steps.map((s, i) => ({ ...s, order: i + 1 }));
   const omitted = buildCounselFlowOmittedBlocks(report, numbered, plans);
