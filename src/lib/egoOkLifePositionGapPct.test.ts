@@ -1,6 +1,6 @@
 import {
-  formatLifePositionOkgramSummaryGapPctVisual,
   LIFE_POSITION_GAP_PERCENT_DENOMINATOR,
+  lifePositionAxisGapLabelPlacement,
   lifePositionAxisGapPercent,
 } from './egoOkLifePositionAnalysis';
 
@@ -19,9 +19,25 @@ describe('lifePositionAxisGapPercent (40pt basis)', () => {
   it('caps at 100%', () => {
     expect(lifePositionAxisGapPercent(50, 5).gapPct).toBe(100);
   });
+});
 
-  it('okgram summary shows 0~5% when signed gap is zero', () => {
-    expect(formatLifePositionOkgramSummaryGapPctVisual(0, 0)).toBe('0~5%');
-    expect(formatLifePositionOkgramSummaryGapPctVisual(8, 20)).toBe('20%');
+describe('lifePositionAxisGapLabelPlacement', () => {
+  it('places axis % labels by active quadrant', () => {
+    expect(lifePositionAxisGapLabelPlacement('tr')).toMatchObject({
+      ySide: 'left',
+      xSide: 'bottom',
+    });
+    expect(lifePositionAxisGapLabelPlacement('tl')).toMatchObject({
+      ySide: 'left',
+      xSide: 'top',
+    });
+    expect(lifePositionAxisGapLabelPlacement('bl')).toMatchObject({
+      ySide: 'right',
+      xSide: 'top',
+    });
+    expect(lifePositionAxisGapLabelPlacement('br')).toMatchObject({
+      ySide: 'right',
+      xSide: 'bottom',
+    });
   });
 });

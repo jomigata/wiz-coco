@@ -13,6 +13,7 @@ import {
 } from '@/components/tests/egoOk/EgoOkLifePositionQuickReadCharts';
 import {
   formatLifePositionAxisGapPctParen,
+  lifePositionAxisGapLabelPlacement,
   lifePositionRadialFillOuterRadius,
   lifePositionRadialTierTickRadii,
 } from '@/lib/egoOkLifePositionAnalysis';
@@ -532,16 +533,16 @@ function radialGapPctLabelRadius(pct: number): number {
   return lifePositionRadialFillOuterRadius(pct, R_INNER, R_OUTER);
 }
 
-/** 채움 부채꼴이 중심선 오른쪽이면 Y 눈금은 왼쪽(반대) */
-function lifePositionFillOnEastHalf(quadrantId: LifePositionQuadrantId): boolean {
-  return quadrantId === 'tr' || quadrantId === 'br';
-}
-
 /** x·y축 — 막대·원과 동일 스케일의 5·10·18·100% */
 function AxisGapPctScaleLabels({ activeQuadrantId }: { activeQuadrantId: LifePositionQuadrantId }) {
-  const fillOnEast = lifePositionFillOnEastHalf(activeQuadrantId);
-  const yLabelX = fillOnEast ? CX - RADIAL_PCT_LABEL_PAD : CX + RADIAL_PCT_LABEL_PAD;
-  const yTextAnchor = fillOnEast ? 'end' : 'start';
+  const { ySide, xSide, yAlongNorth, xAlongEast } =
+    lifePositionAxisGapLabelPlacement(activeQuadrantId);
+  const yLabelX =
+    ySide === 'left' ? CX - RADIAL_PCT_LABEL_PAD : CX + RADIAL_PCT_LABEL_PAD;
+  const yTextAnchor = ySide === 'left' ? 'end' : 'start';
+  const xLabelY =
+    xSide === 'bottom' ? CY + RADIAL_PCT_LABEL_PAD : CY - RADIAL_PCT_LABEL_PAD;
+  const xDominantBaseline = xSide === 'bottom' ? 'hanging' : 'auto';
 
   return (
     <g
@@ -552,11 +553,13 @@ function AxisGapPctScaleLabels({ activeQuadrantId }: { activeQuadrantId: LifePos
       {RADIAL_AXIS_PCT_TICKS.map((pct) => {
         const r = radialGapPctLabelRadius(pct);
         const label = `${pct}%`;
+        const yTickY = yAlongNorth ? CY - r : CY + r;
+        const xTickX = xAlongEast ? CX + r : CX - r;
         return (
           <g key={pct}>
             <text
               x={yLabelX}
-              y={CY - r}
+              y={yTickY}
               textAnchor={yTextAnchor}
               dominantBaseline="middle"
               paintOrder="stroke"
@@ -566,10 +569,10 @@ function AxisGapPctScaleLabels({ activeQuadrantId }: { activeQuadrantId: LifePos
               {label}
             </text>
             <text
-              x={CX + r}
-              y={CY + RADIAL_PCT_LABEL_PAD}
+              x={xTickX}
+              y={xLabelY}
               textAnchor="middle"
-              dominantBaseline="hanging"
+              dominantBaseline={xDominantBaseline}
               paintOrder="stroke"
               stroke="#ffffff"
               strokeWidth="0.35"

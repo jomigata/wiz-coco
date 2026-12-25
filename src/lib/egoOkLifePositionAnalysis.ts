@@ -348,7 +348,7 @@ export function buildLifePositionOkgramDataSummary(report: EgoOkReport): LifePos
       negativeScore: uMinus,
       signedGap: uAxis.signedGap,
       gapPct: uAxis.gapPct,
-      gapDisplay: formatLifePositionOkgramSummaryGapPctVisual(uAxis.signedGap, uAxis.gapPct),
+      gapDisplay: formatLifePositionAxisGapPctVisual(uAxis.signedGap, uAxis.gapPct),
       gapExplain: formatLifePositionAxisGapPctExplain(uAxis.signedGap, uAxis.gapPct),
       poleLabel: poles.otherLabel,
       positive: otherPositive,
@@ -365,7 +365,7 @@ export function buildLifePositionOkgramDataSummary(report: EgoOkReport): LifePos
       negativeScore: iMinus,
       signedGap: iAxis.signedGap,
       gapPct: iAxis.gapPct,
-      gapDisplay: formatLifePositionOkgramSummaryGapPctVisual(iAxis.signedGap, iAxis.gapPct),
+      gapDisplay: formatLifePositionAxisGapPctVisual(iAxis.signedGap, iAxis.gapPct),
       gapExplain: formatLifePositionAxisGapPctExplain(iAxis.signedGap, iAxis.gapPct),
       poleLabel: poles.selfLabel,
       positive: selfPositive,
@@ -397,17 +397,6 @@ export function formatLifePositionAxisGapPctVisual(_signedGap: number, gapPct: n
   return gapPct === 0 ? LIFE_POSITION_ZERO_GAP_PCT_VISUAL : `${gapPct}%`;
 }
 
-/** 오케이그램 요약 카드 「차이 · %」 — 점수 차이 0점이면 구간 표기 `0~5%` */
-export const LIFE_POSITION_ZERO_SIGNED_GAP_OKGRAM_PCT_VISUAL = `0~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`;
-
-export function formatLifePositionOkgramSummaryGapPctVisual(
-  signedGap: number,
-  gapPct: number,
-): string {
-  if (signedGap === 0) return LIFE_POSITION_ZERO_SIGNED_GAP_OKGRAM_PCT_VISUAL;
-  return formatLifePositionAxisGapPctVisual(signedGap, gapPct);
-}
-
 /** 자기·타인 축 차이 % 표시 (시각용) */
 export function formatLifePositionAxisGapPct(_signedGap: number, gapPct: number): string {
   return formatLifePositionAxisGapPctVisual(_signedGap, gapPct);
@@ -416,6 +405,30 @@ export function formatLifePositionAxisGapPct(_signedGap: number, gapPct: number)
 export function formatLifePositionAxisGapPctParen(gapPct: number): string {
   if (gapPct === 0) return `(0~1 %)`;
   return `(${gapPct} %)`;
+}
+
+export type LifePositionChartQuadrantId = 'tl' | 'tr' | 'bl' | 'br';
+
+/**
+ * 활성 사분면(칠해지는 면) 기준 인생태도 좌표 % 눈금 위치.
+ * 1(tr 자타긍정): Y 왼쪽·X 아래 | 2(tl 타인긍정): 왼쪽·위 | 3(bl): 오른쪽·위 | 4(br): 오른쪽·아래
+ */
+export function lifePositionAxisGapLabelPlacement(quadrantId: LifePositionChartQuadrantId): {
+  ySide: 'left' | 'right';
+  xSide: 'top' | 'bottom';
+  yAlongNorth: boolean;
+  xAlongEast: boolean;
+} {
+  switch (quadrantId) {
+    case 'tr':
+      return { ySide: 'left', xSide: 'bottom', yAlongNorth: true, xAlongEast: true };
+    case 'tl':
+      return { ySide: 'left', xSide: 'top', yAlongNorth: true, xAlongEast: false };
+    case 'bl':
+      return { ySide: 'right', xSide: 'top', yAlongNorth: false, xAlongEast: false };
+    case 'br':
+      return { ySide: 'right', xSide: 'bottom', yAlongNorth: false, xAlongEast: true };
+  }
 }
 
 export function classifyLifePositionAxisBand(gapPct: number): {
