@@ -19,6 +19,7 @@ import type { LifePositionKind } from '@/lib/egoOkScoring';
 import {
   LIFE_POSITION_CHART_OTHER_FILL,
   LIFE_POSITION_CHART_SELF_FILL,
+  LIFE_POSITION_GAP_TIER_LABEL_TEXT,
   LIFE_POSITION_GAP_TIER_TRACK_BG,
   LIFE_POSITION_POLE_LABEL_NEGATIVE,
   LIFE_POSITION_POLE_LABEL_POSITIVE,
@@ -46,6 +47,11 @@ const WEDGE_PCT_R_OFFSET = 5.1;
 const WEDGE_LABEL_FONT = 4;
 const WEDGE_PCT_FONT = 3.9;
 const WEDGE_PCT_FILL = '#4b5563';
+
+/** 원형 강도 눈금 — 구간 경계 차이 % */
+const RADIAL_AXIS_PCT_TICKS = [5, 10, 18, 100] as const;
+const RADIAL_PCT_LABEL_FONT = 2.55;
+const RADIAL_PCT_LABEL_PAD = 1.05;
 
 const HUB_GRADIENT_INNER = LIFE_POSITION_GAP_TIER_TRACK_BG[0];
 const HUB_GRADIENT_OUTER = LIFE_POSITION_GAP_TIER_TRACK_BG[1];
@@ -249,6 +255,7 @@ export default function EgoOkLifePositionQuadrantChart({
           <line x1={CX} y1="7" x2={CX} y2="93" stroke="#64748b" strokeWidth="0.55" />
           <line x1="7" y1={CY} x2="93" y2={CY} stroke="#64748b" strokeWidth="0.55" />
           <AxisScaleTicks />
+          <AxisGapPctScaleLabels />
           {otherROuter > R_INNER ? (
             <WedgeArcPoleLabel
               pathId={otherArcId}
@@ -514,6 +521,51 @@ function CircleEdgePoleLabels() {
         </tspan>
       </OuterPoleText>
     </>
+  );
+}
+
+/** x·y축 바깥 — 막대·원과 동일 스케일의 5·10·18·100% */
+function AxisGapPctScaleLabels() {
+  return (
+    <g
+      fontSize={RADIAL_PCT_LABEL_FONT}
+      fontWeight="600"
+      fill={LIFE_POSITION_GAP_TIER_LABEL_TEXT}
+    >
+      {RADIAL_AXIS_PCT_TICKS.map((pct) => {
+        const r =
+          pct === 100
+            ? R_OUTER
+            : lifePositionRadialFillOuterRadius(pct, R_INNER, R_OUTER);
+        const label = `${pct}%`;
+        return (
+          <g key={pct}>
+            <text
+              x={CX + RADIAL_PCT_LABEL_PAD}
+              y={CY - r}
+              textAnchor="start"
+              dominantBaseline="middle"
+              paintOrder="stroke"
+              stroke="#ffffff"
+              strokeWidth="0.35"
+            >
+              {label}
+            </text>
+            <text
+              x={CX + r}
+              y={CY + RADIAL_PCT_LABEL_PAD}
+              textAnchor="middle"
+              dominantBaseline="hanging"
+              paintOrder="stroke"
+              stroke="#ffffff"
+              strokeWidth="0.35"
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
