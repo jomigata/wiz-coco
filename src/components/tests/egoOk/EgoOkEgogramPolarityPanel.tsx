@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { EgoOkCounselPointLastLineWithReturn } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
+import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
@@ -253,13 +253,10 @@ function PolarityAccentBody({
   text,
   highlightShares = false,
   compact = false,
-  inlineFlow = false,
 }: {
   text: string;
   highlightShares?: boolean;
   compact?: boolean;
-  /** 마지막 상담 줄 + 돌아가기 인라인 배치 */
-  inlineFlow?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const body = highlightShares ? (
@@ -271,16 +268,6 @@ function PolarityAccentBody({
   ) : (
     <Plus243KeyText text={text} />
   );
-  if (inlineFlow) {
-    return (
-      <span className={`inline text-slate-200 ${bodyLead}`}>
-        <span className="font-medium text-slate-400" aria-hidden>
-          -{' '}
-        </span>
-        <span className="inline">{body}</span>
-      </span>
-    );
-  }
   return (
     <div className={`flex gap-1.5 text-slate-200 ${bodyLead}`}>
       <span className="shrink-0 font-medium text-slate-400" aria-hidden>
@@ -343,9 +330,6 @@ function PolarityReadingSubsections({
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
   const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
   const gap = compact ? 'space-y-2.5' : 'space-y-3';
-  const counselLead = counselLines.slice(0, -1);
-  const counselLast = counselLines.length > 0 ? counselLines[counselLines.length - 1]! : null;
-
   return (
     <div className={gap}>
       <div>
@@ -365,9 +349,9 @@ function PolarityReadingSubsections({
         />
       </div>
       <div className="border-t border-white/10 pt-2.5">
-        <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
+        <EgoOkCounselPointSectionHeading scaleId={scaleId} compact={compact} />
         <div className={`mt-1.5 ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
-          {counselLead.map((line, index) => (
+          {counselLines.map((line, index) => (
             <PolarityAccentBody
               key={`${line.slice(0, 24)}-${index}`}
               text={line}
@@ -375,16 +359,6 @@ function PolarityReadingSubsections({
               compact={compact}
             />
           ))}
-          {counselLast ? (
-            <EgoOkCounselPointLastLineWithReturn scaleId={scaleId} compact={compact}>
-              <PolarityAccentBody
-                text={counselLast}
-                highlightShares={counselLines.length === 1}
-                compact={compact}
-                inlineFlow
-              />
-            </EgoOkCounselPointLastLineWithReturn>
-          ) : null}
         </div>
       </div>
     </div>

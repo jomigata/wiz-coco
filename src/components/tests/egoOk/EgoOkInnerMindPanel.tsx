@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EgoOkCounselPointLastLineWithReturn } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
+import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkInnerMindAnalysisRowId,
   scrollReportPanelElementToVisibleTop,
@@ -34,14 +34,11 @@ import {
   type InnerMindPair,
 } from '@/lib/egoOkInnerMind';
 import {
-  EGO_OK_REPORT_BULLET_BODY,
-  EGO_OK_REPORT_BULLET_BODY_COMPACT,
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
-import { normalizeReportProse } from '@/lib/egoOkReportProseFormat';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
 const HERO_CARD_TITLE: Record<string, string> = {
@@ -50,55 +47,6 @@ const HERO_CARD_TITLE: Record<string, string> = {
 
 const INNER_MIND_ANALYSIS_LIST_HINT =
   '겉과 속의 차이가 큰 자아가 위부터 나옵니다. ①번일수록 먼저 상담하면 좋습니다. (A 자아는 비교 없음)';
-
-function InnerMindCounselPointsWithReturn({
-  lines,
-  scaleId,
-  compact = false,
-}: {
-  lines: string[];
-  scaleId: EgoScaleId;
-  compact?: boolean;
-}) {
-  const body = compact ? EGO_OK_REPORT_BULLET_BODY_COMPACT : EGO_OK_REPORT_BULLET_BODY;
-  const gap = compact ? 'space-y-1.5' : 'space-y-2';
-  const listMt = compact ? 'mt-1.5' : 'mt-2';
-  const bulletMt = compact ? 'mt-[0.5rem]' : 'mt-[0.58rem]';
-  if (lines.length === 0) return null;
-  const lead = lines.slice(0, -1);
-  const last = normalizeReportProse(lines[lines.length - 1]!);
-  return (
-    <ul className={`${listMt} ${gap} ${body}`}>
-      {lead.map((line) => {
-        const normalized = normalizeReportProse(line);
-        return (
-          <li key={normalized.slice(0, 48)} className="flex gap-2">
-            <span
-              aria-hidden
-              className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${bulletMt}`}
-            />
-            <span className="min-w-0 flex-1">
-              <Plus243KeyText text={normalized} />
-            </span>
-          </li>
-        );
-      })}
-      <li className="flex gap-2">
-        <span
-          aria-hidden
-          className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${bulletMt}`}
-        />
-        <div className="min-w-0 flex-1">
-          <EgoOkCounselPointLastLineWithReturn scaleId={scaleId} compact={compact}>
-            <span className="inline">
-              <Plus243KeyText text={last} />
-            </span>
-          </EgoOkCounselPointLastLineWithReturn>
-        </div>
-      </li>
-    </ul>
-  );
-}
 
 function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean; children: ReactNode }) {
   return (
@@ -412,24 +360,17 @@ function InnerMindAnalysisRow({
                 <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} />
               </div>
               <div className="border-t border-white/10 pt-2.5">
-                <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
-                <InnerMindCounselPointsWithReturn
-                  lines={row.counselPoints}
-                  scaleId={row.egoId as EgoScaleId}
-                  compact={compact}
-                />
+                <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+                <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} />
               </div>
             </>
           ) : (
-            <EgoOkCounselPointLastLineWithReturn
-              scaleId={row.egoId as EgoScaleId}
-              compact={compact}
-              className={`mt-1.5 ${bodyLead}`}
-            >
-              <span className="inline">
+            <div className="border-t border-white/10 pt-2.5">
+              <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+              <p className={`mt-1.5 ${bodyLead}`}>
                 <Plus243KeyText text={row.counselPoints[0]} />
-              </span>
-            </EgoOkCounselPointLastLineWithReturn>
+              </p>
+            </div>
           )}
         </div>
         ) : null}

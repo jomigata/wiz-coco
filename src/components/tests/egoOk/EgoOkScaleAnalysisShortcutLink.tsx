@@ -43,4 +43,4 @@ export function EgoOkScaleAnalysisShortcutLink({
   );
 }
 
-export { EgoOkCounselPointLastLineWithReturn } from '@/components/tests/egoOk/EgoOkCounselPointLastLineWithReturn';
+export { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkCounselPointSectionHeading';
