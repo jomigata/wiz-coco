@@ -1,6 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import {
   EGO_OK_SCALE_ANALYSIS_TAB,
   egoOkScaleAnalysisTitle,
@@ -44,22 +43,4 @@ export function EgoOkScaleAnalysisShortcutLink({
   );
 }
 
-/** 상담 포인트 마지막 줄 — 본문 좌측 · (○○ 자아 돌아가기) 우측 끝 */
-export function EgoOkCounselPointLastLineWithReturn({
-  scaleId,
-  compact = false,
-  children,
-  className = '',
-}: {
-  scaleId: EgoScaleId;
-  compact?: boolean;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`flex items-baseline justify-between gap-x-2 gap-y-1 ${className}`.trim()}>
-      <div className="min-w-0 flex-1">{children}</div>
-      <EgoOkScaleAnalysisShortcutLink scaleId={scaleId} compact={compact} />
-    </div>
-  );
-}
+export { EgoOkCounselPointLastLineWithReturn } from '@/components/tests/egoOk/EgoOkCounselPointLastLineWithReturn';

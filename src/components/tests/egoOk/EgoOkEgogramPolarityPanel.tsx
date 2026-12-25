@@ -253,10 +253,13 @@ function PolarityAccentBody({
   text,
   highlightShares = false,
   compact = false,
+  inlineFlow = false,
 }: {
   text: string;
   highlightShares?: boolean;
   compact?: boolean;
+  /** 마지막 상담 줄 + 돌아가기 인라인 배치 */
+  inlineFlow?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const body = highlightShares ? (
@@ -268,6 +271,16 @@ function PolarityAccentBody({
   ) : (
     <Plus243KeyText text={text} />
   );
+  if (inlineFlow) {
+    return (
+      <span className={`inline text-slate-200 ${bodyLead}`}>
+        <span className="font-medium text-slate-400" aria-hidden>
+          -{' '}
+        </span>
+        <span className="inline">{body}</span>
+      </span>
+    );
+  }
   return (
     <div className={`flex gap-1.5 text-slate-200 ${bodyLead}`}>
       <span className="shrink-0 font-medium text-slate-400" aria-hidden>
@@ -368,6 +381,7 @@ function PolarityReadingSubsections({
                 text={counselLast}
                 highlightShares={counselLines.length === 1}
                 compact={compact}
+                inlineFlow
               />
             </EgoOkCounselPointLastLineWithReturn>
           ) : null}

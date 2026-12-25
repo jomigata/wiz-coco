@@ -83,14 +83,18 @@ function InnerMindCounselPointsWithReturn({
           </li>
         );
       })}
-      <li className="flex items-baseline gap-2">
+      <li className="flex gap-2">
         <span
           aria-hidden
           className={`h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/80 ${bulletMt}`}
         />
-        <EgoOkCounselPointLastLineWithReturn scaleId={scaleId} compact={compact} className="min-w-0 flex-1">
-          <Plus243KeyText text={last} />
-        </EgoOkCounselPointLastLineWithReturn>
+        <div className="min-w-0 flex-1">
+          <EgoOkCounselPointLastLineWithReturn scaleId={scaleId} compact={compact}>
+            <span className="inline">
+              <Plus243KeyText text={last} />
+            </span>
+          </EgoOkCounselPointLastLineWithReturn>
+        </div>
       </li>
     </ul>
   );
@@ -422,7 +426,9 @@ function InnerMindAnalysisRow({
               compact={compact}
               className={`mt-1.5 ${bodyLead}`}
             >
-              <Plus243KeyText text={row.counselPoints[0]} />
+              <span className="inline">
+                <Plus243KeyText text={row.counselPoints[0]} />
+              </span>
             </EgoOkCounselPointLastLineWithReturn>
           )}
         </div>
