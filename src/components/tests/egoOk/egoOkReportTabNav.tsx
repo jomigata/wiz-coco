@@ -17,7 +17,7 @@ export type EgoOkReportTabNav = {
   returnToAnalysisOrigin: () => void;
   /** 13번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
   setCounselFlowOpenStep: (order: number | null) => void;
-  /** 속마음·부정성에서 복귀 — 상세 닫고 해당 단계 요약 블록 상단으로 스크롤 */
+  /** 속마음·부정성에서 복귀 — 해당 단계 상세 유지·블록 상단으로 스크롤 */
   counselFlowScrollToStep: number | null;
   clearCounselFlowScrollToStep: () => void;
 };

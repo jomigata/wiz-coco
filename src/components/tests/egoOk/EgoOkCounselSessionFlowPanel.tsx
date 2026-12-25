@@ -166,7 +166,7 @@ export function EgoOkCounselSessionFlowPanel({
     if (!tabNav) return;
     const scrollOrder = tabNav.counselFlowScrollToStep;
     if (scrollOrder == null) return;
-    setOpenOrder(null);
+    setOpenOrder(scrollOrder);
     tabNav.clearCounselFlowScrollToStep();
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
