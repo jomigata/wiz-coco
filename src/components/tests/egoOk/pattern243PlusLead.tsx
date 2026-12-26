@@ -107,13 +107,15 @@ export function Pattern243PlainCodeGlyphs({
 export const TRAIT_OVERVIEW_METRIC_FRAME =
   'min-w-0 flex-1 rounded-lg border border-white/20 bg-white/[0.06] px-2.5 py-2 ring-1 ring-white/12';
 
+/** 전체적인 성격특성 — 좌측 라벨(243+ 패턴 · 인생태도), 자기긍정 행과 동일 크기 */
+export const TRAIT_OVERVIEW_METRIC_TITLE =
+  'shrink-0 whitespace-nowrap text-xs font-semibold leading-snug text-slate-100 sm:self-center sm:text-[13px]';
+
 /** 탭 1 전체적인 성격특성 — 243+ (플러스) 패턴만 */
 export function Pattern243TraitOverviewStrip({ plus }: { plus: Pattern243Plus }) {
   return (
     <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-row sm:items-stretch sm:gap-2">
-      <span className="shrink-0 whitespace-nowrap text-[10px] font-medium leading-tight tracking-tight text-slate-100 sm:pt-2 sm:text-[11px]">
-        {LABEL_PLUS243_PATTERN}
-      </span>
+      <span className={TRAIT_OVERVIEW_METRIC_TITLE}>{LABEL_PLUS243_PATTERN}</span>
       <div
         className={`${TRAIT_OVERVIEW_METRIC_FRAME} flex min-h-[2.5rem] items-center justify-center`}
       >
