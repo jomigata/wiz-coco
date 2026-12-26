@@ -76,8 +76,11 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(pairStep).toBeDefined();
     expect(pairStep!.selfHelpOmitAdultPairLine).toBe(true);
     expect(pairStep!.prompts.length).toBeLessThanOrEqual(3);
-    expect(pairStep!.pairCoordinationSessionGuide?.prompts.length).toBeGreaterThanOrEqual(6);
-    expect(pairStep!.pairCoordinationSessionGuide?.prompts.some((p) => p.includes('예시'))).toBe(true);
+    expect(pairStep!.pairCoordinationSessionGuide?.sections).toHaveLength(2);
+    expect(pairStep!.pairCoordinationSessionGuide?.sessionIntro).toContain('CP↔NP');
+    expect(pairStep!.pairCoordinationSessionGuide?.sessionIntro).toContain('FC↔AC');
+    expect(pairStep!.pairCoordinationSessionGuide?.sections[0]?.title).toMatch(/^CP↔NP/);
+    expect(pairStep!.pairCoordinationSessionGuide?.sections[1]?.title).toMatch(/^FC↔AC/);
     expect(pairStep!.topic).toMatch(/CP \(.*단계\)/);
     expect(aStep).toBeDefined();
     expect(aStep!.order).toBeLessThan(pairStep!.order);

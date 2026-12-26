@@ -44,7 +44,12 @@ export type CounselSessionFlowStep = {
   /** 12번 embed — CP↔NP·FC↔AC 상세에서 A(어른) 조율 줄 숨김 */
   selfHelpOmitAdultPairLine?: boolean;
   /** 쌍 조율 블록 — 상세 보기에 면담 예시·과제 가이드(요약과 분리) */
-  pairCoordinationSessionGuide?: { topic: string; prompts: string[] };
+  pairCoordinationSessionGuide?: {
+    topic: string;
+    sessionIntro: string;
+    sections: { title: string; lines: string[] }[];
+    closing: string;
+  };
 };
 
 export type CounselSessionOmittedBlock = {
@@ -490,8 +495,10 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
         relatedTabId: 'self-help',
         selfHelpOmitAdultPairLine: true,
         pairCoordinationSessionGuide: {
-          topic: '면담 진행 · 예시 질문 · 과제 정하기',
-          prompts: pairContent.prompts,
+          topic: '면담 진행 · 예시 대화 · 수준·과제',
+          sessionIntro: pairContent.sessionIntro,
+          sections: pairContent.sections,
+          closing: pairContent.closing,
         },
       },
       priority: pairCoordinationStepPriority(egogram),

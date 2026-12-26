@@ -74,7 +74,9 @@ export function EgoOkCounselFlowStepDetailEmbed({
       {tabId === 'self-help' && pairCoordinationSessionGuide ? (
         <EgoOkCounselFlowPairSessionGuide
           topic={pairCoordinationSessionGuide.topic}
-          prompts={pairCoordinationSessionGuide.prompts}
+          sessionIntro={pairCoordinationSessionGuide.sessionIntro}
+          sections={pairCoordinationSessionGuide.sections}
+          closing={pairCoordinationSessionGuide.closing}
         />
       ) : null}
 
