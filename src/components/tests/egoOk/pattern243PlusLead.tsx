@@ -106,17 +106,17 @@ export function Pattern243PlainCodeGlyphs({
 /** 탭 1 전체적인 성격특성 — 243+ (플러스) 패턴만 */
 export function Pattern243TraitOverviewStrip({ plus }: { plus: Pattern243Plus }) {
   return (
-    <div className="flex min-h-[4.25rem] w-full flex-wrap items-center gap-x-3 gap-y-2 sm:min-h-[4.5rem] sm:gap-x-4">
-      <span className="shrink-0 text-xs font-medium leading-snug tracking-wide text-slate-100 sm:text-[13px]">
+    <div className="flex min-h-[3.25rem] w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:min-h-[3.5rem] sm:gap-x-3">
+      <span className="shrink-0 text-[11px] font-medium leading-snug tracking-wide text-slate-100 sm:text-xs">
         {LABEL_PLUS243_PATTERN}
       </span>
-      <span className="inline-flex min-h-[2.75rem] shrink-0 items-center justify-center rounded-md bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+      <span className="inline-flex min-h-[2.125rem] shrink-0 items-center justify-center rounded-md bg-white/10 px-2.5 py-1 ring-1 ring-white/15">
         <Pattern243PlusCode
           plus={plus}
-          exponentSize="lg"
+          exponentSize="md"
           colorLetterByStage
           exponentOnDarkPanel
-          letterClassName="text-4xl font-black leading-none sm:text-[2.75rem]"
+          letterClassName="text-2xl font-black leading-none sm:text-3xl"
         />
       </span>
     </div>
