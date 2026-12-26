@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   egoOkCounselFlowStepElementId,
   scrollEgoScaleSummaryTitleToPanelTop,
@@ -12,9 +12,11 @@ import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
 import {
+  counselFlowDetailViewLabel,
   EgoOkCounselFlowStepDetailEmbed,
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
+import { egoOkReportTabMenuLabel } from '@/components/tests/egoOk/egoOkReportTabNav';
 import { CounselFlowResultHighlight } from '@/components/tests/egoOk/CounselFlowResultHighlight';
 
 function DetailToggleChevron({ open }: { open: boolean }) {
@@ -46,11 +48,11 @@ function DetailToggleButton({
   return (
     <button
       type="button"
-      className={`inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border border-violet-400/35 bg-violet-500/10 px-2.5 py-1.5 text-sm font-semibold text-violet-100 hover:border-violet-300/50 hover:bg-violet-500/20 ${className}`}
       aria-expanded={detailOpen}
       onClick={onPress}
     >
-      {detailOpen ? '상세 접기' : '상세보기'}
+      {detailOpen ? '상세 접기' : '상세 보기'}
       <DetailToggleChevron open={detailOpen} />
     </button>
   );
@@ -91,66 +93,76 @@ function FlowStepCard({
     toggleWithScroll();
   };
 
-  const onBlockClick = () => {
-    toggleWithScroll();
-  };
-
-  const onBlockKeyDown = (e: KeyboardEvent) => {
-    if (!hasDetail) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggleWithScroll();
-    }
-  };
+  const detailTabLabel =
+    step.relatedTabId != null
+      ? egoOkReportTabMenuLabel(step.relatedTabId, step.title)
+      : null;
+  const detailHeading =
+    counselFlowDetailViewLabel(step.relatedTabId, step.relatedScaleId) ?? '탭 상세';
 
   return (
     <article
       id={egoOkCounselFlowStepElementId(step.order)}
       ref={blockRef}
-      role={hasDetail ? 'button' : undefined}
-      tabIndex={hasDetail ? 0 : undefined}
-      aria-expanded={hasDetail ? detailOpen : undefined}
-      onClick={hasDetail ? onBlockClick : undefined}
-      onKeyDown={hasDetail ? onBlockKeyDown : undefined}
-      className={`rounded-xl border border-white/10 bg-white/[0.03] p-4 shadow-sm ring-1 ring-white/5 sm:p-5 ${
-        hasDetail ? 'cursor-pointer transition-colors hover:bg-white/[0.05]' : ''
-      }`}
+      className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] shadow-sm ring-1 ring-white/5"
     >
-      <header className="flex flex-wrap items-start gap-2 gap-y-1 border-b border-white/10 pb-3">
-        <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
-        <div className="min-w-0 flex-1">
-          <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
-        </div>
-      </header>
+      <section
+        className="bg-white/[0.03] p-4 sm:p-5"
+        aria-label="면담 순서 요약"
+      >
+        <p className="mb-2 text-xs font-bold tracking-wide text-slate-400">면담 순서 요약</p>
+        <header className="flex flex-wrap items-start gap-2 gap-y-1 border-b border-white/10 pb-3">
+          <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
+          <div className="min-w-0 flex-1">
+            <h4 className="text-base font-bold leading-snug text-white sm:text-lg">{step.title}</h4>
+          </div>
+        </header>
 
-      <div className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300 [word-break:keep-all]">
-        {step.topic.trim() ? (
-          <p className="m-0 font-medium text-slate-300">
-            <CounselFlowResultHighlight text={step.topic} />
-          </p>
+        <div className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300 [word-break:keep-all]">
+          {step.topic.trim() ? (
+            <p className="m-0 font-medium text-slate-300">
+              <CounselFlowResultHighlight text={step.topic} />
+            </p>
+          ) : null}
+          <ul className={`m-0 list-inside list-disc space-y-2 ${step.topic.trim() ? 'pt-0.5' : ''}`}>
+            {step.prompts.map((p) => (
+              <li key={p.slice(0, 48)}>{p}</li>
+            ))}
+          </ul>
+        </div>
+
+        {hasDetail ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-white/15 pt-3">
+            <p className="text-xs text-slate-500">위 내용만으로 면담할 때는 여기까지 보시면 됩니다.</p>
+            <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
+          </div>
         ) : null}
-        <ul className={`m-0 list-inside list-disc space-y-2 ${step.topic.trim() ? 'pt-0.5' : ''}`}>
-          {step.prompts.map((p) => (
-            <li key={p.slice(0, 48)}>{p}</li>
-          ))}
-        </ul>
-      </div>
-
-      {hasDetail ? (
-        <div className="mt-3 flex justify-end">
-          <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
-        </div>
-      ) : null}
+      </section>
 
       {hasDetail && detailOpen ? (
-        <div className="mt-3" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        <section
+          className="border-t-2 border-violet-400/55 bg-indigo-950/50 px-4 py-4 sm:px-5 sm:py-5"
+          aria-label="상세 보기"
+        >
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-bold tracking-wide text-violet-200/90">상세 보기</p>
+              <h5 className="text-sm font-bold text-white sm:text-base">{detailHeading}</h5>
+              {detailTabLabel ? (
+                <p className="text-xs leading-snug text-slate-400">
+                  아래는 「{detailTabLabel}」 탭과 같은 화면입니다. 위 요약과 함께 참고하세요.
+                </p>
+              ) : null}
+            </div>
+            <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
+          </div>
           <EgoOkCounselFlowStepDetailEmbed
             report={report}
             tabId={step.relatedTabId!}
             scaleId={step.relatedScaleId}
             {...embed}
           />
-        </div>
+        </section>
       ) : null}
     </article>
   );
