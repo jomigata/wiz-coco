@@ -107,8 +107,9 @@ function egoScaleCounselFlowStep(
   plan: SelfHelpTherapyScalePlan,
   egogram: readonly EgoOkScaleScore[],
   extraPrompts: string[] = [],
+  counselFocusScaleIds?: ReadonlySet<EgoScaleId>,
 ): Omit<CounselSessionFlowStep, 'order'> {
-  const linkage = linkagePrompt(plan.scaleId, plan.stage, egogram);
+  const linkage = linkagePrompt(plan.scaleId, plan.stage, egogram, counselFocusScaleIds);
   const prompts = [
     plan.counselorTasks[0] ? briefClause(plan.counselorTasks[0], 100) : briefClause(plan.summary, 100),
     plan.clientTasks[0] ? `과제: ${briefClause(plan.clientTasks[0], 88)}` : null,
@@ -131,7 +132,12 @@ function egoScaleCounselFlowStep(
   };
 }
 
-function linkagePrompt(selfId: EgoScaleId, stage: SelfHelpTherapyScalePlan['stage'], egogram: readonly EgoOkScaleScore[]): string | null {
+function linkagePrompt(
+  selfId: EgoScaleId,
+  stage: SelfHelpTherapyScalePlan['stage'],
+  egogram: readonly EgoOkScaleScore[],
+  counselFocusScaleIds?: ReadonlySet<EgoScaleId>,
+): string | null {
   const peers = peerStagesFor(selfId, egogram);
   const items = buildEgogramLinkageCounselItems(selfId, stage, peers);
   const order = buildEgogramLinkageCounselRecommendedOrder(items);
@@ -139,7 +145,14 @@ function linkagePrompt(selfId: EgoScaleId, stage: SelfHelpTherapyScalePlan['stag
   if (!topPeer) return null;
   const item = items.find((i) => i.peerId === topPeer);
   if (!item) return null;
-  return briefClause(`연계 ${topPeer}: ${item.shortTitle} — ${item.counsel}`, 110);
+  if (
+    item.shortTitle.includes('이중 부족') &&
+    counselFocusScaleIds?.has(selfId) &&
+    counselFocusScaleIds.has(topPeer)
+  ) {
+    return null;
+  }
+  return briefClause(`연계 ${topPeer}: ${item.shortTitle} — ${item.counsel}`, 140);
 }
 
 function pushStep(
@@ -437,6 +450,13 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     SelfHelpTherapyScalePlan
   >;
 
+  const counselFocusScaleIds = new Set<EgoScaleId>(
+    ALL_EGO_SCALES.filter((id) => {
+      const plan = planById[id];
+      return plan && planNeedsCounselFocus(plan);
+    }),
+  );
+
   const adultExtra = buildCounselorAdultCoordinationPrompts(egogram);
   const adultTail = adultExtra[1] ?? adultExtra[0];
   for (const id of ALL_EGO_SCALES) {
@@ -446,7 +466,7 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     if (egoP == null) continue;
     const extra = plan.scaleId === 'A' && adultTail ? [adultTail] : [];
     ranked.push({
-      step: egoScaleCounselFlowStep(plan, egogram, extra),
+      step: egoScaleCounselFlowStep(plan, egogram, extra, counselFocusScaleIds),
       priority: egoP,
       secondary: egoScaleStepSecondary(plan),
     });

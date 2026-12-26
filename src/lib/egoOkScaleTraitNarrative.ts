@@ -505,8 +505,8 @@ function linkageCounselDualExcess(higherId: EgoScaleId, lowerId: EgoScaleId): st
   return `먼저 ${higherId}는 말투를 한 단계만 부드럽게 하고, ${lowerId}의 표현이나 말투를 끝까지 듣고, 중간에 끊지 마세요.`;
 }
 
-function linkageCounselDualDeficit(): string {
-  return '이번 상담에서는 둘 중 한 자아만 한 단계 키우기로 하고, 나머지는 다음에 이어가면 됩니다.';
+function linkageCounselDualDeficit(selfId: EgoScaleId, peerId: EgoScaleId): string {
+  return `${selfId}와 ${peerId} 모두 낮은 단계입니다. 한꺼번에 두 개를 올리지 말고, 이번 면담에서는 한쪽만 한 단계 키우기로 맞추세요. 나머지는 다음에 이어가도 됩니다.`;
 }
 
 function linkageCounselOneExcess(highId: EgoScaleId, otherId: EgoScaleId): string {
@@ -789,7 +789,7 @@ function linkageNegativeCounselPair(
   if (selfTone === 'negLow' && peerTone === 'negLow') {
     return {
       impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 부족이라 위축·회피가 겹치기 쉽습니다. ${bothDeficitRaisePriorityLine(selfId, peerId)}`,
-      counsel: linkageCounselDualDeficit(),
+      counsel: linkageCounselDualDeficit(selfId, peerId),
     };
   }
 

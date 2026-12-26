@@ -33,6 +33,16 @@ describe('egogram linkage counsel order', () => {
     expect(cpA?.counsel).not.toContain('하십시오');
   });
 
+  it('uses plain dual-deficit counsel with both scale ids', () => {
+    const peers: EgoScalePeerStage[] = [{ id: 'A', stage: 2 }];
+    const items = buildEgogramLinkageCounselItems('CP', 1, peers);
+    const cpA = items.find((i) => i.peerId === 'A');
+    expect(cpA?.shortTitle).toContain('이중 부족');
+    expect(cpA?.counsel).toContain('CP와 A 모두');
+    expect(cpA?.counsel).toContain('한쪽만 한 단계');
+    expect(cpA?.counsel).not.toContain('둘 중 한 자아');
+  });
+
   it('uses plain reflect-back wording for one-sided excess counsel', () => {
     const peers: EgoScalePeerStage[] = [{ id: 'NP', stage: 5 }];
     const items = buildEgogramLinkageCounselItems('CP', 8, peers);
