@@ -165,11 +165,13 @@ function FlowStepCard({
                 <CounselFlowResultHighlight text={step.topic} />
               </p>
             ) : null}
-            <ul className={`m-0 list-inside list-disc space-y-2 ${step.topic.trim() ? 'pt-0.5' : ''}`}>
-              {step.prompts.map((p) => (
-                <li key={p.slice(0, 48)}>{p}</li>
-              ))}
-            </ul>
+            {step.prompts.length > 0 ? (
+              <ul className={`m-0 list-inside list-disc space-y-2 ${step.topic.trim() ? 'pt-0.5' : ''}`}>
+                {step.prompts.map((p) => (
+                  <li key={p.slice(0, 48)}>{p}</li>
+                ))}
+              </ul>
+            ) : null}
             {hasOmitted ? (
               <OmittedInterpretationCards blocks={step.omittedInterpretations!} />
             ) : null}

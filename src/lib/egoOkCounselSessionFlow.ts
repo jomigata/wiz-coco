@@ -414,10 +414,8 @@ function buildOmittedInterpretationsCounselStep(
   return {
     urgency: 'routine',
     title: '이번 순서에 넣지 않은 해석',
-    topic: `${blocks.length}개 영역 — 검사 결과·상태·가벼운 안내를 한곳에 모았습니다.`,
-    prompts: [
-      '급히 면담 순서에 올리지 않은 항목입니다. 카드마다 검사 결과 → 상태 → 안내 순으로 읽습니다.',
-    ],
+    topic: `${blocks.length}개 영역`,
+    prompts: [],
     omittedInterpretations: blocks,
   };
 }

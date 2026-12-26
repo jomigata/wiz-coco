@@ -18,7 +18,7 @@ describe('egoOkPlus243StageWording', () => {
 
   it('personalizes excess CP counselor task', () => {
     const line = '과잉 CP(7~9단계)의 비판·통제가 관계에 미치는 영향을 사실 위주로 정리합니다.';
-    const out = personalizeCounselorTaskLine(line, 'CP', { letter: 'A', stage: 7, label: 'A' });
+    const out = personalizeCounselorTaskLine(line, 'CP', rawScoreToPlus243Tier(37));
     expect(out).toContain('과잉 CP (7단계)');
     expect(out).not.toMatch(/7~9/);
   });
