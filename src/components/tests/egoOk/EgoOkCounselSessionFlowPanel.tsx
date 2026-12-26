@@ -43,10 +43,14 @@ function DetailToggleButton({
   onPress: (e: MouseEvent) => void;
   className?: string;
 }) {
+  const toneClass = detailOpen
+    ? 'border-slate-400/50 bg-slate-800/70 text-slate-200 shadow-sm shadow-black/20 hover:border-slate-300/55 hover:bg-slate-700/70'
+    : 'border-violet-400/60 bg-violet-500/30 text-violet-50 shadow-sm shadow-violet-950/35 ring-1 ring-violet-300/25 hover:border-violet-300/70 hover:bg-violet-500/40';
+
   return (
     <button
       type="button"
-      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border border-violet-400/35 bg-violet-500/10 px-2.5 py-1.5 text-sm font-semibold text-violet-100 hover:border-violet-300/50 hover:bg-violet-500/20 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition-colors ${toneClass} ${className}`}
       aria-expanded={detailOpen}
       onClick={onPress}
     >
