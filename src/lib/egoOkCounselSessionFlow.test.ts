@@ -98,6 +98,13 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(tail).toContain('맞나요?」처럼');
     expect(tail).toMatch(/같이합니다\.?$/);
     expect(tail).not.toMatch(/맞나요\?$/);
+
+    const omittedRecommended = flow.omitted.filter((b) => b.title.endsWith(' 자아 해석'));
+    expect(omittedRecommended.length).toBeGreaterThan(0);
+    const sample = omittedRecommended[0]!;
+    expect(sample.resultLine).toMatch(/합계 \d+점/);
+    expect(sample.stateLine.length).toBeGreaterThan(4);
+    expect(sample.closingLine).toMatch(/순서/);
   });
 
   it('includes every ego scale outside the recommended band in counsel steps', () => {

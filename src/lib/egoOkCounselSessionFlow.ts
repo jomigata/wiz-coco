@@ -7,7 +7,6 @@ import {
 } from '@/lib/egogramManualNineStage';
 import { formatCurrentStageLeadInWithScaleId, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { buildEgogramPolarityOverviewSummary } from '@/lib/egoOkEgogramPolarity';
-import { validityOverallBlurb } from '@/lib/egoOkValidityDisplay';
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindCounselFlowTopic,
@@ -15,7 +14,10 @@ import {
   type InnerMindAnalysisRow,
   type InnerMindGapBand,
 } from '@/lib/egoOkInnerMind';
-import { buildLifePositionAnalysisBundle } from '@/lib/egoOkLifePositionAnalysis';
+import {
+  buildLifePositionAnalysisBundle,
+  LIFE_POSITION_GAP_BAND_LABEL,
+} from '@/lib/egoOkLifePositionAnalysis';
 import {
   type EgoOkReport,
   type EgoScaleId,
@@ -53,14 +55,20 @@ export type CounselSessionFlowStep = {
 };
 
 export type CounselSessionOmittedBlock = {
+  /** 예: 타당도 해석, CP 자아 해석 */
   title: string;
-  lines: string[];
+  /** 검사 결과 수치·판정 */
+  resultLine: string;
+  /** 현재 상태를 짧게 풀어 쓴 해석 */
+  stateLine: string;
+  /** 유지·가벼운 개선·순서에서 뺀 이유가 은은히 드러나는 마무리 */
+  closingLine: string;
 };
 
 export type EgoOkCounselSessionFlow = {
   lead: string;
   steps: CounselSessionFlowStep[];
-  /** 상담 순서에 넣지 않은 측도 — 하단 요약 */
+  /** 상담 순서에 넣지 않은 해석 — 하단 요약 */
   omitted: CounselSessionOmittedBlock[];
 };
 
@@ -194,18 +202,27 @@ function counselFlowStep(
   return { ...step, title, topic };
 }
 
-function positiveOmittedScaleLines(plan: SelfHelpTherapyScalePlan): string[] {
-  if (plan.inRecommended) {
-    return [
-      `${plan.scaleId} 자아는 권장 구간(4~6단계)에 가깝습니다.`,
-      briefClause(plan.summary, 96),
-    ];
-  }
-  const rec = plan.guidanceLines.find((line) => line.includes('권장'));
-  if (rec) {
-    return [briefClause(rec.replace(/^권장:\s*/, '').trim() || plan.summary, 100)];
-  }
-  return [briefClause(plan.summary, 100)];
+function stripScaleGuidanceHead(scaleId: EgoScaleId, line: string): string {
+  const prefix = `${scaleId} ·`;
+  return line.startsWith(prefix) ? line.slice(prefix.length).trim() : line.trim();
+}
+
+function omittedEgoScaleBlock(plan: SelfHelpTherapyScalePlan): CounselSessionOmittedBlock {
+  const tier = rawScoreToPlus243Tier(plan.raw);
+  const resultLine = `${formatCurrentStageLeadInWithScaleId(plan.scaleId, tier)} · 합계 ${plan.raw}점.`;
+  const stateLine = briefClause(plan.summary, 140);
+  const maintain = plan.guidanceLines[0]
+    ? briefClause(stripScaleGuidanceHead(plan.scaleId, plan.guidanceLines[0]), 120)
+    : '지금 단계를 유지하는 편이 안정적입니다.';
+  const closingLine = plan.inRecommended
+    ? `권장 구간(4~6단계)에 있어 이번 면담 순서에서는 별도 블록으로 두지 않았습니다. ${maintain} 급히 손볼 만큼 벗어나 있지 않으니, 무리 없이 유지하거나 한 단계만 가볍게 다듬어도 충분합니다.`
+    : `${maintain} 다만 지금 수준은 면담 순서에서 더 다루는 쪽으로 잡혀 있어, 여기서는 급한 조치가 필요하다고 보지 않습니다.`;
+  return {
+    title: `${plan.scaleId} 자아 해석`,
+    resultLine,
+    stateLine,
+    closingLine,
+  };
 }
 
 function buildCounselFlowOmittedBlocks(
@@ -225,38 +242,66 @@ function buildCounselFlowOmittedBlocks(
   const validity = report.validity;
   if (validity && !hasValidity) {
     out.push({
-      title: '타당도',
-      lines: [briefClause(validityOverallBlurb(validity), 120)],
+      title: '타당도 해석',
+      resultLine: `종합 판정: ${validity.overallTitle}.`,
+      stateLine: briefClause(validity.overallSummary, 140),
+      closingLine:
+        '응답 신뢰에 큰 문제가 없어 면담 순서 맨 앞에 두지 않았습니다. 아래 성격·오케이 결과를 그대로 참고하시면 되고, 특별히 재검사를 권할 정도는 아닙니다.',
     });
   }
 
   if (!hasOkLife) {
     const kind = report.lifePosition.kind;
+    const lpBundle = buildLifePositionAnalysisBundle(report);
+    const uLabel = LIFE_POSITION_GAP_BAND_LABEL[lpBundle.uAxis?.band ?? 'aligned'];
+    const iLabel = LIFE_POSITION_GAP_BAND_LABEL[lpBundle.iAxis?.band ?? 'aligned'];
     out.push({
-      title: '인생태도',
-      lines: [
-        `인생태도 ${kind}.`,
-        LIFE_KIND_POSITIVE[kind] ?? briefClause(report.lifePosition.summary, 100),
-      ],
+      title: '인생태도 해석',
+      resultLine: `판정 ${report.lifePosition.judgmentBracket ?? kind} · 자기·타인 축은 ${uLabel}, ${iLabel} 쪽에 가깝습니다.`,
+      stateLine:
+        LIFE_KIND_POSITIVE[kind] ??
+        briefClause(lpBundle.block.summary || report.lifePosition.summary, 140),
+      closingLine:
+        '자기·타인 축이 급하게 기울지 않아 이번 순서 앞단에 넣지 않았습니다. 지금 태도를 무리 없이 유지하고, 관계에서 잘 통하는 방식을 이어 가면 됩니다.',
     });
   }
 
   if (!hasInner) {
+    const innerRows = buildInnerMindAnalysisRows(
+      buildInnerMindPairs(report.egogram, report.okgram),
+    );
+    const peak = innerRows.length
+      ? [...innerRows].sort((a, b) => b.gapPct - a.gapPct)[0]!
+      : null;
     out.push({
-      title: '속마음',
-      lines: ['겉과 속 에너지 차이가 크지 않아, 일관된 모습으로 해석·대화하기 쉽습니다.'],
+      title: '속마음 해석',
+      resultLine: peak
+        ? `겉(이고)↔속(오케이) 비교 — ${peak.egoShort} 축 차이 ${peak.gapPct}% (${peak.bandLabel}).`
+        : '겉과 속 에너지 차이가 전반적으로 작습니다.',
+      stateLine: peak ? briefClause(peak.summary, 140) : '일관된 모습으로 해석·대화하기 쉽습니다.',
+      closingLine:
+        '겉·속 간극이 면담을 앞당길 정도는 아니어서 순서에 넣지 않았습니다. 평소처럼 대화해도 되며, 역할 피로나 찜찜함이 느껴질 때만 한 번 짚어 보면 충분합니다.',
     });
   }
 
   if (!steps.some((s) => s.relatedTabId === 'polarity')) {
     const polarityLine = buildEgogramPolarityOverviewSummary(report.egogram);
-    const positivePolarity =
-      polarityLine.includes('40% 이하') || polarityLine.includes('권장')
-        ? polarityLine
-        : `부정 반응은 ${briefClause(polarityLine, 72)} 긍정·강점 쪽을 함께 보면 균형 잡힌 대화가 가능합니다.`;
+    const withinRecommended =
+      polarityLine.includes('40% 이하') || polarityLine.includes('권장');
     out.push({
-      title: '부정성',
-      lines: [positivePolarity],
+      title: '부정성 해석',
+      resultLine: withinRecommended
+        ? '5자아 부정 진술 동의는 권장 기준(각 40% 이하) 안에 있습니다.'
+        : briefClause(polarityLine.split('.')[0] ?? polarityLine, 100),
+      stateLine: withinRecommended
+        ? briefClause(polarityLine, 140)
+        : briefClause(
+            '부정 반응이 있는 축은 있으나, 긍정·강점 해석과 함께 보면 균형 잡힌 대화가 가능합니다.',
+            120,
+          ),
+      closingLine: withinRecommended
+        ? '부정성이 높게 튀지 않아 별도 면담 블록으로 올리지 않았습니다. 각 자아의 강점을 유지하는 쪽으로 보면 되고, 크게 염려할 만한 수준은 아닙니다.'
+        : '부정 비율만으로 면담 순서를 앞당기지는 않았습니다. 아래 부정성 탭에서 해당 자아를 함께 보며, 한 번에 다루기보다 한 축씩 가볍게 조절하면 됩니다.',
     });
   }
 
@@ -268,10 +313,7 @@ function buildCounselFlowOmittedBlocks(
     if (includedScales.has(id)) continue;
     const plan = planById[id];
     if (!plan) continue;
-    out.push({
-      title: `${id} 자아`,
-      lines: positiveOmittedScaleLines(plan),
-    });
+    out.push(omittedEgoScaleBlock(plan));
   }
 
   return out;

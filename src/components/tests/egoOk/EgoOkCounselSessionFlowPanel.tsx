@@ -235,8 +235,10 @@ export function EgoOkCounselSessionFlowPanel({
       </ol>
       {flow.omitted.length > 0 ? (
         <section className="border-t border-white/10 pt-4">
-          <h3 className="text-sm font-semibold text-slate-200">이번 순서에 넣지 않은 측도</h3>
-          <p className="mt-1 text-xs text-slate-500">검사 결과를 짧게 요약했습니다. 유지·강화에 참고하세요.</p>
+          <h3 className="text-sm font-semibold text-slate-200">이번 순서에 넣지 않은 해석</h3>
+          <p className="mt-1 text-xs text-slate-500">
+            검사 결과·현재 상태·가벼운 안내를 묶었습니다. 순서에서 뺀 만큼 급한 조치를 요하지 않는 편입니다.
+          </p>
           <ul className="mt-3 space-y-3">
             {flow.omitted.map((block) => (
               <li
@@ -244,11 +246,10 @@ export function EgoOkCounselSessionFlowPanel({
                 className="rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 sm:px-4 sm:py-3"
               >
                 <p className="text-sm font-semibold text-slate-100">{block.title}</p>
-                <ul className="mt-2 list-inside list-disc space-y-1.5 text-sm leading-relaxed text-slate-400">
-                  {block.lines.map((line) => (
-                    <li key={line.slice(0, 40)}>{line}</li>
-                  ))}
-                </ul>
+                <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">검사 결과</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-slate-200">{block.resultLine}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{block.stateLine}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{block.closingLine}</p>
               </li>
             ))}
           </ul>
