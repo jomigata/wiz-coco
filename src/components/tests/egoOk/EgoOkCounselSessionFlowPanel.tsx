@@ -72,7 +72,7 @@ function OmittedInterpretationCards({ blocks }: { blocks: CounselSessionOmittedB
           className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:px-4 sm:py-3"
         >
           <p className="text-sm font-semibold text-slate-100">
-            {index + 1}: {block.title}
+            {index + 1}) {block.title}
           </p>
           <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">검사 결과</p>
           <p className="mt-0.5 text-sm leading-relaxed text-slate-200">{block.resultLine}</p>
