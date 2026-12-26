@@ -58,6 +58,9 @@ export function Plus243ChartPatternAlphabetStrip({
   );
 }
 
+const FOCUS_CHART_HOVER_ZOOM =
+  'relative z-0 origin-center cursor-zoom-in transition-[transform,box-shadow] duration-200 ease-out motion-reduce:transition-none hover:z-[60] hover:scale-[1.42] hover:shadow-2xl hover:ring-2 hover:ring-slate-500/35 motion-reduce:hover:scale-100 focus-visible:z-[60] focus-visible:scale-[1.42] focus-visible:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80';
+
 const FOCUS_CHART_OK_STROKE = '#fb923c';
 const FOCUS_CHART_OK_FILL = '#ea580c';
 /** 243+ 권장구간 띠 — 3~8번 막대그래프 공통 (녹색 점선) */
@@ -214,7 +217,13 @@ export function Plus243FocusChart({
   const showOk = Boolean(okgram && okgram.length > 0);
   const okPlotPoints = showOk ? buildOkPlotPoints(scales, okgram!, max) : [];
   return (
-    <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
+    <div
+      tabIndex={0}
+      role="img"
+      aria-label="에고그램 막대 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
+      title="마우스를 올리면 확대"
+      className={`w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm ${FOCUS_CHART_HOVER_ZOOM}`}
+    >
       <div className="grid grid-cols-5">
         {scales.map((scale) => (
           <div key={`${scale.id}-score`} className="flex flex-col items-center justify-center">
