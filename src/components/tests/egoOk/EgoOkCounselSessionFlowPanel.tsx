@@ -16,6 +16,10 @@ import {
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
 import { CounselFlowResultHighlight } from '@/components/tests/egoOk/CounselFlowResultHighlight';
+import {
+  EGO_OK_REPORT_PANEL_OUTER,
+  EGO_OK_REPORT_PANEL_SCROLL,
+} from '@/components/tests/egoOk/egoOkReportChrome';
 
 function DetailToggleChevron({ open }: { open: boolean }) {
   return (
@@ -156,7 +160,7 @@ function FlowStepCard({
 
       {hasDetail && detailOpen ? (
         <section
-          className="relative border-t-[3px] border-violet-400/80 bg-gradient-to-b from-violet-950/50 via-indigo-950/40 to-slate-950/55 shadow-[inset_0_2px_12px_rgba(0,0,0,0.28)] ring-inset ring-1 ring-violet-400/25"
+          className="relative border-t-[3px] border-violet-400/80 bg-black/15 ring-inset ring-1 ring-violet-400/20"
           aria-label="상세 보기 화면"
         >
           <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-violet-400/85" aria-hidden />
@@ -164,12 +168,18 @@ function FlowStepCard({
             상세 보기
           </p>
           <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
-            <EgoOkCounselFlowStepDetailEmbed
-              report={report}
-              tabId={step.relatedTabId!}
-              scaleId={step.relatedScaleId}
-              {...embed}
-            />
+            <div className={`overflow-hidden rounded-xl p-2 ${EGO_OK_REPORT_PANEL_OUTER}`}>
+              <div className={`p-2 ${EGO_OK_REPORT_PANEL_SCROLL}`}>
+                <div className="mx-auto flex w-full max-w-[753px] flex-col gap-2">
+                  <EgoOkCounselFlowStepDetailEmbed
+                    report={report}
+                    tabId={step.relatedTabId!}
+                    scaleId={step.relatedScaleId}
+                    {...embed}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       ) : null}
