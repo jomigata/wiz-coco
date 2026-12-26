@@ -47,6 +47,7 @@ describe('egoOkPlus243StageWording', () => {
   });
 
   it('normalizes recommended range label', () => {
-    expect(applyPlus243StageWording('권장(4~6)보다 낮습니다.')).toContain('권장구간 (4,5,6단계)');
+    expect(applyPlus243StageWording('권장(4~6)보다 낮습니다.')).toContain('권장구간');
+    expect(applyPlus243StageWording('권장(4~6)보다 낮습니다.')).not.toMatch(/4,\s*5,\s*6단계/);
   });
 });

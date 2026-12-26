@@ -8,8 +8,8 @@ import {
 } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
-/** 권장 구간 안내 — 전 탭 공통 */
-export const PLUS243_RECOMMENDED_RANGE_LABEL = '권장구간 (4,5,6단계)';
+/** 권장 구간 — 설명·코멘트 기본 표기 (단계 범위는 별도 안내·범례에서만) */
+export const PLUS243_RECOMMENDED_RANGE_LABEL = '권장구간';
 
 export type Plus243StageWordingContext = {
   scaleId?: EgoScaleId | string;
@@ -92,6 +92,11 @@ export function applyPlus243StageWording(text: string, ctx: Plus243StageWordingC
 
   s = s.replace(/지금\s*(\d)단계\(권장\s*4~6\)/g, `지금 $1단계 (${rec})`);
   s = s.replace(/(\d)단계\(권장\s*4~6\)/g, `$1단계 (${rec})`);
+
+  s = s.replace(/권장구간\s*\(\s*4,\s*5,\s*6단계\s*\)/g, '권장구간');
+  s = s.replace(/권장\s*구간\s*\(\s*4[,.]?\s*5[,.]?\s*6단계\s*\)/g, '권장구간');
+  s = s.replace(/권장\s*구간\s*\(\s*4~6단계\s*\)/g, '권장구간');
+  s = s.replace(/\(권장구간\)\s*\(권장구간\)/g, '(권장구간)');
 
   return s;
 }

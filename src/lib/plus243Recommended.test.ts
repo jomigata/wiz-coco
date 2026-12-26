@@ -85,12 +85,22 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(lead).not.toMatch(/점/);
   });
 
+  it('NP at stage 6 summary uses recommended trait without excess negatives', () => {
+    const np = { ...sampleScale, id: 'NP' as const, label: 'NP', raw: 34 };
+    const plan = buildSelfHelpTherapyScalePlan(np);
+    expect(plan.stage).toBe(6);
+    expect(plan.inRecommended).toBe(true);
+    expect(plan.summary).toMatch(/NP가 권장구간으로 모성적/);
+    expect(plan.summary).not.toMatch(/거절|상단~과잉|4,\s*5,\s*6단계/);
+  });
+
   it('self-help plan for stage 5 includes maintain benefits', () => {
     const plan = buildSelfHelpTherapyScalePlan(sampleScale);
     expect(plan.inRecommended).toBe(true);
     expect(plan.summary).not.toMatch(/권장 밖/);
     expect(plan.guidanceLines.some((l) => l.includes('유지'))).toBe(true);
-    expect(plan.guidanceLines.some((l) => l.includes('권장구간 (4,5,6단계)'))).toBe(true);
+    expect(plan.guidanceLines.some((l) => l.includes('권장구간'))).toBe(true);
+    expect(plan.guidanceLines.some((l) => l.includes('(4,5,6단계)'))).toBe(false);
   });
 
   it('stage 5 has maintain only; stage 6 warns on move to 7', () => {

@@ -10,6 +10,8 @@ CP~AC 분석 탭 상단 **지금 상태** 수정 시 **먼저** [scale-status-cr
 
 - 교차 척도 문장은 **`adaptCrossScaleCautionLines`** 및 전용 `*CautionLine` / `*TraitLine` 헬퍼만 편집 (`buildPlus243StageGuidance`에서 `scaleId` 전달).
 - **권장(4~6) 상대**에 `N단계(권장 구간)` 등 **불필요 단계 나열 금지**.
+- 설명·코멘트에서 **`권장구간` 뒤 `(4,5,6단계)`·`(4~6단계)` 붙이지 않음** (`PLUS243_RECOMMENDED_RANGE_LABEL` = `권장구간`).
+- **현재 척도가 권장(4~6)이면** 7단계 이상(과잉) 전제의 부정 특성·주의문을 **현재처럼 이미 나타난 것으로 쓰지 않음** — `RECOMMENDED_STAGE_TRAIT`·`cautionsForStage` 참고.
 - **현재 프로필에 없는 패턴**과의 「~보다」 대비 금지 (예: CP 과잉 + AC 권장에 「참다가 폭발」).
 - 가정형 원고 「○ 높은데 △ 낮으면」은 실제 단계가 맞을 때만 팩트 문장, 아니면 **탭 자아 중심** 한 줄로 대체.
 - 회귀 테스트: `src/lib/plus243Recommended.test.ts` 에 대표 프로필 추가.

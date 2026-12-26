@@ -79,7 +79,7 @@ const NP: Record<BandKey, Omit<ManualNineStageBlock, 'raiseMeasures' | 'lowerMea
     ],
   },
   normal: {
-    trait: 'NP가 권장 구간(4~6단계) 상단~과잉 쪽이면 모성적·온화하고, 돕고 동정하며 거절을 잘 못하는 경향이 있습니다.',
+    trait: 'NP가 권장구간으로 모성적·온화하고, 돕고 동정하는 경향이 있습니다.',
     strengths: [
       '타인을 배려하고 공감하며, 관계를 따뜻하게 유지하려 합니다.',
       '도움 요청에 응하며 협력 분위기를 만듭니다.',
@@ -183,6 +183,15 @@ const SCALE_BLOCKS: Record<EgoScaleId, Record<BandKey, Omit<ManualNineStageBlock
   A,
   FC,
   AC,
+};
+
+/** 권장(4~6) 단계 — 7단계 이상 부정 특성 없이 현재 구간 강점만 (상담 순서·자율치료 요약) */
+const RECOMMENDED_STAGE_TRAIT: Record<EgoScaleId, string> = {
+  CP: 'CP가 권장구간으로 원칙·책임을 지키며, 규칙과 질서에 기여하는 경향이 있습니다.',
+  NP: 'NP가 권장구간으로 모성적·온화하고, 돕고 동정하는 경향이 있습니다.',
+  A: 'A가 권장구간으로 이성·합리로 사실을 모아 계획하고 판단하는 경향이 있습니다.',
+  FC: 'FC가 권장구간으로 자발적 표현과 창의·즐거움을 나누는 경향이 있습니다.',
+  AC: 'AC가 권장구간으로 순응·협조와 경청으로 관계를 맞추는 경향이 있습니다.',
 };
 
 const RAISE_MEASURES: Record<EgoScaleId, string[]> = {
@@ -846,9 +855,13 @@ export function buildAdjacentTransitionMessages(scaleId: EgoScaleId, stage: Plus
   return buildPlus243StageGuidance(scaleId, stage);
 }
 
-/** 현재 단계와 맞지 않는 ‘7단계 이상’ 등 일반 경고 문구 제거 */
+/** 현재 단계와 맞지 않는 ‘7단계 이상’·과잉 전제 주의문 제거 */
 function cautionsForStage(cautions: string[], stage: Plus243Stage): string[] {
   return cautions.filter((line) => {
+    if (isPlus243RecommendedStage(stage)) {
+      if (/7\s*단계|7~9|8단계|9단계/.test(line)) return false;
+      if (/과잉|과보호|과민|무감정|자기비하|비판·통제|거절을 잘 못|상단~과잉|넘어\s*높아/.test(line)) return false;
+    }
     if (stage < 7 && /7단계\s*이상/.test(line)) return false;
     if (stage >= 7 && /4~6단계|권장 구간에서 안정/.test(line) && stage > 6) return false;
     return true;
@@ -970,9 +983,13 @@ export function buildManualNineStageInsight(
   const stageLead = formatTraitStageLead(tier);
   const adaptedTrait = adaptCrossScaleCautionLines([block.trait], stages, scaleId)[0] ?? block.trait;
 
-  let trait = `${stageLead} ${adaptedTrait}`;
-  if (role === 'offRange') {
+  let trait: string;
+  if (isPlus243RecommendedStage(tier.stage)) {
+    trait = `${stageLead} ${RECOMMENDED_STAGE_TRAIT[scaleId]}`;
+  } else if (role === 'offRange') {
     trait = `${stageLead} ${PLUS243_RECOMMENDED_RANGE_LABEL} 밖입니다. ${adaptedTrait}`;
+  } else {
+    trait = `${stageLead} ${adaptedTrait}`;
   }
 
   const measures =

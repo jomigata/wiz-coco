@@ -230,7 +230,7 @@ function omittedEgoScaleBlock(plan: SelfHelpTherapyScalePlan): CounselSessionOmi
     ? briefClause(stripScaleGuidanceHead(plan.scaleId, plan.guidanceLines[0]), 120)
     : '지금 단계를 유지하는 편이 안정적입니다.';
   const closingLine = plan.inRecommended
-    ? `권장 구간(4~6단계)에 있어 이번 면담 순서에서는 별도 블록으로 두지 않았습니다. ${maintain} 급히 손볼 만큼 벗어나 있지 않으니, 무리 없이 유지하거나 한 단계만 가볍게 다듬어도 충분합니다.`
+    ? `권장구간에 있어 이번 면담 순서에서는 별도 블록으로 두지 않았습니다. ${maintain} 급히 손볼 만큼 벗어나 있지 않으니, 무리 없이 유지하거나 한 단계만 가볍게 다듬어도 충분합니다.`
     : `${maintain} 다만 지금 수준은 면담 순서에서 더 다루는 쪽으로 잡혀 있어, 여기서는 급한 조치가 필요하다고 보지 않습니다.`;
   return {
     title: `${plan.scaleId} 자아 해석`,
@@ -363,7 +363,7 @@ type RankedCounselFlowStep = {
 };
 
 const COUNSEL_FLOW_LEAD =
-  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 속마음 급한 축 (3) 권장구간(4~6단계) 밖 이고 자아—낮음·높음이 클수록 우선. 뒤쪽은 CP↔NP·FC↔AC 조율 → 인생태도이고, 맨 마지막에 넣지 않은 해석(종합)을 둡니다. 한 블록씩 확인한 뒤 넘어갑니다.';
+  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 속마음 급한 축 (3) 권장구간 밖 이고 자아—낮음·높음이 클수록 우선. 뒤쪽은 CP↔NP·FC↔AC 조율 → 인생태도이고, 맨 마지막에 넣지 않은 해석(종합)을 둡니다. 한 블록씩 확인한 뒤 넘어갑니다.';
 
 const PAIR_COORDINATION_STEP_TITLE = 'CP↔NP · FC↔AC 조율';
 
