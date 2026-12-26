@@ -614,7 +614,13 @@ function InterpretationArticles({
                 basicPattern={basicPattern}
                 chart={
                   <div className="flex w-full flex-col items-center gap-2">
-                    <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform okgram={okgram} />
+                    <Plus243FocusChart
+                      egogram={egogram}
+                      focusIds={focusIds}
+                      uniform
+                      okgram={okgram}
+                      bottomCaption="plus243-band-only"
+                    />
                     {pattern243Plus ? <Plus243PatternUnderChart plus={pattern243Plus} /> : null}
                   </div>
                 }

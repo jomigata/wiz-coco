@@ -162,12 +162,15 @@ export function Plus243FocusChart({
   focusIds,
   uniform = false,
   okgram,
+  bottomCaption = 'default',
 }: {
   egogram: EgoOkScaleScore[];
   focusIds: readonly EgoScaleId[];
   uniform?: boolean;
   /** 있으면 KTAA 종합 그래프처럼 CP–NP · FC–AC 오케이 선·점수 표시 */
   okgram?: readonly { id: OkScaleId; raw: number }[];
+  /** 종합 해석(3번) 탭 — 최하단 안내 문구만 243+ 권장구간으로 통일 */
+  bottomCaption?: 'default' | 'plus243-band-only';
 }) {
   const focus = new Set(uniform ? [] : focusIds);
   const max = 50;
@@ -257,13 +260,22 @@ export function Plus243FocusChart({
         ))}
       </div>
       <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
-        {showOk ? (
+        {bottomCaption === 'plus243-band-only' ? (
           <>
-            <span className="font-semibold text-orange-600">주황 선·숫자</span> 오케이그램 ·{' '}
+            그 <span className="font-semibold text-orange-600">주황 점선</span>은{' '}
+            <span className="font-semibold text-emerald-600">243+</span>의 권장 구간입니다.
           </>
-        ) : null}
-        <span className="font-semibold text-orange-600">주황 점선</span> 안이{' '}
-        <span className="font-semibold text-emerald-600">권장 구간</span>입니다.
+        ) : (
+          <>
+            {showOk ? (
+              <>
+                <span className="font-semibold text-orange-600">주황 선·숫자</span> 오케이그램 ·{' '}
+              </>
+            ) : null}
+            <span className="font-semibold text-orange-600">주황 점선</span> 안이{' '}
+            <span className="font-semibold text-emerald-600">권장 구간</span>입니다.
+          </>
+        )}
       </p>
     </div>
   );
