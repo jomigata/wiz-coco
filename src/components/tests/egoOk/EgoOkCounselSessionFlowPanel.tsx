@@ -156,14 +156,14 @@ function FlowStepCard({
 
       {hasDetail && detailOpen ? (
         <section
-          className="relative border-t-2 border-violet-400/35 bg-white/[0.02]"
+          className="relative border-t-[3px] border-violet-400/80 bg-gradient-to-b from-violet-950/50 via-indigo-950/40 to-slate-950/55 shadow-[inset_0_2px_12px_rgba(0,0,0,0.28)] ring-inset ring-1 ring-violet-400/25"
           aria-label="상세 보기 화면"
         >
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-violet-400/40" aria-hidden />
-          <p className="border-b border-white/10 bg-white/[0.04] px-4 py-2 pl-5 text-xs font-bold tracking-wide text-slate-400 sm:px-5">
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-violet-400/85" aria-hidden />
+          <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 pl-5 text-xs font-bold tracking-wide text-violet-50 sm:px-5">
             상세 보기
           </p>
-          <div className="bg-transparent pt-2 sm:pt-2.5">
+          <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
             <EgoOkCounselFlowStepDetailEmbed
               report={report}
               tabId={step.relatedTabId!}
