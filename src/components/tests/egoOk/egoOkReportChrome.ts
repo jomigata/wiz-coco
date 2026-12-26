@@ -20,5 +20,9 @@ export const EGO_OK_REPORT_TAB_PREVIEW =
 export const EGO_OK_REPORT_PANEL_OUTER =
   'overflow-hidden rounded-xl bg-gradient-to-b from-[#363d48]/98 via-[#2D323B] to-[#252a32] shadow-[0_8px_32px_rgba(0,0,0,0.38)] ring-1 ring-white/[0.06]';
 
+/** 탭과 동일 그라데이션만 — ring·shadow 없음 (상담 순서 상세 1차 블록 등) */
+export const EGO_OK_REPORT_PANEL_FILL =
+  'overflow-hidden rounded-xl bg-gradient-to-b from-[#363d48]/98 via-[#2D323B] to-[#252a32]';
+
 export const EGO_OK_REPORT_PANEL_SCROLL =
   'ego-ok-report-panel-scroll bg-[radial-gradient(ellipse_120%_80%_at_50%_0%,rgba(255,255,255,0.055),transparent_55%)]';

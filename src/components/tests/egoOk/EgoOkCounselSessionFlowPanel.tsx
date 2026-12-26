@@ -17,7 +17,7 @@ import {
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
 import { CounselFlowResultHighlight } from '@/components/tests/egoOk/CounselFlowResultHighlight';
 import {
-  EGO_OK_REPORT_PANEL_OUTER,
+  EGO_OK_REPORT_PANEL_FILL,
   EGO_OK_REPORT_PANEL_SCROLL,
 } from '@/components/tests/egoOk/egoOkReportChrome';
 
@@ -168,7 +168,7 @@ function FlowStepCard({
             상세 보기
           </p>
           <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
-            <div className={`overflow-hidden rounded-xl p-2 ${EGO_OK_REPORT_PANEL_OUTER}`}>
+            <div className={`p-2 ${EGO_OK_REPORT_PANEL_FILL}`}>
               <div className={`p-2 ${EGO_OK_REPORT_PANEL_SCROLL}`}>
                 <div className="mx-auto flex w-full max-w-[753px] flex-col gap-2">
                   <EgoOkCounselFlowStepDetailEmbed
