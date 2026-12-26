@@ -140,9 +140,9 @@ describe('buildEgoOkCounselSessionFlow', () => {
       true,
     );
     const omittedStep = flow.steps.find((s) => s.title === '이번 순서에 넣지 않은 해석');
-    expect(omittedStep?.omittedInterpretations?.some((b) => b.title === 'AC 자아 해석')).toBe(
-      true,
-    );
+    const acBlock = omittedStep?.omittedInterpretations?.find((b) => b.title === 'AC 자아 해석');
+    expect(acBlock?.relatedTabId).toBe('ac-analysis');
+    expect(acBlock?.relatedScaleId).toBe('AC');
   });
 
   it('includes every ego scale outside the recommended band in counsel steps', () => {

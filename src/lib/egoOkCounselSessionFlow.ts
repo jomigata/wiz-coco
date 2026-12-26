@@ -65,6 +65,9 @@ export type CounselSessionOmittedBlock = {
   stateLine: string;
   /** 유지·가벼운 개선·순서에서 뺀 이유가 은은히 드러나는 마무리 */
   closingLine: string;
+  /** 상세 보기 — 해당 번호 탭 본문 */
+  relatedTabId?: EgoOkReportTabId;
+  relatedScaleId?: EgoScaleId;
 };
 
 export type EgoOkCounselSessionFlow = {
@@ -234,6 +237,8 @@ function omittedEgoScaleBlock(plan: SelfHelpTherapyScalePlan): CounselSessionOmi
     resultLine,
     stateLine,
     closingLine,
+    relatedTabId: EGO_OK_SCALE_ANALYSIS_TAB[plan.scaleId],
+    relatedScaleId: plan.scaleId,
   };
 }
 
@@ -256,6 +261,7 @@ function buildCounselFlowOmittedBlocks(
       stateLine: briefClause(validity.overallSummary, 140),
       closingLine:
         '응답 신뢰에 큰 문제가 없어 면담 순서 맨 앞에 두지 않았습니다. 아래 성격·오케이 결과를 그대로 참고하시면 되고, 특별히 재검사를 권할 정도는 아닙니다.',
+      relatedTabId: 'validity',
     });
   }
 
@@ -272,6 +278,7 @@ function buildCounselFlowOmittedBlocks(
         briefClause(lpBundle.block.summary || report.lifePosition.summary, 140),
       closingLine:
         '자기·타인 축이 급하게 기울지 않아 이번 순서 앞단에 넣지 않았습니다. 지금 태도를 무리 없이 유지하고, 관계에서 잘 통하는 방식을 이어 가면 됩니다.',
+      relatedTabId: 'ok-life',
     });
   }
 
@@ -290,6 +297,8 @@ function buildCounselFlowOmittedBlocks(
       stateLine: peak ? briefClause(peak.summary, 140) : '일관된 모습으로 해석·대화하기 쉽습니다.',
       closingLine:
         '겉·속 간극이 면담을 앞당길 정도는 아니어서 순서에 넣지 않았습니다. 평소처럼 대화해도 되며, 역할 피로나 찜찜함이 느껴질 때만 한 번 짚어 보면 충분합니다.',
+      relatedTabId: 'inner',
+      relatedScaleId: peak?.egoId,
     });
   }
 
@@ -311,6 +320,7 @@ function buildCounselFlowOmittedBlocks(
       closingLine: withinRecommended
         ? '부정성이 높게 튀지 않아 별도 면담 블록으로 올리지 않았습니다. 각 자아의 강점을 유지하는 쪽으로 보면 되고, 크게 염려할 만한 수준은 아닙니다.'
         : '부정 비율만으로 면담 순서를 앞당기지는 않았습니다. 아래 부정성 탭에서 해당 자아를 함께 보며, 한 번에 다루기보다 한 축씩 가볍게 조절하면 됩니다.',
+      relatedTabId: 'polarity',
     });
   }
 

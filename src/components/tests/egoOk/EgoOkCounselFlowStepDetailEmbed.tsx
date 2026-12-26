@@ -7,6 +7,7 @@ import EgoOkLifePositionPanel from '@/components/tests/egoOk/EgoOkLifePositionPa
 import EgoOkInnerMindPanel from '@/components/tests/egoOk/EgoOkInnerMindPanel';
 import { EgoOkCounselFlowPairSessionGuide } from '@/components/tests/egoOk/EgoOkCounselFlowPairSessionGuide';
 import { EgoOkSelfHelpTherapyPanel } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import EgoOkEgogramPolarityPanel from '@/components/tests/egoOk/EgoOkEgogramPolarityPanel';
 import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import {
   EGO_OK_SCALE_ANALYSIS_TAB,
@@ -67,6 +68,10 @@ export function EgoOkCounselFlowStepDetailEmbed({
           defaultOpenEgoId={scaleId ?? null}
           embedMode
         />
+      ) : null}
+
+      {tabId === 'polarity' ? (
+        <EgoOkEgogramPolarityPanel egogram={report.egogram} report={report} compactTab />
       ) : null}
 
       {isScaleTab && scalePanel ? scalePanel : null}

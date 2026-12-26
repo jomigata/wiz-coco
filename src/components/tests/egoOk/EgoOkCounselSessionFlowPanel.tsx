@@ -15,6 +15,7 @@ import type {
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
 import {
+  counselFlowDetailContentLabel,
   EgoOkCounselFlowStepDetailEmbed,
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
@@ -63,22 +64,104 @@ function DetailToggleButton({
   );
 }
 
-function OmittedInterpretationCards({ blocks }: { blocks: CounselSessionOmittedBlock[] }) {
+function OmittedInterpretationCard({
+  block,
+  index,
+  report,
+  embed,
+  detailOpen,
+  onToggleDetail,
+}: {
+  block: CounselSessionOmittedBlock;
+  index: number;
+  report: EgoOkReport;
+  embed: EgoOkCounselFlowEmbedContext;
+  detailOpen: boolean;
+  onToggleDetail: () => void;
+}) {
+  const hasDetail = Boolean(block.relatedTabId);
+  const cardRef = useRef<HTMLLIElement>(null);
+
+  const toggleDetail = (e: MouseEvent) => {
+    e.stopPropagation();
+    if (!hasDetail) return;
+    onToggleDetail();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        scrollReportPanelElementToVisibleTop(cardRef.current);
+      });
+    });
+  };
+
   return (
-    <ul className="mt-3 space-y-3 border-t border-white/10 pt-3">
-      {blocks.map((block, index) => (
-        <li
-          key={`${index}-${block.title}`}
-          className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:px-4 sm:py-3"
-        >
+    <li
+      ref={cardRef}
+      className="overflow-hidden rounded-xl border border-white/10 bg-black/20 ring-1 ring-white/5"
+    >
+      <div className="px-3 py-2.5 sm:px-4 sm:py-3">
+        <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-semibold text-slate-100">
             {index + 1}) {block.title}
           </p>
-          <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">검사 결과</p>
-          <p className="mt-0.5 text-sm leading-relaxed text-slate-200">{block.resultLine}</p>
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{block.stateLine}</p>
-          <p className="mt-2 text-sm leading-relaxed text-slate-400">{block.closingLine}</p>
-        </li>
+          {hasDetail ? (
+            <DetailToggleButton
+              detailOpen={detailOpen}
+              onPress={toggleDetail}
+              className="mt-px shrink-0"
+            />
+          ) : null}
+        </div>
+        <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">검사 결과</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-slate-200">{block.resultLine}</p>
+        <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{block.stateLine}</p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-400">{block.closingLine}</p>
+      </div>
+      {hasDetail && detailOpen ? (
+        <section
+          className="relative border-t-[3px] border-violet-400/80 bg-black/25 ring-inset ring-1 ring-violet-400/20"
+          aria-label="상세 보기 화면"
+        >
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-violet-400/85" aria-hidden />
+          <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 pl-5 text-xs font-bold tracking-wide text-violet-50">
+            {counselFlowDetailContentLabel(block.relatedTabId, block.relatedScaleId)}
+          </p>
+          <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
+            <EgoOkCounselFlowStepDetailEmbed
+              report={report}
+              tabId={block.relatedTabId!}
+              scaleId={block.relatedScaleId}
+              {...embed}
+            />
+          </div>
+        </section>
+      ) : null}
+    </li>
+  );
+}
+
+function OmittedInterpretationCards({
+  blocks,
+  report,
+  embed,
+}: {
+  blocks: CounselSessionOmittedBlock[];
+  report: EgoOkReport;
+  embed: EgoOkCounselFlowEmbedContext;
+}) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  return (
+    <ul className="mt-3 space-y-3 border-t border-white/10 pt-3">
+      {blocks.map((block, index) => (
+        <OmittedInterpretationCard
+          key={`${index}-${block.title}`}
+          block={block}
+          index={index}
+          report={report}
+          embed={embed}
+          detailOpen={openIndex === index}
+          onToggleDetail={() => setOpenIndex((prev) => (prev === index ? null : index))}
+        />
       ))}
     </ul>
   );
@@ -175,7 +258,11 @@ function FlowStepCard({
               </ul>
             ) : null}
             {hasOmitted ? (
-              <OmittedInterpretationCards blocks={step.omittedInterpretations!} />
+              <OmittedInterpretationCards
+                blocks={step.omittedInterpretations!}
+                report={report}
+                embed={embed}
+              />
             ) : null}
           </div>
           {hasDetail ? (
@@ -263,28 +350,6 @@ export function EgoOkCounselSessionFlowPanel({
           </li>
         ))}
       </ol>
-      {flow.omitted.length > 0 ? (
-        <section className="border-t border-white/10 pt-4">
-          <h3 className="text-sm font-semibold text-slate-200">이번 순서에 넣지 않은 해석</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            검사 결과·현재 상태·가벼운 안내를 묶었습니다. 순서에서 뺀 만큼 급한 조치를 요하지 않는 편입니다.
-          </p>
-          <ul className="mt-3 space-y-3">
-            {flow.omitted.map((block) => (
-              <li
-                key={block.title}
-                className="rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 sm:px-4 sm:py-3"
-              >
-                <p className="text-sm font-semibold text-slate-100">{block.title}</p>
-                <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">검사 결과</p>
-                <p className="mt-0.5 text-sm leading-relaxed text-slate-200">{block.resultLine}</p>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{block.stateLine}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{block.closingLine}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
     </div>
   );
 }
