@@ -668,9 +668,9 @@ export function buildCounselorAdultCoordinationPrompts(egogram: readonly EgoOkSc
   let follow =
     '문제와 목표를 글로 정리한 뒤 다른 에너지 조절로 이어갑니다.';
   if (aLow) {
-    follow = `현재 단계가 낮으면 (${aSt}단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.`;
+    follow = `A가 ${aSt}단계로 낮은 편이면, 말한 내용을 짧게 적어 두었다가 「제가 이해한 게 맞나요?」처럼 되물어 맞는지부터 확인합니다. 생각을 글로 적는 연습부터 같이합니다.`;
   } else if (aHigh) {
-    follow = `현재 단계가 높으면 (${aSt}단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
+    follow = `A가 ${aSt}단계로 높은 편이면, 결론만 내리지 말고 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
   }
 
   return [main, follow].map((line) => applyPlus243StageWording(line));

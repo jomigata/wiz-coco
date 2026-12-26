@@ -89,7 +89,7 @@ describe('buildEgoOkCounselSessionFlow', () => {
 
     const tail = aStep!.prompts[aStep!.prompts.length - 1]!;
     expect(tail).toContain('맞나요?」처럼');
-    expect(tail).toMatch(/돕습니다\.?$/);
+    expect(tail).toMatch(/같이합니다\.?$/);
     expect(tail).not.toMatch(/맞나요\?$/);
   });
 
