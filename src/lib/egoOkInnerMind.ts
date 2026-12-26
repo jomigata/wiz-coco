@@ -64,7 +64,7 @@ export const INNER_MIND_GAP_PCT_RULES: readonly InnerMindGapPctRule[] = [
     band: 'aligned',
     label: INNER_MIND_GAP_BAND_LABEL.aligned,
     rangeLabel: `0~${INNER_MIND_GAP_PCT_ALIGNED_MAX}%`,
-    counselHint: '잘 맞는다고 알리고, 이번 주 잘 통한 장면 하나 적기',
+    counselHint: '잘 맞는다고 알리고, 유지용으로 이번 주 한 가지 적기',
   },
   {
     band: 'mild',
@@ -306,19 +306,22 @@ function innerMindUrgentInnerHigherDailyPattern(egoId: EgoOkScaleScore['id']): s
   }
 }
 
-/** 동일수준(차이 5% 이하) — 쌍별 유지·상담 포인트 */
+const INNER_MIND_ALIGNED_COUNSEL_HEAD =
+  '겉과 속이 잘 맞는다고 짧게 알려 주고, 유지를 위해';
+
+/** 동일수준(차이 5% 이하) — 쌍별 유지·상담 포인트(한 문장) */
 function innerMindAlignedMaintainCounsel(egoId: EgoOkScaleScore['id']): string {
   switch (egoId) {
     case 'CP':
-      return '겉과 속이 잘 맞는다고 짧게 알려 주고, 이번 주 원칙을 지키면서 관계가 덜 꼬였던 장면 하나를 이야기하거나 메모해 둡니다.';
+      return `${INNER_MIND_ALIGNED_COUNSEL_HEAD} 이번 주 원칙이 관계에 도움이 됐던 장면 하나를 적어 둡니다.`;
     case 'NP':
-      return '겉과 속이 잘 맞는다고 짧게 알려 주고, 이번 주 내가 또는 다른 사람을 돌본 뒤 마음이 편했던 순간 하나를 적어 둡니다.';
+      return `${INNER_MIND_ALIGNED_COUNSEL_HEAD} 이번 주 나 또는 다른 사람을 돌본 뒤 편했던 순간 하나를 적어 둡니다.`;
     case 'FC':
-      return '겉과 속이 잘 맞는다고 짧게 알려 주고, 이번 주 가볍게 즐거웠던 시간 10분을 일부러 쓰기로 날짜를 정합니다.';
+      return `${INNER_MIND_ALIGNED_COUNSEL_HEAD} 이번 주 즐거움·쉼 10분 쓰는 날을 하나 정합니다.`;
     case 'AC':
-      return '겉과 속이 잘 맞는다고 짧게 알려 주고, 이번 주 무리 없이 맞춘 일 하나와 그때 편했던 이유를 한 줄 적어 둡니다.';
+      return `${INNER_MIND_ALIGNED_COUNSEL_HEAD} 이번 주 무리 없이 맞춘 일 하나를 한 줄 적어 둡니다.`;
     default:
-      return '겉과 속이 잘 맞는다고 짧게 알려 주고, 이번 주 지금 방식이 잘 통했던 장면 하나를 함께 적어 둡니다.';
+      return `${INNER_MIND_ALIGNED_COUNSEL_HEAD} 이번 주 잘 통했던 장면 하나를 적어 둡니다.`;
   }
 }
 
