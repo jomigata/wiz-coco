@@ -4,12 +4,15 @@ import {
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
 import { formatCurrentStageLeadInWithScaleId, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
-import { buildEgogramPolarityOverviewSummary } from '@/lib/egoOkEgogramPolarity';
+import {
+  buildEgogramPolarityCounselFlowTopic,
+  buildEgogramPolarityOverviewSummary,
+} from '@/lib/egoOkEgogramPolarity';
 import { validityOverallBlurb } from '@/lib/egoOkValidityDisplay';
 import {
   buildInnerMindAnalysisRows,
+  buildInnerMindCounselFlowTopic,
   buildInnerMindPairs,
-  INNER_MIND_GAP_PCT_NOTICE_MIN,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import { buildLifePositionAnalysisBundle } from '@/lib/egoOkLifePositionAnalysis';
@@ -217,11 +220,24 @@ function lifePositionNeedsEarly(kind: LifePositionKind, uBand: string, iBand: st
   return uBand === 'urgent' || iBand === 'urgent' || uBand === 'notice' || iBand === 'notice';
 }
 
-function innerMindRowForStep(row: InnerMindAnalysisRow): Omit<CounselSessionFlowStep, 'order'> {
+function innerMindCounselFlowTopicLine(
+  innerRows: InnerMindAnalysisRow[],
+  egogram: EgoOkScaleScore[],
+): string {
+  const gapLine = buildInnerMindCounselFlowTopic(innerRows);
+  const polarityLine = buildEgogramPolarityCounselFlowTopic(egogram);
+  if (polarityLine && gapLine) return `${gapLine} · ${polarityLine}`;
+  return polarityLine ?? gapLine;
+}
+
+function innerMindRowForStep(
+  row: InnerMindAnalysisRow,
+  topic: string,
+): Omit<CounselSessionFlowStep, 'order'> {
   return counselFlowStep({
     urgency: row.band === 'urgent' ? 'high' : 'medium',
     title: '속마음 — 겉·속 불일치',
-    topic: `${row.egoShort}·${row.okShort} (${row.bandLabel}, 차이 ${row.gapPct}%)`,
+    topic,
     prompts: [
       briefClause(row.counselPoints[0] ?? row.summary, 100),
       briefClause(row.counselPoints[1] ?? row.caution, 100),
@@ -291,11 +307,10 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   }
 
   const innerRows = buildInnerMindAnalysisRows(buildInnerMindPairs(egogram, report.okgram));
-  const topInner = [...innerRows]
-    .filter((r) => r.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN)
-    .sort((a, b) => b.gapPct - a.gapPct)[0];
-  if (topInner) {
-    pushStep(steps, innerMindRowForStep(topInner));
+  if (innerRows.length > 0) {
+    const anchor = [...innerRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
+    const topic = innerMindCounselFlowTopicLine(innerRows, egogram);
+    pushStep(steps, innerMindRowForStep(anchor, topic));
   }
 
   const rankedPlans = [...plans].sort((a, b) => planSeverity(b) - planSeverity(a));

@@ -104,6 +104,29 @@ export function negativePctGapDisplayToneClass(gap: number): string {
   return 'text-emerald-400';
 }
 
+/** 상담 순서(속마음) — 부정성 요약에 쓸 4자아 + 권장 대비 차이 하한 */
+export const EGOGRAM_POLARITY_COUNSEL_FLOW_GAP_MIN = 11;
+const COUNSEL_FLOW_POLARITY_SCALE_IDS: readonly EgoScaleId[] = ['CP', 'NP', 'FC', 'AC'];
+
+/** 상담 순서 첫 줄 — 11%↑ 전부, 없으면 4자아 중 부정% 최고 1개 (U±·I± 없이 CP 등만) */
+export function buildEgogramPolarityCounselFlowTopic(egogram: EgoOkScaleScore[]): string | null {
+  const rows = buildEgogramPolarityRows(egogram).filter((row) =>
+    COUNSEL_FLOW_POLARITY_SCALE_IDS.includes(row.id),
+  );
+  if (!rows.length) return null;
+
+  const ranked = rows
+    .map((row) => ({ row, gap: negativePctGapFromRecommended(row.negativePct) }))
+    .sort((a, b) => b.gap - a.gap || b.row.negativePct - a.row.negativePct);
+
+  const notice = ranked.filter((m) => m.gap >= EGOGRAM_POLARITY_COUNSEL_FLOW_GAP_MIN);
+  const picks = notice.length > 0 ? notice : ranked.slice(0, 1);
+  const chips = picks.map(
+    (m) => `${m.row.id} ${formatNegativePctGapFromRecommended(m.row.negativePct)}`,
+  );
+  return `부정성 ${chips.join(' · ')}`;
+}
+
 export function classifyEgogramNegativePct(negativePct: number): EgogramNegativeBand {
   if (negativePct <= 40) return 'within40';
   if (negativePct <= 45) return '41-45';
