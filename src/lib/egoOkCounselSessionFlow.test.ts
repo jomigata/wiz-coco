@@ -108,7 +108,7 @@ describe('buildEgoOkCounselSessionFlow', () => {
 
     const lifeClose = flow.steps[flow.steps.length - 2]!;
     const practiceClose = flow.steps[flow.steps.length - 1]!;
-    expect(lifeClose.title).toBe('마무리 · 인생태도 · 자기·타인 축');
+    expect(lifeClose.title).toBe('인생태도');
     expect(lifeClose.relatedTabId).toBe('ok-life');
     expect(practiceClose.title).toBe('마무리');
     expect(practiceClose.topic).toMatch(/자율 실천|우선 · 인접/);

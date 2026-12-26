@@ -407,7 +407,7 @@ function buildLifePositionClosingCounselStep(
   const urgent = kind === '자타부정' || uBand === 'urgent' || iBand === 'urgent';
   return counselFlowStep({
     urgency: urgent ? 'high' : uBand === 'notice' || iBand === 'notice' ? 'medium' : 'routine',
-    title: '마무리 · 인생태도 · 자기·타인 축',
+    title: '인생태도',
     topic: `${lpBundle.block.judgmentBracket ?? kind} · ${kind}`,
     prompts:
       pts.length > 0
