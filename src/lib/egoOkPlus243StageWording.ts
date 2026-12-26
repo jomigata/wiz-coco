@@ -1,8 +1,11 @@
 import {
+  formatPlus243NineStageDigitLabel,
+  formatPlus243PatternLabel,
   isPlus243RecommendedStage,
   PLUS243_RECOMMENDED_STAGE_MAX,
   PLUS243_RECOMMENDED_STAGE_MIN,
   type Plus243Stage,
+  type Plus243Tier,
 } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -22,6 +25,16 @@ export function plus243BandParenLabel(stage: Plus243Stage): string | null {
 /** 검사 결과 척도 — `CP (7단계)` */
 export function formatScaleIdWithExactStage(scaleId: string, stage: Plus243Stage): string {
   return `${scaleId} (${stage}단계)`;
+}
+
+/** 상담 과제 — 이 내담자의 243+ 지수·9단계 숫자 (예: CP (3단계)·243+ 「C−」·「C3」) */
+export function formatCounsel243PlusResultPhrase(
+  scaleId: string,
+  tier: Pick<Plus243Tier, 'letter' | 'stage'>,
+): string {
+  const pattern = formatPlus243PatternLabel(tier);
+  const nine = formatPlus243NineStageDigitLabel(tier);
+  return `${formatScaleIdWithExactStage(scaleId, tier.stage)}·243+ 「${pattern}」·「${nine}」`;
 }
 
 /** 리포트·상담 문구의 레거시 구간 표기를 243+ 규칙으로 통일 */
@@ -85,14 +98,37 @@ export function applyPlus243StageWording(text: string, ctx: Plus243StageWordingC
   return s;
 }
 
-/** 상담사 과제 문장 — 검사 결과 단계·CP 조합 보정 */
+/** 상담사 과제 문장 — 검사 결과 단계·243+ 표기·CP 조합 보정 */
 export function personalizeCounselorTaskLine(
   line: string,
   scaleId: EgoScaleId,
-  stage: Plus243Stage,
+  tier: Pick<Plus243Tier, 'letter' | 'stage'>,
   peerStages?: Partial<Record<EgoScaleId, Plus243Stage>>,
 ): string {
+  const stage = tier.stage;
   let s = applyPlus243StageWording(line, { scaleId, stage });
+  const scaleEsc = scaleId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  s = s.replace(
+    new RegExp(`현재\\s*${scaleEsc}\\s*단계·243\\+\\s*표기\\(A9~C1\\)`, 'g'),
+    `현재 ${formatCounsel243PlusResultPhrase(scaleId, tier)}`,
+  );
+  s = s.replace(/현재\s*단계·243\+\s*표기\(A9~C1\)/g, `현재 ${formatCounsel243PlusResultPhrase(scaleId, tier)}`);
+
+  s = s.replace(/인접 단계\(현재\+1\)/g, () => {
+    const target = Math.min(9, stage + 1) as Plus243Stage;
+    return `인접 단계(${target}단계)`;
+  });
+  s = s.replace(/인접 단계\(현재−1\)/g, () => {
+    const target = Math.max(1, stage - 1) as Plus243Stage;
+    return `인접 단계(${target}단계)`;
+  });
+
+  s = s.replace(
+    new RegExp(`현재\\s*${scaleEsc}\\s*단계(?!\\s*\\()`, 'g'),
+    `현재 ${formatScaleIdWithExactStage(scaleId, stage)}`,
+  );
+
   const cp = peerStages?.CP;
   if (cp != null) {
     s = s.replace(/CP가\s*과잉\(7~9\)일\s*때만/g, `CP (${cp}단계)·과잉일 때만`);

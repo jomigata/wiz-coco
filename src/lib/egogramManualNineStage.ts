@@ -895,7 +895,7 @@ export function buildSelfHelpTherapyScalePlan(
       applyPlus243StageWording(line, wordingCtx),
     ),
     counselorTasks: counselorTasks.map((line) =>
-      personalizeCounselorTaskLine(line, scale.id, tier.stage, stages),
+      personalizeCounselorTaskLine(line, scale.id, tier, stages),
     ),
     clientTasks: focused.measures.map((line) => applyPlus243StageWording(line, wordingCtx)),
   };
