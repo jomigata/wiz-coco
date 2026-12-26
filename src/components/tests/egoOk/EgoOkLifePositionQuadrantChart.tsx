@@ -293,37 +293,44 @@ function LifePositionQuadrantCirclePlot({
   );
 }
 
+const LIFE_POSITION_CIRCLE_BLOCKS_FLEX =
+  'flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4';
+
+function LifePositionCircleWithBesideBlocks({
+  className = '',
+  ...props
+}: LifePositionQuadrantChartProps & { className?: string }) {
+  const { kind, uGap, iGap, uAxis, iAxis } = props;
+  return (
+    <div className={`${LIFE_POSITION_CIRCLE_BLOCKS_FLEX} ${className}`.trim()}>
+      <LifePositionQuadrantCirclePlot {...props} wrapperClassName={LIFE_POSITION_CIRCLE_WRAP_CLASS} />
+      <LifePositionChartTypeIntensityFooter
+        layout="beside"
+        kind={kind}
+        uGap={uGap}
+        iGap={iGap}
+        uAxis={uAxis}
+        iAxis={iAxis}
+      />
+    </div>
+  );
+}
+
 /** 원형 XY + 유형·강도 통합 */
 export default function EgoOkLifePositionQuadrantChart(props: LifePositionQuadrantChartProps) {
-  const { kind, uGap, iGap, uAxis, iAxis } = props;
   return (
     <div
       className={`w-full max-w-full ${EGO_OK_OVERVIEW_CHART_CARD_SHELL} pb-3`}
       style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
     >
       <p className="text-center text-base font-bold leading-snug text-slate-800 sm:text-lg">인생태도 좌표</p>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4">
-        <EgoOkMouseFollowMagnifier
-          className={LIFE_POSITION_CIRCLE_WRAP_CLASS}
-          title="인생태도 원 — 마우스를 움직이면 돋보기로 확대됩니다"
-          magnified={
-            <LifePositionQuadrantCirclePlot
-              {...props}
-              wrapperClassName="h-full w-full min-h-0 min-w-0"
-            />
-          }
-        >
-          <LifePositionQuadrantCirclePlot {...props} wrapperClassName="h-full w-full" />
-        </EgoOkMouseFollowMagnifier>
-        <LifePositionChartTypeIntensityFooter
-          layout="beside"
-          kind={kind}
-          uGap={uGap}
-          iGap={iGap}
-          uAxis={uAxis}
-          iAxis={iAxis}
-        />
-      </div>
+      <EgoOkMouseFollowMagnifier
+        className="mt-2 w-full min-w-0"
+        title="인생태도 좌표 — 마우스를 움직이면 돋보기로 확대됩니다"
+        magnified={<LifePositionCircleWithBesideBlocks {...props} className="h-full min-h-0" />}
+      >
+        <LifePositionCircleWithBesideBlocks {...props} className="h-full min-h-0" />
+      </EgoOkMouseFollowMagnifier>
     </div>
   );
 }
