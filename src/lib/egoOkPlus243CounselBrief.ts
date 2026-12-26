@@ -92,7 +92,7 @@ const FOCUS: Record<EgoScaleId, { low: string; mid: string; high: string }> = {
   A: {
     low: '사실로 정리하고 계획하기가 약해, 조율이 잘 안 됩니다.',
     mid: '사실과 계획으로 다른 자아를 한 줄씩 정리할 수 있습니다.',
-    high: '머리로 먼저 결론을 내어, 내 기분과 상대 마음을 놓치기 쉽습니다.',
+    high: '이성과 판단이 앞서, 내 기분과 상대 마음을 놓치기 쉽습니다.',
   },
   FC: {
     low: '표현과 즐거움이 잘 안 나와, 위축되거나 닫혀 보이기 쉽습니다.',
@@ -206,7 +206,8 @@ function adultRow(stage: number): CounselPairRow {
     counsel = '어른 자아(A)를 한 단계 올려 권장 구간으로 갑니다.';
     attention = true;
   } else if (isExcessStage(stage)) {
-    influence = '어른 자아(A)가 머리로 먼저 결론을 내면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
+    influence =
+      '어른 자아(A)에서 이성과 판단이 앞서면, 내 기분과 상대 마음이 빠지기 쉽습니다.';
     counsel = '감정·상대 마음을 먼저 말한 뒤, 어른 자아(A)는 한 단계만 낮춥니다.';
     attention = true;
   }

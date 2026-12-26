@@ -124,7 +124,7 @@ const ACTUAL_EXAM_SNIPPET: Record<EgoScaleId, { deficit: string; normal: string;
   A: {
     deficit: '사실·계획으로 정리하기가 약함',
     normal: '이성·판단이 권장에 가까움',
-    excess: '머리로 먼저 결론 내어 감정을 놓치기 쉬움',
+    excess: '이성과 판단이 앞서 감정을 놓치기 쉬움',
   },
   FC: {
     deficit: '표현·즐거움이 잘 나오지 않아 닫혀 보일 수 있음',

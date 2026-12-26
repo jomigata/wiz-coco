@@ -245,7 +245,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(cpNp?.counsel).not.toMatch(/키웁니다/);
     expect(brief.scales.find((row) => row.id === 'CP')?.focus).toMatch(/비판과 통제/);
     const adult = brief.pairs.find((row) => row.id === 'A');
-    expect(adult?.influence).toMatch(/어른 자아\(A\)가 머리로 먼저 결론/);
+    expect(adult?.influence).toMatch(/어른 자아\(A\)에서 이성과 판단이 앞서면/);
     expect(adult?.counsel).toMatch(/어른 자아\(A\)는 한 단계만 낮춥니다/);
   });
 
@@ -300,7 +300,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(cpNp?.dynamics).toMatch(/과한 특성/);
     expect(cpNp?.phenomenon).not.toBe(cpNp?.dynamics);
     expect(adult?.phenomenon).toMatch(/결론/);
-    expect(adult?.dynamics).toMatch(/머리로 먼저/);
+    expect(adult?.dynamics).toMatch(/이성과 판단이 앞서면/);
     expect(adult?.phenomenon).not.toBe(adult?.dynamics);
   });
 });
