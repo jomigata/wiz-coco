@@ -433,7 +433,24 @@ export function innerMindCounselRelativeSizePhrase(band: InnerMindGapBand): stri
   return '더 크다';
 }
 
-/** 상담 순서 속마음 — 11%↑ 전부·없으면 최고 1쌍, `CP +12%`처럼 패턴+±차이%만 (U±·I±·구간라벨 없음) */
+/** 속마음 겉·속 쌍 — 오케이 U축(타인)=CP·NP, I축(자기)=FC·AC (상담 순서 요약 표기용) */
+export const INNER_MIND_COUNSEL_FLOW_AXIS_LABEL: Partial<Record<EgoScaleId, '타인' | '자기'>> = {
+  CP: '타인',
+  NP: '타인',
+  FC: '자기',
+  AC: '자기',
+};
+
+const INNER_MIND_COUNSEL_FLOW_CHIP_ORDER: EgoScaleId[] = ['CP', 'NP', 'FC', 'AC'];
+
+/** `CP·타인 +12%` — 패턴·축과 ±차이%를 한 덩어리로 묶음 */
+export function formatInnerMindCounselFlowChip(row: InnerMindAnalysisRow): string {
+  const axis = INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId];
+  const pct = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
+  return axis ? `${row.egoId}·${axis} ${pct}` : `${row.egoId} ${pct}`;
+}
+
+/** 상담 순서 속마음 — 11%↑ 전부·없으면 최고 1쌍, 칩은 ` / ` 로 구분 (U±·I± 숫자는 생략) */
 export function buildInnerMindCounselFlowTopic(rows: InnerMindAnalysisRow[]): string {
   const sorted = [...rows].sort(
     (a, b) => b.gapPct - a.gapPct || Math.abs(b.okMinusEgo) - Math.abs(a.okMinusEgo),
@@ -445,9 +462,9 @@ export function buildInnerMindCounselFlowTopic(rows: InnerMindAnalysisRow[]): st
   if (picks.length === 1 && picks[0]!.gapPct <= INNER_MIND_GAP_PCT_ALIGNED_MAX && notice.length === 0) {
     return '5쌍 동일수준 (차이 5% 이하)';
   }
-  return picks
-    .map((r) => `${r.egoId} ${formatInnerMindGapPct(r.okMinusEgo, r.gapPct)}`)
-    .join(' · ');
+  const order = (id: EgoScaleId) => INNER_MIND_COUNSEL_FLOW_CHIP_ORDER.indexOf(id);
+  const ordered = [...picks].sort((a, b) => order(a.egoId) - order(b.egoId));
+  return ordered.map(formatInnerMindCounselFlowChip).join(' / ');
 }
 
 export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): string {
