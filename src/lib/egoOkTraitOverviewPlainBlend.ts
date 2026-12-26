@@ -256,14 +256,14 @@ function collectPairRelationClauses(report: EgoOkReport, energy: EnergyProfile):
     pushClause(
       weaknesses,
       pairW * childActive,
-      '맞추기와 양보가 표현을 눌러 속마음이 쌓이기 쉽습니다.',
+      '순응(배려·눈치)과 양보가 표현을 눌러 속마음이 쌓이기 쉽습니다.',
       energy,
     );
   } else if (childGap === -1 && fc >= 4 && ac >= 4) {
     pushClause(
       weaknesses,
       pairW * childActive * 0.92,
-      '맞추기가 표현보다 한 걸음 앞서, 즐거움 쪽도 잠깐 눌려 보이기 쉽습니다.',
+      '순응(눈치)이 표현보다 한 걸음 앞서, 즐거움 쪽도 잠깐 눌려 보이기 쉽습니다.',
       energy,
     );
   } else if (childGap === 0 && fc >= 4 && ac >= 4) {

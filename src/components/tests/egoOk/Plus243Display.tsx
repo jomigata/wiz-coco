@@ -523,7 +523,7 @@ export function Plus243CounselLineWithStagePattern({ text }: { text: string }) {
 
 /** 장·단점 plain 문장 — 긴 구문 우선 (egoOkTraitOverviewPlainBlend) */
 const TRAIT_OVERVIEW_PLAIN_PHRASES =
-  '원칙·책임|비판과 통제|감정과 놀이|생각과 조율|표현과 즐거움|맞추기와 양보|맞추기가 표현|단단한 말투|원칙과 규칙|규칙과 약속|책임감|관심사와 태도|차분한 판단';
+  '원칙·책임|비판과 통제|감정과 놀이|생각과 조율|표현과 즐거움|순응\\(배려·눈치\\)과 양보|순응\\(눈치\\)이 표현|단단한 말투|원칙과 규칙|규칙과 약속|책임감|관심사와 태도|차분한 판단';
 
 /**
  * 탭 1 장·단점 — 반드시 **단일 캡처 그룹** 하나만 (split이 매칭 구간을 배열에 넣음).
@@ -681,9 +681,9 @@ function traitOverviewKeyTone(token: string, palette: Plus243KeyPalette): string
     return palette.fc;
   }
   if (
-    token === '맞추기와 양보' ||
-    token === '맞추기가 표현' ||
-    token === '맞추기' ||
+    token === '순응(배려·눈치)과 양보' ||
+    token === '순응(눈치)이 표현' ||
+    token === '배려' ||
     token === '양보' ||
     token === '속마음' ||
     token === '협력' ||
