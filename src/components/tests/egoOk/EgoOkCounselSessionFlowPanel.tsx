@@ -12,7 +12,6 @@ import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
 import {
-  counselFlowDetailContentLabel,
   EgoOkCounselFlowStepDetailEmbed,
   type EgoOkCounselFlowEmbedContext,
 } from '@/components/tests/egoOk/EgoOkCounselFlowStepDetailEmbed';
@@ -92,11 +91,6 @@ function FlowStepCard({
     toggleWithScroll();
   };
 
-  const detailContentLabel = counselFlowDetailContentLabel(
-    step.relatedTabId,
-    step.relatedScaleId,
-  );
-
   return (
     <article
       id={egoOkCounselFlowStepElementId(step.order)}
@@ -133,12 +127,7 @@ function FlowStepCard({
       {hasDetail && detailOpen ? (
         <section className="border-t-2 border-violet-400/55" aria-label="상세 보기">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h5 className="shrink-0 text-sm font-bold leading-snug text-white sm:text-base">상세 보기</h5>
-              <span className="inline-flex min-h-[1.5rem] max-w-full items-center rounded-md border border-violet-400/35 bg-violet-500/10 px-2 py-0.5 text-xs font-semibold leading-snug text-violet-100 ring-1 ring-violet-400/25">
-                {detailContentLabel}
-              </span>
-            </div>
+            <h5 className="min-w-0 shrink-0 text-sm font-bold leading-snug text-white sm:text-base">상세 보기</h5>
             <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
           </div>
           <EgoOkCounselFlowStepDetailEmbed

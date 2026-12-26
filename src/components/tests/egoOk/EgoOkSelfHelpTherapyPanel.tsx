@@ -43,12 +43,15 @@ function CounselorScaleBlock({
   plan,
   defaultOpen = false,
   forceOpen,
+  hideClientTherapySection = false,
 }: {
   index: number;
   plan: SelfHelpTherapyScalePlan;
   defaultOpen?: boolean;
   /** 상담 순서 등 — 해당 자아만 펼침 */
   forceOpen?: boolean;
+  /** 상담 순서 상세 — 내담자 자율치료(「」과제) 블록 숨김 */
+  hideClientTherapySection?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen || forceOpen === true);
   const name = EGO_ENERGY_DISPLAY_NAMES[plan.scaleId];
@@ -129,7 +132,7 @@ function CounselorScaleBlock({
             ))}
           </ul>
 
-          {clientBlock.practiceTopics.length > 0 ? (
+          {!hideClientTherapySection && clientBlock.practiceTopics.length > 0 ? (
             <div className="mt-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">
                 내담자 자율치료 — 상담사 설명·과제 전달
@@ -183,10 +186,6 @@ export function EgoOkSelfHelpTherapyPanel({
             <span className="text-slate-200">설명하고 과제로 정하는 방식</span>으로 적었습니다.
           </p>
         </div>
-      ) : focusScaleId ? (
-        <p className="text-sm leading-relaxed text-slate-400">
-          마무리 실천 주제 — <span className="font-semibold text-slate-200">{focusScaleId}</span> 자아 자율치료 요약입니다.
-        </p>
       ) : null}
 
       {(!embedMode || (embedMode && !focusScaleId)) && pairNotes.length > 0 ? (
@@ -214,6 +213,7 @@ export function EgoOkSelfHelpTherapyPanel({
               plan={plan}
               defaultOpen={!embedMode && index === 1}
               forceOpen={embedMode && focusScaleId === plan.scaleId}
+              hideClientTherapySection={embedMode && focusScaleId === plan.scaleId}
             />
           );
         })}
