@@ -1,6 +1,6 @@
 'use client';
 
-import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_SCALE_PATTERN_ORDER,
   plus243RecommendedRawRange,
@@ -58,14 +58,130 @@ export function Plus243ChartPatternAlphabetStrip({
   );
 }
 
+const FOCUS_CHART_OK_STROKE = '#fb923c';
+const FOCUS_CHART_OK_FILL = '#ea580c';
+const EGO_TO_OK_LINE: Record<EgoScaleId, OkScaleId | null> = {
+  CP: 'U-',
+  NP: 'U+',
+  A: null,
+  FC: 'I+',
+  AC: 'I-',
+};
+
+/** 5열 막대 중심 X (viewBox 0~200) — KTAA 종합 그래프 열 정렬과 동일 개념 */
+const FOCUS_CHART_COL_CX = [20, 60, 100, 140, 180] as const;
+
+function okRawForEgoColumn(
+  egoId: EgoScaleId,
+  okgram: readonly { id: OkScaleId; raw: number }[],
+): number | null {
+  const okId = EGO_TO_OK_LINE[egoId];
+  if (!okId) return null;
+  return okgram.find((s) => s.id === okId)?.raw ?? null;
+}
+
+function Plus243FocusOkLineOverlay({
+  scales,
+  okgram,
+  plotH,
+}: {
+  scales: readonly { id: EgoScaleId }[];
+  okgram: readonly { id: OkScaleId; raw: number }[];
+  plotH: number;
+}) {
+  const max = 50;
+  const points = scales.flatMap((scale, index) => {
+    const okRaw = okRawForEgoColumn(scale.id, okgram);
+    if (okRaw == null) return [];
+    const clamped = Math.min(max, Math.max(0, okRaw));
+    const cy = plotH - (clamped / max) * plotH;
+    return [{ id: scale.id, cx: FOCUS_CHART_COL_CX[index]!, cy, okRaw }];
+  });
+  if (points.length === 0) return null;
+
+  const byId = Object.fromEntries(points.map((p) => [p.id, p])) as Partial<
+    Record<EgoScaleId, (typeof points)[0]>
+  >;
+
+  const segments: [EgoScaleId, EgoScaleId][] = [
+    ['CP', 'NP'],
+    ['FC', 'AC'],
+  ];
+
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 z-[3] h-full w-full"
+      viewBox={`0 0 200 ${plotH}`}
+      preserveAspectRatio="none"
+      aria-hidden
+    >
+      {segments.map(([a, b]) => {
+        const pa = byId[a];
+        const pb = byId[b];
+        if (!pa || !pb) return null;
+        return (
+          <line
+            key={`${a}-${b}`}
+            x1={pa.cx}
+            y1={pa.cy}
+            x2={pb.cx}
+            y2={pb.cy}
+            stroke={FOCUS_CHART_OK_STROKE}
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        );
+      })}
+      {points.map((p) => (
+        <g key={p.id}>
+          <rect
+            x={p.cx - 11}
+            y={p.cy - 20}
+            width={22}
+            height={13}
+            rx={3}
+            fill={FOCUS_CHART_OK_FILL}
+            stroke={FOCUS_CHART_OK_STROKE}
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+          />
+          <text
+            x={p.cx}
+            y={p.cy - 10}
+            textAnchor="middle"
+            fill="#ffffff"
+            fontSize={8.5}
+            fontWeight={700}
+          >
+            {p.okRaw}
+          </text>
+          <circle
+            cx={p.cx}
+            cy={p.cy}
+            r={5}
+            fill="#ffffff"
+            stroke={FOCUS_CHART_OK_STROKE}
+            strokeWidth={2.2}
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function Plus243FocusChart({
   egogram,
   focusIds,
   uniform = false,
+  okgram,
 }: {
   egogram: EgoOkScaleScore[];
   focusIds: readonly EgoScaleId[];
   uniform?: boolean;
+  /** 있으면 KTAA 종합 그래프처럼 CP–NP · FC–AC 오케이 선·점수 표시 */
+  okgram?: readonly { id: OkScaleId; raw: number }[];
 }) {
   const focus = new Set(uniform ? [] : focusIds);
   const max = 50;
@@ -116,6 +232,9 @@ export function Plus243FocusChart({
             );
           })}
         </div>
+        {okgram && okgram.length > 0 ? (
+          <Plus243FocusOkLineOverlay scales={scales} okgram={okgram} plotH={plot} />
+        ) : null}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 z-[2]"
@@ -150,6 +269,11 @@ export function Plus243FocusChart({
         ))}
       </div>
       <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
+        {okgram && okgram.length > 0 ? (
+          <>
+            <span className="font-semibold text-orange-600">주황 선·숫자</span> 오케이그램 ·{' '}
+          </>
+        ) : null}
         <span className="font-semibold text-orange-600">주황 점선</span> 안이{' '}
         <span className="font-semibold text-emerald-600">권장 구간</span>입니다.
       </p>

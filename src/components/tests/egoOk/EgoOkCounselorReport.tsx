@@ -488,6 +488,7 @@ function InterpretationArticles({
   sections,
   sectionLabels,
   egogram,
+  okgram,
   pattern243Plus,
   basicPattern = '',
   layout = 'default',
@@ -497,6 +498,7 @@ function InterpretationArticles({
   sections: Record<string, string>;
   sectionLabels: Record<string, string>;
   egogram?: EgoOkScaleScore[];
+  okgram?: EgoOkReport['okgram'];
   pattern243Plus?: Pattern243Plus;
   basicPattern?: string;
   variant?: 'default' | 'pattern-cross';
@@ -523,7 +525,12 @@ function InterpretationArticles({
             <div
               className={`flex w-[16.75rem] max-w-full shrink-0 flex-col items-center ${compact ? 'gap-1.5' : 'gap-2'}`}
             >
-              <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform={key === '6'} />
+              <Plus243FocusChart
+                egogram={egogram}
+                focusIds={focusIds}
+                uniform={key === '6'}
+                okgram={okgram}
+              />
               {pattern243Plus ? (
                 <Plus243PatternUnderChart plus={pattern243Plus} compact={compact && layout === 'scale-blocks'} />
               ) : null}
@@ -607,7 +614,7 @@ function InterpretationArticles({
                 basicPattern={basicPattern}
                 chart={
                   <div className="flex w-full flex-col items-center gap-2">
-                    <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform />
+                    <Plus243FocusChart egogram={egogram} focusIds={focusIds} uniform okgram={okgram} />
                     {pattern243Plus ? <Plus243PatternUnderChart plus={pattern243Plus} /> : null}
                   </div>
                 }
@@ -672,6 +679,7 @@ function EgoOkScaleAnalysisTabBody({
           sections={plus243Sections.sections}
           sectionLabels={plus243Sections.sectionLabels}
           egogram={report.egogram}
+          okgram={report.okgram}
           pattern243Plus={report.pattern243Plus}
           layout="scale-blocks"
           compact
@@ -1551,6 +1559,7 @@ export default function EgoOkCounselorReport({
               sections={plus243Sections.sections}
               sectionLabels={plus243Sections.sectionLabels}
               egogram={report.egogram}
+              okgram={report.okgram}
               pattern243Plus={report.pattern243Plus}
               basicPattern={report.pattern243?.basicPattern ?? ''}
             />
