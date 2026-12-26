@@ -114,24 +114,23 @@ function FlowStepCard({
           </div>
         </header>
 
-        <div className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300 [word-break:keep-all]">
-          {step.topic.trim() ? (
-            <p className="m-0 font-medium text-slate-300">
-              <CounselFlowResultHighlight text={step.topic} />
-            </p>
-          ) : null}
-          <ul className={`m-0 list-inside list-disc space-y-2 ${step.topic.trim() ? 'pt-0.5' : ''}`}>
-            {step.prompts.map((p) => (
-              <li key={p.slice(0, 48)}>{p}</li>
-            ))}
-          </ul>
-        </div>
-
-        {hasDetail && !detailOpen ? (
-          <div className="mt-4 flex justify-end border-t border-dashed border-white/15 pt-3">
-            <DetailToggleButton detailOpen={false} onPress={onDetailButton} />
+        <div className="mt-3 flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed text-slate-300 [word-break:keep-all]">
+            {step.topic.trim() ? (
+              <p className="m-0 font-medium text-slate-300">
+                <CounselFlowResultHighlight text={step.topic} />
+              </p>
+            ) : null}
+            <ul className={`m-0 list-inside list-disc space-y-2 ${step.topic.trim() ? 'pt-0.5' : ''}`}>
+              {step.prompts.map((p) => (
+                <li key={p.slice(0, 48)}>{p}</li>
+              ))}
+            </ul>
           </div>
-        ) : null}
+          {hasDetail && !detailOpen ? (
+            <DetailToggleButton detailOpen={false} onPress={onDetailButton} className="mt-px" />
+          ) : null}
+        </div>
       </section>
 
       {hasDetail && detailOpen ? (
