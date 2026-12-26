@@ -82,10 +82,7 @@ function OmittedInterpretationCard({
   const hasDetail = Boolean(block.relatedTabId);
   const cardRef = useRef<HTMLLIElement>(null);
 
-  const toggleDetail = (e: MouseEvent) => {
-    e.stopPropagation();
-    if (!hasDetail) return;
-    onToggleDetail();
+  const scrollCardToTop = () => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(cardRef.current);
@@ -93,12 +90,46 @@ function OmittedInterpretationCard({
     });
   };
 
+  const toggleWithScroll = () => {
+    if (!hasDetail) return;
+    onToggleDetail();
+    scrollCardToTop();
+  };
+
+  const onDetailButton = (e: MouseEvent) => {
+    e.stopPropagation();
+    toggleWithScroll();
+  };
+
   return (
     <li
       ref={cardRef}
       className="overflow-hidden rounded-xl border border-white/10 bg-black/20 ring-1 ring-white/5"
     >
-      <div className="px-3 py-2.5 sm:px-4 sm:py-3">
+      <section
+        className={`px-3 py-2.5 sm:px-4 sm:py-3 ${
+          hasDetail
+            ? `cursor-pointer transition-colors hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400/60 ${
+                detailOpen ? 'border-b border-white/10' : ''
+              }`
+            : ''
+        }`}
+        aria-label={`${index + 1}) ${block.title}`}
+        aria-expanded={hasDetail ? detailOpen : undefined}
+        role={hasDetail ? 'button' : undefined}
+        tabIndex={hasDetail ? 0 : undefined}
+        onClick={hasDetail ? toggleWithScroll : undefined}
+        onKeyDown={
+          hasDetail
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  toggleWithScroll();
+                }
+              }
+            : undefined
+        }
+      >
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-semibold text-slate-100">
             {index + 1}) {block.title}
@@ -106,7 +137,7 @@ function OmittedInterpretationCard({
           {hasDetail ? (
             <DetailToggleButton
               detailOpen={detailOpen}
-              onPress={toggleDetail}
+              onPress={onDetailButton}
               className="mt-px shrink-0"
             />
           ) : null}
@@ -115,7 +146,7 @@ function OmittedInterpretationCard({
         <p className="mt-0.5 text-sm leading-relaxed text-slate-200">{block.resultLine}</p>
         <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{block.stateLine}</p>
         <p className="mt-2 text-sm leading-relaxed text-slate-400">{block.closingLine}</p>
-      </div>
+      </section>
       {hasDetail && detailOpen ? (
         <section
           className="relative border-t-[3px] border-violet-400/80 bg-black/25 ring-inset ring-1 ring-violet-400/20"
