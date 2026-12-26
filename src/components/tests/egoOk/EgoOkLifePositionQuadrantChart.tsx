@@ -306,8 +306,6 @@ export default function EgoOkLifePositionQuadrantChart(props: LifePositionQuadra
         <EgoOkMouseFollowMagnifier
           className={LIFE_POSITION_CIRCLE_WRAP_CLASS}
           title="인생태도 원 — 마우스를 움직이면 돋보기로 확대됩니다"
-          lensDiameterCm={2.5}
-          magnify={2.35}
           magnified={
             <LifePositionQuadrantCirclePlot
               {...props}
