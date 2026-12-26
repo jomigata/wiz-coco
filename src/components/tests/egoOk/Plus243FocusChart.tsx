@@ -68,8 +68,9 @@ const EGO_TO_OK_LINE: Record<EgoScaleId, OkScaleId | null> = {
   AC: 'I-',
 };
 
-/** 5열 막대 중심 X (viewBox 0~200) — KTAA 종합 그래프 열 정렬과 동일 개념 */
-const FOCUS_CHART_COL_CX = [20, 60, 100, 140, 180] as const;
+/** 5열 grid — 열 중심 X (viewBox 0~100, 10·30·50·70·90%) */
+const FOCUS_CHART_COL_CX = [10, 30, 50, 70, 90] as const;
+const FOCUS_CHART_VIEW_W = 100;
 
 function okRawForEgoColumn(
   egoId: EgoScaleId,
@@ -111,7 +112,7 @@ function Plus243FocusOkLineOverlay({
   return (
     <svg
       className="pointer-events-none absolute inset-0 z-[3] h-full w-full"
-      viewBox={`0 0 200 ${plotH}`}
+      viewBox={`0 0 ${FOCUS_CHART_VIEW_W} ${plotH}`}
       preserveAspectRatio="none"
       aria-hidden
     >
@@ -201,11 +202,11 @@ export function Plus243FocusChart({
   });
   return (
     <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
-      <div className="flex justify-between">
+      <div className="grid grid-cols-5">
         {scales.map((scale) => (
-          <div key={`${scale.id}-score`} className="flex w-10 shrink-0 flex-col items-center">
+          <div key={`${scale.id}-score`} className="flex flex-col items-center justify-center">
             <span
-              className={`text-[13px] font-bold tabular-nums leading-none ${scale.on ? 'text-[#1d4ed8]' : 'text-slate-800'}`}
+              className={`text-[11px] font-bold tabular-nums leading-none ${scale.on ? 'text-[#1d4ed8]' : 'text-slate-800'}`}
               title={scale.tier.label}
             >
               {scale.raw}
@@ -214,11 +215,11 @@ export function Plus243FocusChart({
         ))}
       </div>
       <div className="relative mt-1.5 h-[5.5rem]">
-        <div className="relative z-[1] flex h-full items-end justify-between">
+        <div className="relative z-[1] grid h-full grid-cols-5 items-end">
           {scales.map((scale) => {
             const height = Math.max(12, Math.round((Math.min(max, Math.max(0, scale.raw)) / max) * plot));
             return (
-              <div key={scale.id} className="flex h-full w-10 items-end justify-center">
+              <div key={scale.id} className="flex h-full items-end justify-center">
                 <div className="relative flex h-full w-8 items-end justify-center">
                   <div
                     aria-hidden
@@ -263,11 +264,11 @@ export function Plus243FocusChart({
           </svg>
         </div>
       </div>
-      <div className="mt-1.5 flex justify-between">
+      <div className="mt-1.5 grid grid-cols-5">
         {scales.map((scale) => (
           <span
             key={`${scale.id}-name`}
-            className="w-10 text-center text-xs font-bold"
+            className="text-center text-xs font-bold"
             style={{ color: scale.on ? PLUS243_EGO_ID_COLOR_ON_LIGHT[scale.id] : '#64748b' }}
           >
             {scale.id}
