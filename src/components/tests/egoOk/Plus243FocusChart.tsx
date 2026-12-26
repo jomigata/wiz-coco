@@ -65,6 +65,29 @@ const FOCUS_CHART_BAND_FILL = 'rgba(34, 197, 94, 0.2)';
 const FOCUS_CHART_BAND_STROKE = 'rgba(22, 163, 74, 0.92)';
 const FOCUS_CHART_EGO_SCORE_BORDER = '#2563eb';
 const FOCUS_CHART_EGO_SCORE_TEXT = '#1d4ed8';
+
+/** 오케이 막대 점수 칩과 동일 형태 — 색만 축별로 다름 */
+function Plus243FocusScoreChip({
+  value,
+  borderColor,
+  textColor,
+  title,
+}: {
+  value: number;
+  borderColor: string;
+  textColor: string;
+  title?: string;
+}) {
+  return (
+    <span
+      className="inline-block rounded border bg-white px-1 py-px text-[9px] font-bold leading-none tabular-nums"
+      style={{ borderColor, color: textColor }}
+      title={title}
+    >
+      {value}
+    </span>
+  );
+}
 const EGO_TO_OK_LINE: Record<EgoScaleId, OkScaleId | null> = {
   CP: 'U-',
   NP: 'U+',
@@ -152,11 +175,12 @@ function Plus243FocusOkDotMarker({ okRaw }: { okRaw: number }) {
         className="h-2.5 w-2.5 shrink-0 rounded-full border-2 bg-white"
         style={{ borderColor: FOCUS_CHART_OK_STROKE }}
       />
-      <div
-        className="mt-0.5 rounded border bg-white px-1 py-px text-[9px] font-bold leading-none tabular-nums"
-        style={{ borderColor: FOCUS_CHART_OK_STROKE, color: FOCUS_CHART_OK_FILL }}
-      >
-        {okRaw}
+      <div className="mt-0.5">
+        <Plus243FocusScoreChip
+          value={okRaw}
+          borderColor={FOCUS_CHART_OK_STROKE}
+          textColor={FOCUS_CHART_OK_FILL}
+        />
       </div>
     </div>
   );
@@ -194,16 +218,12 @@ export function Plus243FocusChart({
       <div className="grid grid-cols-5">
         {scales.map((scale) => (
           <div key={`${scale.id}-score`} className="flex flex-col items-center justify-center">
-            <span
-              className="inline-flex min-h-[1.125rem] min-w-[1.35rem] items-center justify-center rounded-[3px] border-2 bg-white/45 px-0.5 py-px text-[11px] font-bold tabular-nums leading-none"
-              style={{
-                borderColor: FOCUS_CHART_EGO_SCORE_BORDER,
-                color: FOCUS_CHART_EGO_SCORE_TEXT,
-              }}
+            <Plus243FocusScoreChip
+              value={scale.raw}
+              borderColor={FOCUS_CHART_EGO_SCORE_BORDER}
+              textColor={FOCUS_CHART_EGO_SCORE_TEXT}
               title={scale.tier.label}
-            >
-              {scale.raw}
-            </span>
+            />
           </div>
         ))}
       </div>
