@@ -225,10 +225,10 @@ function innerMindRowForStep(
     urgency: row.band === 'urgent' ? 'high' : 'medium',
     title: '속마음 — 겉·속 불일치',
     topic,
-    prompts: [
-      briefClause(row.counselPoints[0] ?? row.summary, 100),
-      briefClause(row.counselPoints[1] ?? row.caution, 100),
-    ].filter(Boolean),
+    prompts: (row.counselPoints.length > 0 ? row.counselPoints : [row.summary, row.caution])
+      .filter((p) => p.trim().length > 0)
+      .map((p, i) => briefClause(p, i === 0 ? 120 : 200))
+      .slice(0, 3),
     relatedTabId: 'inner',
     relatedScaleId: row.egoId,
   });

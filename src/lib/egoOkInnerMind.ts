@@ -306,6 +306,55 @@ function innerMindUrgentInnerHigherDailyPattern(egoId: EgoOkScaleScore['id']): s
   }
 }
 
+/** 균형 유지 — 상담 포인트 뒤에 붙일 짧은 행동 예시 */
+function innerMindMaintainActionExample(egoId: EgoOkScaleScore['id']): string {
+  switch (egoId) {
+    case 'CP':
+      return '예: 이번 주 한 번은 지적 대신 「이해한 게 맞나요?」로 확인하기';
+    case 'NP':
+      return '예: 챙겨준 일에 감사 말하기, 나를 위한 휴식 30분 달력에 넣기';
+    case 'FC':
+      return '예: 주 1회 솔직한 말 한마디·취미 시간을 일정에 넣기';
+    case 'AC':
+      return '예: 도움은 주되 「지금은 어렵다」고 한 번 말해 보기';
+    default:
+      return '예: 겉·속 균형을 돕는 작은 습관 하나';
+  }
+}
+
+/** 작은 행동 권장 문장 뒤 — 속>겉 / 겉>속별 한두 줄 예시 */
+function innerMindSmallActionExampleBrief(
+  egoId: EgoOkScaleScore['id'],
+  okMinusEgo: number,
+): string {
+  if (okMinusEgo > 0) {
+    switch (egoId) {
+      case 'CP':
+        return '예: 답답한 날 감정을 메모하거나 신뢰하는 사람에게 한 줄 말하기';
+      case 'NP':
+        return '예: 미안함이 쌓이는 날 「도움이 필요해」라고 말해 보기';
+      case 'FC':
+        return '예: 분위기 맞춘 뒤 짧은 산책·좋아하는 음악 듣기';
+      case 'AC':
+        return '예: 순응한 뒤 자기 비난 대신 「그때 힘들었구나」 한 줄 적기';
+      default:
+        return '예: 속마음을 말·글로 꺼내는 시간 10분';
+    }
+  }
+  switch (egoId) {
+    case 'CP':
+      return '예: 거절·위임·쉬는 시간 중 하나를 이번 주 달력에 적기';
+    case 'NP':
+      return '예: 도움을 한 가지 줄이거나 나만의 시간을 요일로 정하기';
+    case 'FC':
+      return '예: 솔직한 말 한마디·짧은 휴식을 이번 주 일정에 넣기';
+    case 'AC':
+      return '예: 거절·휴식·하고 싶은 말 중 하나를 실행할 날짜 정하기';
+    default:
+      return '예: 역할 연기를 줄이는 작은 행동 하나';
+  }
+}
+
 /** 겉 > 속 · 강한 불일치 — 쌍별 두 번째 상담 포인트(속에 맞는 작은 행동) */
 function innerMindUrgentOuterHigherSmallAction(egoId: EgoOkScaleScore['id']): string {
   switch (egoId) {
@@ -334,7 +383,9 @@ function innerMindWatchAndCounsel(
   if (band === 'aligned') {
     return {
       watchSignals: ['겉(이고)과 속(오케이)이 비슷해 이 축에서 역할·스트레스 갈등이 적은 편입니다.'],
-      counselPoints: ['지금 균형이 잘 맞는다고 말해 주고, 유지에 도움이 되는 행동을 한 가지 짚습니다.'],
+      counselPoints: [
+        `지금 균형이 잘 맞는다고 말해 주고, 유지에 도움이 되는 행동을 한 가지 짚습니다. ${innerMindMaintainActionExample(egoId)}`,
+      ],
     };
   }
   if (band === 'mild') {
@@ -358,7 +409,9 @@ function innerMindWatchAndCounsel(
             '역할 기대를 낮추고 속마음을 인정하는 대화(감정·욕구를 말로 꺼내기)를 먼저 합니다.',
             innerMindUrgentInnerHigherDailyPattern(egoId),
           ]
-        : ['I-메시지·짧은 휴식으로 겉맞춤 부담을 한 단계 낮춥니다.'];
+        : [
+            `I-메시지·짧은 휴식으로 겉맞춤 부담을 한 단계 낮춥니다. ${innerMindSmallActionExampleBrief(egoId, okMinusEgo)}`,
+          ];
     return { watchSignals: watch, counselPoints: counsel };
   }
   const watch = [
@@ -371,7 +424,9 @@ function innerMindWatchAndCounsel(
           '강도·빈도를 조절하고 위임·거절 연습을 구체적으로 정합니다.',
           innerMindUrgentOuterHigherSmallAction(egoId),
         ]
-      : ['속마음과 맞는 작은 행동을 이번 주에 하나 정해 봅니다.'];
+      : [
+          `속마음과 맞는 작은 행동을 이번 주에 하나 정해 봅니다. ${innerMindSmallActionExampleBrief(egoId, okMinusEgo)}`,
+        ];
   return { watchSignals: watch, counselPoints: counsel };
 }
 
