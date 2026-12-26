@@ -91,8 +91,8 @@ function FlowStepCard({
     toggleWithScroll();
   };
 
-  const openDetailFromSummary = () => {
-    if (!hasDetail || detailOpen) return;
+  const toggleDetailFromSummary = () => {
+    if (!hasDetail) return;
     toggleWithScroll();
   };
 
@@ -104,23 +104,21 @@ function FlowStepCard({
     >
       <section
         className={`bg-white/[0.03] p-4 sm:p-5 ${
-          hasDetail && !detailOpen
+          hasDetail
             ? 'cursor-pointer transition-colors hover:bg-white/[0.055] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400/60'
-            : detailOpen
-              ? 'border-b border-white/10'
-              : ''
-        }`}
+            : ''
+        } ${detailOpen ? 'border-b border-white/10' : ''}`}
         aria-label={step.title}
         aria-expanded={hasDetail ? detailOpen : undefined}
-        role={hasDetail && !detailOpen ? 'button' : undefined}
-        tabIndex={hasDetail && !detailOpen ? 0 : undefined}
-        onClick={hasDetail && !detailOpen ? openDetailFromSummary : undefined}
+        role={hasDetail ? 'button' : undefined}
+        tabIndex={hasDetail ? 0 : undefined}
+        onClick={hasDetail ? toggleDetailFromSummary : undefined}
         onKeyDown={
-          hasDetail && !detailOpen
+          hasDetail
             ? (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  openDetailFromSummary();
+                  toggleDetailFromSummary();
                 }
               }
             : undefined
@@ -146,8 +144,8 @@ function FlowStepCard({
               ))}
             </ul>
           </div>
-          {hasDetail && !detailOpen ? (
-            <DetailToggleButton detailOpen={false} onPress={onDetailButton} className="mt-px" />
+          {hasDetail ? (
+            <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} className="mt-px" />
           ) : null}
         </div>
       </section>
@@ -158,12 +156,9 @@ function FlowStepCard({
           aria-label="상세 보기 화면"
         >
           <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-violet-400/85" aria-hidden />
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-400/30 bg-violet-500/15 px-4 py-2.5 pl-5 sm:px-5 sm:py-3">
-            <h5 className="min-w-0 shrink-0 text-sm font-bold leading-snug text-violet-50 sm:text-base">
-              상세 보기
-            </h5>
-            <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
-          </div>
+          <p className="border-b border-violet-400/30 bg-violet-500/12 px-4 py-2 pl-5 text-xs font-bold tracking-wide text-violet-100/95 sm:px-5">
+            상세 보기
+          </p>
           <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
             <EgoOkCounselFlowStepDetailEmbed
               report={report}
