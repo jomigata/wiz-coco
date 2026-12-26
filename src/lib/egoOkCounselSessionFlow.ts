@@ -52,6 +52,8 @@ export type CounselSessionFlowStep = {
     sections: { title: string; lines: string[] }[];
     closing: string;
   };
+  /** 뒤쪽(끝에서 3번째) — 넣지 않은 해석 카드 묶음 */
+  omittedInterpretations?: CounselSessionOmittedBlock[];
 };
 
 export type CounselSessionOmittedBlock = {
@@ -351,7 +353,9 @@ type RankedCounselFlowStep = {
 };
 
 const COUNSEL_FLOW_LEAD =
-  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 속마음 급한 축 (3) 권장구간(4~6단계) 밖 이고 자아—낮음·높음이 클수록 우선 (4) CP↔NP·FC↔AC 쌍 조율 (5) 마지막에 인생태도. 한 블록씩 확인한 뒤 넘어갑니다.';
+  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 속마음 급한 축 (3) 권장구간(4~6단계) 밖 이고 자아—낮음·높음이 클수록 우선. 뒤쪽에는 넣지 않은 해석(종합) → CP↔NP·FC↔AC 조율 → 인생태도 순입니다. 한 블록씩 확인한 뒤 넘어갑니다.';
+
+const PAIR_COORDINATION_STEP_TITLE = 'CP↔NP · FC↔AC 조율';
 
 /** 상담 순서 블록 우선순위 — 클수록 먼저 면담 */
 function validityStepPriority(overall: NonNullable<EgoOkReport['validity']>['overall']): number | null {
@@ -402,6 +406,20 @@ function pairCoordinationStepPriority(egogram: readonly EgoOkScaleScore[]): numb
   if (fcSt <= 3 && acSt <= 3) bonus += 900;
   if (cpNpGap >= 6 || fcAcGap >= 6) bonus += 400;
   return 44_000 + bonus;
+}
+
+function buildOmittedInterpretationsCounselStep(
+  blocks: CounselSessionOmittedBlock[],
+): Omit<CounselSessionFlowStep, 'order'> {
+  return {
+    urgency: 'routine',
+    title: '이번 순서에 넣지 않은 해석',
+    topic: `${blocks.length}개 영역 — 검사 결과·상태·가벼운 안내를 한곳에 모았습니다.`,
+    prompts: [
+      '급히 면담 순서에 올리지 않은 항목입니다. 카드마다 검사 결과 → 상태 → 안내 순으로 읽습니다.',
+    ],
+    omittedInterpretations: blocks,
+  };
 }
 
 function buildLifePositionClosingCounselStep(
@@ -521,7 +539,7 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     ranked.push({
       step: {
         urgency: 'routine',
-        title: 'CP↔NP · FC↔AC 조율',
+        title: PAIR_COORDINATION_STEP_TITLE,
         topic: pairContent.topic,
         prompts: pairSummaryLines,
         relatedTabId: 'self-help',
@@ -539,19 +557,29 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   }
 
   const middle = sortRankedCounselSteps(ranked);
-  const steps: Omit<CounselSessionFlowStep, 'order'>[] = [...middle];
+  const pairStep = middle.find((s) => s.title === PAIR_COORDINATION_STEP_TITLE);
+  const coreMiddle = middle.filter((s) => s.title !== PAIR_COORDINATION_STEP_TITLE);
+  const steps: Omit<CounselSessionFlowStep, 'order'>[] = [...coreMiddle];
 
-  pushStep(
-    steps,
-    buildLifePositionClosingCounselStep(lpBundle, kind, uBand, iBand),
-  );
+  const stepsForOmitted = [
+    ...coreMiddle,
+    ...(pairStep ? [pairStep] : []),
+  ].map((s, i) => ({ ...s, order: i + 1 }));
+  const omittedBlocks = buildCounselFlowOmittedBlocks(report, stepsForOmitted, plans);
+
+  if (omittedBlocks.length > 0) {
+    pushStep(steps, buildOmittedInterpretationsCounselStep(omittedBlocks));
+  }
+  if (pairStep) {
+    pushStep(steps, pairStep);
+  }
+  pushStep(steps, buildLifePositionClosingCounselStep(lpBundle, kind, uBand, iBand));
 
   const numbered = steps.map((s, i) => ({ ...s, order: i + 1 }));
-  const omitted = buildCounselFlowOmittedBlocks(report, numbered, plans);
 
   return {
     lead: COUNSEL_FLOW_LEAD,
     steps: numbered,
-    omitted,
+    omitted: [],
   };
 }

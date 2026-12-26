@@ -8,7 +8,10 @@ import {
   useEgoOkReportTabNav,
   type EgoOkCounselFlowScrollTarget,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
-import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
+import type {
+  CounselSessionFlowStep,
+  CounselSessionOmittedBlock,
+} from '@/lib/egoOkCounselSessionFlow';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
 import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
 import {
@@ -60,6 +63,25 @@ function DetailToggleButton({
   );
 }
 
+function OmittedInterpretationCards({ blocks }: { blocks: CounselSessionOmittedBlock[] }) {
+  return (
+    <ul className="mt-3 space-y-3 border-t border-white/10 pt-3">
+      {blocks.map((block) => (
+        <li
+          key={block.title}
+          className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:px-4 sm:py-3"
+        >
+          <p className="text-sm font-semibold text-slate-100">{block.title}</p>
+          <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">검사 결과</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-slate-200">{block.resultLine}</p>
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{block.stateLine}</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">{block.closingLine}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function FlowStepCard({
   step,
   report,
@@ -73,6 +95,7 @@ function FlowStepCard({
   detailOpen: boolean;
   onToggleDetail: () => void;
 }) {
+  const hasOmitted = (step.omittedInterpretations?.length ?? 0) > 0;
   const hasDetail = Boolean(step.relatedTabId);
   const blockRef = useRef<HTMLElement>(null);
 
@@ -147,6 +170,9 @@ function FlowStepCard({
                 <li key={p.slice(0, 48)}>{p}</li>
               ))}
             </ul>
+            {hasOmitted ? (
+              <OmittedInterpretationCards blocks={step.omittedInterpretations!} />
+            ) : null}
           </div>
           {hasDetail ? (
             <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} className="mt-px" />
