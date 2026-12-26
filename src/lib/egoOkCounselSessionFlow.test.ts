@@ -71,8 +71,12 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(rawScoreToPlus243Tier(16).stage).toBe(2);
 
     const flow = buildEgoOkCounselSessionFlow(mockReport(egogram));
+    const pairStep = flow.steps.find((s) => s.title === 'CP↔NP · FC↔AC 조율');
     const aStep = flow.steps.find((s) => s.title === 'A 자아');
+    expect(pairStep).toBeDefined();
+    expect(pairStep!.selfHelpOmitAdultPairLine).toBe(true);
     expect(aStep).toBeDefined();
+    expect(pairStep!.order).toBeLessThan(aStep!.order);
     expect(aStep!.relatedScaleId).toBe('A');
     expect(aStep!.topic).toMatch(/2단계/);
     expect(aStep!.topic).toMatch(/ · A$/);
@@ -87,5 +91,18 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(tail).toContain('맞나요?」처럼');
     expect(tail).toMatch(/돕습니다\.?$/);
     expect(tail).not.toMatch(/맞나요\?$/);
+  });
+
+  it('includes every ego scale outside the recommended band in counsel steps', () => {
+    const egogram = [
+      mockScale('CP', 42, 18, 14),
+      mockScale('NP', 16, 20, 12),
+      mockScale('A', 16, 10, 8),
+      mockScale('FC', 14, 15, 12),
+      mockScale('AC', 44, 16, 15),
+    ];
+    const flow = buildEgoOkCounselSessionFlow(mockReport(egogram));
+    const egoTitles = flow.steps.filter((s) => s.title.endsWith(' 자아')).map((s) => s.title);
+    expect(egoTitles).toEqual(['CP 자아', 'NP 자아', 'A 자아', 'FC 자아', 'AC 자아']);
   });
 });

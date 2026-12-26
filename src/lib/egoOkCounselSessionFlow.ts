@@ -39,6 +39,8 @@ export type CounselSessionFlowStep = {
   prompts: string[];
   relatedTabId?: EgoOkReportTabId;
   relatedScaleId?: EgoScaleId;
+  /** 12번 embed — CP↔NP·FC↔AC 상세에서 A(어른) 조율 줄 숨김 */
+  selfHelpOmitAdultPairLine?: boolean;
 };
 
 export type CounselSessionOmittedBlock = {
@@ -85,6 +87,11 @@ function planSeverity(plan: SelfHelpTherapyScalePlan): number {
   if (plan.stage >= 7) return 20 + plan.stage;
   if (plan.stage <= 3) return 12 + (4 - plan.stage);
   return 4;
+}
+
+/** 권장구간(4~6단계) 밖 — 상담 순서에 넣을 이고 자아 */
+function planNeedsCounselFocus(plan: SelfHelpTherapyScalePlan): boolean {
+  return !plan.inRecommended;
 }
 
 function peerStagesFor(selfId: EgoScaleId, egogram: readonly EgoOkScaleScore[]): EgoScalePeerStage[] {
@@ -336,19 +343,10 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     pushStep(steps, innerMindRowForStep(anchor, topic));
   }
 
-  const rankedPlans = [...plans].sort((a, b) => planSeverity(b) - planSeverity(a));
-  const rankedWithoutA = rankedPlans.filter((p) => p.scaleId !== 'A');
-  const focusPlans = rankedWithoutA.filter((p) => planSeverity(p) > 0).slice(0, 3);
-  const scaleSteps =
-    focusPlans.length > 0
-      ? focusPlans
-      : rankedWithoutA.length > 0
-        ? [rankedWithoutA[0]!]
-        : [];
-
-  for (const plan of scaleSteps) {
-    pushStep(steps, egoScaleCounselFlowStep(plan, egogram));
-  }
+  const planById = Object.fromEntries(plans.map((p) => [p.scaleId, p])) as Record<
+    EgoScaleId,
+    SelfHelpTherapyScalePlan
+  >;
 
   const pairLines = buildCounselorPairAndAdultGuidance(egogram);
   const cpNpLines = pairLines.filter((line) => line.startsWith('CP↔NP'));
@@ -357,30 +355,29 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     const stripped = line.replace(/^(CP↔NP|FC↔AC):\s*/, '');
     return briefClause(stripped, 110);
   };
+  const pairPrompts = [...cpNpLines, ...fcAcLines].map(pairPrompt);
 
-  if (cpNpLines.length > 0) {
+  if (pairPrompts.length > 0) {
     pushStep(steps, {
       urgency: 'routine',
-      title: 'CP↔NP 조율',
-      topic: '',
-      prompts: cpNpLines.map(pairPrompt),
+      title: 'CP↔NP · FC↔AC 조율',
+      topic: '부모(CP·NP)와 아이(FC·AC) 상대 높낮이',
+      prompts: pairPrompts,
       relatedTabId: 'self-help',
+      selfHelpOmitAdultPairLine: true,
     });
   }
-  if (fcAcLines.length > 0) {
-    pushStep(steps, {
-      urgency: 'routine',
-      title: 'FC↔AC 조율',
-      topic: '',
-      prompts: fcAcLines.map(pairPrompt),
-      relatedTabId: 'self-help',
-    });
-  }
-  const aPlan = plans.find((p) => p.scaleId === 'A');
-  if (aPlan) {
-    const adultExtra = buildCounselorAdultCoordinationPrompts(egogram);
-    const adultTail = adultExtra[1] ?? adultExtra[0];
-    pushStep(steps, egoScaleCounselFlowStep(aPlan, egogram, adultTail ? [adultTail] : []));
+
+  const adultExtra = buildCounselorAdultCoordinationPrompts(egogram);
+  const adultTail = adultExtra[1] ?? adultExtra[0];
+  const counselScalePlans = ALL_EGO_SCALES.map((id) => planById[id]).filter(
+    (p): p is SelfHelpTherapyScalePlan => Boolean(p) && planNeedsCounselFocus(p),
+  );
+
+  for (const plan of counselScalePlans) {
+    const extra =
+      plan.scaleId === 'A' && adultTail ? [adultTail] : undefined;
+    pushStep(steps, egoScaleCounselFlowStep(plan, egogram, extra ?? []));
   }
 
   const closingLead = `${priorityPlan.scaleId} 우선 · 인접 단계만`;

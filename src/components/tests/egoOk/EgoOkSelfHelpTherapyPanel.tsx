@@ -157,18 +157,23 @@ export function EgoOkSelfHelpTherapyPanel({
   egogram,
   embedMode = false,
   focusScaleId = null,
+  omitAdultPairLine = false,
 }: {
   egogram: EgoOkScaleScore[];
   /** 상담 순서 등 — 한 자아만 전체 표시 */
   embedMode?: boolean;
   focusScaleId?: EgoScaleId | null;
+  /** 상담 순서 CP↔NP·FC↔AC 상세 — A(어른) 조율 줄 제외 */
+  omitAdultPairLine?: boolean;
 }) {
   const byId = Object.fromEntries(egogram.map((s) => [s.id, s]));
   const plans = SCALE_ORDER.flatMap((id) => {
     const s = byId[id];
     return s ? [buildSelfHelpTherapyScalePlan(s, egogram)] : [];
   });
-  const pairNotes = buildCounselorPairAndAdultGuidance(egogram);
+  const pairNotes = buildCounselorPairAndAdultGuidance(egogram).filter(
+    (line) => !(omitAdultPairLine && line.startsWith('A(')),
+  );
   const visiblePlans =
     embedMode && focusScaleId
       ? plans.filter((p) => p.scaleId === focusScaleId)

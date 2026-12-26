@@ -168,6 +168,7 @@ function FlowStepCard({
               report={report}
               tabId={step.relatedTabId!}
               scaleId={step.relatedScaleId}
+              selfHelpOmitAdultPairLine={step.selfHelpOmitAdultPairLine}
               {...embed}
             />
           </div>

@@ -25,6 +25,7 @@ type Props = EgoOkCounselFlowEmbedContext & {
   report: EgoOkReport;
   tabId: EgoOkReportTabId;
   scaleId?: EgoScaleId;
+  selfHelpOmitAdultPairLine?: boolean;
 };
 
 /** 상담 진행 순서 — 각 단계 아래에 펼치는 탭 본문(타당도·인생태도 등과 동일) */
@@ -32,6 +33,7 @@ export function EgoOkCounselFlowStepDetailEmbed({
   report,
   tabId,
   scaleId,
+  selfHelpOmitAdultPairLine = false,
   answers,
   innerMindPairs,
   okBarFills,
@@ -70,6 +72,7 @@ export function EgoOkCounselFlowStepDetailEmbed({
           egogram={report.egogram}
           embedMode
           focusScaleId={scaleId ?? null}
+          omitAdultPairLine={selfHelpOmitAdultPairLine}
         />
       ) : null}
     </>
