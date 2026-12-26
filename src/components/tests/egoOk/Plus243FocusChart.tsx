@@ -60,6 +60,9 @@ export function Plus243ChartPatternAlphabetStrip({
 
 const FOCUS_CHART_OK_STROKE = '#fb923c';
 const FOCUS_CHART_OK_FILL = '#ea580c';
+/** 243+ 권장구간 띠 — 3~8번 막대그래프 공통 (녹색 점선) */
+const FOCUS_CHART_BAND_FILL = 'rgba(34, 197, 94, 0.2)';
+const FOCUS_CHART_BAND_STROKE = 'rgba(22, 163, 74, 0.92)';
 const EGO_TO_OK_LINE: Record<EgoScaleId, OkScaleId | null> = {
   CP: 'U-',
   NP: 'U+',
@@ -239,8 +242,8 @@ export function Plus243FocusChart({
               width="98.5"
               height="98.5"
               rx="3"
-              fill="rgba(249, 115, 22, 0.18)"
-              stroke="rgba(249, 115, 22, 0.88)"
+              fill={FOCUS_CHART_BAND_FILL}
+              stroke={FOCUS_CHART_BAND_STROKE}
               strokeWidth="1.35"
               vectorEffect="non-scaling-stroke"
               strokeDasharray="4 4"
@@ -262,8 +265,8 @@ export function Plus243FocusChart({
       <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
         {bottomCaption === 'plus243-band-only' ? (
           <>
-            그 <span className="font-semibold text-orange-600">주황 점선</span>은{' '}
-            <span className="font-semibold text-emerald-600">243+</span>의 권장 구간입니다.
+            <span className="font-semibold text-emerald-700">녹색 점선</span>은{' '}
+            <span className="font-semibold text-emerald-700">243+</span>의 권장 구간입니다.
           </>
         ) : (
           <>
@@ -272,8 +275,8 @@ export function Plus243FocusChart({
                 <span className="font-semibold text-orange-600">주황 선·숫자</span> 오케이그램 ·{' '}
               </>
             ) : null}
-            <span className="font-semibold text-orange-600">주황 점선</span> 안이{' '}
-            <span className="font-semibold text-emerald-600">권장 구간</span>입니다.
+            <span className="font-semibold text-emerald-700">녹색 점선</span> 안이{' '}
+            <span className="font-semibold text-emerald-700">권장 구간</span>입니다.
           </>
         )}
       </p>
