@@ -91,13 +91,41 @@ function FlowStepCard({
     toggleWithScroll();
   };
 
+  const openDetailFromSummary = () => {
+    if (!hasDetail || detailOpen) return;
+    toggleWithScroll();
+  };
+
   return (
     <article
       id={egoOkCounselFlowStepElementId(step.order)}
       ref={blockRef}
       className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] shadow-sm ring-1 ring-white/5"
     >
-      <section className="bg-white/[0.03] p-4 sm:p-5" aria-label={step.title}>
+      <section
+        className={`bg-white/[0.03] p-4 sm:p-5 ${
+          hasDetail && !detailOpen
+            ? 'cursor-pointer transition-colors hover:bg-white/[0.055] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400/60'
+            : detailOpen
+              ? 'border-b border-white/10'
+              : ''
+        }`}
+        aria-label={step.title}
+        aria-expanded={hasDetail ? detailOpen : undefined}
+        role={hasDetail && !detailOpen ? 'button' : undefined}
+        tabIndex={hasDetail && !detailOpen ? 0 : undefined}
+        onClick={hasDetail && !detailOpen ? openDetailFromSummary : undefined}
+        onKeyDown={
+          hasDetail && !detailOpen
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openDetailFromSummary();
+                }
+              }
+            : undefined
+        }
+      >
         <header className="flex flex-wrap items-start gap-2 gap-y-1 border-b border-white/10 pb-3">
           <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
           <div className="min-w-0 flex-1">
@@ -125,17 +153,25 @@ function FlowStepCard({
       </section>
 
       {hasDetail && detailOpen ? (
-        <section className="border-t-2 border-violet-400/55" aria-label="상세 보기">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5">
-            <h5 className="min-w-0 shrink-0 text-sm font-bold leading-snug text-white sm:text-base">상세 보기</h5>
+        <section
+          className="relative border-t-[3px] border-violet-400/80 bg-gradient-to-b from-violet-950/50 via-indigo-950/40 to-slate-950/55 shadow-[inset_0_2px_12px_rgba(0,0,0,0.28)] ring-inset ring-1 ring-violet-400/25"
+          aria-label="상세 보기 화면"
+        >
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-violet-400/85" aria-hidden />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-400/30 bg-violet-500/15 px-4 py-2.5 pl-5 sm:px-5 sm:py-3">
+            <h5 className="min-w-0 shrink-0 text-sm font-bold leading-snug text-violet-50 sm:text-base">
+              상세 보기
+            </h5>
             <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
           </div>
-          <EgoOkCounselFlowStepDetailEmbed
-            report={report}
-            tabId={step.relatedTabId!}
-            scaleId={step.relatedScaleId}
-            {...embed}
-          />
+          <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
+            <EgoOkCounselFlowStepDetailEmbed
+              report={report}
+              tabId={step.relatedTabId!}
+              scaleId={step.relatedScaleId}
+              {...embed}
+            />
+          </div>
         </section>
       ) : null}
     </article>
