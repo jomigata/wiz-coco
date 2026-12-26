@@ -1644,11 +1644,7 @@ export default function EgoOkCounselorReport({
         short: '순서',
         description: '급한 주제부터 · 짧은 대화 포인트 · 12번 자율치료 연계',
         panel: (
-          <SectionCard
-            compact
-            pageTitle="상담 진행 순서"
-            subtitle="자율치료·대책과 각 탭을 바탕으로 이번 면담에서 다룰 순서"
-          >
+          <SectionCard compact pageTitle="상담 진행 순서">
             <EgoOkCounselSessionFlowPanel
               report={report}
               embed={{

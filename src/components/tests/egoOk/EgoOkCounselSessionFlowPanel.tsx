@@ -106,11 +106,7 @@ function FlowStepCard({
       ref={blockRef}
       className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] shadow-sm ring-1 ring-white/5"
     >
-      <section
-        className="bg-white/[0.03] p-4 sm:p-5"
-        aria-label="면담 순서 요약"
-      >
-        <p className="mb-2 text-xs font-bold tracking-wide text-slate-400">면담 순서 요약</p>
+      <section className="bg-white/[0.03] p-4 sm:p-5" aria-label={step.title}>
         <header className="flex flex-wrap items-start gap-2 gap-y-1 border-b border-white/10 pb-3">
           <span className="font-mono text-lg font-extrabold tabular-nums text-violet-300">{step.order}.</span>
           <div className="min-w-0 flex-1">
@@ -203,7 +199,6 @@ export function EgoOkCounselSessionFlowPanel({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm leading-relaxed text-slate-400">{flow.lead}</p>
       <ol className="space-y-3">
         {flow.steps.map((step) => (
           <li key={step.order}>
