@@ -1,6 +1,5 @@
 import {
   formatPlus243NineStageDigitLabel,
-  formatPlus243PatternLabel,
   isPlus243RecommendedStage,
   PLUS243_RECOMMENDED_STAGE_MAX,
   PLUS243_RECOMMENDED_STAGE_MIN,
@@ -27,14 +26,13 @@ export function formatScaleIdWithExactStage(scaleId: string, stage: Plus243Stage
   return `${scaleId} (${stage}단계)`;
 }
 
-/** 상담 과제 — 이 내담자의 243+ 지수·9단계 숫자 (예: CP (3단계)·243+ 「C−」·「C3」) */
+/** 상담 과제 — 이 내담자 243+ 9단계 표기 (예: CP (1단계)·243+ 「C1」). 지수 −/+는 리포트 차트용이라 문장에는 넣지 않음 */
 export function formatCounsel243PlusResultPhrase(
   scaleId: string,
   tier: Pick<Plus243Tier, 'letter' | 'stage'>,
 ): string {
-  const pattern = formatPlus243PatternLabel(tier);
   const nine = formatPlus243NineStageDigitLabel(tier);
-  return `${formatScaleIdWithExactStage(scaleId, tier.stage)}·243+ 「${pattern}」·「${nine}」`;
+  return `${formatScaleIdWithExactStage(scaleId, tier.stage)}·243+ 「${nine}」`;
 }
 
 /** 리포트·상담 문구의 레거시 구간 표기를 243+ 규칙으로 통일 */

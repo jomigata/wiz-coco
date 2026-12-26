@@ -29,9 +29,21 @@ describe('egoOkPlus243StageWording', () => {
     const tier = rawScoreToPlus243Tier(17);
     const out = personalizeCounselorTaskLine(line, 'CP', tier);
     expect(out).toContain('CP (2단계)');
-    expect(out).toContain('「C」·「C2」');
+    expect(out).toContain('243+ 「C2」');
+    expect(out).not.toMatch(/「C」·「/);
+    expect(out).not.toMatch(/C−|C\+/);
     expect(out).not.toMatch(/A9~C1/);
     expect(out).toContain('인접 단계(3단계)');
+  });
+
+  it('uses nine-stage digit only for stage 1 deficit CP', () => {
+    const line =
+      '현재 CP 단계·243+ 표기(A9~C1)를 설명하고, 목표를 인접 단계(현재+1)로만 합의합니다.';
+    const tier = rawScoreToPlus243Tier(10);
+    expect(tier.stage).toBe(1);
+    const out = personalizeCounselorTaskLine(line, 'CP', tier);
+    expect(out).toContain('CP (1단계)·243+ 「C1」');
+    expect(out).not.toContain('「C−」');
   });
 
   it('normalizes recommended range label', () => {
