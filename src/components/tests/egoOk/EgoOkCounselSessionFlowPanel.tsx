@@ -43,10 +43,9 @@ function DetailToggleButton({
   onPress: (e: MouseEvent) => void;
   className?: string;
 }) {
-  /** 상세 보기 — 요약 블록(bg-white/[0.03])과 같은 톤 · 상세 접기 — 시안으로 구분 */
   const toneClass = detailOpen
-    ? 'border-cyan-400/50 bg-cyan-950/40 text-cyan-50 hover:border-cyan-300/60 hover:bg-cyan-900/45'
-    : 'border-white/12 bg-white/[0.03] text-slate-300 hover:border-white/22 hover:bg-white/[0.06] hover:text-slate-100';
+    ? 'border-violet-400/60 bg-violet-500/30 text-violet-50 shadow-sm shadow-violet-950/35 ring-1 ring-violet-300/25 hover:border-violet-300/70 hover:bg-violet-500/40'
+    : 'border-slate-400/50 bg-slate-800/70 text-slate-200 shadow-sm shadow-black/20 hover:border-slate-300/55 hover:bg-slate-700/70';
 
   return (
     <button
@@ -110,7 +109,7 @@ function FlowStepCard({
       <section
         className={`bg-white/[0.03] p-4 sm:p-5 ${
           hasDetail
-            ? 'cursor-pointer transition-colors hover:bg-white/[0.055] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/25'
+            ? 'cursor-pointer transition-colors hover:bg-white/[0.055] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400/60'
             : ''
         } ${detailOpen ? 'border-b border-white/10' : ''}`}
         aria-label={step.title}
