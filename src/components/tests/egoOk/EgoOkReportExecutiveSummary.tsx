@@ -419,7 +419,7 @@ export default function EgoOkReportExecutiveSummary({
 
         <SummaryShell title="상담 진행 순서" targetTabId="counsel-flow">
           <p className="text-xs leading-relaxed text-slate-600">
-            앞쪽은 급한 주제 순, 뒤쪽은 넣지 않은 해석(종합)·쌍 조율·인생태도 순입니다.
+            4번 탭 — 앞쪽은 급한 주제 순, 뒤쪽은 쌍 조율·인생태도·맨 마지막 넣지 않은 해석(종합)입니다.
           </p>
         </SummaryShell>
 

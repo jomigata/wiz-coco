@@ -110,16 +110,13 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(sample.closingLine).toMatch(/순서/);
 
     const lastStep = flow.steps[flow.steps.length - 1]!;
-    expect(lastStep.title).toBe('인생태도');
-    expect(lastStep.relatedTabId).toBe('ok-life');
+    expect(lastStep.title).toBe('이번 순서에 넣지 않은 해석');
+    const lifeStep = flow.steps.find((s) => s.title === '인생태도');
+    expect(lifeStep).toBeDefined();
     expect(flow.steps.some((s) => s.title.includes('자율 실천'))).toBe(false);
     expect(flow.omitted).toHaveLength(0);
-    const pairIdx = flow.steps.findIndex((s) => s.title.includes('CP↔NP'));
     const omittedIdx = flow.steps.findIndex((s) => s.title === '이번 순서에 넣지 않은 해석');
-    if (omittedIdx >= 0 && pairIdx >= 0) {
-      expect(omittedIdx).toBeLessThan(pairIdx);
-      expect(flow.steps[flow.steps.length - 3]?.title).toBe('이번 순서에 넣지 않은 해석');
-    }
+    expect(omittedIdx).toBe(flow.steps.length - 1);
   });
 
   it('keeps AC in omitted interpretations when inner-mind step only tags relatedScaleId', () => {
@@ -163,7 +160,8 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(new Set(egoSteps.map((s) => s.title))).toEqual(
       new Set(['CP 자아', 'NP 자아', 'A 자아', 'FC 자아', 'AC 자아']),
     );
-    expect(flow.steps[flow.steps.length - 1]!.title).toBe('인생태도');
+    const last = flow.steps[flow.steps.length - 1]!;
+    expect(last.title === '인생태도' || last.title === '이번 순서에 넣지 않은 해석').toBe(true);
     const npIdx = egoSteps.findIndex((s) => s.title === 'NP 자아');
     const cpIdx = egoSteps.findIndex((s) => s.title === 'CP 자아');
     expect(npIdx).toBeGreaterThanOrEqual(0);

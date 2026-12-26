@@ -15,9 +15,9 @@ export type EgoOkReportTabNav = {
   clearAnalysisDetailFocus: (tab: EgoOkAnalysisDetailTab) => void;
   analysisReturnTarget: EgoOkAnalysisReturnTarget | null;
   returnToAnalysisOrigin: () => void;
-  /** 13번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
+  /** 4번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
   setCounselFlowOpenStep: (order: number | null) => void;
-  /** 속마음·부정성에서 13번 복귀 — 단계 상세 유지·요약 타이틀 상단 스크롤 */
+  /** 속마음·부정성에서 4번 상담 순서 복귀 — 단계 상세 유지·요약 타이틀 상단 스크롤 */
   counselFlowScrollToStep: EgoOkCounselFlowScrollTarget | null;
   clearCounselFlowScrollToStep: () => void;
 };
@@ -43,7 +43,7 @@ export function egoOkScaleSummaryTitleElementId(scaleId: EgoScaleId): string {
 
 const SCALE_SUMMARY_SCROLL_MAX_ATTEMPTS = 16;
 
-/** 4~8·13번 복귀 — 「CP (비판적 부모) 요약」 타이틀이 패널 최상단에 오도록 */
+/** 5~9·4번 상담 순서 복귀 — 「CP (비판적 부모) 요약」 타이틀이 패널 최상단에 오도록 */
 export function scrollEgoScaleSummaryTitleToPanelTop(
   scaleId: EgoScaleId,
   options?: { counselFlowStepOrder?: number },
@@ -134,6 +134,7 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'validity',
   'ktaa',
   'plus243',
+  'counsel-flow',
   'cp-analysis',
   'np-analysis',
   'a-analysis',
@@ -143,7 +144,6 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'inner',
   'ok-life',
   'self-help',
-  'counsel-flow',
 ] as const;
 
 export const EGO_OK_SCALE_ANALYSIS_TAB = {
@@ -156,7 +156,7 @@ export const EGO_OK_SCALE_ANALYSIS_TAB = {
 
 export type EgoOkReportTabId = (typeof EGO_OK_REPORT_TAB_IDS)[number];
 
-/** 9·10번 상세 → 4~8 또는 13번 상담 순서 상세로 되돌아갈 때 */
+/** 10~11번 상세 → 5~9 자아 분석 또는 4번 상담 순서 상세로 되돌아갈 때 */
 export type EgoOkAnalysisReturnTarget =
   | {
       kind: 'counsel-flow';
