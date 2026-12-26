@@ -76,7 +76,7 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(pairStep).toBeDefined();
     expect(pairStep!.selfHelpOmitAdultPairLine).toBe(true);
     expect(aStep).toBeDefined();
-    expect(pairStep!.order).toBeLessThan(aStep!.order);
+    expect(aStep!.order).toBeLessThan(pairStep!.order);
     expect(aStep!.relatedScaleId).toBe('A');
     expect(aStep!.topic).toMatch(/2단계/);
     expect(aStep!.topic).toMatch(/ · A$/);
@@ -103,6 +103,15 @@ describe('buildEgoOkCounselSessionFlow', () => {
     ];
     const flow = buildEgoOkCounselSessionFlow(mockReport(egogram));
     const egoTitles = flow.steps.filter((s) => s.title.endsWith(' 자아')).map((s) => s.title);
-    expect(egoTitles).toEqual(['CP 자아', 'NP 자아', 'A 자아', 'FC 자아', 'AC 자아']);
+    const egoSteps = flow.steps.filter((s) => s.title.endsWith(' 자아'));
+    expect(egoSteps).toHaveLength(5);
+    expect(new Set(egoSteps.map((s) => s.title))).toEqual(
+      new Set(['CP 자아', 'NP 자아', 'A 자아', 'FC 자아', 'AC 자아']),
+    );
+    expect(flow.steps[flow.steps.length - 1]!.title).toMatch(/마무리/);
+    const npIdx = egoSteps.findIndex((s) => s.title === 'NP 자아');
+    const cpIdx = egoSteps.findIndex((s) => s.title === 'CP 자아');
+    expect(npIdx).toBeGreaterThanOrEqual(0);
+    expect(npIdx).toBeLessThan(cpIdx);
   });
 });

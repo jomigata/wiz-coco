@@ -214,6 +214,9 @@ export function EgoOkCounselSessionFlowPanel({
 
   return (
     <div className="space-y-4">
+      <p className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-slate-300">
+        {flow.lead}
+      </p>
       <ol className="space-y-3">
         {flow.steps.map((step) => (
           <li key={step.order}>
