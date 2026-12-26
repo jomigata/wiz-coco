@@ -97,9 +97,7 @@ export function counselFlowDetailContentLabel(
   if (scaleId && tabId === EGO_OK_SCALE_ANALYSIS_TAB[scaleId]) {
     return egoOkScaleAnalysisTitle(scaleId);
   }
-  if (tabId === 'inner') {
-    return scaleId ? `${scaleId} 이고그램 · 속마음` : '속마음';
-  }
+  if (tabId === 'inner') return '속마음';
   if (tabId === 'self-help') {
     return scaleId ? `${scaleId} 자율치료` : '자율치료 및 대책';
   }
