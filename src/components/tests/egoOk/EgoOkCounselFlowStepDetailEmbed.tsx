@@ -40,7 +40,7 @@ export function EgoOkCounselFlowStepDetailEmbed({
   const isScaleTab = scaleId != null && tabId === EGO_OK_SCALE_ANALYSIS_TAB[scaleId];
 
   return (
-    <div className="mx-auto w-full max-w-[753px] rounded-lg border border-white/10 bg-black/20 p-3 sm:p-4">
+    <>
       {tabId === 'validity' ? (
         report.validity ? (
           <EgoOkValiditySection validity={report.validity} embedded answers={answers} />
@@ -71,7 +71,7 @@ export function EgoOkCounselFlowStepDetailEmbed({
           focusScaleId={scaleId ?? null}
         />
       ) : null}
-    </div>
+    </>
   );
 }
 

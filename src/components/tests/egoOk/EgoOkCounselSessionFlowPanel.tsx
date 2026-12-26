@@ -134,20 +134,11 @@ function FlowStepCard({
       </section>
 
       {hasDetail && detailOpen ? (
-        <section
-          className="border-t-2 border-violet-400/55 bg-indigo-950/50 px-4 py-4 sm:px-5 sm:py-5"
-          aria-label="상세 보기"
-        >
-          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0 space-y-1">
-              <p className="text-xs font-bold tracking-wide text-violet-200/90">상세 보기</p>
-              <h5 className="text-sm font-bold text-white sm:text-base">{detailHeading}</h5>
-              {detailTabLabel ? (
-                <p className="text-xs leading-snug text-slate-400">
-                  아래는 「{detailTabLabel}」 탭과 같은 화면입니다. 위 요약과 함께 참고하세요.
-                </p>
-              ) : null}
-            </div>
+        <section className="border-t-2 border-violet-400/55" aria-label={detailHeading ?? '상세'}>
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5">
+            <h5 className="min-w-0 text-base font-bold leading-snug text-white sm:text-lg">
+              {detailTabLabel ?? detailHeading}
+            </h5>
             <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
           </div>
           <EgoOkCounselFlowStepDetailEmbed
