@@ -133,40 +133,46 @@ function Plus243FocusOkLineOverlay({
           />
         );
       })}
-      {points.map((p) => (
-        <g key={p.id}>
-          <rect
-            x={p.cx - 11}
-            y={p.cy - 20}
-            width={22}
-            height={13}
-            rx={3}
-            fill={FOCUS_CHART_OK_FILL}
-            stroke={FOCUS_CHART_OK_STROKE}
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
-          />
-          <text
-            x={p.cx}
-            y={p.cy - 10}
-            textAnchor="middle"
-            fill="#ffffff"
-            fontSize={8.5}
-            fontWeight={700}
-          >
-            {p.okRaw}
-          </text>
-          <circle
-            cx={p.cx}
-            cy={p.cy}
-            r={5}
-            fill="#ffffff"
-            stroke={FOCUS_CHART_OK_STROKE}
-            strokeWidth={2.2}
-            vectorEffect="non-scaling-stroke"
-          />
-        </g>
-      ))}
+      {points.map((p) => {
+        const dotR = 5;
+        const labelW = 22;
+        const labelH = 13;
+        const labelY = p.cy + dotR + 3;
+        return (
+          <g key={p.id}>
+            <circle
+              cx={p.cx}
+              cy={p.cy}
+              r={dotR}
+              fill="#ffffff"
+              stroke={FOCUS_CHART_OK_STROKE}
+              strokeWidth={2.2}
+              vectorEffect="non-scaling-stroke"
+            />
+            <rect
+              x={p.cx - labelW / 2}
+              y={labelY}
+              width={labelW}
+              height={labelH}
+              rx={3}
+              fill="#ffffff"
+              stroke={FOCUS_CHART_OK_STROKE}
+              strokeWidth={1.25}
+              vectorEffect="non-scaling-stroke"
+            />
+            <text
+              x={p.cx}
+              y={labelY + labelH / 2 + 3}
+              textAnchor="middle"
+              fill={FOCUS_CHART_OK_FILL}
+              fontSize={8.5}
+              fontWeight={700}
+            >
+              {p.okRaw}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
