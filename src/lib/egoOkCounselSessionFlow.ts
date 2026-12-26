@@ -225,10 +225,10 @@ function innerMindRowForStep(
     urgency: row.band === 'urgent' ? 'high' : 'medium',
     title: '속마음 — 겉·속 불일치',
     topic,
-    prompts: (row.counselPoints.length > 0 ? row.counselPoints : [row.summary, row.caution])
-      .filter((p) => p.trim().length > 0)
-      .map((p, i) => briefClause(p, i === 0 ? 120 : 200))
-      .slice(0, 3),
+    prompts: [
+      briefClause(row.counselPoints[0] ?? row.summary, 100),
+      briefClause(row.counselPoints[1] ?? row.caution, 100),
+    ].filter(Boolean),
     relatedTabId: 'inner',
     relatedScaleId: row.egoId,
   });
@@ -326,13 +326,38 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   }
 
   const pairLines = buildCounselorPairAndAdultGuidance(egogram);
-  if (pairLines.length > 0) {
+  const cpNpLines = pairLines.filter((line) => line.startsWith('CP↔NP'));
+  const fcAcLines = pairLines.filter((line) => line.startsWith('FC↔AC'));
+  const adultLines = pairLines.filter((line) => line.startsWith('A('));
+
+  const pairPrompt = (line: string) => briefClause(line, 110);
+
+  if (cpNpLines.length > 0) {
     pushStep(steps, {
       urgency: 'routine',
-      title: 'CP↔NP · FC↔AC · A(어른) 조율',
+      title: 'CP↔NP 조율',
       topic: '',
-      prompts: pairLines.slice(0, 3).map((line) => briefClause(line, 110)),
+      prompts: cpNpLines.map(pairPrompt),
       relatedTabId: 'self-help',
+    });
+  }
+  if (fcAcLines.length > 0) {
+    pushStep(steps, {
+      urgency: 'routine',
+      title: 'FC↔AC 조율',
+      topic: '',
+      prompts: fcAcLines.map(pairPrompt),
+      relatedTabId: 'self-help',
+    });
+  }
+  if (adultLines.length > 0) {
+    pushStep(steps, {
+      urgency: 'routine',
+      title: 'A(어른) 조율',
+      topic: '',
+      prompts: adultLines.map(pairPrompt),
+      relatedTabId: EGO_OK_SCALE_ANALYSIS_TAB.A,
+      relatedScaleId: 'A',
     });
   }
 
