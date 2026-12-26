@@ -5,7 +5,9 @@ import type { EgoOkReport, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import EgoOkValiditySection from '@/components/tests/egoOk/EgoOkValiditySection';
 import EgoOkLifePositionPanel from '@/components/tests/egoOk/EgoOkLifePositionPanel';
 import EgoOkInnerMindPanel from '@/components/tests/egoOk/EgoOkInnerMindPanel';
+import { EgoOkCounselFlowPairSessionGuide } from '@/components/tests/egoOk/EgoOkCounselFlowPairSessionGuide';
 import { EgoOkSelfHelpTherapyPanel } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import type { CounselSessionFlowStep } from '@/lib/egoOkCounselSessionFlow';
 import {
   EGO_OK_SCALE_ANALYSIS_TAB,
   egoOkScaleAnalysisTitle,
@@ -26,6 +28,7 @@ type Props = EgoOkCounselFlowEmbedContext & {
   tabId: EgoOkReportTabId;
   scaleId?: EgoScaleId;
   selfHelpOmitAdultPairLine?: boolean;
+  pairCoordinationSessionGuide?: CounselSessionFlowStep['pairCoordinationSessionGuide'];
 };
 
 /** 상담 진행 순서 — 각 단계 아래에 펼치는 탭 본문(타당도·인생태도 등과 동일) */
@@ -34,6 +37,7 @@ export function EgoOkCounselFlowStepDetailEmbed({
   tabId,
   scaleId,
   selfHelpOmitAdultPairLine = false,
+  pairCoordinationSessionGuide,
   answers,
   innerMindPairs,
   okBarFills,
@@ -67,7 +71,14 @@ export function EgoOkCounselFlowStepDetailEmbed({
 
       {isScaleTab && scalePanel ? scalePanel : null}
 
-      {tabId === 'self-help' ? (
+      {tabId === 'self-help' && pairCoordinationSessionGuide ? (
+        <EgoOkCounselFlowPairSessionGuide
+          topic={pairCoordinationSessionGuide.topic}
+          prompts={pairCoordinationSessionGuide.prompts}
+        />
+      ) : null}
+
+      {tabId === 'self-help' && !pairCoordinationSessionGuide ? (
         <EgoOkSelfHelpTherapyPanel
           egogram={report.egogram}
           embedMode

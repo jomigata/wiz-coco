@@ -1,6 +1,7 @@
 import {
   buildCounselFlowPairCoordinationContent,
   buildCounselorAdultCoordinationPrompts,
+  buildCounselorPairAndAdultGuidance,
   buildSelfHelpTherapyScalePlan,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
@@ -42,6 +43,8 @@ export type CounselSessionFlowStep = {
   relatedScaleId?: EgoScaleId;
   /** 12번 embed — CP↔NP·FC↔AC 상세에서 A(어른) 조율 줄 숨김 */
   selfHelpOmitAdultPairLine?: boolean;
+  /** 쌍 조율 블록 — 상세 보기에 면담 예시·과제 가이드(요약과 분리) */
+  pairCoordinationSessionGuide?: { topic: string; prompts: string[] };
 };
 
 export type CounselSessionOmittedBlock = {
@@ -473,16 +476,23 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   }
 
   const pairContent = buildCounselFlowPairCoordinationContent(egogram);
+  const pairSummaryLines = buildCounselorPairAndAdultGuidance(egogram)
+    .filter((line) => line.startsWith('CP↔NP') || line.startsWith('FC↔AC'))
+    .map((line) => line.replace(/^(CP↔NP|FC↔AC):\s*/, '').trim());
 
-  if (pairContent && pairContent.prompts.length > 0) {
+  if (pairContent && pairSummaryLines.length > 0) {
     ranked.push({
       step: {
         urgency: 'routine',
         title: 'CP↔NP · FC↔AC 조율',
         topic: pairContent.topic,
-        prompts: pairContent.prompts,
+        prompts: pairSummaryLines,
         relatedTabId: 'self-help',
         selfHelpOmitAdultPairLine: true,
+        pairCoordinationSessionGuide: {
+          topic: '면담 진행 · 예시 질문 · 과제 정하기',
+          prompts: pairContent.prompts,
+        },
       },
       priority: pairCoordinationStepPriority(egogram),
       secondary: 0,

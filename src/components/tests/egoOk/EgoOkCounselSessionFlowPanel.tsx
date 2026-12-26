@@ -169,6 +169,7 @@ function FlowStepCard({
               tabId={step.relatedTabId!}
               scaleId={step.relatedScaleId}
               selfHelpOmitAdultPairLine={step.selfHelpOmitAdultPairLine}
+              pairCoordinationSessionGuide={step.pairCoordinationSessionGuide}
               {...embed}
             />
           </div>
