@@ -113,6 +113,29 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(flow.omitted.some((b) => b.title === '인생태도 해석')).toBe(false);
   });
 
+  it('keeps AC in omitted interpretations when inner-mind step only tags relatedScaleId', () => {
+    const egogram = [
+      mockScale('CP', 42, 18, 14),
+      mockScale('NP', 16, 20, 12),
+      mockScale('A', 16, 10, 8),
+      mockScale('FC', 14, 15, 12),
+      mockScale('AC', 28, 16, 15),
+    ];
+    const report = mockReport(egogram);
+    report.okgram = [
+      { id: 'U+', label: 'U+', raw: 22, max: 50, min: 10 },
+      { id: 'U-', label: 'U-', raw: 18, max: 50, min: 10 },
+      { id: 'I+', label: 'I+', raw: 24, max: 50, min: 10 },
+      { id: 'I-', label: 'I-', raw: 10, max: 50, min: 10 },
+    ];
+    const flow = buildEgoOkCounselSessionFlow(report);
+    expect(flow.steps.some((s) => s.title === 'AC 자아')).toBe(false);
+    expect(flow.steps.some((s) => s.relatedTabId === 'inner' && s.relatedScaleId === 'AC')).toBe(
+      true,
+    );
+    expect(flow.omitted.some((b) => b.title === 'AC 자아 해석')).toBe(true);
+  });
+
   it('includes every ego scale outside the recommended band in counsel steps', () => {
     const egogram = [
       mockScale('CP', 42, 18, 14),

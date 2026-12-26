@@ -202,6 +202,16 @@ function counselFlowStep(
   return { ...step, title, topic };
 }
 
+/** 상담 순서에 「CP 자아」 형태로 올라간 척도만 — 속마음 등의 relatedScaleId는 제외 */
+function egoScaleIdsInCounselOrder(steps: CounselSessionFlowStep[]): Set<EgoScaleId> {
+  const ids = new Set<EgoScaleId>();
+  for (const s of steps) {
+    if (!s.relatedScaleId) continue;
+    if (s.title === `${s.relatedScaleId} 자아`) ids.add(s.relatedScaleId);
+  }
+  return ids;
+}
+
 function stripScaleGuidanceHead(scaleId: EgoScaleId, line: string): string {
   const prefix = `${scaleId} ·`;
   return line.startsWith(prefix) ? line.slice(prefix.length).trim() : line.trim();
@@ -234,10 +244,7 @@ function buildCounselFlowOmittedBlocks(
   const hasValidity = steps.some((s) => s.relatedTabId === 'validity');
   const hasOkLife = steps.some((s) => s.relatedTabId === 'ok-life');
   const hasInner = steps.some((s) => s.relatedTabId === 'inner');
-  const includedScales = new Set<EgoScaleId>();
-  for (const s of steps) {
-    if (s.relatedScaleId) includedScales.add(s.relatedScaleId);
-  }
+  const egoStepsInOrder = egoScaleIdsInCounselOrder(steps);
 
   const validity = report.validity;
   if (validity && !hasValidity) {
@@ -310,7 +317,7 @@ function buildCounselFlowOmittedBlocks(
     SelfHelpTherapyScalePlan
   >;
   for (const id of ALL_EGO_SCALES) {
-    if (includedScales.has(id)) continue;
+    if (egoStepsInOrder.has(id)) continue;
     const plan = planById[id];
     if (!plan) continue;
     out.push(omittedEgoScaleBlock(plan));
