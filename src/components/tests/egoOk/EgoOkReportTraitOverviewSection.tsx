@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus243ScaleEntryGlyph } from '@/components/tests/egoOk/Plus243Display';
+import { LifePositionTraitOverviewStrip } from '@/components/tests/egoOk/LifePositionTraitOverviewStrip';
 import { Pattern243TraitOverviewStrip } from '@/components/tests/egoOk/pattern243PlusLead';
 import { LABEL_PLUS243_PATTERN, type Plus243ScaleEntry } from '@/lib/egogram243Plus';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
@@ -98,7 +99,10 @@ export function EgoOkReportTraitOverviewHeadBlock({
     >
       <div className="flex w-full flex-col gap-3">
         <div className="rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 sm:px-3.5 sm:py-3">
-          <Pattern243TraitOverviewStrip plus={report.pattern243Plus} />
+          <div className="grid gap-3 sm:grid-cols-2 sm:items-center sm:gap-4">
+            <Pattern243TraitOverviewStrip plus={report.pattern243Plus} />
+            <LifePositionTraitOverviewStrip report={report} />
+          </div>
         </div>
         <div className="flex flex-col gap-2.5 sm:gap-3">
           {([overviewBlocks.strengths, overviewBlocks.weaknesses] as const).map((paragraph, index) => (
