@@ -643,20 +643,37 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
     lines.push(`FC↔AC: FC·AC 모두 ${fcSt}단계로 같습니다. 아이 에너지 균형은 유지하되, 한쪽만 올리면 다른 쪽이 줄 수 있음을 안내합니다.`);
   }
 
-  const aLow = aSt <= 3;
-  const aHigh = aSt >= 7;
-  let aTail =
-    '어른(A) 점수가 중간이면, 위처럼 문제와 목표를 글로 정리한 뒤 다른 에너지 조절로 이어갑니다.';
-  if (aLow) {
-    aTail = `어른(A) 점수가 낮으면 (${aSt}단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.`;
-  } else if (aHigh) {
-    aTail = `어른(A) 점수가 높으면 (${aSt}단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
+  const adultBullets = buildCounselorAdultCoordinationPrompts(egogram);
+  if (adultBullets.length > 0) {
+    lines.push(`A(어른) ${aSt}단계: ${adultBullets.join(' ')}`);
   }
-  lines.push(
-    `A(어른) ${aSt}단계: 다른 에너지를 바꾸기 전에 「지금 무엇이 문제인지」「한 가지만 바꾸면 뭐가 좋아질지」를 글로 적게 합니다. ${aTail}`,
-  );
 
   return lines.map((line) => applyPlus243StageWording(line));
+}
+
+/** 상담 순서 A 자아 블록 — FC 등과 동일하게 짧은 불릿 2~3개 */
+export function buildCounselorAdultCoordinationPrompts(egogram: readonly EgoOkScaleScore[]): string[] {
+  const byId = Object.fromEntries(egogram.map((s) => [s.id, s])) as Partial<
+    Record<EgoScaleId, EgoOkScaleScore>
+  >;
+  const a = byId.A;
+  if (!a) return [];
+
+  const aSt = rawScoreToPlus243Tier(a.raw).stage;
+  const main =
+    '다른 에너지를 바꾸기 전에 「지금 무엇이 문제인지」「한 가지만 바꾸면 뭐가 좋아질지」를 글로 적게 합니다.';
+
+  const aLow = aSt <= 3;
+  const aHigh = aSt >= 7;
+  let follow =
+    '문제와 목표를 글로 정리한 뒤 다른 에너지 조절로 이어갑니다.';
+  if (aLow) {
+    follow = `현재 단계가 낮으면 (${aSt}단계) 먼저 메모하고 「제가 이해한 게 맞나요?」처럼 되물어 확인부터 합니다. 생각을 글로 적는 연습부터 돕습니다.`;
+  } else if (aHigh) {
+    follow = `현재 단계가 높으면 (${aSt}단계) 판만 내리지 말고, 결정 전에 「지금 기분은…」「상대와의 관계는…」처럼 감정·관계 한 줄을 붙이게 합니다.`;
+  }
+
+  return [main, follow].map((line) => applyPlus243StageWording(line));
 }
 
 export type ClientTasksForCounselorBlock = {

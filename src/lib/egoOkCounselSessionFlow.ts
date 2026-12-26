@@ -1,4 +1,5 @@
 import {
+  buildCounselorAdultCoordinationPrompts,
   buildCounselorPairAndAdultGuidance,
   buildSelfHelpTherapyScalePlan,
   type SelfHelpTherapyScalePlan,
@@ -85,6 +86,31 @@ function peerStagesFor(selfId: EgoScaleId, egogram: readonly EgoOkScaleScore[]):
     id,
     stage: rawScoreToPlus243Tier(byId[id]!.raw).stage,
   }));
+}
+
+function egoScaleCounselFlowStep(
+  plan: SelfHelpTherapyScalePlan,
+  egogram: readonly EgoOkScaleScore[],
+  extraPrompts: string[] = [],
+): Omit<CounselSessionFlowStep, 'order'> {
+  const linkage = linkagePrompt(plan.scaleId, plan.stage, egogram);
+  const prompts = [
+    plan.counselorTasks[0] ? briefClause(plan.counselorTasks[0], 100) : briefClause(plan.summary, 100),
+    plan.clientTasks[0] ? `과제: ${briefClause(plan.clientTasks[0], 88)}` : null,
+    ...extraPrompts.map((p) => briefClause(p, 100)),
+    linkage,
+  ].filter((p): p is string => Boolean(p));
+
+  const tier = rawScoreToPlus243Tier(egogram.find((s) => s.id === plan.scaleId)!.raw);
+
+  return {
+    urgency: planSeverity(plan) >= 20 ? 'high' : planSeverity(plan) > 0 ? 'medium' : 'routine',
+    title: `${plan.scaleId} 자아`,
+    topic: formatCurrentStageLeadInWithScaleId(plan.scaleId, tier),
+    prompts: prompts.slice(0, 3),
+    relatedTabId: EGO_OK_SCALE_ANALYSIS_TAB[plan.scaleId],
+    relatedScaleId: plan.scaleId,
+  };
 }
 
 function linkagePrompt(selfId: EgoScaleId, stage: SelfHelpTherapyScalePlan['stage'], egogram: readonly EgoOkScaleScore[]): string | null {
@@ -301,36 +327,26 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   }
 
   const rankedPlans = [...plans].sort((a, b) => planSeverity(b) - planSeverity(a));
-  const focusPlans = rankedPlans.filter((p) => planSeverity(p) > 0).slice(0, 3);
-  const scaleSteps = focusPlans.length > 0 ? focusPlans : [priorityPlan];
+  const rankedWithoutA = rankedPlans.filter((p) => p.scaleId !== 'A');
+  const focusPlans = rankedWithoutA.filter((p) => planSeverity(p) > 0).slice(0, 3);
+  const scaleSteps =
+    focusPlans.length > 0
+      ? focusPlans
+      : rankedWithoutA.length > 0
+        ? [rankedWithoutA[0]!]
+        : [];
 
   for (const plan of scaleSteps) {
-    const linkage = linkagePrompt(plan.scaleId, plan.stage, egogram);
-    const prompts = [
-      plan.counselorTasks[0] ? briefClause(plan.counselorTasks[0], 100) : briefClause(plan.summary, 100),
-      plan.clientTasks[0] ? `과제: ${briefClause(plan.clientTasks[0], 88)}` : null,
-      linkage,
-    ].filter((p): p is string => Boolean(p));
-
-    const tier = rawScoreToPlus243Tier(
-      egogram.find((s) => s.id === plan.scaleId)!.raw,
-    );
-    pushStep(steps, {
-      urgency: planSeverity(plan) >= 20 ? 'high' : planSeverity(plan) > 0 ? 'medium' : 'routine',
-      title: `${plan.scaleId} 자아`,
-      topic: formatCurrentStageLeadInWithScaleId(plan.scaleId, tier),
-      prompts: prompts.slice(0, 3),
-      relatedTabId: EGO_OK_SCALE_ANALYSIS_TAB[plan.scaleId],
-      relatedScaleId: plan.scaleId,
-    });
+    pushStep(steps, egoScaleCounselFlowStep(plan, egogram));
   }
 
   const pairLines = buildCounselorPairAndAdultGuidance(egogram);
   const cpNpLines = pairLines.filter((line) => line.startsWith('CP↔NP'));
   const fcAcLines = pairLines.filter((line) => line.startsWith('FC↔AC'));
-  const adultLines = pairLines.filter((line) => line.startsWith('A('));
-
-  const pairPrompt = (line: string) => briefClause(line, 110);
+  const pairPrompt = (line: string) => {
+    const stripped = line.replace(/^(CP↔NP|FC↔AC):\s*/, '');
+    return briefClause(stripped, 110);
+  };
 
   if (cpNpLines.length > 0) {
     pushStep(steps, {
@@ -350,15 +366,11 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
       relatedTabId: 'self-help',
     });
   }
-  if (adultLines.length > 0) {
-    pushStep(steps, {
-      urgency: 'routine',
-      title: 'A(어른) 조율',
-      topic: '',
-      prompts: adultLines.map(pairPrompt),
-      relatedTabId: EGO_OK_SCALE_ANALYSIS_TAB.A,
-      relatedScaleId: 'A',
-    });
+  const aPlan = plans.find((p) => p.scaleId === 'A');
+  if (aPlan) {
+    const adultExtra = buildCounselorAdultCoordinationPrompts(egogram);
+    const adultTail = adultExtra[1] ?? adultExtra[0];
+    pushStep(steps, egoScaleCounselFlowStep(aPlan, egogram, adultTail ? [adultTail] : []));
   }
 
   const closingLead = `${priorityPlan.scaleId} 우선 · 인접 단계만`;
