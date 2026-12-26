@@ -5,6 +5,7 @@ import {
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
+import { EgoOkOverviewChartHoverZoom } from '@/components/tests/egoOk/egoOkOverviewChartHoverZoom';
 import {
   LifePositionChartTypeIntensityFooter,
   lifePositionActiveQuadrantId,
@@ -144,18 +145,10 @@ function pieSectorPath(rOuter: number, startDeg: number, endDeg: number, rInner 
   ].join(' ');
 }
 
-/** 원형 XY + 유형·강도 통합 */
-export default function EgoOkLifePositionQuadrantChart({
-  kind,
-  uGap,
-  iGap,
-  uGapPct,
-  iGapPct,
-  uGapDisplay: _uGapDisplay,
-  iGapDisplay: _iGapDisplay,
-  uAxis,
-  iAxis,
-}: {
+const LIFE_POSITION_CIRCLE_WRAP_CLASS =
+  'relative mx-auto aspect-square w-full max-w-[min(100%,27rem)] shrink-0 px-1 pt-1 sm:mx-0 sm:w-[min(62%,23rem)] sm:max-w-[25rem] md:max-w-[27rem]';
+
+type LifePositionQuadrantChartProps = {
   kind: LifePositionKind;
   uGap: number;
   iGap: number;
@@ -165,7 +158,17 @@ export default function EgoOkLifePositionQuadrantChart({
   iGapDisplay: string;
   uAxis: LifePositionAxisQuickRead;
   iAxis: LifePositionAxisQuickRead;
-}) {
+};
+
+/** 원형 좌표만 — 호버 확대용으로 별도 인스턴스 렌더 */
+function LifePositionQuadrantCirclePlot({
+  kind,
+  uGap,
+  iGap,
+  uGapPct,
+  iGapPct,
+  wrapperClassName,
+}: LifePositionQuadrantChartProps & { wrapperClassName?: string }) {
   const clipId = useId().replace(/:/g, '');
   const otherArcId = useId().replace(/:/g, '');
   const selfArcId = useId().replace(/:/g, '');
@@ -182,13 +185,7 @@ export default function EgoOkLifePositionQuadrantChart({
   const selfPoleLabel = formatInnerPoleLabel('self', selfPositive);
 
   return (
-    <div
-      className={`w-full max-w-full ${EGO_OK_OVERVIEW_CHART_CARD_SHELL} pb-3`}
-      style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
-    >
-      <p className="text-center text-base font-bold leading-snug text-slate-800 sm:text-lg">인생태도 좌표</p>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4">
-        <div className="relative mx-auto aspect-square w-full max-w-[min(100%,27rem)] shrink-0 px-1 pt-1 sm:mx-0 sm:w-[min(62%,23rem)] sm:max-w-[25rem] md:max-w-[27rem]">
+    <div className={wrapperClassName ?? LIFE_POSITION_CIRCLE_WRAP_CLASS}>
         <svg
           viewBox="-11 -7 122 117"
           className="h-full w-full"
@@ -293,7 +290,33 @@ export default function EgoOkLifePositionQuadrantChart({
           />
           <CircleEdgePoleLabels />
         </svg>
-        </div>
+    </div>
+  );
+}
+
+/** 원형 XY + 유형·강도 통합 */
+export default function EgoOkLifePositionQuadrantChart(props: LifePositionQuadrantChartProps) {
+  const { kind, uGap, iGap, uAxis, iAxis } = props;
+  return (
+    <div
+      className={`w-full max-w-full ${EGO_OK_OVERVIEW_CHART_CARD_SHELL} pb-3`}
+      style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
+    >
+      <p className="text-center text-base font-bold leading-snug text-slate-800 sm:text-lg">인생태도 좌표</p>
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4">
+        <EgoOkOverviewChartHoverZoom
+          className="mx-auto w-full max-w-[min(100%,27rem)] shrink-0 sm:mx-0 sm:w-[min(62%,23rem)] md:max-w-[27rem]"
+          zoomScale={1.52}
+          ariaLabel="인생태도 원형 좌표 — 포커스 또는 마우스를 올리면 확대됩니다"
+          overlay={
+            <LifePositionQuadrantCirclePlot
+              {...props}
+              wrapperClassName={`${LIFE_POSITION_CIRCLE_WRAP_CLASS} rounded-2xl bg-[#cfd6e3]/98 shadow-2xl ring-2 ring-slate-500/35`}
+            />
+          }
+        >
+          <LifePositionQuadrantCirclePlot {...props} />
+        </EgoOkOverviewChartHoverZoom>
         <LifePositionChartTypeIntensityFooter
           layout="beside"
           kind={kind}

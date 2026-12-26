@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { EgoOkOverviewChartHoverZoom } from '@/components/tests/egoOk/egoOkOverviewChartHoverZoom';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_SCALE_PATTERN_ORDER,
@@ -60,11 +59,8 @@ export function Plus243ChartPatternAlphabetStrip({
   );
 }
 
-const FOCUS_CHART_ZOOM_SCALE = 1.42;
 const FOCUS_CHART_CARD_SHELL =
   'w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800';
-const FOCUS_CHART_ANCHOR_INTERACTIVE =
-  'relative z-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 motion-reduce:cursor-default';
 
 const FOCUS_CHART_OK_STROKE = '#fb923c';
 const FOCUS_CHART_OK_FILL = '#ea580c';
@@ -340,8 +336,6 @@ export function Plus243FocusChart({
   /** 종합 해석(3번) 탭 — 최하단 안내 문구만 243+ 권장구간으로 통일 */
   bottomCaption?: 'default' | 'plus243-band-only';
 }) {
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const [zoomRect, setZoomRect] = useState<DOMRect | null>(null);
   const focus = new Set(uniform ? [] : focusIds);
   const max = 50;
   const plot = 88;
@@ -354,18 +348,6 @@ export function Plus243FocusChart({
   });
   const showOk = Boolean(okgram && okgram.length > 0);
   const okPlotPoints = showOk ? buildOkPlotPoints(scales, okgram!, max) : [];
-
-  const syncZoomRect = useCallback(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    const el = anchorRef.current;
-    if (el) setZoomRect(el.getBoundingClientRect());
-  }, []);
-
-  const clearZoomRect = useCallback(() => {
-    setZoomRect(null);
-  }, []);
 
   const cardProps = {
     scales,
@@ -381,45 +363,16 @@ export function Plus243FocusChart({
     bottomCaption,
   };
 
-  const showZoomOverlay = zoomRect != null && typeof document !== 'undefined';
-
   return (
-    <>
-      <div
-        ref={anchorRef}
-        data-plus243-focus-chart=""
-        tabIndex={0}
-        role="img"
-        aria-label="에고그램 막대 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
-        title="마우스를 올리면 확대"
-        className={`w-fit max-w-full shrink-0 rounded-2xl ${FOCUS_CHART_ANCHOR_INTERACTIVE}`}
-        onMouseEnter={syncZoomRect}
-        onMouseLeave={clearZoomRect}
-        onFocus={syncZoomRect}
-        onBlur={clearZoomRect}
-      >
-        <Plus243FocusChartCard {...cardProps} />
-      </div>
-      {showZoomOverlay
-        ? createPortal(
-            <div
-              className="pointer-events-none fixed z-[300] motion-reduce:hidden"
-              style={{
-                left: zoomRect.left + zoomRect.width / 2,
-                top: zoomRect.top + zoomRect.height / 2,
-                width: zoomRect.width,
-                transform: `translate(-50%, -50%) scale(${FOCUS_CHART_ZOOM_SCALE})`,
-              }}
-              aria-hidden
-            >
-              <Plus243FocusChartCard
-                {...cardProps}
-                className="shadow-2xl ring-2 ring-slate-500/35"
-              />
-            </div>,
-            document.body,
-          )
-        : null}
-    </>
+    <EgoOkOverviewChartHoverZoom
+      className="w-fit max-w-full shrink-0 rounded-2xl"
+      ariaLabel="에고그램 막대 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
+      anchorDataAttribute={{ 'data-plus243-focus-chart': '' }}
+      overlay={
+        <Plus243FocusChartCard {...cardProps} className="shadow-2xl ring-2 ring-slate-500/35" />
+      }
+    >
+      <Plus243FocusChartCard {...cardProps} />
+    </EgoOkOverviewChartHoverZoom>
   );
 }

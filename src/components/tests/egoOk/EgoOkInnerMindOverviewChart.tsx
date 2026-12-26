@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment } from 'react';
+import { EgoOkOverviewChartHoverZoom } from '@/components/tests/egoOk/egoOkOverviewChartHoverZoom';
 import { InnerMindBidirectionalGapBar } from '@/components/tests/egoOk/InnerMindBidirectionalGapBar';
 import {
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
@@ -19,11 +20,16 @@ const BAR_GRID_CLASS =
 const ZERO_LINE_CLASS =
   'pointer-events-none absolute left-1/2 top-[-3px] bottom-[-3px] z-10 w-px -translate-x-1/2 bg-emerald-600';
 
-/** 겉·속 차이 — 중앙 0%, 인생태도와 동일 4단 강도 막대(− 좌 · + 우) */
-export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindAnalysisRow[] }) {
+function InnerMindOverviewChartCard({
+  rows,
+  className = '',
+}: {
+  rows: InnerMindAnalysisRow[];
+  className?: string;
+}) {
   return (
     <div
-      className={`w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL}`}
+      className={`w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL} ${className}`.trim()}
       style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
     >
       <p className="flex items-center justify-center gap-1.5 text-center text-sm font-bold leading-snug text-slate-800">
@@ -80,5 +86,20 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
         </div>
       </div>
     </div>
+  );
+}
+
+/** 겉·속 차이 — 중앙 0%, 인생태도와 동일 4단 강도 막대(− 좌 · + 우) */
+export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindAnalysisRow[] }) {
+  return (
+    <EgoOkOverviewChartHoverZoom
+      className="w-fit max-w-full shrink-0 rounded-2xl"
+      ariaLabel="겉·속마음 차이 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
+      overlay={
+        <InnerMindOverviewChartCard rows={rows} className="shadow-2xl ring-2 ring-slate-500/35" />
+      }
+    >
+      <InnerMindOverviewChartCard rows={rows} />
+    </EgoOkOverviewChartHoverZoom>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
+import { EgoOkOverviewChartHoverZoom } from '@/components/tests/egoOk/egoOkOverviewChartHoverZoom';
 import { OverviewBarPlot } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import type { EgogramNegativeBand, EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
 
@@ -16,10 +17,18 @@ function negativeBarClass(band: EgogramNegativeBand): string {
   return 'bg-rose-500';
 }
 
-/** 8번(AC) `Plus243FocusChart`와 동일한 밝은 카드 톤 */
-export default function EgoOkEgogramPolarityOverviewChart({ rows }: { rows: EgogramPolarityRow[] }) {
+const POLARITY_CARD_SHELL =
+  'w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm';
+
+function EgogramPolarityOverviewChartCard({
+  rows,
+  className = '',
+}: {
+  rows: EgogramPolarityRow[];
+  className?: string;
+}) {
   return (
-    <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
+    <div className={`${POLARITY_CARD_SHELL} ${className}`.trim()}>
       <p className="flex items-center justify-center gap-1.5 text-center text-sm font-bold leading-snug text-slate-800">
         <span className={TITLE_DIAMOND_CLASS} aria-hidden>
           ◈
@@ -69,5 +78,23 @@ export default function EgoOkEgogramPolarityOverviewChart({ rows }: { rows: Egog
         </div>
       </div>
     </div>
+  );
+}
+
+/** 8번(AC) `Plus243FocusChart`와 동일한 밝은 카드 톤 */
+export default function EgoOkEgogramPolarityOverviewChart({ rows }: { rows: EgogramPolarityRow[] }) {
+  return (
+    <EgoOkOverviewChartHoverZoom
+      className="w-fit max-w-full shrink-0 rounded-2xl"
+      ariaLabel="부정성 비율 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
+      overlay={
+        <EgogramPolarityOverviewChartCard
+          rows={rows}
+          className="shadow-2xl ring-2 ring-slate-500/35"
+        />
+      }
+    >
+      <EgogramPolarityOverviewChartCard rows={rows} />
+    </EgoOkOverviewChartHoverZoom>
   );
 }
