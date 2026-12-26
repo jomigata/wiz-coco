@@ -419,7 +419,7 @@ export default function EgoOkReportExecutiveSummary({
 
         <SummaryShell title="상담 진행 순서" targetTabId="counsel-flow">
           <p className="text-xs leading-relaxed text-slate-600">
-            타당도·인생태도·속마음·우선 이고그램 순으로 면담 주제를 짧게 정리한 13번 탭입니다.
+            타당도·속마음·우선 이고그램·쌍 조율 순으로 정리하고, 마무리에 인생태도·실천 과제를 둔 13번 탭입니다.
           </p>
         </SummaryShell>
 

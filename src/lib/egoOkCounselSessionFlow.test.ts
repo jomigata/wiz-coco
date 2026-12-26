@@ -105,6 +105,14 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(sample.resultLine).toMatch(/합계 \d+점/);
     expect(sample.stateLine.length).toBeGreaterThan(4);
     expect(sample.closingLine).toMatch(/순서/);
+
+    const lifeClose = flow.steps[flow.steps.length - 2]!;
+    const practiceClose = flow.steps[flow.steps.length - 1]!;
+    expect(lifeClose.title).toBe('마무리 · 인생태도 · 자기·타인 축');
+    expect(lifeClose.relatedTabId).toBe('ok-life');
+    expect(practiceClose.title).toBe('마무리');
+    expect(practiceClose.topic).toMatch(/자율 실천|우선 · 인접/);
+    expect(flow.omitted.some((b) => b.title === '인생태도 해석')).toBe(false);
   });
 
   it('includes every ego scale outside the recommended band in counsel steps', () => {

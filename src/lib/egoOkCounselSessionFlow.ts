@@ -319,11 +319,6 @@ function buildCounselFlowOmittedBlocks(
   return out;
 }
 
-function lifePositionNeedsEarly(kind: LifePositionKind, uBand: string, iBand: string): boolean {
-  if (kind === '자타부정') return true;
-  return uBand === 'urgent' || iBand === 'urgent' || uBand === 'notice' || iBand === 'notice';
-}
-
 function innerMindRowForStep(
   row: InnerMindAnalysisRow,
   topic: string,
@@ -349,24 +344,13 @@ type RankedCounselFlowStep = {
 };
 
 const COUNSEL_FLOW_LEAD =
-  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 인생태도·속마음 급한 축 (3) 권장구간(4~6단계) 밖 이고 자아—낮음·높음이 클수록 우선 (4) CP↔NP·FC↔AC 쌍 조율 (5) 마무리 실천. 한 블록씩 확인한 뒤 넘어갑니다.';
+  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 속마음 급한 축 (3) 권장구간(4~6단계) 밖 이고 자아—낮음·높음이 클수록 우선 (4) CP↔NP·FC↔AC 쌍 조율 (5) 마무리—인생태도·실천 과제. 한 블록씩 확인한 뒤 넘어갑니다.';
 
 /** 상담 순서 블록 우선순위 — 클수록 먼저 면담 */
 function validityStepPriority(overall: NonNullable<EgoOkReport['validity']>['overall']): number | null {
   if (overall === 'invalid') return 100_000;
   if (overall === 'caution') return 90_000;
   return null;
-}
-
-function lifePositionStepPriority(
-  kind: LifePositionKind,
-  uBand: string,
-  iBand: string,
-): number | null {
-  if (!lifePositionNeedsEarly(kind, uBand, iBand)) return null;
-  if (kind === '자타부정' || uBand === 'urgent' || iBand === 'urgent') return 84_000;
-  if (uBand === 'notice' || iBand === 'notice') return 63_000;
-  return 58_000;
 }
 
 function innerMindStepPriority(band: InnerMindGapBand, gapPct: number): number | null {
@@ -411,6 +395,26 @@ function pairCoordinationStepPriority(egogram: readonly EgoOkScaleScore[]): numb
   if (fcSt <= 3 && acSt <= 3) bonus += 900;
   if (cpNpGap >= 6 || fcAcGap >= 6) bonus += 400;
   return 44_000 + bonus;
+}
+
+function buildLifePositionClosingCounselStep(
+  lpBundle: ReturnType<typeof buildLifePositionAnalysisBundle>,
+  kind: LifePositionKind,
+  uBand: string,
+  iBand: string,
+): Omit<CounselSessionFlowStep, 'order'> {
+  const pts = lpBundle.block.counselPoints.filter((p) => p.trim().length > 0);
+  const urgent = kind === '자타부정' || uBand === 'urgent' || iBand === 'urgent';
+  return counselFlowStep({
+    urgency: urgent ? 'high' : uBand === 'notice' || iBand === 'notice' ? 'medium' : 'routine',
+    title: '마무리 · 인생태도 · 자기·타인 축',
+    topic: `${lpBundle.block.judgmentBracket ?? kind} · ${kind}`,
+    prompts:
+      pts.length > 0
+        ? pts
+        : [briefClause(lpBundle.block.summary, 160), '기울어진 축(자기→타인 순)부터 짧게 확인합니다.'],
+    relatedTabId: 'ok-life',
+  });
 }
 
 function sortRankedCounselSteps(ranked: RankedCounselFlowStep[]): Omit<CounselSessionFlowStep, 'order'>[] {
@@ -462,24 +466,6 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   const uBand = lpBundle.uAxis?.band ?? 'aligned';
   const iBand = lpBundle.iAxis?.band ?? 'aligned';
   const kind = report.lifePosition.kind;
-  const lifeP = lifePositionStepPriority(kind, uBand, iBand);
-  if (lifeP != null) {
-    const pts = lpBundle.block.counselPoints.filter((p) => p.trim().length > 0);
-    ranked.push({
-      step: counselFlowStep({
-        urgency: kind === '자타부정' || uBand === 'urgent' || iBand === 'urgent' ? 'high' : 'medium',
-        title: '인생태도 — 자기·타인 축',
-        topic: `${lpBundle.block.judgmentBracket ?? kind} · ${kind}`,
-        prompts:
-          pts.length > 0
-            ? pts
-            : [briefClause(lpBundle.block.summary, 160), '기울어진 축(자기→타인 순)부터 짧게 확인합니다.'],
-        relatedTabId: 'ok-life',
-      }),
-      priority: lifeP,
-      secondary: uBand === 'urgent' || iBand === 'urgent' ? 2 : 1,
-    });
-  }
 
   const innerRows = buildInnerMindAnalysisRows(buildInnerMindPairs(egogram, report.okgram));
   const anchor = innerRows.length > 0 ? [...innerRows].sort((a, b) => b.gapPct - a.gapPct)[0]! : null;
@@ -550,6 +536,11 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
 
   const middle = sortRankedCounselSteps(ranked);
   const steps: Omit<CounselSessionFlowStep, 'order'>[] = [...middle];
+
+  pushStep(
+    steps,
+    buildLifePositionClosingCounselStep(lpBundle, kind, uBand, iBand),
+  );
 
   const closingLead = `${priorityPlan.scaleId} 우선 · 인접 단계만`;
   pushStep(
