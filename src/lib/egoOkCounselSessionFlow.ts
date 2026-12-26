@@ -1,6 +1,6 @@
 import {
+  buildCounselFlowPairCoordinationContent,
   buildCounselorAdultCoordinationPrompts,
-  buildCounselorPairAndAdultGuidance,
   buildSelfHelpTherapyScalePlan,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
@@ -472,22 +472,15 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
     });
   }
 
-  const pairLines = buildCounselorPairAndAdultGuidance(egogram);
-  const cpNpLines = pairLines.filter((line) => line.startsWith('CP↔NP'));
-  const fcAcLines = pairLines.filter((line) => line.startsWith('FC↔AC'));
-  const pairPrompt = (line: string) => {
-    const stripped = line.replace(/^(CP↔NP|FC↔AC):\s*/, '');
-    return briefClause(stripped, 110);
-  };
-  const pairPrompts = [...cpNpLines, ...fcAcLines].map(pairPrompt);
+  const pairContent = buildCounselFlowPairCoordinationContent(egogram);
 
-  if (pairPrompts.length > 0) {
+  if (pairContent && pairContent.prompts.length > 0) {
     ranked.push({
       step: {
         urgency: 'routine',
         title: 'CP↔NP · FC↔AC 조율',
-        topic: '부모(CP·NP)와 아이(FC·AC) 상대 높낮이',
-        prompts: pairPrompts,
+        topic: pairContent.topic,
+        prompts: pairContent.prompts,
         relatedTabId: 'self-help',
         selfHelpOmitAdultPairLine: true,
       },

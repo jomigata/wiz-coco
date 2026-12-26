@@ -7,6 +7,7 @@ import type { Plus243Stage, Plus243Tier } from '@/lib/egogram243Plus';
 import {
   PLUS243_RECOMMENDED_RANGE_LABEL,
   applyPlus243StageWording,
+  formatScaleIdWithExactStage,
   personalizeCounselorTaskLine,
 } from '@/lib/egoOkPlus243StageWording';
 import {
@@ -649,6 +650,114 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
   }
 
   return lines.map((line) => applyPlus243StageWording(line));
+}
+
+export type CounselFlowPairCoordinationContent = {
+  topic: string;
+  prompts: string[];
+};
+
+function cpNpCounselFlowBullets(
+  cp: EgoOkScaleScore,
+  np: EgoOkScaleScore,
+  cpSt: Plus243Stage,
+  npSt: Plus243Stage,
+): string[] {
+  const head = `CP↔NP (${formatScaleIdWithExactStage('CP', cpSt)} · ${formatScaleIdWithExactStage('NP', npSt)})`;
+  if (isDeficitStage(cpSt) && isDeficitStage(npSt)) {
+    return [
+      `${head}: ${bothDeficitRaisePriorityLine('CP', 'NP')}`,
+      '예시: 최근 일주일에서 「스스로를 책망·규칙 세운 말(CP)」과 「남을 챙기·위로한 말(NP)」을 각각 한 번씩만 떠올려 적어 보게 합니다.',
+      '과제 예: NP는 칭찬·격려 문장 1개, CP는 거절·원칙 문장 1개를 연습 과제로 정합니다(이미 12번 탭 과제와 맞추기).',
+    ];
+  }
+  if (cp.raw > np.raw) {
+    return [
+      `${head}: CP가 더 높습니다. 비판적 부모(규칙·책임)가 양육적 부모(돌봄)보다 앞서 나오기 쉽다고 설명합니다.`,
+      '예시 질문: 「원칙·지시를 먼저 했던 장면」과 「먼저 위로·격려했던 장면」을 최근 사례 하나씩 골라 말해 보게 합니다.',
+      '과제 방향: NP 자율치료(돌봄·격려 말하기) 1개를 정하고, CP는 말투를 한 단계만 부드럽게(비난 대신 질문 하나 더)하기로 합의합니다.',
+    ];
+  }
+  if (np.raw > cp.raw) {
+    return [
+      `${head}: NP가 더 높습니다. 돌봄·걱정이 커지면 CP(원칙·거절)가 상대적으로 약해 보일 수 있음을 설명합니다.`,
+      '예시 질문: 「남을 너무 챙기다 지친 순간」이 있었는지, 그때 스스로에게 필요한 규칙·거절은 무엇이었는지 묻습니다.',
+      '과제 방향: CP 자율치료(원칙·거절 말하기) 1개를 정하고, NP 과보호로 넘어가지 않도록 한 걸음 물러서기를 연습합니다.',
+    ];
+  }
+  return [
+    `${head}: CP·NP가 같은 단계(${cpSt}단계)입니다. 균형은 괜찮지만, 한쪽만 키우면 다른 쪽이 줄 수 있음을 미리 안내합니다.`,
+    '예시 질문: 「규칙을 지키려 한 순간(CP)」과 「상대를 배려한 순간(NP)」이 최근에 골고루 있었는지 확인합니다.',
+    '과제: 둘 중 이번 주에 덜 쓴 쪽 에너지를 한 번만 의도적으로 써 보기(작은 행동 1개).',
+  ];
+}
+
+function fcAcCounselFlowBullets(
+  fc: EgoOkScaleScore,
+  ac: EgoOkScaleScore,
+  fcSt: Plus243Stage,
+  acSt: Plus243Stage,
+): string[] {
+  const head = `FC↔AC (${formatScaleIdWithExactStage('FC', fcSt)} · ${formatScaleIdWithExactStage('AC', acSt)})`;
+  if (isDeficitStage(fcSt) && isDeficitStage(acSt)) {
+    return [
+      `${head}: ${bothDeficitRaisePriorityLine('FC', 'AC')}`,
+      '예시: 「즐겁거나 표현한 순간(FC)」과 「맞추거나 참은 순간(AC)」을 최근 하루 안에서 각각 한 번씩 적어 보게 합니다.',
+      '과제 예: FC는 작은 즐거움·유머 1가지, AC는 경청·타협 1가지를 다음 면담까지 정합니다.',
+    ];
+  }
+  if (fc.raw > ac.raw) {
+    return [
+      `${head}: FC가 더 높습니다. 즐거움·표현이 배려·순응보다 앞서 나오기 쉽다고 설명합니다.`,
+      '예시 질문: 「내 마음대로 하고 싶었던 순간」과 「상대 말에 맞춘 순간」을 짝지어 최근 갈등 장면 하나를 이야기하게 합니다.',
+      '과제 방향: AC 자율치료(경청·타협) 1개 + FC가 과하면 즉흥 말하기 전에 한 박자 쉬기.',
+    ];
+  }
+  if (ac.raw > fc.raw) {
+    return [
+      `${head}: AC가 더 높습니다. 맞추기·참기가 크면 자유·표현(FC)이 약해 보일 수 있음을 설명합니다.`,
+      '예시 질문: 「참았다가 나중에 서운했던 일」이 있는지, 그때 FC(하고 싶었던 말·놀이)는 무엇이었는지 묻습니다.',
+      '과제 방향: FC 자율치료(유머·작은 즐거움) 1개 + AC는 거절·선 긋기 한 문장 연습.',
+    ];
+  }
+  return [
+    `${head}: FC·AC가 같은 단계(${fcSt}단계)입니다. 아이 에너지 균형은 유지되나, 한쪽만 키우면 반대쪽이 줄 수 있음을 안내합니다.`,
+    '예시 질문: 최근에 「즐겁게 표현한 때」와 「상대를 배려해 맞춘 때」가 고르게 있었는지 짧게 확인합니다.',
+    '과제: 이번 주에 덜 쓴 쪽을 의도적으로 한 번만 써 보기(5분 놀이 또는 한마디 타협).',
+  ];
+}
+
+/** 13번 상담 순서 — CP↔NP·FC↔AC 블록 상단(요약). 상세 보기(12번 카드)와 겹치지 않게 면담 진행·예시 중심 */
+export function buildCounselFlowPairCoordinationContent(
+  egogram: readonly EgoOkScaleScore[],
+): CounselFlowPairCoordinationContent | null {
+  const byId = Object.fromEntries(egogram.map((s) => [s.id, s])) as Partial<
+    Record<EgoScaleId, EgoOkScaleScore>
+  >;
+  const cp = byId.CP;
+  const np = byId.NP;
+  const fc = byId.FC;
+  const ac = byId.AC;
+  if (!cp || !np || !fc || !ac) return null;
+
+  const cpSt = rawScoreToPlus243Tier(cp.raw).stage;
+  const npSt = rawScoreToPlus243Tier(np.raw).stage;
+  const fcSt = rawScoreToPlus243Tier(fc.raw).stage;
+  const acSt = rawScoreToPlus243Tier(ac.raw).stage;
+
+  const topic = `이 내담자: ${formatScaleIdWithExactStage('CP', cpSt)} · ${formatScaleIdWithExactStage('NP', npSt)} / ${formatScaleIdWithExactStage('FC', fcSt)} · ${formatScaleIdWithExactStage('AC', acSt)}`;
+
+  const prompts = [
+    '먼저 「부모 에너지(CP·NP)」와 「아이 에너지(FC·AC)」는 각각 한쪽만 올리면 반대쪽이 줄 수 있다고 짧게 설명합니다. 오늘은 쌍마다 해석 설명 + 예시 대화 + 실천 1가지만 정합니다.',
+    ...cpNpCounselFlowBullets(cp, np, cpSt, npSt),
+    ...fcAcCounselFlowBullets(fc, ac, fcSt, acSt),
+    '마무리: CP↔NP에서 정한 과제 1개와 FC↔AC에서 정한 과제 1개 중, 이번 주에 실제로 하기 쉬운 것 하나만 골라 글로 적게 합니다.',
+  ];
+
+  return {
+    topic,
+    prompts: prompts.map((line) => applyPlus243StageWording(line)),
+  };
 }
 
 /** 상담 순서 A 자아 블록 — FC 등과 동일하게 짧은 불릿 2~3개 */

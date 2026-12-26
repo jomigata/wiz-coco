@@ -75,6 +75,9 @@ describe('buildEgoOkCounselSessionFlow', () => {
     const aStep = flow.steps.find((s) => s.title === 'A 자아');
     expect(pairStep).toBeDefined();
     expect(pairStep!.selfHelpOmitAdultPairLine).toBe(true);
+    expect(pairStep!.prompts.length).toBeGreaterThanOrEqual(6);
+    expect(pairStep!.prompts.some((p) => p.includes('예시'))).toBe(true);
+    expect(pairStep!.topic).toMatch(/CP \(.*단계\)/);
     expect(aStep).toBeDefined();
     expect(aStep!.order).toBeLessThan(pairStep!.order);
     expect(aStep!.relatedScaleId).toBe('A');
