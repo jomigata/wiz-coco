@@ -135,8 +135,9 @@ export function personalizeCounselorTaskLine(
   return s;
 }
 
+/** 괄호 안 짧은 권장 표기 — 예: 주력·낮은 쪽 에너지 줄 `(권장구간)` */
 export function plus243RecommendedRangeMeta(): string {
-  return `(${PLUS243_RECOMMENDED_RANGE_LABEL})`;
+  return '(권장구간)';
 }
 
 /** @deprecated use PLUS243_RECOMMENDED_RANGE_LABEL */
