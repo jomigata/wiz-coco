@@ -104,7 +104,7 @@ function OmittedInterpretationCard({
   return (
     <li
       ref={cardRef}
-      className="overflow-hidden rounded-xl border border-white/10 bg-black/20 ring-1 ring-white/5"
+      className="overflow-visible rounded-xl border border-white/10 bg-black/20 ring-1 ring-white/5"
     >
       <section
         className={`px-3 py-2.5 sm:px-4 sm:py-3 ${
@@ -156,7 +156,7 @@ function OmittedInterpretationCard({
           <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 pl-5 text-xs font-bold tracking-wide text-violet-50">
             {counselFlowDetailContentLabel(block.relatedTabId, block.relatedScaleId)}
           </p>
-          <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
+          <div className="overflow-visible px-3 py-3 pl-4 pb-6 sm:px-4 sm:py-4 sm:pl-5 sm:pb-8">
             <EgoOkCounselFlowStepDetailEmbed
               report={report}
               tabId={block.relatedTabId!}
@@ -243,7 +243,7 @@ function FlowStepCard({
     <article
       id={egoOkCounselFlowStepElementId(step.order)}
       ref={blockRef}
-      className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] shadow-sm ring-1 ring-white/5"
+      className="overflow-visible rounded-xl border border-white/10 bg-white/[0.02] shadow-sm ring-1 ring-white/5"
     >
       <section
         className={`bg-white/[0.03] p-4 sm:p-5 ${
@@ -311,7 +311,7 @@ function FlowStepCard({
           <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 pl-5 text-xs font-bold tracking-wide text-violet-50 sm:px-5">
             상세 보기
           </p>
-          <div className="px-3 py-3 pl-4 sm:px-4 sm:py-4 sm:pl-5">
+          <div className="overflow-visible px-3 py-3 pl-4 pb-6 sm:px-4 sm:py-4 sm:pl-5 sm:pb-8">
             <EgoOkCounselFlowStepDetailEmbed
               report={report}
               tabId={step.relatedTabId!}

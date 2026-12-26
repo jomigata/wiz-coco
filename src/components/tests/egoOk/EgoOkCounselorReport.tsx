@@ -523,7 +523,7 @@ function InterpretationArticles({
         const chartColumn =
           egogram ? (
             <div
-              className={`flex w-[16.75rem] max-w-full shrink-0 flex-col items-center ${compact ? 'gap-1.5' : 'gap-2'}`}
+              className={`relative z-0 flex w-[16.75rem] max-w-full shrink-0 flex-col items-center overflow-visible ${compact ? 'gap-1.5' : 'gap-2'}`}
             >
               <Plus243FocusChart
                 egogram={egogram}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useCallback, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_SCALE_PATTERN_ORDER,
@@ -58,8 +60,11 @@ export function Plus243ChartPatternAlphabetStrip({
   );
 }
 
-const FOCUS_CHART_HOVER_ZOOM =
-  'relative z-0 origin-center cursor-zoom-in transition-[transform,box-shadow] duration-200 ease-out motion-reduce:transition-none hover:z-[60] hover:scale-[1.42] hover:shadow-2xl hover:ring-2 hover:ring-slate-500/35 motion-reduce:hover:scale-100 focus-visible:z-[60] focus-visible:scale-[1.42] focus-visible:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80';
+const FOCUS_CHART_ZOOM_SCALE = 1.42;
+const FOCUS_CHART_CARD_SHELL =
+  'w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800';
+const FOCUS_CHART_ANCHOR_INTERACTIVE =
+  'relative z-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 motion-reduce:cursor-default';
 
 const FOCUS_CHART_OK_STROKE = '#fb923c';
 const FOCUS_CHART_OK_FILL = '#ea580c';
@@ -189,41 +194,42 @@ function Plus243FocusOkDotMarker({ okRaw }: { okRaw: number }) {
   );
 }
 
-export function Plus243FocusChart({
-  egogram,
-  focusIds,
-  uniform = false,
+type FocusChartScale = {
+  id: EgoScaleId;
+  raw: number;
+  on: boolean;
+  tier: ReturnType<typeof rawScoreToPlus243Tier>;
+};
+
+function Plus243FocusChartCard({
+  className = '',
+  scales,
+  showOk,
   okgram,
-  bottomCaption = 'default',
+  okPlotPoints,
+  uniform,
+  max,
+  plot,
+  low,
+  high,
+  band,
+  bottomCaption,
 }: {
-  egogram: EgoOkScaleScore[];
-  focusIds: readonly EgoScaleId[];
-  uniform?: boolean;
-  /** 있으면 KTAA 종합 그래프처럼 CP–NP · FC–AC 오케이 선·점수 표시 */
+  className?: string;
+  scales: FocusChartScale[];
+  showOk: boolean;
   okgram?: readonly { id: OkScaleId; raw: number }[];
-  /** 종합 해석(3번) 탭 — 최하단 안내 문구만 243+ 권장구간으로 통일 */
-  bottomCaption?: 'default' | 'plus243-band-only';
+  okPlotPoints: OkPlotPoint[];
+  uniform: boolean;
+  max: number;
+  plot: number;
+  low: string;
+  high: string;
+  band: ReturnType<typeof plus243RecommendedRawRange>;
+  bottomCaption: 'default' | 'plus243-band-only';
 }) {
-  const focus = new Set(uniform ? [] : focusIds);
-  const max = 50;
-  const plot = 88;
-  const band = plus243RecommendedRawRange();
-  const low = `${(band.min / max) * 100}%`;
-  const high = `${(band.max / max) * 100}%`;
-  const scales = EGO_SCALE_PATTERN_ORDER.map((id) => {
-    const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
-    return { id, raw, on: focus.has(id), tier: rawScoreToPlus243Tier(raw) };
-  });
-  const showOk = Boolean(okgram && okgram.length > 0);
-  const okPlotPoints = showOk ? buildOkPlotPoints(scales, okgram!, max) : [];
   return (
-    <div
-      tabIndex={0}
-      role="img"
-      aria-label="에고그램 막대 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
-      title="마우스를 올리면 확대"
-      className={`w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm ${FOCUS_CHART_HOVER_ZOOM}`}
-    >
+    <div className={`${FOCUS_CHART_CARD_SHELL} shadow-sm ${className}`.trim()}>
       <div className="grid grid-cols-5">
         {scales.map((scale) => (
           <div key={`${scale.id}-score`} className="flex flex-col items-center justify-center">
@@ -316,5 +322,104 @@ export function Plus243FocusChart({
         )}
       </p>
     </div>
+  );
+}
+
+export function Plus243FocusChart({
+  egogram,
+  focusIds,
+  uniform = false,
+  okgram,
+  bottomCaption = 'default',
+}: {
+  egogram: EgoOkScaleScore[];
+  focusIds: readonly EgoScaleId[];
+  uniform?: boolean;
+  /** 있으면 KTAA 종합 그래프처럼 CP–NP · FC–AC 오케이 선·점수 표시 */
+  okgram?: readonly { id: OkScaleId; raw: number }[];
+  /** 종합 해석(3번) 탭 — 최하단 안내 문구만 243+ 권장구간으로 통일 */
+  bottomCaption?: 'default' | 'plus243-band-only';
+}) {
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [zoomRect, setZoomRect] = useState<DOMRect | null>(null);
+  const focus = new Set(uniform ? [] : focusIds);
+  const max = 50;
+  const plot = 88;
+  const band = plus243RecommendedRawRange();
+  const low = `${(band.min / max) * 100}%`;
+  const high = `${(band.max / max) * 100}%`;
+  const scales = EGO_SCALE_PATTERN_ORDER.map((id) => {
+    const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
+    return { id, raw, on: focus.has(id), tier: rawScoreToPlus243Tier(raw) };
+  });
+  const showOk = Boolean(okgram && okgram.length > 0);
+  const okPlotPoints = showOk ? buildOkPlotPoints(scales, okgram!, max) : [];
+
+  const syncZoomRect = useCallback(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const el = anchorRef.current;
+    if (el) setZoomRect(el.getBoundingClientRect());
+  }, []);
+
+  const clearZoomRect = useCallback(() => {
+    setZoomRect(null);
+  }, []);
+
+  const cardProps = {
+    scales,
+    showOk,
+    okgram,
+    okPlotPoints,
+    uniform,
+    max,
+    plot,
+    low,
+    high,
+    band,
+    bottomCaption,
+  };
+
+  const showZoomOverlay = zoomRect != null && typeof document !== 'undefined';
+
+  return (
+    <>
+      <div
+        ref={anchorRef}
+        data-plus243-focus-chart=""
+        tabIndex={0}
+        role="img"
+        aria-label="에고그램 막대 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
+        title="마우스를 올리면 확대"
+        className={`w-fit max-w-full shrink-0 rounded-2xl ${FOCUS_CHART_ANCHOR_INTERACTIVE}`}
+        onMouseEnter={syncZoomRect}
+        onMouseLeave={clearZoomRect}
+        onFocus={syncZoomRect}
+        onBlur={clearZoomRect}
+      >
+        <Plus243FocusChartCard {...cardProps} />
+      </div>
+      {showZoomOverlay
+        ? createPortal(
+            <div
+              className="pointer-events-none fixed z-[300] motion-reduce:hidden"
+              style={{
+                left: zoomRect.left + zoomRect.width / 2,
+                top: zoomRect.top + zoomRect.height / 2,
+                width: zoomRect.width,
+                transform: `translate(-50%, -50%) scale(${FOCUS_CHART_ZOOM_SCALE})`,
+              }}
+              aria-hidden
+            >
+              <Plus243FocusChartCard
+                {...cardProps}
+                className="shadow-2xl ring-2 ring-slate-500/35"
+              />
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
