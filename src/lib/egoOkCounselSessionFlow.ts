@@ -4,10 +4,7 @@ import {
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
 import { formatCurrentStageLeadInWithScaleId, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
-import {
-  buildEgogramPolarityCounselFlowTopic,
-  buildEgogramPolarityOverviewSummary,
-} from '@/lib/egoOkEgogramPolarity';
+import { buildEgogramPolarityOverviewSummary } from '@/lib/egoOkEgogramPolarity';
 import { validityOverallBlurb } from '@/lib/egoOkValidityDisplay';
 import {
   buildInnerMindAnalysisRows,
@@ -220,16 +217,6 @@ function lifePositionNeedsEarly(kind: LifePositionKind, uBand: string, iBand: st
   return uBand === 'urgent' || iBand === 'urgent' || uBand === 'notice' || iBand === 'notice';
 }
 
-function innerMindCounselFlowTopicLine(
-  innerRows: InnerMindAnalysisRow[],
-  egogram: EgoOkScaleScore[],
-): string {
-  const gapLine = buildInnerMindCounselFlowTopic(innerRows);
-  const polarityLine = buildEgogramPolarityCounselFlowTopic(egogram);
-  if (polarityLine && gapLine) return `${gapLine} · ${polarityLine}`;
-  return polarityLine ?? gapLine;
-}
-
 function innerMindRowForStep(
   row: InnerMindAnalysisRow,
   topic: string,
@@ -309,7 +296,7 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   const innerRows = buildInnerMindAnalysisRows(buildInnerMindPairs(egogram, report.okgram));
   if (innerRows.length > 0) {
     const anchor = [...innerRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
-    const topic = innerMindCounselFlowTopicLine(innerRows, egogram);
+    const topic = buildInnerMindCounselFlowTopic(innerRows);
     pushStep(steps, innerMindRowForStep(anchor, topic));
   }
 

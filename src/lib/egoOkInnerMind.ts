@@ -433,7 +433,7 @@ export function innerMindCounselRelativeSizePhrase(band: InnerMindGapBand): stri
   return '더 크다';
 }
 
-/** 상담 순서 속마음 — 겉·속 차이 11%↑ 전부, 없으면 최고 1쌍 (오케이 U±·I± 없이 CP·NP·FC·AC만) */
+/** 상담 순서 속마음 — 11%↑ 전부·없으면 최고 1쌍, `CP +12%`처럼 패턴+±차이%만 (U±·I±·구간라벨 없음) */
 export function buildInnerMindCounselFlowTopic(rows: InnerMindAnalysisRow[]): string {
   const sorted = [...rows].sort(
     (a, b) => b.gapPct - a.gapPct || Math.abs(b.okMinusEgo) - Math.abs(a.okMinusEgo),
@@ -445,7 +445,9 @@ export function buildInnerMindCounselFlowTopic(rows: InnerMindAnalysisRow[]): st
   if (picks.length === 1 && picks[0]!.gapPct <= INNER_MIND_GAP_PCT_ALIGNED_MAX && notice.length === 0) {
     return '5쌍 동일수준 (차이 5% 이하)';
   }
-  return picks.map((r) => `${r.egoId} (${r.bandLabel}, 차이 ${r.gapPct}%)`).join(' · ');
+  return picks
+    .map((r) => `${r.egoId} ${formatInnerMindGapPct(r.okMinusEgo, r.gapPct)}`)
+    .join(' · ');
 }
 
 export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): string {
