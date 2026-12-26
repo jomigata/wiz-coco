@@ -111,7 +111,7 @@ export const TRAIT_OVERVIEW_METRIC_FRAME =
 export function Pattern243TraitOverviewStrip({ plus }: { plus: Pattern243Plus }) {
   return (
     <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-row sm:items-stretch sm:gap-2">
-      <span className="shrink-0 text-[11px] font-medium leading-snug tracking-wide text-slate-100 sm:w-[4.25rem] sm:pt-2 sm:text-xs">
+      <span className="shrink-0 whitespace-nowrap text-[10px] font-medium leading-tight tracking-tight text-slate-100 sm:pt-2 sm:text-[11px]">
         {LABEL_PLUS243_PATTERN}
       </span>
       <div
