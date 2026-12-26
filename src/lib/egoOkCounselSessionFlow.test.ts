@@ -106,12 +106,10 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(sample.stateLine.length).toBeGreaterThan(4);
     expect(sample.closingLine).toMatch(/순서/);
 
-    const lifeClose = flow.steps[flow.steps.length - 2]!;
-    const practiceClose = flow.steps[flow.steps.length - 1]!;
-    expect(lifeClose.title).toBe('인생태도');
-    expect(lifeClose.relatedTabId).toBe('ok-life');
-    expect(practiceClose.title).toBe('마무리');
-    expect(practiceClose.topic).toMatch(/자율 실천|우선 · 인접/);
+    const lastStep = flow.steps[flow.steps.length - 1]!;
+    expect(lastStep.title).toBe('인생태도');
+    expect(lastStep.relatedTabId).toBe('ok-life');
+    expect(flow.steps.some((s) => s.title.includes('자율 실천'))).toBe(false);
     expect(flow.omitted.some((b) => b.title === '인생태도 해석')).toBe(false);
   });
 
@@ -130,7 +128,7 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(new Set(egoSteps.map((s) => s.title))).toEqual(
       new Set(['CP 자아', 'NP 자아', 'A 자아', 'FC 자아', 'AC 자아']),
     );
-    expect(flow.steps[flow.steps.length - 1]!.title).toMatch(/마무리/);
+    expect(flow.steps[flow.steps.length - 1]!.title).toBe('인생태도');
     const npIdx = egoSteps.findIndex((s) => s.title === 'NP 자아');
     const cpIdx = egoSteps.findIndex((s) => s.title === 'CP 자아');
     expect(npIdx).toBeGreaterThanOrEqual(0);

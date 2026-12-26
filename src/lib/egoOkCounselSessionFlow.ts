@@ -344,7 +344,7 @@ type RankedCounselFlowStep = {
 };
 
 const COUNSEL_FLOW_LEAD =
-  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 속마음 급한 축 (3) 권장구간(4~6단계) 밖 이고 자아—낮음·높음이 클수록 우선 (4) CP↔NP·FC↔AC 쌍 조율 (5) 마무리—인생태도·실천 과제. 한 블록씩 확인한 뒤 넘어갑니다.';
+  '이 순서는 이 내담자 결과만으로 정했습니다. 위일수록 먼저 다룹니다: (1) 타당도·해석 신뢰 (2) 속마음 급한 축 (3) 권장구간(4~6단계) 밖 이고 자아—낮음·높음이 클수록 우선 (4) CP↔NP·FC↔AC 쌍 조율 (5) 마지막에 인생태도. 한 블록씩 확인한 뒤 넘어갑니다.';
 
 /** 상담 순서 블록 우선순위 — 클수록 먼저 면담 */
 function validityStepPriority(overall: NonNullable<EgoOkReport['validity']>['overall']): number | null {
@@ -428,9 +428,6 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   const ranked: RankedCounselFlowStep[] = [];
   const egogram = report.egogram;
   const plans = egogram.map((scale) => buildSelfHelpTherapyScalePlan(scale, egogram));
-  const priorityPlan =
-    [...plans].sort((a, b) => planSeverity(b) - planSeverity(a)).find((p) => !p.inRecommended) ??
-    [...plans].sort((a, b) => planSeverity(b) - planSeverity(a))[0]!;
 
   const validity = report.validity;
   if (validity) {
@@ -540,24 +537,6 @@ export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselS
   pushStep(
     steps,
     buildLifePositionClosingCounselStep(lpBundle, kind, uBand, iBand),
-  );
-
-  const closingLead = `${priorityPlan.scaleId} 우선 · 인접 단계만`;
-  pushStep(
-    steps,
-    counselFlowStep({
-      urgency: 'routine',
-      title: '마무리 — 자율 실천 1가지',
-      topic: closingLead,
-      prompts: [
-        priorityPlan.clientTasks[0]
-          ? `내담자와 「${briefClause(priorityPlan.clientTasks[0], 72)}」 중 하나만 골라 다음 면담까지 실천합니다.`
-          : '자율치료 탭에서 척도별 과제 1개만 정하고, 어른(A)으로 목표·장애를 한 줄 적게 합니다.',
-        '한 번에 한 에너지·한 단계만 바꾼다고 합의합니다.',
-      ],
-      relatedTabId: 'self-help',
-      relatedScaleId: priorityPlan.scaleId,
-    }),
   );
 
   const numbered = steps.map((s, i) => ({ ...s, order: i + 1 }));
