@@ -5,7 +5,7 @@ import {
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
-import { EgoOkOverviewChartHoverZoom } from '@/components/tests/egoOk/egoOkOverviewChartHoverZoom';
+import { EgoOkMouseFollowMagnifier } from '@/components/tests/egoOk/egoOkChartMouseMagnifier';
 import {
   LifePositionChartTypeIntensityFooter,
   lifePositionActiveQuadrantId,
@@ -160,7 +160,6 @@ type LifePositionQuadrantChartProps = {
   iAxis: LifePositionAxisQuickRead;
 };
 
-/** 원형 좌표만 — 호버 확대용으로 별도 인스턴스 렌더 */
 function LifePositionQuadrantCirclePlot({
   kind,
   uGap,
@@ -304,19 +303,20 @@ export default function EgoOkLifePositionQuadrantChart(props: LifePositionQuadra
     >
       <p className="text-center text-base font-bold leading-snug text-slate-800 sm:text-lg">인생태도 좌표</p>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 md:gap-4">
-        <EgoOkOverviewChartHoverZoom
-          className="mx-auto w-full max-w-[min(100%,27rem)] shrink-0 sm:mx-0 sm:w-[min(62%,23rem)] md:max-w-[27rem]"
-          zoomScale={1.52}
-          ariaLabel="인생태도 원형 좌표 — 포커스 또는 마우스를 올리면 확대됩니다"
-          overlay={
+        <EgoOkMouseFollowMagnifier
+          className={LIFE_POSITION_CIRCLE_WRAP_CLASS}
+          title="인생태도 원 — 마우스를 움직이면 돋보기로 확대됩니다"
+          lensDiameterCm={2.5}
+          magnify={2.35}
+          magnified={
             <LifePositionQuadrantCirclePlot
               {...props}
-              wrapperClassName={`${LIFE_POSITION_CIRCLE_WRAP_CLASS} rounded-2xl bg-[#cfd6e3]/98 shadow-2xl ring-2 ring-slate-500/35`}
+              wrapperClassName="h-full w-full min-h-0 min-w-0"
             />
           }
         >
-          <LifePositionQuadrantCirclePlot {...props} />
-        </EgoOkOverviewChartHoverZoom>
+          <LifePositionQuadrantCirclePlot {...props} wrapperClassName="h-full w-full" />
+        </EgoOkMouseFollowMagnifier>
         <LifePositionChartTypeIntensityFooter
           layout="beside"
           kind={kind}
