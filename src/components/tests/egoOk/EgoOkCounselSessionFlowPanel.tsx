@@ -131,10 +131,10 @@ function FlowStepCard({
           </ul>
         </div>
 
-        {hasDetail ? (
+        {hasDetail && !detailOpen ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-white/15 pt-3">
             <p className="text-xs text-slate-500">위 내용만으로 면담할 때는 여기까지 보시면 됩니다.</p>
-            <DetailToggleButton detailOpen={detailOpen} onPress={onDetailButton} />
+            <DetailToggleButton detailOpen={false} onPress={onDetailButton} />
           </div>
         ) : null}
       </section>
