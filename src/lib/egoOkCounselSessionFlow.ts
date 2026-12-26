@@ -65,12 +65,19 @@ const LIFE_KIND_POSITIVE: Record<LifePositionKind, string> = {
 
 const ALL_EGO_SCALES: EgoScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
+/** 상담 순서 요약 줄 — 「…?」 인용 안의 물음표에서 끊지 않음 */
 function briefClause(text: string, max = 96): string {
   const t = text.trim().replace(/\s+/g, ' ');
-  const cut = t.search(/[.!?。]/);
-  if (cut > 8 && cut < max) return t.slice(0, cut + 1);
   if (t.length <= max) return t;
-  return `${t.slice(0, max - 1)}…`;
+
+  const cut = t.search(/[.。]/);
+  if (cut > 8 && cut < max) return t.slice(0, cut + 1);
+
+  let slice = t.slice(0, max - 1);
+  const openGuillemets =
+    (slice.match(/「/g) ?? []).length - (slice.match(/」/g) ?? []).length;
+  if (openGuillemets > 0) slice += '」';
+  return `${slice}…`;
 }
 
 function planSeverity(plan: SelfHelpTherapyScalePlan): number {
@@ -97,7 +104,10 @@ function egoScaleCounselFlowStep(
   const prompts = [
     plan.counselorTasks[0] ? briefClause(plan.counselorTasks[0], 100) : briefClause(plan.summary, 100),
     plan.clientTasks[0] ? `과제: ${briefClause(plan.clientTasks[0], 88)}` : null,
-    ...extraPrompts.map((p) => briefClause(p, 100)),
+    ...extraPrompts.map((p) => {
+      const trimmed = p.trim();
+      return trimmed.length <= 100 ? trimmed : briefClause(trimmed, 100);
+    }),
     linkage,
   ].filter((p): p is string => Boolean(p));
 

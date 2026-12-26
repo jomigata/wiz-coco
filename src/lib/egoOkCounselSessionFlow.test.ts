@@ -1,0 +1,91 @@
+import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
+import { buildEgoOkCounselSessionFlow } from '@/lib/egoOkCounselSessionFlow';
+import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+
+function mockScale(id: EgoScaleId, raw: number, pos: number, neg: number): EgoOkScaleScore {
+  return {
+    id,
+    label: id,
+    raw,
+    max: 50,
+    min: 10,
+    threeLevel: 'B',
+    fiveLevel: 'C',
+    positiveRaw: pos,
+    negativeRaw: neg,
+    negativePercent: Math.round((neg / (pos + neg)) * 100),
+  };
+}
+
+function mockReport(egogram: EgoOkScaleScore[]): EgoOkReport {
+  const byScale = Object.fromEntries(
+    egogram.map((s) => [
+      s.id,
+      { tier: rawScoreToPlus243Tier(s.raw), pattern243Letter: 'B' as const },
+    ]),
+  ) as EgoOkReport['pattern243Plus']['byScale'];
+  return {
+    itemBankId: 'test',
+    patternCode: 'test',
+    pattern243Plus: { codeAscii: '', codeLabel: '', byScale, groups: {} as EgoOkReport['pattern243Plus']['groups'] },
+    pattern243: {
+      basicPattern: '',
+      sections: {},
+      sectionLabels: {},
+      missing: true,
+      reportNo: null,
+    },
+    egogram,
+    okgram: [
+      { id: 'U+', label: 'U+', raw: 22, max: 50, min: 10 },
+      { id: 'U-', label: 'U-', raw: 18, max: 50, min: 10 },
+      { id: 'I+', label: 'I+', raw: 24, max: 50, min: 10 },
+      { id: 'I-', label: 'I-', raw: 16, max: 50, min: 10 },
+    ],
+    okDifference: { uDiff: 4, iDiff: 8, uGrade: 'C', iGrade: 'B' },
+    lifePosition: {
+      uAxis: 4,
+      iAxis: 8,
+      kind: '자타긍정',
+      summary: '',
+      judgmentCode: '자기긍정·타인긍정',
+      judgmentBracket: '「자기긍정·타인긍정」',
+    },
+    nonContinuityPercent: 0,
+    nonContinuityPenalty: 0,
+    plus243: { cpNpSum: 0, cpNpLevel: 'B', aSum: 0, aLevel: 'B', fcAcSum: 0, fcAcLevel: 'B' },
+    answeredCount: 90,
+    compositeChart: [],
+  };
+}
+
+describe('buildEgoOkCounselSessionFlow', () => {
+  it('formats A 자아 like other scales and keeps adult-tail sentence ending', () => {
+    const egogram = [
+      mockScale('CP', 35, 18, 14),
+      mockScale('NP', 34, 20, 12),
+      mockScale('A', 16, 10, 8),
+      mockScale('FC', 29, 15, 12),
+      mockScale('AC', 28, 16, 15),
+    ];
+    expect(rawScoreToPlus243Tier(16).stage).toBe(2);
+
+    const flow = buildEgoOkCounselSessionFlow(mockReport(egogram));
+    const aStep = flow.steps.find((s) => s.title === 'A 자아');
+    expect(aStep).toBeDefined();
+    expect(aStep!.relatedScaleId).toBe('A');
+    expect(aStep!.topic).toMatch(/2단계/);
+    expect(aStep!.topic).toMatch(/ · A$/);
+
+    const fcStep = flow.steps.find((s) => s.title === 'FC 자아');
+    if (fcStep) {
+      expect(aStep!.prompts).toHaveLength(fcStep.prompts.length);
+      expect(aStep!.prompts.some((p) => p.startsWith('과제:'))).toBe(true);
+    }
+
+    const tail = aStep!.prompts[aStep!.prompts.length - 1]!;
+    expect(tail).toContain('맞나요?」처럼');
+    expect(tail).toMatch(/돕습니다\.?$/);
+    expect(tail).not.toMatch(/맞나요\?$/);
+  });
+});
