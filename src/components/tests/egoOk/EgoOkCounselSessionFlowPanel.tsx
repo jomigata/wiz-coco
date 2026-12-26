@@ -132,8 +132,7 @@ function FlowStepCard({
         </div>
 
         {hasDetail && !detailOpen ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-white/15 pt-3">
-            <p className="text-xs text-slate-500">위 내용만으로 면담할 때는 여기까지 보시면 됩니다.</p>
+          <div className="mt-4 flex justify-end border-t border-dashed border-white/15 pt-3">
             <DetailToggleButton detailOpen={false} onPress={onDetailButton} />
           </div>
         ) : null}
