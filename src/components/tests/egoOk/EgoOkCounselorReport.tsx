@@ -529,7 +529,7 @@ function InterpretationArticles({
                 egogram={egogram}
                 focusIds={focusIds}
                 uniform={key === '6'}
-                okgram={okgram}
+                okgram={layout === 'scale-blocks' ? undefined : okgram}
               />
               {pattern243Plus ? (
                 <Plus243PatternUnderChart plus={pattern243Plus} compact={compact && layout === 'scale-blocks'} />
@@ -679,7 +679,6 @@ function EgoOkScaleAnalysisTabBody({
           sections={plus243Sections.sections}
           sectionLabels={plus243Sections.sectionLabels}
           egogram={report.egogram}
-          okgram={report.okgram}
           pattern243Plus={report.pattern243Plus}
           layout="scale-blocks"
           compact

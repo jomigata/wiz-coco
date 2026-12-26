@@ -70,8 +70,6 @@ const EGO_TO_OK_LINE: Record<EgoScaleId, OkScaleId | null> = {
 
 /** 5열 grid — 열 중심 X (viewBox 0~100, 10·30·50·70·90%) */
 const FOCUS_CHART_COL_CX = [10, 30, 50, 70, 90] as const;
-const FOCUS_CHART_VIEW_W = 100;
-
 function okRawForEgoColumn(
   egoId: EgoScaleId,
   okgram: readonly { id: OkScaleId; raw: number }[],
@@ -81,41 +79,42 @@ function okRawForEgoColumn(
   return okgram.find((s) => s.id === okId)?.raw ?? null;
 }
 
-function Plus243FocusOkLineOverlay({
-  scales,
-  okgram,
-  plotH,
-}: {
-  scales: readonly { id: EgoScaleId }[];
-  okgram: readonly { id: OkScaleId; raw: number }[];
-  plotH: number;
-}) {
-  const max = 50;
-  const points = scales.flatMap((scale, index) => {
+type OkPlotPoint = { id: EgoScaleId; xPct: number; bottomPct: number; okRaw: number };
+
+function buildOkPlotPoints(
+  scales: readonly { id: EgoScaleId }[],
+  okgram: readonly { id: OkScaleId; raw: number }[],
+  max: number,
+): OkPlotPoint[] {
+  return scales.flatMap((scale, index) => {
     const okRaw = okRawForEgoColumn(scale.id, okgram);
     if (okRaw == null) return [];
     const clamped = Math.min(max, Math.max(0, okRaw));
-    const cy = plotH - (clamped / max) * plotH;
-    return [{ id: scale.id, cx: FOCUS_CHART_COL_CX[index]!, cy, okRaw }];
+    return [
+      {
+        id: scale.id,
+        xPct: FOCUS_CHART_COL_CX[index]!,
+        bottomPct: (clamped / max) * 100,
+        okRaw,
+      },
+    ];
   });
+}
+
+/** CP–NP · FC–AC 연결선만 (% 좌표 — 점·숫자는 HTML로 원형 유지) */
+function Plus243FocusOkConnectorLines({ points }: { points: OkPlotPoint[] }) {
   if (points.length === 0) return null;
-
   const byId = Object.fromEntries(points.map((p) => [p.id, p])) as Partial<
-    Record<EgoScaleId, (typeof points)[0]>
+    Record<EgoScaleId, OkPlotPoint>
   >;
-
   const segments: [EgoScaleId, EgoScaleId][] = [
     ['CP', 'NP'],
     ['FC', 'AC'],
   ];
+  const yFromTop = (bottomPct: number) => 100 - bottomPct;
 
   return (
-    <svg
-      className="pointer-events-none absolute inset-0 z-[3] h-full w-full"
-      viewBox={`0 0 ${FOCUS_CHART_VIEW_W} ${plotH}`}
-      preserveAspectRatio="none"
-      aria-hidden
-    >
+    <svg className="pointer-events-none absolute inset-0 z-[3] h-full w-full" aria-hidden>
       {segments.map(([a, b]) => {
         const pa = byId[a];
         const pb = byId[b];
@@ -123,58 +122,38 @@ function Plus243FocusOkLineOverlay({
         return (
           <line
             key={`${a}-${b}`}
-            x1={pa.cx}
-            y1={pa.cy}
-            x2={pb.cx}
-            y2={pb.cy}
+            x1={`${pa.xPct}%`}
+            y1={`${yFromTop(pa.bottomPct)}%`}
+            x2={`${pb.xPct}%`}
+            y2={`${yFromTop(pb.bottomPct)}%`}
             stroke={FOCUS_CHART_OK_STROKE}
-            strokeWidth={2.2}
+            strokeWidth={2}
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
         );
       })}
-      {points.map((p) => {
-        const dotR = 5;
-        const labelW = 22;
-        const labelH = 13;
-        const labelY = p.cy + dotR + 3;
-        return (
-          <g key={p.id}>
-            <circle
-              cx={p.cx}
-              cy={p.cy}
-              r={dotR}
-              fill="#ffffff"
-              stroke={FOCUS_CHART_OK_STROKE}
-              strokeWidth={2.2}
-              vectorEffect="non-scaling-stroke"
-            />
-            <rect
-              x={p.cx - labelW / 2}
-              y={labelY}
-              width={labelW}
-              height={labelH}
-              rx={3}
-              fill="#ffffff"
-              stroke={FOCUS_CHART_OK_STROKE}
-              strokeWidth={1.25}
-              vectorEffect="non-scaling-stroke"
-            />
-            <text
-              x={p.cx}
-              y={labelY + labelH / 2 + 3}
-              textAnchor="middle"
-              fill={FOCUS_CHART_OK_FILL}
-              fontSize={8.5}
-              fontWeight={700}
-            >
-              {p.okRaw}
-            </text>
-          </g>
-        );
-      })}
     </svg>
+  );
+}
+
+function Plus243FocusOkDotMarker({ okRaw }: { okRaw: number }) {
+  return (
+    <div
+      className="absolute left-1/2 z-[4] flex -translate-x-1/2 translate-y-1/2 flex-col items-center"
+      style={{ bottom: `${(Math.min(50, Math.max(0, okRaw)) / 50) * 100}%` }}
+    >
+      <div
+        className="h-2.5 w-2.5 shrink-0 rounded-full border-2 bg-white"
+        style={{ borderColor: FOCUS_CHART_OK_STROKE }}
+      />
+      <div
+        className="mt-0.5 rounded border bg-white px-1 py-px text-[9px] font-bold leading-none tabular-nums"
+        style={{ borderColor: FOCUS_CHART_OK_STROKE, color: FOCUS_CHART_OK_FILL }}
+      >
+        {okRaw}
+      </div>
+    </div>
   );
 }
 
@@ -200,6 +179,8 @@ export function Plus243FocusChart({
     const raw = egogram.find((s) => s.id === id)?.raw ?? 0;
     return { id, raw, on: focus.has(id), tier: rawScoreToPlus243Tier(raw) };
   });
+  const showOk = Boolean(okgram && okgram.length > 0);
+  const okPlotPoints = showOk ? buildOkPlotPoints(scales, okgram!, max) : [];
   return (
     <div className="w-[16.75rem] max-w-full shrink-0 rounded-2xl border border-slate-400/70 bg-[#cfd6e3] px-3 pb-2.5 pt-2.5 text-slate-800 shadow-sm">
       <div className="grid grid-cols-5">
@@ -218,6 +199,7 @@ export function Plus243FocusChart({
         <div className="relative z-[1] grid h-full grid-cols-5 items-end">
           {scales.map((scale) => {
             const height = Math.max(12, Math.round((Math.min(max, Math.max(0, scale.raw)) / max) * plot));
+            const okRaw = showOk ? okRawForEgoColumn(scale.id, okgram!) : null;
             return (
               <div key={scale.id} className="flex h-full items-end justify-center">
                 <div className="relative flex h-full w-8 items-end justify-center">
@@ -234,14 +216,13 @@ export function Plus243FocusChart({
                     style={{ height }}
                     title={`${scale.id} ${scale.tier.label} ${scale.raw}`}
                   />
+                  {okRaw != null ? <Plus243FocusOkDotMarker okRaw={okRaw} /> : null}
                 </div>
               </div>
             );
           })}
         </div>
-        {okgram && okgram.length > 0 ? (
-          <Plus243FocusOkLineOverlay scales={scales} okgram={okgram} plotH={plot} />
-        ) : null}
+        {showOk ? <Plus243FocusOkConnectorLines points={okPlotPoints} /> : null}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 z-[2]"
@@ -276,7 +257,7 @@ export function Plus243FocusChart({
         ))}
       </div>
       <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-600">
-        {okgram && okgram.length > 0 ? (
+        {showOk ? (
           <>
             <span className="font-semibold text-orange-600">주황 선·숫자</span> 오케이그램 ·{' '}
           </>
