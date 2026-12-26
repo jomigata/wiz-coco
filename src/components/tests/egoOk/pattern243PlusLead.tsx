@@ -103,14 +103,20 @@ export function Pattern243PlainCodeGlyphs({
   );
 }
 
+/** 종합 해석 — 243+ · 인생태도 메트릭 가로 프레임 */
+export const TRAIT_OVERVIEW_METRIC_FRAME =
+  'min-w-0 flex-1 rounded-lg border border-white/20 bg-white/[0.06] px-2.5 py-2 ring-1 ring-white/12';
+
 /** 탭 1 전체적인 성격특성 — 243+ (플러스) 패턴만 */
 export function Pattern243TraitOverviewStrip({ plus }: { plus: Pattern243Plus }) {
   return (
-    <div className="flex min-h-[3.25rem] w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:min-h-[3.5rem] sm:gap-x-3">
-      <span className="shrink-0 text-[11px] font-medium leading-snug tracking-wide text-slate-100 sm:text-xs">
+    <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-row sm:items-stretch sm:gap-2">
+      <span className="shrink-0 text-[11px] font-medium leading-snug tracking-wide text-slate-100 sm:w-[4.25rem] sm:pt-2 sm:text-xs">
         {LABEL_PLUS243_PATTERN}
       </span>
-      <span className="inline-flex min-h-[2.125rem] shrink-0 items-center justify-center rounded-md bg-white/10 px-2.5 py-1 ring-1 ring-white/15">
+      <div
+        className={`${TRAIT_OVERVIEW_METRIC_FRAME} flex min-h-[2.5rem] items-center justify-center`}
+      >
         <Pattern243PlusCode
           plus={plus}
           exponentSize="md"
@@ -118,7 +124,7 @@ export function Pattern243TraitOverviewStrip({ plus }: { plus: Pattern243Plus })
           exponentOnDarkPanel
           letterClassName="text-2xl font-black leading-none sm:text-3xl"
         />
-      </span>
+      </div>
     </div>
   );
 }

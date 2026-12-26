@@ -99,7 +99,7 @@ export function EgoOkReportTraitOverviewHeadBlock({
     >
       <div className="flex w-full flex-col gap-3">
         <div className="rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 sm:px-3.5 sm:py-3">
-          <div className="grid gap-3 sm:grid-cols-2 sm:items-center sm:gap-4">
+          <div className="grid gap-3 sm:grid-cols-2 sm:items-stretch sm:gap-4">
             <Pattern243TraitOverviewStrip plus={report.pattern243Plus} />
             <LifePositionTraitOverviewStrip report={report} />
           </div>
