@@ -63,6 +63,8 @@ const FOCUS_CHART_OK_FILL = '#ea580c';
 /** 243+ 권장구간 띠 — 3~8번 막대그래프 공통 (녹색 점선) */
 const FOCUS_CHART_BAND_FILL = 'rgba(34, 197, 94, 0.2)';
 const FOCUS_CHART_BAND_STROKE = 'rgba(22, 163, 74, 0.92)';
+const FOCUS_CHART_EGO_SCORE_BORDER = '#2563eb';
+const FOCUS_CHART_EGO_SCORE_TEXT = '#1d4ed8';
 const EGO_TO_OK_LINE: Record<EgoScaleId, OkScaleId | null> = {
   CP: 'U-',
   NP: 'U+',
@@ -193,7 +195,11 @@ export function Plus243FocusChart({
         {scales.map((scale) => (
           <div key={`${scale.id}-score`} className="flex flex-col items-center justify-center">
             <span
-              className={`text-[11px] font-bold tabular-nums leading-none ${scale.on ? 'text-[#1d4ed8]' : 'text-slate-800'}`}
+              className="inline-flex min-h-[1.125rem] min-w-[1.35rem] items-center justify-center rounded-[3px] border-2 bg-white/45 px-0.5 py-px text-[11px] font-bold tabular-nums leading-none"
+              style={{
+                borderColor: FOCUS_CHART_EGO_SCORE_BORDER,
+                color: FOCUS_CHART_EGO_SCORE_TEXT,
+              }}
               title={scale.tier.label}
             >
               {scale.raw}
