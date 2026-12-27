@@ -1,7 +1,11 @@
 import {
+  buildCounselorPairAndAdultGuidance,
+  buildFcAcCounselorLineWhenAcHigher,
   buildPlus243StageGuidance,
   buildSelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
+import { buildEgogramPairInfluence } from '@/lib/egoOkCbaInteraction';
+import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import {
   formatCurrentStageLeadIn,
   formatPlus243PatternLabel,
@@ -312,5 +316,28 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(adult?.phenomenon).toMatch(/결론/);
     expect(adult?.dynamics).toMatch(/이성과 판단이 앞서면/);
     expect(adult?.phenomenon).not.toBe(adult?.dynamics);
+  });
+
+  it('FC↔AC when AC 5 recommended and FC 3 deficit — raise FC, do not lower AC', () => {
+    const line = buildFcAcCounselorLineWhenAcHigher(5, 3);
+    expect(line).toMatch(/FC 3단계/);
+    expect(line).toMatch(/한 단계 키우/);
+    expect(line).toMatch(/AC는 권장구간/);
+    expect(line).not.toMatch(/AC 과순응은 한 단계 조절/);
+
+    const cba = buildEgogramPairInfluence('FC', 3, 'AC', 5);
+    expect(cba.counsel).toMatch(/FC.*한 단계 키/);
+    expect(cba.counsel).toMatch(/AC.*권장 구간을 유지/);
+
+    const egogram: EgoOkScaleScore[] = [
+      { ...sampleScale, id: 'CP', raw: 30 },
+      { ...sampleScale, id: 'NP', raw: 30 },
+      { ...sampleScale, id: 'A', raw: 30 },
+      { ...sampleScale, id: 'FC', raw: 20 },
+      { ...sampleScale, id: 'AC', raw: 30 },
+    ];
+    const fcAc = buildCounselorPairAndAdultGuidance(egogram).find((l) => l.startsWith('FC↔AC'));
+    expect(fcAc).toBeTruthy();
+    expect(fcAc).not.toMatch(/AC 과순응은 한 단계 조절/);
   });
 });

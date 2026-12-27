@@ -607,6 +607,52 @@ export function buildPlus243StageGuidance(
   return lines;
 }
 
+/**
+ * FC↔AC — AC(순응) 쪽 점수·단계가 더 높을 때 상담 설명 한 줄.
+ * AC가 권장(4~6)이고 FC가 부족(1~3)이면 FC 키우기·AC 유지(C–B–A와 `buildEgogramPairInfluence` 일치).
+ */
+export function buildFcAcCounselorLineWhenAcHigher(
+  acSt: Plus243Stage,
+  fcSt: Plus243Stage,
+): string {
+  const head = `FC↔AC: AC ${acSt}단계가 FC ${fcSt}단계보다 높습니다. 순응이 높으면 자유·표현이 상대적으로 약해 보일 수 있음을 설명합니다.`;
+  const fcTask = 'FC 쪽 자율치료(유머·작은 즐거움)를 설명·과제화합니다.';
+
+  if (isDeficitStage(fcSt) && isPlus243RecommendedStage(acSt)) {
+    return `${head} ${fcTask} FC는 낮은 편이므로 한 단계 키우는 것을 우선하고, AC는 권장구간이므로 과순응으로 낮추지 않고 유지합니다.`;
+  }
+  if (isDeficitStage(fcSt) && isExcessStage(acSt)) {
+    return `${head} ${fcTask} FC도 함께 한 단계 키우고, AC는 ${acSt}단계로 과한 편이므로 한 단계 조절합니다.`;
+  }
+  if (isPlus243RecommendedStage(fcSt) && isPlus243RecommendedStage(acSt)) {
+    const gap = acSt - fcSt;
+    if (gap >= 2) {
+      return `${head} ${fcTask} 둘 다 권장구간이지만 차이가 있으므로, AC를 내리기보다 FC를 한 단계 보강하거나 4~6단계 안에서 맞추는 방향을 봅니다.`;
+    }
+    return `${head} ${fcTask} 둘 다 권장구간에 가깝습니다. AC는 유지합니다.`;
+  }
+  if (isExcessStage(acSt)) {
+    return `${head} ${fcTask} AC 과순응·자기억압이 과하면 한 단계 조절합니다.`;
+  }
+  if (isPlus243RecommendedStage(acSt) && !isDeficitStage(fcSt)) {
+    return `${head} ${fcTask} AC는 권장구간이므로 급히 내리지 않고, FC 쪽을 한 단계 보강하는 방향을 함께 봅니다.`;
+  }
+  return `${head} ${fcTask} 한쪽만 키우면 다른 쪽이 줄 수 있음을 안내하며 균형을 봅니다.`;
+}
+
+function fcAcSessionTaskLineWhenAcHigher(acSt: Plus243Stage, fcSt: Plus243Stage): string {
+  if (isDeficitStage(fcSt) && isPlus243RecommendedStage(acSt)) {
+    return '수준·과제: FC 자율치료(유머·작은 즐거움) 1개 — FC가 낮은 편이면 한 단계 키우기를 우선합니다. AC는 권장구간이므로 유지합니다.';
+  }
+  if (isExcessStage(acSt)) {
+    return '수준·과제: FC 자율치료(유머·작은 즐거움) 1개 + AC 과순응은 한 단계 조절합니다.';
+  }
+  if (isPlus243RecommendedStage(acSt) && isPlus243RecommendedStage(fcSt)) {
+    return '수준·과제: FC 자율치료(유머·작은 즐거움) 1개. AC가 권장구간이면 유지하고, FC를 4~6 안에서 한 단계 보강하는 방향을 봅니다.';
+  }
+  return '수준·과제: FC 자율치료(유머·작은 즐거움) 1개 + AC가 7단계 이상일 때만 과순응 조절을 봅니다.';
+}
+
 /** 상담사용 — CP↔NP, FC↔AC 상대 관계 · A 조율 */
 export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): string[] {
   const byId = Object.fromEntries(egogram.map((s) => [s.id, s])) as Record<EgoScaleId, EgoOkScaleScore>;
@@ -646,9 +692,7 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
       `FC↔AC: FC ${fcSt}단계가 AC ${acSt}단계보다 높습니다. 즐거움·표현(FC)과 배려·순응(AC)은 서로 줄고 늘기 쉽다고 설명합니다. AC 쪽 자율치료(경청·타협)를 설명·과제화하고, FC가 과하면 한 단계 내리는 방향을 함께 봅니다.`,
     );
   } else if (ac.raw > fc.raw) {
-    lines.push(
-      `FC↔AC: AC ${acSt}단계가 FC ${fcSt}단계보다 높습니다. 순응이 높으면 자유·표현이 상대적으로 약해 보일 수 있음을 설명합니다. FC 쪽 자율치료(유머·작은 즐거움)를 설명·과제화하고, AC 과순응은 한 단계 조절합니다.`,
-    );
+    lines.push(buildFcAcCounselorLineWhenAcHigher(acSt, fcSt));
   } else {
     lines.push(`FC↔AC: FC·AC 모두 ${fcSt}단계로 같습니다. 아이 에너지 균형은 유지하되, 한쪽만 올리면 다른 쪽이 줄 수 있음을 안내합니다.`);
   }
@@ -753,7 +797,7 @@ function fcAcCounselFlowSection(
       lines: [
         '해석 설명: AC가 더 높습니다. 맞추기·참기가 크면 자유·표현(FC)이 약해 보일 수 있음을 설명합니다.',
         '예시 대화: 「참았다가 나중에 서운했던 일」이 있는지, 그때 FC(하고 싶었던 말·놀이)는 무엇이었는지 묻습니다.',
-        '수준·과제: FC 자율치료(유머·작은 즐거움) 1개 + AC는 거절·선 긋기 한 문장 연습.',
+        fcAcSessionTaskLineWhenAcHigher(acSt, fcSt),
       ],
     };
   }
