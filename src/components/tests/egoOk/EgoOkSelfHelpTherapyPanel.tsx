@@ -1,7 +1,10 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  scrollReportPanelElementToVisibleLine,
+  scrollReportPanelElementToVisibleTop,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
 import { sortSelfHelpTherapyPlansByCounselPriority } from '@/lib/egoOkCounselSessionFlow';
 import {
   buildSelfHelpInnerMindTherapyPlan,
@@ -296,16 +299,15 @@ function ClientTherapyExampleCard({
   onToggle: () => void;
   onTermPress: (term: string) => void;
 }) {
-  const headerRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (isOpen) scrollReportPanelElementToVisibleTop(headerRef.current);
+    if (isOpen) scrollReportPanelElementToVisibleLine(detailRef.current, 3);
   }, [isOpen, example.title]);
 
   return (
     <li className="rounded-lg border border-white/10 bg-black/20">
       <div
-        ref={headerRef}
         role="button"
         tabIndex={0}
         className="flex cursor-pointer items-start justify-between gap-2 p-2.5 hover:bg-white/[0.03]"
@@ -324,8 +326,12 @@ function ClientTherapyExampleCard({
         </span>
       </div>
       {isOpen ? (
-        <div className="border-t border-white/10 px-3 pb-3 pt-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
+        <div
+          ref={detailRef}
+          className="mx-2 mb-2.5 mt-1 rounded-lg border-2 border-amber-400/60 bg-amber-950/20 px-3 pb-3 pt-2.5 shadow-inner shadow-amber-900/20 ring-1 ring-amber-300/25"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">상세 진행 방법</p>
+          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
           <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
             <ClientTherapyStepText
               step={example.playbook.purpose}
@@ -542,7 +548,8 @@ export function EgoOkSelfHelpTherapyPanel({
           <p className="text-sm leading-relaxed text-slate-300">
             <span className="font-semibold text-white">상담사용</span> 자율치료 안내입니다. 243+플러스 9단계(A9~C1) 기준,
             블록은 <span className="font-semibold text-amber-200/90">상담 진행 순서</span>와 같이 다룰 우선순으로 정렬됩니다.
-            권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 예시 오른쪽{' '}
+            권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 각 블록 오른쪽{' '}
+            <span className="text-slate-200">「상세보기」</span>·예시{' '}
             <span className="text-slate-200">「진행 방법」</span>으로 단계를 펼친 뒤, 단계 안{' '}
             <span className="text-slate-200 underline decoration-teal-400/60 underline-offset-2">밑줄 단어</span>
             로 상세·사례를 볼 수 있습니다.
