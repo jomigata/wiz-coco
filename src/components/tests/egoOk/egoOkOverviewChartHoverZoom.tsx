@@ -10,8 +10,7 @@ const HOVER_ZOOM_INTERACTIVE =
   'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 motion-reduce:cursor-default';
 
 /**
- * 막대 개요 차트 — 호버 시 fixed 포털 확대(오늘 수정 전과 동일), 손가락 커서.
- * 클릭으로 확대 고정·해제 토글(고정 시 마우스가 벗어나도 유지).
+ * 막대 개요 차트 — 마우스 오버 시 확대, 영역 안에서 클릭으로 확대/축소 토글, 이탈 시 항상 원래 크기.
  */
 export function EgoOkOverviewChartHoverZoom({
   children,
@@ -20,7 +19,7 @@ export function EgoOkOverviewChartHoverZoom({
   zoomScale = EGO_OK_OVERVIEW_CHART_ZOOM_SCALE,
   role = 'img',
   ariaLabel,
-  title = '마우스를 올리면 확대 · 클릭하면 확대 고정/해제',
+  title = '마우스를 올리면 확대 · 클릭하면 확대/축소 · 벗어나면 원래 크기',
   anchorDataAttribute,
 }: {
   children: ReactNode;
@@ -33,10 +32,17 @@ export function EgoOkOverviewChartHoverZoom({
   anchorDataAttribute?: Record<string, string>;
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
-  const [pinned, setPinned] = useState(false);
+  const portalHoverRef = useRef(false);
+  const [expanded, setExpanded] = useState(false);
   const [zoomRect, setZoomRect] = useState<DOMRect | null>(null);
 
   const overlayNode = overlay ?? children;
+
+  const resetAll = useCallback(() => {
+    portalHoverRef.current = false;
+    setExpanded(false);
+    setZoomRect(null);
+  }, []);
 
   const syncZoomRect = useCallback(() => {
     if (chartMagnifierPrefersReducedMotion()) return;
@@ -44,51 +50,44 @@ export function EgoOkOverviewChartHoverZoom({
     if (el) setZoomRect(el.getBoundingClientRect());
   }, []);
 
-  const clearZoomRect = useCallback(() => {
-    setZoomRect(null);
-  }, []);
-
   const onMouseEnter = useCallback(() => {
     syncZoomRect();
+    setExpanded(true);
   }, [syncZoomRect]);
 
   const onMouseLeave = useCallback(() => {
-    if (pinned) return;
-    clearZoomRect();
-  }, [pinned, clearZoomRect]);
+    if (portalHoverRef.current) return;
+    resetAll();
+  }, [resetAll]);
 
-  const togglePinnedZoom = useCallback(
+  const toggleExpanded = useCallback(
     (e: MouseEvent<HTMLDivElement>) => {
       if (chartMagnifierPrefersReducedMotion()) return;
       e.preventDefault();
       e.stopPropagation();
-      if (pinned) {
-        setPinned(false);
-        const el = anchorRef.current;
-        if (el?.matches(':hover')) {
-          setZoomRect(el.getBoundingClientRect());
-        } else {
-          clearZoomRect();
-        }
-        return;
-      }
-      syncZoomRect();
-      setPinned(true);
+      setExpanded((prev) => {
+        const next = !prev;
+        if (next) syncZoomRect();
+        return next;
+      });
     },
-    [pinned, syncZoomRect, clearZoomRect],
+    [syncZoomRect],
   );
 
   const onFocus = useCallback(() => {
     syncZoomRect();
+    setExpanded(true);
   }, [syncZoomRect]);
 
   const onBlur = useCallback(() => {
-    setPinned(false);
-    clearZoomRect();
-  }, [clearZoomRect]);
+    resetAll();
+  }, [resetAll]);
 
   const showPortal =
-    zoomRect && typeof document !== 'undefined' && !chartMagnifierPrefersReducedMotion();
+    expanded &&
+    zoomRect &&
+    typeof document !== 'undefined' &&
+    !chartMagnifierPrefersReducedMotion();
 
   return (
     <>
@@ -101,7 +100,7 @@ export function EgoOkOverviewChartHoverZoom({
         className={`${HOVER_ZOOM_INTERACTIVE} ${className}`.trim()}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
-        onClick={togglePinnedZoom}
+        onClick={toggleExpanded}
         onFocus={onFocus}
         onBlur={onBlur}
         {...anchorDataAttribute}
@@ -111,9 +110,7 @@ export function EgoOkOverviewChartHoverZoom({
       {showPortal
         ? createPortal(
             <div
-              className={`fixed z-[300] motion-reduce:hidden ${
-                pinned ? 'cursor-pointer' : 'pointer-events-none'
-              }`}
+              className="fixed z-[300] cursor-pointer motion-reduce:hidden"
               style={{
                 left: zoomRect.left + zoomRect.width / 2,
                 top: zoomRect.top + zoomRect.height / 2,
@@ -121,7 +118,14 @@ export function EgoOkOverviewChartHoverZoom({
                 transform: `translate(-50%, -50%) scale(${zoomScale})`,
               }}
               aria-hidden
-              onClick={pinned ? togglePinnedZoom : undefined}
+              onMouseEnter={() => {
+                portalHoverRef.current = true;
+              }}
+              onMouseLeave={() => {
+                portalHoverRef.current = false;
+                resetAll();
+              }}
+              onClick={toggleExpanded}
             >
               {overlayNode}
             </div>,
