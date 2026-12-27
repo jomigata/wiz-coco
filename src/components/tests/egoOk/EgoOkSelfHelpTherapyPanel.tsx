@@ -11,7 +11,8 @@ import {
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
 import {
-  extractClientTherapyClickableTerms,
+  collectClientTherapyTermsForExample,
+  filterTermsPresentInText,
   resolveClientTherapyTermPopup,
   segmentTitleWithTerms,
 } from '@/lib/egoOkClientTherapyTermPopups';
@@ -47,7 +48,55 @@ function DetailToggleButton({
 
 type ActiveTermPopup = { exampleIndex: number; term: string };
 
+const termLinkClass =
+  'mx-0 inline cursor-pointer border-0 bg-transparent p-0 font-inherit text-inherit underline decoration-teal-400/80 decoration-2 underline-offset-[3px] hover:text-teal-100 hover:decoration-teal-300';
+
+function ClientTherapyStepText({
+  step,
+  exampleIndex,
+  exampleTerms,
+  activePopup,
+  onTermPress,
+}: {
+  step: string;
+  exampleIndex: number;
+  exampleTerms: string[];
+  activePopup: ActiveTermPopup | null;
+  onTermPress: (term: string) => void;
+}) {
+  const inStep = filterTermsPresentInText(step, exampleTerms);
+  const segments = segmentTitleWithTerms(step, inStep);
+  if (inStep.length === 0) return <>{step}</>;
+
+  return (
+    <>
+      {segments.map((seg, segIdx) =>
+        seg.type === 'term' ? (
+          <button
+            key={`${seg.value}-${segIdx}`}
+            type="button"
+            className={`${termLinkClass} ${
+              activePopup?.exampleIndex === exampleIndex && activePopup.term === seg.value
+                ? 'text-teal-100 decoration-teal-300'
+                : ''
+            }`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTermPress(seg.value);
+            }}
+          >
+            {seg.value}
+          </button>
+        ) : (
+          <span key={`t-${segIdx}`}>{seg.value}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampleItem[] }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [activePopup, setActivePopup] = useState<ActiveTermPopup | null>(null);
 
   const popupContent = useMemo(() => {
@@ -61,40 +110,51 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
 
   return (
     <>
-      <p className="mt-2 text-xs leading-relaxed text-slate-500">
-        밑줄 치료 도구·방법을 누르면 진행 방법이 팝업으로 열립니다.
-      </p>
-      <ul className="mt-2 space-y-2">
+      <ul className="mt-3 space-y-2">
         {examples.map((example, index) => {
-          const terms = extractClientTherapyClickableTerms(example.title);
-          const segments = segmentTitleWithTerms(example.title, terms);
+          const isOpen = openIndex === index;
+          const exampleTerms = collectClientTherapyTermsForExample(example);
           return (
-            <li key={`${example.title}-${index}`} className="rounded-lg border border-white/10 bg-black/20 p-2.5">
-              <p className="text-sm leading-snug text-slate-200">
-                <span className="text-slate-400">「</span>
-                {segments.map((seg, segIdx) =>
-                  seg.type === 'term' ? (
-                    <button
-                      key={`${seg.value}-${segIdx}`}
-                      type="button"
-                      className={`mx-0 inline cursor-pointer border-0 bg-transparent p-0 font-inherit text-inherit underline decoration-teal-400/80 decoration-2 underline-offset-[3px] hover:text-teal-100 hover:decoration-teal-300 ${
-                        activePopup?.exampleIndex === index && activePopup.term === seg.value
-                          ? 'text-teal-100 decoration-teal-300'
-                          : ''
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActivePopup({ exampleIndex: index, term: seg.value });
-                      }}
-                    >
-                      {seg.value}
-                    </button>
-                  ) : (
-                    <span key={`t-${segIdx}`}>{seg.value}</span>
-                  ),
-                )}
-                <span className="text-slate-400">」</span>
-              </p>
+            <li key={`${example.title}-${index}`} className="rounded-lg border border-white/10 bg-black/20">
+              <div className="flex items-start justify-between gap-2 p-2.5">
+                <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
+                  「{example.title}」
+                </p>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-md border border-teal-400/40 bg-teal-950/50 px-2.5 py-1 text-xs font-medium text-teal-100 hover:border-teal-300/55 hover:bg-teal-900/45"
+                  aria-expanded={isOpen}
+                  onClick={() => {
+                    setOpenIndex((prev) => (prev === index ? null : index));
+                    setActivePopup(null);
+                  }}
+                >
+                  {isOpen ? '닫기' : '진행 방법'}
+                </button>
+              </div>
+              {isOpen ? (
+                <div className="border-t border-white/10 px-3 pb-3 pt-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{example.playbook.purpose}</p>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    단계 안 밑줄 치료 도구·방법을 누르면 상세 설명과 사례가 팝업으로 열립니다.
+                  </p>
+                  <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+                    {example.playbook.steps.map((step) => (
+                      <li key={step.slice(0, 48)}>
+                        <ClientTherapyStepText
+                          step={step}
+                          exampleIndex={index}
+                          exampleTerms={exampleTerms}
+                          activePopup={activePopup}
+                          onTermPress={(term) => setActivePopup({ exampleIndex: index, term })}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
             </li>
           );
         })}
@@ -226,9 +286,10 @@ export function EgoOkSelfHelpTherapyPanel({
         <div className="rounded-xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-indigo-950/40 px-5 py-4">
           <p className="text-sm leading-relaxed text-slate-300">
             <span className="font-semibold text-white">상담사용</span> 자율치료 안내입니다. 243+플러스 9단계(A9~C1) 기준,
-            권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 예시 안{' '}
+            권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 예시 오른쪽{' '}
+            <span className="text-slate-200">「진행 방법」</span>으로 단계를 펼친 뒤, 단계 안{' '}
             <span className="text-slate-200 underline decoration-teal-400/60 underline-offset-2">밑줄 단어</span>
-            를 누르면 단계별 실천 방법이 팝업으로 열립니다.
+            로 상세·사례를 볼 수 있습니다.
           </p>
         </div>
       ) : null}

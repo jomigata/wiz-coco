@@ -83,6 +83,17 @@ export function segmentTitleWithTerms(
   return segments.length > 0 ? segments : [{ type: 'text', value: title }];
 }
 
+/** 예시 제목·단계 문장에서 쓸 수 있는 치료 도구·방법 표기 목록(긴 표기 우선). */
+export function collectClientTherapyTermsForExample(example: ClientTherapyExampleItem): string[] {
+  const lines = [example.title, ...example.playbook.steps];
+  const merged = lines.flatMap((line) => extractClientTherapyClickableTerms(line));
+  return Array.from(new Set(merged)).sort((a, b) => b.length - a.length);
+}
+
+export function filterTermsPresentInText(text: string, terms: readonly string[]): string[] {
+  return terms.filter((t) => text.includes(t));
+}
+
 type PopupSeed = Omit<ClientTherapyTermPopupContent, 'term'>;
 
 const TERM_POPUPS: Record<string, PopupSeed> = {

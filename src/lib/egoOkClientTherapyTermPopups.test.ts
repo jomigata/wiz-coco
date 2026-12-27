@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  collectClientTherapyTermsForExample,
   extractClientTherapyClickableTerms,
+  filterTermsPresentInText,
   resolveClientTherapyTermPopup,
   segmentTitleWithTerms,
 } from './egoOkClientTherapyTermPopups';
@@ -40,6 +42,23 @@ describe('resolveClientTherapyTermPopup', () => {
     expect(popup.term).toBe('배꼽');
     expect(popup.steps.length).toBeGreaterThanOrEqual(3);
     expect(popup.sampleCases.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('collectClientTherapyTermsForExample', () => {
+  it('merges terms from title and steps', () => {
+    const terms = collectClientTherapyTermsForExample({
+      title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
+      playbook: {
+        purpose: 'p',
+        steps: [
+          '상담사와 함께 연습 주제를 확인합니다: 배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
+          '이번 주에 시도할 구체적 상황(언제·누구와)을 한 줄로 정합니다.',
+        ],
+      },
+    });
+    expect(terms).toContain('배꼽');
+    expect(filterTermsPresentInText(terms[0] ? '배꼽 호흡' : '', terms)).toContain('배꼽');
   });
 });
 
