@@ -38,13 +38,26 @@ export function ClientTherapyTermPopupOverlay({
         role="dialog"
         aria-modal
         aria-labelledby="client-therapy-term-popup-title"
-        className="relative max-h-[min(85vh,640px)] w-full max-w-lg cursor-pointer overflow-y-auto rounded-2xl border border-teal-400/25 bg-gradient-to-b from-slate-900 to-slate-950 p-5 shadow-2xl shadow-black/50 ring-1 ring-white/10"
+        className="relative max-h-[min(85vh,640px)] w-full max-w-lg cursor-pointer overflow-y-auto rounded-2xl border border-teal-400/25 bg-gradient-to-b from-slate-900 to-slate-950 p-5 pt-4 shadow-2xl shadow-black/50 ring-1 ring-white/10"
         onClick={onClose}
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">진행 방법</p>
+        <div className="mb-1 flex items-start justify-between gap-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">진행 방법</p>
+          <button
+            type="button"
+            className="shrink-0 rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-200 hover:border-white/30 hover:bg-white/10"
+            aria-label="닫기"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+          >
+            닫기
+          </button>
+        </div>
         <h4
           id="client-therapy-term-popup-title"
-          className="mt-1 text-lg font-semibold leading-snug text-white"
+          className="text-lg font-semibold leading-snug text-white"
         >
           「{content.term}」
         </h4>
@@ -71,7 +84,7 @@ export function ClientTherapyTermPopupOverlay({
             </ul>
           </>
         ) : null}
-        <p className="mt-5 text-center text-xs text-slate-500">아무 곳이나 클릭하면 닫힙니다</p>
+        <p className="mt-5 text-center text-xs text-slate-500">닫기 버튼 또는 블록 안 아무 곳이나 클릭하면 닫힙니다</p>
       </div>
     </div>,
     document.body,

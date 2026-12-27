@@ -3,6 +3,7 @@ import {
   collectClientTherapyTermsForExample,
   extractClientTherapyClickableTerms,
   filterTermsPresentInText,
+  isTherapyToolTermCandidate,
   resolveClientTherapyTermPopup,
   segmentTitleWithTerms,
 } from './egoOkClientTherapyTermPopups';
@@ -45,8 +46,15 @@ describe('resolveClientTherapyTermPopup', () => {
   });
 });
 
+describe('isTherapyToolTermCandidate', () => {
+  it('rejects full procedural step sentences', () => {
+    expect(isTherapyToolTermCandidate('반응과 자신의 느낌을 기록합니다')).toBe(false);
+    expect(isTherapyToolTermCandidate('배꼽')).toBe(true);
+  });
+});
+
 describe('collectClientTherapyTermsForExample', () => {
-  it('merges terms from title and steps', () => {
+  it('includes therapy tools from measure-style topics', () => {
     const terms = collectClientTherapyTermsForExample({
       title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
       playbook: {
@@ -58,7 +66,24 @@ describe('collectClientTherapyTermsForExample', () => {
       },
     });
     expect(terms).toContain('배꼽');
-    expect(filterTermsPresentInText(terms[0] ? '배꼽 호흡' : '', terms)).toContain('배꼽');
+    expect(terms).not.toContain('이번 주에 시도할 구체적 상황(언제·누구와)을 한 줄로 정합니다.');
+    expect(filterTermsPresentInText('배꼽 호흡', terms)).toContain('배꼽');
+  });
+
+  it('does not treat general homework titles as link terms', () => {
+    const terms = collectClientTherapyTermsForExample({
+      title: '감정·관계 한 줄 붙이기',
+      playbook: {
+        purpose: 'A가 권장구간일 때 이성만으로 끝내지 않게 하는 연습입니다.',
+        steps: [
+          '최근 결론·조언을 했던 장면을 떠올립니다.',
+          '그때 상대(또는 자신)의 감정을 한 단어로 적습니다.',
+          '말·메시지 끝에 「그때 많이 속상하셨겠어요」처럼 감정 한 줄을 덧붙여 봅니다.',
+          '반응과 자신의 느낌을 기록합니다.',
+        ],
+      },
+    });
+    expect(terms).toEqual([]);
   });
 });
 

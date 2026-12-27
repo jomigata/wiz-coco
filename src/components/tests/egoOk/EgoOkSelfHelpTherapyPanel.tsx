@@ -135,10 +135,18 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
               {isOpen ? (
                 <div className="border-t border-white/10 px-3 pb-3 pt-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{example.playbook.purpose}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                    <ClientTherapyStepText
+                      step={example.playbook.purpose}
+                      exampleIndex={index}
+                      exampleTerms={exampleTerms}
+                      activePopup={activePopup}
+                      onTermPress={(term) => setActivePopup({ exampleIndex: index, term })}
+                    />
+                  </p>
                   <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    단계 안 밑줄 치료 도구·방법을 누르면 상세 설명과 사례가 팝업으로 열립니다.
+                    치료명·놀이명·기법 등 밑줄 단어만 누르면 상세 설명과 사례 팝업이 열립니다.
                   </p>
                   <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
                     {example.playbook.steps.map((step) => (

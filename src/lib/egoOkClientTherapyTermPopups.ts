@@ -83,15 +83,41 @@ export function segmentTitleWithTerms(
   return segments.length > 0 ? segments : [{ type: 'text', value: title }];
 }
 
-/** 예시 제목·단계 문장에서 쓸 수 있는 치료 도구·방법 표기 목록(긴 표기 우선). */
-export function collectClientTherapyTermsForExample(example: ClientTherapyExampleItem): string[] {
-  const lines = [example.title, ...example.playbook.steps];
-  const merged = lines.flatMap((line) => extractClientTherapyClickableTerms(line));
-  return Array.from(new Set(merged)).sort((a, b) => b.length - a.length);
-}
-
 export function filterTermsPresentInText(text: string, terms: readonly string[]): string[] {
   return terms.filter((t) => text.includes(t));
+}
+
+function extractQuotedTherapyPhrases(lines: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    for (const m of Array.from(line.matchAll(/『([^』]+)』/g))) {
+      const t = m[1].trim();
+      if (t) out.push(t);
+    }
+  }
+  return out;
+}
+
+/** 상담 실천 목록(등·요법·플랜 등) 형태인지 — 일반 과제 문장과 구분 */
+export function isMeasureStyleClientTopic(title: string): boolean {
+  return /『|요법|플랜|스트로크|체험으로|연습으로|게임|농장 등|등\s+FC\b|등\s+유머|베개 두들기|의자요법|해설요법|두들기기/.test(
+    title,
+  );
+}
+
+const PROCEDURAL_TAIL =
+  /(?:습니다|세요|합니다|봅니다|적습니다|립니다|됩니다|주세요|보세요|가져옵니다|확인합니다|정합니다|기록합니다|떠올립니다|공유합니다|체크합니다|덧붙여|적어)$/;
+
+/** 치료명·놀이명 후보인지(진행 단계 설명 문장 제외) */
+export function isTherapyToolTermCandidate(term: string): boolean {
+  const t = term.trim();
+  if (!t || t.length > 24) return false;
+  if (/[。.!?]/.test(t)) return false;
+  if (PROCEDURAL_TAIL.test(t)) return false;
+  if (/^\d/.test(t)) return false;
+  if (/^(감정|문제|목표|사실|반응|확인|기록|상담|면담|실천|연습 주제)$/.test(t)) return false;
+  if (/한 줄|한 문장|한 단어|한 가지|한 명|한 번/.test(t) && !/요법|플랜|스트로크|체험/.test(t)) return false;
+  return true;
 }
 
 type PopupSeed = Omit<ClientTherapyTermPopupContent, 'term'>;
@@ -351,4 +377,21 @@ export function resolveClientTherapyTermPopup(
   const seed = TERM_POPUPS[term];
   if (seed) return { term, ...seed };
   return buildDefaultTermPopup(term, example);
+}
+
+const THERAPY_TOOL_TERM_KEYS = (): string[] => Object.keys(TERM_POPUPS);
+
+/** 예시에서 밑줄·팝업 대상이 될 치료명·놀이명·특수 기법만(일반 진행 문장 제외) */
+export function collectClientTherapyTermsForExample(example: ClientTherapyExampleItem): string[] {
+  const lines = [example.title, ...example.playbook.steps];
+  const blob = lines.join('\n');
+  const dictHits = THERAPY_TOOL_TERM_KEYS().filter((k) => blob.includes(k));
+  const quoted = extractQuotedTherapyPhrases(lines).filter(isTherapyToolTermCandidate);
+
+  let fromTitle: string[] = [];
+  if (isMeasureStyleClientTopic(example.title)) {
+    fromTitle = extractClientTherapyClickableTerms(example.title).filter(isTherapyToolTermCandidate);
+  }
+
+  return Array.from(new Set([...dictHits, ...quoted, ...fromTitle])).sort((a, b) => b.length - a.length);
 }
