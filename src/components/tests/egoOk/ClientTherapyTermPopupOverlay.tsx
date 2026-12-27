@@ -4,6 +4,11 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { ClientTherapyTermPopupContent } from '@/lib/egoOkClientTherapyTermPopups';
 
+function formatSampleCaseLine(sample: string): string {
+  const t = sample.trim();
+  return t.startsWith('예)') ? t : `예) ${t}`;
+}
+
 export function ClientTherapyTermPopupOverlay({
   content,
   onClose,
@@ -78,7 +83,7 @@ export function ClientTherapyTermPopupOverlay({
                   key={sample}
                   className="flex gap-2 text-sm leading-relaxed text-slate-400 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']"
                 >
-                  <span>{sample}</span>
+                  <span>{formatSampleCaseLine(sample)}</span>
                 </li>
               ))}
             </ul>

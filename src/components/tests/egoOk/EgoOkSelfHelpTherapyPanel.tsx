@@ -1,13 +1,15 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import EgoOkEgogramPolarityPanel from '@/components/tests/egoOk/EgoOkEgogramPolarityPanel';
-import EgoOkInnerMindPanel from '@/components/tests/egoOk/EgoOkInnerMindPanel';
-import EgoOkLifePositionPanel from '@/components/tests/egoOk/EgoOkLifePositionPanel';
 import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/egoOkReportTabNav';
 import { sortSelfHelpTherapyPlansByCounselPriority } from '@/lib/egoOkCounselSessionFlow';
-import type { InnerMindPair } from '@/lib/egoOkInnerMind';
-import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
+import {
+  buildSelfHelpInnerMindTherapyPlan,
+  buildSelfHelpLifeTherapyPlan,
+  buildSelfHelpPolarityTherapyPlan,
+  type SelfHelpTherapyDomainPlan,
+} from '@/lib/egoOkSelfHelpTherapySupplementary';
+import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   buildCounselorPairAndAdultGuidance,
@@ -48,9 +50,102 @@ function formatCompactPlus243BandLabel(plan: SelfHelpTherapyScalePlan): string {
 }
 
 function bandLabelTone(label: string): string {
-  if (label === '권장구간') return 'text-emerald-300/90';
+  if (label === '권장구간' || label === '권장') return 'text-emerald-300/90';
   if (label === '부족') return 'text-sky-300/90';
   return 'text-amber-300/90';
+}
+
+const CLIENT_THERAPY_DOMAIN_INSTRUCTION =
+  '내담자에게 아래 예시 중 1가지만 골라 이번 상담~다음 면담까지 실천합니다.';
+
+function SelfHelpSubsection({
+  label,
+  variant,
+  children,
+  className = '',
+}: {
+  label: string;
+  variant: 'violet' | 'teal' | 'indigo' | 'amber';
+  children: ReactNode;
+  className?: string;
+}) {
+  const shell: Record<typeof variant, string> = {
+    violet: 'border-l-violet-400/70 bg-violet-950/25',
+    teal: 'border-l-teal-400/70 bg-teal-950/20',
+    indigo: 'border-l-indigo-400/60 bg-indigo-950/20',
+    amber: 'border-l-amber-400/60 bg-amber-950/15',
+  };
+  const labelClass: Record<typeof variant, string> = {
+    violet: 'text-violet-300/85',
+    teal: 'text-teal-300/85',
+    indigo: 'text-indigo-300/85',
+    amber: 'text-amber-300/85',
+  };
+  return (
+    <div className={`mt-4 rounded-lg border border-white/10 border-l-[3px] px-3 py-2.5 ${shell[variant]} ${className}`}>
+      <p className={`text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>{label}</p>
+      <div className="mt-2">{children}</div>
+    </div>
+  );
+}
+
+function SelfHelpTherapyBlockBody({
+  stageLeadIn,
+  summary,
+  guidanceLines,
+  counselorTasks,
+  clientInstruction,
+  clientTherapyExamples,
+  showClientSection = true,
+}: {
+  stageLeadIn: string;
+  summary: string;
+  guidanceLines: string[];
+  counselorTasks: string[];
+  clientInstruction: string;
+  clientTherapyExamples: ClientTherapyExampleItem[];
+  showClientSection?: boolean;
+}) {
+  return (
+    <>
+      <SelfHelpSubsection label="현재 단계 · 요약" variant="indigo" className="!mt-0 first:mt-0">
+        <p className="text-sm font-medium leading-snug text-slate-100">{stageLeadIn}</p>
+      </SelfHelpSubsection>
+
+      <SelfHelpSubsection label="상담 관찰 · 설명" variant="violet">
+        <p className="text-sm leading-relaxed text-slate-300">{summary}</p>
+        {guidanceLines.length > 0 ? (
+          <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
+            {guidanceLines.map((line) => (
+              <li key={line} className={`text-sm leading-relaxed ${guidanceTone(line)}`}>
+                {line}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </SelfHelpSubsection>
+
+      <SelfHelpSubsection label="상담사가 할 일" variant="violet">
+        <ul className="space-y-2">
+          {counselorTasks.map((line) => (
+            <li
+              key={line}
+              className="flex gap-2 text-sm leading-relaxed text-slate-200 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-violet-400/80 before:content-['']"
+            >
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </SelfHelpSubsection>
+
+      {showClientSection && clientTherapyExamples.length > 0 ? (
+        <SelfHelpSubsection label="내담자 자율치료 — 상담사 설명·과제 전달" variant="teal">
+          <p className="text-sm leading-relaxed text-slate-200">{clientInstruction}</p>
+          <ClientTherapyExamplesList examples={clientTherapyExamples} />
+        </SelfHelpSubsection>
+      ) : null}
+    </>
+  );
 }
 
 function guidanceTone(line: string): string {
@@ -184,6 +279,82 @@ function ClientTherapyStepText({
   );
 }
 
+function ClientTherapyExampleCard({
+  example,
+  index,
+  isOpen,
+  exampleTerms,
+  activePopup,
+  onToggle,
+  onTermPress,
+}: {
+  example: ClientTherapyExampleItem;
+  index: number;
+  isOpen: boolean;
+  exampleTerms: string[];
+  activePopup: ActiveTermPopup | null;
+  onToggle: () => void;
+  onTermPress: (term: string) => void;
+}) {
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (isOpen) scrollReportPanelElementToVisibleTop(headerRef.current);
+  }, [isOpen, example.title]);
+
+  return (
+    <li className="rounded-lg border border-white/10 bg-black/20">
+      <div
+        ref={headerRef}
+        role="button"
+        tabIndex={0}
+        className="flex cursor-pointer items-start justify-between gap-2 p-2.5 hover:bg-white/[0.03]"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggle();
+          }
+        }}
+      >
+        <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">「{example.title}」</p>
+        <span className="shrink-0 rounded-md border border-teal-400/40 bg-teal-950/50 px-2.5 py-1 text-xs font-medium text-teal-100">
+          {isOpen ? '닫기' : '진행 방법'}
+        </span>
+      </div>
+      {isOpen ? (
+        <div className="border-t border-white/10 px-3 pb-3 pt-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
+          <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
+            <ClientTherapyStepText
+              step={example.playbook.purpose}
+              exampleIndex={index}
+              exampleTerms={exampleTerms}
+              activePopup={activePopup}
+              onTermPress={onTermPress}
+            />
+          </p>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+          <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+            {example.playbook.steps.map((step) => (
+              <li key={step.slice(0, 48)}>
+                <ClientTherapyStepText
+                  step={step}
+                  exampleIndex={index}
+                  exampleTerms={exampleTerms}
+                  activePopup={activePopup}
+                  onTermPress={onTermPress}
+                />
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
 function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampleItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [activePopup, setActivePopup] = useState<ActiveTermPopup | null>(null);
@@ -204,55 +375,19 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
           const isOpen = openIndex === index;
           const exampleTerms = collectClientTherapyTermsForExample(example);
           return (
-            <li key={`${example.title}-${index}`} className="rounded-lg border border-white/10 bg-black/20">
-              <div className="flex items-start justify-between gap-2 p-2.5">
-                <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
-                  「{example.title}」
-                </p>
-                <button
-                  type="button"
-                  className="shrink-0 rounded-md border border-teal-400/40 bg-teal-950/50 px-2.5 py-1 text-xs font-medium text-teal-100 hover:border-teal-300/55 hover:bg-teal-900/45"
-                  aria-expanded={isOpen}
-                  onClick={() => {
-                    setOpenIndex((prev) => (prev === index ? null : index));
-                    setActivePopup(null);
-                  }}
-                >
-                  {isOpen ? '닫기' : '진행 방법'}
-                </button>
-              </div>
-              {isOpen ? (
-                <div className="border-t border-white/10 px-3 pb-3 pt-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                    <ClientTherapyStepText
-                      step={example.playbook.purpose}
-                      exampleIndex={index}
-                      exampleTerms={exampleTerms}
-                      activePopup={activePopup}
-                      onTermPress={(term) => setActivePopup({ exampleIndex: index, term })}
-                    />
-                  </p>
-                  <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    치료명·놀이명·기법 등 밑줄 단어만 누르면 상세 설명과 사례 팝업이 열립니다.
-                  </p>
-                  <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
-                    {example.playbook.steps.map((step) => (
-                      <li key={step.slice(0, 48)}>
-                        <ClientTherapyStepText
-                          step={step}
-                          exampleIndex={index}
-                          exampleTerms={exampleTerms}
-                          activePopup={activePopup}
-                          onTermPress={(term) => setActivePopup({ exampleIndex: index, term })}
-                        />
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ) : null}
-            </li>
+            <ClientTherapyExampleCard
+              key={`${example.title}-${index}`}
+              example={example}
+              index={index}
+              isOpen={isOpen}
+              exampleTerms={exampleTerms}
+              activePopup={activePopup}
+              onToggle={() => {
+                setOpenIndex((prev) => (prev === index ? null : index));
+                setActivePopup(null);
+              }}
+              onTermPress={(term) => setActivePopup({ exampleIndex: index, term })}
+            />
           );
         })}
       </ul>
@@ -298,61 +433,70 @@ function CounselorScaleBlock({
         </>
       }
     >
-      <p className="pt-4 text-sm font-medium leading-snug text-slate-200">
-        {formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
-      </p>
-
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-violet-300/80">상담 관찰 · 설명</p>
-      <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{plan.summary}</p>
-
-      {plan.guidanceLines.length > 0 ? (
-        <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-4">
-          {plan.guidanceLines.map((line) => (
-            <li key={line} className={`text-sm leading-relaxed ${guidanceTone(line)}`}>
-              {line}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-violet-300/80">상담사가 할 일</p>
-      <ul className="mt-2 space-y-2">
-        {plan.counselorTasks.map((line) => (
-          <li
-            key={line}
-            className="flex gap-2 text-sm leading-relaxed text-slate-300 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-violet-400/80 before:content-['']"
-          >
-            <span>{line}</span>
-          </li>
-        ))}
-      </ul>
-
-      {!hideClientTherapySection && plan.clientTherapyExamples.length > 0 ? (
-        <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">
-            내담자 자율치료 — 상담사 설명·과제 전달
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-slate-300">{clientBlock.instruction}</p>
-          <ClientTherapyExamplesList examples={plan.clientTherapyExamples} />
-        </div>
-      ) : null}
+      <div className="pt-4">
+        <SelfHelpTherapyBlockBody
+          stageLeadIn={formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
+          summary={plan.summary}
+          guidanceLines={plan.guidanceLines}
+          counselorTasks={plan.counselorTasks}
+          clientInstruction={clientBlock.instruction}
+          clientTherapyExamples={plan.clientTherapyExamples}
+          showClientSection={!hideClientTherapySection}
+        />
+      </div>
     </SelfHelpCollapsibleSection>
   );
+}
+
+function CounselorDomainBlock({
+  index,
+  plan,
+  isOpen,
+  onToggleOpen,
+}: {
+  index: number;
+  plan: SelfHelpTherapyDomainPlan;
+  isOpen: boolean;
+  onToggleOpen: () => void;
+}) {
+  return (
+    <SelfHelpCollapsibleSection
+      sectionKey={plan.domain}
+      isOpen={isOpen}
+      onToggle={onToggleOpen}
+      indexLabel={`${index}.`}
+      headerBadge={plan.headerBadge}
+      title={plan.title}
+    >
+      <div className="pt-4">
+        <SelfHelpTherapyBlockBody
+          stageLeadIn={plan.stageLeadIn}
+          summary={plan.summary}
+          guidanceLines={plan.guidanceLines}
+          counselorTasks={plan.counselorTasks}
+          clientInstruction={CLIENT_THERAPY_DOMAIN_INSTRUCTION}
+          clientTherapyExamples={plan.clientTherapyExamples}
+        />
+      </div>
+    </SelfHelpCollapsibleSection>
+  );
+}
+
+function pairNoteVariant(line: string): 'indigo' | 'amber' | 'violet' {
+  if (line.startsWith('CP↔NP')) return 'indigo';
+  if (line.startsWith('FC↔AC')) return 'amber';
+  return 'violet';
 }
 
 export function EgoOkSelfHelpTherapyPanel({
   egogram,
   report,
-  innerMindPairs,
-  okBarFills,
   embedMode = false,
   focusScaleId = null,
   omitAdultPairLine = false,
 }: {
   egogram: EgoOkScaleScore[];
   report?: EgoOkReport;
-  innerMindPairs?: InnerMindPair[];
-  okBarFills?: Record<OkScaleId, string>;
   embedMode?: boolean;
   focusScaleId?: EgoScaleId | null;
   omitAdultPairLine?: boolean;
@@ -365,10 +509,15 @@ export function EgoOkSelfHelpTherapyPanel({
     });
     return sortSelfHelpTherapyPlansByCounselPriority(unsorted);
   }, [egogram]);
-  const defaultOpenScale = plans[0]?.scaleId ?? 'CP';
-  const [openBlock, setOpenBlock] = useState<SelfHelpPanelBlockKey | null>(
-    !embedMode ? { kind: 'scale', scaleId: defaultOpenScale } : null,
-  );
+  const [openBlock, setOpenBlock] = useState<SelfHelpPanelBlockKey | null>(null);
+  const domainPlans = useMemo(() => {
+    if (!report) return null;
+    return [
+      buildSelfHelpInnerMindTherapyPlan(report),
+      buildSelfHelpPolarityTherapyPlan(report),
+      buildSelfHelpLifeTherapyPlan(report),
+    ];
+  }, [report]);
   const pairNotes = buildCounselorPairAndAdultGuidance(egogram).filter(
     (line) => !(omitAdultPairLine && line.startsWith('A(')),
   );
@@ -379,7 +528,8 @@ export function EgoOkSelfHelpTherapyPanel({
         ? []
         : plans;
 
-  const showSupplementary = !embedMode && report != null && innerMindPairs != null && okBarFills != null;
+  const showSupplementary = !embedMode && domainPlans != null;
+  const domainStartIndex = visiblePlans.length + (pairNotes.length > 0 && !embedMode ? 1 : 0);
 
   const toggleBlock = (key: SelfHelpPanelBlockKey) => {
     setOpenBlock((prev) => (selfHelpBlockKeyEquals(prev, key) ? null : key));
@@ -422,57 +572,39 @@ export function EgoOkSelfHelpTherapyPanel({
             sectionKey="pair"
             isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'pair' })}
             onToggle={() => toggleBlock({ kind: 'pair' })}
-            title="CP↔NP · FC↔AC · A(어른) 조율 (상담 설명용)"
+            title="CP↔NP · FC↔AC · A(어른) 조율"
           >
-            <ul className="space-y-3 pt-4">
+            <div className="space-y-2 pt-4">
               {pairNotes.map((line) => (
-                <li key={line} className="text-sm leading-relaxed text-slate-300">
-                  {line}
-                </li>
+                <SelfHelpSubsection
+                  key={line}
+                  label={line.split(':')[0] ?? '조율'}
+                  variant={pairNoteVariant(line)}
+                  className="!mt-0"
+                >
+                  <p className="text-sm leading-relaxed text-slate-200">
+                    {line.includes(':') ? line.slice(line.indexOf(':') + 1).trim() : line}
+                  </p>
+                </SelfHelpSubsection>
               ))}
-            </ul>
+            </div>
           </SelfHelpCollapsibleSection>
         ) : null}
 
-        {showSupplementary ? (
-          <>
-            <SelfHelpCollapsibleSection
-              sectionKey="inner"
-              isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'inner' })}
-              onToggle={() => toggleBlock({ kind: 'inner' })}
-              title="속마음 분석"
-              headerBadge="겉·속 비교"
-            >
-              <div className="pt-2">
-                <EgoOkInnerMindPanel pairs={innerMindPairs} compactTab />
-              </div>
-            </SelfHelpCollapsibleSection>
-
-            <SelfHelpCollapsibleSection
-              sectionKey="polarity"
-              isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'polarity' })}
-              onToggle={() => toggleBlock({ kind: 'polarity' })}
-              title="부정성 분석"
-              headerBadge="긍정·부정 비율"
-            >
-              <div className="pt-2">
-                <EgoOkEgogramPolarityPanel egogram={report.egogram} report={report} compactTab />
-              </div>
-            </SelfHelpCollapsibleSection>
-
-            <SelfHelpCollapsibleSection
-              sectionKey="life"
-              isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'life' })}
-              onToggle={() => toggleBlock({ kind: 'life' })}
-              title="인생태도"
-              headerBadge={report.lifePosition.kind}
-            >
-              <div className="pt-2">
-                <EgoOkLifePositionPanel report={report} okBarFills={okBarFills} compactTab />
-              </div>
-            </SelfHelpCollapsibleSection>
-          </>
-        ) : null}
+        {showSupplementary && domainPlans
+          ? domainPlans.map((domainPlan, i) => {
+              const blockKey: SelfHelpPanelBlockKey = { kind: domainPlan.domain };
+              return (
+                <CounselorDomainBlock
+                  key={domainPlan.domain}
+                  index={domainStartIndex + i + 1}
+                  plan={domainPlan}
+                  isOpen={selfHelpBlockKeyEquals(openBlock, blockKey)}
+                  onToggleOpen={() => toggleBlock(blockKey)}
+                />
+              );
+            })
+          : null}
       </div>
     </div>
   );
