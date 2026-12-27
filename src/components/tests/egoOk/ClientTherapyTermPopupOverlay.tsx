@@ -1,0 +1,79 @@
+'use client';
+
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import type { ClientTherapyTermPopupContent } from '@/lib/egoOkClientTherapyTermPopups';
+
+export function ClientTherapyTermPopupOverlay({
+  content,
+  onClose,
+}: {
+  content: ClientTherapyTermPopupContent;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6">
+      <button
+        type="button"
+        className="absolute inset-0 bg-slate-950/65 backdrop-blur-[3px]"
+        aria-label="팝업 닫기"
+        onClick={onClose}
+      />
+      <div
+        role="dialog"
+        aria-modal
+        aria-labelledby="client-therapy-term-popup-title"
+        className="relative max-h-[min(85vh,640px)] w-full max-w-lg cursor-pointer overflow-y-auto rounded-2xl border border-teal-400/25 bg-gradient-to-b from-slate-900 to-slate-950 p-5 shadow-2xl shadow-black/50 ring-1 ring-white/10"
+        onClick={onClose}
+      >
+        <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">진행 방법</p>
+        <h4
+          id="client-therapy-term-popup-title"
+          className="mt-1 text-lg font-semibold leading-snug text-white"
+        >
+          「{content.term}」
+        </h4>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">간단 설명</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{content.purpose}</p>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+        <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-200">
+          {content.steps.map((step) => (
+            <li key={step.slice(0, 56)}>{step}</li>
+          ))}
+        </ol>
+        {content.sampleCases.length > 0 ? (
+          <>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-teal-300/75">다양한 사례</p>
+            <ul className="mt-2 space-y-1.5">
+              {content.sampleCases.map((sample) => (
+                <li
+                  key={sample}
+                  className="flex gap-2 text-sm leading-relaxed text-slate-400 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']"
+                >
+                  <span>{sample}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <p className="mt-5 text-center text-xs text-slate-500">아무 곳이나 클릭하면 닫힙니다</p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
