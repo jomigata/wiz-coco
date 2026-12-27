@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { chartMagnifierPrefersReducedMotion } from '@/components/tests/egoOk/egoOkChartMouseMagnifier';
 
@@ -34,6 +34,7 @@ export function EgoOkOverviewChartHoverZoom({
   const anchorRef = useRef<HTMLDivElement>(null);
   const portalHoverRef = useRef(false);
   const leaveChartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [inChart, setInChart] = useState(false);
   const [zoomExpanded, setZoomExpanded] = useState(false);
   const [zoomRect, setZoomRect] = useState<DOMRect | null>(null);
 
@@ -45,38 +46,51 @@ export function EgoOkOverviewChartHoverZoom({
     if (el) setZoomRect(el.getBoundingClientRect());
   }, []);
 
-  const resetChartZoom = useCallback(() => {
+  const cancelLeaveChartTimer = useCallback(() => {
     if (leaveChartTimerRef.current !== null) {
       clearTimeout(leaveChartTimerRef.current);
       leaveChartTimerRef.current = null;
     }
-    portalHoverRef.current = false;
-    setZoomExpanded(false);
-    setZoomRect(null);
   }, []);
 
-  const onMouseEnter = useCallback(() => {
-    if (leaveChartTimerRef.current !== null) {
-      clearTimeout(leaveChartTimerRef.current);
-      leaveChartTimerRef.current = null;
-    }
-    syncZoomRect();
-    setZoomExpanded(true);
-  }, [syncZoomRect]);
+  const resetChartZoom = useCallback(() => {
+    cancelLeaveChartTimer();
+    portalHoverRef.current = false;
+    setInChart(false);
+    setZoomExpanded(false);
+    setZoomRect(null);
+  }, [cancelLeaveChartTimer]);
 
-  const onMouseLeaveAnchor = useCallback(() => {
-    if (leaveChartTimerRef.current !== null) clearTimeout(leaveChartTimerRef.current);
+  const scheduleLeaveChartCheck = useCallback(() => {
+    cancelLeaveChartTimer();
     leaveChartTimerRef.current = setTimeout(() => {
       leaveChartTimerRef.current = null;
-      if (!portalHoverRef.current) resetChartZoom();
+      if (portalHoverRef.current) return;
+      const el = anchorRef.current;
+      if (!el?.matches(':hover')) resetChartZoom();
     }, 0);
-  }, [resetChartZoom]);
+  }, [cancelLeaveChartTimer, resetChartZoom]);
+
+  const onMouseEnter = useCallback(() => {
+    cancelLeaveChartTimer();
+    syncZoomRect();
+    setInChart((active) => {
+      if (!active) setZoomExpanded(true);
+      return true;
+    });
+  }, [cancelLeaveChartTimer, syncZoomRect]);
+
+  const onMouseLeaveAnchor = useCallback(() => {
+    scheduleLeaveChartCheck();
+  }, [scheduleLeaveChartCheck]);
 
   const toggleZoomExpanded = useCallback(
-    (e: MouseEvent<HTMLDivElement>) => {
+    (e: PointerEvent<HTMLDivElement>) => {
       if (chartMagnifierPrefersReducedMotion()) return;
+      if (e.button !== 0) return;
       e.preventDefault();
       e.stopPropagation();
+      setInChart(true);
       setZoomExpanded((prev) => {
         const next = !prev;
         if (next) syncZoomRect();
@@ -87,6 +101,7 @@ export function EgoOkOverviewChartHoverZoom({
   );
 
   const onFocus = useCallback(() => {
+    setInChart(true);
     syncZoomRect();
     setZoomExpanded(true);
   }, [syncZoomRect]);
@@ -97,6 +112,13 @@ export function EgoOkOverviewChartHoverZoom({
 
   const showPortal =
     zoomExpanded &&
+    zoomRect &&
+    typeof document !== 'undefined' &&
+    !chartMagnifierPrefersReducedMotion();
+
+  const showCollapsedHitLayer =
+    inChart &&
+    !zoomExpanded &&
     zoomRect &&
     typeof document !== 'undefined' &&
     !chartMagnifierPrefersReducedMotion();
@@ -112,7 +134,7 @@ export function EgoOkOverviewChartHoverZoom({
         className={`${HOVER_ZOOM_INTERACTIVE} ${className}`.trim()}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeaveAnchor}
-        onClick={toggleZoomExpanded}
+        onPointerDown={toggleZoomExpanded}
         onFocus={onFocus}
         onBlur={onBlur}
         {...anchorDataAttribute}
@@ -122,7 +144,7 @@ export function EgoOkOverviewChartHoverZoom({
       {showPortal
         ? createPortal(
             <div
-              className="fixed z-[300] cursor-pointer motion-reduce:hidden"
+              className="fixed z-[300] cursor-pointer touch-none motion-reduce:hidden"
               style={{
                 left: zoomRect.left + zoomRect.width / 2,
                 top: zoomRect.top + zoomRect.height / 2,
@@ -131,20 +153,37 @@ export function EgoOkOverviewChartHoverZoom({
               }}
               aria-hidden
               onMouseEnter={() => {
-                if (leaveChartTimerRef.current !== null) {
-                  clearTimeout(leaveChartTimerRef.current);
-                  leaveChartTimerRef.current = null;
-                }
+                cancelLeaveChartTimer();
                 portalHoverRef.current = true;
               }}
               onMouseLeave={() => {
                 portalHoverRef.current = false;
-                resetChartZoom();
+                scheduleLeaveChartCheck();
               }}
-              onClick={toggleZoomExpanded}
+              onPointerDown={toggleZoomExpanded}
             >
               {overlayNode}
             </div>,
+            document.body,
+          )
+        : null}
+      {showCollapsedHitLayer
+        ? createPortal(
+            <div
+              className="fixed z-[299] cursor-pointer touch-none motion-reduce:hidden"
+              style={{
+                left: zoomRect.left,
+                top: zoomRect.top,
+                width: zoomRect.width,
+                height: zoomRect.height,
+              }}
+              aria-hidden
+              onMouseEnter={() => {
+                cancelLeaveChartTimer();
+              }}
+              onMouseLeave={scheduleLeaveChartCheck}
+              onPointerDown={toggleZoomExpanded}
+            />,
             document.body,
           )
         : null}
