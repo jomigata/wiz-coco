@@ -322,7 +322,7 @@ describe('243+ recommended stage (single source of truth)', () => {
     const line = buildFcAcCounselorLineWhenAcHigher(5, 3);
     expect(line).toMatch(/FC 3단계/);
     expect(line).toMatch(/한 단계 키우/);
-    expect(line).toMatch(/맞추기를 줄이라/);
+    expect(line).toMatch(/단계 변화없이, 지금 수준을 유지/);
     expect(line).not.toMatch(/AC 과순응/);
 
     const cba = buildEgogramPairInfluence('FC', 3, 'AC', 5);

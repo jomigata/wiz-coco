@@ -619,7 +619,7 @@ export function buildFcAcCounselorLineWhenAcHigher(
   const fcTask = 'FC 쪽 자율치료(유머·작은 즐거움)를 설명·과제화합니다.';
 
   if (isDeficitStage(fcSt) && isPlus243RecommendedStage(acSt)) {
-    return `${head} ${fcTask} FC는 낮은 편이므로 한 단계 키우는 것을 우선합니다. AC는 권장구간이라 이번에는 「맞추기를 줄이라」고 하지 않고, 지금 수준을 유지합니다.`;
+    return `${head} ${fcTask} FC는 낮은 편이므로 한 단계 키우는 것을 우선합니다. AC는 권장구간이라 단계 변화없이, 지금 수준을 유지합니다.`;
   }
   if (isDeficitStage(fcSt) && isExcessStage(acSt)) {
     return `${head} ${fcTask} FC도 함께 한 단계 키우고, AC는 ${acSt}단계로 과한 편이므로 한 단계 조절합니다.`;
@@ -642,7 +642,7 @@ export function buildFcAcCounselorLineWhenAcHigher(
 
 function fcAcSessionTaskLineWhenAcHigher(acSt: Plus243Stage, fcSt: Plus243Stage): string {
   if (isDeficitStage(fcSt) && isPlus243RecommendedStage(acSt)) {
-    return '수준·과제: FC 자율치료(유머·작은 즐거움) 1개 — FC가 낮은 편이면 한 단계 키우기를 우선합니다. AC는 권장구간이면 맞추기를 줄이지 않고 그대로 둡니다.';
+    return '수준·과제: FC 자율치료(유머·작은 즐거움) 1개 — FC가 낮은 편이면 한 단계 키우기를 우선합니다. AC는 권장구간이라 단계 변화없이, 지금 수준을 유지합니다.';
   }
   if (isExcessStage(acSt)) {
     return '수준·과제: FC 자율치료(유머·작은 즐거움) 1개 + AC 과순응은 한 단계 조절합니다.';
