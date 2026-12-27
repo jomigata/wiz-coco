@@ -1575,7 +1575,7 @@ export default function EgoOkCounselorReport({
         id: 'counsel-flow',
         label: '상담 진행 순서',
         short: '순서',
-        description: '급한 주제부터 · 짧은 대화 포인트 · 12번 자율치료 연계',
+        description: '급한 주제부터 · 짧은 대화 포인트 · 5번 자율치료 연계',
         panel: (
           <SectionCard compact pageTitle="상담 진행 순서">
             <EgoOkCounselSessionFlowPanel
@@ -1588,6 +1588,21 @@ export default function EgoOkCounselorReport({
                 scaleDetailById: counselFlowScaleDetails,
               }}
             />
+          </SectionCard>
+        ),
+      },
+      {
+        id: 'self-help',
+        label: '자율치료',
+        short: '대책',
+        description: '상담사 개입 · 내담자 자율 실천 (9단계 기준)',
+        panel: (
+          <SectionCard
+            compact
+            pageTitle="자율치료"
+            subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
+          >
+            <EgoOkSelfHelpTherapyPanel egogram={report.egogram} report={report} />
           </SectionCard>
         ),
       },
@@ -1640,21 +1655,6 @@ export default function EgoOkCounselorReport({
         panel: (
           <SectionCard compact pageTitle="인생태도">
             <EgoOkLifePositionPanel report={report} okBarFills={okBarFills} compactTab />
-          </SectionCard>
-        ),
-      },
-      {
-        id: 'self-help',
-        label: '자율치료',
-        short: '대책',
-        description: '상담사 개입 · 내담자 자율 실천 (9단계 기준)',
-        panel: (
-          <SectionCard
-            compact
-            pageTitle="자율치료"
-            subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
-          >
-            <EgoOkSelfHelpTherapyPanel egogram={report.egogram} report={report} />
           </SectionCard>
         ),
       },

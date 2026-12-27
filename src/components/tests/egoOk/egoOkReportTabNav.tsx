@@ -151,6 +151,7 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'ktaa',
   'plus243',
   'counsel-flow',
+  'self-help',
   'cp-analysis',
   'np-analysis',
   'a-analysis',
@@ -159,7 +160,6 @@ export const EGO_OK_REPORT_TAB_IDS = [
   'polarity',
   'inner',
   'ok-life',
-  'self-help',
 ] as const;
 
 export const EGO_OK_SCALE_ANALYSIS_TAB = {

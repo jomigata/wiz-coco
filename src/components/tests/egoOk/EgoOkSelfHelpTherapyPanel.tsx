@@ -299,37 +299,45 @@ function ClientTherapyExampleCard({
   onToggle: () => void;
   onTermPress: (term: string) => void;
 }) {
-  const detailRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (isOpen) scrollReportPanelElementToVisibleLine(detailRef.current, 3);
+    if (isOpen) scrollReportPanelElementToVisibleLine(cardRef.current, 2);
   }, [isOpen, example.title]);
 
+  const shellClass = isOpen
+    ? 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30'
+    : 'rounded-lg border border-white/10 bg-black/20';
+
   return (
-    <li className="rounded-lg border border-white/10 bg-black/20">
-      <div
-        role="button"
-        tabIndex={0}
-        className="flex cursor-pointer items-start justify-between gap-2 p-2.5 hover:bg-white/[0.03]"
-        aria-expanded={isOpen}
-        onClick={onToggle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onToggle();
-          }
-        }}
-      >
-        <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">「{example.title}」</p>
-        <span className="shrink-0 rounded-md border border-teal-400/40 bg-teal-950/50 px-2.5 py-1 text-xs font-medium text-teal-100">
-          {isOpen ? '닫기' : '진행 방법'}
-        </span>
-      </div>
-      {isOpen ? (
+    <li>
+      <div ref={cardRef} className={shellClass}>
         <div
-          ref={detailRef}
-          className="mx-2 mb-2.5 mt-1 rounded-lg border-2 border-amber-400/60 bg-amber-950/20 px-3 pb-3 pt-2.5 shadow-inner shadow-amber-900/20 ring-1 ring-amber-300/25"
+          role="button"
+          tabIndex={0}
+          className={`flex cursor-pointer items-start justify-between gap-2 p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
+          aria-expanded={isOpen}
+          onClick={onToggle}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onToggle();
+            }
+          }}
         >
+          <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">「{example.title}」</p>
+          <span
+            className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
+              isOpen
+                ? 'border-amber-300/50 bg-amber-900/40 text-amber-100'
+                : 'border-teal-400/40 bg-teal-950/50 text-teal-100'
+            }`}
+          >
+            {isOpen ? '닫기' : '진행 방법'}
+          </span>
+        </div>
+        {isOpen ? (
+          <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">상세 진행 방법</p>
           <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
           <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
@@ -355,8 +363,9 @@ function ClientTherapyExampleCard({
               </li>
             ))}
           </ol>
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </li>
   );
 }
