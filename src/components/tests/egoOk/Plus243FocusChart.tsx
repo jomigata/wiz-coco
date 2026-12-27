@@ -365,8 +365,9 @@ export function Plus243FocusChart({
 
   return (
     <EgoOkOverviewChartHoverZoom
+      pinZoomOnClick
       className="w-fit max-w-full shrink-0 rounded-2xl"
-      ariaLabel="에고그램 막대 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
+      ariaLabel="에고그램 막대 그래프 — 마우스를 올리면 확대, 클릭하면 확대·축소 전환"
       anchorDataAttribute={{ 'data-plus243-focus-chart': '' }}
       overlay={
         <Plus243FocusChartCard {...cardProps} className="shadow-2xl ring-2 ring-slate-500/35" />
