@@ -1,5 +1,6 @@
 import {
   buildCounselorPairAndAdultGuidance,
+  buildCounselorAdultCoordinationRationale,
   buildFcAcCounselorLineWhenAcHigher,
   buildPlus243StageGuidance,
   buildSelfHelpTherapyScalePlan,
@@ -316,6 +317,24 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(adult?.phenomenon).toMatch(/결론/);
     expect(adult?.dynamics).toMatch(/이성과 판단이 앞서면/);
     expect(adult?.phenomenon).not.toBe(adult?.dynamics);
+  });
+
+  it('A coordination rationale matches stage band for counselor pair card', () => {
+    expect(buildCounselorAdultCoordinationRationale(5)).toMatch(/판단·계획·성찰/);
+    expect(buildCounselorAdultCoordinationRationale(5)).toMatch(/한 가지 변화/);
+    expect(buildCounselorAdultCoordinationRationale(2)).toMatch(/사실 확인·짧게 적기/);
+    expect(buildCounselorAdultCoordinationRationale(8)).toMatch(/감정·관계 한 줄/);
+
+    const egogram: EgoOkScaleScore[] = [
+      { ...sampleScale, id: 'CP', raw: 30 },
+      { ...sampleScale, id: 'NP', raw: 30 },
+      { ...sampleScale, id: 'A', raw: 30 },
+      { ...sampleScale, id: 'FC', raw: 30 },
+      { ...sampleScale, id: 'AC', raw: 30 },
+    ];
+    const adultLine = buildCounselorPairAndAdultGuidance(egogram).find((l) => l.startsWith('A('));
+    expect(adultLine).toMatch(/이는 A\(어른\) 5단계에 맞춘/);
+    expect(adultLine).toMatch(/판단·계획·성찰/);
   });
 
   it('FC↔AC when AC 5 recommended and FC 3 deficit — raise FC, do not lower AC', () => {

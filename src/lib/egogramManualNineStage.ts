@@ -699,7 +699,11 @@ export function buildCounselorPairAndAdultGuidance(egogram: EgoOkScaleScore[]): 
 
   const adultBullets = buildCounselorAdultCoordinationPrompts(egogram);
   if (adultBullets.length > 0) {
-    lines.push(`A(어른) ${aSt}단계: ${adultBullets.join(' ')}`);
+    const rationale = applyPlus243StageWording(buildCounselorAdultCoordinationRationale(aSt), {
+      scaleId: 'A',
+      stage: aSt,
+    });
+    lines.push(`A(어른) ${aSt}단계: ${adultBullets.join(' ')} ${rationale}`);
   }
 
   return lines.map((line) => applyPlus243StageWording(line));
@@ -851,6 +855,20 @@ export function buildCounselFlowPairCoordinationContent(
     sections,
     closing: applyPlus243StageWording(closing),
   };
+}
+
+/**
+ * A(어른) 조율 안내 — 상담사용 부연(「이는 A(어른) N단계에 맞춘 …」).
+ * 권장·부족·과잉 단계에 맞춰 같은 형식으로 생성한다.
+ */
+export function buildCounselorAdultCoordinationRationale(aSt: Plus243Stage): string {
+  if (isDeficitStage(aSt)) {
+    return `이는 A(어른) ${aSt}단계(낮은 편)에 맞춘 「사실 확인·짧게 적기」 기능으로, CP·NP·FC·AC를 건드리기 전에 생각을 한두 문장으로만 적고 맞는지 되물어 보게 해서, 복잡한 계획 없이 다른 자아 실천이 정해진 한 가지 행동으로 이어지게 하려는 안내입니다.`;
+  }
+  if (isExcessStage(aSt)) {
+    return `이는 A(어른) ${aSt}단계(높은 편)에 맞춘 「이성에 감정·관계 한 줄 더하기」 기능으로, CP·NP·FC·AC를 건드리기 전에 결론만 내리지 않게 해서, 나머지 자아 조율이 수치·논리만 따라가지 않고 관계 맥락과 함께 이어지게 하려는 안내입니다.`;
+  }
+  return `이는 A(어른) ${aSt}단계에 맞춘 「판단·계획·성찰」 기능으로, CP·NP·FC·AC를 건드리기 전에 상담의 문제 정의와 목표 한 가지를 적어 두게 해서, 나머지 자아 조율이 감정·습관만 따라가지 않고, 정해진 한 가지 변화로 이어지게 하려는 안내입니다.`;
 }
 
 /** 상담 순서 A 자아 블록 — FC 등과 동일하게 짧은 불릿 2~3개 */

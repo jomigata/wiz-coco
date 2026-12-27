@@ -53,8 +53,9 @@ WizCoCo 상담사·내담자 보고서, CST/통합 척도, 자율치료·243+ �
 - A 부족: 복잡 계획 금지, Trigger-Action 1개.
 - A 과함: 즉시·불완전 시도, 감정·공감 표현.
 - A 권장: 균형·성찰 질문.
+- **상담 설명용 부연:** 실천 안내 뒤 `이는 A(어른) N단계에 맞춘 …` 형식 — [adult-coordination-rationale-ko.md](./adult-coordination-rationale-ko.md), `buildCounselorAdultCoordinationRationale`.
 
-구현: `buildCounselorPairAndAdultGuidance`, `buildEgogramPairInfluence`, `EgoOkSelfHelpTherapyPanel`
+구현: `buildCounselorPairAndAdultGuidance`, `buildCounselorAdultCoordinationRationale`, `buildEgogramPairInfluence`, `EgoOkSelfHelpTherapyPanel`
 
 ---
 
