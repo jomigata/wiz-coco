@@ -101,8 +101,8 @@ export function buildOffRangeEgogramComment(
 
   const steer =
     tier.stage <= 3
-      ? '「자율치료 및 대책」 탭의 상담·설명 안내를 참고하세요.'
-      : '「자율치료 및 대책」 탭의 상담·설명 안내를 참고하세요.';
+      ? '「자율치료」 탭의 상담·설명 안내를 참고하세요.'
+      : '「자율치료」 탭의 상담·설명 안내를 참고하세요.';
 
   const hints = buildPlus243StageGuidance(scale.id, tier.stage, stages).join(' ');
 

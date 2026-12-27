@@ -3,6 +3,15 @@
  * 9단계(243+플러스) 구간만 사용. 충돌 시 이 모듈 문구가 egogramEnergyStageComments보다 우선.
  */
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+import {
+  RECOMMENDED_CLIENT_THERAPY_EXAMPLES,
+  RECOMMENDED_CLIENT_THERAPY_INSTRUCTION,
+  RECOMMENDED_COUNSELOR_TASKS,
+  buildFallbackClientTherapyPlaybook,
+  type ClientTherapyExampleItem,
+} from '@/lib/egoOkSelfHelpTherapyRecommended';
+
+export type { ClientTherapyExampleItem };
 import type { Plus243Stage, Plus243Tier } from '@/lib/egogram243Plus';
 import {
   PLUS243_RECOMMENDED_RANGE_LABEL,
@@ -901,13 +910,24 @@ export type ClientTasksForCounselorBlock = {
   practiceTopics: string[];
 };
 
+function shortClientTherapyTitle(line: string): string {
+  const t = line.replace(/^•\s*/, '').trim();
+  const first = (t.split(/[.。!]/)[0] ?? t).trim();
+  if (first.length <= 40) return first;
+  return `${first.slice(0, 38)}…`;
+}
+
 /** 내담자 자율치료 — 공통 지시 1문장 + 실천 주제 목록 */
 export function formatClientTasksForCounselor(
   scaleId: EgoScaleId,
   tasks: string[],
+  options?: { inRecommended?: boolean },
 ): ClientTasksForCounselorBlock {
+  const inRecommended = options?.inRecommended === true;
   return {
-    instruction: `내담자에게 자율치료로 아래 실천 주제를 설명하고, 이번 상담·다음 면담까지 ${scaleId} 관련 실천 1가지만 골라 과제로 정합니다.`,
+    instruction: inRecommended
+      ? RECOMMENDED_CLIENT_THERAPY_INSTRUCTION
+      : `내담자에게 자율치료로 아래 실천 주제를 설명하고, 이번 상담·다음 면담까지 ${scaleId} 관련 실천 1가지만 골라 과제로 정합니다.`,
     practiceTopics: tasks,
   };
 }
@@ -1086,6 +1106,7 @@ export type SelfHelpTherapyScalePlan = {
   guidanceLines: string[];
   counselorTasks: string[];
   clientTasks: string[];
+  clientTherapyExamples: ClientTherapyExampleItem[];
 };
 
 export function buildSelfHelpTherapyScalePlan(
@@ -1110,6 +1131,34 @@ export function buildSelfHelpTherapyScalePlan(
     }
   }
   const wordingCtx = { scaleId: scale.id, stage: tier.stage };
+  const measures = focused.measures.map((line) => applyPlus243StageWording(line, wordingCtx));
+
+  let resolvedCounselorTasks = counselorTasks;
+  let clientTherapyExamples: ClientTherapyExampleItem[];
+
+  if (inRecommended) {
+    resolvedCounselorTasks = RECOMMENDED_COUNSELOR_TASKS[scale.id];
+    clientTherapyExamples = RECOMMENDED_CLIENT_THERAPY_EXAMPLES[scale.id].map((item) => ({
+      title: item.title,
+      playbook: {
+        purpose: applyPlus243StageWording(item.playbook.purpose, wordingCtx),
+        steps: item.playbook.steps.map((step) => applyPlus243StageWording(step, wordingCtx)),
+      },
+    }));
+  } else {
+    clientTherapyExamples = measures.map((line) => {
+      const title = shortClientTherapyTitle(line);
+      const playbook = buildFallbackClientTherapyPlaybook(title, line);
+      return {
+        title,
+        playbook: {
+          purpose: applyPlus243StageWording(playbook.purpose, wordingCtx),
+          steps: playbook.steps.map((step) => applyPlus243StageWording(step, wordingCtx)),
+        },
+      };
+    });
+  }
+
   return {
     scaleId: scale.id,
     displayName: scale.label,
@@ -1122,9 +1171,12 @@ export function buildSelfHelpTherapyScalePlan(
     guidanceLines: buildPlus243StageGuidance(scale.id, tier.stage, stages).map((line) =>
       applyPlus243StageWording(line, wordingCtx),
     ),
-    counselorTasks: counselorTasks.map((line) =>
+    counselorTasks: resolvedCounselorTasks.map((line) =>
       personalizeCounselorTaskLine(line, scale.id, tier, stages),
     ),
-    clientTasks: focused.measures.map((line) => applyPlus243StageWording(line, wordingCtx)),
+    clientTasks: inRecommended
+      ? clientTherapyExamples.map((ex) => ex.title)
+      : measures,
+    clientTherapyExamples,
   };
 }

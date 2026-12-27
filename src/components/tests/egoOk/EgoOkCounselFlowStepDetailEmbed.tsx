@@ -120,7 +120,7 @@ export function counselFlowDetailContentLabel(
   }
   if (tabId === 'inner') return '속마음';
   if (tabId === 'self-help') {
-    return scaleId ? `${scaleId} 자율치료` : '자율치료 및 대책';
+    return scaleId ? `${scaleId} 자율치료` : '자율치료';
   }
   if (tabId === 'validity') return '타당도';
   if (tabId === 'ok-life') return '인생태도';

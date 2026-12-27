@@ -106,6 +106,9 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(plan.guidanceLines.some((l) => l.includes('유지'))).toBe(true);
     expect(plan.guidanceLines.some((l) => l.includes('권장구간'))).toBe(true);
     expect(plan.guidanceLines.some((l) => l.includes('(4,5,6단계)'))).toBe(false);
+    expect(plan.counselorTasks.some((l) => l.includes('유지'))).toBe(true);
+    expect(plan.clientTherapyExamples.length).toBeGreaterThanOrEqual(3);
+    expect(plan.clientTherapyExamples[0]?.playbook.steps.length).toBeGreaterThanOrEqual(3);
   });
 
   it('stage 5 has maintain only; stage 6 warns on move to 7', () => {

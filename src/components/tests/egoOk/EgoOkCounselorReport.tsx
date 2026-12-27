@@ -1645,13 +1645,13 @@ export default function EgoOkCounselorReport({
       },
       {
         id: 'self-help',
-        label: '자율치료 및 대책',
+        label: '자율치료',
         short: '대책',
         description: '상담사 개입 · 내담자 자율 실천 (9단계 기준)',
         panel: (
           <SectionCard
             compact
-            pageTitle="자율치료 및 대책"
+            pageTitle="자율치료"
             subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
           >
             <EgoOkSelfHelpTherapyPanel egogram={report.egogram} />
