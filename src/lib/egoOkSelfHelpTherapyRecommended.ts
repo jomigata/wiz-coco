@@ -101,7 +101,7 @@ export const RECOMMENDED_CLIENT_THERAPY_EXAMPLES: Record<EgoScaleId, ClientThera
       playbook: {
         purpose: '과보호로 넘어가지 않게 NP 개입 강도를 점검합니다.',
         steps: [
-          '대신 해 주었던 일을 하나 골랍니다.',
+          '대신 해 준 일을 하나 골라 적습니다.',
           '「이번에는 상대가 할 수 있는 최소한」은 무엇인지 적습니다.',
           '다음번엔 그 최소한만 남기고 개입을 줄여 봅니다.',
           '결과를 한 줄로 기록합니다.',
