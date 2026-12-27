@@ -91,7 +91,7 @@ export const RECOMMENDED_CLIENT_THERAPY_EXAMPLES: Record<EgoScaleId, ClientThera
         steps: [
           '요즘 힘들어 보이는 사람(가족·동료 등)을 한 명 떠올립니다.',
           '그 사람의 노력·장점을 한 가지 짚어 말할 문장을 적습니다.',
-          '말하기 어렵면 메시지·쪽지로 전합니다.',
+          '말로 하기 어려우면 메시지나 쪽지로 전해 봅니다.',
           '전한 뒤 자신의 부담감·기분을 한 줄 적습니다.',
         ],
       },
