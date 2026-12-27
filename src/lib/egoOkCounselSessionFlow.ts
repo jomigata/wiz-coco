@@ -456,6 +456,18 @@ function sortRankedCounselSteps(ranked: RankedCounselFlowStep[]): Omit<CounselSe
     .map((r) => r.step);
 }
 
+/** 자율치료 탭 — 상담 진행 순서와 동일 기준(권장 밖·단계 극단 우선) */
+export function sortSelfHelpTherapyPlansByCounselPriority(
+  plans: readonly SelfHelpTherapyScalePlan[],
+): SelfHelpTherapyScalePlan[] {
+  return [...plans].sort((a, b) => {
+    const pa = egoScaleStepPriority(a) ?? 0;
+    const pb = egoScaleStepPriority(b) ?? 0;
+    if (pb !== pa) return pb - pa;
+    return egoScaleStepSecondary(b) - egoScaleStepSecondary(a);
+  });
+}
+
 /** 자율치료·대책(12번)과 이고 탭 자료를 바탕으로 면담 진행 순서(급한 주제 → 대화 포인트) */
 export function buildEgoOkCounselSessionFlow(report: EgoOkReport): EgoOkCounselSessionFlow {
   const ranked: RankedCounselFlowStep[] = [];

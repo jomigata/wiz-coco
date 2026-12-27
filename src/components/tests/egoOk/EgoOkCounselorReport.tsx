@@ -1654,7 +1654,12 @@ export default function EgoOkCounselorReport({
             pageTitle="자율치료"
             subtitle="243+플러스 9단계 · 상담사용 (자율치료는 설명·과제로 전달)"
           >
-            <EgoOkSelfHelpTherapyPanel egogram={report.egogram} />
+            <EgoOkSelfHelpTherapyPanel
+              egogram={report.egogram}
+              report={report}
+              innerMindPairs={innerMindPairs}
+              okBarFills={okBarFills}
+            />
           </SectionCard>
         ),
       },

@@ -84,7 +84,6 @@ export function ClientTherapyTermPopupOverlay({
             </ul>
           </>
         ) : null}
-        <p className="mt-5 text-center text-xs text-slate-500">닫기 버튼 또는 블록 안 아무 곳이나 클릭하면 닫힙니다</p>
       </div>
     </div>,
     document.body,

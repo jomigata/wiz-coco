@@ -1,7 +1,13 @@
 'use client';
 
-import { useMemo, useState, type MouseEvent } from 'react';
-import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import EgoOkEgogramPolarityPanel from '@/components/tests/egoOk/EgoOkEgogramPolarityPanel';
+import EgoOkInnerMindPanel from '@/components/tests/egoOk/EgoOkInnerMindPanel';
+import EgoOkLifePositionPanel from '@/components/tests/egoOk/EgoOkLifePositionPanel';
+import { scrollReportPanelElementToVisibleTop } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { sortSelfHelpTherapyPlansByCounselPriority } from '@/lib/egoOkCounselSessionFlow';
+import type { InnerMindPair } from '@/lib/egoOkInnerMind';
+import type { EgoOkReport, EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   buildCounselorPairAndAdultGuidance,
@@ -21,28 +27,111 @@ import { ClientTherapyTermPopupOverlay } from '@/components/tests/egoOk/ClientTh
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
+export type SelfHelpPanelBlockKey =
+  | { kind: 'scale'; scaleId: EgoScaleId }
+  | { kind: 'pair' }
+  | { kind: 'inner' }
+  | { kind: 'polarity' }
+  | { kind: 'life' };
+
+function selfHelpBlockKeyEquals(a: SelfHelpPanelBlockKey | null, b: SelfHelpPanelBlockKey | null): boolean {
+  if (a == null || b == null) return a === b;
+  if (a.kind !== b.kind) return false;
+  if (a.kind === 'scale' && b.kind === 'scale') return a.scaleId === b.scaleId;
+  return true;
+}
+
+function formatCompactPlus243BandLabel(plan: SelfHelpTherapyScalePlan): string {
+  if (plan.inRecommended) return '권장구간';
+  if (plan.stage <= 3) return '부족';
+  return '과잉';
+}
+
+function bandLabelTone(label: string): string {
+  if (label === '권장구간') return 'text-emerald-300/90';
+  if (label === '부족') return 'text-sky-300/90';
+  return 'text-amber-300/90';
+}
+
 function guidanceTone(line: string): string {
   if (line.includes('주의:')) return 'text-amber-100/90';
   if (line.includes('권장:')) return 'text-emerald-100/85';
   return 'text-slate-300';
 }
 
-function DetailToggleButton({
-  open,
-  onPress,
-}: {
-  open: boolean;
-  onPress: (e: MouseEvent) => void;
-}) {
+function DetailToggleChip({ open }: { open: boolean }) {
   return (
-    <button
-      type="button"
-      className="shrink-0 inline-flex items-center gap-1 rounded-md border border-violet-400/35 bg-violet-950/40 px-2.5 py-1 text-xs font-medium text-violet-200 hover:border-violet-300/50 hover:bg-violet-900/50"
-      aria-expanded={open}
-      onClick={onPress}
+    <span
+      className="shrink-0 inline-flex items-center gap-1 rounded-md border border-violet-400/35 bg-violet-950/40 px-2.5 py-1 text-xs font-medium text-violet-200"
+      aria-hidden
     >
       {open ? '접기' : '상세보기'}
-    </button>
+    </span>
+  );
+}
+
+function SelfHelpCollapsibleSection({
+  sectionKey,
+  isOpen,
+  onToggle,
+  forceOpen,
+  headerBadge,
+  title,
+  indexLabel,
+  children,
+}: {
+  sectionKey: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  forceOpen?: boolean;
+  headerBadge?: string | null;
+  title: ReactNode;
+  indexLabel?: string;
+  children: ReactNode;
+}) {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const expanded = forceOpen === true ? true : isOpen;
+
+  useLayoutEffect(() => {
+    if (expanded) scrollReportPanelElementToVisibleTop(headerRef.current);
+  }, [expanded, sectionKey]);
+
+  return (
+    <article className="rounded-xl border border-white/10 bg-white/[0.03] shadow-sm ring-1 ring-white/5">
+      <div
+        ref={headerRef}
+        role={forceOpen ? undefined : 'button'}
+        tabIndex={forceOpen ? undefined : 0}
+        className={`flex flex-wrap items-start justify-between gap-2 p-5 pb-4 ${
+          forceOpen ? '' : 'cursor-pointer hover:bg-white/[0.02]'
+        }`}
+        aria-expanded={expanded}
+        onClick={forceOpen ? undefined : onToggle}
+        onKeyDown={
+          forceOpen
+            ? undefined
+            : (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onToggle();
+                }
+              }
+        }
+      >
+        <h4 className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1 text-lg font-bold tracking-tight text-white sm:text-xl">
+          {indexLabel ? (
+            <span className="font-mono text-base font-extrabold text-violet-300 tabular-nums">{indexLabel}</span>
+          ) : null}
+          <span>{title}</span>
+          {headerBadge ? (
+            <span className={`text-sm font-semibold ${bandLabelTone(headerBadge)}`}>({headerBadge})</span>
+          ) : null}
+        </h4>
+        {!forceOpen ? <DetailToggleChip open={expanded} /> : null}
+      </div>
+
+      {expanded ? <div className="border-t border-white/10 px-5 pb-5">{children}</div> : null}
+    </article>
   );
 }
 
@@ -193,91 +282,93 @@ function CounselorScaleBlock({
   const clientBlock = formatClientTasksForCounselor(plan.scaleId, plan.clientTasks, {
     inRecommended: plan.inRecommended,
   });
-  const expanded = forceOpen === true ? true : isOpen;
+  const band = formatCompactPlus243BandLabel(plan);
 
   return (
-    <article className="rounded-xl border border-white/10 bg-white/[0.03] shadow-sm ring-1 ring-white/5">
-      <header className="flex flex-wrap items-start justify-between gap-2 p-5 pb-4">
-        <h4 className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1 text-lg font-bold tracking-tight text-white sm:text-xl">
-          <span className="font-mono text-base font-extrabold text-violet-300 tabular-nums">{index}.</span>
-          <span>
-            {plan.scaleId} · {name}
-          </span>
-        </h4>
-        {!forceOpen ? (
-          <DetailToggleButton
-            open={expanded}
-            onPress={(e) => {
-              e.stopPropagation();
-              onToggleOpen();
-            }}
-          />
-        ) : null}
-      </header>
+    <SelfHelpCollapsibleSection
+      sectionKey={plan.scaleId}
+      isOpen={isOpen}
+      onToggle={onToggleOpen}
+      forceOpen={forceOpen}
+      indexLabel={`${index}.`}
+      headerBadge={band}
+      title={
+        <>
+          {plan.scaleId} · {name}
+        </>
+      }
+    >
+      <p className="pt-4 text-sm font-medium leading-snug text-slate-200">
+        {formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
+      </p>
 
-      {expanded ? (
-        <div className="border-t border-white/10 px-5 pb-5">
-          <p className="pt-4 text-sm font-medium leading-snug text-slate-200">
-            {formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-violet-300/80">상담 관찰 · 설명</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{plan.summary}</p>
+
+      {plan.guidanceLines.length > 0 ? (
+        <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-4">
+          {plan.guidanceLines.map((line) => (
+            <li key={line} className={`text-sm leading-relaxed ${guidanceTone(line)}`}>
+              {line}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-violet-300/80">상담사가 할 일</p>
+      <ul className="mt-2 space-y-2">
+        {plan.counselorTasks.map((line) => (
+          <li
+            key={line}
+            className="flex gap-2 text-sm leading-relaxed text-slate-300 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-violet-400/80 before:content-['']"
+          >
+            <span>{line}</span>
+          </li>
+        ))}
+      </ul>
+
+      {!hideClientTherapySection && plan.clientTherapyExamples.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">
+            내담자 자율치료 — 상담사 설명·과제 전달
           </p>
-
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-violet-300/80">상담 관찰 · 설명</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{plan.summary}</p>
-
-          {plan.guidanceLines.length > 0 ? (
-            <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-4">
-              {plan.guidanceLines.map((line) => (
-                <li key={line} className={`text-sm leading-relaxed ${guidanceTone(line)}`}>
-                  {line}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-violet-300/80">상담사가 할 일</p>
-          <ul className="mt-2 space-y-2">
-            {plan.counselorTasks.map((line) => (
-              <li
-                key={line}
-                className="flex gap-2 text-sm leading-relaxed text-slate-300 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-violet-400/80 before:content-['']"
-              >
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-
-          {!hideClientTherapySection && plan.clientTherapyExamples.length > 0 ? (
-            <div className="mt-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">
-                내담자 자율치료 — 상담사 설명·과제 전달
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">{clientBlock.instruction}</p>
-              <ClientTherapyExamplesList examples={plan.clientTherapyExamples} />
-            </div>
-          ) : null}
+          <p className="mt-2 text-sm leading-relaxed text-slate-300">{clientBlock.instruction}</p>
+          <ClientTherapyExamplesList examples={plan.clientTherapyExamples} />
         </div>
       ) : null}
-    </article>
+    </SelfHelpCollapsibleSection>
   );
 }
 
 export function EgoOkSelfHelpTherapyPanel({
   egogram,
+  report,
+  innerMindPairs,
+  okBarFills,
   embedMode = false,
   focusScaleId = null,
   omitAdultPairLine = false,
 }: {
   egogram: EgoOkScaleScore[];
+  report?: EgoOkReport;
+  innerMindPairs?: InnerMindPair[];
+  okBarFills?: Record<OkScaleId, string>;
   embedMode?: boolean;
   focusScaleId?: EgoScaleId | null;
   omitAdultPairLine?: boolean;
 }) {
-  const [openScaleId, setOpenScaleId] = useState<EgoScaleId | null>(!embedMode ? 'CP' : null);
-  const byId = Object.fromEntries(egogram.map((s) => [s.id, s]));
-  const plans = SCALE_ORDER.flatMap((id) => {
-    const s = byId[id];
-    return s ? [buildSelfHelpTherapyScalePlan(s, egogram)] : [];
-  });
+  const plans = useMemo(() => {
+    const byId = Object.fromEntries(egogram.map((s) => [s.id, s]));
+    const unsorted = SCALE_ORDER.flatMap((id) => {
+      const s = byId[id];
+      return s ? [buildSelfHelpTherapyScalePlan(s, egogram)] : [];
+    });
+    return sortSelfHelpTherapyPlansByCounselPriority(unsorted);
+  }, [egogram]);
+  const defaultOpenScale = plans[0]?.scaleId ?? 'CP';
+  const [openBlock, setOpenBlock] = useState<SelfHelpPanelBlockKey | null>(
+    !embedMode ? { kind: 'scale', scaleId: defaultOpenScale } : null,
+  );
   const pairNotes = buildCounselorPairAndAdultGuidance(egogram).filter(
     (line) => !(omitAdultPairLine && line.startsWith('A(')),
   );
@@ -288,12 +379,19 @@ export function EgoOkSelfHelpTherapyPanel({
         ? []
         : plans;
 
+  const showSupplementary = !embedMode && report != null && innerMindPairs != null && okBarFills != null;
+
+  const toggleBlock = (key: SelfHelpPanelBlockKey) => {
+    setOpenBlock((prev) => (selfHelpBlockKeyEquals(prev, key) ? null : key));
+  };
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       {!embedMode ? (
         <div className="rounded-xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-indigo-950/40 px-5 py-4">
           <p className="text-sm leading-relaxed text-slate-300">
             <span className="font-semibold text-white">상담사용</span> 자율치료 안내입니다. 243+플러스 9단계(A9~C1) 기준,
+            블록은 <span className="font-semibold text-amber-200/90">상담 진행 순서</span>와 같이 다룰 우선순으로 정렬됩니다.
             권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 예시 오른쪽{' '}
             <span className="text-slate-200">「진행 방법」</span>으로 단계를 펼친 뒤, 단계 안{' '}
             <span className="text-slate-200 underline decoration-teal-400/60 underline-offset-2">밑줄 단어</span>
@@ -302,39 +400,79 @@ export function EgoOkSelfHelpTherapyPanel({
         </div>
       ) : null}
 
-      {(!embedMode || (embedMode && !focusScaleId)) && pairNotes.length > 0 ? (
-        <section className="rounded-2xl border border-indigo-500/30 bg-indigo-950/25 p-5">
-          <h3 className="text-base font-semibold text-indigo-100">
-            CP↔NP · FC↔AC · A(어른) 조율 (상담 설명용)
-          </h3>
-          <ul className="mt-3 space-y-3">
-            {pairNotes.map((line) => (
-              <li key={line} className="text-sm leading-relaxed text-slate-300">
-                {line}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
       <div className="flex flex-col gap-5">
-        {visiblePlans.map((plan) => {
-          const index = SCALE_ORDER.indexOf(plan.scaleId) + 1;
+        {visiblePlans.map((plan, idx) => {
           const forceOpen = embedMode && focusScaleId === plan.scaleId;
+          const blockKey: SelfHelpPanelBlockKey = { kind: 'scale', scaleId: plan.scaleId };
           return (
             <CounselorScaleBlock
               key={plan.scaleId}
-              index={index}
+              index={idx + 1}
               plan={plan}
-              isOpen={openScaleId === plan.scaleId}
-              onToggleOpen={() =>
-                setOpenScaleId((prev) => (prev === plan.scaleId ? null : plan.scaleId))
-              }
+              isOpen={selfHelpBlockKeyEquals(openBlock, blockKey)}
+              onToggleOpen={() => toggleBlock(blockKey)}
               forceOpen={forceOpen}
               hideClientTherapySection={embedMode && focusScaleId === plan.scaleId}
             />
           );
         })}
+
+        {(!embedMode || (embedMode && !focusScaleId)) && pairNotes.length > 0 ? (
+          <SelfHelpCollapsibleSection
+            sectionKey="pair"
+            isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'pair' })}
+            onToggle={() => toggleBlock({ kind: 'pair' })}
+            title="CP↔NP · FC↔AC · A(어른) 조율 (상담 설명용)"
+          >
+            <ul className="space-y-3 pt-4">
+              {pairNotes.map((line) => (
+                <li key={line} className="text-sm leading-relaxed text-slate-300">
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </SelfHelpCollapsibleSection>
+        ) : null}
+
+        {showSupplementary ? (
+          <>
+            <SelfHelpCollapsibleSection
+              sectionKey="inner"
+              isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'inner' })}
+              onToggle={() => toggleBlock({ kind: 'inner' })}
+              title="속마음 분석"
+              headerBadge="겉·속 비교"
+            >
+              <div className="pt-2">
+                <EgoOkInnerMindPanel pairs={innerMindPairs} compactTab />
+              </div>
+            </SelfHelpCollapsibleSection>
+
+            <SelfHelpCollapsibleSection
+              sectionKey="polarity"
+              isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'polarity' })}
+              onToggle={() => toggleBlock({ kind: 'polarity' })}
+              title="부정성 분석"
+              headerBadge="긍정·부정 비율"
+            >
+              <div className="pt-2">
+                <EgoOkEgogramPolarityPanel egogram={report.egogram} report={report} compactTab />
+              </div>
+            </SelfHelpCollapsibleSection>
+
+            <SelfHelpCollapsibleSection
+              sectionKey="life"
+              isOpen={selfHelpBlockKeyEquals(openBlock, { kind: 'life' })}
+              onToggle={() => toggleBlock({ kind: 'life' })}
+              title="인생태도"
+              headerBadge={report.lifePosition.kind}
+            >
+              <div className="pt-2">
+                <EgoOkLifePositionPanel report={report} okBarFills={okBarFills} compactTab />
+              </div>
+            </SelfHelpCollapsibleSection>
+          </>
+        ) : null}
       </div>
     </div>
   );
