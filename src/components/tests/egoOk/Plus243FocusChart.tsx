@@ -365,7 +365,6 @@ export function Plus243FocusChart({
 
   return (
     <EgoOkOverviewChartHoverZoom
-      pinZoomOnClick
       className="w-fit max-w-full shrink-0 rounded-2xl"
       ariaLabel="에고그램 막대 그래프 — 마우스를 올리면 확대, 클릭하면 확대·축소 전환"
       anchorDataAttribute={{ 'data-plus243-focus-chart': '' }}

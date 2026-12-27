@@ -86,7 +86,7 @@ export default function EgoOkEgogramPolarityOverviewChart({ rows }: { rows: Egog
   return (
     <EgoOkOverviewChartHoverZoom
       className="w-fit max-w-full shrink-0 rounded-2xl"
-      ariaLabel="부정성 비율 그래프 — 포커스 또는 마우스를 올리면 확대됩니다"
+      ariaLabel="부정성 비율 그래프 — 마우스를 올리면 확대, 클릭하면 확대·축소 전환"
       overlay={
         <EgogramPolarityOverviewChartCard
           rows={rows}
