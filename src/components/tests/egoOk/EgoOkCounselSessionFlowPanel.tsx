@@ -149,14 +149,13 @@ function OmittedInterpretationCard({
       </section>
       {hasDetail && detailOpen ? (
         <section
-          className="relative border-t-[3px] border-violet-400/80 bg-black/25 ring-inset ring-1 ring-violet-400/20"
+          className="relative border-2 border-violet-400/80 bg-black/25"
           aria-label="상세 보기 화면"
         >
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-violet-400/85" aria-hidden />
-          <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 pl-5 text-xs font-bold tracking-wide text-violet-50">
+          <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 text-xs font-bold tracking-wide text-violet-50">
             {counselFlowDetailContentLabel(block.relatedTabId, block.relatedScaleId)}
           </p>
-          <div className="overflow-visible px-3 py-3 pl-4 pb-6 sm:px-4 sm:py-4 sm:pl-5 sm:pb-8">
+          <div className="overflow-visible px-3 py-3 pb-6 sm:px-4 sm:py-4 sm:pb-8">
             <EgoOkCounselFlowStepDetailEmbed
               report={report}
               tabId={block.relatedTabId!}
@@ -304,14 +303,13 @@ function FlowStepCard({
 
       {hasDetail && detailOpen ? (
         <section
-          className="relative border-t-[3px] border-violet-400/80 bg-black/15 ring-inset ring-1 ring-violet-400/20"
+          className="relative border-2 border-violet-400/80 bg-black/15"
           aria-label="상세 보기 화면"
         >
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-violet-400/85" aria-hidden />
-          <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 pl-5 text-xs font-bold tracking-wide text-violet-50 sm:px-5">
+          <p className="border-b border-violet-400/45 bg-violet-600/45 px-4 py-2 text-xs font-bold tracking-wide text-violet-50 sm:px-5">
             상세 보기
           </p>
-          <div className="overflow-visible px-3 py-3 pl-4 pb-6 sm:px-4 sm:py-4 sm:pl-5 sm:pb-8">
+          <div className="overflow-visible px-3 py-3 pb-6 sm:px-4 sm:py-4 sm:pb-8">
             <EgoOkCounselFlowStepDetailEmbed
               report={report}
               tabId={step.relatedTabId!}
