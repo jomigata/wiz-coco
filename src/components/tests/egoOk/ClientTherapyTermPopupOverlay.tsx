@@ -4,9 +4,47 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { ClientTherapyTermPopupContent } from '@/lib/egoOkClientTherapyTermPopups';
 
-function formatSampleCaseLine(sample: string): string {
-  const t = sample.trim();
-  return t.startsWith('예)') ? t : `예) ${t}`;
+function parseSampleCase(raw: string): { contextLabel?: string; steps: string[] } {
+  const t = raw.trim().replace(/^예\)\s*/, '');
+  const contextMatch = t.match(/^【([^】]+)】(.*)$/s);
+  const body = contextMatch ? contextMatch[2].trim() : t;
+  const contextLabel = contextMatch?.[1];
+  const parts = body.split(/\s*→\s*/).map((p) => p.trim()).filter(Boolean);
+  return { contextLabel, steps: parts.length > 0 ? parts : [body] };
+}
+
+function SampleCaseCard({ index, sample }: { index: number; sample: string }) {
+  const { contextLabel, steps } = parseSampleCase(sample);
+
+  return (
+    <li className="list-none">
+      <article className="rounded-xl border border-white/10 bg-slate-800/40 p-3.5 sm:p-4">
+        <p className="text-xs font-bold tracking-wide text-teal-200/95">
+          사례 {index + 1}
+          {contextLabel ? (
+            <span className="ml-1.5 font-semibold text-slate-300">· {contextLabel}</span>
+          ) : null}
+        </p>
+        {steps.length > 1 ? (
+          <ol className="mt-2.5 list-none space-y-2 border-t border-white/5 pt-2.5">
+            {steps.map((step, stepIdx) => (
+              <li key={`${index}-${stepIdx}-${step.slice(0, 32)}`} className="flex gap-2.5 text-sm leading-relaxed text-slate-200">
+                <span
+                  className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-[11px] font-bold tabular-nums text-teal-200"
+                  aria-hidden
+                >
+                  {stepIdx + 1}
+                </span>
+                <span className="min-w-0 [word-break:keep-all]">{step}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-2 text-sm leading-relaxed text-slate-200 [word-break:keep-all]">{steps[0]}</p>
+        )}
+      </article>
+    </li>
+  );
 }
 
 export function ClientTherapyTermPopupOverlay({
@@ -43,8 +81,8 @@ export function ClientTherapyTermPopupOverlay({
         role="dialog"
         aria-modal
         aria-labelledby="client-therapy-term-popup-title"
-        className="relative max-h-[min(88vh,720px)] w-full max-w-xl cursor-pointer overflow-y-auto rounded-2xl border border-teal-400/25 bg-gradient-to-b from-slate-900 to-slate-950 p-5 pt-4 shadow-2xl shadow-black/50 ring-1 ring-white/10"
-        onClick={onClose}
+        className="relative max-h-[min(88vh,720px)] w-full max-w-xl overflow-y-auto rounded-2xl border border-teal-400/25 bg-gradient-to-b from-slate-900 to-slate-950 p-5 pt-4 shadow-2xl shadow-black/50 ring-1 ring-white/10"
+        onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 flex items-start justify-between gap-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/80">진행 방법</p>
@@ -52,10 +90,7 @@ export function ClientTherapyTermPopupOverlay({
             type="button"
             className="shrink-0 rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-200 hover:border-white/30 hover:bg-white/10"
             aria-label="닫기"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
+            onClick={onClose}
           >
             닫기
           </button>
@@ -66,33 +101,32 @@ export function ClientTherapyTermPopupOverlay({
         >
           「{content.term}」
         </h4>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">간단 설명</p>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{content.purpose}</p>
-        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
-        <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-200">
-          {content.steps.map((step) => (
-            <li key={step.slice(0, 56)}>{step}</li>
-          ))}
-        </ol>
+
+        <section className="mt-4 border-t border-white/10 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">간단 설명</p>
+          <p className="mt-2 text-sm leading-[1.65] text-slate-300">{content.purpose}</p>
+        </section>
+
+        <section className="mt-5 border-t border-white/10 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+          <ol className="mt-2.5 list-decimal space-y-2.5 pl-5 text-sm leading-[1.65] text-slate-200">
+            {content.steps.map((step) => (
+              <li key={step.slice(0, 56)} className="pl-0.5 [word-break:keep-all]">
+                {step}
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {content.sampleCases.length > 0 ? (
-          <>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-teal-300/75">다양한 사례</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              문장에 나오는 <span className="text-slate-400">0~10</span>은 실천 전·후를 스스로 매기는 점수입니다.{' '}
-              <span className="text-slate-400">0</span>=매우 불편·긴장, <span className="text-slate-400">10</span>
-              =매우 편안·여유.
-            </p>
-            <ul className="mt-2 space-y-3">
+          <section className="mt-5 border-t border-white/10 pt-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">다양한 사례</p>
+            <ul className="mt-3 space-y-3">
               {content.sampleCases.map((sample, i) => (
-                <li
-                  key={`${i}-${sample.slice(0, 48)}`}
-                  className="flex gap-2 text-sm leading-relaxed text-slate-300 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']"
-                >
-                  <span>{formatSampleCaseLine(sample)}</span>
-                </li>
+                <SampleCaseCard key={`${i}-${sample.slice(0, 48)}`} index={i} sample={sample} />
               ))}
             </ul>
-          </>
+          </section>
         ) : null}
       </div>
     </div>,
