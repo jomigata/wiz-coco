@@ -77,6 +77,11 @@ export function ClientTherapyTermPopupOverlay({
         {content.sampleCases.length > 0 ? (
           <>
             <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-teal-300/75">다양한 사례</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              문장에 나오는 <span className="text-slate-400">0~10</span>은 실천 전·후를 스스로 매기는 점수입니다.{' '}
+              <span className="text-slate-400">0</span>=매우 불편·긴장, <span className="text-slate-400">10</span>
+              =매우 편안·여유.
+            </p>
             <ul className="mt-2 space-y-3">
               {content.sampleCases.map((sample, i) => (
                 <li
