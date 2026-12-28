@@ -29,6 +29,7 @@ import {
 } from '@/lib/egoOkClientTherapyTermPopups';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { ClientTherapyTermPopupOverlay } from '@/components/tests/egoOk/ClientTherapyTermPopupOverlay';
+import { EgoOkClientTherapyStepTimeline } from '@/components/tests/egoOk/EgoOkClientTherapyStepTimeline';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
@@ -349,10 +350,16 @@ function ClientTherapyExampleCard({
               onTermPress={onTermPress}
             />
           </p>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
-          <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
-            {example.playbook.steps.map((step) => (
-              <li key={step.slice(0, 48)}>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+            <span className="rounded-full border border-amber-400/25 bg-amber-950/35 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-amber-100/90">
+              총 {example.playbook.steps.length}단계
+            </span>
+          </div>
+          <EgoOkClientTherapyStepTimeline
+            items={example.playbook.steps.map((step) => ({
+              key: step.slice(0, 48),
+              content: (
                 <ClientTherapyStepText
                   step={step}
                   exampleIndex={index}
@@ -360,9 +367,9 @@ function ClientTherapyExampleCard({
                   activePopup={activePopup}
                   onTermPress={onTermPress}
                 />
-              </li>
-            ))}
-          </ol>
+              ),
+            }))}
+          />
           </div>
         ) : null}
       </div>

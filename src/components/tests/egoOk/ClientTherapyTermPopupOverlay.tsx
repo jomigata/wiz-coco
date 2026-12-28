@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { EgoOkClientTherapyStepTimeline } from '@/components/tests/egoOk/EgoOkClientTherapyStepTimeline';
 import type { ClientTherapyTermPopupContent } from '@/lib/egoOkClientTherapyTermPopups';
 
 function parseSampleCase(raw: string): { contextLabel?: string; steps: string[] } {
@@ -19,29 +20,25 @@ function SampleCaseCard({ index, sample }: { index: number; sample: string }) {
   return (
     <li className="list-none">
       <article className="rounded-xl border border-white/10 bg-slate-800/40 p-3.5 sm:p-4">
-        <p className="text-xs font-bold tracking-wide text-teal-200/95">
-          사례 {index + 1}
-          {contextLabel ? (
-            <span className="ml-1.5 font-semibold text-slate-300">· {contextLabel}</span>
-          ) : null}
-        </p>
-        {steps.length > 1 ? (
-          <ol className="mt-2.5 list-none space-y-2 border-t border-white/5 pt-2.5">
-            {steps.map((step, stepIdx) => (
-              <li key={`${index}-${stepIdx}-${step.slice(0, 32)}`} className="flex gap-2.5 text-sm leading-relaxed text-slate-200">
-                <span
-                  className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-[11px] font-bold tabular-nums text-teal-200"
-                  aria-hidden
-                >
-                  {stepIdx + 1}
-                </span>
-                <span className="min-w-0 [word-break:keep-all]">{step}</span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="mt-2 text-sm leading-relaxed text-slate-200 [word-break:keep-all]">{steps[0]}</p>
-        )}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="text-xs font-bold tracking-wide text-teal-200/95">
+            사례 {index + 1}
+            {contextLabel ? (
+              <span className="ml-1.5 font-semibold text-slate-300">· {contextLabel}</span>
+            ) : null}
+          </p>
+          <span className="rounded-full border border-teal-400/25 bg-teal-950/40 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-teal-200/90">
+            {steps.length}단계
+          </span>
+        </div>
+        <div className="mt-2 border-t border-white/5 pt-1">
+          <EgoOkClientTherapyStepTimeline
+            items={steps.map((step, stepIdx) => ({
+              key: `${index}-${stepIdx}-${step.slice(0, 32)}`,
+              content: <span className="[word-break:keep-all]">{step}</span>,
+            }))}
+          />
+        </div>
       </article>
     </li>
   );
@@ -108,14 +105,18 @@ export function ClientTherapyTermPopupOverlay({
         </section>
 
         <section className="mt-5 border-t border-white/10 pt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
-          <ol className="mt-2.5 list-decimal space-y-2.5 pl-5 text-sm leading-[1.65] text-slate-200">
-            {content.steps.map((step) => (
-              <li key={step.slice(0, 56)} className="pl-0.5 [word-break:keep-all]">
-                {step}
-              </li>
-            ))}
-          </ol>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-slate-300">
+              총 {content.steps.length}단계
+            </span>
+          </div>
+          <EgoOkClientTherapyStepTimeline
+            items={content.steps.map((step) => ({
+              key: step.slice(0, 56),
+              content: <span className="[word-break:keep-all]">{step}</span>,
+            }))}
+          />
         </section>
 
         {content.sampleCases.length > 0 ? (
