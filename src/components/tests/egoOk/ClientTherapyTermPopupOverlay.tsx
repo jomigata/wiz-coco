@@ -43,7 +43,7 @@ export function ClientTherapyTermPopupOverlay({
         role="dialog"
         aria-modal
         aria-labelledby="client-therapy-term-popup-title"
-        className="relative max-h-[min(85vh,640px)] w-full max-w-lg cursor-pointer overflow-y-auto rounded-2xl border border-teal-400/25 bg-gradient-to-b from-slate-900 to-slate-950 p-5 pt-4 shadow-2xl shadow-black/50 ring-1 ring-white/10"
+        className="relative max-h-[min(88vh,720px)] w-full max-w-xl cursor-pointer overflow-y-auto rounded-2xl border border-teal-400/25 bg-gradient-to-b from-slate-900 to-slate-950 p-5 pt-4 shadow-2xl shadow-black/50 ring-1 ring-white/10"
         onClick={onClose}
       >
         <div className="mb-1 flex items-start justify-between gap-3">
@@ -77,11 +77,11 @@ export function ClientTherapyTermPopupOverlay({
         {content.sampleCases.length > 0 ? (
           <>
             <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-teal-300/75">다양한 사례</p>
-            <ul className="mt-2 space-y-1.5">
-              {content.sampleCases.map((sample) => (
+            <ul className="mt-2 space-y-3">
+              {content.sampleCases.map((sample, i) => (
                 <li
-                  key={sample}
-                  className="flex gap-2 text-sm leading-relaxed text-slate-400 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']"
+                  key={`${i}-${sample.slice(0, 48)}`}
+                  className="flex gap-2 text-sm leading-relaxed text-slate-300 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']"
                 >
                   <span>{formatSampleCaseLine(sample)}</span>
                 </li>
