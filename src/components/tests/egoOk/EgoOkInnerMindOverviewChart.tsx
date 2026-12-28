@@ -94,7 +94,7 @@ export default function EgoOkInnerMindOverviewChart({ rows }: { rows: InnerMindA
   return (
     <EgoOkOverviewChartHoverZoom
       className="w-fit max-w-full shrink-0 rounded-2xl"
-      ariaLabel="겉·속마음 차이 그래프 — 마우스를 올리면 확대, 클릭하면 확대·축소, 벗어나면 원래 크기"
+      ariaLabel="겉·속마음 차이 그래프 — 마우스를 움직이면 돋보기 렌즈로 확대"
       overlay={
         <InnerMindOverviewChartCard rows={rows} className="shadow-2xl ring-2 ring-slate-500/35" />
       }
