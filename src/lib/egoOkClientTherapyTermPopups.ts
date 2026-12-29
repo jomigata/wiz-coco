@@ -7,6 +7,7 @@ import {
 import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
 import {
   buildDefaultTermScenes,
+  buildTopicTailoredDefaultScenes,
   TERM_POPUP_SCENES,
 } from '@/lib/egoOkClientTherapyTermPopupScenes';
 
@@ -381,17 +382,67 @@ export type ClientTherapyDialogueTopicGroup = {
   scenes: string[];
 };
 
+function pickPrimaryTherapyTerm(example: ClientTherapyExampleItem, terms: string[]): string {
+  const blob = [example.title, ...example.playbook.steps].join('\n');
+  let best = terms[0];
+  let bestIdx = blob.indexOf(best);
+  for (const t of terms) {
+    const idx = blob.indexOf(t);
+    if (idx >= 0 && (bestIdx < 0 || idx < bestIdx || (idx === bestIdx && t.length > best.length))) {
+      best = t;
+      bestIdx = idx;
+    }
+  }
+  return best;
+}
+
+/** 주제별 고유 장면 — 용어가 여러 개면 용어마다 대표 1장면, 없으면 주제 해시 변형 */
+export function buildScenesForPracticeTopic(example: ClientTherapyExampleItem): string[] {
+  const terms = collectClientTherapyTermsForExample(example);
+  const picked: string[] = [];
+
+  if (terms.length === 0) {
+    return pickDiverseDialogueScenes(buildTopicTailoredDefaultScenes(example.title), CLIENT_THERAPY_SCENES_PER_TOPIC);
+  }
+
+  if (terms.length === 1) {
+    const cases = resolveClientTherapyTermPopup(terms[0], example).sampleCases;
+    return pickDiverseDialogueScenes(
+      dedupeDialogueScenesPreserveOrder(cases),
+      CLIENT_THERAPY_SCENES_PER_TOPIC,
+    );
+  }
+
+  for (const term of terms) {
+    if (picked.length >= CLIENT_THERAPY_SCENES_PER_TOPIC) break;
+    const cases = resolveClientTherapyTermPopup(term, example).sampleCases;
+    const head = cases[0];
+    if (head && !picked.some((p) => isSimilarDialogueScene(p, head))) picked.push(head);
+  }
+
+  const primary = pickPrimaryTherapyTerm(example, terms);
+  const primaryCases = resolveClientTherapyTermPopup(primary, example).sampleCases;
+  for (const scene of primaryCases) {
+    if (picked.length >= CLIENT_THERAPY_SCENES_PER_TOPIC) break;
+    if (picked.some((p) => isSimilarDialogueScene(p, scene))) continue;
+    picked.push(scene);
+  }
+
+  const fallback = buildTopicTailoredDefaultScenes(example.title, primary);
+  for (const scene of fallback) {
+    if (picked.length >= CLIENT_THERAPY_SCENES_PER_TOPIC) break;
+    if (picked.some((p) => isSimilarDialogueScene(p, scene))) continue;
+    picked.push(scene);
+  }
+
+  return pickDiverseDialogueScenes(picked, CLIENT_THERAPY_SCENES_PER_TOPIC);
+}
+
 /** 예시 「진행 방법」 하단 — 과제 주제 하나에 서로 다른 장면 3가지 */
 export function collectClientTherapyDialogueSceneTopics(
   example: ClientTherapyExampleItem,
 ): ClientTherapyDialogueTopicGroup[] {
-  const allScenes: string[] = [];
-  for (const g of collectClientTherapyDialogueSceneGroups(example)) {
-    for (const scene of g.scenes) {
-      if (!allScenes.some((s) => isSimilarDialogueScene(s, scene))) allScenes.push(scene);
-    }
-  }
-  const scenes = pickDiverseDialogueScenes(allScenes, CLIENT_THERAPY_SCENES_PER_TOPIC);
+  const scenes = buildScenesForPracticeTopic(example);
   if (scenes.length === 0) return [];
   return [{ topic: example.title, scenes }];
 }

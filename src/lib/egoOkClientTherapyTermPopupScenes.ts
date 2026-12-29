@@ -277,26 +277,162 @@ export const TERM_POPUP_SCENES: Record<string, string[]> = {
   ],
 };
 
-export function buildDefaultTermScenes(term: string, exampleTitle: string): string[] {
-  return [
-    dialogueScene('상담실·과제 정리', [
-      { role: '상담사', text: `이번 주 과제 「${exampleTitle}」에서 「${term}」과 연결해 볼게요.` },
-      { role: '상담사', text: '실제로 말이 나오기 쉬운 상황 하나만 골라 주세요.' },
-      { role: '내담자', text: '직장에서 추가 업무 맡을 때요. 원래는 「그깟 거 아무려면 어때」 같은 말이 나와요.' },
-      { role: '상담사', text: '그때 대신 쓸 한 문장을 같이 적어 봅시다. 완벽하지 않아도 됩니다.' },
-    ]),
-    dialogueScene('직장·추가 업무', [
-      { role: '상대자', text: '이번만 부탁인데, 금요일까지 ○○ 자료 부탁드려요.' },
-      { role: '내담자', text: '(속으로 옛말이 올라옴) 그깟 거 아무려면 어때…' },
-      { role: '내담자', text: '이번 주는 일정이 꽉 차서 어렵습니다. 월요일에 다시 얘기할게요.' },
-      { role: '상대자', text: '알겠습니다. 월요일에 봐요.' },
-      { role: '내담자', text: '(면담 전 메모) 상대는 수용함. 내 편안함은 전보다 나음.' },
-    ]),
-    dialogueScene('가정·집안일 분담', [
-      { role: '상대자', text: '오늘 설거지는 네가 하는 게 어때?' },
-      { role: '내담자', text: '의견 말해 봤자 소용없다고만 생각해서 말을 삼켰어요 — 이번엔 다르게.' },
-      { role: '내담자', text: '지금은 피곤해서 내일 아침에 할게. 괜찮을까?' },
-      { role: '상담사', text: '(다음 상담) 그다음 상대 반응과, 내일 바꿀 한 가지만 말해 주세요.' },
-    ]),
+function stableTopicVariantIndex(seed: string, modulo: number): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    h = (Math.imul(31, h) + seed.charCodeAt(i)) >>> 0;
+  }
+  return modulo > 0 ? h % modulo : 0;
+}
+
+type SceneLine = { role: '상담사' | '내담자' | '상대자' | '나레이션'; text: string };
+
+function buildVariantSet(topicTitle: string, term: string, variant: number): [string, SceneLine[]][] {
+  const topic = topicTitle.slice(0, 48);
+  const tool = term.slice(0, 24);
+  const sets: [string, SceneLine[]][][] = [
+    [
+      [
+        '상담실·과제 정리',
+        [
+          { role: '상담사', text: `「${topic}」 과제에서 「${tool}」과 연결해 볼게요.` },
+          { role: '내담자', text: '말이 잘 안 나오는 상황은 회의 직전이에요.' },
+          { role: '상담사', text: '그 장면에서 대신 쓸 한 문장만 적어 봅시다.' },
+        ],
+      ],
+      [
+        '직장·추가 업무',
+        [
+          { role: '상대자', text: '이번만 부탁인데, 금요일까지 자료 부탁드려요.' },
+          { role: '내담자', text: `(연습) 「${topic}」에서 준비한 한 문장을 천천히 말함.` },
+          { role: '상담사', text: '(다음 면담) 실제로 쓴 문장과 상대 반응을 가져와 주세요.' },
+        ],
+      ],
+      [
+        '가정·저녁 대화',
+        [
+          { role: '상대자', text: '오늘 왜 그렇게 말했어?' },
+          { role: '내담자', text: `미안해. 「${tool}」 연습하느라 말이 딱딱했을 수 있어.` },
+          { role: '나레이션', text: '짧은 대화 후 분위기가 조금 풀림.' },
+        ],
+      ],
+    ],
+    [
+      [
+        '상담실·1분 체크',
+        [
+          { role: '상담사', text: `주제 「${topic}」 — 이번 주 가장 어려웠던 순간 한 가지만.` },
+          { role: '내담자', text: '부탁을 거절 못하고 늦게까지 일했어요.' },
+          { role: '상담사', text: '다음엔 10초 멈춤 후 한 문장만 말해 보기로 해요.' },
+        ],
+      ],
+      [
+        '직장·메신저',
+        [
+          { role: '상대자', text: '(채팅) 오늘 야근 가능하실까요?' },
+          { role: '내담자', text: `오늘은 어렵습니다. 내일 오전에 「${topic}」 관련만 30분 하겠습니다.` },
+          { role: '내담자', text: '(일기) 거절 후 불안은 5→3으로 내려감.' },
+        ],
+      ],
+      [
+        '혼자·10분 기록',
+        [
+          { role: '내담자', text: `(노트) ${topic} — 시도한 말 / 상대 반응 / 내 기분` },
+          { role: '내담자', text: '완벽하지 않아도 기록했다는 것만으로 다음이 쉬워짐.' },
+        ],
+      ],
+    ],
+    [
+      [
+        '상담실·리허설',
+        [
+          { role: '상담사', text: '거울 없이, 「${tool}」 연결 문장을 입으로만 읽어 보세요.' },
+          { role: '내담자', text: `「${topic}」 때문에 힘들었는데, 이번엔 이렇게 말해 보고 싶어요.` },
+        ],
+      ],
+      [
+        '직장·회의',
+        [
+          { role: '상대자', text: '의견 없으세요?' },
+          { role: '내담자', text: '저는 ○○이 우선이라고 봅니다. 다만 일정은 재조정이 필요해요.' },
+          { role: '나레이션', text: '회의 후 — 말한 길이가 짧아 부담은 낮았음.' },
+        ],
+      ],
+      [
+        '가정·주말',
+        [
+          { role: '내담자', text: `이번 주 실천은 「${topic}」이었어. 한 번만 들어줄래?` },
+          { role: '상대자', text: '응, 어떻게 했는지 말해 줘.' },
+        ],
+      ],
+    ],
+    [
+      [
+        '상담실·목표 확인',
+        [
+          { role: '상담사', text: `「${topic}」에서 바꿀 행동은 한 가지만 정해요.` },
+          { role: '내담자', text: '말하기 전에 한 번 숨 쉬기.' },
+        ],
+      ],
+      [
+        '출근길·2분',
+        [
+          { role: '나레이션', text: '이동 중, 눈을 감고 오늘 연습 문장 한 번.' },
+          { role: '내담자', text: `(속으로) ${tool} — 오늘은 한 가지만 잘하면 돼.` },
+        ],
+      ],
+      [
+        '직장·동료 점심',
+        [
+          { role: '내담자', text: '요즘 「${topic}」 연습 중인데, 네가 봐 주면 좋겠어.' },
+          { role: '상대자', text: '좋아, 필요하면 신호만 줘.' },
+        ],
+      ],
+    ],
+    [
+      [
+        '상담실·피드백',
+        [
+          { role: '상담사', text: '지난주 「${topic}」 기록 읽어 볼게요.' },
+          { role: '내담자', text: '한 번은 실패했지만, 두 번째는 말이 나왔어요.' },
+        ],
+      ],
+      [
+        '가정·설거지',
+        [
+          { role: '상대자', text: '오늘 집안일은 누가 할까?' },
+          { role: '내담자', text: '내가 요리할게. 설거지는 네가 해 줄 수 있을까?' },
+          { role: '내담자', text: '(메모) ${topic} — 역할 나눔에서도 연습 문장 사용.' },
+        ],
+      ],
+      [
+        '온라인·화상',
+        [
+          { role: '상대자', text: '카메라 켜고 진행할게요.' },
+          { role: '내담자', text: '잠깐만요. 핵심만 3분 안에 말씀드릴게요.' },
+          { role: '나레이션', text: '짧게 말하고 편안함 7/10.' },
+        ],
+      ],
+    ],
   ];
+
+  const pack = sets[variant % sets.length] ?? sets[0];
+  return pack.map(([ctx, lines]) => [
+    ctx,
+    lines.map((l) => ({
+      ...l,
+      text: l.text.replace(/\$\{topic\}/g, topic).replace(/\$\{tool\}/g, tool),
+    })),
+  ]) as [string, SceneLine[]][];
+}
+
+/** 등록 용어 없을 때 주제 문자열에 따라 서로 다른 사례 3종 */
+export function buildTopicTailoredDefaultScenes(topicTitle: string, term?: string): string[] {
+  const tool = term?.trim() || topicTitle.slice(0, 24);
+  const variant = stableTopicVariantIndex(`${topicTitle}\u0000${tool}`, 5);
+  return buildVariantSet(topicTitle, tool, variant).map(([ctx, lines]) => dialogueScene(ctx, lines));
+}
+
+export function buildDefaultTermScenes(term: string, exampleTitle: string): string[] {
+  return buildTopicTailoredDefaultScenes(exampleTitle, term);
 }

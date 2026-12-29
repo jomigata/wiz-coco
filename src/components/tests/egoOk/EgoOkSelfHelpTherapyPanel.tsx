@@ -21,6 +21,7 @@ import {
   type ClientTherapyExampleItem,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
+import { mergeSimilarClientTherapyExamples } from '@/lib/egoOkClientTherapyExampleMerge';
 import { collectClientTherapyDialogueSceneTopics } from '@/lib/egoOkClientTherapyTermPopups';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { ClientTherapyInlineDialogueScenes } from '@/components/tests/egoOk/ClientTherapyDialogueSceneCards';
@@ -309,16 +310,18 @@ function ClientTherapyExampleCard({
 function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampleItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
+  const mergedExamples = useMemo(() => mergeSimilarClientTherapyExamples(examples), [examples]);
+
   const sceneTopicsByIndex = useMemo(
-    () => examples.map((ex) => collectClientTherapyDialogueSceneTopics(ex)),
-    [examples],
+    () => mergedExamples.map((ex) => collectClientTherapyDialogueSceneTopics(ex)),
+    [mergedExamples],
   );
 
-  if (examples.length === 0) return null;
+  if (mergedExamples.length === 0) return null;
 
   return (
     <ul className="mt-3 space-y-2">
-      {examples.map((example, index) => {
+      {mergedExamples.map((example, index) => {
         const isOpen = openIndex === index;
         return (
           <ClientTherapyExampleCard

@@ -1,0 +1,56 @@
+import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
+import { collectClientTherapyTermsForExample } from '@/lib/egoOkClientTherapyTermPopups';
+
+/** 실천 주제가 같은 치료 도구 묶음이면 하나의 「진행 방법」으로 통합 */
+export function clientTherapyTopicMergeKey(example: ClientTherapyExampleItem): string {
+  const terms = collectClientTherapyTermsForExample(example);
+  if (terms.length > 0) {
+    return `tools:${[...terms].sort().join('\u0001')}`;
+  }
+  const norm = example.title
+    .replace(/…$/u, '')
+    .replace(/\s+/g, '')
+    .replace(/[「」『』]/g, '')
+    .toLowerCase();
+  return `title:${norm}`;
+}
+
+function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem): ClientTherapyExampleItem['playbook'] {
+  const purpose =
+    a.playbook.purpose === b.playbook.purpose
+      ? a.playbook.purpose
+      : `${a.playbook.purpose} ${b.playbook.purpose}`.trim();
+  const steps = [...a.playbook.steps];
+  for (const step of b.playbook.steps) {
+    if (!steps.includes(step)) steps.push(step);
+  }
+  return { purpose, steps: steps.slice(0, 6) };
+}
+
+function mergeTwoClientTherapyExamples(
+  kept: ClientTherapyExampleItem,
+  next: ClientTherapyExampleItem,
+): ClientTherapyExampleItem {
+  const title =
+    kept.title.length <= next.title.length ? kept.title : next.title;
+  return {
+    title,
+    playbook: mergePlaybooks(kept, next),
+  };
+}
+
+export function mergeSimilarClientTherapyExamples(
+  examples: ClientTherapyExampleItem[],
+): ClientTherapyExampleItem[] {
+  const merged: ClientTherapyExampleItem[] = [];
+  for (const ex of examples) {
+    const key = clientTherapyTopicMergeKey(ex);
+    const idx = merged.findIndex((m) => clientTherapyTopicMergeKey(m) === key);
+    if (idx >= 0) {
+      merged[idx] = mergeTwoClientTherapyExamples(merged[idx], ex);
+    } else {
+      merged.push(ex);
+    }
+  }
+  return merged;
+}
