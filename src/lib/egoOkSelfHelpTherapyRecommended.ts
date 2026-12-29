@@ -257,6 +257,23 @@ function isAcDomineeringLanguageMeasure(sourceLine: string): boolean {
   return /멋대로 해/.test(sourceLine) && /손해 본다/.test(sourceLine) && /줄입니다|줄인다|줄이/.test(sourceLine);
 }
 
+function isAcDismissiveStubbornMeasure(sourceLine: string): boolean {
+  return /방약무인/.test(sourceLine) && /잘못을 시인/.test(sourceLine);
+}
+
+function buildAcDismissiveAttitudePracticePurpose(title: string): string {
+  return [
+    `이번 주 「${title}」는 일상에서 딱 한 번만 해 보면 됩니다.`,
+    '',
+    '· 줄이려는 태도 예: 「알았어 됐어」처럼 무관심해 보이기, 내 말만 맞다고 우기기, 상대 기분 넘기기',
+    '· 이번 주 한 번 해 볼 말 예:',
+    '  → 「많이 속상했겠다」 (상대 감정 인정)',
+    '  → 「그때 내 말이 거칠었어」 (짧은 잘못 인정, 해당될 때만)',
+    '',
+    '사과를 더 하라는 뜻이 아니에요. 「나 같은 것은…」식 자기비하 없이 한 문장씩이면 됩니다.',
+  ].join('\n');
+}
+
 /** AC 『멋대로 해』·『손해 본다』 과제 — 대체 말 예시 포함 */
 function buildAcDomineeringLanguagePracticePurpose(title: string): string {
   return [
@@ -279,6 +296,9 @@ function buildAcDomineeringLanguagePracticePurpose(title: string): string {
 export function buildFallbackPracticePurpose(title: string, sourceLine: string): string {
   if (isAcDomineeringLanguageMeasure(sourceLine)) {
     return buildAcDomineeringLanguagePracticePurpose(title);
+  }
+  if (isAcDismissiveStubbornMeasure(sourceLine)) {
+    return buildAcDismissiveAttitudePracticePurpose(title);
   }
   const quoted = extractQuotedTherapyPhrases(sourceLine);
   if (quoted.length > 0 && /줄입니다|줄인다|줄이/.test(sourceLine)) {

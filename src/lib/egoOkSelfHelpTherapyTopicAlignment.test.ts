@@ -87,6 +87,14 @@ describe('내담자 자율치료 실천 주제 ↔ 자아·단계 문제 정합'
     expect(plan.summary).toContain('CP가 지나치면');
   });
 
+  it('AC 과잉 — 방약무인·완고 주제에 AC 과잉 맞춤 설명이 있다', () => {
+    const plan = buildSelfHelpTherapyScalePlan(scaleStub('AC', 38));
+    const item = plan.clientTherapyExamples.find((e) => e.title.includes('방약무인'));
+    expect(item?.playbook.topicSummary).toMatch(/AC가 높아|맞춤/);
+    expect(item?.playbook.topicDetail).toMatch(/사과만 반복|자기비하/);
+    expect(item?.playbook.purpose).toMatch(/사과를 더 하라는 뜻이 아니/);
+  });
+
   it('AC 과잉 — 억압·독단 언어 줄이기 안내에 대체 말 예시가 있다', () => {
     const plan = buildSelfHelpTherapyScalePlan(scaleStub('AC', 38));
     const first = plan.clientTherapyExamples[0];
