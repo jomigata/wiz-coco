@@ -12,8 +12,9 @@ describe('egoOkPlus243StageWording', () => {
 
   it('current stage lead-in uses band only', () => {
     const excess = rawScoreToPlus243Tier(37);
-    expect(formatCurrentStageLeadIn(excess)).toMatch(/현재 7단계 \(과잉\) ·/);
+    expect(formatCurrentStageLeadIn(excess)).toBe('현재 7단계 (과잉)');
     expect(formatCurrentStageLeadIn(excess)).not.toMatch(/7~9/);
+    expect(formatCurrentStageLeadIn(excess)).not.toMatch(/^[ABC]/);
   });
 
   it('personalizes excess CP counselor task', () => {
@@ -29,9 +30,8 @@ describe('egoOkPlus243StageWording', () => {
     const tier = rawScoreToPlus243Tier(17);
     const out = personalizeCounselorTaskLine(line, 'CP', tier);
     expect(out).toContain('CP (2단계)');
-    expect(out).toContain('243+ 「C2」');
-    expect(out).not.toMatch(/「C」·「/);
-    expect(out).not.toMatch(/C−|C\+/);
+    expect(out).not.toMatch(/243\+ 「/);
+    expect(out).not.toMatch(/C−|C\+|A9/);
     expect(out).not.toMatch(/A9~C1/);
     expect(out).toContain('인접 단계(3단계)');
   });
@@ -42,8 +42,17 @@ describe('egoOkPlus243StageWording', () => {
     const tier = rawScoreToPlus243Tier(10);
     expect(tier.stage).toBe(1);
     const out = personalizeCounselorTaskLine(line, 'CP', tier);
-    expect(out).toContain('CP (1단계)·243+ 「C1」');
-    expect(out).not.toContain('「C−」');
+    expect(out).toContain('CP (1단계)');
+    expect(out).not.toMatch(/「C/);
+  });
+
+  it('personalizes nine-stage counselor task template', () => {
+    const line =
+      '현재 CP 단계·243+ 9단계 표기(1~9)를 설명하고, 목표를 인접 단계(현재+1)로만 합의합니다.';
+    const tier = rawScoreToPlus243Tier(37);
+    const out = personalizeCounselorTaskLine(line, 'CP', tier);
+    expect(out).toContain('CP (7단계)');
+    expect(out).not.toMatch(/1~9\)/);
   });
 
   it('normalizes recommended range label', () => {

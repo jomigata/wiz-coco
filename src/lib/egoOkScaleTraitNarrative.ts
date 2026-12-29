@@ -4,7 +4,6 @@ import {
   formatCurrentStageLeadIn,
   plus243StageBand,
   plus243StageBandLabel,
-  plus243TierToAscii,
   rawScoreToPlus243Tier,
   type Plus243ScaleEntry,
   type Plus243Stage,
@@ -88,12 +87,12 @@ export function buildEgoScaleTraitBullets(
   pushUnique(
     lines,
     seen,
-    `이번 검사 — ${scaleId}(${name}): 243+ 합 ${entry.tier.label} · ${entry.tier.stage}단계 · 척도 합 ${scale.raw}점.`,
+    `이번 검사 — ${scaleId}(${name}): ${entry.tier.stage}단계 · 척도 합 ${scale.raw}점 (243+ 9단계 척도).`,
   );
   pushUnique(
     lines,
     seen,
-    `긍정 ${plus243TierToAscii(posTier)} · 부정 ${plus243TierToAscii(negTier)} · 5단계 ${scale.fiveLevel} · 에너지 ${plus243StageBandLabel(band)}.`,
+    `긍정 ${posTier.stage}단계 · 부정 ${negTier.stage}단계 · 5단계 ${scale.fiveLevel} · 에너지 ${plus243StageBandLabel(band)}.`,
   );
   pushUnique(lines, seen, formatCurrentStageLeadIn(entry.tier));
 
@@ -910,7 +909,10 @@ export function buildTraitScaleExamHeadSentence(scale: EgoOkScaleScore): string 
   const tier = rawScoreToPlus243Tier(scale.raw);
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const { posPct, negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
-  return `이번 검사 ${scale.id}(${name})는 ${tier.stage}단계 ${tier.label}, 합 ${scale.raw}점, 긍정 ${posPct}%·부정 ${negPct}%입니다.`;
+  const band = plus243StageBand(tier.stage);
+  const bandNote =
+    band === 'normal' ? '' : band === 'deficit' ? ' (부족)' : ' (과잉)';
+  return `이번 검사 ${scale.id}(${name})는 ${tier.stage}단계${bandNote}, 합 ${scale.raw}점, 긍정 ${posPct}%·부정 ${negPct}%입니다.`;
 }
 
 /** 긍정·부정 비율 — 둘의 합이 항상 100 */

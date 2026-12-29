@@ -2,7 +2,6 @@ import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 import {
   EGO_SCALE_PATTERN_ORDER,
   isPlus243RecommendedStage,
-  plus243TierToAscii,
   rawScoreToPlus243Tier,
   type Pattern243Plus,
 } from '@/lib/egogram243Plus';
@@ -53,7 +52,7 @@ function profileLine(egogram: readonly EgoOkScaleScore[]): string {
     const scale = byId[id];
     if (!scale) return [];
     const tier = rawScoreToPlus243Tier(scale.raw);
-    return [`${id} ${scale.raw}(${plus243TierToAscii(tier)})`];
+    return [`${id} ${scale.raw}(${tier.stage}단계)`];
   }).join(' · ');
 }
 

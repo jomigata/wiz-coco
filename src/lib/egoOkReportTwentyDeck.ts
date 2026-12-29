@@ -3,7 +3,7 @@ import { buildEgogramContourSummary } from '@/lib/egoOkEgogramContour';
 import { buildInnerMindPairs } from '@/lib/egoOkInnerMind';
 import { buildIntegratedTraitSections } from '@/lib/egoOkTraitOverviewSummary';
 import type { EgoOkReport, EgoScaleId } from '@/lib/egoOkScoring';
-import { EGO_SCALE_PATTERN_ORDER, plus243StageBand, plus243StageBandLabel, plus243TierToAscii } from '@/lib/egogram243Plus';
+import { EGO_SCALE_PATTERN_ORDER, plus243StageBand, plus243StageBandLabel } from '@/lib/egogram243Plus';
 import { buildManualNineStageInsight, buildSelfHelpTherapyScalePlan } from '@/lib/egogramManualNineStage';
 import type { ValidityScaleStatus } from '@/lib/egoOkValidity';
 
@@ -87,15 +87,15 @@ function scalePages(report: EgoOkReport, id: EgoScaleId, resultNo: number): EgoO
     { label: '긍정', value: pct(scale.positiveRaw, 25) },
     { label: '부정', value: pct(scale.negativeRaw, 25) },
     { label: '합계', value: `${scale.raw}` },
-    { label: '243+', value: entry.tier.label },
+    { label: '243+', value: `${entry.tier.stage}단계` },
   ];
   const tableHead = ['구분', '긍정', '부정', '차이'];
   const tableRows = [
     ['원점수', String(scale.positiveRaw), String(scale.negativeRaw), signed(diff)],
     ['비율', pct(scale.positiveRaw, 25), pct(scale.negativeRaw, 25), pct(diff, 25)],
-    ['243+', plus243TierToAscii(entry.tier), entry.tier.stage + '단계', plus243StageBandLabel(band)],
+    ['243+', `${entry.tier.stage}단계`, plus243StageBandLabel(band), '—'],
   ];
-  const subtitle = `${name} · 243+ ${entry.tier.label} · ${entry.tier.stage}단계 · 합 ${scale.raw}점`;
+  const subtitle = `${name} · ${entry.tier.stage}단계 · 합 ${scale.raw}점`;
 
   const result: EgoOkDeckPage = {
     id: `${id}-result`,
@@ -178,7 +178,7 @@ export function buildEgoOkTwentyDeck(report: EgoOkReport, clientName?: string): 
       tableRows: EGO_SCALE_PATTERN_ORDER.map((id) => {
         const scale = report.egogram.find((s) => s.id === id)!;
         const entry = report.pattern243Plus.byScale[id];
-        return [id, String(scale.raw), scale.fiveLevel, entry.tier.label];
+        return [id, String(scale.raw), scale.fiveLevel, `${entry.tier.stage}단계`];
       }),
       lead: `이고 5척도 합과 243+ ${report.pattern243Plus.codeLabel}를 이 장의 기준 숫자로 둡니다.`,
       summary: traits.contour,
@@ -273,12 +273,12 @@ export function buildEgoOkTwentyDeck(report: EgoOkReport, clientName?: string): 
       kind: 'result',
       audience: 'counselor',
       title: '243+ 프로파일 결과',
-      subtitle: report.pattern243Plus.codeLabel,
+      subtitle: '척도별 1~9단계 (243+ 9단계 척도)',
       kpis: [
-        { label: 'CP+NP', value: report.pattern243Plus.groups.cpNp.tier.label },
-        { label: 'A', value: report.pattern243Plus.groups.a.tier.label },
-        { label: 'FC+AC', value: report.pattern243Plus.groups.fcAc.tier.label },
-        { label: '패턴', value: report.patternCode || '—' },
+        { label: 'CP+NP', value: `${report.pattern243Plus.groups.cpNp.tier.stage}단계` },
+        { label: 'A(어른)', value: `${report.pattern243Plus.groups.a.tier.stage}단계` },
+        { label: 'FC+AC', value: `${report.pattern243Plus.groups.fcAc.tier.stage}단계` },
+        { label: '243패턴', value: report.patternCode || '—' },
       ],
       bars: EGO_SCALE_PATTERN_ORDER.map((id) => ({
         label: id,
@@ -286,12 +286,18 @@ export function buildEgoOkTwentyDeck(report: EgoOkReport, clientName?: string): 
         max: 9,
       })),
       stage: null,
-      tableHead: ['척도', '243+', '단계', '에너지'],
+      tableHead: ['척도', '단계', '에너지', '합계'],
       tableRows: EGO_SCALE_PATTERN_ORDER.map((id) => {
         const entry = report.pattern243Plus.byScale[id];
-        return [id, entry.tier.label, `${entry.tier.stage}`, plus243StageBandLabel(plus243StageBand(entry.tier.stage))];
+        const scale = report.egogram.find((s) => s.id === id);
+        return [
+          id,
+          `${entry.tier.stage}단계`,
+          plus243StageBandLabel(plus243StageBand(entry.tier.stage)),
+          scale ? String(scale.raw) : '—',
+        ];
       }),
-      lead: `243+ ${report.pattern243Plus.codeLabel}. 단계 막대는 1~9단계 위치입니다.`,
+      lead: '각 척도(CP·NP·A·FC·AC)는 1~9단계로 표기합니다. 권장은 4~6단계입니다.',
       summary: '권장구간은 권장 에너지, 부족·과잉은 각 검사 단계(1~9)로 표기합니다.',
       implication: '그룹 합(CP+NP, A, FC+AC)은 개별 척도 장을 열기 전에 보는 결과입니다.',
     },
@@ -326,7 +332,7 @@ export function buildEgoOkTwentyDeck(report: EgoOkReport, clientName?: string): 
       kind: 'report',
       audience: 'client',
       title: '에너지 보고',
-      subtitle: `${peak.id} ${peakTier.tier.label} · ${low.id} ${lowTier.tier.label}`,
+      subtitle: `${peak.id} ${peakTier.tier.stage}단계 · ${low.id} ${lowTier.tier.stage}단계`,
       kpis: [
         { label: '최고', value: `${peak.id} ${peak.raw}` },
         { label: '최저', value: `${low.id} ${low.raw}` },

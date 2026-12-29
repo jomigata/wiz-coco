@@ -85,7 +85,7 @@ describe('243+ recommended stage (single source of truth)', () => {
   it('stage lead-in avoids raw score', () => {
     const tier = rawScoreToPlus243Tier(30);
     const lead = formatCurrentStageLeadIn(tier);
-    expect(lead).toMatch(/현재 5단계 ·/);
+    expect(lead).toBe('현재 5단계');
     expect(lead).not.toMatch(/4~6/);
     expect(lead).not.toMatch(/점/);
   });

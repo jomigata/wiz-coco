@@ -1,5 +1,4 @@
 import {
-  formatPlus243NineStageDigitLabel,
   isPlus243RecommendedStage,
   PLUS243_RECOMMENDED_STAGE_MAX,
   PLUS243_RECOMMENDED_STAGE_MIN,
@@ -26,13 +25,12 @@ export function formatScaleIdWithExactStage(scaleId: string, stage: Plus243Stage
   return `${scaleId} (${stage}단계)`;
 }
 
-/** 상담 과제 — 이 내담자 243+ 9단계 표기 (예: CP (1단계)·243+ 「C1」). 지수 −/+는 리포트 차트용이라 문장에는 넣지 않음 */
+/** 상담 과제 — 이 내담자 9단계 결과 (예: CP (7단계)). A+/B−·A9 등 패턴 글자는 설명문에 쓰지 않음 */
 export function formatCounsel243PlusResultPhrase(
   scaleId: string,
-  tier: Pick<Plus243Tier, 'letter' | 'stage'>,
+  tier: Pick<Plus243Tier, 'stage'>,
 ): string {
-  const nine = formatPlus243NineStageDigitLabel(tier);
-  return `${formatScaleIdWithExactStage(scaleId, tier.stage)}·243+ 「${nine}」`;
+  return formatScaleIdWithExactStage(scaleId, tier.stage);
 }
 
 /** 리포트·상담 문구의 레거시 구간 표기를 243+ 규칙으로 통일 */
@@ -112,11 +110,16 @@ export function personalizeCounselorTaskLine(
   let s = applyPlus243StageWording(line, { scaleId, stage });
   const scaleEsc = scaleId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+  const resultPhrase = formatCounsel243PlusResultPhrase(scaleId, tier);
   s = s.replace(
     new RegExp(`현재\\s*${scaleEsc}\\s*단계·243\\+\\s*표기\\(A9~C1\\)`, 'g'),
-    `현재 ${formatCounsel243PlusResultPhrase(scaleId, tier)}`,
+    `현재 ${resultPhrase}`,
   );
-  s = s.replace(/현재\s*단계·243\+\s*표기\(A9~C1\)/g, `현재 ${formatCounsel243PlusResultPhrase(scaleId, tier)}`);
+  s = s.replace(/현재\s*단계·243\+\s*표기\(A9~C1\)/g, `현재 ${resultPhrase}`);
+  s = s.replace(
+    new RegExp(`현재\\s*${scaleEsc}\\s*단계·243\\+\\s*9단계\\s*표기\\(1~9\\)`, 'g'),
+    `현재 ${resultPhrase}`,
+  );
 
   s = s.replace(/인접 단계\(현재\+1\)/g, () => {
     const target = Math.min(9, stage + 1) as Plus243Stage;

@@ -482,7 +482,7 @@ export function EgoOkSelfHelpTherapyPanel({
       {!embedMode ? (
         <div className="rounded-xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-indigo-950/40 px-5 py-4">
           <p className="text-sm leading-relaxed text-slate-300">
-            <span className="font-semibold text-white">상담사용</span> 자율치료 안내입니다. 243+플러스 9단계(A9~C1) 기준,
+            <span className="font-semibold text-white">상담사용</span> 자율치료 안내입니다. 243+플러스 9단계(1~9, 권장 4~6) 기준,
             블록은 <span className="font-semibold text-amber-200/90">상담 진행 순서</span>와 같이 다룰 우선순으로 정렬됩니다.
             권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 각 블록 오른쪽{' '}
             <span className="text-slate-200">「상세보기」</span>·실천 주제 옆{' '}

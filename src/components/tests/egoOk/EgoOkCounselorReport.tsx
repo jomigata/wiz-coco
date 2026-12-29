@@ -191,10 +191,8 @@ function Plus243ScaleResultTitle({
         검사 결과
       </span>
       <span className="mt-1 block text-sm font-medium leading-relaxed text-slate-200 sm:text-base">
-        {LABEL_PLUS243_PATTERN}{' '}
-        <span className="font-bold text-sky-300/95">{entry.tier.label}</span>
-        <span className="text-slate-500"> · </span>
         <span className="font-bold tabular-nums text-sky-300/95">{entry.tier.stage}단계</span>
+        <span className="text-slate-500"> (243+ 9단계)</span>
         <span className="text-slate-500"> · 합 </span>
         <span className="font-bold tabular-nums text-sky-300/95">{scale.raw}점</span>
       </span>
@@ -1350,7 +1348,6 @@ export default function EgoOkCounselorReport({
   localTestMode,
   testGender,
   onTestGenderChange,
-  tabBarTopPx,
 }: {
   report: EgoOkReport;
   clientInfo: ClientInfo | null;
@@ -1359,8 +1356,6 @@ export default function EgoOkCounselorReport({
   localTestMode?: boolean;
   testGender?: EgoOkGender;
   onTestGenderChange?: (gender: EgoOkGender) => void;
-  /** 검사 결과 상단 보조 헤더 높이 반영 — 탭 바 top (px) */
-  tabBarTopPx?: number;
 }) {
   const chartGender = localTestMode && testGender ? egoOkGenderToLabel(testGender) : clientInfo?.gender;
   const displayGenderLine =
@@ -1699,12 +1694,7 @@ export default function EgoOkCounselorReport({
 
   return (
     <div className="mx-auto w-full max-w-[min(100%,112rem)] pb-4">
-      <EgoOkCounselorReportTabShell
-        tabs={reportTabs}
-        defaultTabId="cover"
-        fixedTopClass="top-[6.25rem]"
-        fixedTopPx={tabBarTopPx}
-      />
+      <EgoOkCounselorReportTabShell tabs={reportTabs} defaultTabId="cover" fixedTopClass="top-[6.25rem]" />
 
       <p className="relative z-30 mt-2 text-center text-[10px] text-slate-600">
         기준: docs/internal-materials/ego-ok (items-99, norms 2020-04-01, patterns-243-reports)

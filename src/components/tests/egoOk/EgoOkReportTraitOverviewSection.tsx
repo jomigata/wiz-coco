@@ -28,7 +28,7 @@ function TraitScalePlus243Meta({
   return (
     <span
       className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md border border-sky-300/25 bg-sky-400/12 px-2 py-1 text-[10px] font-medium leading-snug text-slate-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-sky-400/20 sm:gap-x-2 sm:text-[11px]"
-      title={`${LABEL_PLUS243_PATTERN} ${plusEntry.tier.label} · ${plusEntry.tier.stage}단계 · ${raw}점`}
+      title={`${LABEL_PLUS243_PATTERN} ${plusEntry.tier.stage}단계 · ${raw}점`}
     >
       <span className="text-slate-400">{LABEL_PLUS243_PATTERN}</span>
       <span className="inline-flex items-baseline gap-1 border-l border-sky-300/20 pl-1.5 sm:pl-2">

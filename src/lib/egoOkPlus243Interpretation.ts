@@ -4,7 +4,6 @@ import {
   LABEL_PLUS243_PATTERN_EVAL,
   formatCurrentStageLeadIn,
   isPlus243RecommendedStage,
-  plus243TierToAscii,
   rawScoreToPlus243Tier,
   type Pattern243Plus,
   type Plus243Stage,
@@ -44,8 +43,7 @@ function pickTiedExtremeScales(scales: EgoOkScaleScore[], mode: 'max' | 'min'): 
 function formatExtremeGroup(scales: EgoOkScaleScore[]): string {
   const stage = rawScoreToPlus243Tier(scales[0]!.raw).stage;
   const ids = scales.map((s) => s.id).join(' · ');
-  const codes = Array.from(new Set(scales.map((s) => plus243TierToAscii(rawScoreToPlus243Tier(s.raw))))).join('/');
-  return `${ids} (현재 ${stage}단계, ${codes})`;
+  return `${ids} (현재 ${stage}단계)`;
 }
 
 function formatGuidanceBlock(

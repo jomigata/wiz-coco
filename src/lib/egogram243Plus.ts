@@ -274,9 +274,23 @@ export function isPlus243RecommendedRaw(raw: number): boolean {
   return isPlus243RecommendedStage(rawScoreToPlus243Tier(raw).stage);
 }
 
-/** 243+ 패턴 문자·단계 — 예: A (7단계) = 7~9단계대 A계통(어른 A 자아와 별개) */
+/**
+ * 상담·특성 설명용 — 1~9단계만 표기 (A+/B− 등 패턴 글자는 차트·연속코드용).
+ * ※ transactional analysis 「A(어른)」 척도 ≠ 243+ 패턴 문자 A(7~9단계대 레터).
+ */
+export function formatPlus243StageExplainPhrase(tier: Plus243Tier): string {
+  if (isPlus243RecommendedStage(tier.stage)) {
+    return `${tier.stage}단계`;
+  }
+  if (tier.stage <= 3) {
+    return `${tier.stage}단계 (부족)`;
+  }
+  return `${tier.stage}단계 (과잉)`;
+}
+
+/** @deprecated use formatPlus243StageExplainPhrase */
 export function formatTraitStageLead(tier: Plus243Tier): string {
-  return `${tier.letter} (${tier.stage}단계)`;
+  return formatPlus243StageExplainPhrase(tier);
 }
 
 /** 단계만 — 예: 현재 7단계 (과잉) */
@@ -290,9 +304,9 @@ export function formatCurrentStageStageOnlyLeadIn(tier: Plus243Tier): string {
   return `현재 ${tier.stage}단계 (과잉)`;
 }
 
-/** 최초 단계 언급(점수 없음) — 예: 현재 7단계 (과잉) · A */
+/** 최초 단계 언급(점수 없음) — 예: 현재 7단계 (과잉) */
 export function formatCurrentStageLeadIn(tier: Plus243Tier): string {
-  return `${formatCurrentStageStageOnlyLeadIn(tier)} · ${tier.label}`;
+  return formatCurrentStageStageOnlyLeadIn(tier);
 }
 
 /** 상담 순서 등 — 자아 ID로 끝맺음: 현재 8단계 (과잉) · CP */
