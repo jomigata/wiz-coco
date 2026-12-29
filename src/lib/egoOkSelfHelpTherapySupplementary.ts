@@ -42,6 +42,7 @@ function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExample
       purpose: `${row.egoShort}에서 겉으로 보이는 나와 속마음이 다를 때, 그 차이를 알아차리고 한 번만 맞춰 보는 연습이에요.`,
       whySelfHelp:
         '두 줄 메모만으로 끝나 상담 없이도 시작할 수 있고, 겉·속 차이가 클 때 역할 피로를 스스로 점검하는 자율치료에 맞습니다.',
+      egoTherapyImpact: `${row.egoShort}(${row.egoId}) 치료는 겉으로 보이는 태도와 속마음이 어긋날 때 역할 피로·찜찜함을 줄이는 데 초점을 둡니다. 이 연습은 해당 자아가 관계에서 “연기한 나”와 “진짜 기분”을 맞춰 보게 해, 5자아 자율치료 중 ${row.egoId} 블록에서 다루는 겉·속 조율과 직접 연결됩니다. 기대 효과는 아래와 같이 정리할 수 있습니다.`,
       expectedEffects: [
         '겉에서 한 말과 속 기분을 나란히 보며 패턴을 알아차릴 수 있습니다.',
         '이번 주에 맞출 한 가지 행동이 구체적으로 정해집니다.',
@@ -108,6 +109,8 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
           purpose: '이번 주에 나에게 도움이 됐던 말·행동을 하나만 골라, 비슷한 날에 또 써 보는 연습입니다.',
           whySelfHelp:
             '부정 비율이 권장 안일 때 크게 고치기보다 잘 쓰인 순간을 한 번 더 쓰는 유지형 과제라, 혼자 기록하며 진행하기 좋습니다.',
+          egoTherapyImpact:
+            '부정성 분석에서 권장 구간일 때 치료는 각 자아의 긍정 기능을 유지·강화하는 쪽입니다. 잘 쓰인 CP·NP·A·FC·AC를 골라 반복하면, 5자아 자율치료가 “고치기”만이 아니라 “잘하는 축을 다시 쓰기”로 이어지고, 부정 반응이 커지기 전 예방에도 도움이 됩니다.',
           expectedEffects: [
             '각 자아의 강점을 의식적으로 살릴 수 있습니다.',
             '부정 반응이 튀기 전에 긍정 습관을 붙잡아 둡니다.',
@@ -128,6 +131,7 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
     playbook: {
       purpose: `${row.id}에서 부정적으로 느끼기 쉬운 날, 아래처럼 짧게 바꿔 보는 연습입니다. 한 번만 해도 됩니다.`,
       whySelfHelp: `${row.id} 부정 동의가 높은 축을 일상 한 번의 시도로 다루기 때문에, 상담 사이에 스스로 조절 연습을 하기에 적합합니다.`,
+      egoTherapyImpact: `${row.id} 자율치료 블록에서는 부정 진술 동의가 높을 때 대안 말·행동을 짧게 바꾸는 연습을 합니다. 이 주제는 상담에서 다룬 ${row.id} 대책을 일상 한 번에 옮겨, CP·NP·A·FC·AC 중 해당 축 치료가 실제로 어떤 완화·변화로 이어질 수 있는지 확인하게 합니다.`,
       expectedEffects: [
         '부정 반응이 나오기 전에 대안 말·행동을 준비할 수 있습니다.',
         '작은 변화도 기록으로 남겨 다음 면담에 활용할 수 있습니다.',
@@ -223,6 +227,7 @@ export function buildSelfHelpLifeTherapyPlan(report: EgoOkReport): SelfHelpThera
           purpose: `인생태도 「${kind}」에 맞게, “나” 쪽이든 “상대” 쪽이든 이번 주에 손보고 싶은 한 가지만 일상에서 해 봅니다.`,
           whySelfHelp:
             '자기·타인 축 중 하나만, 한 문장·한 번 실행으로 끝나 일상 속 자율 실천에 맞고, 인생태도 전체를 바꾸려 하지 않아 부담이 적습니다.',
+          egoTherapyImpact: `인생태도 「${kind}」 치료는 “나(I)”와 “타인(U)”에 대한 기본 태도를 일상 말·행동으로 조율하는 것입니다. 한 가지 실천은 5자아 자율치료와 별개로 겹치지 않고, 관계 전반의 자기·타인 신념이 이번 주 대화에서 어떻게 드러나는지 보여 줍니다. 아래 예상 효과처럼 관계·기분 변화를 짧게라도 체감할 수 있습니다.`,
           expectedEffects: [
             '이번 주에 손댈 축(나/상대)이 분명해집니다.',
             '관계·기분 변화를 짧게라도 체감할 수 있습니다.',

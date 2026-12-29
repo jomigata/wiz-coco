@@ -1142,6 +1142,7 @@ export function buildSelfHelpTherapyScalePlan(
       playbook: {
         purpose: applyPlus243StageWording(item.playbook.purpose, wordingCtx),
         whySelfHelp: applyPlus243StageWording(item.playbook.whySelfHelp, wordingCtx),
+        egoTherapyImpact: applyPlus243StageWording(item.playbook.egoTherapyImpact, wordingCtx),
         expectedEffects: item.playbook.expectedEffects.map((line) =>
           applyPlus243StageWording(line, wordingCtx),
         ),
@@ -1151,12 +1152,13 @@ export function buildSelfHelpTherapyScalePlan(
   } else {
     clientTherapyExamples = measures.map((line) => {
       const title = shortClientTherapyTitle(line);
-      const playbook = buildFallbackClientTherapyPlaybook(title, line);
+      const playbook = buildFallbackClientTherapyPlaybook(scale.id, title, line);
       return {
         title,
         playbook: {
           purpose: applyPlus243StageWording(playbook.purpose, wordingCtx),
           whySelfHelp: applyPlus243StageWording(playbook.whySelfHelp, wordingCtx),
+          egoTherapyImpact: applyPlus243StageWording(playbook.egoTherapyImpact, wordingCtx),
           expectedEffects: playbook.expectedEffects.map((line) =>
             applyPlus243StageWording(line, wordingCtx),
           ),

@@ -285,9 +285,17 @@ function ClientTherapyExampleCard({
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">
               자율치료에 맞는 이유
             </p>
-            <p className="mt-1.5 rounded-md border border-teal-400/20 bg-teal-950/25 px-2 py-1.5 text-sm leading-relaxed text-slate-200">
-              {example.playbook.whySelfHelp}
-            </p>
+            <div className="mt-1.5 space-y-2.5 rounded-md border border-teal-400/20 bg-teal-950/25 px-2 py-2 text-sm leading-relaxed text-slate-200">
+              <p className="[word-break:keep-all]">{example.playbook.whySelfHelp}</p>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-200/75">
+                  이 자아 치료에 미치는 영향 · 기대 변화
+                </p>
+                <p className="mt-1 text-slate-100/95 [word-break:keep-all]">
+                  {example.playbook.egoTherapyImpact}
+                </p>
+              </div>
+            </div>
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">예상 효과</p>
             <ul className="mt-1.5 space-y-1.5 rounded-md bg-slate-900/40 px-2.5 py-2 text-sm leading-relaxed text-slate-300">
               {example.playbook.expectedEffects.map((line) => (

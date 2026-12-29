@@ -6,19 +6,31 @@ export type ClientTherapyPlaybook = {
   purpose: string;
   /** 이 주제가 자율치료(혼자·일상에서 시도)에 적합한 이유 */
   whySelfHelp: string;
+  /** 이 블록 자아 치료 방향에 어떻게 영향을 주는지 */
+  egoTherapyImpact: string;
   /** 기대되는 변화·효과 */
   expectedEffects: string[];
   /** 상담 용어 팝업·정합 검증용 (진행 방법 펼침 UI에는 노출하지 않음) */
   steps: string[];
 };
 
+const EGO_SCALE_THERAPY_LABEL: Record<EgoScaleId, string> = {
+  CP: 'CP(비판적 부모)',
+  NP: 'NP(양육적 부모)',
+  A: 'A(어른)',
+  FC: 'FC(자유로운 아이)',
+  AC: 'AC(순응하는 아이)',
+};
+
 const CLIENT_THERAPY_RATIONALE: Record<
   string,
-  Pick<ClientTherapyPlaybook, 'whySelfHelp' | 'expectedEffects'>
+  Pick<ClientTherapyPlaybook, 'whySelfHelp' | 'egoTherapyImpact' | 'expectedEffects'>
 > = {
   '원칙 한 줄 적기': {
     whySelfHelp:
       '종이에 한 줄만 적으면 되어 장소·시간 제약이 적고, CP가 권장구간일 때 “지금 잘 쓰는 기준”을 크게 흔들지 않고 점검하기 좋습니다.',
+    egoTherapyImpact:
+      'CP 치료는 잔소리·비난을 늘리는 것이 아니라, 책임과 기준을 관계 안에서 쓰는 연습입니다. 원칙 한 줄은 CP 에너지를 올리기보다 “내가 지키려는 기준”을 분명히 해, 스트레스 때 과하게 비판하거나 규칙을 포기하는 쪽으로 치우치지 않게 돕습니다. 기대 효과는 아래처럼 일상 반응과 상담 대화에로 이어집니다.',
     expectedEffects: [
       '스트레스 순간에도 “내가 중요하게 보는 것”을 떠올리기 쉬워집니다.',
       '상담 때 구체적인 최근 사례를 말로 꺼내기 쉬워집니다.',
@@ -28,6 +40,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '거절·선 긋기 한 문장 리허설': {
     whySelfHelp:
       '말을 미리 적고 혼잣말로 읽는 것만으로도 연습이 되며, 실제 거절 전에 부담을 낮출 수 있어 혼자서도 시작하기 쉽습니다.',
+    egoTherapyImpact:
+      'CP 자율치료에서 자주 다루는 “거절·선 긋기”를 부담 없이 연습하는 주제입니다. 관계를 끊는 CP가 아니라, 책임 범위를 지키는 CP로 작동하게 하며, 상담에서 정한 CP 조절 방향(말투·부담 분담)이 실제 부탁 장면에 스며들 수 있게 합니다.',
     expectedEffects: [
       '부탁이 왔을 때 바로 “네”하지 않고 한 박자 쉬는 습관이 붙기 시작합니다.',
       '관계를 끊는 것이 아니라 부담을 줄인다는 점이 몸으로 느껴질 수 있습니다.',
@@ -37,6 +51,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '경청 후 질문 하나': {
     whySelfHelp:
       '대화 한 번, 질문 한 문장이면 끝나 일상 속에서 바로 시도할 수 있고, CP를 키우기보다 “확인” 습관을 붙이는 데 맞습니다.',
+    egoTherapyImpact:
+      'CP가 권장구간일 때 치료 초점은 “지시·판결” 대신 “듣고 맞추기”에 가깝습니다. 확인 질문 하나는 CP를 약하게 만드는 것이 아니라, 성급한 결론·비내로 이어지는 CP 패턴을 한 박자 늦추는 연습입니다. 관계에서의 권위를 유지하면서 상대를 누르지 않게 합니다.',
     expectedEffects: [
       '오해로 번지기 전에 사실을 맞출 기회가 늘어납니다.',
       '상대 입장에서 내가 덜 답답하게 느껴질 수 있습니다.',
@@ -46,6 +62,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '칭찬·격려 한 마디': {
     whySelfHelp:
       '문자·쪽지 한 통이면 충분해 부담이 적고, NP가 권장구간일 때 이미 있는 돌봄을 “한 번 더 의식”하는 수준으로 맞습니다.',
+    egoTherapyImpact:
+      'NP 치료는 돌봄·격려를 키우되, 대신 해 주기·과보호로 넘어가지 않게 조절하는 것입니다. 칭찬 한 마디는 NP 강점을 살리면서도 “모든 걸 떠안는 NP”가 아니라 “말로 따뜻함을 전하는 NP”로 쓰게 합니다. NP 자율치료 과제가 관계에서 실제로 어떤 느낌을 주는지 점검하기 좋습니다.',
     expectedEffects: [
       '타인에게도, 나에게도 “잘하고 있다”는 신호가 전해질 수 있습니다.',
       '과한 개입 없이 관계를 따뜻하게 유지하는 연습이 됩니다.',
@@ -55,6 +73,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '한 걸음 물러서기': {
     whySelfHelp:
       '대신 해 주는 행동을 줄이는 관찰은 일상 한 번의 선택으로 끝날 수 있어, 혼자 기록하며 자율적으로 할 수 있습니다.',
+    egoTherapyImpact:
+      'NP가 높을 때 치료는 “더 도와주기”가 아니라 “한 걸음 물러서 독립을 남기기”인 경우가 많습니다. 이 주제는 NP 에너지를 줄이라는 뜻이 아니라, 소진·과보호 신호를 줄이며 건강한 돌봄 NP를 유지하는 연습입니다. 상담에서 본 NP 조절 계획이 일상 개입 강도와 연결됩니다.',
     expectedEffects: [
       '과보호로 인한 소진을 줄이는 방향을 몸으로 느낄 수 있습니다.',
       '상대가 스스로 해보는 여지가 생깁니다.',
@@ -64,6 +84,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '거절 연습(도움 맡기기)': {
     whySelfHelp:
       '거절 문장을 적고 한 번 말해 보는 것만으로도 NP 소진을 막는 첫걸음이 되며, 짧게 끝나 자율치료에 잘 맞습니다.',
+    egoTherapyImpact:
+      'NP 자율치료에서 “거절 못 함”은 과잉 돌봄으로 이어져 CP·신체 피로와도 연결됩니다. 짧은 거절은 NP를 차갑게 만드는 게 아니라, 도움을 지속 가능하게 쓰도록 경계를 세우는 연습입니다. 치료 목표인 NP 유지·조절이 “맡지 않기” 한 번으로 구체화됩니다.',
     expectedEffects: [
       '도와주고 싶은 마음과 한계를 동시에 인정하는 연습이 됩니다.',
       '죄책감이 올라와도 다음 면담에서 다룰 재료가 생깁니다.',
@@ -73,6 +95,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '문제·목표 한 줄씩 적기': {
     whySelfHelp:
       '복잡한 상황을 두 줄로만 적으면 되어 A(어른) 정리 기능을 크게 건드리지 않고, 혼자서 머리를 가다듬기에 좋습니다.',
+    egoTherapyImpact:
+      'A 치료의 출발점은 다른 자아를 건드리기 전 “지금 문제·한 가지 목표”를 글로 정리하는 것입니다. 이 주제는 A가 권장구간일 때 어른 기능을 유지·강화하며, 상담에서 CP·NP·FC·AC 조율 논의가 한 줄 요약 위에서 이뤄지게 합니다. 막연한 불안보다 실행 가능한 한 가지에 에너지가 모입니다.',
     expectedEffects: [
       '상담 시간에 “지금 뭐가 문제인지” 바로 말하기 쉬워집니다.',
       '이번 주에 손댈 한 가지가 분명해집니다.',
@@ -82,6 +106,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '사실 확인 질문 하나': {
     whySelfHelp:
       '질문 한 문장이면 대화가 끝나므로 일상에서 바로 시도할 수 있고, 판단 전에 사실을 모으는 A 기능 유지에 맞습니다.',
+    egoTherapyImpact:
+      'A 자율치료는 성급한 결론·조언(과한 A)이나 계획 없이 흘려보내기(약한 A) 사이 균형을 봅니다. 확인 질문은 “판단하는 어른”이 되기 전 “듣고 모으는 어른”을 한 번 쓰게 해, 갈등·오해를 A 단계에서 정리하기 쉽게 합니다.',
     expectedEffects: [
       '오해·갈등이 커지기 전에 멈출 수 있는 지점이 생깁니다.',
       '상대가 “들어줬다”고 느끼기 쉬워집니다.',
@@ -91,6 +117,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '감정·관계 한 줄 붙이기': {
     whySelfHelp:
       '조언 끝에 감정 한 줄만 덧붙이면 되어 부담이 적고, A가 권장구간일 때 이성만으로 끝내는 습관을 부드럽게 보완합니다.',
+    egoTherapyImpact:
+      'A가 잘 작동해도 관계에서는 차갑게 들릴 수 있습니다. 감정 한 줄은 A 치료에서 NP·FC 쪽 신호를 한 문장으로 보완하는 연습이며, “정리해 줬다”는 A가 “함께 느꼈다”는 관계 신호와 맞물리게 합니다. 이성과 감정을 동시에 쓰는 어른 A로 이어집니다.',
     expectedEffects: [
       '상대가 나의 말을 덜 냉정하게 받아들일 수 있습니다.',
       '나도 관계를 유지하면서 정리했다는 느낌을 가질 수 있습니다.',
@@ -100,6 +128,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '5분 즐거움·유머': {
     whySelfHelp:
       '5분이면 일정에 끼워 넣기 쉽고 FC를 과하게 키우지 않으면서 “즐거움을 일부러 쓴” 경험을 혼자 만들 수 있습니다.',
+    egoTherapyImpact:
+      'FC 치료는 유머·즐거움을 늘리되 충동·무책임으로 치우치지 않게 “작고 의도된” 표현부터 봅니다. 5분 과제는 FC 단계를 확 끌어올리기보다, 무기력·표현 회피(낮은 FC) 쪽 신호를 완화하는 유지·보강 연습입니다. CP·AC가 바빠도 FC가 완전히 말라붙지 않게 합니다.',
     expectedEffects: [
       '무기력한 날에도 작은 활력 단서가 생길 수 있습니다.',
       '웃음·가벼움을 “허락”하는 감각이 붙을 수 있습니다.',
@@ -109,6 +139,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '하고 싶은 말 한 줄': {
     whySelfHelp:
       '한 문장만 꺼내면 되어 억눌린 표현을 안전하게 시도하기 좋고, FC를 권장구간에서 유지하는 연습에 맞습니다.',
+    egoTherapyImpact:
+      'FC 자율치료는 농담·솔직함을 살리되 관계를 해치지 않는 범위에서 표현을 되찾는 것입니다. 한 줄 말하기는 억압된 FC가 CP·AC에 눌려 참는 패턴을 풀어 주며, 상담에서 다루는 FC 과제(표현·유머)가 실제 대상·맥락과 연결됩니다.',
     expectedEffects: [
       '말을 삼킨 뒤 쌓이는 답답함이 조금 풀릴 수 있습니다.',
       '안전한 상대와의 관계에서 표현이 살아납니다.',
@@ -118,6 +150,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '웃음·표현 기록': {
     whySelfHelp:
       '하루 한 줄 메모면 충분해 부담 없이, FC가 살아 있는 순간을 스스로 관찰하는 자율 점검에 적합합니다.',
+    egoTherapyImpact:
+      'FC 치료에서 “얼마나 올릴까”보다 “언제 살아 있었는지”를 아는 것이 먼저일 때가 많습니다. 기록은 FC 자율치료의 진행을 숫자가 아닌 사례로 보여 주며, 상담사와 FC 유지·보강 방향을 다음 주로 이어가기 쉽게 합니다.',
     expectedEffects: [
       '웃음·표현이 없는 날도 패턴으로 알아차릴 수 있습니다.',
       '무엇이 기분을 살리는지 단서가 모입니다.',
@@ -127,6 +161,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '경청·맞장구 한 번': {
     whySelfHelp:
       '대화 한 번에 맞장구 한 번만 하면 되어, AC 협력을 일상에서 짧게 쓰기 좋은 과제입니다.',
+    egoTherapyImpact:
+      'AC 치료는 맞춤·경청을 살리되 과순응·자기억압으로 넘어가지 않게 보는 것입니다. 맞장구 한 번은 “끝까지 듣는 AC”를 연습해, 무시·독단(낮은 AC)이나 침묵·참기만(과한 AC) 사이에서 협력 AC를 씁니다. 관계 유지와 자기 목소리 사이 균형 점검과도 맞습니다.',
     expectedEffects: [
       '상대가 “들려줬다”고 느낄 수 있습니다.',
       '나도 끊지 않고 듣는 연습이 한 번은 됩니다.',
@@ -136,6 +172,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '타협안 한 가지 제안': {
     whySelfHelp:
       '타협 문장을 미리 적고 한 번 말하는 수준이면 혼자 준비·시도할 수 있어, AC 균형 점검에 맞습니다.',
+    egoTherapyImpact:
+      'AC 자율치료는 싸우지 않고도 내 의견을 남기는 방법을 찾는 것입니다. 타협안 한 문장은 순응만 하거나 반발만 하는 패턴을 “제안하는 AC”로 바꿉니다. 상담에서 정한 AC 조절(과순응·독단)과 직접 맞닿는 행동 과제입니다.',
     expectedEffects: [
       '순응만 하거나 맞서기만 하는 패턴 사이에 선택지가 생깁니다.',
       '갈등이 “한 문장 제안”으로 시작될 수 있습니다.',
@@ -145,6 +183,8 @@ const CLIENT_THERAPY_RATIONALE: Record<
   '맞춘 뒤 감정 체크': {
     whySelfHelp:
       '숫자와 한 줄 메모는 혼자서도 충분히 할 수 있어, AC 과순응·억압을 스스로 점검하는 자율치료에 잘 맞습니다.',
+    egoTherapyImpact:
+      'AC가 7단계 쪽일 때 치료는 맞춤 자체를 없애기보다 “맞춘 뒤 나는 괜찮은가”를 보는 것입니다. 감정 체크는 억압된 불만이 쌓이기 전에 A·FC 쪽 신호로 번역하게 하며, AC 자율치료가 관계 희생이 아닌 선택적 협력이 되도록 돕습니다.',
     expectedEffects: [
       '참은 뒤 불편함을 빨리 알아차릴 수 있습니다.',
       '다음에 쓸 말을 미리 준비하는 습관이 붙습니다.',
@@ -159,21 +199,33 @@ export function testClientTherapyPlaybook(purpose: string, steps: string[]): Cli
     purpose,
     steps,
     whySelfHelp: '짧은 일상 연습으로 혼자 시도하기 좋은 과제입니다.',
+    egoTherapyImpact: '해당 자아 치료 방향을 일상에서 한 번 점검하는 연습입니다.',
     expectedEffects: ['한 번 시도한 경험이 남습니다.', '다음 상담에서 공유하기 쉽습니다.'],
   };
 }
 
+const EGO_SCALE_THERAPY_AIM: Record<EgoScaleId, string> = {
+  CP: '비난·명령을 늘리기보다 원칙·거절·책임을 관계 안에서 쓰는 것',
+  NP: '돌봄·격려는 살리되 과보호·소진으로 넘어가지 않게 하는 것',
+  A: '사실·판단으로 정리하되 감정·관계를 놓치지 않는 것',
+  FC: '즐거움·표현을 살리되 충동·회피로 치우치지 않게 하는 것',
+  AC: '경청·협력은 유지하되 과순응·억압·독단을 줄이는 것',
+};
+
 export function buildMeasureSelfHelpRationale(
+  scaleId: EgoScaleId,
   title: string,
   focusLine: string,
-): Pick<ClientTherapyPlaybook, 'whySelfHelp' | 'expectedEffects'> {
+): Pick<ClientTherapyPlaybook, 'whySelfHelp' | 'egoTherapyImpact' | 'expectedEffects'> {
   const focus = focusLine.replace(/^•\s*/, '').trim();
+  const label = EGO_SCALE_THERAPY_LABEL[scaleId];
   return {
     whySelfHelp: `검사에서 제시한 방향( ${focus} )과 연결된 주제로, 상담사 없이도 일상 한 장면에서 한 번만 시도하기 좋습니다. 「${title}」은 크게 바꾸기보다 작은 행동으로 시작하는 과제입니다.`,
+    egoTherapyImpact: `이 과제는 ${label} 자율치료 블록과 맞물립니다. 검사 안내 「${focus}」는 ${EGO_SCALE_THERAPY_AIM[scaleId]}을 목표로 할 때 쓰는 방향입니다. 한 번 시도해 보면 상담에서 정한 ${scaleId} 치료가 실제 관계·일상에서 어떤 변화로 이어질 수 있는지 감을 잡기 쉽고, 구체적으로는 아래 예상 효과를 기대할 수 있습니다.`,
     expectedEffects: [
-      '부담 큰 목표 없이 “한 번 해봤다”는 경험이 생깁니다.',
-      '다음 면담에서 무엇을 했는지·어떻게 느꼈는지 말로 꺼내기 쉬워집니다.',
-      '잘하지 못해도 기록만 남겨도 자율치료 과제로 충분합니다.',
+      `${scaleId} 치료 방향과 연결된 작은 행동을 “한 번 해봤다”는 경험이 생깁니다.`,
+      '다음 면담에서 무엇을 했는지·상대 반응·내 기분을 말로 꺼내기 쉬워집니다.',
+      '잘하지 못해도 시도·기록만으로 자율치료 과제를 이어갈 수 있습니다.',
     ],
   };
 }
@@ -185,10 +237,16 @@ function buildClientTherapyPlaybook(
   steps: string[],
 ): ClientTherapyPlaybook {
   const extra = CLIENT_THERAPY_RATIONALE[title];
-  if (!extra?.whySelfHelp || extra.expectedEffects.length === 0) {
+  if (!extra?.whySelfHelp || !extra.egoTherapyImpact || extra.expectedEffects.length === 0) {
     throw new Error(`Missing client therapy rationale for 「${title}」`);
   }
-  return { purpose, steps, whySelfHelp: extra.whySelfHelp, expectedEffects: extra.expectedEffects };
+  return {
+    purpose,
+    steps,
+    whySelfHelp: extra.whySelfHelp,
+    egoTherapyImpact: extra.egoTherapyImpact,
+    expectedEffects: extra.expectedEffects,
+  };
 }
 
 export type ClientTherapyExampleItem = {
@@ -437,12 +495,21 @@ export const RECOMMENDED_CLIENT_THERAPY_EXAMPLES: Record<EgoScaleId, ClientThera
   ],
 };
 
-export function buildFallbackClientTherapyPlaybook(title: string, sourceLine: string): ClientTherapyPlaybook {
+export function buildFallbackClientTherapyPlaybook(
+  scaleId: EgoScaleId,
+  title: string,
+  sourceLine: string,
+): ClientTherapyPlaybook {
   const focus = sourceLine.replace(/^•\s*/, '').trim();
-  const { whySelfHelp, expectedEffects } = buildMeasureSelfHelpRationale(title, sourceLine);
+  const { whySelfHelp, egoTherapyImpact, expectedEffects } = buildMeasureSelfHelpRationale(
+    scaleId,
+    title,
+    sourceLine,
+  );
   return {
     purpose: `이번 주 「${title}」은 일상 한 장면에 옮겨 보는 짧은 연습이에요. 검사에서 안내한 방향( ${focus} )과 연결해, 정한 날에 한 번만 시도하면 됩니다.`,
     whySelfHelp,
+    egoTherapyImpact,
     expectedEffects,
     steps: [
       `나는 이번 주 이렇게 해 보기로 합니다: ${focus}`,

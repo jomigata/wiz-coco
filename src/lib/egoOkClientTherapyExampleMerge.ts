@@ -24,6 +24,10 @@ function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem
     a.playbook.whySelfHelp === b.playbook.whySelfHelp
       ? a.playbook.whySelfHelp
       : `${a.playbook.whySelfHelp} ${b.playbook.whySelfHelp}`.trim();
+  const egoTherapyImpact =
+    a.playbook.egoTherapyImpact === b.playbook.egoTherapyImpact
+      ? a.playbook.egoTherapyImpact
+      : `${a.playbook.egoTherapyImpact} ${b.playbook.egoTherapyImpact}`.trim();
   const expectedEffects = [...a.playbook.expectedEffects];
   for (const line of b.playbook.expectedEffects) {
     if (!expectedEffects.includes(line)) expectedEffects.push(line);
@@ -35,6 +39,7 @@ function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem
   return {
     purpose,
     whySelfHelp,
+    egoTherapyImpact,
     expectedEffects: expectedEffects.slice(0, 5),
     steps: steps.slice(0, 6),
   };
