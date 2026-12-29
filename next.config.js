@@ -3,12 +3,15 @@ const path = require('path');
 /** 프로젝트 루트 Cloud Functions 폴더만 제외 (node_modules/firebase/functions 와 구분) */
 const projectFunctionsDir = path.join(__dirname, 'functions').replace(/\\/g, '/');
 
+/** 프로덕션 빌드만 정적 export — `next dev`와 섞이면 _next/static 404( main-app.js 등) 발생 */
+const isProdBuild = process.env.NODE_ENV === 'production';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  
-  // Firebase Hosting을 위한 정적 내보내기 설정
-  output: 'export',
+
+  // Firebase Hosting: `next build` 시에만 export (로컬 dev는 일반 App Router dev 서버)
+  ...(isProdBuild ? { output: 'export' } : {}),
   trailingSlash: true, // Firebase Hosting 호환성을 위해 true로 변경
   
   images: {
