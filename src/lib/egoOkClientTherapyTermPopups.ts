@@ -370,6 +370,20 @@ function buildDefaultTermPopup(
   };
 }
 
+/** 예시 「진행 방법」 하단에 붙일 용어별 상담·실천 장면 전체 */
+export function collectClientTherapyDialogueSceneGroups(
+  example: ClientTherapyExampleItem,
+): Array<{ term: string; scenes: string[] }> {
+  const terms = collectClientTherapyTermsForExample(example);
+  if (terms.length === 0) {
+    return [{ term: example.title, scenes: buildDefaultTermScenes(example.title, example.title) }];
+  }
+  return terms.map((term) => ({
+    term,
+    scenes: resolveClientTherapyTermPopup(term, example).sampleCases,
+  }));
+}
+
 export function resolveClientTherapyTermPopup(
   term: string,
   example: ClientTherapyExampleItem,

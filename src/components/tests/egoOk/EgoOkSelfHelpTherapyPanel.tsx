@@ -21,14 +21,9 @@ import {
   type ClientTherapyExampleItem,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
-import {
-  collectClientTherapyTermsForExample,
-  filterTermsPresentInText,
-  resolveClientTherapyTermPopup,
-  segmentTitleWithTerms,
-} from '@/lib/egoOkClientTherapyTermPopups';
+import { collectClientTherapyDialogueSceneGroups } from '@/lib/egoOkClientTherapyTermPopups';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
-import { ClientTherapyTermPopupOverlay } from '@/components/tests/egoOk/ClientTherapyTermPopupOverlay';
+import { ClientTherapyInlineDialogueScenes } from '@/components/tests/egoOk/ClientTherapyDialogueSceneCards';
 import { EgoOkClientTherapyStepTimeline } from '@/components/tests/egoOk/EgoOkClientTherapyStepTimeline';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
@@ -234,71 +229,18 @@ function SelfHelpCollapsibleSection({
   );
 }
 
-type ActiveTermPopup = { exampleIndex: number; term: string };
-
-const termLinkClass =
-  'mx-0 inline cursor-pointer border-0 bg-transparent p-0 font-inherit text-inherit underline decoration-teal-400/80 decoration-2 underline-offset-[3px] hover:text-teal-100 hover:decoration-teal-300';
-
-function ClientTherapyStepText({
-  step,
-  exampleIndex,
-  exampleTerms,
-  activePopup,
-  onTermPress,
-}: {
-  step: string;
-  exampleIndex: number;
-  exampleTerms: string[];
-  activePopup: ActiveTermPopup | null;
-  onTermPress: (term: string) => void;
-}) {
-  const inStep = filterTermsPresentInText(step, exampleTerms);
-  const segments = segmentTitleWithTerms(step, inStep);
-  if (inStep.length === 0) return <>{step}</>;
-
-  return (
-    <>
-      {segments.map((seg, segIdx) =>
-        seg.type === 'term' ? (
-          <button
-            key={`${seg.value}-${segIdx}`}
-            type="button"
-            className={`${termLinkClass} ${
-              activePopup?.exampleIndex === exampleIndex && activePopup.term === seg.value
-                ? 'text-teal-100 decoration-teal-300'
-                : ''
-            }`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onTermPress(seg.value);
-            }}
-          >
-            {seg.value}
-          </button>
-        ) : (
-          <span key={`t-${segIdx}`}>{seg.value}</span>
-        ),
-      )}
-    </>
-  );
-}
-
 function ClientTherapyExampleCard({
   example,
   index,
   isOpen,
-  exampleTerms,
-  activePopup,
+  sceneGroups,
   onToggle,
-  onTermPress,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
   isOpen: boolean;
-  exampleTerms: string[];
-  activePopup: ActiveTermPopup | null;
+  sceneGroups: ReturnType<typeof collectClientTherapyDialogueSceneGroups>;
   onToggle: () => void;
-  onTermPress: (term: string) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -342,13 +284,7 @@ function ClientTherapyExampleCard({
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">상세 진행 방법</p>
           <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
           <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
-            <ClientTherapyStepText
-              step={example.playbook.purpose}
-              exampleIndex={index}
-              exampleTerms={exampleTerms}
-              activePopup={activePopup}
-              onTermPress={onTermPress}
-            />
+            {example.playbook.purpose}
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
@@ -359,17 +295,10 @@ function ClientTherapyExampleCard({
           <EgoOkClientTherapyStepTimeline
             items={example.playbook.steps.map((step) => ({
               key: step.slice(0, 48),
-              content: (
-                <ClientTherapyStepText
-                  step={step}
-                  exampleIndex={index}
-                  exampleTerms={exampleTerms}
-                  activePopup={activePopup}
-                  onTermPress={onTermPress}
-                />
-              ),
+              content: <span className="[word-break:keep-all]">{step}</span>,
             }))}
           />
+          <ClientTherapyInlineDialogueScenes groups={sceneGroups} />
           </div>
         ) : null}
       </div>
@@ -379,44 +308,30 @@ function ClientTherapyExampleCard({
 
 function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampleItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [activePopup, setActivePopup] = useState<ActiveTermPopup | null>(null);
 
-  const popupContent = useMemo(() => {
-    if (activePopup == null) return null;
-    const example = examples[activePopup.exampleIndex];
-    if (!example) return null;
-    return resolveClientTherapyTermPopup(activePopup.term, example);
-  }, [activePopup, examples]);
+  const sceneGroupsByIndex = useMemo(
+    () => examples.map((ex) => collectClientTherapyDialogueSceneGroups(ex)),
+    [examples],
+  );
 
   if (examples.length === 0) return null;
 
   return (
-    <>
-      <ul className="mt-3 space-y-2">
-        {examples.map((example, index) => {
-          const isOpen = openIndex === index;
-          const exampleTerms = collectClientTherapyTermsForExample(example);
-          return (
-            <ClientTherapyExampleCard
-              key={`${example.title}-${index}`}
-              example={example}
-              index={index}
-              isOpen={isOpen}
-              exampleTerms={exampleTerms}
-              activePopup={activePopup}
-              onToggle={() => {
-                setOpenIndex((prev) => (prev === index ? null : index));
-                setActivePopup(null);
-              }}
-              onTermPress={(term) => setActivePopup({ exampleIndex: index, term })}
-            />
-          );
-        })}
-      </ul>
-      {popupContent ? (
-        <ClientTherapyTermPopupOverlay content={popupContent} onClose={() => setActivePopup(null)} />
-      ) : null}
-    </>
+    <ul className="mt-3 space-y-2">
+      {examples.map((example, index) => {
+        const isOpen = openIndex === index;
+        return (
+          <ClientTherapyExampleCard
+            key={`${example.title}-${index}`}
+            example={example}
+            index={index}
+            isOpen={isOpen}
+            sceneGroups={sceneGroupsByIndex[index] ?? []}
+            onToggle={() => setOpenIndex((prev) => (prev === index ? null : index))}
+          />
+        );
+      })}
+    </ul>
   );
 }
 
@@ -566,9 +481,8 @@ export function EgoOkSelfHelpTherapyPanel({
             블록은 <span className="font-semibold text-amber-200/90">상담 진행 순서</span>와 같이 다룰 우선순으로 정렬됩니다.
             권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 각 블록 오른쪽{' '}
             <span className="text-slate-200">「상세보기」</span>·예시{' '}
-            <span className="text-slate-200">「진행 방법」</span>으로 단계를 펼친 뒤, 단계 안{' '}
-            <span className="text-slate-200 underline decoration-teal-400/60 underline-offset-2">밑줄 단어</span>
-            로 상세·사례를 볼 수 있습니다.
+            <span className="text-slate-200">「진행 방법」</span>을 펼치면 단계와 함께 하단{' '}
+            <span className="text-slate-200">상담·실천 장면</span>을 볼 수 있습니다.
           </p>
         </div>
       ) : null}

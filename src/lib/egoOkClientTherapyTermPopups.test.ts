@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  collectClientTherapyDialogueSceneGroups,
   collectClientTherapyTermsForExample,
   extractClientTherapyClickableTerms,
   filterTermsPresentInText,
@@ -31,6 +32,31 @@ describe('extractClientTherapyClickableTerms', () => {
       '거절',
       '선 긋기 한 문장 리허설',
     ]);
+  });
+});
+
+describe('collectClientTherapyDialogueSceneGroups', () => {
+  it('returns scene groups per therapy term', () => {
+    const example = {
+      title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
+      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+    };
+    const groups = collectClientTherapyDialogueSceneGroups(example);
+    expect(groups.some((g) => g.term === '배꼽' && g.scenes.length >= 2)).toBe(true);
+  });
+
+  it('falls back to title when no terms', () => {
+    const example = {
+      title: '감정·관계 한 줄 붙이기',
+      playbook: {
+        purpose: 'p',
+        steps: ['a', 'b', 'c', 'd'],
+      },
+    };
+    const groups = collectClientTherapyDialogueSceneGroups(example);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].term).toBe(example.title);
+    expect(groups[0].scenes.length).toBeGreaterThan(0);
   });
 });
 
