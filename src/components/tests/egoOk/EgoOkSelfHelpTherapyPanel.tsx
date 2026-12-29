@@ -22,6 +22,7 @@ import {
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
 import { mergeSimilarClientTherapyExamples } from '@/lib/egoOkClientTherapyExampleMerge';
+import { filterCounselObservationForEgoScale } from '@/lib/egoOkSelfHelpCounselObservation';
 import { collectClientTherapyDialogueSceneTopics } from '@/lib/egoOkClientTherapyTermPopups';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { ClientTherapyInlineDialogueScenes } from '@/components/tests/egoOk/ClientTherapyDialogueSceneCards';
@@ -358,6 +359,7 @@ function CounselorScaleBlock({
     inRecommended: plan.inRecommended,
   });
   const band = formatCompactPlus243BandLabel(plan);
+  const observation = filterCounselObservationForEgoScale(plan.scaleId, plan.summary, plan.guidanceLines);
 
   return (
     <SelfHelpCollapsibleSection
@@ -376,8 +378,8 @@ function CounselorScaleBlock({
       <div className="pt-4">
         <SelfHelpTherapyBlockBody
           stageLeadIn={formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
-          summary={plan.summary}
-          guidanceLines={plan.guidanceLines}
+          summary={observation.summary}
+          guidanceLines={observation.guidanceLines}
           counselorTasks={plan.counselorTasks}
           clientInstruction={clientBlock.instruction}
           clientTherapyExamples={plan.clientTherapyExamples}

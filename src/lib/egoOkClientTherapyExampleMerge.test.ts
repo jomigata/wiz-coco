@@ -48,14 +48,15 @@ describe('buildScenesForPracticeTopic', () => {
     expect([...keysA].some((k) => keysB.has(k))).toBe(false);
   });
 
-  it('uses distinct scenes per term when multiple tools in one topic', () => {
+  it('builds playbook-based scenes for merged multi-tool topic', () => {
     const example = {
       title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
-      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+      playbook: {
+        purpose: '웃음 회복 연습',
+        steps: ['step-1', 'step-2', 'step-3', 'step-4'],
+      },
     };
     const scenes = buildScenesForPracticeTopic(example);
-    expect(scenes.length).toBe(3);
-    const keys = scenes.map(dialogueSceneDedupeKey);
-    expect(new Set(keys).size).toBe(3);
+    expect(scenes.join('\n')).toContain('step-2');
   });
 });

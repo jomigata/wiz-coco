@@ -111,7 +111,7 @@ export function ClientTherapyInlineDialogueScenes({
         </div>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-        같은 과제 주제로 상담·직장·가정 등 <span className="text-slate-400">서로 다른 맥락</span>의 대화 예시 3가지입니다.
+        아래 「주제」의 <span className="text-slate-400">치료 설명·단계별 진행</span>을 바탕으로 만든 대화 예시 3가지입니다.
       </p>
       <ul className="mt-3 space-y-4">
         {topicGroups.map((group) => (

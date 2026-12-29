@@ -1,15 +1,9 @@
 import {
+  buildDialogueScenesFromPlaybookTopic,
   dedupeDialogueScenesPreserveOrder,
-  isSimilarDialogueScene,
-  pickDiverseDialogueScenes,
-  CLIENT_THERAPY_SCENES_PER_TOPIC,
 } from '@/lib/egoOkClientTherapyDialogueScene';
 import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
-import {
-  buildDefaultTermScenes,
-  buildTopicTailoredDefaultScenes,
-  TERM_POPUP_SCENES,
-} from '@/lib/egoOkClientTherapyTermPopupScenes';
+import { buildDefaultTermScenes, TERM_POPUP_SCENES } from '@/lib/egoOkClientTherapyTermPopupScenes';
 
 export type ClientTherapyTermPopupContent = {
   term: string;
@@ -382,60 +376,9 @@ export type ClientTherapyDialogueTopicGroup = {
   scenes: string[];
 };
 
-function pickPrimaryTherapyTerm(example: ClientTherapyExampleItem, terms: string[]): string {
-  const blob = [example.title, ...example.playbook.steps].join('\n');
-  let best = terms[0];
-  let bestIdx = blob.indexOf(best);
-  for (const t of terms) {
-    const idx = blob.indexOf(t);
-    if (idx >= 0 && (bestIdx < 0 || idx < bestIdx || (idx === bestIdx && t.length > best.length))) {
-      best = t;
-      bestIdx = idx;
-    }
-  }
-  return best;
-}
-
-/** 주제별 고유 장면 — 용어가 여러 개면 용어마다 대표 1장면, 없으면 주제 해시 변형 */
+/** 통합 실천 주제(playbook) 기준 상담·실천 사례 3가지 */
 export function buildScenesForPracticeTopic(example: ClientTherapyExampleItem): string[] {
-  const terms = collectClientTherapyTermsForExample(example);
-  const picked: string[] = [];
-
-  if (terms.length === 0) {
-    return pickDiverseDialogueScenes(buildTopicTailoredDefaultScenes(example.title), CLIENT_THERAPY_SCENES_PER_TOPIC);
-  }
-
-  if (terms.length === 1) {
-    const cases = resolveClientTherapyTermPopup(terms[0], example).sampleCases;
-    return pickDiverseDialogueScenes(
-      dedupeDialogueScenesPreserveOrder(cases),
-      CLIENT_THERAPY_SCENES_PER_TOPIC,
-    );
-  }
-
-  for (const term of terms) {
-    if (picked.length >= CLIENT_THERAPY_SCENES_PER_TOPIC) break;
-    const cases = resolveClientTherapyTermPopup(term, example).sampleCases;
-    const head = cases[0];
-    if (head && !picked.some((p) => isSimilarDialogueScene(p, head))) picked.push(head);
-  }
-
-  const primary = pickPrimaryTherapyTerm(example, terms);
-  const primaryCases = resolveClientTherapyTermPopup(primary, example).sampleCases;
-  for (const scene of primaryCases) {
-    if (picked.length >= CLIENT_THERAPY_SCENES_PER_TOPIC) break;
-    if (picked.some((p) => isSimilarDialogueScene(p, scene))) continue;
-    picked.push(scene);
-  }
-
-  const fallback = buildTopicTailoredDefaultScenes(example.title, primary);
-  for (const scene of fallback) {
-    if (picked.length >= CLIENT_THERAPY_SCENES_PER_TOPIC) break;
-    if (picked.some((p) => isSimilarDialogueScene(p, scene))) continue;
-    picked.push(scene);
-  }
-
-  return pickDiverseDialogueScenes(picked, CLIENT_THERAPY_SCENES_PER_TOPIC);
+  return buildDialogueScenesFromPlaybookTopic(example);
 }
 
 /** 예시 「진행 방법」 하단 — 과제 주제 하나에 서로 다른 장면 3가지 */
