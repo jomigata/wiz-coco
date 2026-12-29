@@ -57,7 +57,7 @@ function bandLabelTone(label: string): string {
 }
 
 const CLIENT_THERAPY_DOMAIN_INSTRUCTION =
-  '내담자에게 아래 예시 중 1가지만 골라 이번 상담~다음 면담까지 실천합니다.';
+  '아래 주제 중 하나만 골라, 내담자에게 읽어 주거나 함께 봅니다. 「다음 면담까지 일상에서 한 번만 해 보면 된다」고 말해 주면 부담이 줄어듭니다.';
 
 function SelfHelpSubsection({
   label,
@@ -140,7 +140,7 @@ function SelfHelpTherapyBlockBody({
       </SelfHelpSubsection>
 
       {showClientSection && clientTherapyExamples.length > 0 ? (
-        <SelfHelpSubsection label="내담자 자율치료 — 상담사 설명·과제 전달" variant="teal">
+        <SelfHelpSubsection label="내담자 자율치료 — 읽어 주고, 이번 주 한 가지만 정하기" variant="teal">
           <p className="text-sm leading-relaxed text-slate-200">{clientInstruction}</p>
           <ClientTherapyExamplesList examples={clientTherapyExamples} />
         </SelfHelpSubsection>
@@ -283,15 +283,15 @@ function ClientTherapyExampleCard({
         </div>
         {isOpen ? (
           <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">상세 진행 방법</p>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-teal-300/75">치료 설명</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">이렇게 해 보세요</p>
+          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-teal-300/75">먼저 읽기</p>
           <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
             {example.playbook.purpose}
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">내가 하는 순서</p>
             <span className="rounded-full border border-amber-400/25 bg-amber-950/35 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-amber-100/90">
-              총 {example.playbook.steps.length}단계
+              {example.playbook.steps.length}단계 · 짧게
             </span>
           </div>
           <EgoOkClientTherapyStepTimeline

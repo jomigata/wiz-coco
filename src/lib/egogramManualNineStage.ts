@@ -926,7 +926,7 @@ export function formatClientTasksForCounselor(
   return {
     instruction: inRecommended
       ? RECOMMENDED_CLIENT_THERAPY_INSTRUCTION
-      : `내담자에게 자율치료로 아래 실천 주제를 설명하고, 이번 상담·다음 면담까지 ${scaleId} 관련 실천 1가지만 골라 과제로 정합니다.`,
+      : `아래 주제 중 하나만 골라 내담자에게 읽어 주세요. 「다음 면담까지 ${scaleId} 관련으로 일상에서 한 번만 해 보면 된다」고 안내하면 됩니다. 크게 바꾸기보다 정한 장면에서 짧게 시도하는 연습입니다.`,
     practiceTopics: tasks,
   };
 }

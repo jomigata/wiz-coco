@@ -93,7 +93,7 @@ export function ClientTherapyInlineDialogueScenes({
   return (
     <section className="mt-4 border-t border-amber-400/25 pt-4">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상담·실천 장면</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상황으로 읽기 (실천 3가지)</p>
         <div className="flex items-center gap-1.5" role="group" aria-label={`실천 ${flat.length}개`}>
           {flat.map((item) => (
             <button
@@ -111,7 +111,7 @@ export function ClientTherapyInlineDialogueScenes({
         </div>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-        아래 「주제」의 <span className="text-slate-400">치료 설명·단계별 진행</span>을 바탕으로 만든 대화 예시 3가지입니다.
+        위에서 읽은 순서를, <span className="text-slate-400">상담 → 일상 → 저녁 메모</span>처럼 내담자가 직접 하는 흐름으로 옮긴 예시입니다. 그대로 따라 하지 않아도 됩니다.
       </p>
       <ul className="mt-3 space-y-4">
         {topicGroups.map((group) => (

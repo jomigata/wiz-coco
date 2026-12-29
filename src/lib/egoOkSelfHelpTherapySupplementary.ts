@@ -39,12 +39,12 @@ function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExample
   return picks.map((row) => ({
     title: `${row.egoId} 겉·속(${formatInnerMindCounselFlowChip(row)}) 맞추기`,
     playbook: {
-      purpose: `${row.egoShort} 축에서 겉(이고)과 속(오케이) 차이를 인식하고, 역할 피로·찜찜함을 줄이는 연습입니다.`,
+      purpose: `${row.egoShort}에서 겉으로 보이는 나와 속마음이 다를 때, 그 차이를 알아차리고 한 번만 맞춰 보는 연습이에요.`,
       steps: [
-        `최근 「겉으로는 … 속으로는 …」였던 ${row.egoShort} 상황을 하나만 떠올립니다.`,
-        `겉에서 보인 말·태도와 속의 기분을 각각 한 줄로 적습니다.`,
-        row.counselPoints[0] ?? '상담사와 차이가 큰 축을 확인하고, 이번 주에 바꿀 말·행동 한 가지를 정합니다.',
-        '실천 후 편안함(0~10)과 상대 반응을 한두 문장으로 기록해 다음 면담에 가져옵니다.',
+        `최근 「겉으로는 ○○인데 속으로는 △△했다」던 ${row.egoShort} 장면 하나를 떠올립니다.`,
+        `종이 왼쪽에 겉에서 한 말·태도, 오른쪽에 속 기분을 각각 한 줄로 적습니다.`,
+        row.counselPoints[0] ?? '이번 주에 겉·속을 조금만 맞출 말·행동 한 가지를 정합니다.',
+        '해 본 뒤: 편안함(0~10)과 상대 반응을 한 줄씩 적어 두었다가 다음 상담에 가져갑니다.',
       ],
     },
   }));
@@ -98,12 +98,12 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
       {
         title: '긍정 기능 유지 점검',
         playbook: {
-          purpose: '부정 비율이 권장 안에 있을 때, 각 자아의 긍정·강점을 의식적으로 유지합니다.',
+          purpose: '이번 주에 나에게 도움이 됐던 말·행동을 하나만 골라, 비슷한 날에 또 써 보는 연습입니다.',
           steps: [
-            '이번 주 잘 쓰인 자아(CP·NP·A·FC·AC 중 하나)를 하나 고릅니다.',
-            '그때 도움이 된 말·행동을 한 줄로 적습니다.',
-            '비슷한 상황에서 한 번 더 써 봅니다.',
-            '느낌을 한 줄 기록합니다.',
+            'CP·NP·A·FC·AC 중 이번 주에 잘 썼다고 느낀 쪽을 하나 고릅니다.',
+            '그때 도움이 됐던 말·행동을 한 문장으로 적습니다.',
+            '이번 주 비슷한 상황이 오면, 그 문장을 한 번만 그대로 써 봅니다.',
+            '그날 밤: 전보다 편했는지 한 줄로 적습니다.',
           ],
         },
       },
@@ -112,12 +112,12 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
   return picks.map((row) => ({
     title: `${row.id} 부정 ${row.negativePct}% — ${row.remedies[0]?.slice(0, 28) ?? '조절'} 연습`,
     playbook: {
-      purpose: `${row.id} 축 부정 진술 동의가 높을 때, 아래 대책을 짧게 실천합니다.`,
+      purpose: `${row.id}에서 부정적으로 느끼기 쉬운 날, 아래처럼 짧게 바꿔 보는 연습입니다. 한 번만 해도 됩니다.`,
       steps: [
-        `상담사와 ${row.id} 부정 ${row.negativePct}% 구간을 확인합니다.`,
-        row.remedies[0] ?? '부정 반응이 나올 만한 상황을 한 가지 적습니다.',
-        row.remedies[1] ?? '대안 말·행동을 한 문장으로 연습합니다.',
-        '실천 후 변화를 한두 문장으로 기록합니다.',
+        `나는 이번 주 ${row.id}가 힘들었던 상황을 하나 떠올립니다.`,
+        row.remedies[0] ?? '그 상황을 한 줄로 적습니다.',
+        row.remedies[1] ?? '그때 대신 쓸 말·행동을 한 문장으로 미리 적어 둡니다.',
+        '실제로 한 번 써 본 뒤, 내 기분·상대 반응을 한 줄씩 메모합니다.',
       ],
     },
   }));
@@ -200,12 +200,12 @@ export function buildSelfHelpLifeTherapyPlan(report: EgoOkReport): SelfHelpThera
       {
         title: '자기·타인 축 한 가지 실천',
         playbook: {
-          purpose: `인생태도 「${kind}」에 맞춰 자기(I)·타인(U) 축 중 한 가지를 이번 주에 조절합니다.`,
+          purpose: `인생태도 「${kind}」에 맞게, “나” 쪽이든 “상대” 쪽이든 이번 주에 손보고 싶은 한 가지만 일상에서 해 봅니다.`,
           steps: [
-            '상담사와 손볼 축(자기/타인)을 하나만 고릅니다.',
-            '그 축에서 바꿀 말·행동·태도를 한 문장으로 적습니다.',
-            '이번 주 일정에 넣고 한 번 실행합니다.',
-            '실행 후 기분·관계 변화를 한두 문장으로 기록합니다.',
+            '자기(I)와 타인(U) 중 이번 주에 더 손보고 싶은 쪽을 하나 고릅니다.',
+            '그쪽에서 바꿀 말·행동·태도를 한 문장으로 적습니다. (예: 「오늘은 내 감정도 한 줄 말하겠다」)',
+            '달력에 해 볼 날을 하나 잡고, 그날 딱 한 번만 실행합니다.',
+            '그날 저녁: 내 기분과 관계가 어떻게 달라졌는지 한 줄씩 적습니다.',
           ],
         },
       },

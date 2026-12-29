@@ -64,15 +64,15 @@ export function ClientTherapyTermPopupOverlay({
         </h4>
 
         <section className="mt-4 border-t border-white/10 pt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">간단 설명</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">먼저 읽기</p>
           <p className="mt-2 text-sm leading-[1.65] text-slate-300">{content.purpose}</p>
         </section>
 
         <section className="mt-5 border-t border-white/10 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">단계별 진행</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">내가 하는 순서</p>
             <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-slate-300">
-              총 {content.steps.length}단계
+              {content.steps.length}단계 · 짧게
             </span>
           </div>
           <EgoOkClientTherapyStepTimeline
@@ -85,7 +85,7 @@ export function ClientTherapyTermPopupOverlay({
 
         {content.sampleCases.length > 0 ? (
           <section className="mt-5 border-t border-white/10 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상담·실천 장면</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상황으로 읽기</p>
             <ul className="mt-3 space-y-3">
               {dedupeDialogueScenesPreserveOrder(content.sampleCases).map((sample, i) => (
                 <DialogueSceneCard key={`${i}-${sample.slice(0, 48)}`} index={i} sample={sample} />

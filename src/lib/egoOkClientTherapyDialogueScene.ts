@@ -134,25 +134,25 @@ export function buildDialogueScenesFromPlaybookTopic(example: ClientTherapyExamp
   const stepAt = (i: number) => clipDialogueSpeakable(steps[Math.min(i, Math.max(0, steps.length - 1))] ?? purpose);
   const topicShort = clipDialogueSpeakable(topic, 42);
 
+  const lastStepIndex = steps.length > 3 ? 3 : steps.length - 1;
+
   return [
-    dialogueScene('상담실·주제 안내', [
-      {
-        role: '상담사',
-        text: clipDialogueSpeakable(`실천 주제 「${topicShort}」입니다. ${purpose}`),
-      },
-      { role: '상담사', text: stepAt(0) },
-      { role: '내담자', text: '이번 주에 써 볼 상황을 하나만 정해 볼게요.' },
+    dialogueScene('상담실·무엇을 할지 정하기', [
+      { role: '나레이션', text: `이번 주 실천 주제는 「${topicShort}」입니다. 시험처럼 잘하는 게 아니라, 한 번만 해 보면 됩니다.` },
+      { role: '상담사', text: clipDialogueSpeakable(purpose) },
+      { role: '내담자', text: stepAt(0) },
+      { role: '내담자', text: '네. 이번 주 언제·어디서 해 볼지 정해 둘게요.' },
     ]),
-    dialogueScene('일상·실천', [
-      { role: '나레이션', text: `「${topicShort}」 과제를 일상에서 시도하는 장면입니다.` },
+    dialogueScene('일상·내가 직접 해 보는 날', [
+      { role: '나레이션', text: `정해 둔 날, 일상 속에서 「${topicShort}」을 시도합니다.` },
       { role: '내담자', text: stepAt(1) },
       { role: '내담자', text: stepAt(2) },
-      { role: '상대자', text: '알겠어요. 천천히 해도 괜찮아요.' },
+      { role: '나레이션', text: '처음엔 어색해도 괜찮다고 했으니, 한 번만 해도 충분합니다.' },
     ]),
-    dialogueScene('다음 면담·복기', [
-      { role: '상담사', text: `지난주 「${topicShort}」 과제, 어떻게 되셨어요?` },
-      { role: '내담자', text: stepAt(steps.length > 3 ? 3 : steps.length - 1) },
-      { role: '상담사', text: '적어 주신 내용을 바탕으로, 다음에 바꿀 한 가지만 정해 봅시다.' },
+    dialogueScene('그날 저녁·한 줄 메모', [
+      { role: '나레이션', text: '하루가 끝나고, 잠들기 전 메모장을 펼칩니다.' },
+      { role: '내담자', text: stepAt(lastStepIndex) },
+      { role: '내담자', text: '다음 상담 때 이 메모만 가져가면 되겠다.' },
     ]),
   ];
 }
