@@ -1,5 +1,5 @@
+import { dedupeDialogueScenesPreserveOrder } from '@/lib/egoOkClientTherapyDialogueScene';
 import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
-import { dedupeClientTherapyDialogueSceneGroups } from '@/lib/egoOkClientTherapyDialogueScene';
 import {
   buildDefaultTermScenes,
   TERM_POPUP_SCENES,
@@ -377,16 +377,14 @@ export function collectClientTherapyDialogueSceneGroups(
 ): Array<{ term: string; scenes: string[] }> {
   const terms = collectClientTherapyTermsForExample(example);
   if (terms.length === 0) {
-    return dedupeClientTherapyDialogueSceneGroups([
-      { term: example.title, scenes: buildDefaultTermScenes(example.title, example.title) },
-    ]);
+    return [{ term: example.title, scenes: buildDefaultTermScenes(example.title, example.title) }];
   }
-  return dedupeClientTherapyDialogueSceneGroups(
-    terms.map((term) => ({
-      term,
-      scenes: resolveClientTherapyTermPopup(term, example).sampleCases,
-    })),
-  );
+  return terms.map((term) => ({
+    term,
+    scenes: dedupeDialogueScenesPreserveOrder(
+      resolveClientTherapyTermPopup(term, example).sampleCases,
+    ),
+  }));
 }
 
 export function resolveClientTherapyTermPopup(

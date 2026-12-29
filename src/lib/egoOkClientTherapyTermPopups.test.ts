@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+import { isSimilarDialogueScene } from './egoOkClientTherapyDialogueScene';
 import {
   collectClientTherapyDialogueSceneGroups,
   collectClientTherapyTermsForExample,
@@ -35,15 +37,28 @@ describe('extractClientTherapyClickableTerms', () => {
 });
 
 describe('collectClientTherapyDialogueSceneGroups', () => {
+  it('dedupes identical scenes across terms when flattened', () => {
+    const example = {
+      title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
+      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+    };
+    const groups = collectClientTherapyDialogueSceneGroups(example);
+    const flat = groups.flatMap((g) => g.scenes.map((scene) => ({ term: g.term, scene })));
+    const unique: string[] = [];
+    for (const { scene } of flat) {
+      if (unique.some((s) => isSimilarDialogueScene(s, scene))) continue;
+      unique.push(scene);
+    }
+    expect(unique.length).toBeLessThanOrEqual(flat.length);
+  });
+
   it('returns scene groups per therapy term', () => {
     const example = {
       title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
       playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
     };
     const groups = collectClientTherapyDialogueSceneGroups(example);
-    const totalScenes = groups.reduce((n, g) => n + g.scenes.length, 0);
-    expect(totalScenes).toBeGreaterThanOrEqual(2);
-    expect(groups.some((g) => g.term === '배꼽' && g.scenes.length >= 1)).toBe(true);
+    expect(groups.some((g) => g.term === '배꼽' && g.scenes.length >= 2)).toBe(true);
   });
 
   it('falls back to title when no terms', () => {

@@ -2,12 +2,10 @@
 
 import { Fragment, useMemo, useRef } from 'react';
 import {
+  isSimilarDialogueScene,
   parseDialogueScene,
   type ClientTherapyDialogueRole,
-  type ClientTherapyDialogueSceneGroup,
 } from '@/lib/egoOkClientTherapyDialogueScene';
-
-export type { ClientTherapyDialogueSceneGroup };
 
 const ROLE_LABEL_CLASS: Record<ClientTherapyDialogueRole, string> = {
   상담사: 'bg-violet-500/25 text-violet-100 ring-violet-400/30',
@@ -70,6 +68,8 @@ export function DialogueSceneCard({
   );
 }
 
+export type ClientTherapyDialogueSceneGroup = { term: string; scenes: string[] };
+
 /** 진행 방법 펼침 하단 — 용어별 상담·실천 장면 전체 */
 export function ClientTherapyInlineDialogueScenes({
   groups,
@@ -81,7 +81,10 @@ export function ClientTherapyInlineDialogueScenes({
   const flat = useMemo(() => {
     const out: Array<{ term: string; scene: string }> = [];
     for (const g of groups) {
-      for (const scene of g.scenes) out.push({ term: g.term, scene });
+      for (const scene of g.scenes) {
+        if (out.some((item) => isSimilarDialogueScene(item.scene, scene))) continue;
+        out.push({ term: g.term, scene });
+      }
     }
     return out;
   }, [groups]);
@@ -95,11 +98,7 @@ export function ClientTherapyInlineDialogueScenes({
     <section className="mt-4 border-t border-amber-400/25 pt-4">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상담·실천 장면</p>
-        <div
-          className="flex max-w-full flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label={`장면 ${flat.length}개`}
-        >
+        <div className="flex items-center gap-1.5" role="group" aria-label={`장면 ${flat.length}개`}>
           {flat.map((_, i) => (
             <button
               key={i}

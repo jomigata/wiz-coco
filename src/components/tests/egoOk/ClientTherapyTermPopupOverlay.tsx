@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EgoOkClientTherapyStepTimeline } from '@/components/tests/egoOk/EgoOkClientTherapyStepTimeline';
 import { DialogueSceneCard } from '@/components/tests/egoOk/ClientTherapyDialogueSceneCards';
+import { dedupeDialogueScenesPreserveOrder } from '@/lib/egoOkClientTherapyDialogueScene';
 import type { ClientTherapyTermPopupContent } from '@/lib/egoOkClientTherapyTermPopups';
 
 /** @deprecated 자율치료는 인라인 장면 사용. 타 화면 호환용으로 유지 */
@@ -86,7 +87,7 @@ export function ClientTherapyTermPopupOverlay({
           <section className="mt-5 border-t border-white/10 pt-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상담·실천 장면</p>
             <ul className="mt-3 space-y-3">
-              {content.sampleCases.map((sample, i) => (
+              {dedupeDialogueScenesPreserveOrder(content.sampleCases).map((sample, i) => (
                 <DialogueSceneCard key={`${i}-${sample.slice(0, 48)}`} index={i} sample={sample} />
               ))}
             </ul>

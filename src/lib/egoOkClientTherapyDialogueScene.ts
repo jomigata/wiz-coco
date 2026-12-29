@@ -34,98 +34,47 @@ export function parseDialogueScene(raw: string): {
   return { contextLabel, lines };
 }
 
-const LINE_TEXT_SIMILARITY_MIN = 0.9;
-
-function collapseWhitespace(s: string): string {
-  return s.replace(/\s+/g, ' ').trim();
+function normalizeDialogueLineText(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
 }
 
-/** 장면 유사도 비교용 — 따옴표·공백·기호만 정규화 */
-export function normalizeDialogueLineForCompare(text: string): string {
-  return collapseWhitespace(text)
-    .replace(/[「」『』""'…]/g, '')
-    .replace(/[○◯]/g, 'O')
-    .replace(/\s/g, '');
+/** 맥락(【】)은 제외 — 역할·대사 본문으로 동일 장면 판별 */
+export function dialogueSceneDedupeKey(scene: string): string {
+  const { lines } = parseDialogueScene(scene);
+  if (lines.length === 0) return scene.trim().replace(/\s+/g, ' ');
+  return lines
+    .map((l) => `${l.role}:${normalizeDialogueLineText(l.text)}`)
+    .join('\n');
 }
 
-const LEVENSHTEIN_MAX_CHARS = 320;
+function dialogueSceneLineSet(scene: string): Set<string> {
+  return new Set(
+    parseDialogueScene(scene).lines.map(
+      (l) => `${l.role}:${normalizeDialogueLineText(l.text)}`,
+    ),
+  );
+}
 
-function levenshteinRatio(a: string, b: string): number {
-  if (a === b) return 1;
-  if (a.length > LEVENSHTEIN_MAX_CHARS) a = a.slice(0, LEVENSHTEIN_MAX_CHARS);
-  if (b.length > LEVENSHTEIN_MAX_CHARS) b = b.slice(0, LEVENSHTEIN_MAX_CHARS);
-  if (a.length === 0 || b.length === 0) return 0;
-  const rows = a.length + 1;
-  const cols = b.length + 1;
-  const dp = new Array(cols).fill(0);
-  for (let j = 0; j < cols; j++) dp[j] = j;
-  for (let i = 1; i < rows; i++) {
-    let prev = dp[0];
-    dp[0] = i;
-    for (let j = 1; j < cols; j++) {
-      const tmp = dp[j];
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
-      prev = tmp;
-    }
+/** 동일 장면 또는 대사 줄이 대부분 겹치면 유사로 본다 */
+export function isSimilarDialogueScene(a: string, b: string): boolean {
+  if (dialogueSceneDedupeKey(a) === dialogueSceneDedupeKey(b)) return true;
+  const setA = dialogueSceneLineSet(a);
+  const setB = dialogueSceneLineSet(b);
+  if (setA.size === 0 || setB.size === 0) return false;
+  let overlap = 0;
+  for (const line of setA) {
+    if (setB.has(line)) overlap += 1;
   }
-  const dist = dp[cols - 1];
-  return 1 - dist / Math.max(a.length, b.length);
+  const union = setA.size + setB.size - overlap;
+  return union > 0 && overlap / union >= 0.85;
 }
 
-function dialogueLinesSimilar(
-  a: Array<{ role: ClientTherapyDialogueRole; text: string }>,
-  b: Array<{ role: ClientTherapyDialogueRole; text: string }>,
-): boolean {
-  if (a.length !== b.length) return false;
-  if (a.length === 0) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i].role !== b[i].role) return false;
-    const ta = normalizeDialogueLineForCompare(a[i].text);
-    const tb = normalizeDialogueLineForCompare(b[i].text);
-    if (ta === tb) continue;
-    if (levenshteinRatio(ta, tb) < LINE_TEXT_SIMILARITY_MIN) return false;
-  }
-  return true;
-}
-
-/** 형태·내용이 유사한 상담·실천 장면인지 */
-export function areDialogueScenesSimilar(rawA: string, rawB: string): boolean {
-  if (collapseWhitespace(rawA) === collapseWhitespace(rawB)) return true;
-  const pa = parseDialogueScene(rawA);
-  const pb = parseDialogueScene(rawB);
-  return dialogueLinesSimilar(pa.lines, pb.lines);
-}
-
-/** 순서 유지하며 유사 장면은 첫 번째만 남김 */
-export function dedupeDialogueScenes(scenes: string[]): string[] {
-  const kept: string[] = [];
+/** 앞에서부터 유지 — 이후 동일·유사 장면 제외 */
+export function dedupeDialogueScenesPreserveOrder(scenes: string[]): string[] {
+  const out: string[] = [];
   for (const scene of scenes) {
-    const t = scene.trim();
-    if (!t) continue;
-    if (kept.some((prev) => areDialogueScenesSimilar(prev, t))) continue;
-    kept.push(scene);
+    if (out.some((kept) => isSimilarDialogueScene(kept, scene))) continue;
+    out.push(scene);
   }
-  return kept;
-}
-
-export type ClientTherapyDialogueSceneGroup = { term: string; scenes: string[] };
-
-/** 용어 그룹 간까지 포함해 유사 장면 중복 제거 */
-export function dedupeClientTherapyDialogueSceneGroups(
-  groups: ClientTherapyDialogueSceneGroup[],
-): ClientTherapyDialogueSceneGroup[] {
-  const seen: string[] = [];
-  return groups
-    .map((g) => ({
-      term: g.term,
-      scenes: g.scenes.filter((scene) => {
-        const t = scene.trim();
-        if (!t) return false;
-        if (seen.some((prev) => areDialogueScenesSimilar(prev, t))) return false;
-        seen.push(scene);
-        return true;
-      }),
-    }))
-    .filter((g) => g.scenes.length > 0);
+  return out;
 }
