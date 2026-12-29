@@ -274,7 +274,7 @@ export function isPlus243RecommendedRaw(raw: number): boolean {
   return isPlus243RecommendedStage(rawScoreToPlus243Tier(raw).stage);
 }
 
-/** trait·해석 문장 접두 — 예: A (7단계) */
+/** 243+ 패턴 문자·단계 — 예: A (7단계) = 7~9단계대 A계통(어른 A 자아와 별개) */
 export function formatTraitStageLead(tier: Plus243Tier): string {
   return `${tier.letter} (${tier.stage}단계)`;
 }

@@ -21,7 +21,6 @@ import {
 } from '@/lib/egoOkPlus243StageWording';
 import {
   formatCurrentStageLeadIn,
-  formatTraitStageLead,
   isPlus243RecommendedStage,
   plus243StageBand,
   rawScoreToPlus243Tier,
@@ -1062,7 +1061,7 @@ export function buildManualNineStageInsight(
 ): ManualNineStageInsight {
   const tier = rawScoreToPlus243Tier(raw);
   const block = getManualNineStageBlock(scaleId, tier.stage);
-  const stageLead = formatTraitStageLead(tier);
+  const stageLead = formatScaleIdWithExactStage(scaleId, tier.stage);
   const adaptedTrait = adaptCrossScaleCautionLines([block.trait], stages, scaleId)[0] ?? block.trait;
 
   let trait: string;

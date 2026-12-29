@@ -9,7 +9,7 @@ function mentionsOtherEgo(scaleId: EgoScaleId, text: string): boolean {
     if (text.includes(`${id} ·`)) return true;
     if (id === 'A') {
       if (/A\(어른\)/.test(text)) return true;
-      if (/[^A-Z]A\s/.test(text)) return true;
+      if (/\bA\s*\(\d+단계\)/.test(text)) return true;
     } else if (new RegExp(`\\b${id}\\b`).test(text)) return true;
   }
   return false;

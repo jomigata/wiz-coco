@@ -90,6 +90,15 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(lead).not.toMatch(/점/);
   });
 
+  it('CP at stage 7 summary uses CP scale id in lead-in not 243+ pattern letter A', () => {
+    const cp = { ...sampleScale, id: 'CP' as const, label: 'CP', raw: 38 };
+    const plan = buildSelfHelpTherapyScalePlan(cp);
+    expect(plan.stage).toBe(7);
+    expect(plan.summary).toMatch(/^CP \(7단계\)/);
+    expect(plan.summary).not.toMatch(/^A \(7단계\)/);
+    expect(plan.summary).toContain('CP가 지나치면');
+  });
+
   it('NP at stage 6 summary uses recommended trait without excess negatives', () => {
     const np = { ...sampleScale, id: 'NP' as const, label: 'NP', raw: 34 };
     const plan = buildSelfHelpTherapyScalePlan(np);

@@ -2,7 +2,6 @@ import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   EGO_SCALE_PATTERN_ORDER,
   formatCurrentStageLeadIn,
-  formatTraitStageLead,
   plus243StageBand,
   plus243StageBandLabel,
   plus243TierToAscii,
@@ -25,6 +24,7 @@ import {
   egogramPolarityBandChipCopy,
   formatNegativePctGapFromRecommended,
 } from '@/lib/egoOkEgogramPolarity';
+import { formatScaleIdWithExactStage } from '@/lib/egoOkPlus243StageWording';
 import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
@@ -49,10 +49,14 @@ function pushUnique(lines: string[], seen: Set<string>, line: string) {
 /** 요약 첫 줄(현재 N단계 - B) 다음 — 단계 lead-in·척도 접두 중복 제거 */
 function manualTraitLineForOverview(scaleId: EgoScaleId, manual: ManualNineStageInsight): string {
   const lead = formatCurrentStageLeadIn(manual.tier);
-  const stageLead = formatTraitStageLead(manual.tier);
+  const stageLead = formatScaleIdWithExactStage(scaleId, manual.tier.stage);
   let text = manual.trait.trim();
   if (text.startsWith(`${stageLead} `)) {
     return text;
+  }
+  const legacyPatternLead = `${manual.tier.letter} (${manual.tier.stage}단계)`;
+  if (text.startsWith(`${legacyPatternLead} `)) {
+    return `${stageLead} ${text.slice(legacyPatternLead.length + 1)}`;
   }
   if (text.startsWith(`${lead}. `)) {
     text = text.slice(lead.length + 2);
