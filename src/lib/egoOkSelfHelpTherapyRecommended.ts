@@ -240,17 +240,41 @@ function extractQuotedTherapyPhrases(sourceLine: string): string[] {
   return [...sourceLine.matchAll(/『([^』]+)』/g)].map((m) => m[1].trim()).filter(Boolean);
 }
 
+function isAcDomineeringLanguageMeasure(sourceLine: string): boolean {
+  return /멋대로 해/.test(sourceLine) && /손해 본다/.test(sourceLine) && /줄입니다|줄인다|줄이/.test(sourceLine);
+}
+
+/** AC 『멋대로 해』·『손해 본다』 과제 — 대체 말 예시 포함 */
+function buildAcDomineeringLanguagePracticePurpose(title: string): string {
+  return [
+    `이번 주 「${title}」는 일상에서 딱 한 번만 해 보면 됩니다.`,
+    '',
+    '「멋대로 해」「손해 본다」는 따라 할 말이 아닙니다. 줄이려는 말의 예시예요.',
+    '말이 나오기 직전에 잠깐 멈추고, 아래처럼 바꿔 말해 보세요.',
+    '',
+    '· 「멋대로 해」 대신',
+    '  → 「네 생각은 어때? 나는 이렇게 하고 싶어.」',
+    '  → 「지금은 A가 편한데, 네 쪽은 B야?」',
+    '',
+    '· 「손해 본다」 대신',
+    '  → 「나는 걱정돼. 뭐가 무서한지 말해 줄래?」',
+    '  → 「장단점을 같이 정리해 보자.」',
+  ].join('\n');
+}
+
 /** 측정 과제 fallback — 실천 요약(중복·따옴표 예시 설명 포함) */
 export function buildFallbackPracticePurpose(title: string, sourceLine: string): string {
+  if (isAcDomineeringLanguageMeasure(sourceLine)) {
+    return buildAcDomineeringLanguagePracticePurpose(title);
+  }
   const quoted = extractQuotedTherapyPhrases(sourceLine);
   if (quoted.length > 0 && /줄입니다|줄인다|줄이/.test(sourceLine)) {
     const sample = quoted.slice(0, 2).map((q) => `「${q}」`).join(', ');
     const tail = quoted.length > 2 ? ' 같은 말' : '';
     return (
       `이번 주 「${title}」은 일상 한 장면에서 한 번만 해 보면 됩니다. ` +
-      `${sample}${tail}은(는) **상대에게 쓰지 말아야 할 예시**이지, 연습해서 늘릴 말이 아닙니다. ` +
-      `억압·독단으로 느껴지기 쉬운 순간(버림·협박·단정)을 하나 골라, 그때 대신 할 **한 문장**만 정해 봅니다. ` +
-      `예: 감정 인정 「그랬구나, 많이 속상했겠다」, 구체 요청 「○○만은 지켜 주면 좋겠어」.`
+      `${sample}${tail}은(는) 상대에게 쓰지 말아야 할 예시이지, 연습해서 늘릴 말이 아닙니다. ` +
+      `억압·독단으로 느껴지기 쉬운 순간(버림·협박·단정)을 하나 골라, 그때 대신 할 한 문장만 정해 봅니다.`
     );
   }
   const focusSentence = clientTherapyFocusAsSentence(sourceLine);
@@ -552,16 +576,25 @@ export function buildFallbackClientTherapyPlaybook(
     title,
     sourceLine,
   );
+  const acDomineeringSteps = isAcDomineeringLanguageMeasure(sourceLine)
+    ? [
+        `나는 이번 주 이렇게 해 보기로 합니다: ${focus}`,
+        '「멋대로 해」나 「손해 본다」가 막 나오려던 대화 하나를 떠올리고, 해볼 날·상대를 정합니다.',
+        '그 순간에 실천 주제 요약의 대체 문장 중 하나만 골라 말해 봅니다. 어색해도 괜찮아요.',
+        '그날 저녁, 바꿔 말한 문장 / 상대 반응 / 내 기분(0~10)을 한 줄씩 적어 둡니다.',
+      ]
+    : [
+        `나는 이번 주 이렇게 해 보기로 합니다: ${focus}`,
+        '그걸 해볼 날·시간·상대를 정합니다. (예: 목요일 점심 뒤, 동료와 대화할 때)',
+        '그 순간에 위 내용을 딱 한 번만 해 봅니다. 어색해도 괜찮아요.',
+        '그날 저녁, 메모장에 「뭘 했는지 / 상대 반응 / 내 기분」을 한 줄씩 적어 둡니다.',
+      ];
+
   return {
     purpose: buildFallbackPracticePurpose(title, sourceLine),
     whySelfHelp,
     egoTherapyImpact,
     expectedEffects,
-    steps: [
-      `나는 이번 주 이렇게 해 보기로 합니다: ${focus}`,
-      '그걸 해볼 날·시간·상대를 정합니다. (예: 목요일 점심 뒤, 동료와 대화할 때)',
-      '그 순간에 위 내용을 딱 한 번만 해 봅니다. 어색해도 괜찮아요.',
-      '그날 저녁, 메모장에 「뭘 했는지 / 상대 반응 / 내 기분」을 한 줄씩 적어 둡니다.',
-    ],
+    steps: acDomineeringSteps,
   };
 }

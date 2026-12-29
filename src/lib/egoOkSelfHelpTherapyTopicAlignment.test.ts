@@ -86,4 +86,15 @@ describe('내담자 자율치료 실천 주제 ↔ 자아·단계 문제 정합'
     expect(plan.clientTherapyExamples[0]?.title).toContain('즉석 질책');
     expect(plan.summary).toContain('CP가 지나치면');
   });
+
+  it('AC 과잉 — 억압·독단 언어 줄이기 안내에 대체 말 예시가 있다', () => {
+    const plan = buildSelfHelpTherapyScalePlan(scaleStub('AC', 38));
+    const first = plan.clientTherapyExamples[0];
+    expect(first?.title).toBe('AC 억압·독단 언어 줄이기');
+    const purpose = first?.playbook.purpose ?? '';
+    expect(purpose).toContain('「멋대로 해」 대신');
+    expect(purpose).toContain('네 생각은 어때?');
+    expect(purpose).toContain('「손해 본다」 대신');
+    expect(purpose).toContain('장단점을 같이 정리해 보자');
+  });
 });

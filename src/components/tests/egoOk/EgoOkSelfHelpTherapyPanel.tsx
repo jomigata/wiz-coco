@@ -279,7 +279,7 @@ function ClientTherapyExampleCard({
         {isOpen ? (
           <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
             <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">실천 주제 요약</p>
-            <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
+            <p className="mt-1.5 whitespace-pre-line rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
               {example.playbook.purpose}
             </p>
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">
