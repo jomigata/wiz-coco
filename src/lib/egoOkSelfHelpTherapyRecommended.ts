@@ -224,6 +224,39 @@ export function clientTherapyFocusAsSentence(sourceLine: string): string {
   return `${focus}.`;
 }
 
+/** 『…』 등이 있는 「~을 줄입니다」 과제 → 짧은 주제 제목 */
+export function shortClientTherapyTitleFromMeasure(line: string): string {
+  const t = normalizeClientTherapyFocusLine(line);
+  const reduceEtc = t.match(/등\s+(.+?)(?:을|를)?\s*줄입니다\.?$/);
+  if (reduceEtc && /『/.test(t)) {
+    return `${reduceEtc[1].trim()} 줄이기`;
+  }
+  const first = (t.split(/[.。!]/)[0] ?? t).trim();
+  if (first.length <= 40) return first;
+  return `${first.slice(0, 38)}…`;
+}
+
+function extractQuotedTherapyPhrases(sourceLine: string): string[] {
+  return [...sourceLine.matchAll(/『([^』]+)』/g)].map((m) => m[1].trim()).filter(Boolean);
+}
+
+/** 측정 과제 fallback — 실천 요약(중복·따옴표 예시 설명 포함) */
+export function buildFallbackPracticePurpose(title: string, sourceLine: string): string {
+  const quoted = extractQuotedTherapyPhrases(sourceLine);
+  if (quoted.length > 0 && /줄입니다|줄인다|줄이/.test(sourceLine)) {
+    const sample = quoted.slice(0, 2).map((q) => `「${q}」`).join(', ');
+    const tail = quoted.length > 2 ? ' 같은 말' : '';
+    return (
+      `이번 주 「${title}」은 일상 한 장면에서 한 번만 해 보면 됩니다. ` +
+      `${sample}${tail}은(는) **상대에게 쓰지 말아야 할 예시**이지, 연습해서 늘릴 말이 아닙니다. ` +
+      `억압·독단으로 느껴지기 쉬운 순간(버림·협박·단정)을 하나 골라, 그때 대신 할 **한 문장**만 정해 봅니다. ` +
+      `예: 감정 인정 「그랬구나, 많이 속상했겠다」, 구체 요청 「○○만은 지켜 주면 좋겠어」.`
+    );
+  }
+  const focusSentence = clientTherapyFocusAsSentence(sourceLine);
+  return `이번 주 「${title}」은 일상 한 장면에 옮겨 보는 짧은 연습이에요. ${focusSentence} 정한 날에 한 번만 시도하면 됩니다.`;
+}
+
 export function buildMeasureSelfHelpRationale(
   scaleId: EgoScaleId,
   title: string,
@@ -514,14 +547,13 @@ export function buildFallbackClientTherapyPlaybook(
   sourceLine: string,
 ): ClientTherapyPlaybook {
   const focus = normalizeClientTherapyFocusLine(sourceLine);
-  const focusSentence = clientTherapyFocusAsSentence(sourceLine);
   const { whySelfHelp, egoTherapyImpact, expectedEffects } = buildMeasureSelfHelpRationale(
     scaleId,
     title,
     sourceLine,
   );
   return {
-    purpose: `이번 주 「${title}」은 일상 한 장면에 옮겨 보는 짧은 연습이에요. ${focusSentence} 위 안내에 맞게 정한 날에 한 번만 시도하면 됩니다.`,
+    purpose: buildFallbackPracticePurpose(title, sourceLine),
     whySelfHelp,
     egoTherapyImpact,
     expectedEffects,

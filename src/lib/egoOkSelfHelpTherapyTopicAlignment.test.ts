@@ -6,7 +6,10 @@ import {
   buildSelfHelpTherapyScalePlan,
   resolveManualInsightRole,
 } from './egogramManualNineStage';
-import { RECOMMENDED_CLIENT_THERAPY_EXAMPLES } from './egoOkSelfHelpTherapyRecommended';
+import {
+  RECOMMENDED_CLIENT_THERAPY_EXAMPLES,
+  shortClientTherapyTitleFromMeasure as shortClientTherapyTitle,
+} from './egoOkSelfHelpTherapyRecommended';
 
 const SCALE_IDS: EgoScaleId[] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
@@ -22,13 +25,6 @@ const MID_RAW_BY_STAGE: Record<Plus243Stage, number> = {
   8: 43,
   9: 48,
 };
-
-function shortClientTherapyTitle(line: string): string {
-  const t = line.replace(/^•\s*/, '').trim();
-  const first = (t.split(/[.。!]/)[0] ?? t).trim();
-  if (first.length <= 40) return first;
-  return `${first.slice(0, 38)}…`;
-}
 
 function scaleStub(scaleId: EgoScaleId, raw: number): EgoOkScaleScore {
   return {

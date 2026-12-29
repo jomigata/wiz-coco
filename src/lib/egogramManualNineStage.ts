@@ -8,6 +8,7 @@ import {
   RECOMMENDED_CLIENT_THERAPY_INSTRUCTION,
   RECOMMENDED_COUNSELOR_TASKS,
   buildFallbackClientTherapyPlaybook,
+  shortClientTherapyTitleFromMeasure,
   type ClientTherapyExampleItem,
 } from '@/lib/egoOkSelfHelpTherapyRecommended';
 
@@ -910,10 +911,7 @@ export type ClientTasksForCounselorBlock = {
 };
 
 function shortClientTherapyTitle(line: string): string {
-  const t = line.replace(/^•\s*/, '').trim();
-  const first = (t.split(/[.。!]/)[0] ?? t).trim();
-  if (first.length <= 40) return first;
-  return `${first.slice(0, 38)}…`;
+  return shortClientTherapyTitleFromMeasure(line);
 }
 
 /** 내담자 자율치료 — 공통 지시 1문장 + 실천 주제 목록 */
