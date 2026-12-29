@@ -1,4 +1,8 @@
 import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
+import {
+  buildDefaultTermScenes,
+  TERM_POPUP_SCENES,
+} from '@/lib/egoOkClientTherapyTermPopupScenes';
 
 export type ClientTherapyTermPopupContent = {
   term: string;
@@ -362,11 +366,7 @@ function buildDefaultTermPopup(
       example.playbook.steps[2] ?? '실천한 뒤 느낌·상대 반응을 한두 문장으로 기록합니다.',
       example.playbook.steps[3] ?? '다음 면담 때 바꿀 점이 있는지 스스로에게 묻습니다.',
     ],
-    sampleCases: [
-      `【직장·학교 10분】상황 고르기: 이번 주 ○요일, ○○(동료/선생님) 앞에서 「${term}」 적용 — (1) 메모에 할 말·행동을 그대로 2문장으로 쓰기 (2) 실행 (3) 「상대 반응 / 내 편안함 0~10 / 다시 하면 바꿀 점」 3줄 기록`,
-      `【가정 15분】가족 1명과 또는 혼자 조용히 — 과제 「${example.title}」 2단계만 따라 하기(메모지에 체크) — 끝나면 「${term}」과 연결한 느낌 한 줄을 상담 공유용으로 복사해 두기`,
-      `【혼자·일기 5분】${example.playbook.steps[0] ?? '이번 주 상황을 한 문장으로 적습니다.'} → 「${term}」 실천 후 일기에 「실천 전 편안함 ○점 → 실천 후 ○점」과 내일 바꿀 한 가지를 적고 마무리하기`,
-    ],
+    sampleCases: buildDefaultTermScenes(term, example.title),
   };
 }
 
@@ -375,7 +375,13 @@ export function resolveClientTherapyTermPopup(
   example: ClientTherapyExampleItem,
 ): ClientTherapyTermPopupContent {
   const seed = TERM_POPUPS[term];
-  if (seed) return { term, ...seed };
+  if (seed) {
+    return {
+      term,
+      ...seed,
+      sampleCases: TERM_POPUP_SCENES[term] ?? seed.sampleCases,
+    };
+  }
   return buildDefaultTermPopup(term, example);
 }
 
