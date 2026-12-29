@@ -48,8 +48,12 @@ export function normalizeDialogueLineForCompare(text: string): string {
     .replace(/\s/g, '');
 }
 
+const LEVENSHTEIN_MAX_CHARS = 320;
+
 function levenshteinRatio(a: string, b: string): number {
   if (a === b) return 1;
+  if (a.length > LEVENSHTEIN_MAX_CHARS) a = a.slice(0, LEVENSHTEIN_MAX_CHARS);
+  if (b.length > LEVENSHTEIN_MAX_CHARS) b = b.slice(0, LEVENSHTEIN_MAX_CHARS);
   if (a.length === 0 || b.length === 0) return 0;
   const rows = a.length + 1;
   const cols = b.length + 1;

@@ -47,6 +47,8 @@ type Props = {
   defaultTabId?: string;
   /** fixed nav top (Tailwind top-* class suffix e.g. 16 → top-16) */
   fixedTopClass?: string;
+  /** 결과 상단 보조 헤더 아래에 탭을 둘 때 (px, viewport 기준) */
+  fixedTopPx?: number;
 };
 
 const TAB_BAR_FALLBACK_BOTTOM_PX = 64 + 36 + 52;
@@ -55,6 +57,7 @@ export default function EgoOkCounselorReportTabShell({
   tabs,
   defaultTabId,
   fixedTopClass = 'top-16',
+  fixedTopPx,
 }: Props) {
   const firstId = tabs[0]?.id ?? '';
   const [activeId, setActiveId] = useState(defaultTabId ?? firstId);
@@ -218,7 +221,8 @@ export default function EgoOkCounselorReportTabShell({
     <div className="w-full">
       <nav
         ref={navRef}
-        className={`fixed inset-x-0 ${fixedTopClass} z-50 ${EGO_OK_REPORT_TAB_BAR}`}
+        className={`fixed inset-x-0 z-50 ${fixedTopPx != null ? '' : fixedTopClass} ${EGO_OK_REPORT_TAB_BAR}`}
+        style={fixedTopPx != null ? { top: fixedTopPx } : undefined}
         aria-label="검사 결과 섹션"
       >
         <div className="relative mx-auto w-full max-w-[min(100%,112rem)] px-2 py-1.5 sm:px-3">

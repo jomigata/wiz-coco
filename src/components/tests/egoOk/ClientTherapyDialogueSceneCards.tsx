@@ -95,7 +95,11 @@ export function ClientTherapyInlineDialogueScenes({
     <section className="mt-4 border-t border-amber-400/25 pt-4">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상담·실천 장면</p>
-        <div className="flex items-center gap-1.5" role="group" aria-label={`장면 ${flat.length}개`}>
+        <div
+          className="flex max-w-full flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label={`장면 ${flat.length}개`}
+        >
           {flat.map((_, i) => (
             <button
               key={i}

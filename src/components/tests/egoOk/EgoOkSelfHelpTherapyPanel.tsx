@@ -233,16 +233,19 @@ function ClientTherapyExampleCard({
   example,
   index,
   isOpen,
-  sceneGroups,
   onToggle,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
   isOpen: boolean;
-  sceneGroups: ReturnType<typeof collectClientTherapyDialogueSceneGroups>;
   onToggle: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const sceneGroups = useMemo(
+    () => (isOpen ? collectClientTherapyDialogueSceneGroups(example) : []),
+    [isOpen, example],
+  );
 
   useLayoutEffect(() => {
     if (isOpen) scrollReportPanelElementToVisibleLine(cardRef.current, 2);
@@ -309,11 +312,6 @@ function ClientTherapyExampleCard({
 function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampleItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  const sceneGroupsByIndex = useMemo(
-    () => examples.map((ex) => collectClientTherapyDialogueSceneGroups(ex)),
-    [examples],
-  );
-
   if (examples.length === 0) return null;
 
   return (
@@ -326,7 +324,6 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
             example={example}
             index={index}
             isOpen={isOpen}
-            sceneGroups={sceneGroupsByIndex[index] ?? []}
             onToggle={() => setOpenIndex((prev) => (prev === index ? null : index))}
           />
         );

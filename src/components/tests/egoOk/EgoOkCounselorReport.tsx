@@ -1350,6 +1350,7 @@ export default function EgoOkCounselorReport({
   localTestMode,
   testGender,
   onTestGenderChange,
+  tabBarTopPx,
 }: {
   report: EgoOkReport;
   clientInfo: ClientInfo | null;
@@ -1358,6 +1359,8 @@ export default function EgoOkCounselorReport({
   localTestMode?: boolean;
   testGender?: EgoOkGender;
   onTestGenderChange?: (gender: EgoOkGender) => void;
+  /** 검사 결과 상단 보조 헤더 높이 반영 — 탭 바 top (px) */
+  tabBarTopPx?: number;
 }) {
   const chartGender = localTestMode && testGender ? egoOkGenderToLabel(testGender) : clientInfo?.gender;
   const displayGenderLine =
@@ -1696,7 +1699,12 @@ export default function EgoOkCounselorReport({
 
   return (
     <div className="mx-auto w-full max-w-[min(100%,112rem)] pb-4">
-      <EgoOkCounselorReportTabShell tabs={reportTabs} defaultTabId="cover" fixedTopClass="top-[6.25rem]" />
+      <EgoOkCounselorReportTabShell
+        tabs={reportTabs}
+        defaultTabId="cover"
+        fixedTopClass="top-[6.25rem]"
+        fixedTopPx={tabBarTopPx}
+      />
 
       <p className="relative z-30 mt-2 text-center text-[10px] text-slate-600">
         기준: docs/internal-materials/ego-ok (items-99, norms 2020-04-01, patterns-243-reports)
