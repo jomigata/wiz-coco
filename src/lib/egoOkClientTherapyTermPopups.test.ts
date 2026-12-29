@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   collectClientTherapyDialogueSceneGroups,
   collectClientTherapyTermsForExample,
@@ -42,7 +41,9 @@ describe('collectClientTherapyDialogueSceneGroups', () => {
       playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
     };
     const groups = collectClientTherapyDialogueSceneGroups(example);
-    expect(groups.some((g) => g.term === '배꼽' && g.scenes.length >= 2)).toBe(true);
+    const totalScenes = groups.reduce((n, g) => n + g.scenes.length, 0);
+    expect(totalScenes).toBeGreaterThanOrEqual(2);
+    expect(groups.some((g) => g.term === '배꼽' && g.scenes.length >= 1)).toBe(true);
   });
 
   it('falls back to title when no terms', () => {

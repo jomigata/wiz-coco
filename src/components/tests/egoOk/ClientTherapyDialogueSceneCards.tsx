@@ -4,7 +4,10 @@ import { Fragment, useMemo, useRef } from 'react';
 import {
   parseDialogueScene,
   type ClientTherapyDialogueRole,
+  type ClientTherapyDialogueSceneGroup,
 } from '@/lib/egoOkClientTherapyDialogueScene';
+
+export type { ClientTherapyDialogueSceneGroup };
 
 const ROLE_LABEL_CLASS: Record<ClientTherapyDialogueRole, string> = {
   상담사: 'bg-violet-500/25 text-violet-100 ring-violet-400/30',
@@ -66,8 +69,6 @@ export function DialogueSceneCard({
     </li>
   );
 }
-
-export type ClientTherapyDialogueSceneGroup = { term: string; scenes: string[] };
 
 /** 진행 방법 펼침 하단 — 용어별 상담·실천 장면 전체 */
 export function ClientTherapyInlineDialogueScenes({
