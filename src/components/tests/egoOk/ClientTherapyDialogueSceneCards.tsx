@@ -18,7 +18,7 @@ export function DialogueSceneCard({
   index,
   sample,
   listRef,
-  labelPrefix = '사례',
+  labelPrefix = '실천',
 }: {
   index: number;
   sample: string;
@@ -94,13 +94,13 @@ export function ClientTherapyInlineDialogueScenes({
     <section className="mt-4 border-t border-amber-400/25 pt-4">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상담·실천 장면</p>
-        <div className="flex items-center gap-1.5" role="group" aria-label={`사례 ${flat.length}개`}>
+        <div className="flex items-center gap-1.5" role="group" aria-label={`실천 ${flat.length}개`}>
           {flat.map((item) => (
             <button
               key={item.flatIndex}
               type="button"
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-teal-400/45 bg-teal-500/25 text-[11px] font-bold tabular-nums text-teal-50 shadow-sm shadow-teal-950/30 transition-colors hover:border-teal-300/55 hover:bg-teal-500/40"
-              aria-label={`사례 ${item.flatIndex + 1}로 이동`}
+              aria-label={`실천 ${item.flatIndex + 1}로 이동`}
               onClick={() =>
                 sceneRefs.current[item.flatIndex]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
               }
@@ -129,7 +129,7 @@ export function ClientTherapyInlineDialogueScenes({
                     key={`${group.topic}-${caseIndex}-${scene.slice(0, 32)}`}
                     index={caseIndex}
                     sample={scene}
-                    labelPrefix="사례"
+                    labelPrefix="실천"
                     listRef={
                       flatIndex == null
                         ? undefined
