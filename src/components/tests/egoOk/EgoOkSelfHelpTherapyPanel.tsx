@@ -21,7 +21,7 @@ import {
   type ClientTherapyExampleItem,
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
-import { collectClientTherapyDialogueSceneGroups } from '@/lib/egoOkClientTherapyTermPopups';
+import { collectClientTherapyDialogueSceneTopics } from '@/lib/egoOkClientTherapyTermPopups';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { ClientTherapyInlineDialogueScenes } from '@/components/tests/egoOk/ClientTherapyDialogueSceneCards';
 import { EgoOkClientTherapyStepTimeline } from '@/components/tests/egoOk/EgoOkClientTherapyStepTimeline';
@@ -233,19 +233,16 @@ function ClientTherapyExampleCard({
   example,
   index,
   isOpen,
+  sceneTopicGroups,
   onToggle,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
   isOpen: boolean;
+  sceneTopicGroups: ReturnType<typeof collectClientTherapyDialogueSceneTopics>;
   onToggle: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
-
-  const sceneGroups = useMemo(
-    () => (isOpen ? collectClientTherapyDialogueSceneGroups(example) : []),
-    [isOpen, example],
-  );
 
   useLayoutEffect(() => {
     if (isOpen) scrollReportPanelElementToVisibleLine(cardRef.current, 2);
@@ -301,7 +298,7 @@ function ClientTherapyExampleCard({
               content: <span className="[word-break:keep-all]">{step}</span>,
             }))}
           />
-          <ClientTherapyInlineDialogueScenes groups={sceneGroups} />
+          <ClientTherapyInlineDialogueScenes topicGroups={sceneTopicGroups} />
           </div>
         ) : null}
       </div>
@@ -311,6 +308,11 @@ function ClientTherapyExampleCard({
 
 function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampleItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const sceneTopicsByIndex = useMemo(
+    () => examples.map((ex) => collectClientTherapyDialogueSceneTopics(ex)),
+    [examples],
+  );
 
   if (examples.length === 0) return null;
 
@@ -324,6 +326,7 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
             example={example}
             index={index}
             isOpen={isOpen}
+            sceneTopicGroups={sceneTopicsByIndex[index] ?? []}
             onToggle={() => setOpenIndex((prev) => (prev === index ? null : index))}
           />
         );

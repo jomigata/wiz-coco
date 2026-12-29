@@ -78,3 +78,43 @@ export function dedupeDialogueScenesPreserveOrder(scenes: string[]): string[] {
   }
   return out;
 }
+
+/** 장면 【맥락】을 상담·직장·가정 등으로 묶어 서로 다른 사례를 고른다 */
+function broadSceneContextBucket(contextLabel?: string): string {
+  if (!contextLabel) return '기타';
+  if (/상담|면담/.test(contextLabel)) return '상담';
+  if (/직장|회의|출근|야근|동료|발표|온라인/.test(contextLabel)) return '직장';
+  if (/가정|가족|아이|저녁|설거지|배우자/.test(contextLabel)) return '가정';
+  if (/집|혼자|카페|잠|출근길/.test(contextLabel)) return '혼자';
+  return '기타';
+}
+
+/** 주제당 보여 줄 서로 다른 장면 수 */
+export const CLIENT_THERAPY_SCENES_PER_TOPIC = 3;
+
+export function pickDiverseDialogueScenes(
+  scenes: string[],
+  limit = CLIENT_THERAPY_SCENES_PER_TOPIC,
+): string[] {
+  const unique = dedupeDialogueScenesPreserveOrder(scenes);
+  if (unique.length <= limit) return unique;
+
+  const picked: string[] = [];
+  const usedBuckets = new Set<string>();
+
+  for (const scene of unique) {
+    if (picked.length >= limit) break;
+    const bucket = broadSceneContextBucket(parseDialogueScene(scene).contextLabel);
+    if (usedBuckets.has(bucket)) continue;
+    picked.push(scene);
+    usedBuckets.add(bucket);
+  }
+
+  for (const scene of unique) {
+    if (picked.length >= limit) break;
+    if (picked.some((p) => isSimilarDialogueScene(p, scene))) continue;
+    picked.push(scene);
+  }
+
+  return picked.slice(0, limit);
+}

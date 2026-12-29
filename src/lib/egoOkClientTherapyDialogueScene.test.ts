@@ -4,6 +4,7 @@ import {
   dialogueScene,
   dialogueSceneDedupeKey,
   isSimilarDialogueScene,
+  pickDiverseDialogueScenes,
 } from './egoOkClientTherapyDialogueScene';
 
 describe('dialogueSceneDedupeKey', () => {
@@ -18,6 +19,23 @@ describe('dialogueSceneDedupeKey', () => {
     ]);
     expect(dialogueSceneDedupeKey(a)).toBe(dialogueSceneDedupeKey(b));
     expect(isSimilarDialogueScene(a, b)).toBe(true);
+  });
+});
+
+describe('pickDiverseDialogueScenes', () => {
+  it('caps at three and prefers different context buckets', () => {
+    const scenes = [
+      dialogueScene('상담실·연습', [{ role: '상담사', text: 'A1' }]),
+      dialogueScene('직장·회의', [{ role: '내담자', text: 'B1' }]),
+      dialogueScene('가정·저녁', [{ role: '내담자', text: 'C1' }]),
+      dialogueScene('카페·혼자', [{ role: '내담자', text: 'D1' }]),
+      dialogueScene('상담실·복기', [{ role: '상담사', text: 'E1' }]),
+    ];
+    const picked = pickDiverseDialogueScenes(scenes, 3);
+    expect(picked).toHaveLength(3);
+    expect(picked).toContain(scenes[0]);
+    expect(picked).toContain(scenes[1]);
+    expect(picked).toContain(scenes[2]);
   });
 });
 

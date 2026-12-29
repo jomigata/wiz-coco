@@ -1,11 +1,11 @@
 'use client';
 
-import { Fragment, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import {
-  isSimilarDialogueScene,
   parseDialogueScene,
   type ClientTherapyDialogueRole,
 } from '@/lib/egoOkClientTherapyDialogueScene';
+import type { ClientTherapyDialogueTopicGroup } from '@/lib/egoOkClientTherapyTermPopups';
 
 const ROLE_LABEL_CLASS: Record<ClientTherapyDialogueRole, string> = {
   상담사: 'bg-violet-500/25 text-violet-100 ring-violet-400/30',
@@ -18,7 +18,7 @@ export function DialogueSceneCard({
   index,
   sample,
   listRef,
-  labelPrefix = '장면',
+  labelPrefix = '사례',
 }: {
   index: number;
   sample: string;
@@ -68,69 +68,80 @@ export function DialogueSceneCard({
   );
 }
 
-export type ClientTherapyDialogueSceneGroup = { term: string; scenes: string[] };
-
-/** 진행 방법 펼침 하단 — 용어별 상담·실천 장면 전체 */
+/** 진행 방법 펼침 하단 — 주제당 서로 다른 상담·실천 사례 3가지 */
 export function ClientTherapyInlineDialogueScenes({
-  groups,
+  topicGroups,
 }: {
-  groups: ClientTherapyDialogueSceneGroup[];
+  topicGroups: ClientTherapyDialogueTopicGroup[];
 }) {
   const sceneRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   const flat = useMemo(() => {
-    const out: Array<{ term: string; scene: string }> = [];
-    for (const g of groups) {
+    const out: Array<{ topic: string; scene: string; flatIndex: number }> = [];
+    let flatIndex = 0;
+    for (const g of topicGroups) {
       for (const scene of g.scenes) {
-        if (out.some((item) => isSimilarDialogueScene(item.scene, scene))) continue;
-        out.push({ term: g.term, scene });
+        out.push({ topic: g.topic, scene, flatIndex });
+        flatIndex += 1;
       }
     }
     return out;
-  }, [groups]);
+  }, [topicGroups]);
 
   if (flat.length === 0) return null;
-
-  const uniqueTerms = new Set(groups.map((g) => g.term));
-  const showTermHeadings = uniqueTerms.size > 1;
 
   return (
     <section className="mt-4 border-t border-amber-400/25 pt-4">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">상담·실천 장면</p>
-        <div className="flex items-center gap-1.5" role="group" aria-label={`장면 ${flat.length}개`}>
-          {flat.map((_, i) => (
+        <div className="flex items-center gap-1.5" role="group" aria-label={`사례 ${flat.length}개`}>
+          {flat.map((item) => (
             <button
-              key={i}
+              key={item.flatIndex}
               type="button"
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-teal-400/45 bg-teal-500/25 text-[11px] font-bold tabular-nums text-teal-50 shadow-sm shadow-teal-950/30 transition-colors hover:border-teal-300/55 hover:bg-teal-500/40"
-              aria-label={`장면 ${i + 1}로 이동`}
-              onClick={() => sceneRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+              aria-label={`사례 ${item.flatIndex + 1}로 이동`}
+              onClick={() =>
+                sceneRefs.current[item.flatIndex]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+              }
             >
-              {i + 1}
+              {item.flatIndex + 1}
             </button>
           ))}
         </div>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-        상담·직장·가정에서 이어질 수 있는 대화 예시입니다. 그대로 읽거나 말을 바꿔 써 보세요.
+        같은 과제 주제로 상담·직장·가정 등 <span className="text-slate-400">서로 다른 맥락</span>의 대화 예시 3가지입니다.
       </p>
-      <ul className="mt-3 space-y-3">
-        {flat.map((item, i) => (
-          <Fragment key={`${item.term}-${i}-${item.scene.slice(0, 24)}`}>
-            {showTermHeadings && (i === 0 || flat[i - 1].term !== item.term) ? (
-              <li className="list-none">
-                <p className="mb-2 text-xs font-semibold text-violet-200/90">「{item.term}」</p>
-              </li>
-            ) : null}
-            <DialogueSceneCard
-              index={i}
-              sample={item.scene}
-              listRef={(el) => {
-                sceneRefs.current[i] = el;
-              }}
-            />
-          </Fragment>
+      <ul className="mt-3 space-y-4">
+        {topicGroups.map((group) => (
+          <li key={group.topic} className="list-none">
+            <p className="mb-2.5 text-xs font-semibold leading-snug text-violet-200/95">
+              주제 <span className="text-violet-100">「{group.topic}」</span>
+            </p>
+            <ul className="space-y-3">
+              {group.scenes.map((scene, caseIndex) => {
+                const flatIndex = flat.find(
+                  (f) => f.topic === group.topic && f.scene === scene,
+                )?.flatIndex;
+                return (
+                  <DialogueSceneCard
+                    key={`${group.topic}-${caseIndex}-${scene.slice(0, 32)}`}
+                    index={caseIndex}
+                    sample={scene}
+                    labelPrefix="사례"
+                    listRef={
+                      flatIndex == null
+                        ? undefined
+                        : (el) => {
+                            sceneRefs.current[flatIndex] = el;
+                          }
+                    }
+                  />
+                );
+              })}
+            </ul>
+          </li>
         ))}
       </ul>
     </section>

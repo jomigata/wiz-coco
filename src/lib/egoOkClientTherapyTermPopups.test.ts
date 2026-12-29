@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isSimilarDialogueScene } from './egoOkClientTherapyDialogueScene';
+import {
+  CLIENT_THERAPY_SCENES_PER_TOPIC,
+  isSimilarDialogueScene,
+} from './egoOkClientTherapyDialogueScene';
 import {
   collectClientTherapyDialogueSceneGroups,
+  collectClientTherapyDialogueSceneTopics,
   collectClientTherapyTermsForExample,
   extractClientTherapyClickableTerms,
   filterTermsPresentInText,
@@ -33,6 +37,20 @@ describe('extractClientTherapyClickableTerms', () => {
       '거절',
       '선 긋기 한 문장 리허설',
     ]);
+  });
+});
+
+describe('collectClientTherapyDialogueSceneTopics', () => {
+  it('returns one topic with up to three diverse scenes', () => {
+    const example = {
+      title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
+      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+    };
+    const topics = collectClientTherapyDialogueSceneTopics(example);
+    expect(topics).toHaveLength(1);
+    expect(topics[0].topic).toBe(example.title);
+    expect(topics[0].scenes.length).toBeGreaterThan(0);
+    expect(topics[0].scenes.length).toBeLessThanOrEqual(CLIENT_THERAPY_SCENES_PER_TOPIC);
   });
 });
 

@@ -1,4 +1,9 @@
-import { dedupeDialogueScenesPreserveOrder } from '@/lib/egoOkClientTherapyDialogueScene';
+import {
+  dedupeDialogueScenesPreserveOrder,
+  isSimilarDialogueScene,
+  pickDiverseDialogueScenes,
+  CLIENT_THERAPY_SCENES_PER_TOPIC,
+} from '@/lib/egoOkClientTherapyDialogueScene';
 import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
 import {
   buildDefaultTermScenes,
@@ -371,7 +376,27 @@ function buildDefaultTermPopup(
   };
 }
 
-/** 예시 「진행 방법」 하단에 붙일 용어별 상담·실천 장면 전체 */
+export type ClientTherapyDialogueTopicGroup = {
+  topic: string;
+  scenes: string[];
+};
+
+/** 예시 「진행 방법」 하단 — 과제 주제 하나에 서로 다른 장면 3가지 */
+export function collectClientTherapyDialogueSceneTopics(
+  example: ClientTherapyExampleItem,
+): ClientTherapyDialogueTopicGroup[] {
+  const allScenes: string[] = [];
+  for (const g of collectClientTherapyDialogueSceneGroups(example)) {
+    for (const scene of g.scenes) {
+      if (!allScenes.some((s) => isSimilarDialogueScene(s, scene))) allScenes.push(scene);
+    }
+  }
+  const scenes = pickDiverseDialogueScenes(allScenes, CLIENT_THERAPY_SCENES_PER_TOPIC);
+  if (scenes.length === 0) return [];
+  return [{ topic: example.title, scenes }];
+}
+
+/** @internal 용어별 raw 장면 — topic 수집에만 사용 */
 export function collectClientTherapyDialogueSceneGroups(
   example: ClientTherapyExampleItem,
 ): Array<{ term: string; scenes: string[] }> {
