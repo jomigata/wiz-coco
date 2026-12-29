@@ -212,16 +212,29 @@ const EGO_SCALE_THERAPY_AIM: Record<EgoScaleId, string> = {
   AC: '경청·협력은 유지하되 과순응·억압·독단을 줄이는 것',
 };
 
+export function normalizeClientTherapyFocusLine(sourceLine: string): string {
+  return sourceLine.replace(/^•\s*/, '').trim();
+}
+
+/** 측정 안내 문장을 괄호 없이 본문 문장으로 씁니다 */
+export function clientTherapyFocusAsSentence(sourceLine: string): string {
+  const focus = normalizeClientTherapyFocusLine(sourceLine);
+  if (!focus) return '';
+  if (/[.。!?]$/.test(focus)) return focus;
+  return `${focus}.`;
+}
+
 export function buildMeasureSelfHelpRationale(
   scaleId: EgoScaleId,
   title: string,
   focusLine: string,
 ): Pick<ClientTherapyPlaybook, 'whySelfHelp' | 'egoTherapyImpact' | 'expectedEffects'> {
-  const focus = focusLine.replace(/^•\s*/, '').trim();
+  const focus = normalizeClientTherapyFocusLine(focusLine);
+  const focusSentence = clientTherapyFocusAsSentence(focusLine);
   const label = EGO_SCALE_THERAPY_LABEL[scaleId];
   return {
-    whySelfHelp: `검사에서 제시한 방향( ${focus} )과 연결된 주제로, 상담사 없이도 일상 한 장면에서 한 번만 시도하기 좋습니다. 「${title}」은 크게 바꾸기보다 작은 행동으로 시작하는 과제입니다.`,
-    egoTherapyImpact: `이 과제는 ${label} 자율치료 블록과 맞물립니다. 검사 안내 「${focus}」는 ${EGO_SCALE_THERAPY_AIM[scaleId]}을 목표로 할 때 쓰는 방향입니다. 한 번 시도해 보면 상담에서 정한 ${scaleId} 치료가 실제 관계·일상에서 어떤 변화로 이어질 수 있는지 감을 잡기 쉽고, 구체적으로는 아래 예상 효과를 기대할 수 있습니다.`,
+    whySelfHelp: `검사에서 안내한 실천 방향과 이어지는 주제입니다. ${focusSentence} 「${title}」은 그 안내를 상담 없이도 일상 한 장면에서 한 번만 옮겨 보기 좋고, 크게 바꾸기보다 작은 행동으로 시작하는 과제입니다.`,
+    egoTherapyImpact: `이 과제는 ${label} 자율치료 블록과 맞물립니다. ${focusSentence} 이 내용은 ${EGO_SCALE_THERAPY_AIM[scaleId]}을 목표로 할 때 쓰는 방향입니다. 한 번 시도해 보면 상담에서 정한 ${scaleId} 치료가 실제 관계·일상에서 어떤 변화로 이어질 수 있는지 감을 잡기 쉽고, 구체적으로는 아래 예상 효과를 기대할 수 있습니다.`,
     expectedEffects: [
       `${scaleId} 치료 방향과 연결된 작은 행동을 “한 번 해봤다”는 경험이 생깁니다.`,
       '다음 면담에서 무엇을 했는지·상대 반응·내 기분을 말로 꺼내기 쉬워집니다.',
@@ -500,14 +513,15 @@ export function buildFallbackClientTherapyPlaybook(
   title: string,
   sourceLine: string,
 ): ClientTherapyPlaybook {
-  const focus = sourceLine.replace(/^•\s*/, '').trim();
+  const focus = normalizeClientTherapyFocusLine(sourceLine);
+  const focusSentence = clientTherapyFocusAsSentence(sourceLine);
   const { whySelfHelp, egoTherapyImpact, expectedEffects } = buildMeasureSelfHelpRationale(
     scaleId,
     title,
     sourceLine,
   );
   return {
-    purpose: `이번 주 「${title}」은 일상 한 장면에 옮겨 보는 짧은 연습이에요. 검사에서 안내한 방향( ${focus} )과 연결해, 정한 날에 한 번만 시도하면 됩니다.`,
+    purpose: `이번 주 「${title}」은 일상 한 장면에 옮겨 보는 짧은 연습이에요. ${focusSentence} 위 안내에 맞게 정한 날에 한 번만 시도하면 됩니다.`,
     whySelfHelp,
     egoTherapyImpact,
     expectedEffects,

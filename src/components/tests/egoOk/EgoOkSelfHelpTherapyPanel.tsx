@@ -273,7 +273,7 @@ function ClientTherapyExampleCard({
                 : 'border-teal-400/40 bg-teal-950/50 text-teal-100'
             }`}
           >
-            {isOpen ? '닫기' : '진행 방법'}
+            {isOpen ? '접기' : '자율치료 안내'}
           </span>
         </div>
         {isOpen ? (
@@ -485,9 +485,8 @@ export function EgoOkSelfHelpTherapyPanel({
             <span className="font-semibold text-white">상담사용</span> 자율치료 안내입니다. 243+플러스 9단계(A9~C1) 기준,
             블록은 <span className="font-semibold text-amber-200/90">상담 진행 순서</span>와 같이 다룰 우선순으로 정렬됩니다.
             권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 각 블록 오른쪽{' '}
-            <span className="text-slate-200">「상세보기」</span>·예시{' '}
-            <span className="text-slate-200">「진행 방법」</span>을 펼치면 단계와 함께 하단{' '}
-            <span className="text-slate-200">상담·실천 장면</span>을 볼 수 있습니다.
+            <span className="text-slate-200">「상세보기」</span>·실천 주제 옆{' '}
+            <span className="text-slate-200">「자율치료 안내」</span>를 펼치면 요약·이유·예상 효과를 볼 수 있습니다.
           </p>
         </div>
       ) : null}
