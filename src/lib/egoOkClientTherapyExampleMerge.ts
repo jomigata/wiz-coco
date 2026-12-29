@@ -20,6 +20,14 @@ function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem
     a.playbook.purpose === b.playbook.purpose
       ? a.playbook.purpose
       : `${a.playbook.purpose} ${b.playbook.purpose}`.trim();
+  const topicSummary =
+    a.playbook.topicSummary === b.playbook.topicSummary
+      ? a.playbook.topicSummary
+      : `${a.playbook.topicSummary} ${b.playbook.topicSummary}`.trim();
+  const topicDetail =
+    a.playbook.topicDetail === b.playbook.topicDetail
+      ? a.playbook.topicDetail
+      : `${a.playbook.topicDetail}\n\n${b.playbook.topicDetail}`.trim();
   const whySelfHelp =
     a.playbook.whySelfHelp === b.playbook.whySelfHelp
       ? a.playbook.whySelfHelp
@@ -38,6 +46,8 @@ function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem
   }
   return {
     purpose,
+    topicSummary,
+    topicDetail,
     whySelfHelp,
     egoTherapyImpact,
     expectedEffects: expectedEffects.slice(0, 5),

@@ -91,6 +91,8 @@ describe('내담자 자율치료 실천 주제 ↔ 자아·단계 문제 정합'
     const plan = buildSelfHelpTherapyScalePlan(scaleStub('AC', 38));
     const first = plan.clientTherapyExamples[0];
     expect(first?.title).toBe('AC 억압·독단 언어 줄이기');
+    expect(first?.playbook.topicSummary.length).toBeGreaterThan(10);
+    expect(first?.playbook.topicDetail.length).toBeGreaterThan(20);
     const purpose = first?.playbook.purpose ?? '';
     expect(purpose).toContain('「멋대로 해」 대신');
     expect(purpose).toContain('네 생각은 어때?');

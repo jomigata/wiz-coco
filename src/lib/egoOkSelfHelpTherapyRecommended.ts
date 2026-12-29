@@ -1,9 +1,18 @@
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import { PLUS243_RECOMMENDED_RANGE_LABEL } from '@/lib/egoOkPlus243StageWording';
+import {
+  CLIENT_THERAPY_TOPIC_COPY,
+  defaultTopicDetail,
+  defaultTopicSummary,
+} from '@/lib/egoOkClientTherapyTopicCopy';
 
 export type ClientTherapyPlaybook = {
   /** 내담자가 하는 일을 짧게 소개 */
   purpose: string;
+  /** 주제 한눈에 요약 */
+  topicSummary: string;
+  /** 쉬운 상세 설명 */
+  topicDetail: string;
   /** 이 주제가 자율치료(혼자·일상에서 시도)에 적합한 이유 */
   whySelfHelp: string;
   /** 이 블록 자아 치료 방향에 어떻게 영향을 주는지 */
@@ -195,11 +204,15 @@ const CLIENT_THERAPY_RATIONALE: Record<
 
 /** vitest 등에서 최소 playbook 픽스처 */
 export function testClientTherapyPlaybook(purpose: string, steps: string[]): ClientTherapyPlaybook {
+  const whySelfHelp = '짧은 일상 연습으로 혼자 시도하기 좋은 과제입니다.';
+  const egoTherapyImpact = '해당 자아 치료 방향을 일상에서 한 번 점검하는 연습입니다.';
   return {
     purpose,
+    topicSummary: defaultTopicSummary('테스트 주제'),
+    topicDetail: defaultTopicDetail(whySelfHelp, egoTherapyImpact),
     steps,
-    whySelfHelp: '짧은 일상 연습으로 혼자 시도하기 좋은 과제입니다.',
-    egoTherapyImpact: '해당 자아 치료 방향을 일상에서 한 번 점검하는 연습입니다.',
+    whySelfHelp,
+    egoTherapyImpact,
     expectedEffects: ['한 번 시도한 경험이 남습니다.', '다음 상담에서 공유하기 쉽습니다.'],
   };
 }
@@ -281,21 +294,50 @@ export function buildFallbackPracticePurpose(title: string, sourceLine: string):
   return `이번 주 「${title}」은 일상 한 장면에 옮겨 보는 짧은 연습이에요. ${focusSentence} 정한 날에 한 번만 시도하면 됩니다.`;
 }
 
-export function buildMeasureSelfHelpRationale(
+function buildFallbackTopicPresentation(
   scaleId: EgoScaleId,
   title: string,
   focusLine: string,
-): Pick<ClientTherapyPlaybook, 'whySelfHelp' | 'egoTherapyImpact' | 'expectedEffects'> {
-  const focus = normalizeClientTherapyFocusLine(focusLine);
+): Pick<
+  ClientTherapyPlaybook,
+  'topicSummary' | 'topicDetail' | 'whySelfHelp' | 'egoTherapyImpact' | 'expectedEffects'
+> {
   const focusSentence = clientTherapyFocusAsSentence(focusLine);
   const label = EGO_SCALE_THERAPY_LABEL[scaleId];
+  const aim = EGO_SCALE_THERAPY_AIM[scaleId];
+  const whySelfHelp = `검사에서 안내한 실천 방향과 이어지는 주제입니다. ${focusSentence} 「${title}」은 그 안내를 상담 없이도 일상 한 장면에서 한 번만 옮겨 보기 좋고, 크게 바꾸기보다 작은 행동으로 시작하면 됩니다.`;
+  const egoTherapyImpact = `이 과제는 ${label} 자율치료와 맞물립니다. ${focusSentence} 목표는 ${aim}입니다. 한 번 시도해 보면 상담에서 정한 ${scaleId} 치료가 실제 관계·일상에서 어떻게 느껴지는지 감을 잡기 쉬워집니다.`;
+
+  const topicCopy = CLIENT_THERAPY_TOPIC_COPY[title];
+  if (topicCopy) {
+    return {
+      topicSummary: topicCopy.topicSummary,
+      topicDetail: topicCopy.topicDetail,
+      whySelfHelp,
+      egoTherapyImpact,
+      expectedEffects:
+        topicCopy.expectedEffects ??
+        [
+          `「${title}」을 시도하면 ${label} 쪽 변화가 일상 장면과 연결되는 감이 생길 수 있어요.`,
+          `이 주제와 관련해 상대 반응·내 기분을 짧게라도 알아차릴 수 있어요.`,
+          `“한 번 해 봤다”는 경험이 ${scaleId} 자율치료를 이어가게 합니다.`,
+        ],
+    };
+  }
+
   return {
-    whySelfHelp: `검사에서 안내한 실천 방향과 이어지는 주제입니다. ${focusSentence} 「${title}」은 그 안내를 상담 없이도 일상 한 장면에서 한 번만 옮겨 보기 좋고, 크게 바꾸기보다 작은 행동으로 시작하는 과제입니다.`,
-    egoTherapyImpact: `이 과제는 ${label} 자율치료 블록과 맞물립니다. ${focusSentence} 이 내용은 ${EGO_SCALE_THERAPY_AIM[scaleId]}을 목표로 할 때 쓰는 방향입니다. 한 번 시도해 보면 상담에서 정한 ${scaleId} 치료가 실제 관계·일상에서 어떤 변화로 이어질 수 있는지 감을 잡기 쉽고, 구체적으로는 아래 예상 효과를 기대할 수 있습니다.`,
+    topicSummary: `「${title}」은 검사에서 안내한 ${label} 방향을, 이번 주 딱 한 번 일상에 옮겨 보는 주제예요.`,
+    topicDetail: [
+      focusSentence,
+      `목표는 ${aim}입니다.`,
+      '부담을 크게 하지 않고 작은 행동 한 번으로 시작하면 됩니다. 혼자 메모하며 할 수 있고, 다음 면담 때 무엇을 했는지 말로 꺼내기 좋습니다.',
+    ].join(' '),
+    whySelfHelp,
+    egoTherapyImpact,
     expectedEffects: [
-      `${scaleId} 치료 방향과 연결된 작은 행동을 “한 번 해봤다”는 경험이 생깁니다.`,
-      '다음 면담에서 무엇을 했는지·상대 반응·내 기분을 말로 꺼내기 쉬워집니다.',
-      '잘하지 못해도 시도·기록만으로 자율치료 과제를 이어갈 수 있습니다.',
+      `「${title}」을 시도하면 ${label} 쪽 변화가 일상 장면과 연결되는 감이 생길 수 있어요.`,
+      `이 주제와 관련해 상대 반응·내 기분을 짧게라도 알아차릴 수 있어요.`,
+      `“한 번 해 봤다”는 경험이 ${scaleId} 자율치료를 이어가게 합니다.`,
     ],
   };
 }
@@ -307,15 +349,24 @@ function buildClientTherapyPlaybook(
   steps: string[],
 ): ClientTherapyPlaybook {
   const extra = CLIENT_THERAPY_RATIONALE[title];
-  if (!extra?.whySelfHelp || !extra.egoTherapyImpact || extra.expectedEffects.length === 0) {
+  const topic = CLIENT_THERAPY_TOPIC_COPY[title];
+  if (
+    !extra?.whySelfHelp ||
+    !extra.egoTherapyImpact ||
+    extra.expectedEffects.length === 0 ||
+    !topic?.topicSummary ||
+    !topic.topicDetail
+  ) {
     throw new Error(`Missing client therapy rationale for 「${title}」`);
   }
   return {
     purpose,
+    topicSummary: topic.topicSummary,
+    topicDetail: topic.topicDetail,
     steps,
     whySelfHelp: extra.whySelfHelp,
     egoTherapyImpact: extra.egoTherapyImpact,
-    expectedEffects: extra.expectedEffects,
+    expectedEffects: topic.expectedEffects ?? extra.expectedEffects,
   };
 }
 
@@ -571,11 +622,8 @@ export function buildFallbackClientTherapyPlaybook(
   sourceLine: string,
 ): ClientTherapyPlaybook {
   const focus = normalizeClientTherapyFocusLine(sourceLine);
-  const { whySelfHelp, egoTherapyImpact, expectedEffects } = buildMeasureSelfHelpRationale(
-    scaleId,
-    title,
-    sourceLine,
-  );
+  const { topicSummary, topicDetail, whySelfHelp, egoTherapyImpact, expectedEffects } =
+    buildFallbackTopicPresentation(scaleId, title, sourceLine);
   const acDomineeringSteps = isAcDomineeringLanguageMeasure(sourceLine)
     ? [
         `나는 이번 주 이렇게 해 보기로 합니다: ${focus}`,
@@ -592,6 +640,8 @@ export function buildFallbackClientTherapyPlaybook(
 
   return {
     purpose: buildFallbackPracticePurpose(title, sourceLine),
+    topicSummary,
+    topicDetail,
     whySelfHelp,
     egoTherapyImpact,
     expectedEffects,

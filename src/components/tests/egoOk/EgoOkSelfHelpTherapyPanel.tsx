@@ -278,26 +278,22 @@ function ClientTherapyExampleCard({
         </div>
         {isOpen ? (
           <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">실천 주제 요약</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">주제 요약</p>
+            <p className="mt-1.5 rounded-md border border-amber-400/25 bg-amber-950/30 px-2.5 py-2 text-sm leading-relaxed text-amber-50/95 [word-break:keep-all]">
+              {example.playbook.topicSummary}
+            </p>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">쉽게 이해하기</p>
+            <p className="mt-1.5 whitespace-pre-line rounded-md border border-teal-400/20 bg-teal-950/25 px-2.5 py-2 text-sm leading-relaxed text-slate-100 [word-break:keep-all]">
+              {example.playbook.topicDetail}
+            </p>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
             <p className="mt-1.5 whitespace-pre-line rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
               {example.playbook.purpose}
             </p>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">
-              자율치료에 맞는 이유
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">
+              「{example.title}」의 예상 자아 변화
             </p>
-            <div className="mt-1.5 space-y-2.5 rounded-md border border-teal-400/20 bg-teal-950/25 px-2 py-2 text-sm leading-relaxed text-slate-200">
-              <p className="[word-break:keep-all]">{example.playbook.whySelfHelp}</p>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-200/75">
-                  이 자아 치료에 미치는 영향 · 기대 변화
-                </p>
-                <p className="mt-1 text-slate-100/95 [word-break:keep-all]">
-                  {example.playbook.egoTherapyImpact}
-                </p>
-              </div>
-            </div>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">예상 효과</p>
-            <ul className="mt-1.5 space-y-1.5 rounded-md bg-slate-900/40 px-2.5 py-2 text-sm leading-relaxed text-slate-300">
+            <ul className="mt-1.5 space-y-1.5 rounded-md border border-indigo-400/20 bg-indigo-950/25 px-2.5 py-2 text-sm leading-relaxed text-slate-200">
               {example.playbook.expectedEffects.map((line) => (
                 <li
                   key={line.slice(0, 40)}

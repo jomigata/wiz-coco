@@ -1139,6 +1139,8 @@ export function buildSelfHelpTherapyScalePlan(
       title: item.title,
       playbook: {
         purpose: applyPlus243StageWording(item.playbook.purpose, wordingCtx),
+        topicSummary: applyPlus243StageWording(item.playbook.topicSummary, wordingCtx),
+        topicDetail: applyPlus243StageWording(item.playbook.topicDetail, wordingCtx),
         whySelfHelp: applyPlus243StageWording(item.playbook.whySelfHelp, wordingCtx),
         egoTherapyImpact: applyPlus243StageWording(item.playbook.egoTherapyImpact, wordingCtx),
         expectedEffects: item.playbook.expectedEffects.map((line) =>
@@ -1155,6 +1157,8 @@ export function buildSelfHelpTherapyScalePlan(
         title,
         playbook: {
           purpose: applyPlus243StageWording(playbook.purpose, wordingCtx),
+          topicSummary: applyPlus243StageWording(playbook.topicSummary, wordingCtx),
+          topicDetail: applyPlus243StageWording(playbook.topicDetail, wordingCtx),
           whySelfHelp: applyPlus243StageWording(playbook.whySelfHelp, wordingCtx),
           egoTherapyImpact: applyPlus243StageWording(playbook.egoTherapyImpact, wordingCtx),
           expectedEffects: playbook.expectedEffects.map((line) =>
