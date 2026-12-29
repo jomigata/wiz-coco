@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDialogueScenesFromPlaybookTopic, parseDialogueScene } from './egoOkClientTherapyDialogueScene';
 import { filterCounselObservationForEgoScale } from './egoOkSelfHelpCounselObservation';
+import { testClientTherapyPlaybook } from './egoOkSelfHelpTherapyRecommended';
 
 describe('filterCounselObservationForEgoScale', () => {
   it('drops guidance that mentions other ego axes', () => {
@@ -19,15 +20,12 @@ describe('buildDialogueScenesFromPlaybookTopic', () => {
   it('embeds playbook steps in three scenes', () => {
     const example = {
       title: '거절·선 긋기 한 문장 리허설',
-      playbook: {
-        purpose: '선 긋기를 짧게 연습합니다.',
-        steps: [
-          '부담된 부탁을 하나 고릅니다.',
-          '짧은 거절 문장을 적습니다.',
-          '혼잣말로 한 번 읽습니다.',
-          '느낌을 한 줄 기록합니다.',
-        ],
-      },
+      playbook: testClientTherapyPlaybook('선 긋기를 짧게 연습합니다.', [
+        '부담된 부탁을 하나 고릅니다.',
+        '짧은 거절 문장을 적습니다.',
+        '혼잣말로 한 번 읽습니다.',
+        '느낌을 한 줄 기록합니다.',
+      ]),
     };
     const scenes = buildDialogueScenesFromPlaybookTopic(example);
     expect(scenes).toHaveLength(3);
@@ -42,11 +40,11 @@ describe('buildDialogueScenesFromPlaybookTopic', () => {
   it('differs between two practice topics', () => {
     const a = buildDialogueScenesFromPlaybookTopic({
       title: '주제 A',
-      playbook: { purpose: 'pa', steps: ['a1', 'a2', 'a3', 'a4'] },
+      playbook: testClientTherapyPlaybook('pa', ['a1', 'a2', 'a3', 'a4']),
     });
     const b = buildDialogueScenesFromPlaybookTopic({
       title: '주제 B',
-      playbook: { purpose: 'pb', steps: ['b1', 'b2', 'b3', 'b4'] },
+      playbook: testClientTherapyPlaybook('pb', ['b1', 'b2', 'b3', 'b4']),
     });
     expect(a.join()).not.toBe(b.join());
   });

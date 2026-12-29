@@ -20,11 +20,24 @@ function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem
     a.playbook.purpose === b.playbook.purpose
       ? a.playbook.purpose
       : `${a.playbook.purpose} ${b.playbook.purpose}`.trim();
+  const whySelfHelp =
+    a.playbook.whySelfHelp === b.playbook.whySelfHelp
+      ? a.playbook.whySelfHelp
+      : `${a.playbook.whySelfHelp} ${b.playbook.whySelfHelp}`.trim();
+  const expectedEffects = [...a.playbook.expectedEffects];
+  for (const line of b.playbook.expectedEffects) {
+    if (!expectedEffects.includes(line)) expectedEffects.push(line);
+  }
   const steps = [...a.playbook.steps];
   for (const step of b.playbook.steps) {
     if (!steps.includes(step)) steps.push(step);
   }
-  return { purpose, steps: steps.slice(0, 6) };
+  return {
+    purpose,
+    whySelfHelp,
+    expectedEffects: expectedEffects.slice(0, 5),
+    steps: steps.slice(0, 6),
+  };
 }
 
 function mergeTwoClientTherapyExamples(

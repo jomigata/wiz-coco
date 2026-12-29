@@ -13,6 +13,7 @@ import {
   resolveClientTherapyTermPopup,
   segmentTitleWithTerms,
 } from './egoOkClientTherapyTermPopups';
+import { testClientTherapyPlaybook } from './egoOkSelfHelpTherapyRecommended';
 
 describe('extractClientTherapyClickableTerms', () => {
   it('splits FC humor line before 등 and after', () => {
@@ -44,7 +45,7 @@ describe('collectClientTherapyDialogueSceneTopics', () => {
   it('returns one topic with up to three diverse scenes', () => {
     const example = {
       title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
-      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+      playbook: testClientTherapyPlaybook('p', ['1', '2', '3', '4']),
     };
     const topics = collectClientTherapyDialogueSceneTopics(example);
     expect(topics).toHaveLength(1);
@@ -58,7 +59,7 @@ describe('collectClientTherapyDialogueSceneGroups', () => {
   it('dedupes identical scenes across terms when flattened', () => {
     const example = {
       title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
-      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+      playbook: testClientTherapyPlaybook('p', ['1', '2', '3', '4']),
     };
     const groups = collectClientTherapyDialogueSceneGroups(example);
     const flat = groups.flatMap((g) => g.scenes.map((scene) => ({ term: g.term, scene })));
@@ -73,7 +74,7 @@ describe('collectClientTherapyDialogueSceneGroups', () => {
   it('returns scene groups per therapy term', () => {
     const example = {
       title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
-      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+      playbook: testClientTherapyPlaybook('p', ['1', '2', '3', '4']),
     };
     const groups = collectClientTherapyDialogueSceneGroups(example);
     expect(groups.some((g) => g.term === '배꼽' && g.scenes.length >= 2)).toBe(true);
@@ -82,10 +83,7 @@ describe('collectClientTherapyDialogueSceneGroups', () => {
   it('falls back to title when no terms', () => {
     const example = {
       title: '감정·관계 한 줄 붙이기',
-      playbook: {
-        purpose: 'p',
-        steps: ['a', 'b', 'c', 'd'],
-      },
+      playbook: testClientTherapyPlaybook('p', ['a', 'b', 'c', 'd']),
     };
     const groups = collectClientTherapyDialogueSceneGroups(example);
     expect(groups).toHaveLength(1);
@@ -98,7 +96,7 @@ describe('resolveClientTherapyTermPopup', () => {
   it('returns known popup for 배꼽', () => {
     const popup = resolveClientTherapyTermPopup('배꼽', {
       title: 't',
-      playbook: { purpose: 'p', steps: ['1', '2', '3', '4'] },
+      playbook: testClientTherapyPlaybook('p', ['1', '2', '3', '4']),
     });
     expect(popup.term).toBe('배꼽');
     expect(popup.steps.length).toBeGreaterThanOrEqual(3);
@@ -117,13 +115,10 @@ describe('collectClientTherapyTermsForExample', () => {
   it('includes therapy tools from measure-style topics', () => {
     const terms = collectClientTherapyTermsForExample({
       title: '배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
-      playbook: {
-        purpose: 'p',
-        steps: [
-          '상담사와 함께 연습 주제를 확인합니다: 배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
-          '이번 주에 시도할 구체적 상황(언제·누구와)을 한 줄로 정합니다.',
-        ],
-      },
+      playbook: testClientTherapyPlaybook('p', [
+        '상담사와 함께 연습 주제를 확인합니다: 배꼽·내복·동물 농장 등 유머·상상 연습으로 웃음을 회복합니다.',
+        '이번 주에 시도할 구체적 상황(언제·누구와)을 한 줄로 정합니다.',
+      ]),
     });
     expect(terms).toContain('배꼽');
     expect(terms).not.toContain('이번 주에 시도할 구체적 상황(언제·누구와)을 한 줄로 정합니다.');
@@ -133,15 +128,15 @@ describe('collectClientTherapyTermsForExample', () => {
   it('does not treat general homework titles as link terms', () => {
     const terms = collectClientTherapyTermsForExample({
       title: '감정·관계 한 줄 붙이기',
-      playbook: {
-        purpose: 'A가 권장구간일 때 이성만으로 끝내지 않게 하는 연습입니다.',
-        steps: [
+      playbook: testClientTherapyPlaybook(
+        'A가 권장구간일 때 이성만으로 끝내지 않게 하는 연습입니다.',
+        [
           '최근 결론·조언을 했던 장면을 떠올립니다.',
           '그때 상대(또는 자신)의 감정을 한 단어로 적습니다.',
           '말·메시지 끝에 「그때 많이 속상하셨겠어요」처럼 감정 한 줄을 덧붙여 봅니다.',
           '반응과 자신의 느낌을 기록합니다.',
         ],
-      },
+      ),
     });
     expect(terms).toEqual([]);
   });

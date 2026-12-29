@@ -40,6 +40,13 @@ function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExample
     title: `${row.egoId} 겉·속(${formatInnerMindCounselFlowChip(row)}) 맞추기`,
     playbook: {
       purpose: `${row.egoShort}에서 겉으로 보이는 나와 속마음이 다를 때, 그 차이를 알아차리고 한 번만 맞춰 보는 연습이에요.`,
+      whySelfHelp:
+        '두 줄 메모만으로 끝나 상담 없이도 시작할 수 있고, 겉·속 차이가 클 때 역할 피로를 스스로 점검하는 자율치료에 맞습니다.',
+      expectedEffects: [
+        '겉에서 한 말과 속 기분을 나란히 보며 패턴을 알아차릴 수 있습니다.',
+        '이번 주에 맞출 한 가지 행동이 구체적으로 정해집니다.',
+        '다음 상담에서 “찜찜했던 장면”을 사례로 말하기 쉬워집니다.',
+      ],
       steps: [
         `최근 「겉으로는 ○○인데 속으로는 △△했다」던 ${row.egoShort} 장면 하나를 떠올립니다.`,
         `종이 왼쪽에 겉에서 한 말·태도, 오른쪽에 속 기분을 각각 한 줄로 적습니다.`,
@@ -99,6 +106,13 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
         title: '긍정 기능 유지 점검',
         playbook: {
           purpose: '이번 주에 나에게 도움이 됐던 말·행동을 하나만 골라, 비슷한 날에 또 써 보는 연습입니다.',
+          whySelfHelp:
+            '부정 비율이 권장 안일 때 크게 고치기보다 잘 쓰인 순간을 한 번 더 쓰는 유지형 과제라, 혼자 기록하며 진행하기 좋습니다.',
+          expectedEffects: [
+            '각 자아의 강점을 의식적으로 살릴 수 있습니다.',
+            '부정 반응이 튀기 전에 긍정 습관을 붙잡아 둡니다.',
+            '상담에서 “도움이 됐던 한 문장”을 공유하기 쉽습니다.',
+          ],
           steps: [
             'CP·NP·A·FC·AC 중 이번 주에 잘 썼다고 느낀 쪽을 하나 고릅니다.',
             '그때 도움이 됐던 말·행동을 한 문장으로 적습니다.',
@@ -113,6 +127,12 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
     title: `${row.id} 부정 ${row.negativePct}% — ${row.remedies[0]?.slice(0, 28) ?? '조절'} 연습`,
     playbook: {
       purpose: `${row.id}에서 부정적으로 느끼기 쉬운 날, 아래처럼 짧게 바꿔 보는 연습입니다. 한 번만 해도 됩니다.`,
+      whySelfHelp: `${row.id} 부정 동의가 높은 축을 일상 한 번의 시도로 다루기 때문에, 상담 사이에 스스로 조절 연습을 하기에 적합합니다.`,
+      expectedEffects: [
+        '부정 반응이 나오기 전에 대안 말·행동을 준비할 수 있습니다.',
+        '작은 변화도 기록으로 남겨 다음 면담에 활용할 수 있습니다.',
+        '“완벽히 고침”보다 “한 번 시도”에 초점을 맞출 수 있습니다.',
+      ],
       steps: [
         `나는 이번 주 ${row.id}가 힘들었던 상황을 하나 떠올립니다.`,
         row.remedies[0] ?? '그 상황을 한 줄로 적습니다.',
@@ -201,6 +221,13 @@ export function buildSelfHelpLifeTherapyPlan(report: EgoOkReport): SelfHelpThera
         title: '자기·타인 축 한 가지 실천',
         playbook: {
           purpose: `인생태도 「${kind}」에 맞게, “나” 쪽이든 “상대” 쪽이든 이번 주에 손보고 싶은 한 가지만 일상에서 해 봅니다.`,
+          whySelfHelp:
+            '자기·타인 축 중 하나만, 한 문장·한 번 실행으로 끝나 일상 속 자율 실천에 맞고, 인생태도 전체를 바꾸려 하지 않아 부담이 적습니다.',
+          expectedEffects: [
+            '이번 주에 손댈 축(나/상대)이 분명해집니다.',
+            '관계·기분 변화를 짧게라도 체감할 수 있습니다.',
+            '다음 상담에서 인생태도와 연결해 이야기하기 쉬워집니다.',
+          ],
           steps: [
             '자기(I)와 타인(U) 중 이번 주에 더 손보고 싶은 쪽을 하나 고릅니다.',
             '그쪽에서 바꿀 말·행동·태도를 한 문장으로 적습니다. (예: 「오늘은 내 감정도 한 줄 말하겠다」)',

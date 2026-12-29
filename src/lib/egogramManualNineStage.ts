@@ -1141,6 +1141,10 @@ export function buildSelfHelpTherapyScalePlan(
       title: item.title,
       playbook: {
         purpose: applyPlus243StageWording(item.playbook.purpose, wordingCtx),
+        whySelfHelp: applyPlus243StageWording(item.playbook.whySelfHelp, wordingCtx),
+        expectedEffects: item.playbook.expectedEffects.map((line) =>
+          applyPlus243StageWording(line, wordingCtx),
+        ),
         steps: item.playbook.steps.map((step) => applyPlus243StageWording(step, wordingCtx)),
       },
     }));
@@ -1152,6 +1156,10 @@ export function buildSelfHelpTherapyScalePlan(
         title,
         playbook: {
           purpose: applyPlus243StageWording(playbook.purpose, wordingCtx),
+          whySelfHelp: applyPlus243StageWording(playbook.whySelfHelp, wordingCtx),
+          expectedEffects: playbook.expectedEffects.map((line) =>
+            applyPlus243StageWording(line, wordingCtx),
+          ),
           steps: playbook.steps.map((step) => applyPlus243StageWording(step, wordingCtx)),
         },
       };

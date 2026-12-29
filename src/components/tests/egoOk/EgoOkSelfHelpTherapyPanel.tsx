@@ -23,10 +23,7 @@ import {
 } from '@/lib/egogramManualNineStage';
 import { mergeSimilarClientTherapyExamples } from '@/lib/egoOkClientTherapyExampleMerge';
 import { filterCounselObservationForEgoScale } from '@/lib/egoOkSelfHelpCounselObservation';
-import { collectClientTherapyDialogueSceneTopics } from '@/lib/egoOkClientTherapyTermPopups';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
-import { ClientTherapyInlineDialogueScenes } from '@/components/tests/egoOk/ClientTherapyDialogueSceneCards';
-import { EgoOkClientTherapyStepTimeline } from '@/components/tests/egoOk/EgoOkClientTherapyStepTimeline';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
 
@@ -235,13 +232,11 @@ function ClientTherapyExampleCard({
   example,
   index,
   isOpen,
-  sceneTopicGroups,
   onToggle,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
   isOpen: boolean;
-  sceneTopicGroups: ReturnType<typeof collectClientTherapyDialogueSceneTopics>;
   onToggle: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -283,24 +278,27 @@ function ClientTherapyExampleCard({
         </div>
         {isOpen ? (
           <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">이렇게 해 보세요</p>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-teal-300/75">먼저 읽기</p>
-          <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
-            {example.playbook.purpose}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300/75">내가 하는 순서</p>
-            <span className="rounded-full border border-amber-400/25 bg-amber-950/35 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-amber-100/90">
-              {example.playbook.steps.length}단계 · 짧게
-            </span>
-          </div>
-          <EgoOkClientTherapyStepTimeline
-            items={example.playbook.steps.map((step) => ({
-              key: step.slice(0, 48),
-              content: <span className="[word-break:keep-all]">{step}</span>,
-            }))}
-          />
-          <ClientTherapyInlineDialogueScenes topicGroups={sceneTopicGroups} />
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">실천 주제 요약</p>
+            <p className="mt-1.5 rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
+              {example.playbook.purpose}
+            </p>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">
+              자율치료에 맞는 이유
+            </p>
+            <p className="mt-1.5 rounded-md border border-teal-400/20 bg-teal-950/25 px-2 py-1.5 text-sm leading-relaxed text-slate-200">
+              {example.playbook.whySelfHelp}
+            </p>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">예상 효과</p>
+            <ul className="mt-1.5 space-y-1.5 rounded-md bg-slate-900/40 px-2.5 py-2 text-sm leading-relaxed text-slate-300">
+              {example.playbook.expectedEffects.map((line) => (
+                <li
+                  key={line.slice(0, 40)}
+                  className="flex gap-2 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']"
+                >
+                  <span className="[word-break:keep-all]">{line}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
       </div>
@@ -312,11 +310,6 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const mergedExamples = useMemo(() => mergeSimilarClientTherapyExamples(examples), [examples]);
-
-  const sceneTopicsByIndex = useMemo(
-    () => mergedExamples.map((ex) => collectClientTherapyDialogueSceneTopics(ex)),
-    [mergedExamples],
-  );
 
   if (mergedExamples.length === 0) return null;
 
@@ -330,7 +323,6 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
             example={example}
             index={index}
             isOpen={isOpen}
-            sceneTopicGroups={sceneTopicsByIndex[index] ?? []}
             onToggle={() => setOpenIndex((prev) => (prev === index ? null : index))}
           />
         );
