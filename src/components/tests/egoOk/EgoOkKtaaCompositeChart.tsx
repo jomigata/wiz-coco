@@ -13,7 +13,7 @@ import {
   PLUS243_CODE_LETTER_GAP_CLASS,
   Plus243LetterStageGlyph,
 } from '@/components/tests/egoOk/Plus243Display';
-import { formatPlain243PatternCaption } from '@/components/tests/egoOk/pattern243PlusLead';
+import { Plain243PatternCaption } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   LABEL_PLUS243_PATTERN,
   plus243RecommendedRawRange,
@@ -285,9 +285,6 @@ function CompositeChartRecommendedLegend({
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
-  const plain243Caption = dark
-    ? 'text-[11px] font-normal tracking-wide text-slate-500'
-    : 'text-[11px] font-normal tracking-wide text-slate-500';
   return (
     <div className={`space-y-2.5 ${theme.legendMuted}`}>
       <p className={row}>
@@ -310,7 +307,7 @@ function CompositeChartRecommendedLegend({
               />
             </span>
             {pattern243Code.trim() ? (
-              <span className={plain243Caption}>{formatPlain243PatternCaption(pattern243Code)}</span>
+              <Plain243PatternCaption patternCode={pattern243Code} theme={dark ? 'dark' : 'light'} size="md" />
             ) : null}
           </span>
         ) : (

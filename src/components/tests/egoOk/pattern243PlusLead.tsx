@@ -18,6 +18,34 @@ export function formatPlain243PatternCaption(patternCode: string): string {
   return `(243패턴 : ${code})`;
 }
 
+/** 243+ 코드 뒤 괄호 — (243패턴 : ABBBA) */
+export function Plain243PatternCaption({
+  patternCode,
+  theme = 'dark',
+  size = 'md',
+}: {
+  patternCode: string;
+  theme?: 'dark' | 'light';
+  /** md: 범례·요약 | lg: 강조 행 */
+  size?: 'md' | 'lg';
+}) {
+  const trimmed = patternCode.trim();
+  if (!trimmed) return null;
+  const label = theme === 'dark' ? 'text-slate-400' : 'text-slate-600';
+  const shell =
+    size === 'lg'
+      ? `text-base font-semibold sm:text-lg ${label}`
+      : `text-sm font-semibold sm:text-base ${label}`;
+  const glyph = size === 'lg' ? 'text-base font-bold sm:text-lg' : 'text-sm font-bold sm:text-base';
+  return (
+    <span className={`inline-flex flex-wrap items-baseline gap-x-0.5 font-mono tracking-wide ${shell}`}>
+      <span>(243패턴 :</span>
+      <Pattern243PlainCodeGlyphs code={trimmed} onLight={theme === 'light'} letterClassName={glyph} />
+      <span>)</span>
+    </span>
+  );
+}
+
 export function Pattern243PlusLead({
   plus,
   patternCode,
@@ -46,8 +74,8 @@ export function Pattern243PlusLead({
   const plain =
     plainClassName ??
     (theme === 'dark'
-      ? 'text-xs font-mono font-semibold tracking-wide text-slate-500'
-      : 'text-[11px] font-mono font-semibold tracking-wide text-slate-500');
+      ? 'text-sm font-mono font-semibold tracking-wide text-slate-400 sm:text-base'
+      : 'text-sm font-mono font-semibold tracking-wide text-slate-600 sm:text-base');
 
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -61,13 +89,11 @@ export function Pattern243PlusLead({
       />
       {patternCode ? (
         emphasizePatternCaption ? (
-          <span className={`inline-flex flex-wrap items-baseline gap-x-0.5 font-mono tracking-wide ${plain}`}>
-            <span className="text-slate-500">(243패턴 :</span>
-            <span className="font-bold text-sky-200">{patternCode.trim()}</span>
-            <span className="text-slate-500">)</span>
-          </span>
-        ) : (
+          <Plain243PatternCaption patternCode={patternCode} theme={theme} size="lg" />
+        ) : plainClassName ? (
           <span className={plain}>{formatPlain243PatternCaption(patternCode)}</span>
+        ) : (
+          <Plain243PatternCaption patternCode={patternCode} theme={theme} size="md" />
         )
       ) : null}
     </span>
