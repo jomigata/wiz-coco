@@ -285,7 +285,7 @@ export default function EgoOkReportExecutiveSummary({
         <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-indigo-500">종합 요약</p>
         <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">TA 이고-오케이그램 · 한눈에 보기</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
-          타당도부터 이고그램·243+·오케이·속마음·부정성까지 핵심만 모았습니다. 자세한 해석은 각 탭에서 이어집니다.
+          종합 그래프·타당도부터 이고그램·243+·오케이·속마음·부정성까지 핵심만 모았습니다. 자세한 해석은 각 탭에서 이어집니다.
         </p>
         <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-slate-500">
           점수·% 해석: {EGO_OK_LIKERT_SCALE_ONE_LINER}. {EGO_OK_POLARITY_FORMULA}
@@ -328,6 +328,16 @@ export default function EgoOkReportExecutiveSummary({
       </header>
 
       <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+        <SummaryShell title="KTAA 종합 그래프" targetTabId="ktaa">
+          <div className="-mx-1 overflow-hidden">
+            <EgoOkKtaaCompositeChart
+              columns={report.compositeChart}
+              gender={chartGender}
+              compact
+            />
+          </div>
+        </SummaryShell>
+
         <SummaryShell title="타당도" targetTabId="validity">
           <ValidityTrafficBadge overall={report.validity?.overall} />
           <p className="mt-1.5 text-sm font-semibold leading-snug text-slate-800">
@@ -343,16 +353,6 @@ export default function EgoOkReportExecutiveSummary({
               <EgoOkValidityOverviewChart validity={report.validity} variant="light" />
             </div>
           ) : null}
-        </SummaryShell>
-
-        <SummaryShell title="KTAA 종합 그래프" targetTabId="ktaa">
-          <div className="-mx-1 overflow-hidden">
-            <EgoOkKtaaCompositeChart
-              columns={report.compositeChart}
-              gender={chartGender}
-              compact
-            />
-          </div>
         </SummaryShell>
 
         <SummaryShell title="이고그램" targetTabId="plus243">

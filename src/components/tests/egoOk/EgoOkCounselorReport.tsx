@@ -1473,7 +1473,7 @@ export default function EgoOkCounselorReport({
         id: 'cover',
         label: '종합 요약',
         short: '요약',
-        description: '타당도~부정성 핵심 개요 · 미니 그래프',
+        description: '종합 그래프~타당도~부정성 핵심 개요 · 미니 그래프',
         panel: (
           <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
             <EgoOkReportTabPageHeader title="종합 요약" />
@@ -1509,22 +1509,6 @@ export default function EgoOkCounselorReport({
         ),
       },
       {
-        id: 'validity',
-        label: '타당도',
-        short: '타당도',
-        panel: report.validity ? (
-          <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
-            <EgoOkReportTabPageHeader title="타당도" />
-            <EgoOkValiditySection validity={report.validity} embedded answers={answers} />
-          </div>
-        ) : (
-          <div className="mx-auto w-full max-w-[753px]">
-            <EgoOkReportTabPageHeader title="타당도" />
-            <p className="mt-3 text-sm text-slate-400">타당도 프로파일 없음</p>
-          </div>
-        ),
-      },
-      {
         id: 'ktaa',
         label: '종합 결과 그래프',
         short: 'KTAA',
@@ -1543,6 +1527,22 @@ export default function EgoOkCounselorReport({
               />
             </ReportInsightBlock>
           </article>
+        ),
+      },
+      {
+        id: 'validity',
+        label: '타당도',
+        short: '타당도',
+        panel: report.validity ? (
+          <div className="mx-auto flex w-full max-w-[753px] flex-col gap-3">
+            <EgoOkReportTabPageHeader title="타당도" />
+            <EgoOkValiditySection validity={report.validity} embedded answers={answers} />
+          </div>
+        ) : (
+          <div className="mx-auto w-full max-w-[753px]">
+            <EgoOkReportTabPageHeader title="타당도" />
+            <p className="mt-3 text-sm text-slate-400">타당도 프로파일 없음</p>
+          </div>
         ),
       },
       {

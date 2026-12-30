@@ -194,8 +194,8 @@ export const EGO_OK_TAB_TO_LEGACY_AND_SCALES: {
 }[] = [
   { tabId: 'cover', tabTitle: '종합 요약', legacySections: ['표지(앞)', '표지(뒤)'], majorGroup: '개요' },
   { tabId: 'basic', tabTitle: '기본정보 · 종합 점수', legacySections: ['표지(앞)'], majorGroup: '기본·종합표' },
-  { tabId: 'validity', tabTitle: '타당도', legacySections: ['(검사 반응 — 99문항 중 9)'], majorGroup: '검사 반응 품질' },
   { tabId: 'ktaa', tabTitle: 'KTAA 종합 그래프', legacySections: ['종합적/개별적인 성격진단결과'], majorGroup: '통합 그래프' },
+  { tabId: 'validity', tabTitle: '타당도', legacySections: ['(검사 반응 — 99문항 중 9)'], majorGroup: '검사 반응 품질' },
   { tabId: 'plus243', tabTitle: '종합 해석', legacySections: ['243 이고그램 유형', '종합적/개별적인 성격진단결과'], majorGroup: '243+ 9단계' },
   { tabId: 'cp-analysis', tabTitle: 'CP 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
   { tabId: 'np-analysis', tabTitle: 'NP 분석', legacySections: ['243 이고그램 유형'], majorGroup: '이고그램 50문항' },
