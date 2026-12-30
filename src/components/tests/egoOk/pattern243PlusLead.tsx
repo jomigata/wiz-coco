@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+import CounselorListHoverTooltip from '@/components/counselor/CounselorListHoverTooltip';
 import {
   Pattern243PlusCode,
   PLUS243_CODE_LETTER_GAP_CLASS,
@@ -11,6 +13,50 @@ import {
   plus243PatternCodeLetterColor,
   type Pattern243Plus,
 } from '@/lib/egogram243Plus';
+
+function Pattern243VsPlusTooltipBody() {
+  return (
+    <div className="space-y-2 text-left font-normal leading-relaxed text-slate-800">
+      <p>
+        <span className="font-semibold text-slate-900">{LABEL_PLAIN_243_PATTERN}</span>은 CP~AC를 A·B·C
+        다섯 글자로 본 <span className="font-medium">3단계</span> 요약 코드입니다.
+      </p>
+      <p>
+        <span className="font-semibold text-slate-900">{LABEL_PLUS243_PATTERN}</span>은 같은 ABC 구간을
+        각각 <span className="font-medium">3등분</span>해 총{' '}
+        <span className="font-medium">9단계(A⁺~C⁻)</span>로 세분화합니다. A·B·C 앞뒤에{' '}
+        <span className="font-mono text-[12px]">− ○ +</span> 지수를 붙여 높낮이를 표시합니다.
+      </p>
+    </div>
+  );
+}
+
+function Pattern243VsPlusHoverBubble({
+  theme,
+  children,
+  className = '',
+}: {
+  theme: 'dark' | 'light';
+  children: ReactNode;
+  className?: string;
+}) {
+  const hoverRing =
+    theme === 'dark'
+      ? 'hover:ring-white/25 focus-within:ring-white/30'
+      : 'hover:ring-slate-400/35 focus-within:ring-slate-500/40';
+  return (
+    <CounselorListHoverTooltip
+      enabled
+      placement="bottom"
+      align="start"
+      wrapperClassName={`inline-flex cursor-help items-baseline gap-x-1 rounded-md ring-1 ring-transparent transition-[box-shadow,ring-color] ${hoverRing} ${className}`}
+      tooltipClassName="max-w-[min(20rem,calc(100vw-2rem))] px-3 py-2.5 text-[13px] shadow-lg"
+      content={<Pattern243VsPlusTooltipBody />}
+    >
+      {children}
+    </CounselorListHoverTooltip>
+  );
+}
 
 /** 243+ 뒤 괄호 표기 — 예: (243패턴 : ABBAC) */
 export function formatPlain243PatternCaption(patternCode: string): string {
@@ -115,9 +161,11 @@ export function Pattern243ThenPlusRow({
           {separator}
         </span>
       ) : null}
-      <span className={labelTone}>{LABEL_PLUS243_PATTERN}</span>
-      <span className={colon}>:</span>
-      {plusCodeWrapClassName ? <span className={plusCodeWrapClassName}>{plusGlyphs}</span> : plusGlyphs}
+      <Pattern243VsPlusHoverBubble theme={theme}>
+        <span className={labelTone}>{LABEL_PLUS243_PATTERN}</span>
+        <span className={colon}>:</span>
+        {plusCodeWrapClassName ? <span className={plusCodeWrapClassName}>{plusGlyphs}</span> : plusGlyphs}
+      </Pattern243VsPlusHoverBubble>
     </span>
   );
 }
@@ -171,24 +219,26 @@ export function Pattern243PlusLead({
           *
         </span>
       ) : null}
-      <span
-        className={
-          theme === 'dark'
-            ? 'text-xs font-semibold text-slate-300 sm:text-sm'
-            : 'text-xs font-semibold text-slate-700 sm:text-sm'
-        }
-      >
-        {LABEL_PLUS243_PATTERN}
-      </span>
-      <span className={theme === 'dark' ? 'text-slate-400' : 'text-slate-400'}>:</span>
-      <Pattern243PlusCode
-        plus={plus}
-        gapClassName={gapClassName}
-        exponentSize={exponentSize}
-        colorLetterByStage
-        letterClassName={letter}
-        exponentOnDarkPanel={exponentOnDarkPanel ?? theme === 'dark'}
-      />
+      <Pattern243VsPlusHoverBubble theme={theme}>
+        <span
+          className={
+            theme === 'dark'
+              ? 'text-xs font-semibold text-slate-300 sm:text-sm'
+              : 'text-xs font-semibold text-slate-700 sm:text-sm'
+          }
+        >
+          {LABEL_PLUS243_PATTERN}
+        </span>
+        <span className={theme === 'dark' ? 'text-slate-400' : 'text-slate-400'}>:</span>
+        <Pattern243PlusCode
+          plus={plus}
+          gapClassName={gapClassName}
+          exponentSize={exponentSize}
+          colorLetterByStage
+          letterClassName={letter}
+          exponentOnDarkPanel={exponentOnDarkPanel ?? theme === 'dark'}
+        />
+      </Pattern243VsPlusHoverBubble>
     </span>
   );
 }
