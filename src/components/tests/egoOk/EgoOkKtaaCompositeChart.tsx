@@ -295,6 +295,9 @@ function CompositeChartRecommendedLegend({
         <span className={colon}>:</span>
         {pattern243Plus ? (
           <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            {pattern243Code.trim() ? (
+              <Plain243PatternCaption patternCode={pattern243Code} theme={dark ? 'dark' : 'light'} size="md" />
+            ) : null}
             <span className={plusValueWrap}>
               <Pattern243PlusCode
                 plus={pattern243Plus}
@@ -306,9 +309,6 @@ function CompositeChartRecommendedLegend({
                 className="translate-y-0.5"
               />
             </span>
-            {pattern243Code.trim() ? (
-              <Plain243PatternCaption patternCode={pattern243Code} theme={dark ? 'dark' : 'light'} size="md" />
-            ) : null}
           </span>
         ) : (
           <span className={colon}>—</span>

@@ -77,8 +77,18 @@ export function Pattern243PlusLead({
       ? 'text-sm font-mono font-semibold tracking-wide text-slate-400 sm:text-base'
       : 'text-sm font-mono font-semibold tracking-wide text-slate-600 sm:text-base');
 
+  const patternCaption =
+    patternCode && emphasizePatternCaption ? (
+      <Plain243PatternCaption patternCode={patternCode} theme={theme} size="lg" />
+    ) : patternCode && plainClassName ? (
+      <span className={plain}>{formatPlain243PatternCaption(patternCode)}</span>
+    ) : patternCode ? (
+      <Plain243PatternCaption patternCode={patternCode} theme={theme} size="md" />
+    ) : null;
+
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+      {patternCaption}
       <Pattern243PlusCode
         plus={plus}
         gapClassName={gapClassName}
@@ -87,15 +97,6 @@ export function Pattern243PlusLead({
         letterClassName={letter}
         exponentOnDarkPanel={exponentOnDarkPanel ?? theme === 'dark'}
       />
-      {patternCode ? (
-        emphasizePatternCaption ? (
-          <Plain243PatternCaption patternCode={patternCode} theme={theme} size="lg" />
-        ) : plainClassName ? (
-          <span className={plain}>{formatPlain243PatternCaption(patternCode)}</span>
-        ) : (
-          <Plain243PatternCaption patternCode={patternCode} theme={theme} size="md" />
-        )
-      ) : null}
     </span>
   );
 }
