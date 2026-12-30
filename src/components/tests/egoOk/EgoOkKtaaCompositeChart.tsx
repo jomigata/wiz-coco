@@ -13,7 +13,7 @@ import {
   PLUS243_CODE_LETTER_GAP_CLASS,
   Plus243LetterStageGlyph,
 } from '@/components/tests/egoOk/Plus243Display';
-import { Plain243PatternCaption } from '@/components/tests/egoOk/pattern243PlusLead';
+import { Pattern243LegendVerticalStack } from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   LABEL_PLUS243_PATTERN,
   plus243RecommendedRawRange,
@@ -272,48 +272,19 @@ function CompositeChartRecommendedLegend({
   const rowBullet = dark
     ? 'text-[11px] font-bold text-emerald-400'
     : 'text-[11px] font-bold text-indigo-600';
-  const colon = dark ? 'text-slate-400' : 'text-slate-400';
-  const sentenceTitle = dark
-    ? 'text-[13px] font-medium leading-relaxed text-slate-100'
-    : 'text-[13px] font-medium leading-relaxed text-slate-800';
   const sentenceBody = dark
     ? 'text-[13px] font-normal leading-relaxed text-slate-100'
     : 'text-[13px] font-normal leading-relaxed text-slate-800';
-  const plusValueWrap = dark
-    ? 'inline-flex min-h-[1.625rem] items-center justify-center rounded-md bg-white/10 px-2.5 py-1 ring-1 ring-white/15'
-    : 'inline-flex min-h-[1.625rem] items-center justify-center rounded-md bg-slate-100/90 px-2.5 py-1 ring-1 ring-slate-300/80';
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
   return (
     <div className={`space-y-2.5 ${theme.legendMuted}`}>
-      <p className={row}>
-        <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
-          ▸
-        </span>
-        <span className={sentenceTitle}>{LABEL_PLUS243_PATTERN}</span>
-        <span className={colon}>:</span>
-        {pattern243Plus ? (
-          <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            {pattern243Code.trim() ? (
-              <Plain243PatternCaption patternCode={pattern243Code} theme={dark ? 'dark' : 'light'} size="md" />
-            ) : null}
-            <span className={plusValueWrap}>
-              <Pattern243PlusCode
-                plus={pattern243Plus}
-                exponentSize="sm"
-                colorLetterByStage
-                letterClassName={plusLetter}
-                exponentOnDarkPanel={dark}
-                letterAlign="center"
-                className="translate-y-0.5"
-              />
-            </span>
-          </span>
-        ) : (
-          <span className={colon}>—</span>
-        )}
-      </p>
+      <Pattern243LegendVerticalStack
+        patternCode={pattern243Code}
+        plus={pattern243Plus}
+        theme={dark ? 'dark' : 'light'}
+      />
       <p className={row}>
         <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
           ▸
