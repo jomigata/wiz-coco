@@ -6,18 +6,17 @@ import {
   type Plus243ExponentSize,
 } from '@/components/tests/egoOk/Plus243Display';
 import {
-  EGO_SCALE_PATTERN_ORDER,
+  LABEL_PLAIN_243_PATTERN,
   LABEL_PLUS243_PATTERN,
   plus243PatternCodeLetterColor,
   type Pattern243Plus,
 } from '@/lib/egogram243Plus';
-import { Plus243LetterStageGlyph, type Plus243ExponentSize } from '@/components/tests/egoOk/Plus243Display';
 
 /** 243+ 뒤 괄호 표기 — 예: (243패턴 : ABBAC) */
 export function formatPlain243PatternCaption(patternCode: string): string {
   const code = patternCode.trim();
   if (!code) return '';
-  return `(243패턴 : ${code})`;
+  return `${LABEL_PLAIN_243_PATTERN} : ${code}`;
 }
 
 /** 243+ 코드 뒤 괄호 — (243패턴 : ABBBA) */
@@ -25,11 +24,14 @@ export function Plain243PatternCaption({
   patternCode,
   theme = 'dark',
   size = 'md',
+  variant = 'plain',
 }: {
   patternCode: string;
   theme?: 'dark' | 'light';
   /** md: 범례·요약 | lg: 강조 행 */
   size?: 'md' | 'lg';
+  /** plain: 243패턴 : ABBBA | parens: (243패턴 : ABBBA) */
+  variant?: 'plain' | 'parens';
 }) {
   const trimmed = patternCode.trim();
   if (!trimmed) return null;
@@ -41,9 +43,81 @@ export function Plain243PatternCaption({
   const glyph = size === 'lg' ? 'text-base font-bold sm:text-lg' : 'text-sm font-bold sm:text-base';
   return (
     <span className={`inline-flex flex-wrap items-baseline gap-x-0.5 font-mono tracking-wide ${shell}`}>
-      <span>(243패턴 :</span>
+      {variant === 'parens' ? <span>(</span> : null}
+      <span>{LABEL_PLAIN_243_PATTERN} :</span>
       <Pattern243PlainCodeGlyphs code={trimmed} onLight={theme === 'light'} letterClassName={glyph} />
-      <span>)</span>
+      {variant === 'parens' ? <span>)</span> : null}
+    </span>
+  );
+}
+
+/** 243패턴 : ABBBA * 243+ (플러스) 패턴 : AB+ABA */
+export function Pattern243ThenPlusRow({
+  plus,
+  patternCode,
+  theme = 'dark',
+  exponentSize = 'lg',
+  letterClassName,
+  gapClassName,
+  exponentOnDarkPanel,
+  plusCodeWrapClassName,
+  plusLetterClassName,
+  plusCodeClassName,
+  letterAlign,
+  labelClassName,
+  separator = '*',
+}: {
+  plus: Pattern243Plus;
+  patternCode: string;
+  theme?: 'dark' | 'light';
+  exponentSize?: Plus243ExponentSize;
+  letterClassName?: string;
+  gapClassName?: string;
+  exponentOnDarkPanel?: boolean;
+  plusCodeWrapClassName?: string;
+  plusLetterClassName?: string;
+  plusCodeClassName?: string;
+  letterAlign?: 'baseline' | 'center';
+  labelClassName?: string;
+  separator?: string;
+}) {
+  const trimmed = patternCode.trim();
+  const labelTone =
+    labelClassName ??
+    (theme === 'dark'
+      ? 'text-[13px] font-medium leading-relaxed text-slate-100'
+      : 'text-[13px] font-medium leading-relaxed text-slate-800');
+  const colon = theme === 'dark' ? 'text-slate-400' : 'text-slate-400';
+  const sepTone = theme === 'dark' ? 'text-slate-500' : 'text-slate-400';
+  const letter =
+    letterClassName ??
+    plusLetterClassName ??
+    (theme === 'dark' ? 'text-3xl font-black sm:text-4xl' : 'text-xl font-extrabold text-violet-900');
+
+  const plusGlyphs = (
+    <Pattern243PlusCode
+      plus={plus}
+      className={plusCodeClassName}
+      gapClassName={gapClassName}
+      exponentSize={exponentSize}
+      colorLetterByStage
+      letterClassName={plusLetterClassName ?? letter}
+      exponentOnDarkPanel={exponentOnDarkPanel ?? theme === 'dark'}
+      letterAlign={letterAlign}
+    />
+  );
+
+  return (
+    <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+      {trimmed ? <Plain243PatternCaption patternCode={trimmed} theme={theme} size="md" variant="plain" /> : null}
+      {trimmed ? (
+        <span className={`px-0.5 text-sm font-semibold ${sepTone}`} aria-hidden>
+          {separator}
+        </span>
+      ) : null}
+      <span className={labelTone}>{LABEL_PLUS243_PATTERN}</span>
+      <span className={colon}>:</span>
+      {plusCodeWrapClassName ? <span className={plusCodeWrapClassName}>{plusGlyphs}</span> : plusGlyphs}
     </span>
   );
 }
@@ -73,14 +147,40 @@ export function Pattern243PlusLead({
   const letter =
     letterClassName ??
     (theme === 'dark' ? 'text-3xl font-black sm:text-4xl' : 'text-xl font-extrabold text-violet-900');
-  const plain =
-    plainClassName ??
-    (theme === 'dark'
-      ? 'text-sm font-mono font-semibold tracking-wide text-slate-400 sm:text-base'
-      : 'text-sm font-mono font-semibold tracking-wide text-slate-600 sm:text-base');
+  const captionSize = emphasizePatternCaption ? 'lg' : 'md';
 
   return (
-    <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+    <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+      {patternCode.trim() ? (
+        plainClassName ? (
+          <span className={plainClassName}>{formatPlain243PatternCaption(patternCode)}</span>
+        ) : (
+          <Plain243PatternCaption
+            patternCode={patternCode}
+            theme={theme}
+            size={captionSize}
+            variant="plain"
+          />
+        )
+      ) : null}
+      {patternCode.trim() ? (
+        <span
+          className={`px-0.5 text-sm font-semibold ${theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}
+          aria-hidden
+        >
+          *
+        </span>
+      ) : null}
+      <span
+        className={
+          theme === 'dark'
+            ? 'text-xs font-semibold text-slate-300 sm:text-sm'
+            : 'text-xs font-semibold text-slate-700 sm:text-sm'
+        }
+      >
+        {LABEL_PLUS243_PATTERN}
+      </span>
+      <span className={theme === 'dark' ? 'text-slate-400' : 'text-slate-400'}>:</span>
       <Pattern243PlusCode
         plus={plus}
         gapClassName={gapClassName}
@@ -89,15 +189,6 @@ export function Pattern243PlusLead({
         letterClassName={letter}
         exponentOnDarkPanel={exponentOnDarkPanel ?? theme === 'dark'}
       />
-      {patternCode ? (
-        emphasizePatternCaption ? (
-          <Plain243PatternCaption patternCode={patternCode} theme={theme} size="lg" />
-        ) : plainClassName ? (
-          <span className={plain}>{formatPlain243PatternCaption(patternCode)}</span>
-        ) : (
-          <Plain243PatternCaption patternCode={patternCode} theme={theme} size="md" />
-        )
-      ) : null}
     </span>
   );
 }
@@ -128,106 +219,6 @@ export function Pattern243PlainCodeGlyphs({
         </span>
       ))}
     </span>
-  );
-}
-
-/** 243패턴(A/B/C) — 세로 한 글자씩 */
-export function Pattern243PlainCodeVertical({
-  code,
-  onLight = false,
-  letterClassName = 'font-mono text-sm font-bold leading-none sm:text-base',
-}: {
-  code: string;
-  onLight?: boolean;
-  letterClassName?: string;
-}) {
-  const trimmed = code.trim();
-  if (!trimmed) return null;
-  return (
-    <span className="inline-flex flex-col items-center gap-0.5" aria-label={`243패턴 ${trimmed}`}>
-      {trimmed.split('').map((ch, index) => (
-        <span
-          key={`${ch}-${index}`}
-          className={letterClassName}
-          style={{ color: plus243PatternCodeLetterColor(ch, onLight) }}
-        >
-          {ch}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** 243+ (플러스) 패턴 — CP→AC 세로 한 글자씩 */
-export function Pattern243PlusCodeVertical({
-  plus,
-  theme = 'dark',
-  exponentSize = 'sm',
-  letterClassName = 'text-sm font-bold leading-none sm:text-base',
-}: {
-  plus: Pattern243Plus;
-  theme?: 'dark' | 'light';
-  exponentSize?: Plus243ExponentSize;
-  letterClassName?: string;
-}) {
-  const onLight = theme === 'light';
-  return (
-    <span className="inline-flex flex-col items-center gap-0.5" aria-label={`243+ 패턴 ${plus.codeLabel}`}>
-      {EGO_SCALE_PATTERN_ORDER.map((id) => (
-        <Plus243LetterStageGlyph
-          key={id}
-          tier={plus.byScale[id].tier}
-          exponentSize={exponentSize}
-          colorLetterByStage
-          letterClassName={letterClassName}
-          exponentOnDarkPanel={!onLight}
-          onLightPanel={onLight}
-          letterAlign="center"
-        />
-      ))}
-    </span>
-  );
-}
-
-/** KTAA 범례 — 243패턴 · 243+ 플러스 패턴 세로 표기 */
-export function Pattern243LegendVerticalStack({
-  patternCode,
-  plus,
-  theme = 'dark',
-}: {
-  patternCode: string;
-  plus?: Pattern243Plus;
-  theme?: 'dark' | 'light';
-}) {
-  const dark = theme === 'dark';
-  const title = dark
-    ? 'text-[13px] font-medium leading-snug text-slate-100'
-    : 'text-[13px] font-medium leading-snug text-slate-800';
-  const colon = dark ? 'text-slate-400' : 'text-slate-500';
-  const dash = dark ? 'text-[13px] font-bold text-slate-400' : 'text-[13px] font-bold text-slate-500';
-  const plainCode = patternCode.trim();
-
-  return (
-    <div className="flex flex-col gap-3">
-      {plainCode ? (
-        <div className="flex items-start gap-2">
-          <span className={`shrink-0 ${title}`}>243패턴 :</span>
-          <Pattern243PlainCodeVertical code={plainCode} onLight={!dark} />
-        </div>
-      ) : null}
-      {plus ? (
-        <div className="flex items-start gap-2">
-          <span className={`mt-0.5 shrink-0 ${dash}`} aria-hidden>
-            -
-          </span>
-          <div className="flex min-w-0 flex-col items-start gap-0.5">
-            <span className={title}>{LABEL_PLUS243_PATTERN}</span>
-            <span className={colon}>:</span>
-            <Pattern243PlusCodeVertical plus={plus} theme={theme} exponentSize="sm" />
-          </div>
-        </div>
-      ) : null}
-    </div>
   );
 }
 

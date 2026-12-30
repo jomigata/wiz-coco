@@ -4,6 +4,8 @@
  */
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
+/** 화면 고정 — 기본 243 패턴 코드 (ABBBA 등) */
+export const LABEL_PLAIN_243_PATTERN = '243패턴';
 /** 화면 고정 — 「243+ 패턴」 표기 (KTAA 범례 등) */
 export const LABEL_PLUS243_PATTERN = '243+ (플러스) 패턴';
 export const LABEL_PLUS243_PATTERN_EVAL = `${LABEL_PLUS243_PATTERN} 종합 평가`;
