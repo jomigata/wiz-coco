@@ -7,6 +7,8 @@ import type {
   ClientTherapyScenarioMode,
 } from '@/lib/egoOkClientTherapyPracticalScenarios';
 import type { InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
+import type { EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
+import { buildPolarityDailySceneScript } from '@/lib/egoOkPolaritySelfHelpScenarios';
 import {
   displayScenarioSpeakerLabel,
   normalizeScenarioBeat,
@@ -208,6 +210,50 @@ export function buildInnerMindSelfHelpPracticalScenarios(
     dialogueScene('그날 저녁·한 줄 메모', [
       { role: '나레이션', text: '하루가 끝나고, 잠들기 전 메모장을 펼칩니다.' },
       { role: '내담자', text: stepAt(3) },
+      { role: '내담자', text: '다음 상담 때 이 메모만 가져가면 되겠다.' },
+    ]),
+  ];
+  return practicalScenariosFromDialogueScenes(scenes);
+}
+
+/** 부정성 자율치료 — 상담 정하기 + 일상 대화·행동 대본 + 저녁 메모 */
+export function buildPolaritySelfHelpPracticalScenarios(
+  row: EgogramPolarityRow,
+  title: string,
+  purpose: string,
+  steps: string[],
+): ClientTherapyPracticalScenario[] {
+  const stepAt = (i: number) =>
+    clipDialogueSpeakable(steps[Math.min(i, Math.max(0, steps.length - 1))] ?? purpose);
+  const topicShort = clipDialogueSpeakable(title, 48);
+  const daily = buildPolarityDailySceneScript(row, stepAt(2));
+
+  const scenes = [
+    dialogueScene('상담실·무엇을 할지 정하기', [
+      {
+        role: '나레이션',
+        text: `이번 주 실천 주제는 「${topicShort}」입니다. 시험처럼 잘하는 게 아니라, 한 번만 해 보면 됩니다.`,
+      },
+      { role: '상담사', text: clipDialogueSpeakable(purpose) },
+      { role: '내담자', text: stepAt(0) },
+      { role: '상담사', text: '그 장면에서 대신 쓸 말을 종이에 한 문장으로 적어 보세요. 소리 내 읽어도 됩니다.' },
+      { role: '내담자', text: `(종이에 적으며) ${stepAt(2)}` },
+      {
+        role: '내담자',
+        text: `네. ${row.id}에서 쓸 날짜와 장소(예: ${daily.context.split('·')[0]})를 정해 둘게요.`,
+      },
+    ]),
+    dialogueScene(daily.context, [
+      { role: '나레이션', text: `정해 둔 날, 일상 속에서 「${topicShort}」을 시도합니다.` },
+      ...daily.lines,
+    ]),
+    dialogueScene('그날 저녁·한 줄 메모', [
+      { role: '나레이션', text: '하루가 끝나고, 잠들기 전 메모장을 펼칩니다.' },
+      { role: '내담자', text: stepAt(3) },
+      {
+        role: '내담자',
+        text: `(${row.id} 부정 ${row.negativePct}%) 오늘 대안 말·행동을 한 번 썼는지 체크합니다.`,
+      },
       { role: '내담자', text: '다음 상담 때 이 메모만 가져가면 되겠다.' },
     ]),
   ];

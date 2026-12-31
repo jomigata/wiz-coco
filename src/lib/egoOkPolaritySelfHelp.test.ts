@@ -39,6 +39,23 @@ describe('buildPolarityRowClientTherapyExample', () => {
     assertPolarityCopyEndsWithDa(blob);
   });
 
+  it('includes script-like dialogue and action beats in practical scenarios', () => {
+    const egogram = (['CP', 'NP', 'A', 'FC', 'AC'] as const).map((id) =>
+      stubScale(id, id === 'AC' ? 11 : 8, id === 'AC' ? 9 : 17),
+    );
+    const ac = buildEgogramPolarityRows(egogram).find((r) => r.id === 'AC')!;
+    expect(ac.negativePct).toBeGreaterThanOrEqual(46);
+    const example = buildPolarityRowClientTherapyExample(ac);
+    expect(example.playbook.scenarios.length).toBeGreaterThanOrEqual(2);
+    const daily = example.playbook.scenarios.find((s) => /직장|일상/.test(s.heading));
+    expect(daily).toBeDefined();
+    const speakers = daily!.beats.map((b) => b.speaker).filter(Boolean);
+    expect(speakers).toContain('상대');
+    expect(daily!.beats.length).toBeGreaterThanOrEqual(5);
+    const counsel = example.playbook.scenarios.find((s) => s.heading.includes('상담실'));
+    expect(counsel?.beats.some((b) => b.speaker === '상담사')).toBe(true);
+  });
+
   it('uses mild-focus copy for 41–45% band without ellipsis', () => {
     const egogram = (['CP', 'NP', 'A', 'FC', 'AC'] as const).map((id) =>
       stubScale(id, id === 'CP' ? 9 : 6, id === 'CP' ? 11 : 14),

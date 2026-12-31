@@ -2,7 +2,10 @@ import type {
   ClientTherapyExampleItem,
   ClientTherapyPlaybook,
 } from '@/lib/egoOkSelfHelpTherapyRecommended';
-import { buildPracticalScenariosFromPlaybookSteps } from '@/lib/egoOkClientTherapyDialogueScene';
+import {
+  buildPolaritySelfHelpPracticalScenarios,
+  buildPracticalScenariosFromPlaybookSteps,
+} from '@/lib/egoOkClientTherapyDialogueScene';
 import { defaultTopicDetail } from '@/lib/egoOkClientTherapyTopicCopy';
 import {
   buildEgogramPolarityCounselFocusRows,
@@ -51,6 +54,17 @@ function attachPlaybookScenarios(
   return {
     ...playbook,
     scenarios: buildPracticalScenariosFromPlaybookSteps(title, playbook.purpose, playbook.steps),
+  };
+}
+
+function attachPolarityPlaybookScenarios(
+  row: EgogramPolarityRow,
+  title: string,
+  playbook: Omit<ClientTherapyPlaybook, 'scenarios'>,
+): ClientTherapyPlaybook {
+  return {
+    ...playbook,
+    scenarios: buildPolaritySelfHelpPracticalScenarios(row, title, playbook.purpose, playbook.steps),
   };
 }
 
@@ -199,8 +213,14 @@ export function buildPolarityRowClientTherapyExample(
         ? `부정 ${row.negativePct}%는 권장 구간이다. 이번 주 ${row.id}에서 잘 쓴 긍정 말·행동을 한 번 더 반복한다.`
         : `부정 ${row.negativePct}%는 경미한 주의 구간이다. 무리하게 고치기보다 이번 주 한 가지만 지켜 더 오르지 않게 한다.`;
     const topicSummary = `이 주제는 ${row.id}에서 부정이 아직 경미할 때, 악화만 막고 긍정을 한 번 더 쓰는 내용이다.`;
+    const mildSteps = [
+      `이번 주 ${row.id}(${row.label})에서 부정이 스친 장면이 있었는지 떠올린다.`,
+      '겉으로 나간 말·속마음을 각각 한 줄로 적는다.',
+      counselStep,
+      '한 줄 메모: 부정이 이전보다 늘었는지, 줄었는지 적는다.',
+    ];
     const playbook = polishPolaritySelfHelpPlaybook(
-      attachPlaybookScenarios(title, {
+      attachPolarityPlaybookScenarios(row, title, {
         purpose,
         topicSummary,
         topicDetail: defaultTopicDetail(whySelfHelp, egoTherapyImpact),
@@ -211,12 +231,7 @@ export function buildPolarityRowClientTherapyExample(
           '이번 주에 지킬 한 가지가 분명해진다.',
           '다음 상담에 짧게 공유할 메모가 남는다.',
         ],
-        steps: [
-          `이번 주 ${row.id}(${row.label})에서 부정이 스친 장면이 있었는지 떠올린다.`,
-          '겉으로 나간 말·속마음을 각각 한 줄로 적는다.',
-          counselStep,
-          '한 줄 메모: 부정이 이전보다 늘었는지, 줄었는지 적는다.',
-        ],
+        steps: mildSteps,
       }),
     );
     return { title: polaritySelfHelpDaPolish(title), playbook };
@@ -224,8 +239,14 @@ export function buildPolarityRowClientTherapyExample(
 
   const whySelfHelp = `${row.id} 부정 동의가 높은 축을 일상 한 번의 시도로 다루기에, 상담 사이 조절 연습에 적합하다.`;
   const egoTherapyImpact = `${row.id} 자율치료는 부정 반응이 나오기 쉬울 때 대안 말·행동을 짧게 바꾼다. 상담에서 다룬 ${row.id} 대책을 일상에 한 번 옮겨 본다.`;
+  const alertSteps = [
+    `이번 주 ${row.id}가 힘들었던 상황을 하나 떠올린다.`,
+    row.remedies[0] ?? '그 상황을 한 줄로 적는다.',
+    counselLead?.trim() || row.remedies[1] || '대신 쓸 말·행동을 한 문장으로 미리 적어 둔다.',
+    '한 번 시도한 뒤, 내 기분·상대 반응을 한 줄씩 메모한다.',
+  ];
   const playbook = polishPolaritySelfHelpPlaybook(
-    attachPlaybookScenarios(title, {
+    attachPolarityPlaybookScenarios(row, title, {
       purpose: `${row.id}에서 부정적으로 나가기 쉬운 날, 말·행동을 짧게 바꿔 보는 연습이다. 한 번만 해도 된다.`,
       topicSummary: `이 주제는 ${row.id}에서 부정 순간에 말·행동을 짧게 바꿔 보는 내용이다.`,
       topicDetail: defaultTopicDetail(whySelfHelp, egoTherapyImpact),
@@ -236,12 +257,7 @@ export function buildPolarityRowClientTherapyExample(
         '작은 변화를 기록해 다음 면담에 활용한다.',
         '완벽한 수정보다 한 번 시도에 초점을 맞춘다.',
       ],
-      steps: [
-        `이번 주 ${row.id}가 힘들었던 상황을 하나 떠올린다.`,
-        row.remedies[0] ?? '그 상황을 한 줄로 적는다.',
-        counselLead?.trim() || row.remedies[1] || '대신 쓸 말·행동을 한 문장으로 미리 적어 둔다.',
-        '한 번 시도한 뒤, 내 기분·상대 반응을 한 줄씩 메모한다.',
-      ],
+      steps: alertSteps,
     }),
   );
   return { title: polaritySelfHelpDaPolish(title), playbook };
