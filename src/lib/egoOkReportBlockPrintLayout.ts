@@ -20,17 +20,47 @@ export type PrintLayoutCanvas = {
 
 const A4_PRINTABLE_WIDTH_PX = 680;
 
+/** 접힌(hidden) 패널도 측정 — 0이면 offset 크기 사용 */
+export function measurePrintBlockRect(root: HTMLElement): DOMRect {
+  const rect = root.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) return rect;
+  const width = Math.max(root.offsetWidth, root.scrollWidth, 320);
+  const height = Math.max(root.offsetHeight, root.scrollHeight, 40);
+  const left = rect.width > 0 ? rect.left : 0;
+  const top = rect.height > 0 ? rect.top : 0;
+  return {
+    x: left,
+    y: top,
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+    toJSON: () => ({}),
+  } as DOMRect;
+}
+
+export function sortPrintBlocksByDocumentOrder(
+  blocks: EgoOkReportPrintBlockInput[],
+): EgoOkReportPrintBlockInput[] {
+  return [...blocks].sort((a, b) => {
+    const pos = a.root.compareDocumentPosition(b.root);
+    if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+    if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+    return 0;
+  });
+}
+
 /** 화면에서 블록 rect 기준 — 상대 좌표 캔버스 */
 export function buildScreenRelativePrintLayout(
   blocks: EgoOkReportPrintBlockInput[],
 ): PrintLayoutCanvas | null {
   if (blocks.length < 2) return null;
-  const items = blocks
-    .map((block) => {
-      const rect = block.root.getBoundingClientRect();
-      return { ...block, rect };
-    })
-    .filter((b) => b.rect.width > 0 && b.rect.height > 0);
+  const items = blocks.map((block) => {
+    const rect = measurePrintBlockRect(block.root);
+    return { ...block, rect };
+  });
 
   if (items.length < 2) return null;
 
@@ -41,15 +71,16 @@ export function buildScreenRelativePrintLayout(
   const width = Math.max(1, maxRight - minLeft);
   const height = Math.max(1, maxBottom - minTop);
   const scale = width > A4_PRINTABLE_WIDTH_PX ? A4_PRINTABLE_WIDTH_PX / width : 1;
+  const unreliableY = items.every((b) => b.rect.top <= minTop + 1);
 
-  const positioned = items.map((b) => ({
+  const positioned = items.map((b, index) => ({
     title: b.title,
     subtitle: b.subtitle,
     root: b.root,
-    x: b.rect.left - minLeft,
-    y: b.rect.top - minTop,
-    width: b.rect.width,
-    height: b.rect.height,
+    x: Math.max(0, b.rect.left - minLeft),
+    y: unreliableY ? index * (b.rect.height + PRINT_LAYOUT_BLOCK_GAP_PX) : b.rect.top - minTop,
+    width: Math.max(b.rect.width, 1),
+    height: Math.max(b.rect.height, 1),
   }));
 
   return compressPrintLayoutVertical({

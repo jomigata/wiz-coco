@@ -9,7 +9,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { printEgoOkReportDomBlocks } from '@/lib/egoOkReportBlockPrint';
+import { printEgoOkReportDomBlocks, revealPrintAncestors } from '@/lib/egoOkReportBlockPrint';
+import { sortPrintBlocksByDocumentOrder } from '@/lib/egoOkReportBlockPrintLayout';
 import {
   applyParentChildPrintCascade,
   findPrintParentIdForChild,
@@ -208,16 +209,19 @@ export function EgoOkReportBlockPrintProvider({
         if (!root) return null;
         return { title: b.title, subtitle: b.subtitle, root };
       })
-      .filter((b): b is NonNullable<typeof b> => Boolean(b))
-      .sort((a, b) => {
-        const ta = a.root.getBoundingClientRect().top;
-        const tb = b.root.getBoundingClientRect().top;
-        if (ta !== tb) return ta - tb;
-        return a.root.getBoundingClientRect().left - b.root.getBoundingClientRect().left;
-      });
+      .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
     if (!blocks.length) return;
-    setPrinting(true);
-    printEgoOkReportDomBlocks({ reportLabel, blocks }, () => setPrinting(false));
+
+    const restores = blocks.map((block) => revealPrintAncestors(block.root));
+    try {
+      void document.body.offsetHeight;
+      const ordered = sortPrintBlocksByDocumentOrder(blocks);
+      setPrinting(true);
+      printEgoOkReportDomBlocks({ reportLabel, blocks: ordered }, () => setPrinting(false));
+    } finally {
+      for (const restore of restores) restore();
+    }
   }, [reportLabel, selectedIds]);
 
   const value = useMemo(
