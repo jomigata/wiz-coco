@@ -471,6 +471,14 @@ function linkageDualExcessBody(
   return `에너지가 높아 ${selfId}는 ${selfCore}, ${peerId}는 ${peerCore} 서로에게 그 영향이 겹칠 수 있습니다.`;
 }
 
+/** CP·AC 둘 다 과잉 — 지금 상태 주의와 같은 겹침·폭발 패턴 (연계 주의 본문 뒤) */
+function linkageCpAcDualExcessOverlapCaution(selfId: EgoScaleId, peerId: EgoScaleId): string {
+  const pair = selfId === 'CP' && peerId === 'AC';
+  const pairRev = selfId === 'AC' && peerId === 'CP';
+  if (!pair && !pairRev) return '';
+  return ' 비판·맞춤이 겹치면 참다가 한때 감정·반응이 크게 터질 수 있습니다.';
+}
+
 /** 권장 구간 연계 조언 — 탭 자아·상대 자아 쌍별 상황 예 (괄호) */
 const LINKAGE_BALANCED_SITUATION_EXAMPLE: Record<string, string> = {
   'CP|NP': '잔소리·규칙과 배려·걱정이 동시에 나올 때',
@@ -785,8 +793,9 @@ function linkageNegativeCounselPair(
 
   if (selfTone === 'negHigh' && peerTone === 'negHigh') {
     const body = linkageDualExcessBody(selfId, selfStage, peerId, peerStage);
+    const cpAcOverlap = linkageCpAcDualExcessOverlapCaution(selfId, peerId);
     return {
-      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 과잉 쪽이라 부정적 면이 맞물리기 쉽습니다. ${body}${
+      impact: `${selfId} ${selfStage}단계 · ${peerId} ${peerStage}단계 — 둘 다 과잉 쪽이라 부정적 면이 맞물리기 쉽습니다. ${body}${cpAcOverlap}${
         gap >= 2 ? ` 차이 ${gap}단계로 더 높은 ${higherId} 쪽이 대화를 누를 수 있습니다.` : ''
       }`,
       counsel: linkageCounselDualExcess(higherId, lowerId),

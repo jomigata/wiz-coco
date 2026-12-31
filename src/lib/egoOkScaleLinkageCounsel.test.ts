@@ -19,6 +19,19 @@ describe('egogram linkage counsel order', () => {
     expect(order).toHaveLength(4);
   });
 
+  it('adds CP·AC overlap blow-up caution when both are excess', () => {
+    const fromCp = buildEgogramLinkageCounselItems('CP', 7, [{ id: 'AC', stage: 7 }]);
+    const cpAc = fromCp.find((i) => i.peerId === 'AC');
+    expect(cpAc?.impact).toContain('비판·맞춤이 겹치면');
+    expect(cpAc?.impact).toContain('참다가 한때');
+
+    const fromAc = buildEgogramLinkageCounselItems('AC', 8, [{ id: 'CP', stage: 9 }]);
+    expect(fromAc.find((i) => i.peerId === 'CP')?.impact).toContain('비판·맞춤이 겹치면');
+
+    const notPair = buildEgogramLinkageCounselItems('CP', 7, [{ id: 'A', stage: 7 }]);
+    expect(notPair.find((i) => i.peerId === 'A')?.impact).not.toContain('비판·맞춤이 겹치면');
+  });
+
   it('merges dual excess impact without repeated energy clauses', () => {
     const peers: EgoScalePeerStage[] = [{ id: 'A', stage: 7 }];
     const items = buildEgogramLinkageCounselItems('CP', 7, peers);
