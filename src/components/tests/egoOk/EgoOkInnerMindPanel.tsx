@@ -459,6 +459,7 @@ function InnerMindAnalysisRow({
           <div className="border-t border-white/10 pt-2.5">
             <ClientSelfHelpTherapyTealSection
               examples={[clientSelfHelpExample]}
+              layout="single"
               className="!mt-0"
             />
           </div>

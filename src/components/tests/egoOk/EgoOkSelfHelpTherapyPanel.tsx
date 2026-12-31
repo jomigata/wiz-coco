@@ -69,6 +69,10 @@ function bandLabelTone(label: string): string {
 export const CLIENT_THERAPY_DOMAIN_INSTRUCTION =
   '아래 주제 중 하나만 골라, 내담자에게 읽어 주거나 함께 봅니다. 「다음 면담까지 일상에서 한 번만 해 보면 된다」고 말해 주면 부담이 줄어듭니다.';
 
+/** 속마음 분석 등 — 자아당 주제 1개 */
+export const CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION =
+  '아래 주제를 내담자에게 읽어 주거나 함께 봅니다. 「다음 면담까지 일상에서 한 번만 해 보면 된다」고 말해 주면 부담이 줄어듭니다.';
+
 function SelfHelpSubsection({
   label,
   variant,
@@ -428,11 +432,13 @@ function ClientTherapyExampleCard({
   index,
   isOpen,
   onToggle,
+  titleVariant = 'numbered',
 }: {
   example: ClientTherapyExampleItem;
   index: number;
   isOpen: boolean;
   onToggle: () => void;
+  titleVariant?: 'numbered' | 'subtitle';
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -465,12 +471,23 @@ function ClientTherapyExampleCard({
             }
           }}
         >
-          <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
-            <span className="mr-1.5 font-mono text-xs font-bold tabular-nums text-teal-300/90">
-              {index + 1}.
-            </span>
-            「{example.title}」
-          </p>
+          {titleVariant === 'subtitle' ? (
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
+                이번 주 실천 주제
+              </p>
+              <p className="mt-0.5 text-sm font-medium leading-snug text-slate-100 [word-break:keep-all]">
+                {example.title}
+              </p>
+            </div>
+          ) : (
+            <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
+              <span className="mr-1.5 font-mono text-xs font-bold tabular-nums text-teal-300/90">
+                {index + 1}.
+              </span>
+              「{example.title}」
+            </p>
+          )}
           <span
             className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
               isOpen
@@ -513,27 +530,40 @@ function ClientTherapyExampleCard({
 /** 자율치료 탭·속마음 분석 등 — teal 「내담자 자율치료」 블록 */
 export function ClientSelfHelpTherapyTealSection({
   examples,
-  instruction = CLIENT_THERAPY_DOMAIN_INSTRUCTION,
+  instruction,
+  layout = 'list',
   className = '',
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
+  /** list: 자율치료 탭(복수 주제) · single: 속마음 행당 주제 1개 */
+  layout?: 'list' | 'single';
   className?: string;
 }) {
   if (examples.length === 0) return null;
+  const isSingle = layout === 'single';
+  const sectionLabel = isSingle
+    ? '내담자 자율치료'
+    : '내담자 자율치료 — 읽어 주고, 이번 주 한 가지만 정하기';
+  const lead =
+    instruction ??
+    (isSingle ? CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION : CLIENT_THERAPY_DOMAIN_INSTRUCTION);
+
   return (
-    <SelfHelpSubsection
-      label="내담자 자율치료 — 읽어 주고, 이번 주 한 가지만 정하기"
-      variant="teal"
-      className={className}
-    >
-      <p className="text-sm leading-relaxed text-slate-200">{instruction}</p>
-      <ClientTherapyExamplesList examples={examples} />
+    <SelfHelpSubsection label={sectionLabel} variant="teal" className={className}>
+      <p className="text-sm leading-relaxed text-slate-200">{lead}</p>
+      <ClientTherapyExamplesList examples={examples} titleVariant={isSingle ? 'subtitle' : 'numbered'} />
     </SelfHelpSubsection>
   );
 }
 
-function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampleItem[] }) {
+function ClientTherapyExamplesList({
+  examples,
+  titleVariant = 'numbered',
+}: {
+  examples: ClientTherapyExampleItem[];
+  titleVariant?: 'numbered' | 'subtitle';
+}) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const mergedExamples = useMemo(() => mergeSimilarClientTherapyExamples(examples), [examples]);
@@ -551,6 +581,7 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
             index={index}
             isOpen={isOpen}
             onToggle={() => setOpenIndex((prev) => (prev === index ? null : index))}
+            titleVariant={titleVariant}
           />
         );
       })}
