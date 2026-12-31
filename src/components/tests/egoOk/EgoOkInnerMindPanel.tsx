@@ -39,7 +39,7 @@ import {
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
-import { InnerMindGlanceSignalReadableLines } from '@/components/tests/egoOk/InnerMindGlanceSignalText';
+import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
 
@@ -263,42 +263,7 @@ function InnerMindAtAGlanceBlock({
   compact?: boolean;
 }) {
   const sections = useMemo(() => buildInnerMindAtAGlanceSections(rows), [rows]);
-  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const innerShell = compact
-    ? 'rounded-lg border border-white/15 bg-slate-950/45 space-y-3 px-2.5 py-2.5'
-    : 'rounded-lg border border-white/15 bg-slate-950/45 space-y-3.5 px-3 py-3';
-  const proseStack = compact ? 'mt-1.5 space-y-1.5' : 'mt-1.5 space-y-2';
-
-  return (
-    <ScaleGraphSideCard compact={compact} title="한눈 요약" titleClassName="text-sky-300">
-      <div className={innerShell}>
-        {sections.map((section, index) => (
-          <div key={section.key} className={index > 0 ? 'border-t border-white/10 pt-2.5' : ''}>
-            <EgoOkReportInsightSectionLabel
-              tone={
-                section.key === 'signals' ? 'caution' : section.key === 'counsel' ? 'remedy' : 'summary'
-              }
-            >
-              {section.label}
-            </EgoOkReportInsightSectionLabel>
-            {section.key === 'overview' ? (
-              <div className={`${proseStack} ${bodyLead}`}>
-                {section.lines.map((line) => (
-                  <p key={line.slice(0, 48)} className="m-0">
-                    <Plus243KeyText text={line} />
-                  </p>
-                ))}
-              </div>
-            ) : section.key === 'signals' ? (
-              <InnerMindGlanceSignalReadableLines lines={section.lines} compact={compact} className="mt-0" />
-            ) : (
-              <EgoOkReportReadableLines lines={section.lines} compact={compact} className="mt-0" />
-            )}
-          </div>
-        ))}
-      </div>
-    </ScaleGraphSideCard>
-  );
+  return <EgoOkReportAtAGlanceBlock sections={sections} compact={compact} signalsMode="innerMind" />;
 }
 
 function InnerMindHeroCard({

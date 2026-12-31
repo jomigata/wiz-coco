@@ -15,7 +15,6 @@ import {
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
-import { PolarityInsightRich } from '@/components/tests/egoOk/PolarityInsightRich';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
@@ -30,8 +29,8 @@ import {
   ScaleGraphSideCard,
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
+import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import {
-  buildEgogramPolarityOverviewSummary,
   buildEgogramPolarityRows,
   egogramPolarityBandChipCopy,
   egogramPolarityBandStarCount,
@@ -42,6 +41,7 @@ import {
 } from '@/lib/egoOkEgogramPolarity';
 import { buildPolarityReadingSections } from '@/lib/egoOkScaleTraitNarrative';
 import { buildTraitScalePolaritySideLinesFromReport } from '@/lib/egoOkTraitOverviewSummary';
+import { buildPolarityAtAGlanceSections } from '@/lib/egoOkPolarityAtAGlance';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
@@ -491,7 +491,10 @@ export default function EgoOkEgogramPolarityPanel({
     () => orderPolarityRowsByNegativePct(polarityRows),
     [polarityRows],
   );
-  const overview = buildEgogramPolarityOverviewSummary(egogram);
+  const polarityGlanceSections = useMemo(
+    () => buildPolarityAtAGlanceSections(polarityRows),
+    [polarityRows],
+  );
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
@@ -541,28 +544,30 @@ export default function EgoOkEgogramPolarityPanel({
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
-        <div
-          className={
-            compactTab
-              ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
-              : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
-          }
-        >
-          <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
-            <EgoOkEgogramPolarityOverviewChart rows={chartRows} />
-          </div>
-          <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
-            <PolarityInsightCard compact={compactTab} title="한눈 요약">
-              <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                <PolarityInsightRich text={overview} />
-              </p>
-            </PolarityInsightCard>
-            <PolarityInsightCard
-              compact={compactTab}
-              titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
-            >
-              <PolarityInterpretationCriteriaGrid compact={compactTab} />
-            </PolarityInsightCard>
+        <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
+          <EgoOkReportAtAGlanceBlock
+            sections={polarityGlanceSections}
+            compact={compactTab}
+            signalsMode="polarity"
+          />
+          <div
+            className={
+              compactTab
+                ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+            }
+          >
+            <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
+              <EgoOkEgogramPolarityOverviewChart rows={chartRows} />
+            </div>
+            <div className="flex min-w-0 w-full flex-1 flex-col">
+              <PolarityInsightCard
+                compact={compactTab}
+                titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
+              >
+                <PolarityInterpretationCriteriaGrid compact={compactTab} />
+              </PolarityInsightCard>
+            </div>
           </div>
         </div>
       </ReportInsightBlock>

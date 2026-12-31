@@ -340,7 +340,7 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
   });
 }
 
-const NEGATIVE_BAND_ATTENTION_RANK: Record<EgogramNegativeBand, number> = {
+export const NEGATIVE_BAND_ATTENTION_RANK: Record<EgogramNegativeBand, number> = {
   within40: 0,
   '41-45': 1,
   '46-50': 2,
