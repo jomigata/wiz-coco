@@ -193,6 +193,15 @@ export function buildDialogueScenesFromPlaybookTopic(example: ClientTherapyExamp
   const topicShort = clipDialogueSpeakable(topic, 42);
 
   const lastStepIndex = steps.length > 3 ? 3 : steps.length - 1;
+  const dailyContexts = [
+    '일상·내가 직접 해 보는 날',
+    '직장·짧게 시도하는 날',
+    '가정·한 번만 해 보는 날',
+  ];
+  const dailyContext =
+    dailyContexts[
+      (topic.length + (steps[0]?.length ?? 0) + purpose.length) % dailyContexts.length
+    ]!;
 
   return [
     dialogueScene('상담실·무엇을 할지 정하기', [
@@ -201,7 +210,7 @@ export function buildDialogueScenesFromPlaybookTopic(example: ClientTherapyExamp
       { role: '내담자', text: stepAt(0) },
       { role: '내담자', text: '네. 이번 주 언제·어디서 해 볼지 정해 둘게요.' },
     ]),
-    dialogueScene('일상·내가 직접 해 보는 날', [
+    dialogueScene(dailyContext, [
       { role: '나레이션', text: `정해 둔 날, 일상 속에서 「${topicShort}」을 시도합니다.` },
       { role: '내담자', text: stepAt(1) },
       { role: '내담자', text: stepAt(2) },

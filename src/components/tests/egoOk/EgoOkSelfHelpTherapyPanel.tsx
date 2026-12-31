@@ -377,7 +377,12 @@ function ClientTherapyExampleCard({
             }
           }}
         >
-          <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">「{example.title}」</p>
+          <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
+            <span className="mr-1.5 font-mono text-xs font-bold tabular-nums text-teal-300/90">
+              {index + 1}.
+            </span>
+            「{example.title}」
+          </p>
           <span
             className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
               isOpen

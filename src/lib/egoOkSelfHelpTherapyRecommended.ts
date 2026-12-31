@@ -685,6 +685,6 @@ export function buildFallbackClientTherapyPlaybook(
     egoTherapyImpact,
     expectedEffects,
     steps: acDomineeringSteps,
-    scenarios: buildFallbackClientTherapyPracticalScenarios(title, sourceLine),
+    scenarios: buildFallbackClientTherapyPracticalScenarios(scaleId, title, sourceLine),
   };
 }
