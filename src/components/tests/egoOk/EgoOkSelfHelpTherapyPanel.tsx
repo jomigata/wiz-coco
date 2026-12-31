@@ -66,7 +66,7 @@ function bandLabelTone(label: string): string {
   return 'text-amber-300/90';
 }
 
-const CLIENT_THERAPY_DOMAIN_INSTRUCTION =
+export const CLIENT_THERAPY_DOMAIN_INSTRUCTION =
   '아래 주제 중 하나만 골라, 내담자에게 읽어 주거나 함께 봅니다. 「다음 면담까지 일상에서 한 번만 해 보면 된다」고 말해 주면 부담이 줄어듭니다.';
 
 function SelfHelpSubsection({
@@ -146,10 +146,10 @@ function SelfHelpTherapyBlockBody({
       </SelfHelpSubsection>
 
       {showClientSection && clientTherapyExamples.length > 0 ? (
-        <SelfHelpSubsection label="내담자 자율치료 — 읽어 주고, 이번 주 한 가지만 정하기" variant="teal">
-          <p className="text-sm leading-relaxed text-slate-200">{clientInstruction}</p>
-          <ClientTherapyExamplesList examples={clientTherapyExamples} />
-        </SelfHelpSubsection>
+        <ClientSelfHelpTherapyTealSection
+          examples={clientTherapyExamples}
+          instruction={clientInstruction}
+        />
       ) : null}
     </>
   );
@@ -507,6 +507,29 @@ function ClientTherapyExampleCard({
         ) : null}
       </div>
     </li>
+  );
+}
+
+/** 자율치료 탭·속마음 분석 등 — teal 「내담자 자율치료」 블록 */
+export function ClientSelfHelpTherapyTealSection({
+  examples,
+  instruction = CLIENT_THERAPY_DOMAIN_INSTRUCTION,
+  className = '',
+}: {
+  examples: ClientTherapyExampleItem[];
+  instruction?: string;
+  className?: string;
+}) {
+  if (examples.length === 0) return null;
+  return (
+    <SelfHelpSubsection
+      label="내담자 자율치료 — 읽어 주고, 이번 주 한 가지만 정하기"
+      variant="teal"
+      className={className}
+    >
+      <p className="text-sm leading-relaxed text-slate-200">{instruction}</p>
+      <ClientTherapyExamplesList examples={examples} />
+    </SelfHelpSubsection>
   );
 }
 

@@ -44,18 +44,20 @@ function attachPlaybookScenarios(
   };
 }
 
-function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExampleItem[] {
-  let picks = [...rows]
-    .filter((r) => r.gapPct >= 6)
-    .sort((a, b) => b.gapPct - a.gapPct)
-    .slice(0, 3);
-  if (picks.length === 0 && rows[0]) picks = [rows[0]];
+/** 속마음 분석 행별 — 자율치료 탭 「속마음」 주제와 동일 playbook */
+export function buildInnerMindRowClientTherapyExample(row: InnerMindAnalysisRow): ClientTherapyExampleItem {
+  const title = `${row.egoId} 겉·속(${formatInnerMindCounselFlowChip(row)}) 맞추기`;
+  const whySelfHelp =
+    '두 줄 메모만으로 끝나 상담 없이도 시작할 수 있고, 겉·속 차이가 클 때 역할 피로를 스스로 점검하는 자율치료에 맞습니다.';
+  const egoTherapyImpact = `${row.egoShort}(${row.egoId}) 치료는 겉으로 보이는 태도와 속마음이 어긋날 때 역할 피로·찜찜함을 줄이는 데 초점을 둡니다. 이 연습은 “연기한 나”와 “진짜 기분”을 맞춰 보게 해, ${row.egoId} 자율치료의 겉·속 조율과 직접 연결됩니다.`;
+  const alignedMaintain =
+    row.band === 'aligned'
+      ? `겉·속이 맞는 ${row.egoShort} 축에서도, 이번 주 잘 통했던 장면 하나를 골라 같은 방식으로 한 번 더 써 봅니다.`
+      : null;
+  const stepThree =
+    row.counselPoints[0] ??
+    (alignedMaintain ?? '이번 주에 겉·속을 조금만 맞출 말·행동 한 가지를 정합니다.');
 
-  return picks.map((row) => {
-    const title = `${row.egoId} 겉·속(${formatInnerMindCounselFlowChip(row)}) 맞추기`;
-    const whySelfHelp =
-      '두 줄 메모만으로 끝나 상담 없이도 시작할 수 있고, 겉·속 차이가 클 때 역할 피로를 스스로 점검하는 자율치료에 맞습니다.';
-    const egoTherapyImpact = `${row.egoShort}(${row.egoId}) 치료는 겉으로 보이는 태도와 속마음이 어긋날 때 역할 피로·찜찜함을 줄이는 데 초점을 둡니다. 이 연습은 “연기한 나”와 “진짜 기분”을 맞춰 보게 해, ${row.egoId} 자율치료의 겉·속 조율과 직접 연결됩니다.`;
   return {
     title,
     playbook: attachPlaybookScenarios(title, {
@@ -72,12 +74,21 @@ function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExample
       steps: [
         `최근 「겉으로는 ○○인데 속으로는 △△했다」던 ${row.egoShort} 장면 하나를 떠올립니다.`,
         `종이 왼쪽에 겉에서 한 말·태도, 오른쪽에 속 기분을 각각 한 줄로 적습니다.`,
-        row.counselPoints[0] ?? '이번 주에 겉·속을 조금만 맞출 말·행동 한 가지를 정합니다.',
+        stepThree,
         '해 본 뒤: 편안함(0~10)과 상대 반응을 한 줄씩 적어 두었다가 다음 상담에 가져갑니다.',
       ],
     }),
   };
-  });
+}
+
+function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExampleItem[] {
+  let picks = [...rows]
+    .filter((r) => r.gapPct >= 6)
+    .sort((a, b) => b.gapPct - a.gapPct)
+    .slice(0, 3);
+  if (picks.length === 0 && rows[0]) picks = [rows[0]];
+
+  return picks.map((row) => buildInnerMindRowClientTherapyExample(row));
 }
 
 export function buildSelfHelpInnerMindTherapyPlan(report: EgoOkReport): SelfHelpTherapyDomainPlan {

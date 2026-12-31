@@ -38,9 +38,10 @@ import {
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
-import { InnerMindEgoTherapyGuideSection } from '@/components/tests/egoOk/InnerMindEgoTherapyGuideSection';
+import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { InnerMindGlanceSignalReadableLines } from '@/components/tests/egoOk/InnerMindGlanceSignalText';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
 
 const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -346,6 +347,10 @@ function InnerMindAnalysisRow({
   const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
+  const clientSelfHelpExample = useMemo(
+    () => buildInnerMindRowClientTherapyExample(row),
+    [row],
+  );
 
   return (
     <li
@@ -452,7 +457,10 @@ function InnerMindAnalysisRow({
             </div>
           )}
           <div className="border-t border-white/10 pt-2.5">
-            <InnerMindEgoTherapyGuideSection row={row} compact={compact} />
+            <ClientSelfHelpTherapyTealSection
+              examples={[clientSelfHelpExample]}
+              className="!mt-0"
+            />
           </div>
         </div>
         ) : null}
