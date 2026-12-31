@@ -18,18 +18,6 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function applyPrintSelectionChrome(clone: HTMLElement): void {
-  const host =
-    clone.matches('[data-ego-ok-print-block]')
-      ? clone
-      : clone.querySelector('[data-ego-ok-print-block]');
-  if (host instanceof HTMLElement) {
-    host.classList.add('ego-ok-print-selection-chrome');
-  } else {
-    clone.classList.add('ego-ok-print-selection-chrome');
-  }
-}
-
 export function preparePrintableClone(
   source: HTMLElement,
   options?: { layoutWidthPx?: number },
@@ -55,7 +43,6 @@ export function preparePrintableClone(
     clone.style.minWidth = `${options.layoutWidthPx}px`;
     clone.style.flexShrink = '0';
   }
-  applyPrintSelectionChrome(clone);
   return clone;
 }
 
@@ -98,14 +85,6 @@ type PrintSection = { title: string; subtitle?: string; html: string };
 
 function printLayoutStyles(): string {
   return `
-    .ego-ok-print-selection-chrome {
-      position: relative !important;
-      box-sizing: border-box !important;
-      border: 1px solid #e5e7eb !important;
-      border-radius: 10px !important;
-      padding: 6px !important;
-      background: #ffffff !important;
-    }
   .print-layout-scaler {
     width: 100%;
     overflow: visible;
@@ -120,7 +99,6 @@ function printLayoutStyles(): string {
     position: absolute;
     box-sizing: border-box;
   }
-  .print-layout-item > .ego-ok-print-selection-chrome,
   .print-layout-item > [data-ego-ok-print-block] {
     width: 100% !important;
     min-height: 100%;
@@ -232,8 +210,13 @@ function buildMultiBlockPrintHtml(
       margin-right: auto;
       opacity: 1 !important;
       background: #ffffff !important;
+      border: 1px solid #9ca3af !important;
+      border-radius: 1rem !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
+    }
+    .print-block-body .border {
+      border-color: #d1d5db !important;
     }
     [data-ego-ok-print-keep-color] {
       -webkit-print-color-adjust: exact !important;

@@ -197,6 +197,53 @@ export function applyPrintWhiteBlackTheme(clone: HTMLElement): void {
   });
 
   stripPrintHeavyEffects(clone);
+  enhancePrintCardBorders(clone);
+}
+
+/** 인쇄용 흰 바탕에서도 화면과 같이 카드·칸 테두리가 보이도록 */
+export function enhancePrintCardBorders(clone: HTMLElement): void {
+  const borderTone = '#d1d5db';
+  const chartShellTone = '#9ca3af';
+  const dividerTone = '#e5e7eb';
+
+  clone.querySelectorAll('.border, .ring-1, [class*="ring-inset"]').forEach((node) => {
+    if (!(node instanceof HTMLElement)) return;
+    if (node.hasAttribute('data-ego-ok-print-keep-color')) return;
+
+    const inChart = node.closest('[data-ego-ok-inner-mind-chart-surface]');
+    if (inChart && node !== inChart && !node.hasAttribute('data-ego-ok-inner-mind-chart-surface')) {
+      return;
+    }
+
+    const borderTop = parseFloat(node.style.borderTopWidth || '0');
+    if (borderTop < 0.5 && (node.classList.contains('ring-1') || node.className.includes('ring-inset'))) {
+      node.style.setProperty('border-width', '1px', 'important');
+      node.style.setProperty('border-style', 'solid', 'important');
+    }
+
+    if (parseFloat(node.style.borderTopWidth || '0') >= 0.5 || node.classList.contains('border')) {
+      const tone = node.hasAttribute('data-ego-ok-inner-mind-chart-surface') ? chartShellTone : borderTone;
+      node.style.setProperty('border-color', tone, 'important');
+    }
+  });
+
+  clone.querySelectorAll('[class*="border-t"]').forEach((node) => {
+    if (node instanceof HTMLElement) {
+      node.style.setProperty('border-top-color', dividerTone, 'important');
+    }
+  });
+
+  clone.querySelectorAll('[class*="border-b"]').forEach((node) => {
+    if (node instanceof HTMLElement) {
+      node.style.setProperty('border-bottom-color', dividerTone, 'important');
+    }
+  });
+
+  clone.querySelectorAll('[class*="border-l"]').forEach((node) => {
+    if (node instanceof HTMLElement) {
+      node.style.setProperty('border-left-color', dividerTone, 'important');
+    }
+  });
 }
 
 export function collectSameOriginStylesheetCss(): string {
