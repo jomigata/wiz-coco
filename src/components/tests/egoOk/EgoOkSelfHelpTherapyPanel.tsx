@@ -26,6 +26,7 @@ import {
   CLIENT_THERAPY_SCENARIO_MODE_LABEL,
   type ClientTherapyPracticalScenario,
 } from '@/lib/egoOkClientTherapyPracticalScenarios';
+import { mergeClientTherapyPracticeGuidance } from '@/lib/egoOkClientTherapyPracticeGuidance';
 import { filterCounselObservationForEgoScale } from '@/lib/egoOkSelfHelpCounselObservation';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
@@ -293,6 +294,11 @@ function ClientTherapyExampleCard({
     ? 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30'
     : 'rounded-lg border border-white/10 bg-black/20';
 
+  const practiceGuidance = useMemo(
+    () => mergeClientTherapyPracticeGuidance(example.playbook),
+    [example.playbook],
+  );
+
   return (
     <li>
       <div ref={cardRef} className={shellClass}>
@@ -322,17 +328,9 @@ function ClientTherapyExampleCard({
         </div>
         {isOpen ? (
           <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/90">주제 요약</p>
-            <p className="mt-1.5 rounded-md border border-amber-400/25 bg-amber-950/30 px-2.5 py-2 text-sm leading-relaxed text-amber-50/95 [word-break:keep-all]">
-              {example.playbook.topicSummary}
-            </p>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-teal-300/75">쉽게 이해하기</p>
-            <p className="mt-1.5 whitespace-pre-line rounded-md border border-teal-400/20 bg-teal-950/25 px-2.5 py-2 text-sm leading-relaxed text-slate-100 [word-break:keep-all]">
-              {example.playbook.topicDetail}
-            </p>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
-            <p className="mt-1.5 whitespace-pre-line rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
-              {example.playbook.purpose}
+            <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
+            <p className="mt-1.5 whitespace-pre-line rounded-md border border-violet-400/20 bg-slate-900/55 px-2.5 py-2 text-sm leading-relaxed text-slate-100 [word-break:keep-all]">
+              {practiceGuidance}
             </p>
             {example.playbook.scenarios.length > 0 ? (
               <>
