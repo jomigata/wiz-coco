@@ -335,6 +335,32 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
   );
 }
 
+/** CP~AC 요약 포스터 ④ 자율치료 — 자율치료 탭과 동일 본문 */
+export function ScaleSelfHelpTherapyPosterBody({
+  plan,
+  showClientSection = true,
+}: {
+  plan: SelfHelpTherapyScalePlan;
+  showClientSection?: boolean;
+}) {
+  const clientBlock = formatClientTasksForCounselor(plan.scaleId, plan.clientTasks, {
+    inRecommended: plan.inRecommended,
+  });
+  const observation = filterCounselObservationForEgoScale(plan.scaleId, plan.summary, plan.guidanceLines);
+
+  return (
+    <SelfHelpTherapyBlockBody
+      stageLeadIn={formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
+      summary={observation.summary}
+      guidanceLines={observation.guidanceLines}
+      counselorTasks={plan.counselorTasks}
+      clientInstruction={clientBlock.instruction}
+      clientTherapyExamples={plan.clientTherapyExamples}
+      showClientSection={showClientSection}
+    />
+  );
+}
+
 function CounselorScaleBlock({
   index,
   plan,
@@ -351,11 +377,7 @@ function CounselorScaleBlock({
   hideClientTherapySection?: boolean;
 }) {
   const name = EGO_ENERGY_DISPLAY_NAMES[plan.scaleId];
-  const clientBlock = formatClientTasksForCounselor(plan.scaleId, plan.clientTasks, {
-    inRecommended: plan.inRecommended,
-  });
   const band = formatCompactPlus243BandLabel(plan);
-  const observation = filterCounselObservationForEgoScale(plan.scaleId, plan.summary, plan.guidanceLines);
 
   return (
     <SelfHelpCollapsibleSection
@@ -372,15 +394,7 @@ function CounselorScaleBlock({
       }
     >
       <div className="pt-4">
-        <SelfHelpTherapyBlockBody
-          stageLeadIn={formatCurrentStageStageOnlyLeadIn(rawScoreToPlus243Tier(plan.raw))}
-          summary={observation.summary}
-          guidanceLines={observation.guidanceLines}
-          counselorTasks={plan.counselorTasks}
-          clientInstruction={clientBlock.instruction}
-          clientTherapyExamples={plan.clientTherapyExamples}
-          showClientSection={!hideClientTherapySection}
-        />
+        <ScaleSelfHelpTherapyPosterBody plan={plan} showClientSection={!hideClientTherapySection} />
       </div>
     </SelfHelpCollapsibleSection>
   );

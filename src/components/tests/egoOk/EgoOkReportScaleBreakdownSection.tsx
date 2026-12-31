@@ -26,6 +26,7 @@ import {
 } from '@/lib/egoOkInnerMind';
 import { buildEgogramPolarityRows } from '@/lib/egoOkEgogramPolarity';
 import { EgoOkScaleCounselPointMetrics } from '@/components/tests/egoOk/EgoOkScaleCounselPointMetrics';
+import { ScaleSelfHelpTherapyPosterBody } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import {
   buildEgoScaleOverviewContent,
   linkageCounselOrderMarker,
@@ -909,7 +910,7 @@ export function EgoOkScalePoster({
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
   const overview = useMemo(
-    () => buildEgoScaleOverviewContent(scaleId, scale, entry, peers, { egogram: report.egogram }),
+    () => buildEgoScaleOverviewContent(scaleId, scale, entry, peers, {}, report.egogram),
     [scaleId, scale, entry, peers, report.egogram],
   );
   const polarityRow = useMemo(
@@ -957,7 +958,9 @@ export function EgoOkScalePoster({
                     embedded
                     compact={compact}
                   >
-                    {block.linkageCounsel ? (
+                    {block.selfHelpPlan ? (
+                      <ScaleSelfHelpTherapyPosterBody plan={block.selfHelpPlan} />
+                    ) : block.linkageCounsel ? (
                       <EgogramLinkageCounselList
                         compact={compact}
                         selfId={block.linkageCounsel.selfId}
