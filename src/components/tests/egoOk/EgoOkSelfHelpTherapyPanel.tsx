@@ -71,11 +71,13 @@ function SelfHelpSubsection({
   variant,
   children,
   className = '',
+  spacious = false,
 }: {
   label: string;
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
   children: ReactNode;
   className?: string;
+  spacious?: boolean;
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -92,12 +94,18 @@ function SelfHelpSubsection({
     sky: 'text-sky-300/90',
     amber: 'text-amber-200/90',
   };
+  const pad = spacious ? 'px-4 py-3.5 sm:px-[1.125rem] sm:py-4' : 'px-3 py-2.5';
+  const edge = spacious ? 'border border-white/[0.07]' : 'border border-white/[0.08] border-l-[3px]';
   return (
     <div
-      className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
+      className={`mt-4 rounded-lg shadow-sm shadow-black/20 ${edge} ${pad} ${shell[variant]} ${className}`}
     >
-      <p className={`text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>{label}</p>
-      <div className="mt-2">{children}</div>
+      <p
+        className={`font-semibold uppercase tracking-wide ${spacious ? 'text-sm' : 'text-xs'} ${labelClass[variant]}`}
+      >
+        {label}
+      </p>
+      <div className={spacious ? 'mt-2.5' : 'mt-2'}>{children}</div>
     </div>
   );
 }
@@ -110,6 +118,7 @@ function SelfHelpTherapyBlockBody({
   clientInstruction,
   clientTherapyExamples,
   showClientSection = true,
+  spacious = false,
 }: {
   stageLeadIn: string;
   summary: string;
@@ -118,23 +127,31 @@ function SelfHelpTherapyBlockBody({
   clientInstruction: string;
   clientTherapyExamples: ClientTherapyExampleItem[];
   showClientSection?: boolean;
+  spacious?: boolean;
 }) {
+  const bodyText = spacious ? 'text-[0.9375rem] sm:text-base leading-relaxed' : 'text-sm leading-relaxed';
+  const sectionGap = spacious ? 'mt-5 sm:mt-6' : 'mt-5';
   return (
     <>
-      <SelfHelpSubsection label="현재 단계 · 요약" variant="indigo" className="!mt-0 first:mt-0">
-        <p className="text-sm font-medium leading-snug text-slate-100">{stageLeadIn}</p>
+      <SelfHelpSubsection
+        label="현재 단계 · 요약"
+        variant="indigo"
+        spacious={spacious}
+        className="!mt-0 first:mt-0"
+      >
+        <p className={`${bodyText} font-medium leading-snug text-slate-100`}>{stageLeadIn}</p>
       </SelfHelpSubsection>
 
-      <SelfHelpSubsection label="상담 관찰 · 설명" variant="sky" className="mt-5">
+      <SelfHelpSubsection label="상담 관찰 · 설명" variant="sky" spacious={spacious} className={sectionGap}>
         <CounselObservationExplanation summary={summary} guidanceLines={guidanceLines} />
       </SelfHelpSubsection>
 
-      <SelfHelpSubsection label="상담사가 할 일" variant="amber" className="mt-5">
-        <ul className="space-y-2.5">
+      <SelfHelpSubsection label="상담사가 할 일" variant="amber" spacious={spacious} className={sectionGap}>
+        <ul className={spacious ? 'space-y-3' : 'space-y-2.5'}>
           {counselorTasks.map((line) => (
             <li
               key={line}
-              className="flex gap-2.5 text-sm leading-relaxed text-amber-50/95 before:mt-2 before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-amber-400/90 before:content-['']"
+              className={`flex gap-2.5 ${bodyText} text-amber-50/95 before:mt-2 before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-amber-400/90 before:content-['']`}
             >
               <span>{line}</span>
             </li>
@@ -143,8 +160,13 @@ function SelfHelpTherapyBlockBody({
       </SelfHelpSubsection>
 
       {showClientSection && clientTherapyExamples.length > 0 ? (
-        <SelfHelpSubsection label="내담자 자율치료 — 읽어 주고, 이번 주 한 가지만 정하기" variant="teal">
-          <p className="text-sm leading-relaxed text-slate-200">{clientInstruction}</p>
+        <SelfHelpSubsection
+          label="내담자 자율치료 — 읽어 주고, 이번 주 한 가지만 정하기"
+          variant="teal"
+          spacious={spacious}
+          className={sectionGap}
+        >
+          <p className={`${bodyText} text-slate-200`}>{clientInstruction}</p>
           <ClientTherapyExamplesList examples={clientTherapyExamples} />
         </SelfHelpSubsection>
       ) : null}
@@ -527,9 +549,11 @@ function ClientTherapyExamplesList({ examples }: { examples: ClientTherapyExampl
 export function ScaleSelfHelpTherapyPosterBody({
   plan,
   showClientSection = true,
+  spacious = false,
 }: {
   plan: SelfHelpTherapyScalePlan;
   showClientSection?: boolean;
+  spacious?: boolean;
 }) {
   const clientBlock = formatClientTasksForCounselor(plan.scaleId, plan.clientTasks, {
     inRecommended: plan.inRecommended,
@@ -545,6 +569,7 @@ export function ScaleSelfHelpTherapyPosterBody({
       clientInstruction={clientBlock.instruction}
       clientTherapyExamples={plan.clientTherapyExamples}
       showClientSection={showClientSection}
+      spacious={spacious}
     />
   );
 }
