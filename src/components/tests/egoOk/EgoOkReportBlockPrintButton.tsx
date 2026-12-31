@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useState } from 'react';
-import { printEgoOkReportDomBlock } from '@/lib/egoOkReportBlockPrint';
+import { useCallback } from 'react';
+import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 
 function PrinterIcon({ active }: { active: boolean }) {
   const tone = active ? 'text-sky-50' : 'text-slate-400';
@@ -24,31 +24,27 @@ function PrinterIcon({ active }: { active: boolean }) {
 }
 
 export function EgoOkReportBlockPrintButton({
-  title,
-  subtitle,
-  getRoot,
+  blockId,
   compact = false,
   className = '',
 }: {
-  title: string;
-  subtitle?: string;
-  getRoot: () => HTMLElement | null;
+  blockId: string;
   compact?: boolean;
   className?: string;
 }) {
-  const [active, setActive] = useState(false);
+  const ctx = useEgoOkReportBlockPrintOptional();
+  const active = ctx?.isSelected(blockId) ?? false;
 
   const handleClick = useCallback(
     (event: React.MouseEvent) => {
       event.stopPropagation();
       event.preventDefault();
-      const root = getRoot();
-      if (!root) return;
-      setActive(true);
-      printEgoOkReportDomBlock(root, { title, subtitle }, () => setActive(false));
+      ctx?.toggleBlock(blockId);
     },
-    [getRoot, subtitle, title],
+    [blockId, ctx],
   );
+
+  if (!ctx) return null;
 
   const pad = compact ? 'p-1' : 'p-1.5';
 
@@ -56,9 +52,9 @@ export function EgoOkReportBlockPrintButton({
     <button
       type="button"
       data-ego-ok-no-print
-      aria-label={active ? '인쇄 선택됨 · 이 블록 인쇄' : '이 블록 인쇄 (PDF 저장 가능)'}
+      aria-label={active ? '인쇄 목록에서 제외' : '인쇄 목록에 추가'}
       aria-pressed={active}
-      title="이 블록만 인쇄 (PDF는 인쇄 대화상자에서 저장)"
+      title={active ? '선택됨 — 하단 「인쇄 실행」으로 출력' : '선택 — 여러 블록 선택 가능'}
       onClick={handleClick}
       className={`inline-flex shrink-0 items-center justify-center rounded-md border transition-colors ${pad} ${
         active
