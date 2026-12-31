@@ -5,14 +5,35 @@ import CounselorListHoverTooltip from '@/components/counselor/CounselorListHover
 import {
   Pattern243PlusCode,
   PLUS243_CODE_LETTER_GAP_CLASS,
+  Plus243LetterStageGlyph,
   type Plus243ExponentSize,
 } from '@/components/tests/egoOk/Plus243Display';
 import {
   LABEL_PLAIN_243_PATTERN,
   LABEL_PLUS243_PATTERN,
   plus243PatternCodeLetterColor,
+  rawScoreToPlus243Tier,
   type Pattern243Plus,
 } from '@/lib/egogram243Plus';
+
+/** 비교 도표 「표기 예」 — A− B+ B B A− (ABBBA 대응) */
+const PLUS243_COMPARISON_TABLE_EXAMPLE_RAW_SCORES = [39, 34, 30, 30, 39] as const;
+
+function Pattern243ComparisonTablePlusExample() {
+  return (
+    <span className={`inline-flex flex-nowrap items-baseline font-mono ${PLUS243_CODE_LETTER_GAP_CLASS}`}>
+      {PLUS243_COMPARISON_TABLE_EXAMPLE_RAW_SCORES.map((raw, i) => (
+        <Plus243LetterStageGlyph
+          key={i}
+          tier={rawScoreToPlus243Tier(raw)}
+          exponentSize="sm"
+          onLightPanel
+          colorLetterByStage
+        />
+      ))}
+    </span>
+  );
+}
 
 export function Pattern243VsPlusTooltipBody() {
   return (
@@ -55,7 +76,9 @@ export function Pattern243VsPlusTooltipBody() {
             <tr>
               <th className="px-2 py-1.5 text-left font-medium text-slate-600">표기 예</th>
               <td className="px-2 py-1.5 font-mono">ABBBA</td>
-              <td className="px-2 py-1.5 font-mono">A-B+BB-A</td>
+              <td className="px-2 py-1.5">
+                <Pattern243ComparisonTablePlusExample />
+              </td>
             </tr>
           </tbody>
         </table>
