@@ -41,7 +41,10 @@ import {
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { EgoOkReportBlockPrintProvider } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
-import { EgoOkReportPrintExecuteBar } from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
+import {
+  EgoOkReportPrintBottomPadding,
+  EgoOkReportPrintExecuteBar,
+} from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
 import {
   EgoOkReportPrintableOverlay,
   EgoOkReportPrintableSection,
@@ -561,7 +564,7 @@ export default function EgoOkInnerMindPanel({
 
   return (
     <EgoOkReportBlockPrintProvider reportLabel="속마음">
-      <div className="mx-auto w-full max-w-[753px] space-y-2 pb-24">
+      <EgoOkReportPrintBottomPadding className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
         <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
           <EgoOkReportPrintableOverlay
@@ -639,7 +642,7 @@ export default function EgoOkInnerMindPanel({
           </section>
         </div>
       </ReportInsightBlock>
-      </div>
+      </EgoOkReportPrintBottomPadding>
       <EgoOkReportPrintExecuteBar />
     </EgoOkReportBlockPrintProvider>
   );

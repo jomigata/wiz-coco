@@ -1,14 +1,30 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 
-/** 속마음 등 — 화면 하단 고정 인쇄 실행 */
+/** 인쇄 실행 바가 보일 때만 하단 여백 */
+export function EgoOkReportPrintBottomPadding({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const ctx = useEgoOkReportBlockPrintOptional();
+  const pad = ctx && (ctx.selectedCount > 0 || ctx.printing) ? 'pb-24' : '';
+  return <div className={[className, pad].filter(Boolean).join(' ')}>{children}</div>;
+}
+
+/** 속마음 등 — 프린터 아이콘 1개 이상 선택 시 하단 인쇄 실행 */
 export function EgoOkReportPrintExecuteBar() {
   const ctx = useEgoOkReportBlockPrintOptional();
   if (!ctx) return null;
 
   const { selectedCount, printSelected, printing, reportLabel } = ctx;
-  const disabled = selectedCount === 0 || printing;
+  if (selectedCount === 0 && !printing) return null;
+
+  const disabled = printing;
 
   return (
     <div
