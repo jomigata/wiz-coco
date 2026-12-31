@@ -275,9 +275,18 @@ function InnerMindAtAGlanceBlock({
             >
               {section.label}
             </EgoOkReportInsightSectionLabel>
-            <p className={`mt-1.5 ${bodyLead}`}>
-              <Plus243KeyText text={section.body} />
-            </p>
+            {section.lead ? (
+              <p className={`mt-1.5 ${bodyLead}`}>
+                <Plus243KeyText text={section.lead} />
+              </p>
+            ) : null}
+            {section.bullets && section.bullets.length > 0 ? (
+              <EgoOkReportReadableLines lines={section.bullets} compact={compact} />
+            ) : !section.lead ? (
+              <p className={`mt-1.5 ${bodyLead}`}>
+                <Plus243KeyText text={section.body} />
+              </p>
+            ) : null}
           </div>
         ))}
       </div>
