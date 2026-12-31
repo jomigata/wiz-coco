@@ -9,6 +9,7 @@ import type {
 import type { InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
 import type { EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
 import { buildPolarityDailySceneScript } from '@/lib/egoOkPolaritySelfHelpScenarios';
+import { resolvePolarityAlternativeDialogueLine } from '@/lib/egoOkPolaritySelfHelpCopy';
 import {
   displayScenarioSpeakerLabel,
   normalizeScenarioBeat,
@@ -226,7 +227,8 @@ export function buildPolaritySelfHelpPracticalScenarios(
   const stepAt = (i: number) =>
     clipDialogueSpeakable(steps[Math.min(i, Math.max(0, steps.length - 1))] ?? purpose);
   const topicShort = clipDialogueSpeakable(title, 48);
-  const daily = buildPolarityDailySceneScript(row, stepAt(2));
+  const alternativeLine = resolvePolarityAlternativeDialogueLine(row, steps[2]);
+  const daily = buildPolarityDailySceneScript(row, alternativeLine);
 
   const scenes = [
     dialogueScene('상담실·무엇을 할지 정하기', [
@@ -237,7 +239,7 @@ export function buildPolaritySelfHelpPracticalScenarios(
       { role: '상담사', text: clipDialogueSpeakable(purpose) },
       { role: '내담자', text: stepAt(0) },
       { role: '상담사', text: '그 장면에서 대신 쓸 말을 종이에 한 문장으로 적어 보세요. 소리 내 읽어도 됩니다.' },
-      { role: '내담자', text: `(종이에 적으며) ${stepAt(2)}` },
+      { role: '내담자', text: `(종이에 적으며) 「${alternativeLine}」` },
       {
         role: '내담자',
         text: `네. ${row.id}에서 쓸 날짜와 장소(예: ${daily.context.split('·')[0]})를 정해 둘게요.`,

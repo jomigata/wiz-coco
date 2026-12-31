@@ -25,12 +25,14 @@ describe('buildPolarityRowClientTherapyExample', () => {
       stubScale(id, id === 'FC' ? 14 : 8, id === 'FC' ? 11 : 17),
     );
     const fc = buildEgogramPolarityRows(egogram).find((r) => r.id === 'FC')!;
-    const example = buildPolarityRowClientTherapyExample(fc, '상담에서 정한 한 줄 실천한다.');
+    const interpret =
+      '이번 검사 FC 5단계는 부정 56%(16점)로 권장구간 40%이하와 차이가 부정 +16%로 강한 주의입니다';
+    const example = buildPolarityRowClientTherapyExample(fc, interpret);
     expect(example.title).toMatch(/^FC · 부정 \d+% —/);
     expect(example.title).not.toMatch(/FC\(FC\)/);
     assertPolarityCopyEndsWithDa(example.title);
     expect(example.playbook.scenarios.length).toBeGreaterThan(0);
-    expect(example.playbook.steps.some((s) => s.includes('상담에서 정한'))).toBe(true);
+    expect(example.playbook.steps.some((s) => s.includes('대신 할 말 예시'))).toBe(true);
     const blob = [
       example.playbook.purpose,
       example.playbook.topicSummary,
@@ -54,6 +56,12 @@ describe('buildPolarityRowClientTherapyExample', () => {
     expect(daily!.beats.length).toBeGreaterThanOrEqual(5);
     const counsel = example.playbook.scenarios.find((s) => s.heading.includes('상담실'));
     expect(counsel?.beats.some((b) => b.speaker === '상담사')).toBe(true);
+    const scenarioBlob = example.playbook.scenarios
+      .flatMap((s) => s.beats.map((b) => `${b.direction ?? ''} ${b.line ?? ''}`))
+      .join(' ');
+    expect(scenarioBlob).not.toMatch(/이번 검사/);
+    expect(scenarioBlob).not.toMatch(/16점/);
+    expect(scenarioBlob).toContain('일정이 꽉 차서');
   });
 
   it('uses mild-focus copy for 41–45% band without ellipsis', () => {

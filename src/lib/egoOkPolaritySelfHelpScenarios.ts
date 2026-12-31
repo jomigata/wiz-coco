@@ -1,6 +1,9 @@
 import type { ClientTherapyDialogueRole } from '@/lib/egoOkClientTherapyDialogueScene';
 import type { EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
-import { isPolarityMildOrBelow } from '@/lib/egoOkPolaritySelfHelpCopy';
+import {
+  isPolarityMildOrBelow,
+  resolvePolarityAlternativeDialogueLine,
+} from '@/lib/egoOkPolaritySelfHelpCopy';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
 type DialogueBeat = { role: ClientTherapyDialogueRole; text: string };
@@ -11,11 +14,7 @@ export type PolarityDailySceneScript = {
 };
 
 function defaultAlternativeLine(row: EgogramPolarityRow, clippedStep: string): string {
-  const t = clippedStep.replace(/\s+/g, ' ').trim();
-  if (t && !/^이번 주 /.test(t)) return t;
-  if (row.band === 'within40') return '잘 썼던 긍정 말을 그대로 한 번 더 써 본다.';
-  if (row.band === '41-45') return '오늘은 여기까지만 할게요. 내일 이어서 하면 돼요.';
-  return row.remedies[0]?.replace(/세요\.?$/, '요.') ?? '한 번만 다르게 말해 볼게요.';
+  return resolvePolarityAlternativeDialogueLine(row, clippedStep);
 }
 
 function polarityMildDailyScene(row: EgogramPolarityRow, altLine: string): PolarityDailySceneScript {

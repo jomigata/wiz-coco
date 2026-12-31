@@ -32,6 +32,7 @@ import {
   isPolarityMildOrBelow,
   polaritySelfHelpDaPolish,
   polaritySelfHelpExampleTitle,
+  polaritySelfHelpSpeakableAlternative,
   polishPolaritySelfHelpPlaybook,
 } from '@/lib/egoOkPolaritySelfHelpCopy';
 import type { EgoOkReport } from '@/lib/egoOkScoring';
@@ -194,16 +195,13 @@ function polarityDomainMaintainExample(): ClientTherapyExampleItem {
 /** 부정성 분석 행별 — 자율치료 탭 「부정성」 주제와 동일 playbook */
 export function buildPolarityRowClientTherapyExample(
   row: EgogramPolarityRow,
-  counselLead?: string,
+  _counselLead?: string,
 ): ClientTherapyExampleItem {
   const title = polaritySelfHelpExampleTitle(row);
-  const counselStep =
-    counselLead?.trim() ||
-    row.remedies[0] ||
-    (isPolarityMildOrBelow(row.band)
-      ? `이번 주 ${row.id}에서 부정이 더 커지기 전에 긍정 말 한 문장을 한 번 더 쓴다.`
-      : '그때 대신 쓸 말·행동을 한 문장으로 미리 적어 둔다.');
-
+  const speakExample = polaritySelfHelpSpeakableAlternative(row);
+  const alternativeStep = isPolarityMildOrBelow(row.band)
+    ? `긍정 말 예시: 「${speakExample}」 — 상황에 맞게 한 문장으로 고친다.`
+    : `대신 할 말 예시: 「${speakExample}」 — 상황에 맞게 한 문장으로 고친다.`;
   if (isPolarityMildOrBelow(row.band)) {
     const whySelfHelp =
       '경미·권장 구간은 짧게 기록하며 진행하기 좋아, 상담 사이 자율치료에 맞는다.';
@@ -216,7 +214,7 @@ export function buildPolarityRowClientTherapyExample(
     const mildSteps = [
       `이번 주 ${row.id}(${row.label})에서 부정이 스친 장면이 있었는지 떠올린다.`,
       '겉으로 나간 말·속마음을 각각 한 줄로 적는다.',
-      counselStep,
+      alternativeStep,
       '한 줄 메모: 부정이 이전보다 늘었는지, 줄었는지 적는다.',
     ];
     const playbook = polishPolaritySelfHelpPlaybook(
@@ -242,7 +240,7 @@ export function buildPolarityRowClientTherapyExample(
   const alertSteps = [
     `이번 주 ${row.id}가 힘들었던 상황을 하나 떠올린다.`,
     row.remedies[0] ?? '그 상황을 한 줄로 적는다.',
-    counselLead?.trim() || row.remedies[1] || '대신 쓸 말·행동을 한 문장으로 미리 적어 둔다.',
+    alternativeStep,
     '한 번 시도한 뒤, 내 기분·상대 반응을 한 줄씩 메모한다.',
   ];
   const playbook = polishPolaritySelfHelpPlaybook(

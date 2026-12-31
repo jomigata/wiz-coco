@@ -1,5 +1,6 @@
 import type { ClientTherapyPlaybook } from '@/lib/egoOkSelfHelpTherapyRecommended';
 import type { EgogramNegativeBand, EgogramPolarityRow } from '@/lib/egoOkEgogramPolarity';
+import type { EgoScaleId } from '@/lib/egoOkScoring';
 
 /** 부정성 자율치료 문안 — 평서형 「~다.」 (말줄임 없음) */
 export function polaritySelfHelpDaPolish(text: string): string {
@@ -27,6 +28,80 @@ export function polaritySelfHelpDaPolish(text: string): string {
 
 export function isPolarityMildOrBelow(band: EgogramNegativeBand): boolean {
   return band === 'within40' || band === '41-45';
+}
+
+/** 상담 포인트·이번 검사 해석문 — 실전 대사로 쓰면 안 되는 패턴 */
+export function isPolarityReportInterpretText(text: string): boolean {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (!t) return false;
+  return (
+    /이번 검사/.test(t) ||
+    /권장구간/.test(t) ||
+    /차이가\s*부정/.test(t) ||
+    /\d+점\)/.test(t) ||
+    /부정\s*[+−-]?\d+%/.test(t) ||
+    /상담에서는/.test(t) ||
+    /(강한 주의|고강도 주의|즉시 개입)/.test(t)
+  );
+}
+
+function isPolarityCounselMetaText(text: string): boolean {
+  return /살펴\s*주십시오|확인해\s*주십시오|점검해\s*주십시오|봐\s*주십시오/.test(text);
+}
+
+type PolaritySpeakTier = 'mild' | 'mid' | 'high';
+
+function polaritySpeakTier(band: EgogramNegativeBand): PolaritySpeakTier {
+  if (isPolarityMildOrBelow(band)) return 'mild';
+  if (band === '46-50' || band === '51-55') return 'mid';
+  return 'high';
+}
+
+/** 자아·구간별 — 상대에게 말할 수 있는 대안 문장(대본용) */
+const POLARITY_SPEAK_ALTERNATIVE: Record<EgoScaleId, Record<PolaritySpeakTier, string>> = {
+  CP: {
+    mild: '의도는 이해했어요. 같이 기준만 맞춰 볼까요?',
+    mid: '돕고 싶은 마음은 있는데, 지금은 이렇게 말하는 게 나을 것 같아요.',
+    high: '잠깐만요. 지금 멈추고, 다시 말할게요.',
+  },
+  NP: {
+    mild: '오늘은 여기까지만 도와드릴게요.',
+    mid: '이번 주말은 쉬는 날이라 어렵습니다. 다음 주 토요일 오전은 가능해요.',
+    high: '지금은 제 한계라 못 합니다. 대신 다른 분을 연결해 드릴게요.',
+  },
+  A: {
+    mild: '그렇게 느끼셨군요. 오늘은 감정 한 줄부터 얘기해 볼게요.',
+    mid: '해결도 중요한데, 오늘은 연결부터 하고 싶어요. 10분만 들어 주실래요?',
+    high: '지금은 감정이 올라와서 잠깐 쉬었다가 다시 얘기할게요.',
+  },
+  FC: {
+    mild: '오늘은 미리 잡아 둔 일부터 끝내고 연락할게요.',
+    mid: '10분만 생각할게. 오늘은 약속 지키는 쪽으로 갈게.',
+    high: '지금은 결정 못 해. 내일 아침에 답할게.',
+  },
+  AC: {
+    mild: '오늘은 여기까지만 도와드릴게요.',
+    mid: '오늘은 일정이 꽉 차서 어렵습니다. 내일 오전에 다시 얘기할게요.',
+    high: '지금은 어렵습니다. 대신 내일 이 시간에 가능한지 확인할게요.',
+  },
+};
+
+export function polaritySelfHelpSpeakableAlternative(row: EgogramPolarityRow): string {
+  return POLARITY_SPEAK_ALTERNATIVE[row.id][polaritySpeakTier(row.band)];
+}
+
+/** 실전예제·종이 적기 — 검사 해석·상담 메모가 아닌 실제 대화 문장 */
+export function resolvePolarityAlternativeDialogueLine(
+  row: EgogramPolarityRow,
+  candidate?: string,
+): string {
+  const c = candidate?.replace(/\s+/g, ' ').trim();
+  if (c && !isPolarityReportInterpretText(c) && !isPolarityCounselMetaText(c)) {
+    if (/^[「『"']/.test(c) || /^(오늘|지금|네[,·]|죄송|이번)/.test(c)) {
+      return c.replace(/^[「『"']/, '').replace(/[」』"']$/, '');
+    }
+  }
+  return polaritySelfHelpSpeakableAlternative(row);
 }
 
 function polarityAlertTitleTail(band: EgogramNegativeBand): string {
