@@ -40,6 +40,7 @@ import {
   InnerMindEgoOkPairRichText,
   InnerMindSelfHelpTopicTitle,
 } from '@/components/tests/egoOk/InnerMindEgoOkPairRichText';
+import { PolaritySelfHelpTopicTitle } from '@/components/tests/egoOk/PolaritySelfHelpTopicTitle';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
@@ -459,12 +460,14 @@ function ClientTherapyExampleCard({
   isOpen,
   onToggle,
   titleVariant = 'numbered',
+  subtitleTopicMode = 'innerMind',
 }: {
   example: ClientTherapyExampleItem;
   index: number;
   isOpen: boolean;
   onToggle: () => void;
   titleVariant?: 'numbered' | 'subtitle';
+  subtitleTopicMode?: 'innerMind' | 'polarity';
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -507,7 +510,11 @@ function ClientTherapyExampleCard({
                 이번 주 실천 주제
               </p>
               <div className="mt-1">
-                <InnerMindSelfHelpTopicTitle title={example.title} />
+                {subtitleTopicMode === 'polarity' ? (
+                  <PolaritySelfHelpTopicTitle title={example.title} />
+                ) : (
+                  <InnerMindSelfHelpTopicTitle title={example.title} />
+                )}
               </div>
             </div>
           ) : (
@@ -567,12 +574,14 @@ export function ClientSelfHelpTherapyTealSection({
   examples,
   instruction,
   layout = 'list',
+  subtitleTopicMode = 'innerMind',
   className = '',
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
-  /** list: 자율치료 탭(복수 주제) · single: 속마음 행당 주제 1개 */
+  /** list: 자율치료 탭(복수 주제) · single: 속마음·부정성 행당 주제 1개 */
   layout?: 'list' | 'single';
+  subtitleTopicMode?: 'innerMind' | 'polarity';
   className?: string;
 }) {
   if (examples.length === 0) return null;
@@ -587,7 +596,11 @@ export function ClientSelfHelpTherapyTealSection({
   return (
     <SelfHelpSubsection label={sectionLabel} variant="teal" className={className}>
       <p className="text-sm leading-relaxed text-slate-200">{lead}</p>
-      <ClientTherapyExamplesList examples={examples} titleVariant={isSingle ? 'subtitle' : 'numbered'} />
+      <ClientTherapyExamplesList
+        examples={examples}
+        titleVariant={isSingle ? 'subtitle' : 'numbered'}
+        subtitleTopicMode={subtitleTopicMode}
+      />
     </SelfHelpSubsection>
   );
 }
@@ -595,9 +608,11 @@ export function ClientSelfHelpTherapyTealSection({
 function ClientTherapyExamplesList({
   examples,
   titleVariant = 'numbered',
+  subtitleTopicMode = 'innerMind',
 }: {
   examples: ClientTherapyExampleItem[];
   titleVariant?: 'numbered' | 'subtitle';
+  subtitleTopicMode?: 'innerMind' | 'polarity';
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -617,6 +632,7 @@ function ClientTherapyExamplesList({
             isOpen={isOpen}
             onToggle={() => setOpenIndex((prev) => (prev === index ? null : index))}
             titleVariant={titleVariant}
+            subtitleTopicMode={subtitleTopicMode}
           />
         );
       })}

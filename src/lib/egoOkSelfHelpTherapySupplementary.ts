@@ -143,42 +143,86 @@ export function buildSelfHelpInnerMindTherapyPlan(report: EgoOkReport): SelfHelp
   };
 }
 
-function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExampleItem[] {
-  const picks = focus.slice(0, 3);
-  if (picks.length === 0) {
-    return [
-      {
-        title: '긍정 기능 유지 점검',
-        playbook: attachPlaybookScenarios('긍정 기능 유지 점검', {
-          purpose: '이번 주에 나에게 도움이 됐던 말·행동을 하나만 골라, 비슷한 날에 또 써 보는 연습입니다.',
-          topicSummary:
-            '이번 주에 잘 썼던 말·행동을 하나만 골라, 비슷한 날에 한 번 더 써 보는 유지형 주제예요.',
-          topicDetail:
-            '부정 비율이 권장 안일 때는 크게 고치기보다 잘 쓰인 CP·NP·A·FC·AC를 다시 쓰는 연습이 맞아요. 한 번 기록하고 비슷한 상황에서 똑같이 써 보면 됩니다.',
-          whySelfHelp:
-            '부정 비율이 권장 안일 때 크게 고치기보다 잘 쓰인 순간을 한 번 더 쓰는 유지형 과제라, 혼자 기록하며 진행하기 좋습니다.',
-          egoTherapyImpact:
-            '부정성 분석에서 권장 구간일 때 치료는 각 자아의 긍정 기능을 유지·강화하는 쪽입니다. 잘 쓰인 CP·NP·A·FC·AC를 골라 반복하면, 5자아 자율치료가 “고치기”만이 아니라 “잘하는 축을 다시 쓰기”로 이어지고, 부정 반응이 커지기 전 예방에도 도움이 됩니다.',
-          expectedEffects: [
-            '해당 자아의 강점을 의식적으로 다시 쓸 수 있어요.',
-            '부정 반응이 커지기 전에 긍정 습관을 붙잡아 둘 수 있어요.',
-            '도움이 됐던 한 문장을 상담에 공유하기 쉬워져요.',
-          ],
-          steps: [
-            'CP·NP·A·FC·AC 중 이번 주에 잘 썼다고 느낀 쪽을 하나 고릅니다.',
-            '그때 도움이 됐던 말·행동을 한 문장으로 적습니다.',
-            '이번 주 비슷한 상황이 오면, 그 문장을 한 번만 그대로 써 봅니다.',
-            '그날 밤: 전보다 편했는지 한 줄로 적습니다.',
-          ],
-        }),
-      },
-    ];
-  }
-  return picks.map((row) => {
-    const title = `${row.id} 부정 ${row.negativePct}% — ${row.remedies[0]?.slice(0, 28) ?? '조절'} 연습`;
-    const whySelfHelp = `${row.id} 부정 동의가 높은 축을 일상 한 번의 시도로 다루기 때문에, 상담 사이에 스스로 조절 연습을 하기에 적합합니다.`;
-    const egoTherapyImpact = `${row.id} 자율치료에서는 부정 반응이 나오기 쉬울 때 대안 말·행동을 짧게 바꿉니다. 상담에서 다룬 ${row.id} 대책을 일상 한 번에 옮겨 보는 주제예요.`;
+function polarityDomainMaintainExample(): ClientTherapyExampleItem {
+  return {
+    title: '긍정 기능 유지 점검',
+    playbook: attachPlaybookScenarios('긍정 기능 유지 점검', {
+      purpose: '이번 주에 나에게 도움이 됐던 말·행동을 하나만 골라, 비슷한 날에 또 써 보는 연습입니다.',
+      topicSummary:
+        '이번 주에 잘 썼던 말·행동을 하나만 골라, 비슷한 날에 한 번 더 써 보는 유지형 주제예요.',
+      topicDetail:
+        '부정 비율이 권장 안일 때는 크게 고치기보다 잘 쓰인 CP·NP·A·FC·AC를 다시 쓰는 연습이 맞아요. 한 번 기록하고 비슷한 상황에서 똑같이 써 보면 됩니다.',
+      whySelfHelp:
+        '부정 비율이 권장 안일 때 크게 고치기보다 잘 쓰인 순간을 한 번 더 쓰는 유지형 과제라, 혼자 기록하며 진행하기 좋습니다.',
+      egoTherapyImpact:
+        '부정성 분석에서 권장 구간일 때 치료는 각 자아의 긍정 기능을 유지·강화하는 쪽입니다. 잘 쓰인 CP·NP·A·FC·AC를 골라 반복하면, 5자아 자율치료가 “고치기”만이 아니라 “잘하는 축을 다시 쓰기”로 이어지고, 부정 반응이 커지기 전 예방에도 도움이 됩니다.',
+      expectedEffects: [
+        '해당 자아의 강점을 의식적으로 다시 쓸 수 있어요.',
+        '부정 반응이 커지기 전에 긍정 습관을 붙잡아 둘 수 있어요.',
+        '도움이 됐던 한 문장을 상담에 공유하기 쉬워져요.',
+      ],
+      steps: [
+        'CP·NP·A·FC·AC 중 이번 주에 잘 썼다고 느낀 쪽을 하나 고릅니다.',
+        '그때 도움이 됐던 말·행동을 한 문장으로 적습니다.',
+        '이번 주 비슷한 상황이 오면, 그 문장을 한 번만 그대로 써 보면 됩니다.',
+        '그날 밤: 전보다 편했는지 한 줄로 적습니다.',
+      ],
+    }),
+  };
+}
+
+function polarityRemedyHint(row: EgogramPolarityRow): string {
+  const raw = row.remedies[0]?.replace(/\s+/g, ' ').trim();
+  if (!raw) return '조절 연습';
+  if (raw.length <= 28) return raw;
+  return `${raw.slice(0, 27)}…`;
+}
+
+/** 부정성 분석 행별 — 자율치료 탭 「부정성」 주제와 동일 playbook */
+export function buildPolarityRowClientTherapyExample(
+  row: EgogramPolarityRow,
+  counselLead?: string,
+): ClientTherapyExampleItem {
+  if (row.band === 'within40') {
+    const title = `${row.id} · 부정 ${row.negativePct}% — 긍정 한 번 더 쓰기`;
+    const whySelfHelp =
+      '권장 구간에서도 한 번 기록하며 진행하기 좋은 유지형 과제라, 상담 사이 자율치료에 맞습니다.';
+    const egoTherapyImpact = `${row.id} 자율치료는 부정 비율이 낮을 때 긍정 기능을 의식적으로 다시 쓰는 방향입니다. 상담에서 짚은 ${row.id} 강점을 일상 한 번에 옮겨 보는 주제예요.`;
+    const stepThree =
+      counselLead?.trim() ||
+      row.strengths[0] ||
+      '이번 주 비슷한 상황이 오면, 그 말·행동을 한 번만 그대로 써 봅니다.';
     return {
+      title,
+      playbook: attachPlaybookScenarios(title, {
+        purpose: `이번 주 ${row.label}(${row.id})에서 도움이 됐던 말·행동을 하나 골라, 비슷한 날에 한 번 더 써 보는 연습입니다.`,
+        topicSummary: `「${title}」은 ${row.id}에서 잘 썼던 긍정 반응을 한 번 더 써 보는 유지형 주제예요.`,
+        topicDetail: defaultTopicDetail(whySelfHelp, egoTherapyImpact),
+        whySelfHelp,
+        egoTherapyImpact,
+        expectedEffects: [
+          `${row.id} 강점을 의식적으로 다시 쓸 수 있어요.`,
+          '부정 반응이 커지기 전에 긍정 습관을 붙잡아 둘 수 있어요.',
+          '도움이 됐던 한 문장을 상담에 공유하기 쉬워져요.',
+        ],
+        steps: [
+          `이번 주 ${row.id}(${row.label})에서 도움이 됐던 말·행동을 하나 떠올립니다.`,
+          '그때 도움이 됐던 말·행동을 한 문장으로 적습니다.',
+          stepThree,
+          '그날 밤: 전보다 편했는지 한 줄로 적습니다.',
+        ],
+      }),
+    };
+  }
+
+  const remedyHint = polarityRemedyHint(row);
+  const title = `${row.id} · 부정 ${row.negativePct}% — ${remedyHint}`;
+  const whySelfHelp = `${row.id} 부정 동의가 높은 축을 일상 한 번의 시도로 다루기 때문에, 상담 사이에 스스로 조절 연습을 하기에 적합합니다.`;
+  const egoTherapyImpact = `${row.id} 자율치료에서는 부정 반응이 나오기 쉬울 때 대안 말·행동을 짧게 바꿉니다. 상담에서 다룬 ${row.id} 대책을 일상 한 번에 옮겨 보는 주제예요.`;
+  const stepThree =
+    counselLead?.trim() || row.remedies[1] || '그때 대신 쓸 말·행동을 한 문장으로 미리 적어 둡니다.';
+
+  return {
     title,
     playbook: attachPlaybookScenarios(title, {
       purpose: `${row.id}에서 부정적으로 느끼기 쉬운 날, 아래처럼 짧게 바꿔 보는 연습입니다. 한 번만 해도 됩니다.`,
@@ -194,12 +238,19 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
       steps: [
         `나는 이번 주 ${row.id}가 힘들었던 상황을 하나 떠올립니다.`,
         row.remedies[0] ?? '그 상황을 한 줄로 적습니다.',
-        row.remedies[1] ?? '그때 대신 쓸 말·행동을 한 문장으로 미리 적어 둡니다.',
+        stepThree,
         '실제로 한 번 써 본 뒤, 내 기분·상대 반응을 한 줄씩 메모합니다.',
       ],
     }),
   };
-  });
+}
+
+function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExampleItem[] {
+  const picks = focus.slice(0, 3);
+  if (picks.length === 0) {
+    return [polarityDomainMaintainExample()];
+  }
+  return picks.map((row) => buildPolarityRowClientTherapyExample(row));
 }
 
 export function buildSelfHelpPolarityTherapyPlan(report: EgoOkReport): SelfHelpTherapyDomainPlan {

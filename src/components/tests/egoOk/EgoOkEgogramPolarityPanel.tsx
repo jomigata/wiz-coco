@@ -44,11 +44,13 @@ import { buildPolarityReadingSections } from '@/lib/egoOkScaleTraitNarrative';
 import { buildTraitScalePolaritySideLinesFromReport } from '@/lib/egoOkTraitOverviewSummary';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
+import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
   EgoOkReportInsightSectionLabel,
 } from '@/components/tests/egoOk/egoOkReportReadable';
+import { buildPolarityRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
 
 const POLARITY_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -317,11 +319,13 @@ function PolarityBandStarRating({
 }
 
 function PolarityReadingSubsections({
+  polarityRow,
   scaleId,
   scale,
   report,
   compact = false,
 }: {
+  polarityRow: EgogramPolarityRow;
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
   report?: EgoOkReport;
@@ -329,6 +333,10 @@ function PolarityReadingSubsections({
 }) {
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
   const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
+  const clientSelfHelpExample = useMemo(
+    () => buildPolarityRowClientTherapyExample(polarityRow, counselLines[0]),
+    [polarityRow, counselLines],
+  );
   const gap = compact ? 'space-y-2.5' : 'space-y-3';
   return (
     <div className={gap}>
@@ -360,6 +368,14 @@ function PolarityReadingSubsections({
             />
           ))}
         </div>
+      </div>
+      <div className="border-t border-white/10 pt-2.5">
+        <ClientSelfHelpTherapyTealSection
+          examples={[clientSelfHelpExample]}
+          layout="single"
+          subtitleTopicMode="polarity"
+          className="!mt-0"
+        />
       </div>
     </div>
   );
@@ -432,6 +448,7 @@ function EgoPolarityAnalysisRow({
             }`}
           >
             <PolarityReadingSubsections
+              polarityRow={row}
               scaleId={row.id as EgoScaleId}
               scale={scale}
               report={report}
