@@ -82,6 +82,9 @@ describe('buildInnerMindAtAGlanceSections', () => {
       expect(section.lines.length).toBeGreaterThan(0);
       expect(section.lines.length).toBeLessThanOrEqual(2);
     }
+    const signalBlob = sections[1]!.lines.join(' ');
+    expect(signalBlob).toContain('NP');
+    expect(signalBlob).toContain('FC');
   });
 
   it('describes mild-only gaps without 11% priority list', () => {

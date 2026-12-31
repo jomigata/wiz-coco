@@ -553,6 +553,39 @@ function innerMindGlanceProblemLine(row: InnerMindAnalysisRow): string {
   return innerMindGlanceFirstSentence(row.summary);
 }
 
+function innerMindGlanceSignalTag(row: InnerMindAnalysisRow): string {
+  const axis = INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId];
+  return axis ? `${row.egoShort}(${axis})` : row.egoShort;
+}
+
+const INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX = 36;
+
+function innerMindGlanceSignalBrief(row: InnerMindAnalysisRow): string {
+  let text = innerMindGlanceProblemLine(row).replace(/\s+/g, ' ').trim();
+  text = text.replace(/\.$/, '');
+  if (text.length > INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX) {
+    return `${text.slice(0, INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX - 1)}…`;
+  }
+  return text;
+}
+
+function innerMindGlanceOneSignalClause(row: InnerMindAnalysisRow): string {
+  return `${innerMindGlanceSignalTag(row)}—${innerMindGlanceSignalBrief(row)}`;
+}
+
+/** 주의 신호 — 11%+ 축을 최대 2줄(한 줄에 2축까지 ` · `)로 묶음 */
+function innerMindGlanceSignalLines(priority: InnerMindAnalysisRow[]): string[] {
+  const sorted = innerMindGlanceSortByGap(priority);
+  if (sorted.length === 0) return [];
+  if (sorted.length <= 2) {
+    return innerMindGlanceClampLines(sorted.map(innerMindGlanceOneSignalClause));
+  }
+  const mid = Math.ceil(sorted.length / 2);
+  const line1 = sorted.slice(0, mid).map(innerMindGlanceOneSignalClause).join(' · ');
+  const line2 = sorted.slice(mid).map(innerMindGlanceOneSignalClause).join(' · ');
+  return innerMindGlanceClampLines([line1, line2]);
+}
+
 function innerMindGlanceCounselLines(priority: InnerMindAnalysisRow[]): string[] {
   if (!priority.length) return [];
   const focus = priority.map((row) => row.egoShort).join('·');
@@ -626,13 +659,7 @@ export function buildInnerMindAtAGlanceSections(rows: InnerMindAnalysisRow[]): I
       '11% 이상은 없습니다. 겉맞춤·찜찜함이 스칠 때만 짧게 짚어 보면 충분합니다.',
     ];
   } else {
-    signalLines = innerMindGlanceClampLines(
-      priority.map((row) => {
-        const axis = INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId];
-        const tag = axis ? `${row.egoShort}(${axis})` : row.egoShort;
-        return `${tag}—${innerMindGlanceProblemLine(row)}`;
-      }),
-    );
+    signalLines = innerMindGlanceSignalLines(priority);
   }
 
   let counselLines: string[];
