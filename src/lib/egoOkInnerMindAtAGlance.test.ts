@@ -60,8 +60,28 @@ describe('buildInnerMindAtAGlanceSections', () => {
     expect(sections[0]!.lines.join(' ')).not.toContain('6% 이상인 축');
     expect(sections[0]!.lines.join(' ')).toContain('AC(강한 불일치)');
     expect(sections[1]!.lines.some((l) => l.includes('NP'))).toBe(true);
-    expect(sections[1]!.lines.length).toBeGreaterThan(1);
+    expect(sections[1]!.lines.length).toBeLessThanOrEqual(2);
+    expect(sections[2]!.lines.length).toBeLessThanOrEqual(2);
     expect(sections[2]!.lines[0]).toContain('우선 AC·NP');
+  });
+
+  it('caps each glance section at two lines', () => {
+    const rows = (['CP', 'NP', 'FC', 'AC'] as const).map((egoId, i) =>
+      row({
+        egoId,
+        gapPct: 12 + i * 2,
+        band: 'urgent',
+        bandLabel: '강한 불일치',
+        okMinusEgo: i % 2 === 0 ? -2 : 2,
+        watchSignals: [`신호 ${egoId}`],
+        counselPoints: [`과제 ${egoId}입니다.`],
+      }),
+    );
+    const sections = buildInnerMindAtAGlanceSections(rows);
+    for (const section of sections) {
+      expect(section.lines.length).toBeGreaterThan(0);
+      expect(section.lines.length).toBeLessThanOrEqual(2);
+    }
   });
 
   it('describes mild-only gaps without 11% priority list', () => {

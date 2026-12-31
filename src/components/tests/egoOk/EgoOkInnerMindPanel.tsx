@@ -261,17 +261,16 @@ function InnerMindAtAGlanceBlock({
 }) {
   const sections = useMemo(() => buildInnerMindAtAGlanceSections(rows), [rows]);
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const sectionGap = compact ? 'space-y-3 pt-2.5' : 'space-y-3.5 pt-3';
-  const sentenceGap = compact ? 'space-y-2' : 'space-y-2.5';
+  const innerShell = compact
+    ? 'rounded-lg border border-white/15 bg-slate-950/45 space-y-3 px-2.5 py-2.5'
+    : 'rounded-lg border border-white/15 bg-slate-950/45 space-y-3.5 px-3 py-3';
+  const proseStack = compact ? 'mt-1.5 space-y-1.5' : 'mt-1.5 space-y-2';
 
   return (
     <ScaleGraphSideCard compact={compact} title="한눈 요약" titleClassName="text-sky-300">
-      <div className="rounded-lg border border-white/15 bg-slate-950/45 px-3 py-3 sm:px-3.5">
+      <div className={innerShell}>
         {sections.map((section, index) => (
-          <div
-            key={section.key}
-            className={index > 0 ? `border-t border-white/10 ${sectionGap}` : ''}
-          >
+          <div key={section.key} className={index > 0 ? 'border-t border-white/10 pt-2.5' : ''}>
             <EgoOkReportInsightSectionLabel
               tone={
                 section.key === 'signals' ? 'caution' : section.key === 'counsel' ? 'remedy' : 'summary'
@@ -280,9 +279,9 @@ function InnerMindAtAGlanceBlock({
               {section.label}
             </EgoOkReportInsightSectionLabel>
             {section.key === 'overview' ? (
-              <div className={`mt-1.5 ${sentenceGap} ${bodyLead}`}>
+              <div className={`${proseStack} ${bodyLead}`}>
                 {section.lines.map((line) => (
-                  <p key={line.slice(0, 48)}>
+                  <p key={line.slice(0, 48)} className="m-0">
                     <Plus243KeyText text={line} />
                   </p>
                 ))}
