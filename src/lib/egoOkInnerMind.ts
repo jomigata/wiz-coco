@@ -573,16 +573,54 @@ function innerMindGlanceOneSignalClause(row: InnerMindAnalysisRow): string {
   return `${innerMindGlanceSignalTag(row)}—${innerMindGlanceSignalBrief(row)}`;
 }
 
-/** 주의 신호 — 11%+ 축을 최대 2줄(한 줄에 2축까지 ` · `)로 묶음 */
+function innerMindGlanceOrderRowsByPairOrder(rows: InnerMindAnalysisRow[]): InnerMindAnalysisRow[] {
+  const order = (id: EgoOkScaleScore['id']) => INNER_MIND_GLANCE_PAIR_ORDER.indexOf(id);
+  return [...rows].sort((a, b) => order(a.egoId) - order(b.egoId));
+}
+
+/** 동일 주의 문안 — 자아를 `CP·NP(타인)` 또는 `CP(타인)·AC(자기)` 형태로 묶음 */
+function innerMindGlanceGroupedSignalTag(rows: InnerMindAnalysisRow[]): string {
+  const ordered = innerMindGlanceOrderRowsByPairOrder(rows);
+  const axisLabels = ordered
+    .map((row) => INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId])
+    .filter((axis): axis is '타인' | '자기' => axis === '타인' || axis === '자기');
+  const sharedAxis = axisLabels[0];
+  if (sharedAxis && axisLabels.length === ordered.length && axisLabels.every((axis) => axis === sharedAxis)) {
+    return `${ordered.map((row) => row.egoShort).join('·')}(${sharedAxis})`;
+  }
+  return ordered.map((row) => innerMindGlanceSignalTag(row)).join('·');
+}
+
+/** 주의 문안이 같으면 자아를 묶어 한 번만 표기 — 격차 큰 순으로 그룹 정렬 */
+function innerMindGlanceGroupedSignalClauses(sorted: InnerMindAnalysisRow[]): string[] {
+  const briefToRows = new Map<string, InnerMindAnalysisRow[]>();
+  const briefOrder: string[] = [];
+  for (const row of sorted) {
+    const brief = innerMindGlanceSignalBrief(row);
+    if (!briefToRows.has(brief)) {
+      briefToRows.set(brief, []);
+      briefOrder.push(brief);
+    }
+    briefToRows.get(brief)!.push(row);
+  }
+  return briefOrder.map((brief) => {
+    const rows = briefToRows.get(brief)!;
+    if (rows.length === 1) return innerMindGlanceOneSignalClause(rows[0]!);
+    return `${innerMindGlanceGroupedSignalTag(rows)}—${brief}`;
+  });
+}
+
+/** 주의 신호 — 11%+ 축을 최대 2줄(한 줄에 2그룹까지 ` · `)로 묶음 */
 function innerMindGlanceSignalLines(priority: InnerMindAnalysisRow[]): string[] {
   const sorted = innerMindGlanceSortByGap(priority);
   if (sorted.length === 0) return [];
-  if (sorted.length <= 2) {
-    return innerMindGlanceClampLines(sorted.map(innerMindGlanceOneSignalClause));
+  const clauses = innerMindGlanceGroupedSignalClauses(sorted);
+  if (clauses.length <= 2) {
+    return innerMindGlanceClampLines(clauses);
   }
-  const mid = Math.ceil(sorted.length / 2);
-  const line1 = sorted.slice(0, mid).map(innerMindGlanceOneSignalClause).join(' · ');
-  const line2 = sorted.slice(mid).map(innerMindGlanceOneSignalClause).join(' · ');
+  const mid = Math.ceil(clauses.length / 2);
+  const line1 = clauses.slice(0, mid).join(' · ');
+  const line2 = clauses.slice(mid).join(' · ');
   return innerMindGlanceClampLines([line1, line2]);
 }
 

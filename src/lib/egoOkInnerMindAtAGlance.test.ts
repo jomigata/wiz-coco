@@ -87,6 +87,51 @@ describe('buildInnerMindAtAGlanceSections', () => {
     expect(signalBlob).toContain('FC');
   });
 
+  it('merges glance caution signals when brief text matches', () => {
+    const sharedOuterCaution = '과한 겉맞춤이 폭발적 표출로 이어질 수 있어 강도 조절·위임이 필요합니다.';
+    const rows = [
+      row({
+        egoId: 'CP',
+        gapPct: 20,
+        band: 'urgent',
+        bandLabel: '강한 불일치',
+        okMinusEgo: -3,
+        caution: sharedOuterCaution,
+      }),
+      row({
+        egoId: 'NP',
+        gapPct: 18,
+        band: 'urgent',
+        bandLabel: '강한 불일치',
+        okMinusEgo: -2,
+        caution: sharedOuterCaution,
+      }),
+      row({
+        egoId: 'FC',
+        gapPct: 14,
+        band: 'notice',
+        bandLabel: '주의 요함',
+        okMinusEgo: 2,
+        caution: '스트레스·스탬프가 쌓이기 쉬우니 역할 기대를 줄이고 속마음을 인정하는 대화가 필요합니다.',
+      }),
+      row({
+        egoId: 'AC',
+        gapPct: 12,
+        band: 'notice',
+        bandLabel: '주의 요함',
+        okMinusEgo: 1,
+        caution: '스트레스·스탬프가 쌓이기 쉬우니 역할 기대를 줄이고 속마음을 인정하는 대화가 필요합니다.',
+      }),
+    ];
+    const signalLines = buildInnerMindAtAGlanceSections(rows)[1]!.lines;
+    expect(signalLines.length).toBeLessThanOrEqual(2);
+    const blob = signalLines.join(' ');
+    expect(blob).toContain('CP·NP(타인)');
+    expect(blob).toContain('FC·AC(자기)');
+    expect(blob.split('과한 겉맞춤').length - 1).toBe(1);
+    expect(blob.split('스트레스·스탬프').length - 1).toBe(1);
+  });
+
   it('describes mild-only gaps without 11% priority list', () => {
     const rows = (['CP', 'NP', 'FC', 'AC'] as const).map((egoId) =>
       row({
