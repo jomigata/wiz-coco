@@ -166,6 +166,15 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(text).not.toMatch(/참다가 폭발/);
   });
 
+  it('CP excess with AC excess keeps AC out of status lead; overlap caution in 주의 line', () => {
+    const stages = { CP: 7 as const, NP: 5 as const, A: 5 as const, FC: 5 as const, AC: 7 as const };
+    const lines = buildPlus243StageGuidance('CP', 7, stages);
+    const statusLead = lines[0] ?? '';
+    expect(statusLead).toMatch(/비판적 부모\(CP\)는 7단계로 높습니다/);
+    expect(statusLead).not.toMatch(/순응하는 아이\(AC\)는 7단계/);
+    expect(lines.some((l) => l.includes('CP·AC가 함께 과잉') && l.includes('참다가'))).toBe(true);
+  });
+
   it('FC deficit with CP excess and AC recommended mentions FC and CP only', () => {
     const stages = { CP: 7 as const, NP: 5 as const, A: 5 as const, FC: 2 as const, AC: 5 as const };
     const text = buildPlus243StageGuidance('FC', 2, stages).join(' ');

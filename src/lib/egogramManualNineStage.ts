@@ -357,12 +357,6 @@ function cpAcTogetherHighCautionLine(stages: EgogramStageMap, originalLine: stri
   const cp = stages.CP;
   const ac = stages.AC;
   if (cp == null || ac == null) return originalLine;
-  if (isExcessStage(cp) && isExcessStage(ac)) {
-    return (
-      `비판적 부모(CP)는 ${cp}단계, 순응하는 아이(AC)는 ${ac}단계로 둘 다 높습니다. ` +
-      `오래 참다가 한때 감정이나 반응이 크게 터질 수 있습니다.`
-    );
-  }
   if (isExcessStage(cp)) {
     if (isPlus243RecommendedStage(ac)) {
       return (
@@ -609,6 +603,14 @@ export function buildPlus243StageGuidance(
       lines.push(
         `${head} 주의: 한 단계 더 올리면 ${next}단계로 과잉이 더 커집니다. ${nextCaution}`,
       );
+    }
+    if (scaleId === 'CP' && stages) {
+      const ac = stages.AC;
+      if (ac != null && isExcessStage(stage) && isExcessStage(ac)) {
+        lines.push(
+          `${head} 주의: CP·AC가 함께 과잉이면 비판·맞춤이 겹쳐, 참다가 한때 감정·반응이 크게 터질 수 있습니다.`,
+        );
+      }
     }
     return lines;
   }
