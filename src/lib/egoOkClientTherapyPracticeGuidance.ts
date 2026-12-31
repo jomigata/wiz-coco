@@ -43,10 +43,10 @@ function isRedundantChunk(candidate: string, kept: string): boolean {
   return hit / windows >= 0.75;
 }
 
-/** 펼침 UI 「실천 안내」— 주제 요약·쉽게 이해하기·purpose 중복 제거 후 한 블록 */
-export function mergeClientTherapyPracticeGuidance(
+/** 펼침 UI 「실천 안내」— 주제 요약·쉽게 이해하기·purpose 중복 제거 후 항목 배열 */
+export function mergeClientTherapyPracticeGuidanceLines(
   playbook: Pick<ClientTherapyPlaybook, 'topicSummary' | 'topicDetail' | 'purpose'>,
-): string {
+): string[] {
   const order = [playbook.topicSummary, playbook.topicDetail, playbook.purpose];
   const merged: string[] = [];
 
@@ -57,5 +57,5 @@ export function mergeClientTherapyPracticeGuidance(
     }
   }
 
-  return merged.join('\n\n');
+  return merged;
 }

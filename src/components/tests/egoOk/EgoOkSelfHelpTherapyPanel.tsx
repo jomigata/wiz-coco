@@ -26,7 +26,7 @@ import {
   CLIENT_THERAPY_SCENARIO_MODE_LABEL,
   type ClientTherapyPracticalScenario,
 } from '@/lib/egoOkClientTherapyPracticalScenarios';
-import { mergeClientTherapyPracticeGuidance } from '@/lib/egoOkClientTherapyPracticeGuidance';
+import { mergeClientTherapyPracticeGuidanceLines } from '@/lib/egoOkClientTherapyPracticeGuidance';
 import { filterCounselObservationForEgoScale } from '@/lib/egoOkSelfHelpCounselObservation';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
@@ -233,6 +233,33 @@ function SelfHelpCollapsibleSection({
   );
 }
 
+const CLIENT_THERAPY_DOTTED_LIST_ITEM_CLASS =
+  "flex gap-2 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']";
+
+function ClientTherapyDottedLinesList({
+  lines,
+  borderClass,
+  backgroundClass,
+  textClass = 'text-slate-200',
+}: {
+  lines: string[];
+  borderClass: string;
+  backgroundClass: string;
+  textClass?: string;
+}) {
+  return (
+    <ul
+      className={`mt-1.5 space-y-1.5 rounded-md border px-2.5 py-2 text-sm leading-relaxed ${borderClass} ${backgroundClass} ${textClass}`}
+    >
+      {lines.map((line) => (
+        <li key={line.slice(0, 48)} className={CLIENT_THERAPY_DOTTED_LIST_ITEM_CLASS}>
+          <span className="[word-break:keep-all]">{line}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function ClientTherapyPracticalScenariosBlock({ scenarios }: { scenarios: ClientTherapyPracticalScenario[] }) {
   if (scenarios.length === 0) return null;
 
@@ -294,8 +321,8 @@ function ClientTherapyExampleCard({
     ? 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30'
     : 'rounded-lg border border-white/10 bg-black/20';
 
-  const practiceGuidance = useMemo(
-    () => mergeClientTherapyPracticeGuidance(example.playbook),
+  const practiceGuidanceLines = useMemo(
+    () => mergeClientTherapyPracticeGuidanceLines(example.playbook),
     [example.playbook],
   );
 
@@ -329,9 +356,11 @@ function ClientTherapyExampleCard({
         {isOpen ? (
           <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
             <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
-            <p className="mt-1.5 whitespace-pre-line rounded-md border border-violet-400/20 bg-slate-900/55 px-2.5 py-2 text-sm leading-relaxed text-slate-100 [word-break:keep-all]">
-              {practiceGuidance}
-            </p>
+            <ClientTherapyDottedLinesList
+              lines={practiceGuidanceLines}
+              borderClass="border-violet-400/20"
+              backgroundClass="bg-slate-900/55"
+            />
             {example.playbook.scenarios.length > 0 ? (
               <>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-300/85">
@@ -340,19 +369,12 @@ function ClientTherapyExampleCard({
                 <ClientTherapyPracticalScenariosBlock scenarios={example.playbook.scenarios} />
               </>
             ) : null}
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">
-              「{example.title}」의 예상 자아 변화
-            </p>
-            <ul className="mt-1.5 space-y-1.5 rounded-md border border-indigo-400/20 bg-indigo-950/25 px-2.5 py-2 text-sm leading-relaxed text-slate-200">
-              {example.playbook.expectedEffects.map((line) => (
-                <li
-                  key={line.slice(0, 40)}
-                  className="flex gap-2 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-teal-400/70 before:content-['']"
-                >
-                  <span className="[word-break:keep-all]">{line}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">예상 자아 변화</p>
+            <ClientTherapyDottedLinesList
+              lines={example.playbook.expectedEffects}
+              borderClass="border-indigo-400/20"
+              backgroundClass="bg-indigo-950/25"
+            />
           </div>
         ) : null}
       </div>
