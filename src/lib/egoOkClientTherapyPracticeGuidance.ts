@@ -43,11 +43,66 @@ function isRedundantChunk(candidate: string, kept: string): boolean {
   return hit / windows >= 0.75;
 }
 
-/** 펼침 UI 「실천 안내」— 주제 요약·쉽게 이해하기·purpose 중복 제거 후 항목 배열 */
+function ensureSentenceEnd(text: string): string {
+  const t = text.trim();
+  if (!t) return t;
+  return /[.。!?]$/.test(t) ? t : `${t}.`;
+}
+
+function isPracticeMetaIntroChunk(chunk: string): boolean {
+  return (
+    /검사에서 안내한/.test(chunk) ||
+    /이번 주 「.+」/.test(chunk) ||
+    /일상 한 장면/.test(chunk) ||
+    /짧은 연습이에요/.test(chunk) ||
+    /정한 날에 한 번만 시도/.test(chunk) ||
+    /딱 한 번 일상에 옮겨/.test(chunk) ||
+    (/주제예요$/.test(chunk) && chunk.length < 80)
+  );
+}
+
+function advicePriorityScore(chunk: string): number {
+  let score = 0;
+  if (/부담|작은 행동|한 번|메모|상담|면담/.test(chunk)) score += 3;
+  if (/치료는|연습이|맞습니다|좋아요|도움이/.test(chunk)) score += 2;
+  if (/혼자|일상|관계/.test(chunk)) score += 1;
+  if (isPracticeMetaIntroChunk(chunk)) score -= 10;
+  return score;
+}
+
+function extractPracticeGoal(
+  playbook: Pick<ClientTherapyPlaybook, 'topicSummary' | 'topicDetail' | 'purpose' | 'egoTherapyImpact'>,
+  merged: string[],
+): string | undefined {
+  const goalChunk = merged.find((c) => /목표는/.test(c));
+  if (goalChunk) return ensureSentenceEnd(goalChunk);
+
+  for (const src of [playbook.topicDetail, playbook.egoTherapyImpact]) {
+    const m = src.match(/목표는\s*[^.!?。]+[.!?。]?/);
+    if (m?.[0]) return ensureSentenceEnd(m[0]);
+  }
+
+  const detailLead = splitGuidanceChunks(playbook.topicDetail)[0];
+  if (detailLead && /치료|연습|목표/.test(detailLead)) {
+    return ensureSentenceEnd(detailLead);
+  }
+
+  const summaryLead = splitGuidanceChunks(playbook.topicSummary)[0];
+  if (summaryLead) return ensureSentenceEnd(summaryLead);
+
+  return undefined;
+}
+
+/** 펼침 UI 「실천 안내」— 목표 1줄 + 추가 조언 2줄 */
 export function mergeClientTherapyPracticeGuidanceLines(
-  playbook: Pick<ClientTherapyPlaybook, 'topicSummary' | 'topicDetail' | 'purpose'>,
+  playbook: Pick<ClientTherapyPlaybook, 'topicSummary' | 'topicDetail' | 'purpose' | 'egoTherapyImpact'>,
 ): string[] {
-  const order = [playbook.topicSummary, playbook.topicDetail, playbook.purpose];
+  const order = [
+    playbook.topicDetail,
+    playbook.topicSummary,
+    playbook.purpose,
+    playbook.egoTherapyImpact,
+  ];
   const merged: string[] = [];
 
   for (const block of order) {
@@ -57,5 +112,22 @@ export function mergeClientTherapyPracticeGuidanceLines(
     }
   }
 
-  return merged;
+  const goal = extractPracticeGoal(playbook, merged);
+  const adviceCandidates = merged
+    .filter((c) => c !== goal && (!goal || !isRedundantChunk(c, goal)))
+    .filter((c) => !isPracticeMetaIntroChunk(c))
+    .sort((a, b) => advicePriorityScore(b) - advicePriorityScore(a));
+
+  const advice: string[] = [];
+  for (const chunk of adviceCandidates) {
+    if (advice.length >= 2) break;
+    if (advice.some((a) => isRedundantChunk(a, chunk))) continue;
+    advice.push(ensureSentenceEnd(chunk));
+  }
+
+  if (goal) {
+    return [goal, ...advice].slice(0, 3);
+  }
+
+  return advice.slice(0, 3);
 }
