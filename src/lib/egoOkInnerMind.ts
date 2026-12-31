@@ -94,13 +94,13 @@ export const INNER_MIND_SIGN_LEGEND: readonly {
 }[] = [
   {
     sign: '+',
-    headline: '+0% 이상 → 속마음 > 겉모습',
-    detail: '차이%가 +0% 이상이면 속마음 에너지가 겉모습보다 큽니다.',
+    headline: '속마음(에너지)가 더 큼',
+    detail: '속마음 에너지가 더 클 때 차이% 앞에 +가 붙습니다.',
   },
   {
     sign: '−',
-    headline: '−0% 미만 → 겉모습 > 속마음',
-    detail: '차이%가 −0% 미만이면 겉모습 에너지가 속마음보다 큽니다.',
+    headline: '겉모습(에너지)가 더 큼',
+    detail: '겉모습 에너지가 더 클 때 차이% 앞에 −가 붙습니다.',
   },
 ];
 
@@ -493,6 +493,78 @@ export function buildInnerMindOverviewSummary(rows: InnerMindAnalysisRow[]): str
   }
   const peak = [...alertRows].sort((a, b) => b.gapPct - a.gapPct)[0]!;
   return `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상 ${alertRows.length}쌍 · 가장 큼 ${formatInnerMindPeakEgoLabel(peak)} · ${peak.bandLabel}`;
+}
+
+const INNER_MIND_GLANCE_PAIR_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'FC', 'AC'];
+
+export type InnerMindAtAGlanceSection = {
+  key: 'overview' | 'signals' | 'counsel';
+  label: string;
+  body: string;
+};
+
+function innerMindGlanceFirstSentence(text: string): string {
+  const trimmed = text.replace(/\s+/g, ' ').trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(/^[^.!?]+(?:[.!?]|$)/);
+  return (match?.[0] ?? trimmed).trim();
+}
+
+function orderInnerMindGlanceRows(rows: InnerMindAnalysisRow[]): InnerMindAnalysisRow[] {
+  const byId = Object.fromEntries(rows.map((row) => [row.egoId, row]));
+  return INNER_MIND_GLANCE_PAIR_ORDER.flatMap((id) => (byId[id] ? [byId[id]!] : []));
+}
+
+function innerMindGlanceSignalPhrase(row: InnerMindAnalysisRow): string {
+  if (row.band === 'aligned') {
+    return `${row.egoShort}↔${row.okShort}은 동일수준으로 겉·속이 맞습니다.`;
+  }
+  const watch = row.watchSignals.find(Boolean);
+  const core = watch ? innerMindGlanceFirstSentence(watch) : innerMindGlanceFirstSentence(row.summary);
+  return `${row.egoShort}↔${row.okShort}(${row.bandLabel}): ${core}`;
+}
+
+function innerMindGlanceCounselPhrase(row: InnerMindAnalysisRow): string {
+  const counsel = row.counselPoints.find(Boolean);
+  const core = counsel ? innerMindGlanceFirstSentence(counsel) : '유지·짧은 확인';
+  return `${row.egoShort}: ${core}`;
+}
+
+function innerMindGlanceAxisSignalBlock(axisLabel: string, axisRows: InnerMindAnalysisRow[]): string {
+  return `${axisLabel} — ${axisRows.map(innerMindGlanceSignalPhrase).join(' ')}`;
+}
+
+/** 속마음 탭 — 네 쌍(신호·상담)을 2~3단락 한눈 요약 */
+export function buildInnerMindAtAGlanceSections(rows: InnerMindAnalysisRow[]): InnerMindAtAGlanceSection[] {
+  const ordered = orderInnerMindGlanceRows(rows);
+  if (!ordered.length) {
+    return [{ key: 'overview', label: '현황', body: '겉·속 비교 데이터가 없습니다.' }];
+  }
+
+  const alertRows = ordered.filter((row) => row.band !== 'aligned');
+  const uRows = ordered.filter((row) => row.egoId === 'CP' || row.egoId === 'NP');
+  const iRows = ordered.filter((row) => row.egoId === 'FC' || row.egoId === 'AC');
+
+  const overview =
+    alertRows.length === 0
+      ? `CP·NP(타인 축)와 FC·AC(자기 축) 네 쌍 모두 차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하입니다. 역할 연기·겉맞춤 피내보다 지금의 균형을 유지하는 대화가 맞습니다.`
+      : `차이 ${INNER_MIND_GAP_PCT_MILD_MIN}% 이상인 축이 ${alertRows.length}곳입니다. 불일치가 큰 순서는 ${formatInnerMindGapRankChain(ordered)}이며, 상담은 ${buildInnerMindCounselFlowTopic(ordered)}부터 살펴보면 좋습니다.`;
+
+  const signals =
+    alertRows.length === 0
+      ? '네 축 모두 겉·속이 비슷해 급한 불일치 신호는 낮습니다. 스트레스가 쌓이면 다시 벌어질 수 있으니 이번 주 컨디션만 가볍게 확인합니다.'
+      : `${innerMindGlanceAxisSignalBlock('타인 축', uRows)} ${innerMindGlanceAxisSignalBlock('자기 축', iRows)}`.trim();
+
+  const counsel =
+    alertRows.length === 0
+      ? '네 쌍 모두 동일수준입니다. 상담에서는 유지용 기록(잘 맞았던 장면·작은 실천)을 축별로 하나씩 짧게 나눠 이야기하면 됩니다.'
+      : ordered.map(innerMindGlanceCounselPhrase).join(' ');
+
+  return [
+    { key: 'overview', label: '현황', body: overview },
+    { key: 'signals', label: '주의 신호', body: signals },
+    { key: 'counsel', label: '상담 방향', body: counsel },
+  ];
 }
 
 const INNER_MIND_RANK_EGO_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'FC', 'AC'];

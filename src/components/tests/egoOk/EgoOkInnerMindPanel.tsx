@@ -24,7 +24,7 @@ import {
 } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import {
   buildInnerMindAnalysisRows,
-  buildInnerMindOverviewSummary,
+  buildInnerMindAtAGlanceSections,
   innerMindBandTone,
   type InnerMindGapBand,
   INNER_MIND_GAP_PCT_NOTICE_MIN,
@@ -252,6 +252,39 @@ function InnerMindInterpretationCriteriaGrid({ compact }: { compact?: boolean })
   );
 }
 
+function InnerMindAtAGlanceBlock({
+  rows,
+  compact,
+}: {
+  rows: InnerMindAnalysisRow[];
+  compact?: boolean;
+}) {
+  const sections = useMemo(() => buildInnerMindAtAGlanceSections(rows), [rows]);
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+  const stackGap = compact ? 'space-y-2.5' : 'space-y-3';
+
+  return (
+    <ScaleGraphSideCard compact={compact} title="한눈 요약" titleClassName="text-sky-300">
+      <div className={stackGap}>
+        {sections.map((section) => (
+          <div key={section.key}>
+            <EgoOkReportInsightSectionLabel
+              tone={
+                section.key === 'signals' ? 'caution' : section.key === 'counsel' ? 'remedy' : 'summary'
+              }
+            >
+              {section.label}
+            </EgoOkReportInsightSectionLabel>
+            <p className={`mt-1.5 ${bodyLead}`}>
+              <Plus243KeyText text={section.body} />
+            </p>
+          </div>
+        ))}
+      </div>
+    </ScaleGraphSideCard>
+  );
+}
+
 function InnerMindHeroCard({
   title,
   titleNode,
@@ -444,7 +477,6 @@ export default function EgoOkInnerMindPanel({
   const rows = useMemo(() => buildInnerMindAnalysisRows(pairs), [pairs]);
   const chartRows = useMemo(() => orderInnerMindChartRowsByPattern(rows), [rows]);
   const analysisRows = useMemo(() => orderInnerMindRowsByGapPct(rows), [rows]);
-  const overview = buildInnerMindOverviewSummary(rows);
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(defaultOpenEgoId);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
@@ -496,28 +528,26 @@ export default function EgoOkInnerMindPanel({
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
-        <div
-          className={
-            compactTab
-              ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
-              : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
-          }
-        >
-          <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
-            <EgoOkInnerMindOverviewChart rows={chartRows} />
-          </div>
-          <div className={`flex min-w-0 w-full flex-1 flex-col ${compactTab ? 'gap-2' : 'gap-2.5'}`}>
-            <InnerMindHeroCard compact={compactTab} title="한눈 요약">
-              <p className={compactTab ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY}>
-                {overview}
-              </p>
-            </InnerMindHeroCard>
-            <InnerMindHeroCard
-              compact={compactTab}
-              titleNode={<InnerMindInterpretationCriteriaTitle compact={compactTab} />}
-            >
-              <InnerMindInterpretationCriteriaGrid compact={compactTab} />
-            </InnerMindHeroCard>
+        <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
+          <InnerMindAtAGlanceBlock rows={rows} compact={compactTab} />
+          <div
+            className={
+              compactTab
+                ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+            }
+          >
+            <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
+              <EgoOkInnerMindOverviewChart rows={chartRows} />
+            </div>
+            <div className="flex min-w-0 w-full flex-1 flex-col">
+              <InnerMindHeroCard
+                compact={compactTab}
+                titleNode={<InnerMindInterpretationCriteriaTitle compact={compactTab} />}
+              >
+                <InnerMindInterpretationCriteriaGrid compact={compactTab} />
+              </InnerMindHeroCard>
+            </div>
           </div>
         </div>
       </ReportInsightBlock>
