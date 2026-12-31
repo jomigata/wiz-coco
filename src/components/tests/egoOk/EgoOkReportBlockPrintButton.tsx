@@ -35,13 +35,17 @@ export function EgoOkReportBlockPrintButton({
   const ctx = useEgoOkReportBlockPrintOptional();
   const active = ctx?.isSelected(blockId) ?? false;
 
+  const stop = useCallback((event: React.SyntheticEvent) => {
+    event.stopPropagation();
+    event.preventDefault();
+  }, []);
+
   const handleClick = useCallback(
     (event: React.MouseEvent) => {
-      event.stopPropagation();
-      event.preventDefault();
+      stop(event);
       ctx?.toggleBlock(blockId);
     },
-    [blockId, ctx],
+    [blockId, ctx, stop],
   );
 
   if (!ctx) return null;
@@ -56,7 +60,9 @@ export function EgoOkReportBlockPrintButton({
       aria-pressed={active}
       title={active ? '선택됨 — 하단 「인쇄 실행」으로 출력' : '선택 — 여러 블록 선택 가능'}
       onClick={handleClick}
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border transition-colors ${pad} ${
+      onPointerDown={stop}
+      onMouseDown={stop}
+      className={`relative z-[200] inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors ${pad} ${
         active
           ? 'border-sky-400/70 bg-sky-500/25 shadow-sm shadow-sky-500/20 ring-1 ring-sky-400/40'
           : 'border-white/10 bg-white/[0.04] hover:border-sky-400/35 hover:bg-sky-500/10'

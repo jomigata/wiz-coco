@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -22,6 +23,7 @@ type Registry = Map<string, EgoOkReportPrintBlockMeta>;
 type EgoOkReportBlockPrintContextValue = {
   reportLabel: string;
   toggleBlock: (id: string) => void;
+  selectBlock: (id: string, selected: boolean) => void;
   isSelected: (id: string) => boolean;
   registerBlock: (block: EgoOkReportPrintBlockMeta) => void;
   unregisterBlock: (id: string) => void;
@@ -39,26 +41,32 @@ export function EgoOkReportBlockPrintProvider({
   reportLabel: string;
   children: ReactNode;
 }) {
-  const [registry] = useState<Registry>(() => new Map());
+  const registryRef = useRef<Registry>(new Map());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [printing, setPrinting] = useState(false);
 
   const registerBlock = useCallback((block: EgoOkReportPrintBlockMeta) => {
-    registry.set(block.id, block);
-  }, [registry]);
+    registryRef.current.set(block.id, block);
+  }, []);
 
-  const unregisterBlock = useCallback(
-    (id: string) => {
-      registry.delete(id);
-      setSelectedIds((prev) => {
-        if (!prev.has(id)) return prev;
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-    },
-    [registry],
-  );
+  const unregisterBlock = useCallback((id: string) => {
+    registryRef.current.delete(id);
+    setSelectedIds((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }, []);
+
+  const selectBlock = useCallback((id: string, selected: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (selected) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
 
   const toggleBlock = useCallback((id: string) => {
     setSelectedIds((prev) => {
@@ -69,11 +77,14 @@ export function EgoOkReportBlockPrintProvider({
     });
   }, []);
 
-  const isSelected = useCallback((id: string) => selectedIds.has(id), [selectedIds]);
+  const isSelected = useCallback(
+    (id: string) => selectedIds.has(id),
+    [selectedIds],
+  );
 
   const printSelected = useCallback(() => {
     const blocks = Array.from(selectedIds)
-      .map((id) => registry.get(id))
+      .map((id) => registryRef.current.get(id))
       .filter((b): b is EgoOkReportPrintBlockMeta => Boolean(b))
       .map((b) => {
         const root = b.getRoot();
@@ -89,16 +100,14 @@ export function EgoOkReportBlockPrintProvider({
       });
     if (!blocks.length) return;
     setPrinting(true);
-    printEgoOkReportDomBlocks(
-      { reportLabel, blocks },
-      () => setPrinting(false),
-    );
-  }, [registry, reportLabel, selectedIds]);
+    printEgoOkReportDomBlocks({ reportLabel, blocks }, () => setPrinting(false));
+  }, [reportLabel, selectedIds]);
 
   const value = useMemo(
     () => ({
       reportLabel,
       toggleBlock,
+      selectBlock,
       isSelected,
       registerBlock,
       unregisterBlock,
@@ -109,10 +118,11 @@ export function EgoOkReportBlockPrintProvider({
     [
       reportLabel,
       toggleBlock,
+      selectBlock,
       isSelected,
       registerBlock,
       unregisterBlock,
-      selectedIds.size,
+      selectedIds,
       printSelected,
       printing,
     ],

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
 import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
+import { EgoOkReportPrintableSection } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import {
   scrollReportPanelElementToVisibleLine,
   scrollReportPanelElementToVisibleTop,
@@ -478,6 +479,131 @@ function beatKeyFromBeat(beat: ClientTherapyScenarioBeat): string {
   return `${n.speaker}-${n.direction}-${n.line}`.slice(0, 48);
 }
 
+function ClientTherapyExampleGuidanceBody({
+  example,
+  practiceLines,
+  expectedEffectLines,
+  richPairs,
+  richLine,
+  therapyPrintScopeId,
+  printTitlePrefix,
+  partialPrintToggles,
+}: {
+  example: ClientTherapyExampleItem;
+  practiceLines: string[];
+  expectedEffectLines: string[];
+  richPairs: boolean;
+  richLine: (line: string) => ReactNode;
+  therapyPrintScopeId?: string;
+  printTitlePrefix?: string;
+  partialPrintToggles: boolean;
+}) {
+  const practiceBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-practice` : '';
+  const scenariosBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-scenarios` : '';
+  const effectsBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-effects` : '';
+  const titleBase = printTitlePrefix ?? '자율치료';
+
+  const practiceBlock = (
+    <>
+      <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
+      <ClientTherapyDottedLinesList
+        lines={practiceLines}
+        borderClass="border-violet-400/20"
+        backgroundClass="bg-slate-900/55"
+        renderLine={richPairs ? richLine : undefined}
+      />
+    </>
+  );
+
+  const scenariosBlock =
+    example.playbook.scenarios.length > 0 ? (
+      <>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-300/85">실전예제</p>
+        <ClientTherapyPracticalScenariosBlock
+          scenarios={example.playbook.scenarios}
+          richInnerMindPairs={richPairs}
+        />
+      </>
+    ) : null;
+
+  const effectsBlock = (
+    <>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">예상 자아 변화</p>
+      <ClientTherapyDottedLinesList
+        lines={expectedEffectLines}
+        borderClass="border-indigo-400/20"
+        backgroundClass="bg-indigo-950/25"
+        renderLine={richPairs ? richLine : undefined}
+      />
+    </>
+  );
+
+  if (partialPrintToggles && therapyPrintScopeId) {
+    return (
+      <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
+        <EgoOkReportPrintableSection
+          blockId={practiceBlockId}
+          printTitle={`${titleBase} · 실천 안내`}
+          heading={
+            <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
+          }
+          syncExcludeAttribute
+          contentClassName="mt-0"
+        >
+          <ClientTherapyDottedLinesList
+            lines={practiceLines}
+            borderClass="border-violet-400/20"
+            backgroundClass="bg-slate-900/55"
+            renderLine={richPairs ? richLine : undefined}
+          />
+        </EgoOkReportPrintableSection>
+        {example.playbook.scenarios.length > 0 ? (
+          <EgoOkReportPrintableSection
+            blockId={scenariosBlockId}
+            printTitle={`${titleBase} · 실전예제`}
+            className="mt-3"
+            heading={
+              <p className="text-xs font-semibold uppercase tracking-wide text-rose-300/85">실전예제</p>
+            }
+            syncExcludeAttribute
+            contentClassName="mt-0"
+          >
+            <ClientTherapyPracticalScenariosBlock
+              scenarios={example.playbook.scenarios}
+              richInnerMindPairs={richPairs}
+            />
+          </EgoOkReportPrintableSection>
+        ) : null}
+        <EgoOkReportPrintableSection
+          blockId={effectsBlockId}
+          printTitle={`${titleBase} · 예상 자아 변화`}
+          className="mt-3"
+          heading={
+            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-300/80">예상 자아 변화</p>
+          }
+          syncExcludeAttribute
+          contentClassName="mt-0"
+        >
+          <ClientTherapyDottedLinesList
+            lines={expectedEffectLines}
+            borderClass="border-indigo-400/20"
+            backgroundClass="bg-indigo-950/25"
+            renderLine={richPairs ? richLine : undefined}
+          />
+        </EgoOkReportPrintableSection>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
+      {practiceBlock}
+      {scenariosBlock}
+      {effectsBlock}
+    </div>
+  );
+}
+
 function ClientTherapyExampleCard({
   example,
   index,
@@ -485,6 +611,8 @@ function ClientTherapyExampleCard({
   onToggle,
   titleVariant = 'numbered',
   subtitleTopicMode = 'innerMind',
+  therapyPrintScopeId,
+  printTitlePrefix,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -492,6 +620,8 @@ function ClientTherapyExampleCard({
   onToggle: () => void;
   titleVariant?: 'numbered' | 'subtitle';
   subtitleTopicMode?: 'innerMind' | 'polarity';
+  therapyPrintScopeId?: string;
+  printTitlePrefix?: string;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -510,6 +640,33 @@ function ClientTherapyExampleCard({
   const richPairs = titleVariant === 'subtitle';
   const richLine = (line: string) => (
     <InnerMindEgoOkPairRichText text={line} className="text-slate-200" />
+  );
+
+  const printCtx = useEgoOkReportBlockPrintOptional();
+  useLayoutEffect(() => {
+    if (!isOpen || !therapyPrintScopeId || !printCtx) return;
+    const subIds = [
+      `${therapyPrintScopeId}-practice`,
+      `${therapyPrintScopeId}-scenarios`,
+      `${therapyPrintScopeId}-effects`,
+    ];
+    for (const id of subIds) {
+      if (example.playbook.scenarios.length === 0 && id.endsWith('-scenarios')) continue;
+      printCtx.selectBlock(id, true);
+    }
+  }, [example.playbook.scenarios.length, isOpen, printCtx, therapyPrintScopeId]);
+
+  const guidanceBody = (
+    <ClientTherapyExampleGuidanceBody
+      example={example}
+      practiceLines={practiceLines}
+      expectedEffectLines={expectedEffectLines}
+      richPairs={richPairs}
+      richLine={richLine}
+      therapyPrintScopeId={therapyPrintScopeId}
+      printTitlePrefix={printTitlePrefix}
+      partialPrintToggles={isOpen}
+    />
   );
 
   return (
@@ -559,33 +716,10 @@ function ClientTherapyExampleCard({
             {isOpen ? '접기' : '자율치료 안내'}
           </span>
         </div>
-        {isOpen ? (
-          <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
-            <ClientTherapyDottedLinesList
-              lines={practiceLines}
-              borderClass="border-violet-400/20"
-              backgroundClass="bg-slate-900/55"
-              renderLine={richPairs ? richLine : undefined}
-            />
-            {example.playbook.scenarios.length > 0 ? (
-              <>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-300/85">
-                  실전예제
-                </p>
-                <ClientTherapyPracticalScenariosBlock
-                  scenarios={example.playbook.scenarios}
-                  richInnerMindPairs={richPairs}
-                />
-              </>
-            ) : null}
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">예상 자아 변화</p>
-            <ClientTherapyDottedLinesList
-              lines={expectedEffectLines}
-              borderClass="border-indigo-400/20"
-              backgroundClass="bg-indigo-950/25"
-              renderLine={richPairs ? richLine : undefined}
-            />
+        {isOpen ? guidanceBody : null}
+        {!isOpen ? (
+          <div className="hidden" data-ego-ok-print-collapsed-fallback aria-hidden>
+            {guidanceBody}
           </div>
         ) : null}
       </div>
@@ -601,6 +735,8 @@ export function ClientSelfHelpTherapyTealSection({
   subtitleTopicMode = 'innerMind',
   className = '',
   blockPrint,
+  therapyPrintScopeId,
+  therapyPrintTitlePrefix,
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
@@ -609,6 +745,9 @@ export function ClientSelfHelpTherapyTealSection({
   subtitleTopicMode?: 'innerMind' | 'polarity';
   className?: string;
   blockPrint?: { id: string; title: string; subtitle?: string };
+  /** 펼침 시 하위(실천·실전·예상) 인쇄 토글 id 접두 */
+  therapyPrintScopeId?: string;
+  therapyPrintTitlePrefix?: string;
 }) {
   if (examples.length === 0) return null;
   const isSingle = layout === 'single';
@@ -626,6 +765,8 @@ export function ClientSelfHelpTherapyTealSection({
         examples={examples}
         titleVariant={isSingle ? 'subtitle' : 'numbered'}
         subtitleTopicMode={subtitleTopicMode}
+        therapyPrintScopeId={therapyPrintScopeId}
+        therapyPrintTitlePrefix={therapyPrintTitlePrefix}
       />
     </SelfHelpSubsection>
   );
@@ -635,10 +776,14 @@ function ClientTherapyExamplesList({
   examples,
   titleVariant = 'numbered',
   subtitleTopicMode = 'innerMind',
+  therapyPrintScopeId,
+  therapyPrintTitlePrefix,
 }: {
   examples: ClientTherapyExampleItem[];
   titleVariant?: 'numbered' | 'subtitle';
   subtitleTopicMode?: 'innerMind' | 'polarity';
+  therapyPrintScopeId?: string;
+  therapyPrintTitlePrefix?: string;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -659,6 +804,8 @@ function ClientTherapyExamplesList({
             onToggle={() => setOpenIndex((prev) => (prev === index ? null : index))}
             titleVariant={titleVariant}
             subtitleTopicMode={subtitleTopicMode}
+            therapyPrintScopeId={therapyPrintScopeId}
+            printTitlePrefix={therapyPrintTitlePrefix}
           />
         );
       })}

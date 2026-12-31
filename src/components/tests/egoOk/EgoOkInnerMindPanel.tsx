@@ -471,6 +471,8 @@ function InnerMindAnalysisRow({
                 title: `${printTitlePrefix} · 내담자 자율치료`,
                 subtitle: printSubtitle,
               }}
+              therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
+              therapyPrintTitlePrefix={printTitlePrefix}
             />
           </div>
         </div>

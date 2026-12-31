@@ -21,7 +21,11 @@ function preparePrintableClone(source: HTMLElement): HTMLElement {
     if (el.dataset.egoOkKeepInPrint === 'true') return;
     el.remove();
   });
+  clone.querySelectorAll('[data-ego-ok-print-collapsed-fallback]').forEach((el) => {
+    if (el instanceof HTMLElement) el.classList.remove('hidden');
+  });
   inlineComputedStylesForPrint(source, clone);
+  clone.querySelectorAll('[data-ego-ok-print-exclude="true"]').forEach((el) => el.remove());
   applyPrintWhiteBlackTheme(clone);
   return clone;
 }

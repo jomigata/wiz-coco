@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
 import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 
+const PRINT_BTN_WRAP = 'relative z-[200] shrink-0';
+
 function useRegisterPrintBlock(
   blockId: string,
   printTitle: string,
@@ -23,6 +25,23 @@ function useRegisterPrintBlock(
   }, [blockId, ctx, printSubtitle, printTitle, rootRef]);
 }
 
+/** 상위 블록 인쇄 시 — 미선택 하위 섹션 제외 */
+export function useEgoOkPrintExcludeWhenDeselected(
+  blockId: string,
+  rootRef: React.RefObject<HTMLElement | null>,
+  enabled: boolean,
+) {
+  const ctx = useEgoOkReportBlockPrintOptional();
+  const selected = ctx?.isSelected(blockId) ?? false;
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    const el = rootRef.current;
+    if (!el || !ctx) return;
+    if (selected) el.removeAttribute('data-ego-ok-print-exclude');
+    else el.setAttribute('data-ego-ok-print-exclude', 'true');
+  }, [blockId, ctx, enabled, selected, rootRef]);
+}
+
 /** 속마음 등 — 섹션 헤더 우측 인쇄 선택 + 블록 단위 인쇄 영역 */
 export function EgoOkReportPrintableSection({
   blockId,
@@ -33,6 +52,7 @@ export function EgoOkReportPrintableSection({
   className = '',
   contentClassName = '',
   compact = false,
+  syncExcludeAttribute = false,
 }: {
   blockId: string;
   printTitle: string;
@@ -42,16 +62,25 @@ export function EgoOkReportPrintableSection({
   className?: string;
   contentClassName?: string;
   compact?: boolean;
+  syncExcludeAttribute?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   useRegisterPrintBlock(blockId, printTitle, printSubtitle, rootRef);
+  useEgoOkPrintExcludeWhenDeselected(blockId, rootRef, syncExcludeAttribute);
 
   return (
-    <div ref={rootRef} className={className} data-ego-ok-print-block>
+    <div
+      ref={rootRef}
+      className={className}
+      data-ego-ok-print-block
+      data-ego-ok-print-section={blockId}
+    >
       {heading ? (
         <div className="mb-0 flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">{heading}</div>
-          <EgoOkReportBlockPrintButton blockId={blockId} compact={compact} />
+          <div className={PRINT_BTN_WRAP}>
+            <EgoOkReportBlockPrintButton blockId={blockId} compact={compact} />
+          </div>
         </div>
       ) : null}
       <div className={heading ? `mt-1.5 ${contentClassName}` : contentClassName}>{children}</div>
@@ -74,7 +103,6 @@ export function EgoOkReportPrintableOverlay({
   children: ReactNode;
   className?: string;
   compact?: boolean;
-  /** 차트·막대 색 그대로 인쇄 */
   preserveChartColors?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -87,10 +115,8 @@ export function EgoOkReportPrintableOverlay({
       data-ego-ok-print-block
       {...(preserveChartColors ? { 'data-ego-ok-print-preserve-colors': 'true' } : {})}
     >
-      <div className="pointer-events-none absolute right-1 top-1 z-20 sm:right-2 sm:top-2">
-        <div className="pointer-events-auto">
-          <EgoOkReportBlockPrintButton blockId={blockId} compact={compact} />
-        </div>
+      <div className={`absolute right-1 top-1 sm:right-2 sm:top-2 ${PRINT_BTN_WRAP}`} data-ego-ok-no-print>
+        <EgoOkReportBlockPrintButton blockId={blockId} compact={compact} />
       </div>
       {children}
     </div>
