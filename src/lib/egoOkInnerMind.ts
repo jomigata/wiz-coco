@@ -94,13 +94,13 @@ export const INNER_MIND_SIGN_LEGEND: readonly {
 }[] = [
   {
     sign: '+',
-    headline: '속마음(에너지)가 더 큼',
-    detail: '속마음 에너지가 더 클 때 차이% 앞에 +가 붙습니다.',
+    headline: '+0% 이상 → 속마음 > 겉모습',
+    detail: '차이%가 +0% 이상이면 속마음 에너지가 겉모습보다 큽니다.',
   },
   {
     sign: '−',
-    headline: '겉모습(에너지)가 더 큼',
-    detail: '겉모습 에너지가 더 클 때 차이% 앞에 −가 붙습니다.',
+    headline: '−0% 미만 → 겉모습 > 속마음',
+    detail: '차이%가 −0% 미만이면 겉모습 에너지가 속마음보다 큽니다.',
   },
 ];
 

@@ -10,7 +10,10 @@ import {
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
-import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import {
+  InnerMindGapPctLabel,
+  InnerMindSignHighlightProse,
+} from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import {
   INNER_MIND_CRITERIA_PCT_RANGE_CLASS,
   innerMindGapValueTextClass,
@@ -121,22 +124,47 @@ function InnerMindSignCriteriaCell({
   compact?: boolean;
 }) {
   const isPlus = sign === '+';
-  const signSize = compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[1.65rem]';
-  const body = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
+  const body = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
   const signTone = isPlus ? 'text-orange-500' : 'text-sky-500';
-  const label = isPlus ? '속마음(%)가 클 때' : '겉모습(%)가 클 때';
+  const threshold = isPlus ? '+0% 이상' : '−0% 미만';
 
   return innerMindCriteriaCellShell(
     compact,
-    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 leading-snug [word-break:keep-all]">
-      <span
-        className={`inline-flex shrink-0 items-center justify-center font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
-        aria-hidden
-      >
-        {sign}
-      </span>
-      <span className={`font-medium text-slate-400 ${body}`}>{label}</span>
-    </p>,
+    <div className="flex flex-col items-center gap-1 text-center leading-snug [word-break:keep-all]">
+      <p className={`flex flex-wrap items-center justify-center gap-x-1.5 ${body}`}>
+        <span
+          className={`inline-flex shrink-0 items-center justify-center font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
+          aria-hidden
+        >
+          {sign}
+        </span>
+        <InnerMindSignHighlightProse
+          text={threshold}
+          tone="onDark"
+          className="font-semibold tracking-tight text-slate-200"
+        />
+      </p>
+      <p className={`flex flex-wrap items-center justify-center gap-x-0.5 font-medium ${body}`}>
+        {isPlus ? (
+          <>
+            <span className="font-semibold text-orange-400">속마음</span>
+            <span className="text-slate-500" aria-hidden>
+              &gt;
+            </span>
+            <span className="text-slate-300">겉모습</span>
+          </>
+        ) : (
+          <>
+            <span className="font-semibold text-sky-400">겉모습</span>
+            <span className="text-slate-500" aria-hidden>
+              &gt;
+            </span>
+            <span className="font-semibold text-orange-400/90">속마음</span>
+          </>
+        )}
+      </p>
+    </div>,
   );
 }
 
