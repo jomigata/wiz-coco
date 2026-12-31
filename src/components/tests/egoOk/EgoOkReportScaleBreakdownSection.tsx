@@ -16,9 +16,7 @@ import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   LINKAGE_SCALE_CHIP_COLOR as LINKAGE_PEER_SCALE_COLOR,
   LinkageImpactRichText,
-  LinkageImpactStageLead,
 } from '@/components/tests/egoOk/egoOkLinkageImpactLead';
-import { splitLinkageImpactLead } from '@/lib/egoOkLinkageImpactLead';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
@@ -518,7 +516,6 @@ function ScaleNoteBlock({
   tone = 'general',
   embedded = false,
   compact = false,
-  flushInner = false,
   children,
 }: {
   title: string;
@@ -526,8 +523,6 @@ function ScaleNoteBlock({
   /** 번호 목록 안 — 바깥 카드 테두리 생략 */
   embedded?: boolean;
   compact?: boolean;
-  /** 연계·자율치료 등 — 안쪽 회색 테두리 박스 없이 여백만 */
-  flushInner?: boolean;
   children: ReactNode;
 }) {
   const titleClass = compact ? SCALE_BLOCK_TITLE_COMPACT : SCALE_BLOCK_TITLE;
@@ -537,19 +532,22 @@ function ScaleNoteBlock({
     : compact
       ? 'min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-2.5 py-2'
       : 'min-w-0 rounded-xl border border-white/20 bg-slate-950/35 px-3 py-2.5';
-  const embeddedBodyClass = flushInner
-    ? compact
-      ? `mt-2 space-y-2.5 ${bodyClass}`
-      : `mt-2.5 space-y-3 ${bodyClass}`
-    : compact
-      ? `mt-2 space-y-2 rounded-lg border border-white/10 bg-black/20 px-2.5 py-2.5 ${bodyClass}`
-      : `mt-2.5 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-3 ${bodyClass}`;
   return (
     <section className={shell}>
       <h4 className={`${titleClass} ${SCALE_NOTE_TONE[tone]}`}>
         <RichEgogramText text={title} />
       </h4>
-      <div className={embedded ? embeddedBodyClass : `mt-2 space-y-2.5 ${bodyClass}`}>{children}</div>
+      <div
+        className={
+          embedded
+            ? compact
+              ? `mt-2 space-y-2 rounded-lg border border-white/10 bg-black/20 px-2.5 py-2.5 ${bodyClass}`
+              : `mt-2.5 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-3 ${bodyClass}`
+            : `mt-2 space-y-2.5 ${bodyClass}`
+        }
+      >
+        {children}
+      </div>
     </section>
   );
 }
@@ -648,125 +646,12 @@ function LinkagePeerPairTitle({
   compact?: boolean;
 }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-snug">
-      <span
-        className={`inline-flex items-center gap-1 rounded-md border border-white/10 bg-black/30 px-1.5 py-0.5 ${compact ? 'text-[10px]' : 'text-[11px]'} font-semibold uppercase tracking-wide text-slate-400`}
-      >
-        연계
-        <span className="tabular-nums text-amber-300/95" aria-hidden>
-          {linkageCounselOrderMarker(orderIndex)}
-        </span>
+    <p className={`font-semibold leading-snug text-slate-200 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}>
+      <span className="mr-1.5 tabular-nums text-amber-300/90" aria-hidden>
+        {linkageCounselOrderMarker(orderIndex)}
       </span>
       <LinkagePeerEmphasis compact={compact} peerId={peerId} />
-      <span className={`font-medium text-slate-400 ${compact ? 'text-xs' : 'text-sm'}`}>
-        {EGO_ENERGY_DISPLAY_NAMES[peerId]}
-      </span>
     </p>
-  );
-}
-
-const LINKAGE_PEER_CARD_SHELL: Record<EgoScaleId, string> = {
-  CP: 'bg-gradient-to-br from-rose-950/18 to-black/30 ring-1 ring-inset ring-rose-500/15',
-  NP: 'bg-gradient-to-br from-emerald-950/14 to-black/30 ring-1 ring-inset ring-emerald-500/15',
-  A: 'bg-gradient-to-br from-sky-950/20 to-black/30 ring-1 ring-inset ring-sky-500/15',
-  FC: 'bg-gradient-to-br from-amber-950/16 to-black/30 ring-1 ring-inset ring-amber-500/15',
-  AC: 'bg-gradient-to-br from-violet-950/18 to-black/30 ring-1 ring-inset ring-violet-500/15',
-};
-
-function splitLinkageReadableSentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?。])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-const LINKAGE_BODY_ITEM =
-  "flex gap-2 text-sm leading-relaxed text-slate-100/95 [word-break:keep-all] before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:content-['']";
-
-function LinkageReadableSentences({ text }: { text: string }) {
-  const sentences = splitLinkageReadableSentences(text);
-  if (sentences.length <= 1) {
-    return <RichEgogramText text={text} />;
-  }
-  return (
-    <ul className="mt-1.5 space-y-2">
-      {sentences.map((sentence) => (
-        <li key={sentence.slice(0, 48)} className={`${LINKAGE_BODY_ITEM} before:bg-rose-400/75`}>
-          <RichEgogramText text={sentence} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function LinkageCounselCautionBlock({
-  impact,
-  peerId,
-  compact,
-  spacious,
-}: {
-  impact: string;
-  peerId: EgoScaleId;
-  compact?: boolean;
-  spacious?: boolean;
-}) {
-  const parsed = splitLinkageImpactLead(impact);
-  const pad = spacious ? 'px-3 py-2.5' : compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
-  const bodyText = spacious ? 'text-[0.9375rem] sm:text-base' : 'text-sm';
-  return (
-    <div className={`rounded-md border border-rose-400/25 bg-rose-950/20 ${pad}`}>
-      <p className="text-[10px] font-bold uppercase tracking-wide text-rose-200/95">주의</p>
-      <div className={`${compact && !spacious ? 'mt-1' : 'mt-1.5'} ${bodyText} leading-relaxed text-slate-100/95`}>
-        {parsed ? (
-          <>
-            <LinkageImpactStageLead
-              left={parsed.left.id === peerId ? parsed.left : parsed.right}
-              right={parsed.left.id === peerId ? parsed.right : parsed.left}
-              className="mb-1.5"
-            />
-            <LinkageReadableSentences text={parsed.body} />
-          </>
-        ) : (
-          <LinkageImpactRichText
-            impact={impact}
-            peerId={peerId}
-            renderBody={(body) => <LinkageReadableSentences text={body} />}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function LinkageCounselAdviceBlock({
-  counsel,
-  compact,
-  spacious,
-}: {
-  counsel: string;
-  compact?: boolean;
-  spacious?: boolean;
-}) {
-  const pad = spacious ? 'px-3 py-2.5' : compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
-  const bodyText = spacious ? 'text-[0.9375rem] sm:text-base' : 'text-sm';
-  const sentences = splitLinkageReadableSentences(counsel);
-  return (
-    <div className={`rounded-md border border-amber-400/30 bg-amber-950/15 ${pad}`}>
-      <p className="text-[10px] font-bold uppercase tracking-wide text-amber-200/95">조언</p>
-      {sentences.length > 1 ? (
-        <ul className={`${compact ? 'mt-1' : 'mt-1.5'} space-y-1.5`}>
-          {sentences.map((sentence) => (
-            <li key={sentence.slice(0, 48)} className={`${LINKAGE_BODY_ITEM} before:bg-amber-400/85`}>
-              <RichEgogramText text={sentence} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={`${compact && !spacious ? 'mt-1' : 'mt-1.5'} ${bodyText} leading-relaxed text-amber-50/95`}>
-          <RichEgogramText text={counsel} />
-        </p>
-      )}
-    </div>
   );
 }
 
@@ -775,39 +660,36 @@ function EgogramLinkageCounselList({
   items,
   recommendedOrder,
   compact = false,
-  spacious = false,
 }: {
   selfId: EgoScaleId;
   items: EgogramLinkageCounselItem[];
   recommendedOrder: EgogramLinkageCounselOrderStep[];
   compact?: boolean;
-  spacious?: boolean;
 }) {
   const orderedItems = orderLinkageCounselItemsByRecommended(items, recommendedOrder);
-  const listGap = spacious ? 'space-y-4' : compact ? 'space-y-2' : 'space-y-3';
-  const cardPad = spacious ? 'px-4 py-3.5' : compact ? 'px-2.5 py-2' : 'px-3 py-2.5';
   return (
-    <div className={listGap}>
+    <div className={compact ? 'space-y-2' : 'space-y-3'}>
       <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
       {orderedItems.map((item, orderIndex) => (
         <article
           key={item.peerId}
-          className={`rounded-lg border border-white/[0.08] ${cardPad} ${LINKAGE_PEER_CARD_SHELL[item.peerId]}`}
+          className={`rounded-lg border border-white/10 bg-black/25 ${
+            compact ? 'space-y-1.5 px-2.5 py-2' : 'space-y-2 px-3 py-2.5'
+          }`}
         >
           <LinkagePeerPairTitle compact={compact} peerId={item.peerId} orderIndex={orderIndex} />
-          <div
-            className={
-              spacious ? 'mt-3 space-y-3' : compact ? 'mt-2 space-y-2' : 'mt-2.5 space-y-2.5'
-            }
-          >
-            <LinkageCounselCautionBlock
+          <p className={`${compact ? SCALE_BLOCK_BODY_COMPACT : SCALE_BLOCK_BODY} text-slate-200`}>
+            <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
+            <LinkageImpactRichText
               impact={item.impact}
               peerId={item.peerId}
-              compact={compact}
-              spacious={spacious}
+              renderBody={(body) => <RichEgogramText text={body} />}
             />
-            <LinkageCounselAdviceBlock counsel={item.counsel} compact={compact} spacious={spacious} />
-          </div>
+          </p>
+          <p className={`${compact ? SCALE_BLOCK_BODY_COMPACT : SCALE_BLOCK_BODY} text-slate-200`}>
+            <span className={`${SCALE_SIDE_CARD_LABEL} text-amber-200/90`}>조언 </span>
+            <RichEgogramText text={item.counsel} />
+          </p>
         </article>
       ))}
     </div>
@@ -1031,51 +913,6 @@ export function EgoOkScalePoster({
   const displayBlocks = overview.blocks;
   const titleText = compact ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
-  const expandedRowPad = compact ? 'gap-2.5 px-0 py-2' : 'gap-3 px-0 py-1 sm:gap-3.5 sm:py-2';
-  const overviewBorderedCount = 2;
-  const borderedBlocks = displayBlocks.slice(0, overviewBorderedCount);
-  const expandedOverviewBlocks = displayBlocks.slice(overviewBorderedCount);
-  const posterSpacious = !compact;
-
-  const renderOverviewBlockContent = (block: (typeof displayBlocks)[number]) => (
-    <>
-      {block.selfHelpPlan ? (
-        <ScaleSelfHelpTherapyPosterBody plan={block.selfHelpPlan} spacious={posterSpacious} />
-      ) : block.linkageCounsel ? (
-        <EgogramLinkageCounselList
-          compact={compact}
-          spacious={posterSpacious}
-          selfId={block.linkageCounsel.selfId}
-          items={block.linkageCounsel.items}
-          recommendedOrder={block.linkageCounsel.recommendedOrder}
-        />
-      ) : block.title === '상담 포인트' && polarityRow ? (
-        <>
-          {block.lines.map((line) => (
-            <ScaleNoteLine key={line} compact={compact}>
-              <RichEgogramText text={line} />
-            </ScaleNoteLine>
-          ))}
-          <div className={block.lines.length > 0 ? (compact ? 'mt-2' : 'mt-2.5') : undefined}>
-            <EgoOkScaleCounselPointMetrics
-              scaleId={scaleId}
-              scale={scale}
-              polarityRow={polarityRow}
-              innerMindRow={innerMindRow}
-              compact={compact}
-            />
-          </div>
-        </>
-      ) : (
-        block.lines.map((line) => (
-          <ScaleNoteLine key={line} compact={compact}>
-            <RichEgogramText text={line} />
-          </ScaleNoteLine>
-        ))
-      )}
-    </>
-  );
-
   return (
     <div
       ref={anchorRef}
@@ -1096,7 +933,7 @@ export function EgoOkScalePoster({
             {scaleId} ({EGO_ENERGY_DISPLAY_NAMES[scaleId]}) 요약
           </p>
           <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-            {borderedBlocks.map((block, blockIndex) => (
+            {displayBlocks.map((block, blockIndex) => (
               <li
                 key={`${block.title}-${blockIndex}`}
                 className={`flex items-start first:border-t-0 ${rowPad}`}
@@ -1109,40 +946,44 @@ export function EgoOkScalePoster({
                     embedded
                     compact={compact}
                   >
-                    {renderOverviewBlockContent(block)}
+                    {block.selfHelpPlan ? (
+                      <ScaleSelfHelpTherapyPosterBody plan={block.selfHelpPlan} />
+                    ) : block.linkageCounsel ? (
+                      <EgogramLinkageCounselList
+                        compact={compact}
+                        selfId={block.linkageCounsel.selfId}
+                        items={block.linkageCounsel.items}
+                        recommendedOrder={block.linkageCounsel.recommendedOrder}
+                      />
+                    ) : block.title === '상담 포인트' && polarityRow ? (
+                      <>
+                        {block.lines.map((line) => (
+                          <ScaleNoteLine key={line} compact={compact}>
+                            <RichEgogramText text={line} />
+                          </ScaleNoteLine>
+                        ))}
+                        <div className={block.lines.length > 0 ? (compact ? 'mt-2' : 'mt-2.5') : undefined}>
+                          <EgoOkScaleCounselPointMetrics
+                            scaleId={scaleId}
+                            scale={scale}
+                            polarityRow={polarityRow}
+                            innerMindRow={innerMindRow}
+                            compact={compact}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      block.lines.map((line) => (
+                        <ScaleNoteLine key={line} compact={compact}>
+                          <RichEgogramText text={line} />
+                        </ScaleNoteLine>
+                      ))
+                    )}
                   </ScaleNoteBlock>
                 </div>
               </li>
             ))}
           </ol>
-          {expandedOverviewBlocks.length > 0 ? (
-            <div className={compact ? 'mt-3 space-y-3' : 'mt-5 space-y-5 sm:space-y-6'}>
-              {expandedOverviewBlocks.map((block, idx) => {
-                const blockIndex = overviewBorderedCount + idx;
-                const flushInner =
-                  block.linkageCounsel != null || block.selfHelpPlan != null;
-                return (
-                  <div
-                    key={`${block.title}-${blockIndex}`}
-                    className={`flex items-start ${expandedRowPad}`}
-                  >
-                    <EgoOkScaleOrdinalBadge n={blockIndex + 1} compact={compact} />
-                    <div className="min-w-0 flex-1">
-                      <ScaleNoteBlock
-                        title={block.title}
-                        tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
-                        embedded
-                        compact={compact}
-                        flushInner={flushInner}
-                      >
-                        {renderOverviewBlockContent(block)}
-                      </ScaleNoteBlock>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
         </section>
       </div>
       </ReportInsightBlock>
