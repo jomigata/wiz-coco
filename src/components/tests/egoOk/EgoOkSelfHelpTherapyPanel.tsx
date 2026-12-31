@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
+import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 import {
   scrollReportPanelElementToVisibleLine,
   scrollReportPanelElementToVisibleTop,
@@ -90,7 +91,7 @@ function SelfHelpSubsection({
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
   children: ReactNode;
   className?: string;
-  blockPrint?: { title: string; subtitle?: string };
+  blockPrint?: { id: string; title: string; subtitle?: string };
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -108,6 +109,18 @@ function SelfHelpSubsection({
     amber: 'text-amber-200/90',
   };
   const rootRef = useRef<HTMLDivElement>(null);
+  const printCtx = useEgoOkReportBlockPrintOptional();
+  useLayoutEffect(() => {
+    if (!printCtx || !blockPrint) return;
+    printCtx.registerBlock({
+      id: blockPrint.id,
+      title: blockPrint.title,
+      subtitle: blockPrint.subtitle,
+      getRoot: () => rootRef.current,
+    });
+    return () => printCtx.unregisterBlock(blockPrint.id);
+  }, [blockPrint, printCtx]);
+
   return (
     <div
       ref={rootRef}
@@ -118,13 +131,7 @@ function SelfHelpSubsection({
         <p className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>
           {label}
         </p>
-        {blockPrint ? (
-          <EgoOkReportBlockPrintButton
-            title={blockPrint.title}
-            subtitle={blockPrint.subtitle}
-            getRoot={() => rootRef.current}
-          />
-        ) : null}
+        {blockPrint ? <EgoOkReportBlockPrintButton blockId={blockPrint.id} /> : null}
       </div>
       <div className="mt-2">{children}</div>
     </div>
@@ -601,7 +608,7 @@ export function ClientSelfHelpTherapyTealSection({
   layout?: 'list' | 'single';
   subtitleTopicMode?: 'innerMind' | 'polarity';
   className?: string;
-  blockPrint?: { title: string; subtitle?: string };
+  blockPrint?: { id: string; title: string; subtitle?: string };
 }) {
   if (examples.length === 0) return null;
   const isSingle = layout === 'single';

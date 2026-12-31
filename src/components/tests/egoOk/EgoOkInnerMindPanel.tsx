@@ -40,6 +40,8 @@ import {
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
+import { EgoOkReportBlockPrintProvider } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
+import { EgoOkReportPrintExecuteBar } from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
 import {
   EgoOkReportPrintableOverlay,
   EgoOkReportPrintableSection,
@@ -403,6 +405,7 @@ function InnerMindAnalysisRow({
           }`}
         >
           <EgoOkReportPrintableSection
+            blockId={`inner-mind-${row.egoId}-summary`}
             compact={compact}
             printTitle={`${printTitlePrefix} · 한 줄 해석`}
             printSubtitle={printSubtitle}
@@ -415,6 +418,7 @@ function InnerMindAnalysisRow({
           {needsCare ? (
             <>
               <EgoOkReportPrintableSection
+                blockId={`inner-mind-${row.egoId}-signals`}
                 compact={compact}
                 className="border-t border-white/10 pt-2.5"
                 printTitle={`${printTitlePrefix} · 주의 신호`}
@@ -426,6 +430,7 @@ function InnerMindAnalysisRow({
                 <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-0" />
               </EgoOkReportPrintableSection>
               <EgoOkReportPrintableSection
+                blockId={`inner-mind-${row.egoId}-counsel`}
                 compact={compact}
                 className="border-t border-white/10 pt-2.5"
                 printTitle={`${printTitlePrefix} · 상담 포인트`}
@@ -439,6 +444,7 @@ function InnerMindAnalysisRow({
             </>
           ) : (
             <EgoOkReportPrintableSection
+              blockId={`inner-mind-${row.egoId}-counsel`}
               compact={compact}
               className="border-t border-white/10 pt-2.5"
               printTitle={`${printTitlePrefix} · 상담 포인트`}
@@ -457,7 +463,11 @@ function InnerMindAnalysisRow({
               examples={[clientSelfHelpExample]}
               layout="single"
               className="!mt-0"
-              blockPrint={{ title: `${printTitlePrefix} · 내담자 자율치료`, subtitle: printSubtitle }}
+              blockPrint={{
+                id: `inner-mind-${row.egoId}-self-help`,
+                title: `${printTitlePrefix} · 내담자 자율치료`,
+                subtitle: printSubtitle,
+              }}
             />
           </div>
         </div>
@@ -550,10 +560,12 @@ export default function EgoOkInnerMindPanel({
   }, [analysisRows, embedMode]);
 
   return (
-    <div className="mx-auto w-full max-w-[753px] space-y-2">
+    <EgoOkReportBlockPrintProvider reportLabel="속마음">
+      <div className="mx-auto w-full max-w-[753px] space-y-2 pb-24">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
         <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
           <EgoOkReportPrintableOverlay
+            blockId="inner-mind-glance"
             compact={compactTab}
             printTitle="속마음 — 한눈 요약"
             printSubtitle="겉·속 차이 개요"
@@ -568,7 +580,9 @@ export default function EgoOkInnerMindPanel({
             }
           >
             <EgoOkReportPrintableOverlay
+              blockId="inner-mind-chart"
               compact={compactTab}
+              preserveChartColors
               className="relative z-0 mx-auto w-[16.75rem] max-w-full shrink-0 overflow-visible lg:mx-0 lg:shrink-0"
               printTitle="속마음 — 겉·속 차이 차트"
             >
@@ -578,6 +592,7 @@ export default function EgoOkInnerMindPanel({
             </EgoOkReportPrintableOverlay>
             <div className="flex min-w-0 w-full flex-1 flex-col">
               <EgoOkReportPrintableOverlay
+                blockId="inner-mind-criteria"
                 compact={compactTab}
                 printTitle="속마음 — 해석 기준"
                 printSubtitle="차이 % 구간"
@@ -624,6 +639,8 @@ export default function EgoOkInnerMindPanel({
           </section>
         </div>
       </ReportInsightBlock>
-    </div>
+      </div>
+      <EgoOkReportPrintExecuteBar />
+    </EgoOkReportBlockPrintProvider>
   );
 }
