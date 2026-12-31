@@ -73,24 +73,29 @@ function SelfHelpSubsection({
   className = '',
 }: {
   label: string;
-  variant: 'violet' | 'teal' | 'indigo' | 'amber';
+  variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
   children: ReactNode;
   className?: string;
 }) {
   const shell: Record<typeof variant, string> = {
-    violet: 'border-l-violet-400/70 bg-violet-950/25',
-    teal: 'border-l-teal-400/70 bg-teal-950/20',
-    indigo: 'border-l-indigo-400/60 bg-indigo-950/20',
-    amber: 'border-l-amber-400/60 bg-amber-950/15',
+    violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
+    teal: 'border-l-teal-400/70 bg-teal-950/20 ring-1 ring-inset ring-teal-400/12',
+    indigo: 'border-l-indigo-400/60 bg-indigo-950/22 ring-1 ring-inset ring-indigo-400/10',
+    sky: 'border-l-sky-400/65 bg-slate-900/60 ring-1 ring-inset ring-sky-500/15',
+    amber:
+      'border-l-amber-400/70 bg-gradient-to-br from-amber-950/25 to-slate-900/50 ring-1 ring-inset ring-amber-400/15',
   };
   const labelClass: Record<typeof variant, string> = {
     violet: 'text-violet-300/85',
     teal: 'text-teal-300/85',
     indigo: 'text-indigo-300/85',
-    amber: 'text-amber-300/85',
+    sky: 'text-sky-300/90',
+    amber: 'text-amber-200/90',
   };
   return (
-    <div className={`mt-4 rounded-lg border border-white/10 border-l-[3px] px-3 py-2.5 ${shell[variant]} ${className}`}>
+    <div
+      className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
+    >
       <p className={`text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>{label}</p>
       <div className="mt-2">{children}</div>
     </div>
@@ -120,10 +125,10 @@ function SelfHelpTherapyBlockBody({
         <p className="text-sm font-medium leading-snug text-slate-100">{stageLeadIn}</p>
       </SelfHelpSubsection>
 
-      <SelfHelpSubsection label="상담 관찰 · 설명" variant="violet">
-        <p className="text-sm leading-relaxed text-slate-300">{summary}</p>
+      <SelfHelpSubsection label="상담 관찰 · 설명" variant="sky" className="mt-5">
+        <p className="text-sm leading-relaxed text-slate-200/95">{summary}</p>
         {guidanceLines.length > 0 ? (
-          <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
+          <ul className="mt-3 space-y-2 border-t border-sky-400/20 pt-3">
             {guidanceLines.map((line) => (
               <li key={line} className={`text-sm leading-relaxed ${guidanceTone(line)}`}>
                 {line}
@@ -133,12 +138,12 @@ function SelfHelpTherapyBlockBody({
         ) : null}
       </SelfHelpSubsection>
 
-      <SelfHelpSubsection label="상담사가 할 일" variant="violet">
-        <ul className="space-y-2">
+      <SelfHelpSubsection label="상담사가 할 일" variant="amber" className="mt-5">
+        <ul className="space-y-2.5">
           {counselorTasks.map((line) => (
             <li
               key={line}
-              className="flex gap-2 text-sm leading-relaxed text-slate-200 before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-violet-400/80 before:content-['']"
+              className="flex gap-2.5 text-sm leading-relaxed text-amber-50/95 before:mt-2 before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-amber-400/90 before:content-['']"
             >
               <span>{line}</span>
             </li>
