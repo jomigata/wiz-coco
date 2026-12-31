@@ -3,8 +3,7 @@
 import { EGO_OK_REPORT_ACCENT_SPAN_CLASS } from '@/components/tests/egoOk/egoOkReportAccentRender';
 import { egoOkReportAccentScaleId } from '@/components/tests/egoOk/egoOkReportTextAccent';
 
-const POLARITY_TOPIC_TITLE =
-  /^(CP|NP|A|FC|AC)\s*·\s*부정\s*(\d+%)(?:\s*—\s*(.+))?$/;
+const POLARITY_TOPIC_TITLE = /^(CP|NP|A|FC|AC)\s*·\s*부정\s*(\d+%)\s*—\s*(.+)$/;
 
 /** 부정성 자율치료 — 이번 주 실천 주제 한 줄 (자아 강조 · 부정 % 흐림) */
 export function PolaritySelfHelpTopicTitle({ title }: { title: string }) {

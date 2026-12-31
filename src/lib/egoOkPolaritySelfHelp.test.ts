@@ -14,16 +14,41 @@ function stubScale(id: EgoOkScaleScore['id'], negativeRaw: number, positiveRaw: 
   } as EgoOkScaleScore;
 }
 
+function assertPolarityCopyEndsWithDa(blob: string) {
+  expect(blob).not.toContain('…');
+  expect(blob).toMatch(/다\./);
+}
+
 describe('buildPolarityRowClientTherapyExample', () => {
   it('matches self-help tab copy shape and links counsel lead', () => {
     const egogram = (['CP', 'NP', 'A', 'FC', 'AC'] as const).map((id) =>
       stubScale(id, id === 'FC' ? 14 : 8, id === 'FC' ? 11 : 17),
     );
     const fc = buildEgogramPolarityRows(egogram).find((r) => r.id === 'FC')!;
-    const example = buildPolarityRowClientTherapyExample(fc, '상담에서 정한 한 줄 실천.');
+    const example = buildPolarityRowClientTherapyExample(fc, '상담에서 정한 한 줄 실천한다.');
     expect(example.title).toMatch(/^FC · 부정 \d+% —/);
     expect(example.title).not.toMatch(/FC\(FC\)/);
+    assertPolarityCopyEndsWithDa(example.title);
     expect(example.playbook.scenarios.length).toBeGreaterThan(0);
     expect(example.playbook.steps.some((s) => s.includes('상담에서 정한'))).toBe(true);
+    const blob = [
+      example.playbook.purpose,
+      example.playbook.topicSummary,
+      ...example.playbook.steps,
+    ].join(' ');
+    assertPolarityCopyEndsWithDa(blob);
+  });
+
+  it('uses mild-focus copy for 41–45% band without ellipsis', () => {
+    const egogram = (['CP', 'NP', 'A', 'FC', 'AC'] as const).map((id) =>
+      stubScale(id, id === 'CP' ? 9 : 6, id === 'CP' ? 11 : 14),
+    );
+    const cp = buildEgogramPolarityRows(egogram).find((r) => r.id === 'CP')!;
+    expect(cp.band).toBe('41-45');
+    const example = buildPolarityRowClientTherapyExample(cp);
+    expect(example.title).toContain('경미함을 알리고');
+    expect(example.title).not.toContain('…');
+    expect(example.playbook.purpose).toContain('경미');
+    assertPolarityCopyEndsWithDa(example.playbook.topicSummary);
   });
 });
