@@ -35,6 +35,33 @@ function Pattern243ComparisonTablePlusExample() {
   );
 }
 
+const PATTERN243_TOOLTIP_HIGHLIGHT = {
+  split: 'font-semibold text-violet-700',
+  refine: 'font-semibold text-teal-700',
+  nineStage: 'font-semibold text-sky-800',
+} as const;
+
+function Pattern243TooltipAbcGlyph({ letter }: { letter: 'A' | 'B' | 'C' }) {
+  return (
+    <span
+      className="font-bold"
+      style={{ color: plus243PatternCodeLetterColor(letter, true) }}
+    >
+      {letter}
+    </span>
+  );
+}
+
+function Pattern243TooltipAbcTriplet() {
+  return (
+    <span className="inline-flex items-baseline gap-px font-bold tracking-tight">
+      <Pattern243TooltipAbcGlyph letter="A" />
+      <Pattern243TooltipAbcGlyph letter="B" />
+      <Pattern243TooltipAbcGlyph letter="C" />
+    </span>
+  );
+}
+
 export function Pattern243VsPlusTooltipBody() {
   return (
     <div className="space-y-2.5 text-left font-normal leading-relaxed text-slate-800">
@@ -45,8 +72,11 @@ export function Pattern243VsPlusTooltipBody() {
           구분한 패턴입니다.
         </li>
         <li>
-          <span className="font-semibold text-slate-900">{LABEL_PLUS243_PATTERN}</span>은 같은 ABC 구간을
-          각각 3등분하여 총 <span className="font-medium">9단계(A⁺~C⁻)</span>로 세분화한 패턴입니다.
+          <span className="font-semibold text-slate-900">{LABEL_PLUS243_PATTERN}</span>은 같은{' '}
+          <Pattern243TooltipAbcTriplet /> 구간을{' '}
+          <span className={PATTERN243_TOOLTIP_HIGHLIGHT.split}>각각 3등분</span>하여 총{' '}
+          <span className={PATTERN243_TOOLTIP_HIGHLIGHT.nineStage}>9단계(A⁺~C⁻)</span>로{' '}
+          <span className={PATTERN243_TOOLTIP_HIGHLIGHT.refine}>세분화</span>한 패턴입니다.
         </li>
         <li>243+ 패턴의 9단계는, ABC 앞뒤에 − + 지수를 붙여 표시합니다.</li>
       </ul>
@@ -66,12 +96,19 @@ export function Pattern243VsPlusTooltipBody() {
             <tr className="border-b border-slate-100">
               <th className="px-2 py-1.5 text-left font-medium text-slate-600">구간</th>
               <td className="px-2 py-1.5">3단계 → A.B.C</td>
-              <td className="px-2 py-1.5">ABC 각 3등분 → 9단계</td>
+              <td className="px-2 py-1.5">
+                <Pattern243TooltipAbcTriplet />{' '}
+                <span className={PATTERN243_TOOLTIP_HIGHLIGHT.split}>각 3등분</span>
+                {' → '}
+                <span className={PATTERN243_TOOLTIP_HIGHLIGHT.nineStage}>9단계</span>
+              </td>
             </tr>
             <tr className="border-b border-slate-100">
               <th className="px-2 py-1.5 text-left font-medium text-slate-600">단계 수</th>
               <td className="px-2 py-1.5">3단계 (A~C)</td>
-              <td className="px-2 py-1.5">9단계 (A⁺~C⁻)</td>
+              <td className="px-2 py-1.5">
+                <span className={PATTERN243_TOOLTIP_HIGHLIGHT.nineStage}>9단계</span> (A⁺~C⁻)
+              </td>
             </tr>
             <tr>
               <th className="px-2 py-1.5 text-left font-medium text-slate-600">표기 예</th>
