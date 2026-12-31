@@ -36,6 +36,10 @@ import {
   filterCounselObservationForEgoScale,
   mergeSelfHelpObservationLeadLine,
 } from '@/lib/egoOkSelfHelpCounselObservation';
+import {
+  InnerMindEgoOkPairRichText,
+  InnerMindSelfHelpTopicTitle,
+} from '@/components/tests/egoOk/InnerMindEgoOkPairRichText';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
 const SCALE_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'A', 'FC', 'AC'];
@@ -338,11 +342,13 @@ function ClientTherapyDottedLinesList({
   borderClass,
   backgroundClass,
   textClass = 'text-slate-200',
+  renderLine,
 }: {
   lines: string[];
   borderClass: string;
   backgroundClass: string;
   textClass?: string;
+  renderLine?: (line: string) => ReactNode;
 }) {
   return (
     <ul
@@ -350,14 +356,20 @@ function ClientTherapyDottedLinesList({
     >
       {lines.map((line) => (
         <li key={line.slice(0, 48)} className={CLIENT_THERAPY_DOTTED_LIST_ITEM_CLASS}>
-          <span className="[word-break:keep-all]">{line}</span>
+          {renderLine ? renderLine(line) : <span className="[word-break:keep-all]">{line}</span>}
         </li>
       ))}
     </ul>
   );
 }
 
-function ClientTherapyScenarioBeatRow({ beat }: { beat: ClientTherapyScenarioBeat }) {
+function ClientTherapyScenarioBeatRow({
+  beat,
+  richInnerMindPairs,
+}: {
+  beat: ClientTherapyScenarioBeat;
+  richInnerMindPairs?: boolean;
+}) {
   const { speaker, direction, line } = normalizeScenarioBeat(beat);
   const speakerLabel = displayScenarioSpeakerLabel(speaker);
 
@@ -385,14 +397,24 @@ function ClientTherapyScenarioBeatRow({ beat }: { beat: ClientTherapyScenarioBea
             speakerLabel || direction ? 'mt-1 border-l-2 border-teal-400/35 pl-2' : ''
           }`}
         >
-          {line}
+          {richInnerMindPairs ? (
+            <InnerMindEgoOkPairRichText text={line} />
+          ) : (
+            line
+          )}
         </p>
       ) : null}
     </div>
   );
 }
 
-function ClientTherapyPracticalScenariosBlock({ scenarios }: { scenarios: ClientTherapyPracticalScenario[] }) {
+function ClientTherapyPracticalScenariosBlock({
+  scenarios,
+  richInnerMindPairs,
+}: {
+  scenarios: ClientTherapyPracticalScenario[];
+  richInnerMindPairs?: boolean;
+}) {
   if (scenarios.length === 0) return null;
 
   return (
@@ -413,7 +435,11 @@ function ClientTherapyPracticalScenariosBlock({ scenarios }: { scenarios: Client
           ) : null}
           <div className="mt-2 space-y-2">
             {scenario.beats.map((beat, beatIndex) => (
-              <ClientTherapyScenarioBeatRow key={`${beatIndex}-${beatKeyFromBeat(beat)}`} beat={beat} />
+              <ClientTherapyScenarioBeatRow
+                key={`${beatIndex}-${beatKeyFromBeat(beat)}`}
+                beat={beat}
+                richInnerMindPairs={richInnerMindPairs}
+              />
             ))}
           </div>
         </div>
@@ -454,6 +480,10 @@ function ClientTherapyExampleCard({
     () => buildClientTherapyGuidanceDisplayLines(example.playbook),
     [example.playbook],
   );
+  const richPairs = titleVariant === 'subtitle';
+  const richLine = (line: string) => (
+    <InnerMindEgoOkPairRichText text={line} className="text-slate-200" />
+  );
 
   return (
     <li>
@@ -476,9 +506,9 @@ function ClientTherapyExampleCard({
               <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
                 이번 주 실천 주제
               </p>
-              <p className="mt-0.5 text-sm font-medium leading-snug text-slate-100 [word-break:keep-all]">
-                {example.title}
-              </p>
+              <div className="mt-1">
+                <InnerMindSelfHelpTopicTitle title={example.title} />
+              </div>
             </div>
           ) : (
             <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
@@ -505,13 +535,17 @@ function ClientTherapyExampleCard({
               lines={practiceLines}
               borderClass="border-violet-400/20"
               backgroundClass="bg-slate-900/55"
+              renderLine={richPairs ? richLine : undefined}
             />
             {example.playbook.scenarios.length > 0 ? (
               <>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-300/85">
                   실전예제
                 </p>
-                <ClientTherapyPracticalScenariosBlock scenarios={example.playbook.scenarios} />
+                <ClientTherapyPracticalScenariosBlock
+                  scenarios={example.playbook.scenarios}
+                  richInnerMindPairs={richPairs}
+                />
               </>
             ) : null}
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">예상 자아 변화</p>
@@ -519,6 +553,7 @@ function ClientTherapyExampleCard({
               lines={expectedEffectLines}
               borderClass="border-indigo-400/20"
               backgroundClass="bg-indigo-950/25"
+              renderLine={richPairs ? richLine : undefined}
             />
           </div>
         ) : null}
