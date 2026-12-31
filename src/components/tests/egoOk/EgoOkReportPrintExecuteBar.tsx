@@ -21,7 +21,7 @@ export function EgoOkReportPrintExecuteBar() {
   const ctx = useEgoOkReportBlockPrintOptional();
   if (!ctx) return null;
 
-  const { selectedCount, printSelected, printing, reportLabel } = ctx;
+  const { selectedCount, clearAllSelections, printSelected, printing, reportLabel } = ctx;
   if (selectedCount === 0 && !printing) return null;
 
   const disabled = printing;
@@ -40,18 +40,32 @@ export function EgoOkReportPrintExecuteBar() {
             프린터 아이콘으로 블록을 고른 뒤 실행 · PDF는 인쇄 창에서 저장
           </p>
         </div>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={printSelected}
-          className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm ${
-            disabled
-              ? 'cursor-not-allowed border border-white/10 bg-white/5 text-slate-500'
-              : 'border border-sky-400/50 bg-sky-500/25 text-sky-50 hover:bg-sky-500/35'
-          }`}
-        >
-          {printing ? '인쇄 준비…' : `인쇄 실행${selectedCount > 0 ? ` (${selectedCount})` : ''}`}
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            disabled={disabled || selectedCount === 0}
+            onClick={clearAllSelections}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold sm:text-sm ${
+              disabled || selectedCount === 0
+                ? 'cursor-not-allowed border border-white/10 bg-white/5 text-slate-500'
+                : 'border border-white/20 bg-white/5 text-slate-200 hover:bg-white/10'
+            }`}
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            disabled={disabled || selectedCount === 0}
+            onClick={printSelected}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm ${
+              disabled || selectedCount === 0
+                ? 'cursor-not-allowed border border-white/10 bg-white/5 text-slate-500'
+                : 'border border-sky-400/50 bg-sky-500/25 text-sky-50 hover:bg-sky-500/35'
+            }`}
+          >
+            {printing ? '인쇄 준비…' : `인쇄 실행${selectedCount > 0 ? ` (${selectedCount})` : ''}`}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -9,9 +9,6 @@ import {
   inlineComputedStylesForPrint,
 } from '@/lib/egoOkReportBlockPrintStyles';
 
-const PRINT_SELECTION_PRINTER_SVG = encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%230369a1" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V9m-12 0h12m-12 0A2.5 2.5 0 0 0 3.5 11.5v5A1.5 1.5 0 0 0 5 18h1.5V21h11V18H19a1.5 1.5 0 0 0 1.5-1.5v-5A2.5 2.5 0 0 0 18 9m-7.5 9h3"/></svg>',
-);
 
 function escapeHtml(text: string): string {
   return text
@@ -104,28 +101,11 @@ function printLayoutStyles(): string {
     .ego-ok-print-selection-chrome {
       position: relative !important;
       box-sizing: border-box !important;
-      border: 2px solid #38bdf8 !important;
+      border: 1px solid #e5e7eb !important;
       border-radius: 10px !important;
-      padding: 8px !important;
+      padding: 6px !important;
       background: #ffffff !important;
     }
-  .ego-ok-print-selection-chrome::after {
-    content: '';
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 24px;
-    height: 24px;
-    border: 1px solid #7dd3fc;
-    border-radius: 6px;
-    background: #e0f2fe url("data:image/svg+xml,${PRINT_SELECTION_PRINTER_SVG}") center / 15px no-repeat;
-    z-index: 8;
-    pointer-events: none;
-  }
-  [data-ego-ok-print-section].ego-ok-print-selection-chrome::after {
-    top: 4px;
-    right: 4px;
-  }
   .print-layout-scaler {
     width: 100%;
     overflow: visible;

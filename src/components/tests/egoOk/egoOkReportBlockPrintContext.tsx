@@ -28,6 +28,7 @@ type EgoOkReportBlockPrintContextValue = {
   registerBlock: (block: EgoOkReportPrintBlockMeta) => void;
   unregisterBlock: (id: string) => void;
   selectedCount: number;
+  clearAllSelections: () => void;
   printSelected: () => void;
   printing: boolean;
 };
@@ -86,6 +87,10 @@ export function EgoOkReportBlockPrintProvider({
     [selectedIds],
   );
 
+  const clearAllSelections = useCallback(() => {
+    setSelectedIds(new Set());
+  }, []);
+
   const printSelected = useCallback(() => {
     const blocks = Array.from(selectedIds)
       .map((id) => registryRef.current.get(id))
@@ -116,6 +121,7 @@ export function EgoOkReportBlockPrintProvider({
       registerBlock,
       unregisterBlock,
       selectedCount: selectedIds.size,
+      clearAllSelections,
       printSelected,
       printing,
     }),
@@ -127,6 +133,7 @@ export function EgoOkReportBlockPrintProvider({
       registerBlock,
       unregisterBlock,
       selectedIds,
+      clearAllSelections,
       printSelected,
       printing,
     ],
