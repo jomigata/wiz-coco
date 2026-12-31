@@ -5,6 +5,17 @@ import {
   defaultTopicDetail,
   defaultTopicSummary,
 } from '@/lib/egoOkClientTherapyTopicCopy';
+import {
+  CLIENT_THERAPY_PRACTICAL_SCENARIOS,
+  buildFallbackClientTherapyPracticalScenarios,
+  type ClientTherapyPracticalScenario,
+} from '@/lib/egoOkClientTherapyPracticalScenarios';
+
+export type {
+  ClientTherapyPracticalScenario,
+  ClientTherapyScenarioBeat,
+  ClientTherapyScenarioMode,
+} from '@/lib/egoOkClientTherapyPracticalScenarios';
 
 export type ClientTherapyPlaybook = {
   /** 내담자가 하는 일을 짧게 소개 */
@@ -19,8 +30,10 @@ export type ClientTherapyPlaybook = {
   egoTherapyImpact: string;
   /** 기대되는 변화·효과 */
   expectedEffects: string[];
-  /** 실전예제 — 자율치료 안내 펼침 UI·대화 사례용 진행 단계 */
+  /** 상담 용어 팝업·관찰 기록용 진행 단계 */
   steps: string[];
+  /** 실전예제 — 혼자·대화·행동 시나리오(대본) */
+  scenarios: ClientTherapyPracticalScenario[];
 };
 
 const EGO_SCALE_THERAPY_LABEL: Record<EgoScaleId, string> = {
@@ -211,6 +224,7 @@ export function testClientTherapyPlaybook(purpose: string, steps: string[]): Cli
     topicSummary: defaultTopicSummary('테스트 주제'),
     topicDetail: defaultTopicDetail(whySelfHelp, egoTherapyImpact),
     steps,
+    scenarios: [],
     whySelfHelp,
     egoTherapyImpact,
     expectedEffects: ['한 번 시도한 경험이 남습니다.', '다음 상담에서 공유하기 쉽습니다.'],
@@ -379,11 +393,16 @@ function buildClientTherapyPlaybook(
   ) {
     throw new Error(`Missing client therapy rationale for 「${title}」`);
   }
+  const scenarios = CLIENT_THERAPY_PRACTICAL_SCENARIOS[title];
+  if (!scenarios?.length) {
+    throw new Error(`Missing client therapy practical scenarios for 「${title}」`);
+  }
   return {
     purpose,
     topicSummary: topic.topicSummary,
     topicDetail: topic.topicDetail,
     steps,
+    scenarios,
     whySelfHelp: extra.whySelfHelp,
     egoTherapyImpact: extra.egoTherapyImpact,
     expectedEffects: topic.expectedEffects ?? extra.expectedEffects,
@@ -666,5 +685,6 @@ export function buildFallbackClientTherapyPlaybook(
     egoTherapyImpact,
     expectedEffects,
     steps: acDomineeringSteps,
+    scenarios: buildFallbackClientTherapyPracticalScenarios(title, sourceLine),
   };
 }

@@ -44,6 +44,15 @@ function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem
   for (const step of b.playbook.steps) {
     if (!steps.includes(step)) steps.push(step);
   }
+  const scenarios = [...a.playbook.scenarios];
+  const scenarioKeys = new Set(scenarios.map((s) => `${s.mode}\u0001${s.heading}`));
+  for (const sc of b.playbook.scenarios) {
+    const key = `${sc.mode}\u0001${sc.heading}`;
+    if (!scenarioKeys.has(key)) {
+      scenarioKeys.add(key);
+      scenarios.push(sc);
+    }
+  }
   return {
     purpose,
     topicSummary,
@@ -52,6 +61,7 @@ function mergePlaybooks(a: ClientTherapyExampleItem, b: ClientTherapyExampleItem
     egoTherapyImpact,
     expectedEffects: expectedEffects.slice(0, 5),
     steps: steps.slice(0, 6),
+    scenarios: scenarios.slice(0, 4),
   };
 }
 

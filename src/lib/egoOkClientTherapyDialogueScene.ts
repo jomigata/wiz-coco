@@ -1,4 +1,11 @@
-import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
+import type {
+  ClientTherapyExampleItem,
+  ClientTherapyPlaybook,
+} from '@/lib/egoOkSelfHelpTherapyRecommended';
+import type {
+  ClientTherapyPracticalScenario,
+  ClientTherapyScenarioMode,
+} from '@/lib/egoOkClientTherapyPracticalScenarios';
 
 export type ClientTherapyDialogueRole = '상담사' | '내담자' | '상대자' | '나레이션';
 
@@ -128,6 +135,49 @@ function clipDialogueSpeakable(text: string, max = 140): string {
 }
 
 /** 통합 실천 주제(playbook)의 설명·단계로 상담·실천 사례 3종 */
+function dialogueContextToScenarioMode(contextLabel?: string): ClientTherapyScenarioMode {
+  if (!contextLabel) return 'dialogue';
+  if (/혼자|메모|한 줄 메모/.test(contextLabel)) return 'solo';
+  if (/일상|해 보는/.test(contextLabel)) return 'action';
+  if (/상담/.test(contextLabel)) return 'dialogue';
+  return 'dialogue';
+}
+
+/** 「상담·실천 장면」 문자열을 실전예제 카드용 구조로 변환 */
+export function practicalScenariosFromDialogueScenes(scenes: string[]): ClientTherapyPracticalScenario[] {
+  return pickDiverseDialogueScenes(scenes, CLIENT_THERAPY_SCENES_PER_TOPIC).map((raw) => {
+    const { contextLabel, lines } = parseDialogueScene(raw);
+    return {
+      mode: dialogueContextToScenarioMode(contextLabel),
+      heading: contextLabel ?? '실천 장면',
+      beats: lines.map((line) => ({
+        speaker: line.role === '나레이션' ? undefined : line.role,
+        text: line.text,
+      })),
+    };
+  });
+}
+
+/** steps만 있는 playbook(속마음·부정성 등)용 실전예제 생성 */
+export function buildPracticalScenariosFromPlaybookSteps(
+  title: string,
+  purpose: string,
+  steps: string[],
+): ClientTherapyPracticalScenario[] {
+  const stubPlaybook: ClientTherapyPlaybook = {
+    purpose,
+    steps,
+    topicSummary: title,
+    topicDetail: '',
+    whySelfHelp: '',
+    egoTherapyImpact: '',
+    expectedEffects: [],
+    scenarios: [],
+  };
+  const scenes = buildDialogueScenesFromPlaybookTopic({ title, playbook: stubPlaybook });
+  return practicalScenariosFromDialogueScenes(scenes);
+}
+
 export function buildDialogueScenesFromPlaybookTopic(example: ClientTherapyExampleItem): string[] {
   const topic = example.title;
   const { purpose, steps } = example.playbook;

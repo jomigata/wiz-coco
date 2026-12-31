@@ -22,6 +22,10 @@ import {
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
 import { mergeSimilarClientTherapyExamples } from '@/lib/egoOkClientTherapyExampleMerge';
+import {
+  CLIENT_THERAPY_SCENARIO_MODE_LABEL,
+  type ClientTherapyPracticalScenario,
+} from '@/lib/egoOkClientTherapyPracticalScenarios';
 import { filterCounselObservationForEgoScale } from '@/lib/egoOkSelfHelpCounselObservation';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
@@ -228,6 +232,46 @@ function SelfHelpCollapsibleSection({
   );
 }
 
+function ClientTherapyPracticalScenariosBlock({ scenarios }: { scenarios: ClientTherapyPracticalScenario[] }) {
+  if (scenarios.length === 0) return null;
+
+  return (
+    <div className="mt-1.5 space-y-2.5">
+      {scenarios.map((scenario) => (
+        <div
+          key={`${scenario.mode}-${scenario.heading}`}
+          className="rounded-md border border-rose-400/25 bg-rose-950/20 px-2.5 py-2"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded border border-rose-300/35 bg-rose-900/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-100">
+              {CLIENT_THERAPY_SCENARIO_MODE_LABEL[scenario.mode]}
+            </span>
+            <p className="text-sm font-medium text-rose-50/95 [word-break:keep-all]">{scenario.heading}</p>
+          </div>
+          {scenario.setup ? (
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-300/90 [word-break:keep-all]">{scenario.setup}</p>
+          ) : null}
+          <ul className="mt-2 space-y-1.5">
+            {scenario.beats.map((beat, beatIndex) => (
+              <li
+                key={`${beatIndex}-${beat.text.slice(0, 24)}`}
+                className="flex gap-2 text-sm leading-relaxed text-slate-100 [word-break:keep-all]"
+              >
+                {beat.speaker ? (
+                  <span className="shrink-0 font-semibold text-teal-200/90">{beat.speaker}</span>
+                ) : (
+                  <span className="shrink-0 w-0" aria-hidden />
+                )}
+                <span className={beat.speaker ? '' : 'text-slate-300/95 italic'}>{beat.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ClientTherapyExampleCard({
   example,
   index,
@@ -290,16 +334,12 @@ function ClientTherapyExampleCard({
             <p className="mt-1.5 whitespace-pre-line rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
               {example.playbook.purpose}
             </p>
-            {example.playbook.steps.length > 0 ? (
+            {example.playbook.scenarios.length > 0 ? (
               <>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-300/85">
                   실전예제
                 </p>
-                <ol className="mt-1.5 list-decimal space-y-1.5 rounded-md border border-rose-400/25 bg-rose-950/20 px-2.5 py-2 pl-5 text-sm leading-relaxed text-slate-100 [word-break:keep-all]">
-                  {example.playbook.steps.map((step, stepIndex) => (
-                    <li key={`${stepIndex}-${step.slice(0, 32)}`}>{step}</li>
-                  ))}
-                </ol>
+                <ClientTherapyPracticalScenariosBlock scenarios={example.playbook.scenarios} />
               </>
             ) : null}
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">

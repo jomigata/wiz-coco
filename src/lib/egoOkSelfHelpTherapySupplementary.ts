@@ -1,4 +1,8 @@
-import type { ClientTherapyExampleItem } from '@/lib/egoOkSelfHelpTherapyRecommended';
+import type {
+  ClientTherapyExampleItem,
+  ClientTherapyPlaybook,
+} from '@/lib/egoOkSelfHelpTherapyRecommended';
+import { buildPracticalScenariosFromPlaybookSteps } from '@/lib/egoOkClientTherapyDialogueScene';
 import { defaultTopicDetail } from '@/lib/egoOkClientTherapyTopicCopy';
 import {
   buildEgogramPolarityCounselFocusRows,
@@ -30,6 +34,16 @@ export type SelfHelpTherapyDomainPlan = {
   clientTherapyExamples: ClientTherapyExampleItem[];
 };
 
+function attachPlaybookScenarios(
+  title: string,
+  playbook: Omit<ClientTherapyPlaybook, 'scenarios'>,
+): ClientTherapyPlaybook {
+  return {
+    ...playbook,
+    scenarios: buildPracticalScenariosFromPlaybookSteps(title, playbook.purpose, playbook.steps),
+  };
+}
+
 function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExampleItem[] {
   let picks = [...rows]
     .filter((r) => r.gapPct >= 6)
@@ -44,7 +58,7 @@ function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExample
     const egoTherapyImpact = `${row.egoShort}(${row.egoId}) 치료는 겉으로 보이는 태도와 속마음이 어긋날 때 역할 피로·찜찜함을 줄이는 데 초점을 둡니다. 이 연습은 “연기한 나”와 “진짜 기분”을 맞춰 보게 해, ${row.egoId} 자율치료의 겉·속 조율과 직접 연결됩니다.`;
   return {
     title,
-    playbook: {
+    playbook: attachPlaybookScenarios(title, {
       purpose: `${row.egoShort}에서 겉으로 보이는 나와 속마음이 다를 때, 그 차이를 알아차리고 한 번만 맞춰 보는 연습이에요.`,
       topicSummary: `${row.egoShort}(${row.egoId})에서 겉모습과 속마음이 어긋날 때, 차이를 알아차리고 한 번만 맞춰 보는 주제예요.`,
       topicDetail: `관계에서 말·태도와 속 기분이 다르면 ${row.egoId} 역할 피로가 쌓일 수 있어요. 왼쪽·오른쪽에 한 줄씩 적고, 이번 주에 맞출 말·행동 하나만 정해 보면 됩니다. ${defaultTopicDetail(whySelfHelp, egoTherapyImpact)}`,
@@ -61,7 +75,7 @@ function innerClientExamples(rows: InnerMindAnalysisRow[]): ClientTherapyExample
         row.counselPoints[0] ?? '이번 주에 겉·속을 조금만 맞출 말·행동 한 가지를 정합니다.',
         '해 본 뒤: 편안함(0~10)과 상대 반응을 한 줄씩 적어 두었다가 다음 상담에 가져갑니다.',
       ],
-    },
+    }),
   };
   });
 }
@@ -113,7 +127,7 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
     return [
       {
         title: '긍정 기능 유지 점검',
-        playbook: {
+        playbook: attachPlaybookScenarios('긍정 기능 유지 점검', {
           purpose: '이번 주에 나에게 도움이 됐던 말·행동을 하나만 골라, 비슷한 날에 또 써 보는 연습입니다.',
           topicSummary:
             '이번 주에 잘 썼던 말·행동을 하나만 골라, 비슷한 날에 한 번 더 써 보는 유지형 주제예요.',
@@ -134,7 +148,7 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
             '이번 주 비슷한 상황이 오면, 그 문장을 한 번만 그대로 써 봅니다.',
             '그날 밤: 전보다 편했는지 한 줄로 적습니다.',
           ],
-        },
+        }),
       },
     ];
   }
@@ -144,7 +158,7 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
     const egoTherapyImpact = `${row.id} 자율치료에서는 부정 반응이 나오기 쉬울 때 대안 말·행동을 짧게 바꿉니다. 상담에서 다룬 ${row.id} 대책을 일상 한 번에 옮겨 보는 주제예요.`;
     return {
     title,
-    playbook: {
+    playbook: attachPlaybookScenarios(title, {
       purpose: `${row.id}에서 부정적으로 느끼기 쉬운 날, 아래처럼 짧게 바꿔 보는 연습입니다. 한 번만 해도 됩니다.`,
       topicSummary: `「${title}」은 ${row.id}에서 부정적으로 나가기 쉬운 순간에, 말·행동을 짧게 바꿔 보는 주제예요.`,
       topicDetail: defaultTopicDetail(whySelfHelp, egoTherapyImpact),
@@ -161,7 +175,7 @@ function polarityClientExamples(focus: EgogramPolarityRow[]): ClientTherapyExamp
         row.remedies[1] ?? '그때 대신 쓸 말·행동을 한 문장으로 미리 적어 둡니다.',
         '실제로 한 번 써 본 뒤, 내 기분·상대 반응을 한 줄씩 메모합니다.',
       ],
-    },
+    }),
   };
   });
 }
@@ -242,7 +256,7 @@ export function buildSelfHelpLifeTherapyPlan(report: EgoOkReport): SelfHelpThera
     clientTherapyExamples: [
       {
         title: '자기·타인 축 한 가지 실천',
-        playbook: {
+        playbook: attachPlaybookScenarios('자기·타인 축 한 가지 실천', {
           purpose: `인생태도 「${kind}」에 맞게, “나” 쪽이든 “상대” 쪽이든 이번 주에 손보고 싶은 한 가지만 일상에서 해 봅니다.`,
           topicSummary: `인생태도 「${kind}」에 맞춰, 나(I)·상대(U) 중 이번 주 손보고 싶은 축을 하나만 고르는 주제예요.`,
           topicDetail:
@@ -261,7 +275,7 @@ export function buildSelfHelpLifeTherapyPlan(report: EgoOkReport): SelfHelpThera
             '달력에 해 볼 날을 하나 잡고, 그날 딱 한 번만 실행합니다.',
             '그날 저녁: 내 기분과 관계가 어떻게 달라졌는지 한 줄씩 적습니다.',
           ],
-        },
+        }),
       },
     ],
   };
