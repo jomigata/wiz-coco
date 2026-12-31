@@ -10,6 +10,22 @@ import {
 } from '@/lib/egoOkReportBlockPrintStyles';
 
 
+/** 접힌 패널(hidden) 안 블록 — 인쇄·좌표 측정 전에만 잠시 표시 */
+export function revealPrintAncestors(root: HTMLElement): () => void {
+  const touched: HTMLElement[] = [];
+  let el: HTMLElement | null = root.parentElement;
+  while (el) {
+    if (el.classList.contains('hidden')) {
+      touched.push(el);
+      el.classList.remove('hidden');
+    }
+    el = el.parentElement;
+  }
+  return () => {
+    for (const node of touched) node.classList.add('hidden');
+  };
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -98,6 +114,8 @@ function printLayoutStyles(): string {
   .print-layout-item {
     position: absolute;
     box-sizing: border-box;
+    height: auto !important;
+    min-height: 0 !important;
   }
   .print-layout-item > [data-ego-ok-print-block] {
     width: 100% !important;
@@ -111,7 +129,7 @@ function buildCanvasPrintBody(canvas: PrintLayoutCanvas, preparedHtml: string[])
   const itemsHtml = canvas.items
     .map((item, index) => {
       const html = preparedHtml[index] ?? '';
-      return `<div class="print-layout-item" style="left:${item.x}px;top:${item.y}px;width:${item.width}px;min-height:${item.height}px;">${html}</div>`;
+      return `<div class="print-layout-item" style="left:${item.x}px;top:${item.y}px;width:${item.width}px;">${html}</div>`;
     })
     .join('\n');
   const scaledW = canvas.width * canvas.scale;
@@ -245,22 +263,27 @@ export function printEgoOkReportDomBlocks(
   onAfterPrint?: () => void,
 ): void {
   if (typeof window === 'undefined' || !input.blocks.length) return;
-  const canvas = buildScreenRelativePrintLayout(input.blocks);
-  if (canvas) {
-    const prepared = canvas.items.map((item) =>
-      preparePrintableClone(item.root, { layoutWidthPx: item.width }).outerHTML,
-    );
-    const canvasBody = buildCanvasPrintBody(canvas, prepared);
-    const html = buildMultiBlockPrintHtml(input.reportLabel, [], '', canvasBody);
+  const restores = input.blocks.map((block) => revealPrintAncestors(block.root));
+  try {
+    const canvas = buildScreenRelativePrintLayout(input.blocks);
+    if (canvas) {
+      const prepared = canvas.items.map((item) =>
+        preparePrintableClone(item.root, { layoutWidthPx: item.width }).outerHTML,
+      );
+      const canvasBody = buildCanvasPrintBody(canvas, prepared);
+      const html = buildMultiBlockPrintHtml(input.reportLabel, [], '', canvasBody);
+      printHtmlViaIframe(html, onAfterPrint);
+      return;
+    }
+    const sections = input.blocks.map((block) => {
+      const clone = preparePrintableClone(block.root);
+      return { title: block.title, subtitle: block.subtitle, html: clone.outerHTML };
+    });
+    const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '', undefined);
     printHtmlViaIframe(html, onAfterPrint);
-    return;
+  } finally {
+    for (const restore of restores) restore();
   }
-  const sections = input.blocks.map((block) => {
-    const clone = preparePrintableClone(block.root);
-    return { title: block.title, subtitle: block.subtitle, html: clone.outerHTML };
-  });
-  const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '', undefined);
-  printHtmlViaIframe(html, onAfterPrint);
 }
 
 /** @deprecated 단일 블록 즉시 인쇄 — 다중 선택 바 사용 권장 */

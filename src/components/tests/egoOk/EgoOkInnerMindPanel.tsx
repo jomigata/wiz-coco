@@ -401,11 +401,12 @@ function InnerMindAnalysisRow({
           </div>
         </button>
 
-        {detailOpen ? (
         <div
           className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
             compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
-          }`}
+          } ${detailOpen ? '' : 'hidden'}`}
+          {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
+          aria-hidden={!detailOpen}
         >
           <EgoOkReportPrintableSection
             blockId={`inner-mind-${row.egoId}-summary`}
@@ -476,7 +477,6 @@ function InnerMindAnalysisRow({
             />
           </div>
         </div>
-        ) : null}
       </div>
     </li>
   );

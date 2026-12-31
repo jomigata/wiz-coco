@@ -650,6 +650,19 @@ function ClientTherapyExampleCard({
     <InnerMindEgoOkPairRichText text={line} className="text-slate-200" />
   );
 
+  const guidanceBodyCollapsedPrint = (
+    <ClientTherapyExampleGuidanceBody
+      example={example}
+      practiceLines={practiceLines}
+      expectedEffectLines={expectedEffectLines}
+      richPairs={richPairs}
+      richLine={richLine}
+      therapyPrintScopeId={therapyPrintScopeId}
+      printTitlePrefix={printTitlePrefix}
+      partialPrintToggles={Boolean(therapyPrintScopeId)}
+    />
+  );
+
   const guidanceBody = (
     <ClientTherapyExampleGuidanceBody
       example={example}
@@ -659,7 +672,7 @@ function ClientTherapyExampleCard({
       richLine={richLine}
       therapyPrintScopeId={therapyPrintScopeId}
       printTitlePrefix={printTitlePrefix}
-      partialPrintToggles={isOpen}
+      partialPrintToggles={Boolean(therapyPrintScopeId) && isOpen}
     />
   );
 
@@ -713,7 +726,7 @@ function ClientTherapyExampleCard({
         {isOpen ? guidanceBody : null}
         {!isOpen ? (
           <div className="hidden" data-ego-ok-print-collapsed-fallback aria-hidden>
-            {guidanceBody}
+            {guidanceBodyCollapsedPrint}
           </div>
         ) : null}
       </div>
