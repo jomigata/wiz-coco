@@ -38,6 +38,7 @@ import {
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
+import { InnerMindEgoTherapyGuideSection } from '@/components/tests/egoOk/InnerMindEgoTherapyGuideSection';
 import { InnerMindGlanceSignalReadableLines } from '@/components/tests/egoOk/InnerMindGlanceSignalText';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
@@ -450,6 +451,9 @@ function InnerMindAnalysisRow({
               </p>
             </div>
           )}
+          <div className="border-t border-white/10 pt-2.5">
+            <InnerMindEgoTherapyGuideSection row={row} compact={compact} />
+          </div>
         </div>
         ) : null}
       </div>
