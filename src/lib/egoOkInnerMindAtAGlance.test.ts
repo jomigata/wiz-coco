@@ -29,7 +29,7 @@ describe('buildInnerMindAtAGlanceSections', () => {
     const rows = (['CP', 'NP', 'FC', 'AC'] as const).map((egoId) => row({ egoId }));
     const sections = buildInnerMindAtAGlanceSections(rows);
     expect(sections.map((s) => s.key)).toEqual(['overview', 'signals', 'counsel']);
-    expect(sections[0]!.body).toContain('네 축 모두');
+    expect(sections[0]!.lines.join(' ')).toContain('네 축 모두');
   });
 
   it('prioritizes 11%+ axes and problem-oriented copy', () => {
@@ -56,11 +56,12 @@ describe('buildInnerMindAtAGlanceSections', () => {
       }),
     ];
     const sections = buildInnerMindAtAGlanceSections(rows);
-    expect(sections[0]!.body).toContain('11% 이상');
-    expect(sections[0]!.body).not.toContain('6% 이상인 축');
-    expect(sections[0]!.body).toContain('AC(강한 불일치)');
-    expect(sections[1]!.lines?.some((l) => l.includes('NP'))).toBe(true);
-    expect(sections[2]!.lines?.[0]).toContain('상담 우선 축: AC·NP');
+    expect(sections[0]!.lines.join(' ')).toContain('11% 이상');
+    expect(sections[0]!.lines.join(' ')).not.toContain('6% 이상인 축');
+    expect(sections[0]!.lines.join(' ')).toContain('AC(강한 불일치)');
+    expect(sections[1]!.lines.some((l) => l.includes('NP'))).toBe(true);
+    expect(sections[1]!.lines.length).toBeGreaterThan(1);
+    expect(sections[2]!.lines[0]).toContain('우선 AC·NP');
   });
 
   it('describes mild-only gaps without 11% priority list', () => {
@@ -75,7 +76,7 @@ describe('buildInnerMindAtAGlanceSections', () => {
         counselPoints: ['짧게 확인합니다.'],
       }),
     );
-    const overview = buildInnerMindAtAGlanceSections(rows)[0]!.body;
+    const overview = buildInnerMindAtAGlanceSections(rows)[0]!.lines.join(' ');
     expect(overview).toContain('조금주의');
     expect(overview).toContain('11% 이상은 없');
   });
