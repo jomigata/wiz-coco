@@ -110,17 +110,24 @@ function SelfHelpSubsection({
     amber: 'text-amber-200/90',
   };
   const rootRef = useRef<HTMLDivElement>(null);
-  const printCtx = useEgoOkReportBlockPrintOptional();
+  const registerBlock = useEgoOkReportBlockPrintOptional()?.registerBlock;
+  const unregisterBlock = useEgoOkReportBlockPrintOptional()?.unregisterBlock;
   useLayoutEffect(() => {
-    if (!printCtx || !blockPrint) return;
-    printCtx.registerBlock({
+    if (!registerBlock || !unregisterBlock || !blockPrint) return;
+    registerBlock({
       id: blockPrint.id,
       title: blockPrint.title,
       subtitle: blockPrint.subtitle,
       getRoot: () => rootRef.current,
     });
-    return () => printCtx.unregisterBlock(blockPrint.id);
-  }, [blockPrint, printCtx]);
+    return () => unregisterBlock(blockPrint.id);
+  }, [
+    blockPrint?.id,
+    blockPrint?.subtitle,
+    blockPrint?.title,
+    registerBlock,
+    unregisterBlock,
+  ]);
 
   return (
     <div
@@ -642,9 +649,9 @@ function ClientTherapyExampleCard({
     <InnerMindEgoOkPairRichText text={line} className="text-slate-200" />
   );
 
-  const printCtx = useEgoOkReportBlockPrintOptional();
+  const selectBlock = useEgoOkReportBlockPrintOptional()?.selectBlock;
   useLayoutEffect(() => {
-    if (!isOpen || !therapyPrintScopeId || !printCtx) return;
+    if (!isOpen || !therapyPrintScopeId || !selectBlock) return;
     const subIds = [
       `${therapyPrintScopeId}-practice`,
       `${therapyPrintScopeId}-scenarios`,
@@ -652,9 +659,9 @@ function ClientTherapyExampleCard({
     ];
     for (const id of subIds) {
       if (example.playbook.scenarios.length === 0 && id.endsWith('-scenarios')) continue;
-      printCtx.selectBlock(id, true);
+      selectBlock(id, true);
     }
-  }, [example.playbook.scenarios.length, isOpen, printCtx, therapyPrintScopeId]);
+  }, [example.playbook.scenarios.length, isOpen, selectBlock, therapyPrintScopeId]);
 
   const guidanceBody = (
     <ClientTherapyExampleGuidanceBody

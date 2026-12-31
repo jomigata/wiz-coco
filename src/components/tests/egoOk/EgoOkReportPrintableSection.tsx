@@ -12,17 +12,18 @@ function useRegisterPrintBlock(
   printSubtitle: string | undefined,
   rootRef: React.RefObject<HTMLElement | null>,
 ) {
-  const ctx = useEgoOkReportBlockPrintOptional();
+  const registerBlock = useEgoOkReportBlockPrintOptional()?.registerBlock;
+  const unregisterBlock = useEgoOkReportBlockPrintOptional()?.unregisterBlock;
   useLayoutEffect(() => {
-    if (!ctx) return;
-    ctx.registerBlock({
+    if (!registerBlock || !unregisterBlock) return;
+    registerBlock({
       id: blockId,
       title: printTitle,
       subtitle: printSubtitle,
       getRoot: () => rootRef.current,
     });
-    return () => ctx.unregisterBlock(blockId);
-  }, [blockId, ctx, printSubtitle, printTitle, rootRef]);
+    return () => unregisterBlock(blockId);
+  }, [blockId, printSubtitle, printTitle, registerBlock, unregisterBlock, rootRef]);
 }
 
 /** 상위 블록 인쇄 시 — 미선택 하위 섹션 제외 */
@@ -31,15 +32,15 @@ export function useEgoOkPrintExcludeWhenDeselected(
   rootRef: React.RefObject<HTMLElement | null>,
   enabled: boolean,
 ) {
-  const ctx = useEgoOkReportBlockPrintOptional();
-  const selected = ctx?.isSelected(blockId) ?? false;
+  const isSelected = useEgoOkReportBlockPrintOptional()?.isSelected;
+  const selected = isSelected?.(blockId) ?? false;
   useLayoutEffect(() => {
     if (!enabled) return;
     const el = rootRef.current;
-    if (!el || !ctx) return;
+    if (!el) return;
     if (selected) el.removeAttribute('data-ego-ok-print-exclude');
     else el.setAttribute('data-ego-ok-print-exclude', 'true');
-  }, [blockId, ctx, enabled, selected, rootRef]);
+  }, [blockId, enabled, selected, rootRef]);
 }
 
 /** 속마음 등 — 섹션 헤더 우측 인쇄 선택 + 블록 단위 인쇄 영역 */

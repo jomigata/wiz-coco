@@ -61,6 +61,9 @@ export function EgoOkReportBlockPrintProvider({
 
   const selectBlock = useCallback((id: string, selected: boolean) => {
     setSelectedIds((prev) => {
+      const has = prev.has(id);
+      if (selected && has) return prev;
+      if (!selected && !has) return prev;
       const next = new Set(prev);
       if (selected) next.add(id);
       else next.delete(id);
@@ -70,8 +73,9 @@ export function EgoOkReportBlockPrintProvider({
 
   const toggleBlock = useCallback((id: string) => {
     setSelectedIds((prev) => {
+      const has = prev.has(id);
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
+      if (has) next.delete(id);
       else next.add(id);
       return next;
     });
