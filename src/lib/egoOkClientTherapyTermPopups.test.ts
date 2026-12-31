@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   CLIENT_THERAPY_SCENES_PER_TOPIC,
   isSimilarDialogueScene,

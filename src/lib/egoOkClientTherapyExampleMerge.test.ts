@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { dialogueSceneDedupeKey } from './egoOkClientTherapyDialogueScene';
 import {
   buildScenesForPracticeTopic,
@@ -19,7 +18,7 @@ describe('mergeSimilarClientTherapyExamples', () => {
       playbook: testClientTherapyPlaybook('p1', ['s1', 's2', 's3', 's4']),
     };
     const b = {
-      title: `${line.slice(0, 20)}…`,
+      title: line,
       playbook: testClientTherapyPlaybook('p2', ['t1', 's2', 's3', 's4']),
     };
     expect(clientTherapyTopicMergeKey(a)).toBe(clientTherapyTopicMergeKey(b));

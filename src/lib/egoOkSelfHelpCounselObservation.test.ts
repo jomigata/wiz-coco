@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { buildDialogueScenesFromPlaybookTopic, parseDialogueScene } from './egoOkClientTherapyDialogueScene';
 import {
   filterCounselObservationForEgoScale,

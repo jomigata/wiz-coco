@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { buildClientTherapyGuidanceDisplayLines } from './egoOkClientTherapyPracticeGuidance';
 
 const basePlaybook = {

@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import type { EgoOkScaleScore, EgoScaleId } from './egoOkScoring';
 import { isPlus243RecommendedStage, type Plus243Stage } from './egogram243Plus';
 import {
