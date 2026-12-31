@@ -26,6 +26,7 @@ import {
   buildInnerMindAnalysisRows,
   buildInnerMindAtAGlanceSections,
   innerMindBandTone,
+  type InnerMindAtAGlanceSection,
   type InnerMindGapBand,
   INNER_MIND_GAP_PCT_NOTICE_MIN,
   INNER_MIND_GAP_PCT_RULES,
@@ -39,39 +40,6 @@ import {
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
-import { renderReportTextWithAccentCap } from '@/components/tests/egoOk/egoOkReportAccentRender';
-import { EGO_OK_REPORT_ACCENT, egoOkReportAccentScaleId } from '@/components/tests/egoOk/egoOkReportTextAccent';
-import { normalizeReportProse } from '@/lib/egoOkReportProseFormat';
-
-const INNER_MIND_GLANCE_KEY =
-  /(CP|NP|FC|AC|강한 불일치|주의 요함|조금주의|동일수준|11%|겉|속|자기|타인|→|·)/g;
-
-function innerMindGlanceKeyTone(token: string): string | undefined {
-  const scale = egoOkReportAccentScaleId(token);
-  if (scale) return scale;
-  if (token === '강한 불일치') return EGO_OK_REPORT_ACCENT.band.alert;
-  if (token === '주의 요함') return EGO_OK_REPORT_ACCENT.band.caution;
-  if (token === '조금주의') return EGO_OK_REPORT_ACCENT.band.mild;
-  if (token === '동일수준') return EGO_OK_REPORT_ACCENT.band.ok;
-  if (token === '11%') return EGO_OK_REPORT_ACCENT.stage;
-  if (token === '겉') return EGO_OK_REPORT_ACCENT.positive;
-  if (token === '속') return EGO_OK_REPORT_ACCENT.negative;
-  if (token === '자기') return EGO_OK_REPORT_ACCENT.scale.FC;
-  if (token === '타인') return EGO_OK_REPORT_ACCENT.scale.NP;
-  if (token === '→' || token === '·') return EGO_OK_REPORT_ACCENT.punctuation;
-  return undefined;
-}
-
-function InnerMindGlanceRichText({ text }: { text: string }) {
-  const prose = normalizeReportProse(text).replace(/\n+/g, ' ');
-  return (
-    <>
-      {renderReportTextWithAccentCap(prose, INNER_MIND_GLANCE_KEY, innerMindGlanceKeyTone, {
-        keyPrefix: 'im-glance',
-      })}
-    </>
-  );
-}
 
 const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -285,6 +253,15 @@ function InnerMindInterpretationCriteriaGrid({ compact }: { compact?: boolean })
   );
 }
 
+const INNER_MIND_GLANCE_BLOCK_SHELL: Record<InnerMindAtAGlanceSection['key'], string> = {
+  overview: 'border-l-sky-400/65 bg-sky-950/20 ring-sky-500/10',
+  signals: 'border-l-amber-400/70 bg-amber-950/18 ring-amber-500/12',
+  counsel: 'border-l-emerald-400/65 bg-emerald-950/18 ring-emerald-500/10',
+};
+
+const INNER_MIND_GLANCE_BULLET =
+  "mt-1 flex gap-2 leading-relaxed [word-break:keep-all] before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:content-['']";
+
 function InnerMindAtAGlanceBlock({
   rows,
   compact,
@@ -294,13 +271,17 @@ function InnerMindAtAGlanceBlock({
 }) {
   const sections = useMemo(() => buildInnerMindAtAGlanceSections(rows), [rows]);
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-  const stackGap = compact ? 'space-y-2.5' : 'space-y-3';
+  const stackGap = compact ? 'space-y-2' : 'space-y-2.5';
+  const blockPad = compact ? 'px-2.5 py-2' : 'px-3 py-2.5';
 
   return (
     <ScaleGraphSideCard compact={compact} title="한눈 요약" titleClassName="text-sky-300">
       <div className={stackGap}>
         {sections.map((section) => (
-          <div key={section.key}>
+          <div
+            key={section.key}
+            className={`rounded-lg border border-white/[0.08] border-l-[3px] shadow-sm shadow-black/15 ring-1 ring-inset ${INNER_MIND_GLANCE_BLOCK_SHELL[section.key]} ${blockPad}`}
+          >
             <EgoOkReportInsightSectionLabel
               tone={
                 section.key === 'signals' ? 'caution' : section.key === 'counsel' ? 'remedy' : 'summary'
@@ -308,23 +289,26 @@ function InnerMindAtAGlanceBlock({
             >
               {section.label}
             </EgoOkReportInsightSectionLabel>
-            <p className={`mt-1.5 ${bodyLead}`}>
-              <InnerMindGlanceRichText text={section.body} />
-            </p>
-            {section.bullets?.length ? (
-              <ul className={`mt-2 space-y-1.5 ${bodyLead}`}>
-                {section.bullets.map((line) => (
-                  <li key={line} className="flex gap-2 leading-relaxed [word-break:keep-all]">
-                    <span className="shrink-0 text-slate-500" aria-hidden>
-                      ·
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <InnerMindGlanceRichText text={line} />
-                    </span>
+            {section.lines && section.lines.length > 0 ? (
+              <ul className={`mt-1.5 space-y-1.5 ${bodyLead}`}>
+                {section.lines.map((line) => (
+                  <li
+                    key={line.slice(0, 48)}
+                    className={`${INNER_MIND_GLANCE_BULLET} ${
+                      section.key === 'signals'
+                        ? 'before:bg-amber-400/85'
+                        : 'before:bg-emerald-400/80'
+                    }`}
+                  >
+                    <Plus243KeyText text={line} />
                   </li>
                 ))}
               </ul>
-            ) : null}
+            ) : (
+              <p className={`mt-1.5 ${bodyLead}`}>
+                <Plus243KeyText text={section.body} />
+              </p>
+            )}
           </div>
         ))}
       </div>

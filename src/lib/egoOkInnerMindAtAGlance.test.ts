@@ -56,12 +56,11 @@ describe('buildInnerMindAtAGlanceSections', () => {
       }),
     ];
     const sections = buildInnerMindAtAGlanceSections(rows);
-    expect(sections[0]!.body).toContain('우선 상담');
+    expect(sections[0]!.body).toContain('11% 이상');
+    expect(sections[0]!.body).not.toContain('6% 이상인 축');
     expect(sections[0]!.body).toContain('AC(강한 불일치)');
-    expect(sections[1]!.body).toContain('11%');
-    expect(sections[1]!.bullets?.some((b) => b.includes('NP'))).toBe(true);
-    expect(sections[2]!.body).toContain('우선 AC·NP');
-    expect(sections[2]!.bullets?.length).toBeGreaterThan(0);
+    expect(sections[1]!.lines?.some((l) => l.includes('NP'))).toBe(true);
+    expect(sections[2]!.lines?.[0]).toContain('상담 우선 축: AC·NP');
   });
 
   it('describes mild-only gaps without 11% priority list', () => {
