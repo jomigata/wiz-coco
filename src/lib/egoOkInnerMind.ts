@@ -558,15 +558,62 @@ function innerMindGlanceSignalTag(row: InnerMindAnalysisRow): string {
   return axis ? `${row.egoShort}(${axis})` : row.egoShort;
 }
 
-const INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX = 36;
+const INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX = 52;
+
+/** 한눈 요약 주의 — 설명은 평서형 「~다.」로 통일 */
+function innerMindGlanceSignalBriefDaPolish(text: string): string {
+  let t = text.replace(/\s+/g, ' ').trim();
+  t = t.replace(/…+$/, '');
+  t = t.replace(/\.+$/, '');
+  if (/필요합니다$/.test(t)) t = t.replace(/필요합니다$/, '필요하다');
+  else if (/낮추세요$/.test(t)) t = t.replace(/낮추세요$/, '낮춰야 한다');
+  else if (/넘어갑니다$/.test(t)) t = t.replace(/넘어갑니다$/, '넘어간다');
+  else if (/확인합니다$/.test(t)) t = t.replace(/확인합니다$/, '확인한다');
+  else if (/충분합니다$/.test(t)) t = t.replace(/충분합니다$/, '충분하다');
+  else if (/정합니다$/.test(t)) t = t.replace(/정합니다$/, '정한다');
+  else if (/합니다$/.test(t)) t = t.replace(/합니다$/, '한다');
+  else if (/됩니다$/.test(t)) t = t.replace(/됩니다$/, '된다');
+  else if (/있습니다$/.test(t)) t = t.replace(/있습니다$/, '있다');
+  else if (/입니다$/.test(t)) t = t.replace(/입니다$/, '이다');
+  if (!/다\.?$/.test(t.slice(-2))) {
+    t = `${t}다`;
+  }
+  return t.endsWith('다.') ? t : `${t.replace(/다$/, '다')}.`;
+}
+
+function innerMindGlanceSignalCanonicalBrief(row: InnerMindAnalysisRow): string | null {
+  if (row.band !== 'notice' && row.band !== 'urgent') return null;
+  if (row.okMinusEgo > 0) {
+    return row.band === 'urgent'
+      ? '스탬프가 쌓이기 쉬우니 역할 기대를 낮추고 속마음 인정 대화가 필요하다.'
+      : '속이 겉보다 커 찜찜함이 남기 쉬우니 겉맞춤 부담을 낮춘다.';
+  }
+  if (row.okMinusEgo < 0) {
+    return row.band === 'urgent'
+      ? '겉맞춤이 과하면 터짐으로 이어질 수 있어 강도 조절·위임이 필요하다.'
+      : '겉이 속보다 커 역할 피로가 남기 쉬우니 작은 행동을 일정에 넣는다.';
+  }
+  return null;
+}
+
+function innerMindGlanceClampBriefDa(text: string, max = INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX): string {
+  const polished = innerMindGlanceSignalBriefDaPolish(text);
+  if (polished.length <= max) return polished;
+  const slice = polished.slice(0, max - 1);
+  const cut = slice.replace(/\s+\S*$/, '').trim();
+  const base = cut.length >= 12 ? cut : slice.trim();
+  return innerMindGlanceSignalBriefDaPolish(base);
+}
 
 function innerMindGlanceSignalBrief(row: InnerMindAnalysisRow): string {
-  let text = innerMindGlanceProblemLine(row).replace(/\s+/g, ' ').trim();
-  text = text.replace(/\.$/, '');
-  if (text.length > INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX) {
-    return `${text.slice(0, INNER_MIND_GLANCE_SIGNAL_BRIEF_MAX - 1)}…`;
-  }
-  return text;
+  const canonical = innerMindGlanceSignalCanonicalBrief(row);
+  if (canonical) return canonical;
+  return innerMindGlanceClampBriefDa(innerMindGlanceProblemLine(row));
+}
+
+/** 고정 주의 신호 문장(현황 외) — 테스트·UI 공통 */
+export function innerMindGlanceSignalProseLine(text: string): string {
+  return innerMindGlanceClampBriefDa(text);
 }
 
 function innerMindGlanceOneSignalClause(row: InnerMindAnalysisRow): string {
@@ -687,14 +734,16 @@ export function buildInnerMindAtAGlanceSections(rows: InnerMindAnalysisRow[]): I
 
   let signalLines: string[];
   if (nonAligned.length === 0) {
-    signalLines = innerMindGlanceClampLines(
-      innerMindGlanceSplitSentences(
-        '급한 불일치 신호는 낮습니다. 스트레스가 쌓이면 다시 벌어질 수 있으니 이번 주 컨디션만 확인합니다.',
+    signalLines = innerMindGlanceClampLines([
+      innerMindGlanceSignalProseLine(
+        '급한 불일치 신호는 낮다. 스트레스가 쌓이면 다시 벌어질 수 있으니 이번 주 컨디션만 확인한다.',
       ),
-    );
+    ]);
   } else if (priority.length === 0) {
     signalLines = [
-      '11% 이상은 없습니다. 겉맞춤·찜찜함이 스칠 때만 짧게 짚어 보면 충분합니다.',
+      innerMindGlanceSignalProseLine(
+        '11% 이상은 없다. 겉맞춤·찜찜함이 스칠 때만 짧게 짚어 보면 충분하다.',
+      ),
     ];
   } else {
     signalLines = innerMindGlanceSignalLines(priority);

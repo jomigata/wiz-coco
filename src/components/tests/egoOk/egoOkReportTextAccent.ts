@@ -44,6 +44,13 @@ export function egoOkReportAccentScaleId(id: string): string | undefined {
   return undefined;
 }
 
+/** 속마음 한눈 요약 — 주의 신호: CP·AC / NP·FC 동일 색(같은 부류 축) */
+export function egoOkInnerMindGlanceSignalEgoColor(id: string): string | undefined {
+  if (id === 'CP' || id === 'AC') return EGO_OK_REPORT_ACCENT.scale.AC;
+  if (id === 'NP' || id === 'FC') return EGO_OK_REPORT_ACCENT.scale.NP;
+  return egoOkReportAccentScaleId(id);
+}
+
 /** 부정성 %·구간 라벨 */
 export function egoOkReportAccentPolarityToken(part: string): string | undefined {
   const scale = egoOkReportAccentScaleId(part);

@@ -128,8 +128,28 @@ describe('buildInnerMindAtAGlanceSections', () => {
     const blob = signalLines.join(' ');
     expect(blob).toContain('CP·NP(타인)');
     expect(blob).toContain('FC·AC(자기)');
-    expect(blob.split('과한 겉맞춤').length - 1).toBe(1);
-    expect(blob.split('스트레스·스탬프').length - 1).toBe(1);
+    expect(blob.split('겉맞춤이 과하면').length - 1).toBe(1);
+    expect(blob.split('속이 겉보다 커').length - 1).toBe(1);
+    expect(blob).toMatch(/다\./);
+  });
+
+  it('ends glance signal copy with declarative 다.', () => {
+    const rows = (['CP', 'NP', 'FC', 'AC'] as const).map((egoId, i) =>
+      row({
+        egoId,
+        gapPct: 12 + i,
+        band: 'urgent',
+        bandLabel: '강한 불일치',
+        okMinusEgo: i % 2 === 0 ? -2 : 2,
+      }),
+    );
+    const lines = buildInnerMindAtAGlanceSections(rows)[1]!.lines;
+    for (const line of lines) {
+      for (const clause of line.split(' · ')) {
+        const body = clause.includes('—') ? clause.split('—').slice(1).join('—').trim() : clause.trim();
+        expect(body.endsWith('다.')).toBe(true);
+      }
+    }
   });
 
   it('describes mild-only gaps without 11% priority list', () => {

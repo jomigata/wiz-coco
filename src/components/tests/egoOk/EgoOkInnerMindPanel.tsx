@@ -38,6 +38,7 @@ import {
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
+import { InnerMindGlanceSignalReadableLines } from '@/components/tests/egoOk/InnerMindGlanceSignalText';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 
 const HERO_CARD_TITLE: Record<string, string> = {
@@ -286,6 +287,8 @@ function InnerMindAtAGlanceBlock({
                   </p>
                 ))}
               </div>
+            ) : section.key === 'signals' ? (
+              <InnerMindGlanceSignalReadableLines lines={section.lines} compact={compact} className="mt-0" />
             ) : (
               <EgoOkReportReadableLines lines={section.lines} compact={compact} className="mt-0" />
             )}
