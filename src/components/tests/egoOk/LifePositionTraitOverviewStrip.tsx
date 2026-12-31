@@ -20,14 +20,14 @@ export function LifePositionTraitOverviewStrip({ report }: { report: EgoOkReport
         <p className="flex items-baseline justify-between gap-2 text-xs leading-snug sm:text-[13px]">
           <LifePositionPoleCompoundLabel axis="self" positive={self.positive} />
           <span className="shrink-0 font-semibold tabular-nums text-slate-300">
-            <span className="font-normal text-slate-500">(강도) </span>
+            <span className="font-normal text-slate-400">(강도) </span>
             {self.gapDisplay}
           </span>
         </p>
         <p className="flex items-baseline justify-between gap-2 text-xs leading-snug sm:text-[13px]">
           <LifePositionPoleCompoundLabel axis="other" positive={other.positive} />
           <span className="shrink-0 font-semibold tabular-nums text-slate-300">
-            <span className="font-normal text-slate-500">(강도) </span>
+            <span className="font-normal text-slate-400">(강도) </span>
             {other.gapDisplay}
           </span>
         </p>
