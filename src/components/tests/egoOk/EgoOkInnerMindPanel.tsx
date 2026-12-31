@@ -39,6 +39,39 @@ import {
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
+import { renderReportTextWithAccentCap } from '@/components/tests/egoOk/egoOkReportAccentRender';
+import { EGO_OK_REPORT_ACCENT, egoOkReportAccentScaleId } from '@/components/tests/egoOk/egoOkReportTextAccent';
+import { normalizeReportProse } from '@/lib/egoOkReportProseFormat';
+
+const INNER_MIND_GLANCE_KEY =
+  /(CP|NP|FC|AC|강한 불일치|주의 요함|조금주의|동일수준|11%|겉|속|자기|타인|→|·)/g;
+
+function innerMindGlanceKeyTone(token: string): string | undefined {
+  const scale = egoOkReportAccentScaleId(token);
+  if (scale) return scale;
+  if (token === '강한 불일치') return EGO_OK_REPORT_ACCENT.band.alert;
+  if (token === '주의 요함') return EGO_OK_REPORT_ACCENT.band.caution;
+  if (token === '조금주의') return EGO_OK_REPORT_ACCENT.band.mild;
+  if (token === '동일수준') return EGO_OK_REPORT_ACCENT.band.ok;
+  if (token === '11%') return EGO_OK_REPORT_ACCENT.stage;
+  if (token === '겉') return EGO_OK_REPORT_ACCENT.positive;
+  if (token === '속') return EGO_OK_REPORT_ACCENT.negative;
+  if (token === '자기') return EGO_OK_REPORT_ACCENT.scale.FC;
+  if (token === '타인') return EGO_OK_REPORT_ACCENT.scale.NP;
+  if (token === '→' || token === '·') return EGO_OK_REPORT_ACCENT.punctuation;
+  return undefined;
+}
+
+function InnerMindGlanceRichText({ text }: { text: string }) {
+  const prose = normalizeReportProse(text).replace(/\n+/g, ' ');
+  return (
+    <>
+      {renderReportTextWithAccentCap(prose, INNER_MIND_GLANCE_KEY, innerMindGlanceKeyTone, {
+        keyPrefix: 'im-glance',
+      })}
+    </>
+  );
+}
 
 const HERO_CARD_TITLE: Record<string, string> = {
   '한눈 요약': 'text-sky-300',
@@ -275,17 +308,22 @@ function InnerMindAtAGlanceBlock({
             >
               {section.label}
             </EgoOkReportInsightSectionLabel>
-            {section.lead ? (
-              <p className={`mt-1.5 ${bodyLead}`}>
-                <Plus243KeyText text={section.lead} />
-              </p>
-            ) : null}
-            {section.bullets && section.bullets.length > 0 ? (
-              <EgoOkReportReadableLines lines={section.bullets} compact={compact} />
-            ) : !section.lead ? (
-              <p className={`mt-1.5 ${bodyLead}`}>
-                <Plus243KeyText text={section.body} />
-              </p>
+            <p className={`mt-1.5 ${bodyLead}`}>
+              <InnerMindGlanceRichText text={section.body} />
+            </p>
+            {section.bullets?.length ? (
+              <ul className={`mt-2 space-y-1.5 ${bodyLead}`}>
+                {section.bullets.map((line) => (
+                  <li key={line} className="flex gap-2 leading-relaxed [word-break:keep-all]">
+                    <span className="shrink-0 text-slate-500" aria-hidden>
+                      ·
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <InnerMindGlanceRichText text={line} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </div>
         ))}

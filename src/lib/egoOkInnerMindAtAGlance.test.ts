@@ -18,7 +18,6 @@ function row(partial: Partial<InnerMindAnalysisRow> & Pick<InnerMindAnalysisRow,
     band: 'aligned',
     bandLabel: '동일수준',
     egoLabel: partial.egoId,
-    egoShort: partial.egoId,
     watchSignals: ['겉·속 균형'],
     counselPoints: ['유지'],
     ...partial,
@@ -57,23 +56,12 @@ describe('buildInnerMindAtAGlanceSections', () => {
       }),
     ];
     const sections = buildInnerMindAtAGlanceSections(rows);
-    expect(sections[0]!.body).toContain('11% 이상');
-    expect(sections[0]!.body).not.toContain('6% 이상인 축');
+    expect(sections[0]!.body).toContain('우선 상담');
     expect(sections[0]!.body).toContain('AC(강한 불일치)');
-    expect(sections[1]!.bullets?.some((line) => line.includes('NP'))).toBe(true);
+    expect(sections[1]!.body).toContain('11%');
+    expect(sections[1]!.bullets?.some((b) => b.includes('NP'))).toBe(true);
     expect(sections[2]!.body).toContain('우선 AC·NP');
-  });
-
-  it('groups identical caution lines across axes in signal bullets', () => {
-    const same = '과한 겉맞춤이 폭발적 표출로 이어질 수 있어 강도 조절·위임이 필요합니다.';
-    const rows = [
-      row({ egoId: 'CP', gapPct: 18, band: 'urgent', bandLabel: '강한 불일치', caution: same }),
-      row({ egoId: 'AC', gapPct: 16, band: 'urgent', bandLabel: '강한 불일치', caution: same }),
-    ];
-    const signals = buildInnerMindAtAGlanceSections(rows).find((s) => s.key === 'signals');
-    expect(signals?.bullets).toHaveLength(1);
-    expect(signals?.bullets?.[0]).toContain('CP');
-    expect(signals?.bullets?.[0]).toContain('AC');
+    expect(sections[2]!.bullets?.length).toBeGreaterThan(0);
   });
 
   it('describes mild-only gaps without 11% priority list', () => {

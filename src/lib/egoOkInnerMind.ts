@@ -500,17 +500,10 @@ const INNER_MIND_GLANCE_PAIR_ORDER: EgoOkScaleScore['id'][] = ['CP', 'NP', 'FC',
 export type InnerMindAtAGlanceSection = {
   key: 'overview' | 'signals' | 'counsel';
   label: string;
-  /** 짧은 서두(한두 문장) */
-  lead?: string;
-  /** 스캔용 불릿 — 있으면 UI에서 목록으로 표시 */
-  bullets?: string[];
-  /** 검색·테스트용 전체 문안 */
   body: string;
+  /** 주의·상담 — 한 줄씩 (가독성) */
+  bullets?: string[];
 };
-
-function innerMindGlanceSectionBody(lead: string | undefined, bullets: string[] | undefined): string {
-  return [lead?.trim(), ...(bullets ?? [])].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-}
 
 function innerMindGlanceFirstSentence(text: string): string {
   const trimmed = text.replace(/\s+/g, ' ').trim();
@@ -534,74 +527,46 @@ function innerMindGlancePriorityRows(rows: InnerMindAnalysisRow[]): InnerMindAna
   return innerMindGlanceSortByGap(rows.filter((row) => row.gapPct >= INNER_MIND_GAP_PCT_NOTICE_MIN));
 }
 
-function innerMindGlanceEgoShort(row: InnerMindAnalysisRow): string {
-  return row.egoShort?.trim() || row.egoId;
-}
-
 function innerMindGlancePriorityChain(rows: InnerMindAnalysisRow[]): string {
   return innerMindGlancePriorityRows(rows)
-    .map((row) => `${innerMindGlanceEgoShort(row)}(${row.bandLabel})`)
+    .map((row) => `${row.egoShort}(${row.bandLabel})`)
     .join(' → ');
 }
 
-function innerMindGlanceProblemLine(row: InnerMindAnalysisRow): string {
-  if (row.caution?.trim()) return row.caution.trim();
-  const watch = row.watchSignals.find(Boolean);
-  if (watch) return innerMindGlanceFirstSentence(watch);
-  return innerMindGlanceFirstSentence(row.summary);
+function innerMindGlanceSignalBrief(row: InnerMindAnalysisRow): string {
+  if (row.okMinusEgo < 0) return '겉맞춤↑ · 위임·강도 조절';
+  if (row.okMinusEgo > 0) return '속 억누름 · 속마음 인정 대화';
+  return row.bandLabel;
 }
 
-function innerMindGlanceCounselThemeLines(priority: InnerMindAnalysisRow[]): string[] {
+function innerMindGlanceSignalBullet(row: InnerMindAnalysisRow): string {
+  const axis = INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId];
+  const who = axis ? `${row.egoShort}(${axis})` : row.egoShort;
+  return `${who} · ${row.bandLabel} · ${innerMindGlanceSignalBrief(row)}`;
+}
+
+function innerMindGlanceCounselBullets(priority: InnerMindAnalysisRow[]): string[] {
   if (!priority.length) return [];
-  const parts: string[] = [];
+  const focus = priority.map((row) => row.egoShort).join('·');
+  const bullets: string[] = [`우선 ${focus} 축`];
   const outerHigher = priority.some((row) => row.okMinusEgo < 0);
   const innerHigher = priority.some((row) => row.okMinusEgo > 0);
   const urgent = priority.some((row) => row.band === 'urgent');
-  if (outerHigher) {
-    parts.push('겉 역할·맞춤 강도를 낮추고, 위임·거절·속에 맞는 작은 행동을 날짜와 함께 정합니다.');
+  if (outerHigher) bullets.push('겉 역할·맞춤 낮추기 — 위임·거절·작은 행동(날짜)');
+  if (innerHigher && bullets.length < 3) {
+    bullets.push('속마음 인정 대화를 먼저');
   }
-  if (innerHigher) {
-    parts.push('역할 기대를 줄이고, 속마음을 인정하는 대화를 먼저 합니다.');
-  }
-  if (urgent) {
-    parts.push('강한 불일치 축은 일상 장면 하나를 짚어 원인·패턴을 함께 찾습니다.');
+  if (urgent && bullets.length < 3) {
+    bullets.push('일상 장면 하나 — 원인·패턴 짧게 찾기');
   }
   const top = priority[0]!;
   const topLead = innerMindGlanceFirstSentence(top.counselPoints[0] ?? '');
-  if (topLead && !parts.some((p) => topLead.includes(p.slice(0, 8)))) {
-    parts.push(`가장 차이가 큰 ${innerMindGlanceEgoShort(top)} — ${topLead.replace(/\.$/, '')}.`);
+  if (topLead && bullets.length < 3) {
+    const short =
+      topLead.length > 52 ? `${topLead.slice(0, 50).trim()}…` : topLead.replace(/\.$/, '');
+    bullets.push(`${top.egoShort} · ${short}`);
   }
-  return parts;
-}
-
-/** 동일 주의 문장은 AC·CP 등 축을 묶어 한 불릿으로 */
-function innerMindGlanceSignalBullets(priority: InnerMindAnalysisRow[]): string[] {
-  const groups = new Map<string, InnerMindAnalysisRow[]>();
-  for (const row of priority) {
-    const problem = innerMindGlanceProblemLine(row);
-    const list = groups.get(problem) ?? [];
-    list.push(row);
-    groups.set(problem, list);
-  }
-  const bullets = Array.from(groups.entries()).map(([problem, rows]) => {
-    const tags = rows
-      .map((row) => {
-        const short = innerMindGlanceEgoShort(row);
-        const axis = INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId];
-        return axis ? `${short}(${axis})` : short;
-      })
-      .join(' · ');
-    return `${tags} — ${problem}`;
-  });
-  if (bullets.length === 0 && priority.length > 0) {
-    return priority.map((row) => {
-      const short = innerMindGlanceEgoShort(row);
-      const axis = INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId];
-      const tag = axis ? `${short}(${axis})` : short;
-      return `${tag} — ${innerMindGlanceProblemLine(row)}`;
-    });
-  }
-  return bullets;
+  return bullets.slice(0, 3);
 }
 
 /**
@@ -622,89 +587,48 @@ export function buildInnerMindAtAGlanceSections(rows: InnerMindAnalysisRow[]): I
   const mildOnly = ordered.filter((row) => row.band === 'mild');
   const widespread = nonAligned.length >= 3;
 
-  let overviewLead: string | undefined;
-  let overviewBullets: string[] | undefined;
+  let overview: string;
   if (nonAligned.length === 0) {
-    overviewLead =
-      `CP·NP·FC·AC 네 축 모두 겉·속이 맞습니다(차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하). 역할 연기보다 지금 균형을 유지하는 대화가 적합합니다.`;
+    overview =
+      `CP·NP·FC·AC 네 축 모두 겉·속이 맞습니다(차이 ${INNER_MIND_GAP_PCT_ALIGNED_MAX}% 이하). ` +
+      '역할 연기보다 지금 균형을 유지하는 대화가 적합합니다.';
   } else if (priority.length === 0) {
-    overviewLead =
-      `겉·속 차이는 ${mildOnly.map((r) => innerMindGlanceEgoShort(r)).join('·')} 등에서 조금주의(6~10%) 수준입니다.`;
-    overviewBullets = ['아직 11% 이상은 없으니, 이번 주 겉맞춤·피로 신호만 짧게 확인하면 됩니다.'];
+    overview =
+      `겉·속 차이는 ${mildOnly.map((r) => r.egoShort).join('·')} 등에서 조금주의(6~10%) 수준입니다. ` +
+      '아직 11% 이상은 없으니 이번 주 겉맞춤·피로 신호만 짧게 확인하면 됩니다.';
   } else {
-    overviewLead = widespread
-      ? '네 축 모두에서 겉과 속이 벌어져 역할 연기·속 억누름이 겹치기 쉬운 상태입니다.'
-      : '겉과 속 불일치가 뚜렷한 축이 있습니다.';
-    overviewBullets = [
-      `차이 ${INNER_MIND_GAP_PCT_NOTICE_MIN}% 이상 — 상담 우선 순서`,
-      ...innerMindGlancePriorityRows(ordered).map(
-        (row, i) => `${i + 1}. ${innerMindGlanceEgoShort(row)} · ${row.bandLabel} (차이 약 ${row.gapPct}%)`,
-      ),
-    ];
-    const mildAside = mildOnly.filter((r) => r.gapPct < INNER_MIND_GAP_PCT_NOTICE_MIN);
-    if (mildAside.length && widespread) {
-      overviewBullets.push(
-        `${mildAside.map((r) => innerMindGlanceEgoShort(r)).join('·')}는 조금주의 — 커지지 않게 가볍게 점검합니다.`,
-      );
-    }
+    overview = widespread
+      ? '네 축 모두 겉·속이 벌어져 있습니다. '
+      : '겉·속 불일치가 큰 축이 있습니다. ';
+    overview += `우선 상담: ${innerMindGlancePriorityChain(ordered)}.`;
   }
 
-  let signalsLead: string | undefined;
-  let signalsBullets: string[] | undefined;
+  let signals: string;
+  let signalBullets: string[] | undefined;
   if (nonAligned.length === 0) {
-    signalsLead =
-      '급한 불일치 신호는 낮습니다. 다만 스트레스가 쌓이면 다시 벌어질 수 있으니 이번 주 컨디션만 확인합니다.';
+    signals = '급한 불일치는 없습니다. 이번 주 컨디션만 가볍게 확인하면 됩니다.';
   } else if (priority.length === 0) {
-    signalsLead =
-      '11% 이상 불일치는 없으나 조금주의 축이 있어, 겉맞춤·찜찜함이 스칠 때를 짧게 짚어 보면 충분합니다.';
+    signals = '11% 이상 축은 없습니다. 조금주의 구간만 짧게 점검하면 됩니다.';
   } else {
-    signalsBullets = innerMindGlanceSignalBullets(priority);
+    signals = `차이 ${INNER_MIND_GAP_PCT_NOTICE_MIN}% 이상 ${priority.length}개 축`;
+    signalBullets = priority.map((row) => innerMindGlanceSignalBullet(row));
   }
 
-  let counselLead: string | undefined;
+  let counsel: string;
   let counselBullets: string[] | undefined;
   if (nonAligned.length === 0) {
-    counselLead =
-      '유지용으로 축별로 잘 맞았던 장면·작은 실천 하나씩만 짧게 나눠 이야기하면 됩니다.';
+    counsel = '축별로 잘 맞았던 장면·작은 실천 하나씩만 나눠 이야기하면 됩니다.';
   } else if (priority.length === 0) {
-    counselLead =
-      '조금주의 축은 한 주 일상에서 겉맞춤 장면만 짧게 묻고, 부담이 없으면 깊게 파지 않습니다.';
+    counsel = '조금주의 축은 겉맞춤 장면만 짧게 묻고, 부담 없으면 깊게 파지 않습니다.';
   } else {
-    const focus = priority.map((row) => innerMindGlanceEgoShort(row)).join('·');
-    counselLead = `우선 ${focus} 축`;
-    counselBullets = innerMindGlanceCounselThemeLines(priority);
+    counsel = `우선 ${priority.map((row) => row.egoShort).join('·')} 축`;
+    counselBullets = innerMindGlanceCounselBullets(priority);
   }
-
-  let overviewBody = innerMindGlanceSectionBody(overviewLead, overviewBullets);
-  if (priority.length > 0) {
-    const chain = innerMindGlancePriorityChain(ordered);
-    if (chain) overviewBody = `${overviewBody} ${chain}`.trim();
-  }
-  const signalsBody = innerMindGlanceSectionBody(signalsLead, signalsBullets);
-  const counselBody = innerMindGlanceSectionBody(counselLead, counselBullets);
 
   return [
-    {
-      key: 'overview',
-      label: '현황',
-      lead: overviewLead,
-      bullets: overviewBullets,
-      body: overviewBody || overviewLead || '',
-    },
-    {
-      key: 'signals',
-      label: '주의 신호',
-      lead: signalsLead,
-      bullets: signalsBullets,
-      body: signalsBody,
-    },
-    {
-      key: 'counsel',
-      label: '상담 방향',
-      lead: counselLead,
-      bullets: counselBullets,
-      body: counselBody,
-    },
+    { key: 'overview', label: '현황', body: overview },
+    { key: 'signals', label: '주의 신호', body: signals, bullets: signalBullets },
+    { key: 'counsel', label: '상담 방향', body: counsel, bullets: counselBullets },
   ];
 }
 
