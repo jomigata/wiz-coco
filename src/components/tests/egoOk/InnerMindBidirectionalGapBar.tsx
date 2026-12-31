@@ -51,6 +51,7 @@ function ActiveGapBarHalf({
           >
             {segFill > 0 ? (
               <div
+                data-ego-ok-print-keep-color
                 className={`absolute inset-y-0 ${side === 'left' ? 'right-0' : 'left-0'}`}
                 style={{
                   width: `${segFill * 100}%`,

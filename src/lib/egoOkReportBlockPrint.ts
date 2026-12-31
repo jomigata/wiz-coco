@@ -133,23 +133,28 @@ function buildMultiBlockPrintHtml(
     .print-block-body * {
       writing-mode: horizontal-tb !important;
     }
-    .print-block-body [data-ego-ok-print-screen-fidelity],
-    .print-block-body [data-ego-ok-print-screen-fidelity] * {
+    .print-block-body [data-ego-ok-print-block] {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
+    }
+    .print-block-body [data-ego-ok-print-block]:not([data-ego-ok-print-preserve-colors]),
+    .print-block-body [data-ego-ok-print-block]:not([data-ego-ok-print-preserve-colors]) *:not(svg):not(svg *) {
+      color: #000000 !important;
+    }
+    .print-block-body [data-ego-ok-print-block]:not([data-ego-ok-print-preserve-colors]) *:not([data-ego-ok-inner-mind-chart-surface]):not([data-ego-ok-inner-mind-chart-surface] *):not([data-ego-ok-print-keep-color]) {
+      background-color: #ffffff !important;
     }
     .print-block-body [data-ego-ok-inner-mind-chart-surface] {
       width: 16.75rem !important;
       max-width: 100% !important;
       margin-left: auto;
       margin-right: auto;
+      opacity: 1 !important;
+      background: #ffffff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
-    [data-ego-ok-print-preserve-colors] *:not(svg):not(svg *) {
-      color: revert !important;
-      background-color: revert !important;
-    }
-    [data-ego-ok-print-preserve-colors] svg,
-    [data-ego-ok-print-preserve-colors] svg * {
+    [data-ego-ok-print-keep-color] {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }

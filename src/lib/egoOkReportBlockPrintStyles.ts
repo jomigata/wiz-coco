@@ -95,10 +95,6 @@ function isSvgGraphics(el: Element): boolean {
   );
 }
 
-function isUnderPreserveColors(el: Element, preserveRoots: Element[]): boolean {
-  return preserveRoots.some((root) => root === el || root.contains(el));
-}
-
 function isOmittedFromPrintClone(el: Element): boolean {
   if (!(el instanceof HTMLElement)) return false;
   if (el.hasAttribute('data-ego-ok-no-print')) return true;
@@ -155,26 +151,34 @@ function stripPrintHeavyEffects(clone: HTMLElement): void {
   });
 }
 
-/** 화면과 동일 색·레이아웃(인라인 computed) 유지 */
-export function applyPrintScreenFidelityTheme(clone: HTMLElement): void {
-  applyPrintColorAdjustExact(clone);
-  stripPrintHeavyEffects(clone);
+function isInsideChartGraph(el: Element): boolean {
+  return Boolean(el.closest('[data-ego-ok-inner-mind-chart-surface]') && !el.hasAttribute('data-ego-ok-inner-mind-chart-surface'));
 }
 
-/** 흰 배경·검은 본문, 그래프 영역(data-ego-ok-print-preserve-colors)은 화면 색 유지 */
+function shouldKeepGraphFill(el: HTMLElement): boolean {
+  if (el.hasAttribute('data-ego-ok-print-keep-color')) return true;
+  if (!isInsideChartGraph(el)) return false;
+  const bg = el.style.backgroundColor;
+  return Boolean(bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(255, 255, 255)');
+}
+
+/** 흰 배경·검은 글씨 — 겉·속 차이 그래프(막대·라벨 색)만 유지 */
 export function applyPrintWhiteBlackTheme(clone: HTMLElement): void {
-  if (clone.hasAttribute('data-ego-ok-print-screen-fidelity')) {
-    applyPrintScreenFidelityTheme(clone);
-    return;
-  }
-  const preserveRoots = Array.from(clone.querySelectorAll('[data-ego-ok-print-preserve-colors]'));
+  applyPrintColorAdjustExact(clone);
   clone.style.backgroundColor = '#ffffff';
   clone.style.color = '#000000';
 
   clone.querySelectorAll('*').forEach((el) => {
     if (!(el instanceof HTMLElement)) return;
     if (isSvgGraphics(el)) return;
-    if (isUnderPreserveColors(el, preserveRoots)) return;
+    if (shouldKeepGraphFill(el)) return;
+    if (isInsideChartGraph(el)) return;
+
+    if (el.hasAttribute('data-ego-ok-inner-mind-chart-surface')) {
+      el.style.setProperty('background-color', '#ffffff', 'important');
+      el.style.setProperty('opacity', '1', 'important');
+      return;
+    }
 
     el.style.setProperty('color', '#000000', 'important');
     const bg = el.style.backgroundColor;
@@ -185,16 +189,14 @@ export function applyPrintWhiteBlackTheme(clone: HTMLElement): void {
     el.style.setProperty('text-shadow', 'none', 'important');
   });
 
-  for (const root of preserveRoots) {
-    if (!(root instanceof HTMLElement)) continue;
-    root.style.setProperty('background-color', '#ffffff', 'important');
-    root.querySelectorAll('svg, svg *').forEach((node) => {
-      if (node instanceof SVGElement) {
-        node.style.setProperty('-webkit-print-color-adjust', 'exact');
-        node.style.setProperty('print-color-adjust', 'exact');
-      }
-    });
-  }
+  clone.querySelectorAll('[data-ego-ok-inner-mind-chart-surface]').forEach((surface) => {
+    if (!(surface instanceof HTMLElement)) return;
+    surface.style.setProperty('background-color', '#ffffff', 'important');
+    surface.style.setProperty('opacity', '1', 'important');
+    surface.style.setProperty('border-color', '#d1d5db', 'important');
+  });
+
+  stripPrintHeavyEffects(clone);
 }
 
 export function collectSameOriginStylesheetCss(): string {
