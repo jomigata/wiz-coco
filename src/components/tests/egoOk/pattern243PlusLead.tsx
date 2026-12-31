@@ -36,7 +36,7 @@ function Pattern243ComparisonTablePlusExample() {
 }
 
 const PATTERN243_TOOLTIP_HIGHLIGHT = {
-  split: 'font-semibold text-violet-700',
+  split: 'font-semibold text-amber-700',
   refine: 'font-semibold text-teal-700',
   nineStage: 'font-semibold text-sky-800',
 } as const;
