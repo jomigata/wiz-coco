@@ -10,10 +10,7 @@ import {
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
-import {
-  InnerMindGapPctLabel,
-  InnerMindSignHighlightProse,
-} from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import {
   INNER_MIND_CRITERIA_PCT_RANGE_CLASS,
   innerMindGapValueTextClass,
@@ -116,6 +113,40 @@ function innerMindCriteriaCellShell(compact: boolean | undefined, children: Reac
   );
 }
 
+function InnerMindSignCriteriaRelation({
+  sign,
+  compact,
+}: {
+  sign: '+' | '−';
+  compact?: boolean;
+}) {
+  const body = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
+  const pctClass = `shrink-0 font-mono font-semibold tabular-nums text-slate-300 ${body}`;
+  const parenClass = 'font-normal text-slate-500';
+  const innerClass = 'font-semibold text-orange-400';
+  const outerClass = 'font-semibold text-sky-400';
+  const opClass = `inline-flex shrink-0 items-center font-mono text-sm font-black text-white/95 sm:text-base ${
+    compact ? 'px-0.5' : 'px-1'
+  }`;
+
+  const isPlus = sign === '+';
+  const threshold = isPlus ? '0% 이상' : '0% 미만';
+  const op = isPlus ? '>' : '<';
+
+  return (
+    <span className={`inline-flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 leading-snug ${body}`}>
+      <span className={pctClass}>{threshold}</span>
+      <span className={parenClass}>(</span>
+      <span className={innerClass}>속마음</span>
+      <span className={opClass} aria-label={isPlus ? '보다 큼' : '보다 작음'}>
+        {op}
+      </span>
+      <span className={outerClass}>겉모습</span>
+      <span className={parenClass}>)</span>
+    </span>
+  );
+}
+
 function InnerMindSignCriteriaCell({
   sign,
   compact,
@@ -124,47 +155,20 @@ function InnerMindSignCriteriaCell({
   compact?: boolean;
 }) {
   const isPlus = sign === '+';
-  const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
-  const body = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
+  const signSize = compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[1.65rem]';
   const signTone = isPlus ? 'text-orange-500' : 'text-sky-500';
-  const threshold = isPlus ? '+0% 이상' : '−0% 미만';
 
   return innerMindCriteriaCellShell(
     compact,
-    <div className="flex flex-col items-center gap-1 text-center leading-snug [word-break:keep-all]">
-      <p className={`flex flex-wrap items-center justify-center gap-x-1.5 ${body}`}>
-        <span
-          className={`inline-flex shrink-0 items-center justify-center font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
-          aria-hidden
-        >
-          {sign}
-        </span>
-        <InnerMindSignHighlightProse
-          text={threshold}
-          tone="onDark"
-          className="font-semibold tracking-tight text-slate-200"
-        />
-      </p>
-      <p className={`flex flex-wrap items-center justify-center gap-x-0.5 font-medium ${body}`}>
-        {isPlus ? (
-          <>
-            <span className="font-semibold text-orange-400">속마음</span>
-            <span className="text-slate-500" aria-hidden>
-              &gt;
-            </span>
-            <span className="text-slate-300">겉모습</span>
-          </>
-        ) : (
-          <>
-            <span className="font-semibold text-sky-400">겉모습</span>
-            <span className="text-slate-500" aria-hidden>
-              &gt;
-            </span>
-            <span className="font-semibold text-orange-400/90">속마음</span>
-          </>
-        )}
-      </p>
-    </div>,
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 leading-snug [word-break:keep-all]">
+      <span
+        className={`inline-flex shrink-0 items-center justify-center font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
+        aria-hidden
+      >
+        {sign}
+      </span>
+      <InnerMindSignCriteriaRelation sign={sign} compact={compact} />
+    </p>,
   );
 }
 
