@@ -909,8 +909,8 @@ export function EgoOkScalePoster({
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
   const overview = useMemo(
-    () => buildEgoScaleOverviewContent(scaleId, scale, entry, peers),
-    [scaleId, scale, entry, peers],
+    () => buildEgoScaleOverviewContent(scaleId, scale, entry, peers, { egogram: report.egogram }),
+    [scaleId, scale, entry, peers, report.egogram],
   );
   const polarityRow = useMemo(
     () => buildEgogramPolarityRows(report.egogram).find((row) => row.id === scaleId),

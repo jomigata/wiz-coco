@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { LoadingMessage } from '@/components/ui/LoadingMessage';
@@ -85,27 +85,6 @@ function EgoOkResultContent() {
     setTestGender(gender);
   };
 
-  const resultSubheaderRef = useRef<HTMLDivElement>(null);
-  /** 글로벌 nav(4rem) + 결과 보조 헤더 — 탭 바가 겹치지 않도록 */
-  const [tabBarTopPx, setTabBarTopPx] = useState(120);
-
-  useLayoutEffect(() => {
-    const el = resultSubheaderRef.current;
-    if (!el) return;
-    const measure = () => {
-      const bottom = el.getBoundingClientRect().bottom;
-      if (bottom > 0) setTabBarTopPx(bottom);
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(el);
-    return () => {
-      window.removeEventListener('resize', measure);
-      ro?.disconnect();
-    };
-  }, [ready, draftLoaded, localDirect, report]);
-
   if (!ready) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center bg-[#070b14]">
@@ -150,10 +129,7 @@ function EgoOkResultContent() {
 
   return (
     <div className="min-h-screen bg-[#070b14] bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(99,102,241,0.12),transparent)] px-1 pb-0 pt-0 sm:px-3 lg:px-4">
-      <div
-        ref={resultSubheaderRef}
-        className="fixed inset-x-0 top-16 z-[55] border-b border-white/80 bg-[#070b14]/95 shadow-[0_4px_16px_rgba(0,0,0,0.4)] backdrop-blur-md"
-      >
+      <div className="fixed inset-x-0 top-16 z-[55] border-b border-white/80 bg-[#070b14]/95 shadow-[0_4px_16px_rgba(0,0,0,0.4)] backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-[min(100%,112rem)] items-center justify-between gap-2 px-2 py-0 leading-none sm:px-4">
           <Link
             href="/tests?localDirect=1"
@@ -206,7 +182,6 @@ function EgoOkResultContent() {
         localTestMode={localDirect}
         testGender={localDirect ? testGender ?? 'male' : undefined}
         onTestGenderChange={localDirect ? handleTestGenderChange : undefined}
-        tabBarTopPx={tabBarTopPx}
       />
     </div>
   );

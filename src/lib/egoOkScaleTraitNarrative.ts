@@ -12,7 +12,10 @@ import {
 import {
   buildManualNineStageInsight,
   buildPlus243StageGuidance,
+  buildSelfHelpTherapyScalePlan,
   bothDeficitRaisePriorityLine,
+  formatClientTasksForCounselor,
+  getManualNineStageBlock,
   type EgogramStageMap,
   type ManualNineStageInsight,
 } from '@/lib/egogramManualNineStage';
@@ -1041,7 +1044,69 @@ export type EgoScalePeerStage = { id: EgoScaleId; stage: Plus243Stage };
 export type EgoScaleOverviewOptions = {
   /** 속마음 불일치 시 상담 포인트에 한 줄 추가 */
   innerMindCounselLine?: string | null;
+  /** 자율치료(요약 4번) 블록 */
+  egogram?: readonly EgoOkScaleScore[];
 };
+
+function briefOverviewClause(text: string, max = 100): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  return `${t.slice(0, max - 1)}…`;
+}
+
+/** CP~AC 요약 포스터 「4. 자율치료」 — 자율치료 탭과 동일 plan·주제 */
+export function buildEgoScaleSelfHelpOverviewBlock(
+  scaleId: EgoScaleId,
+  egogram: readonly EgoOkScaleScore[],
+): EgoScaleOverviewBlock {
+  const scale = egogram.find((s) => s.id === scaleId);
+  if (!scale) return { title: '자율치료', lines: ['자율치료 주제를 불러올 수 없습니다.'] };
+  const plan = buildSelfHelpTherapyScalePlan(scale, egogram);
+  const { instruction, practiceTopics } = formatClientTasksForCounselor(scaleId, plan.clientTasks, {
+    inRecommended: plan.inRecommended,
+  });
+  const topicLines =
+    plan.clientTherapyExamples.length > 0
+      ? plan.clientTherapyExamples.map((ex, index) => {
+          const sum = briefOverviewClause(ex.playbook.topicSummary, 88);
+          return `${index + 1}. 「${ex.title}」 — ${sum}`;
+        })
+      : practiceTopics.map((topic, index) => `${index + 1}. ${topic}`);
+  return {
+    title: '자율치료',
+    lines: [instruction, ...topicLines],
+  };
+}
+
+/** 상담 순서 · CP 자아 카드 — 분석 탭 「지금 상태」 첫 줄(과잉/부족 요약) */
+export function buildEgoScaleCounselFlowStatusPrompt(
+  scaleId: EgoScaleId,
+  egogram: readonly EgoOkScaleScore[],
+  stages?: EgogramStageMap,
+): string | null {
+  const scale = egogram.find((s) => s.id === scaleId);
+  if (!scale) return null;
+  const stage = rawScoreToPlus243Tier(scale.raw).stage;
+  const guidance = buildPlus243StageGuidance(scaleId, stage, stages);
+  const head = guidance[0];
+  if (!head) return null;
+  const prefix = `${scaleId} ·`;
+  const body = head.startsWith(prefix) ? head.slice(prefix.length).trim() : head.trim();
+  return briefOverviewClause(body, 100);
+}
+
+/** 상담 순서 — 「특징」 블록(수동 trait, 지금 상태와 겹치지 않게) */
+export function buildEgoScaleCounselFlowTraitPrompt(
+  scaleId: EgoScaleId,
+  stage: Plus243Stage,
+  statusPrompt: string | null,
+): string | null {
+  const trait = getManualNineStageBlock(scaleId, stage).trait.trim();
+  if (!trait) return null;
+  const brief = briefOverviewClause(trait, 100);
+  if (statusPrompt && brief.length > 24 && statusPrompt.includes(brief.slice(0, 24))) return null;
+  return `특징: ${brief}`;
+}
 
 /** 이고그램 특징 탭 · 개요(특성 + 이번 검사 눈여겨볼 포인트) */
 export function buildEgoScaleOverviewContent(
@@ -1074,6 +1139,10 @@ export function buildEgoScaleOverviewContent(
       }
       return { title: b.title, lines: [...b.lines] };
     });
+
+  if (options.egogram?.length) {
+    blocks.push(buildEgoScaleSelfHelpOverviewBlock(scaleId, options.egogram));
+  }
 
   return { blocks };
 }

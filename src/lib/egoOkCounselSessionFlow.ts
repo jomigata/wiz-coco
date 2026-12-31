@@ -25,11 +25,14 @@ import {
   type LifePositionKind,
 } from '@/lib/egoOkScoring';
 import {
+  buildEgoScaleCounselFlowStatusPrompt,
+  buildEgoScaleCounselFlowTraitPrompt,
   buildEgogramLinkageCounselItems,
   buildEgogramLinkageCounselRecommendedOrder,
   EGO_SCALE_PATTERN_ORDER,
   type EgoScalePeerStage,
 } from '@/lib/egoOkScaleTraitNarrative';
+import { stagesFromEgogram } from '@/lib/egogramManualNineStage';
 import type { EgoOkReportTabId } from '@/components/tests/egoOk/egoOkReportTabNav';
 import { EGO_OK_SCALE_ANALYSIS_TAB } from '@/components/tests/egoOk/egoOkReportTabNav';
 
@@ -131,8 +134,17 @@ function egoScaleCounselFlowStep(
   counselFocusScaleIds?: ReadonlySet<EgoScaleId>,
 ): Omit<CounselSessionFlowStep, 'order'> {
   const linkage = linkagePrompt(plan.scaleId, plan.stage, egogram, counselFocusScaleIds);
+  const stages = stagesFromEgogram(egogram);
+  const statusPrompt = buildEgoScaleCounselFlowStatusPrompt(plan.scaleId, egogram, stages);
+  const traitPrompt = buildEgoScaleCounselFlowTraitPrompt(plan.scaleId, plan.stage, statusPrompt);
+  const statusLine = statusPrompt ? `상태: ${statusPrompt}` : briefClause(plan.summary, 100);
+  const counselTaskLine = plan.counselorTasks[0]
+    ? briefClause(plan.counselorTasks[0], 100)
+    : null;
   const prompts = [
-    plan.counselorTasks[0] ? briefClause(plan.counselorTasks[0], 100) : briefClause(plan.summary, 100),
+    statusLine,
+    traitPrompt,
+    counselTaskLine,
     plan.clientTasks[0] ? `과제: ${briefClause(plan.clientTasks[0], 88)}` : null,
     ...extraPrompts.map((p) => {
       const trimmed = p.trim();

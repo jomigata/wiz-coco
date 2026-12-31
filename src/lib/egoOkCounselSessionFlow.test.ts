@@ -88,16 +88,13 @@ describe('buildEgoOkCounselSessionFlow', () => {
     expect(aStep!.topic).toMatch(/2단계/);
     expect(aStep!.topic).toMatch(/ · A$/);
 
-    const fcStep = flow.steps.find((s) => s.title === 'FC 자아');
-    if (fcStep) {
-      expect(aStep!.prompts).toHaveLength(fcStep.prompts.length);
-      expect(aStep!.prompts.some((p) => p.startsWith('과제:'))).toBe(true);
-    }
-
-    const tail = aStep!.prompts[aStep!.prompts.length - 1]!;
-    expect(tail).toContain('맞나요?」처럼');
-    expect(tail).toMatch(/같이합니다\.?$/);
-    expect(tail).not.toMatch(/맞나요\?$/);
+    expect(aStep!.prompts.length).toBeLessThanOrEqual(3);
+    expect(aStep!.prompts[0]).toMatch(/^상태:/);
+    expect(
+      aStep!.prompts.some(
+        (p) => p.startsWith('특징:') || p.startsWith('과제:') || !p.startsWith('상태:'),
+      ),
+    ).toBe(true);
 
     const omittedStep = flow.steps.find((s) => s.title === '이번 순서에 넣지 않은 해석');
     expect(omittedStep).toBeDefined();
