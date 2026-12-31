@@ -126,16 +126,7 @@ function SelfHelpTherapyBlockBody({
       </SelfHelpSubsection>
 
       <SelfHelpSubsection label="상담 관찰 · 설명" variant="sky" className="mt-5">
-        <p className="text-sm leading-relaxed text-slate-200/95">{summary}</p>
-        {guidanceLines.length > 0 ? (
-          <ul className="mt-3 space-y-2 border-t border-sky-400/20 pt-3">
-            {guidanceLines.map((line) => (
-              <li key={line} className={`text-sm leading-relaxed ${guidanceTone(line)}`}>
-                {line}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <CounselObservationExplanation summary={summary} guidanceLines={guidanceLines} />
       </SelfHelpSubsection>
 
       <SelfHelpSubsection label="상담사가 할 일" variant="amber" className="mt-5">
@@ -161,10 +152,90 @@ function SelfHelpTherapyBlockBody({
   );
 }
 
-function guidanceTone(line: string): string {
-  if (line.includes('주의:')) return 'text-amber-100/90';
-  if (line.includes('권장:')) return 'text-emerald-100/85';
-  return 'text-slate-300';
+function splitObservationSentences(summary: string): string[] {
+  return summary
+    .split(/(?<=[.!?。])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function parseCounselGuidanceLine(line: string): { label?: string; body: string; tone: 'caution' | 'recommend' | 'neutral' } {
+  const caution = line.match(/^주의:\s*(.*)$/);
+  if (caution) return { label: '주의', body: caution[1]!.trim(), tone: 'caution' };
+  const recommend = line.match(/^권장:\s*(.*)$/);
+  if (recommend) return { label: '권장', body: recommend[1]!.trim(), tone: 'recommend' };
+  const bullet = line.match(/^•\s*(.*)$/s);
+  if (bullet) return { body: bullet[1]!.trim(), tone: 'neutral' };
+  const scaleLead = line.match(/^(CP|NP|A|FC|AC)\s*·\s*(.*)$/s);
+  if (scaleLead) return { label: scaleLead[1], body: scaleLead[2]!.trim(), tone: 'neutral' };
+  return { body: line.trim(), tone: 'neutral' };
+}
+
+const OBSERVATION_LINE_ITEM =
+  "flex gap-2.5 text-sm leading-relaxed [word-break:keep-all] before:mt-2.5 before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-sky-400/85 before:content-['']";
+
+function counselGuidanceBodyClass(tone: 'caution' | 'recommend' | 'neutral'): string {
+  if (tone === 'caution') return 'text-amber-50/95';
+  if (tone === 'recommend') return 'text-emerald-50/95';
+  return 'text-slate-100/95';
+}
+
+function counselGuidanceLabelClass(tone: 'caution' | 'recommend' | 'neutral'): string {
+  if (tone === 'caution') return 'border-amber-400/45 bg-amber-950/50 text-amber-100';
+  if (tone === 'recommend') return 'border-emerald-400/40 bg-emerald-950/45 text-emerald-100';
+  return 'border-sky-400/40 bg-sky-950/40 text-sky-100';
+}
+
+function CounselObservationExplanation({
+  summary,
+  guidanceLines,
+}: {
+  summary: string;
+  guidanceLines: string[];
+}) {
+  const sentences = splitObservationSentences(summary);
+
+  return (
+    <div className="rounded-md border border-sky-500/15 bg-sky-950/15 px-2.5 py-2.5">
+      {sentences.length > 0 ? (
+        <ul className="space-y-2.5">
+          {sentences.map((sentence) => (
+            <li key={sentence.slice(0, 56)} className={OBSERVATION_LINE_ITEM}>
+              <span className="text-slate-100/95">{sentence}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {guidanceLines.length > 0 ? (
+        <ul
+          className={`space-y-2.5 ${sentences.length > 0 ? 'mt-3 border-t border-sky-400/25 pt-3' : ''}`}
+        >
+          {guidanceLines.map((line) => {
+            const parsed = parseCounselGuidanceLine(line);
+            return (
+              <li key={line.slice(0, 56)} className="flex gap-2 text-sm leading-relaxed [word-break:keep-all]">
+                {parsed.label ? (
+                  <span
+                    className={`mt-0.5 shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${counselGuidanceLabelClass(parsed.tone)}`}
+                  >
+                    {parsed.label}
+                  </span>
+                ) : (
+                  <span
+                    className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400/85"
+                    aria-hidden
+                  />
+                )}
+                <span className={`min-w-0 flex-1 pt-0.5 ${counselGuidanceBodyClass(parsed.tone)}`}>
+                  {parsed.body}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
 }
 
 function DetailToggleChip({ open }: { open: boolean }) {
