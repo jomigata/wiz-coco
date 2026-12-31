@@ -10,6 +10,12 @@ import {
   type ReactNode,
 } from 'react';
 import { printEgoOkReportDomBlocks } from '@/lib/egoOkReportBlockPrint';
+import {
+  applyParentChildPrintCascade,
+  findPrintParentIdForChild,
+  getChildPrintOverrideSet,
+  type ParentChildPrintOverrides,
+} from '@/lib/egoOkReportBlockPrintSelection';
 import { filterSelectedBlockIdsForPrint } from '@/lib/egoOkTherapyPrintBlocks';
 
 export type EgoOkReportPrintBlockMeta = {
@@ -48,29 +54,21 @@ export function EgoOkReportBlockPrintProvider({
 }) {
   const registryRef = useRef<Registry>(new Map());
   const parentChildrenRef = useRef<Map<string, string[]>>(new Map());
+  const childDeselectOverrideRef = useRef<ParentChildPrintOverrides>(new Map());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-
-  const cascadeParentChildSelection = useCallback((parentId: string, selected: boolean, next: Set<string>) => {
-    const children = parentChildrenRef.current.get(parentId);
-    if (!children?.length) return;
-    for (const childId of children) {
-      if (selected) next.add(childId);
-      else next.delete(childId);
-    }
-  }, []);
   const [printing, setPrinting] = useState(false);
 
   const registerBlock = useCallback((block: EgoOkReportPrintBlockMeta) => {
     registryRef.current.set(block.id, block);
     setSelectedIds((prev) => {
-      for (const [parentId, children] of Array.from(parentChildrenRef.current.entries())) {
-        if (!children.includes(block.id) || !prev.has(parentId)) continue;
-        if (prev.has(block.id)) return prev;
-        const next = new Set(prev);
-        next.add(block.id);
-        return next;
-      }
-      return prev;
+      const parentId = findPrintParentIdForChild(block.id, parentChildrenRef.current);
+      if (!parentId || !prev.has(parentId)) return prev;
+      const overrides = childDeselectOverrideRef.current.get(parentId);
+      if (overrides?.has(block.id)) return prev;
+      if (prev.has(block.id)) return prev;
+      const next = new Set(prev);
+      next.add(block.id);
+      return next;
     });
   }, []);
 
@@ -84,8 +82,10 @@ export function EgoOkReportBlockPrintProvider({
     setSelectedIds((prev) => {
       if (!prev.has(parentId)) return prev;
       const next = new Set(prev);
+      const overrides = childDeselectOverrideRef.current.get(parentId);
       let changed = false;
       for (const childId of childIds) {
+        if (overrides?.has(childId)) continue;
         if (!next.has(childId)) {
           next.add(childId);
           changed = true;
@@ -99,35 +99,94 @@ export function EgoOkReportBlockPrintProvider({
     parentChildrenRef.current.delete(parentId);
   }, []);
 
-  const selectBlock = useCallback(
-    (id: string, selected: boolean) => {
-      setSelectedIds((prev) => {
-        const has = prev.has(id);
-        if (selected && has) return prev;
-        if (!selected && !has) return prev;
-        const next = new Set(prev);
-        if (selected) next.add(id);
-        else next.delete(id);
-        cascadeParentChildSelection(id, selected, next);
-        return next;
-      });
-    },
-    [cascadeParentChildSelection],
-  );
+  const selectBlock = useCallback((id: string, selected: boolean) => {
+    setSelectedIds((prev) => {
+      const has = prev.has(id);
+      if (selected && has) return prev;
+      if (!selected && !has) return prev;
+      const next = new Set(prev);
+      const isParent = parentChildrenRef.current.has(id);
+      const parentId = findPrintParentIdForChild(id, parentChildrenRef.current);
 
-  const toggleBlock = useCallback(
-    (id: string) => {
-      setSelectedIds((prev) => {
-        const has = prev.has(id);
-        const next = new Set(prev);
-        if (has) next.delete(id);
-        else next.add(id);
-        cascadeParentChildSelection(id, !has, next);
+      if (selected) {
+        next.add(id);
+        if (isParent) {
+          childDeselectOverrideRef.current.delete(id);
+          applyParentChildPrintCascade(
+            id,
+            true,
+            next,
+            parentChildrenRef.current,
+            childDeselectOverrideRef.current,
+          );
+        } else if (parentId) {
+          getChildPrintOverrideSet(childDeselectOverrideRef.current, parentId).delete(id);
+        }
+      } else {
+        next.delete(id);
+        if (isParent) {
+          childDeselectOverrideRef.current.delete(id);
+          applyParentChildPrintCascade(
+            id,
+            false,
+            next,
+            parentChildrenRef.current,
+            childDeselectOverrideRef.current,
+          );
+        } else if (parentId && prev.has(parentId)) {
+          getChildPrintOverrideSet(childDeselectOverrideRef.current, parentId).add(id);
+        }
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleBlock = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const has = prev.has(id);
+      const next = new Set(prev);
+      const isParent = parentChildrenRef.current.has(id);
+      const parentId = findPrintParentIdForChild(id, parentChildrenRef.current);
+
+      if (isParent) {
+        if (has) {
+          next.delete(id);
+          childDeselectOverrideRef.current.delete(id);
+          applyParentChildPrintCascade(
+            id,
+            false,
+            next,
+            parentChildrenRef.current,
+            childDeselectOverrideRef.current,
+          );
+        } else {
+          next.add(id);
+          childDeselectOverrideRef.current.delete(id);
+          applyParentChildPrintCascade(
+            id,
+            true,
+            next,
+            parentChildrenRef.current,
+            childDeselectOverrideRef.current,
+          );
+        }
         return next;
-      });
-    },
-    [cascadeParentChildSelection],
-  );
+      }
+
+      if (has) {
+        next.delete(id);
+        if (parentId && prev.has(parentId)) {
+          getChildPrintOverrideSet(childDeselectOverrideRef.current, parentId).add(id);
+        }
+      } else {
+        next.add(id);
+        if (parentId) {
+          getChildPrintOverrideSet(childDeselectOverrideRef.current, parentId).delete(id);
+        }
+      }
+      return next;
+    });
+  }, []);
 
   const isSelected = useCallback(
     (id: string) => selectedIds.has(id),
@@ -136,6 +195,7 @@ export function EgoOkReportBlockPrintProvider({
 
   const clearAllSelections = useCallback(() => {
     setSelectedIds(new Set());
+    childDeselectOverrideRef.current.clear();
   }, []);
 
   const printSelected = useCallback(() => {
