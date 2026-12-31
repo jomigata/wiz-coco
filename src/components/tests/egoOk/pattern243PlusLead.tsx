@@ -14,20 +14,83 @@ import {
   type Pattern243Plus,
 } from '@/lib/egogram243Plus';
 
-function Pattern243VsPlusTooltipBody() {
+export function Pattern243VsPlusTooltipBody() {
   return (
-    <div className="space-y-2 text-left font-normal leading-relaxed text-slate-800">
-      <p>
-        <span className="font-semibold text-slate-900">{LABEL_PLAIN_243_PATTERN}</span>은 CP~AC를 A·B·C
-        다섯 글자로 본 <span className="font-medium">3단계</span> 요약 코드입니다.
-      </p>
-      <p>
-        <span className="font-semibold text-slate-900">{LABEL_PLUS243_PATTERN}</span>은 같은 ABC 구간을
-        각각 <span className="font-medium">3등분</span>해 총{' '}
-        <span className="font-medium">9단계(A⁺~C⁻)</span>로 세분화합니다. A·B·C 앞뒤에{' '}
-        <span className="font-mono text-[12px]">− ○ +</span> 지수를 붙여 높낮이를 표시합니다.
-      </p>
+    <div className="space-y-2.5 text-left font-normal leading-relaxed text-slate-800">
+      <ul className="list-disc space-y-1.5 pl-4 text-[13px] marker:text-slate-400">
+        <li>
+          <span className="font-semibold text-slate-900">{LABEL_PLAIN_243_PATTERN}</span>은{' '}
+          <span className="font-medium">5개 자아</span>를 <span className="font-medium">3단계(A~C)</span>로
+          구분한 패턴입니다.
+        </li>
+        <li>
+          <span className="font-semibold text-slate-900">{LABEL_PLUS243_PATTERN}</span>은 같은 ABC 구간을
+          각각 3등분하여 총 <span className="font-medium">9단계(A⁺~C⁻)</span>로 세분화한 패턴입니다.
+        </li>
+        <li>243+ 패턴의 9단계는, ABC 앞뒤에 − + 지수를 붙여 표시합니다.</li>
+      </ul>
+      <div className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50/80">
+        <table className="w-full min-w-[240px] border-collapse text-[12px] leading-snug">
+          <caption className="border-b border-slate-200 bg-white px-2 py-1.5 text-left font-semibold text-slate-900">
+            비교 도표
+          </caption>
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-100/90 text-slate-700">
+              <th className="px-2 py-1 text-left font-semibold">항목</th>
+              <th className="px-2 py-1 text-left font-semibold">{LABEL_PLAIN_243_PATTERN}</th>
+              <th className="px-2 py-1 text-left font-semibold">243+ 패턴</th>
+            </tr>
+          </thead>
+          <tbody className="text-slate-800">
+            <tr className="border-b border-slate-100">
+              <th className="px-2 py-1.5 text-left font-medium text-slate-600">구간</th>
+              <td className="px-2 py-1.5">CP~AC → A·B·C 5글자</td>
+              <td className="px-2 py-1.5">ABC 각 3등분 → 9단계</td>
+            </tr>
+            <tr className="border-b border-slate-100">
+              <th className="px-2 py-1.5 text-left font-medium text-slate-600">단계 수</th>
+              <td className="px-2 py-1.5">3단계 (A~C)</td>
+              <td className="px-2 py-1.5">9단계 (A⁺~C⁻)</td>
+            </tr>
+            <tr>
+              <th className="px-2 py-1.5 text-left font-medium text-slate-600">표기 예</th>
+              <td className="px-2 py-1.5 font-mono">ABBBA</td>
+              <td className="px-2 py-1.5 font-mono">A⁻B⁺A …</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
+  );
+}
+
+function pattern243HoverRingClass(theme: 'dark' | 'light'): string {
+  return theme === 'dark'
+    ? 'hover:ring-white/20 focus-within:ring-white/25'
+    : 'hover:ring-slate-400/30 focus-within:ring-slate-500/35';
+}
+
+/** 그래프 하단 범례 블록 전체 — 마우스 오버 말풍선 */
+export function Pattern243GraphLegendHoverShell({
+  theme,
+  children,
+  className = '',
+}: {
+  theme: 'dark' | 'light';
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <CounselorListHoverTooltip
+      enabled
+      placement="top"
+      align="start"
+      wrapperClassName={`block w-full cursor-help rounded-lg ring-1 ring-transparent transition-[box-shadow,ring-color] ${pattern243HoverRingClass(theme)} ${className}`}
+      tooltipClassName="max-w-[min(22rem,calc(100vw-2rem))] px-3 py-2.5 shadow-xl"
+      content={<Pattern243VsPlusTooltipBody />}
+    >
+      {children}
+    </CounselorListHoverTooltip>
   );
 }
 
@@ -40,17 +103,13 @@ function Pattern243VsPlusHoverBubble({
   children: ReactNode;
   className?: string;
 }) {
-  const hoverRing =
-    theme === 'dark'
-      ? 'hover:ring-white/25 focus-within:ring-white/30'
-      : 'hover:ring-slate-400/35 focus-within:ring-slate-500/40';
   return (
     <CounselorListHoverTooltip
       enabled
       placement="bottom"
       align="start"
-      wrapperClassName={`inline-flex cursor-help items-baseline gap-x-1 rounded-md ring-1 ring-transparent transition-[box-shadow,ring-color] ${hoverRing} ${className}`}
-      tooltipClassName="max-w-[min(20rem,calc(100vw-2rem))] px-3 py-2.5 text-[13px] shadow-lg"
+      wrapperClassName={`inline-flex cursor-help items-baseline gap-x-1 rounded-md ring-1 ring-transparent transition-[box-shadow,ring-color] ${pattern243HoverRingClass(theme)} ${className}`}
+      tooltipClassName="max-w-[min(22rem,calc(100vw-2rem))] px-3 py-2.5 shadow-lg"
       content={<Pattern243VsPlusTooltipBody />}
     >
       {children}
@@ -161,11 +220,9 @@ export function Pattern243ThenPlusRow({
           {separator}
         </span>
       ) : null}
-      <Pattern243VsPlusHoverBubble theme={theme}>
-        <span className={labelTone}>{LABEL_PLUS243_PATTERN}</span>
-        <span className={colon}>:</span>
-        {plusCodeWrapClassName ? <span className={plusCodeWrapClassName}>{plusGlyphs}</span> : plusGlyphs}
-      </Pattern243VsPlusHoverBubble>
+      <span className={labelTone}>{LABEL_PLUS243_PATTERN}</span>
+      <span className={colon}>:</span>
+      {plusCodeWrapClassName ? <span className={plusCodeWrapClassName}>{plusGlyphs}</span> : plusGlyphs}
     </span>
   );
 }

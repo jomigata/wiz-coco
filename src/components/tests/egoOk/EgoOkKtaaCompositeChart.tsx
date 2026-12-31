@@ -13,7 +13,10 @@ import {
   PLUS243_CODE_LETTER_GAP_CLASS,
   Plus243LetterStageGlyph,
 } from '@/components/tests/egoOk/Plus243Display';
-import { Pattern243ThenPlusRow } from '@/components/tests/egoOk/pattern243PlusLead';
+import {
+  Pattern243GraphLegendHoverShell,
+  Pattern243ThenPlusRow,
+} from '@/components/tests/egoOk/pattern243PlusLead';
 import {
   LABEL_PLUS243_PATTERN,
   plus243RecommendedRawRange,
@@ -285,66 +288,69 @@ function CompositeChartRecommendedLegend({
   const plusLetter = dark
     ? 'text-[13px] font-bold leading-none tracking-[0.07em] text-white'
     : 'text-[13px] font-bold leading-none tracking-[0.07em] text-slate-900';
+  const chartTheme = dark ? 'dark' : 'light';
   return (
-    <div className={`space-y-2.5 ${theme.legendMuted}`}>
-      <p className={row}>
-        <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
-          ▸
-        </span>
-        {pattern243Plus ? (
-          <Pattern243ThenPlusRow
-            plus={pattern243Plus}
-            patternCode={pattern243Code ?? ''}
-            theme={dark ? 'dark' : 'light'}
-            exponentSize="sm"
-            plusLetterClassName={plusLetter}
-            exponentOnDarkPanel={dark}
-            labelClassName={sentenceTitle}
-            plusCodeWrapClassName={plusValueWrap}
-            plusCodeClassName="translate-y-0.5"
-            letterAlign="center"
-          />
-        ) : (
-          <span className={colon}>—</span>
-        )}
-      </p>
-      <p className={row}>
-        <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
-          ▸
-        </span>
-        <span
-          className="inline-block w-8 shrink-0"
-          style={{ borderBottom: `2px dashed ${theme.recommended}` }}
-          aria-hidden
-        />
-        <span className={`inline-flex flex-wrap items-baseline gap-x-1 gap-y-1 ${sentenceBody}`}>
-          <span>점선은 {LABEL_PLUS243_PATTERN}의 권장구간</span>
+    <Pattern243GraphLegendHoverShell theme={chartTheme} className="px-1 py-0.5">
+      <div className={`space-y-2.5 ${theme.legendMuted}`}>
+        <p className={row}>
+          <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
+            ▸
+          </span>
+          {pattern243Plus ? (
+            <Pattern243ThenPlusRow
+              plus={pattern243Plus}
+              patternCode={pattern243Code ?? ''}
+              theme={chartTheme}
+              exponentSize="sm"
+              plusLetterClassName={plusLetter}
+              exponentOnDarkPanel={dark}
+              labelClassName={sentenceTitle}
+              plusCodeWrapClassName={plusValueWrap}
+              plusCodeClassName="translate-y-0.5"
+              letterAlign="center"
+            />
+          ) : (
+            <span className={colon}>—</span>
+          )}
+        </p>
+        <p className={row}>
+          <span className={`w-3 shrink-0 text-center leading-none ${rowBullet}`} aria-hidden>
+            ▸
+          </span>
           <span
-            className={`inline-flex items-baseline gap-x-0.5 ${PLUS243_CODE_LETTER_GAP_CLASS}`}
-            aria-label={`B 마이너스부터 B 플러스까지 ${PLUS243_RECOMMENDED_Y.min}에서 ${PLUS243_RECOMMENDED_Y.max}`}
-          >
-            <Plus243LetterStageGlyph
-              tier={PLUS243_RECOMMENDED_TIER_LOWER}
-              exponentSize="sm"
-              colorLetterByStage
-              letterClassName={plusLetter}
-              exponentOnDarkPanel={dark}
-            />
-            <span className="px-0.5 font-medium text-slate-400">~</span>
-            <Plus243LetterStageGlyph
-              tier={PLUS243_RECOMMENDED_TIER_UPPER}
-              exponentSize="sm"
-              colorLetterByStage
-              letterClassName={plusLetter}
-              exponentOnDarkPanel={dark}
-            />
+            className="inline-block w-8 shrink-0"
+            style={{ borderBottom: `2px dashed ${theme.recommended}` }}
+            aria-hidden
+          />
+          <span className={`inline-flex flex-wrap items-baseline gap-x-1 gap-y-1 ${sentenceBody}`}>
+            <span>점선은 {LABEL_PLUS243_PATTERN}의 권장구간</span>
+            <span
+              className={`inline-flex items-baseline gap-x-0.5 ${PLUS243_CODE_LETTER_GAP_CLASS}`}
+              aria-label={`B 마이너스부터 B 플러스까지 ${PLUS243_RECOMMENDED_Y.min}에서 ${PLUS243_RECOMMENDED_Y.max}`}
+            >
+              <Plus243LetterStageGlyph
+                tier={PLUS243_RECOMMENDED_TIER_LOWER}
+                exponentSize="sm"
+                colorLetterByStage
+                letterClassName={plusLetter}
+                exponentOnDarkPanel={dark}
+              />
+              <span className="px-0.5 font-medium text-slate-400">~</span>
+              <Plus243LetterStageGlyph
+                tier={PLUS243_RECOMMENDED_TIER_UPPER}
+                exponentSize="sm"
+                colorLetterByStage
+                letterClassName={plusLetter}
+                exponentOnDarkPanel={dark}
+              />
+            </span>
+            <span>
+              ({PLUS243_RECOMMENDED_Y.min} ~ {PLUS243_RECOMMENDED_Y.max}) 입니다.
+            </span>
           </span>
-          <span>
-            ({PLUS243_RECOMMENDED_Y.min} ~ {PLUS243_RECOMMENDED_Y.max}) 입니다.
-          </span>
-        </span>
-      </p>
-    </div>
+        </p>
+      </div>
+    </Pattern243GraphLegendHoverShell>
   );
 }
 function isClientGenderProvided(genderInput: string | undefined): boolean {
