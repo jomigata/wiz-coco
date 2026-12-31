@@ -4,7 +4,12 @@ export type ClientTherapyScenarioMode = 'solo' | 'dialogue' | 'action';
 
 export type ClientTherapyScenarioBeat = {
   speaker?: string;
-  text: string;
+  /** 상황·행동 지문 */
+  direction?: string;
+  /** 대사·혼잣말·메모 */
+  line?: string;
+  /** 지문·대사 합본 (direction/line 없을 때 파싱) */
+  text?: string;
 };
 
 export type ClientTherapyPracticalScenario = {
@@ -82,9 +87,13 @@ export const CLIENT_THERAPY_PRACTICAL_SCENARIOS: Record<string, ClientTherapyPra
       heading: '대신 해 주려다 멈추기',
       setup: '상대가 슬쩍 도움을 요청하는 순간.',
       beats: [
-        { speaker: '상대', text: '이거 네가 해 주면 금방 끝나지 않아?' },
-        { text: '(나: 할 수 있는 최소만 안내) 「첫 단계는 여기까지니까, 여기까지만 해 봐. 막히면 그때 불러줘.」' },
-        { text: '(책상에 앉은 채 손만 뻗지 않고, 상대가 직접 클릭·작성하게 둠)' },
+        { speaker: '상대', line: '이거 네가 해 주면 금방 끝나지 않아?' },
+        {
+          speaker: '나',
+          direction: '손을 뻗지 않고, 할 수 있는 최소만 안내',
+          line: '첫 단계는 여기까지니까, 여기까지만 해 봐. 막히면 그때 불러줘.',
+        },
+        { direction: '책상에 앉은 채, 상대가 직접 클릭·작성하게 둠' },
       ],
     },
     {
@@ -242,9 +251,10 @@ export function buildFallbackClientTherapyPracticalScenarios(
         heading: '목요일 점심 뒤, 동료와',
         setup: '즉석 질책·명령조가 나오기 쉬운 대화입니다.',
         beats: [
-          { speaker: '상대', text: '아까 말 너무 세게 했지? 좀 상처됐어.' },
-          { speaker: '나', text: '(한 박자) 지금 ○○ 말씀이신가요? 어떤 부분이 거슬렸는지 듣고 싶어요.' },
-          { speaker: '상대', text: '…응, 그 부분이었어.' },
+          { direction: '동료가 조심스럽게 말을 꺼냅니다.' },
+          { speaker: '상대', line: '아까 말 너무 세게 했지? 좀 상처됐어.' },
+          { speaker: '나', direction: '한 박자 멈추고, 목소리를 낮춤', line: '지금 ○○ 말씀이신가요? 어떤 부분이 거슬렸는지 듣고 싶어요.' },
+          { speaker: '상대', direction: '잠깐 고개를 끄덕임', line: '…응, 그 부분이었어.' },
         ],
       },
       {
@@ -267,16 +277,23 @@ export function buildFallbackClientTherapyPracticalScenarios(
       heading: `「${title}」 — 대화로 한 번`,
       setup: `${situationHint}. 실천 안내에 맞는 말·태도로 딱 한 번만 시도합니다.`,
       beats: [
-        { speaker: '상대', text: '(평소처럼 말이 빨리 오가는 상황)' },
-        { speaker: '나', text: '(실천 안내에서 정한 한 문장·행동을 그대로)' },
-        { text: '(끝난 뒤 상대 표정·내 몸 느낌을 관찰)' },
+        { direction: '평소처럼 말이 빨리 오가던 자리. 숨을 고르고 한 박자 멈춥니다.' },
+        { speaker: '상대', line: '그건 왜 그렇게 처리한 거야?' },
+        {
+          speaker: '나',
+          direction: '실천 안내에서 정한 말투·문장으로',
+          line: '지금 ○○ 말씀이신가요? 좀 더 듣고 싶어요.',
+        },
+        { direction: '대화가 끝난 뒤, 상대 표정과 내 몸 느낌을 잠깐 떠올립니다.' },
       ],
     },
     {
       mode: 'action',
       heading: '말 없이 할 수 있는 작은 행동',
       beats: [
-        { text: '(예: 한 박자 멈추기, 숨 고르기, 메모 앱 열기 등 — 주제에 맞게 하나)' },
+        {
+          direction: '말하기 전 — 한 박자 멈추기, 숨 고르기, 메모 앱 열기 등 실천 안내에 맞는 작은 행동 하나',
+        },
       ],
     },
     {

@@ -6,6 +6,10 @@ import type {
   ClientTherapyPracticalScenario,
   ClientTherapyScenarioMode,
 } from '@/lib/egoOkClientTherapyPracticalScenarios';
+import {
+  displayScenarioSpeakerLabel,
+  normalizeScenarioBeat,
+} from '@/lib/egoOkClientTherapyScenarioBeat';
 
 export type ClientTherapyDialogueRole = '상담사' | '내담자' | '상대자' | '나레이션';
 
@@ -150,10 +154,14 @@ export function practicalScenariosFromDialogueScenes(scenes: string[]): ClientTh
     return {
       mode: dialogueContextToScenarioMode(contextLabel),
       heading: contextLabel ?? '실천 장면',
-      beats: lines.map((line) => ({
-        speaker: line.role === '나레이션' ? undefined : line.role,
-        text: line.text,
-      })),
+      beats: lines.map((line) => {
+        if (line.role === '나레이션') {
+          const norm = normalizeScenarioBeat({ text: line.text });
+          return { direction: norm.direction, line: norm.line };
+        }
+        const speaker = displayScenarioSpeakerLabel(line.role);
+        return normalizeScenarioBeat({ speaker, text: line.text });
+      }),
     };
   });
 }

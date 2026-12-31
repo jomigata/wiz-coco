@@ -1156,7 +1156,11 @@ export function buildSelfHelpTherapyScalePlan(
           beats: sc.beats.map((beat) => ({
             ...beat,
             speaker: beat.speaker ? applyPlus243StageWording(beat.speaker, wordingCtx) : undefined,
-            text: applyPlus243StageWording(beat.text, wordingCtx),
+            direction: beat.direction
+              ? applyPlus243StageWording(beat.direction, wordingCtx)
+              : undefined,
+            line: beat.line ? applyPlus243StageWording(beat.line, wordingCtx) : undefined,
+            text: beat.text ? applyPlus243StageWording(beat.text, wordingCtx) : undefined,
           })),
         })),
       },
@@ -1184,7 +1188,11 @@ export function buildSelfHelpTherapyScalePlan(
             beats: sc.beats.map((beat) => ({
               ...beat,
               speaker: beat.speaker ? applyPlus243StageWording(beat.speaker, wordingCtx) : undefined,
-              text: applyPlus243StageWording(beat.text, wordingCtx),
+              direction: beat.direction
+                ? applyPlus243StageWording(beat.direction, wordingCtx)
+                : undefined,
+              line: beat.line ? applyPlus243StageWording(beat.line, wordingCtx) : undefined,
+              text: beat.text ? applyPlus243StageWording(beat.text, wordingCtx) : undefined,
             })),
           })),
         },

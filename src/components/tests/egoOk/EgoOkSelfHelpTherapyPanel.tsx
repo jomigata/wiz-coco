@@ -25,7 +25,12 @@ import { mergeSimilarClientTherapyExamples } from '@/lib/egoOkClientTherapyExamp
 import {
   CLIENT_THERAPY_SCENARIO_MODE_LABEL,
   type ClientTherapyPracticalScenario,
+  type ClientTherapyScenarioBeat,
 } from '@/lib/egoOkClientTherapyPracticalScenarios';
+import {
+  displayScenarioSpeakerLabel,
+  normalizeScenarioBeat,
+} from '@/lib/egoOkClientTherapyScenarioBeat';
 import { mergeClientTherapyPracticeGuidanceLines } from '@/lib/egoOkClientTherapyPracticeGuidance';
 import { filterCounselObservationForEgoScale } from '@/lib/egoOkSelfHelpCounselObservation';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
@@ -260,6 +265,41 @@ function ClientTherapyDottedLinesList({
   );
 }
 
+function ClientTherapyScenarioBeatRow({ beat }: { beat: ClientTherapyScenarioBeat }) {
+  const { speaker, direction, line } = normalizeScenarioBeat(beat);
+  const speakerLabel = displayScenarioSpeakerLabel(speaker);
+
+  if (!speakerLabel && !line && direction) {
+    return (
+      <p className="rounded-md border border-slate-600/35 bg-slate-900/40 px-2 py-1.5 text-xs leading-relaxed text-slate-300/95 italic [word-break:keep-all]">
+        ({direction})
+      </p>
+    );
+  }
+
+  return (
+    <div className="rounded-md border border-slate-600/30 bg-slate-900/35 px-2 py-1.5 [word-break:keep-all]">
+      {speakerLabel ? (
+        <p className="text-xs font-semibold uppercase tracking-wide text-teal-200/90">{speakerLabel}</p>
+      ) : null}
+      {direction ? (
+        <p className={`text-xs leading-relaxed text-slate-400/95 italic ${speakerLabel ? 'mt-1' : ''}`}>
+          ({direction})
+        </p>
+      ) : null}
+      {line ? (
+        <p
+          className={`text-sm leading-relaxed text-slate-100 ${
+            speakerLabel || direction ? 'mt-1 border-l-2 border-teal-400/35 pl-2' : ''
+          }`}
+        >
+          {line}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function ClientTherapyPracticalScenariosBlock({ scenarios }: { scenarios: ClientTherapyPracticalScenario[] }) {
   if (scenarios.length === 0) return null;
 
@@ -279,25 +319,20 @@ function ClientTherapyPracticalScenariosBlock({ scenarios }: { scenarios: Client
           {scenario.setup ? (
             <p className="mt-1.5 text-xs leading-relaxed text-slate-300/90 [word-break:keep-all]">{scenario.setup}</p>
           ) : null}
-          <ul className="mt-2 space-y-1.5">
+          <div className="mt-2 space-y-2">
             {scenario.beats.map((beat, beatIndex) => (
-              <li
-                key={`${beatIndex}-${beat.text.slice(0, 24)}`}
-                className="flex gap-2 text-sm leading-relaxed text-slate-100 [word-break:keep-all]"
-              >
-                {beat.speaker ? (
-                  <span className="shrink-0 font-semibold text-teal-200/90">{beat.speaker}</span>
-                ) : (
-                  <span className="shrink-0 w-0" aria-hidden />
-                )}
-                <span className={beat.speaker ? '' : 'text-slate-300/95 italic'}>{beat.text}</span>
-              </li>
+              <ClientTherapyScenarioBeatRow key={`${beatIndex}-${beatKeyFromBeat(beat)}`} beat={beat} />
             ))}
-          </ul>
+          </div>
         </div>
       ))}
     </div>
   );
+}
+
+function beatKeyFromBeat(beat: ClientTherapyScenarioBeat): string {
+  const n = normalizeScenarioBeat(beat);
+  return `${n.speaker}-${n.direction}-${n.line}`.slice(0, 48);
 }
 
 function ClientTherapyExampleCard({
