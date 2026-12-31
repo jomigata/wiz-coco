@@ -1,7 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { buildDialogueScenesFromPlaybookTopic, parseDialogueScene } from './egoOkClientTherapyDialogueScene';
-import { filterCounselObservationForEgoScale } from './egoOkSelfHelpCounselObservation';
+import {
+  filterCounselObservationForEgoScale,
+  mergeSelfHelpObservationLeadLine,
+} from './egoOkSelfHelpCounselObservation';
 import { testClientTherapyPlaybook } from './egoOkSelfHelpTherapyRecommended';
+
+describe('mergeSelfHelpObservationLeadLine', () => {
+  it('merges stage lead-in with the first observation sentence', () => {
+    const { leadLine, restSentences } = mergeSelfHelpObservationLeadLine('현재 7단계 (과잉)', [
+      'CP 에너지가 높아 통제·비판이 잘 드러납니다.',
+      '속도를 늦추는 연습이 도움이 됩니다.',
+    ]);
+    expect(leadLine).toBe('현재 7단계 (과잉) · CP 에너지가 높아 통제·비판이 잘 드러납니다.');
+    expect(restSentences).toEqual(['속도를 늦추는 연습이 도움이 됩니다.']);
+  });
+
+  it('keeps one line when the first sentence already includes the lead-in', () => {
+    const lead = '현재 5단계';
+    const { leadLine, restSentences } = mergeSelfHelpObservationLeadLine(lead, [
+      `${lead}에서 권장 구간을 유지 중입니다.`,
+    ]);
+    expect(leadLine).toBe(`${lead}에서 권장 구간을 유지 중입니다.`);
+    expect(restSentences).toEqual([]);
+  });
+});
 
 describe('filterCounselObservationForEgoScale', () => {
   it('drops guidance that mentions other ego axes', () => {
