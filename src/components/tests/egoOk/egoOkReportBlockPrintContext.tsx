@@ -61,21 +61,37 @@ export function EgoOkReportBlockPrintProvider({
 
   const registerBlock = useCallback((block: EgoOkReportPrintBlockMeta) => {
     registryRef.current.set(block.id, block);
+    setSelectedIds((prev) => {
+      for (const [parentId, children] of Array.from(parentChildrenRef.current.entries())) {
+        if (!children.includes(block.id) || !prev.has(parentId)) continue;
+        if (prev.has(block.id)) return prev;
+        const next = new Set(prev);
+        next.add(block.id);
+        return next;
+      }
+      return prev;
+    });
   }, []);
 
+  /** 접기/펼침으로 DOM이 바뀌어도 선택 상태는 유지 (레지스트리만 해제) */
   const unregisterBlock = useCallback((id: string) => {
     registryRef.current.delete(id);
-    parentChildrenRef.current.delete(id);
-    setSelectedIds((prev) => {
-      if (!prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
   }, []);
 
   const registerParentChildren = useCallback((parentId: string, childIds: string[]) => {
     parentChildrenRef.current.set(parentId, [...childIds]);
+    setSelectedIds((prev) => {
+      if (!prev.has(parentId)) return prev;
+      const next = new Set(prev);
+      let changed = false;
+      for (const childId of childIds) {
+        if (!next.has(childId)) {
+          next.add(childId);
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
   }, []);
 
   const unregisterParentChildren = useCallback((parentId: string) => {
