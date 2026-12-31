@@ -99,6 +99,20 @@ function isUnderPreserveColors(el: Element, preserveRoots: Element[]): boolean {
   return preserveRoots.some((root) => root === el || root.contains(el));
 }
 
+function isOmittedFromPrintClone(el: Element): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.hasAttribute('data-ego-ok-no-print')) return true;
+  if (el.dataset.egoOkKeepInPrint === 'true') return false;
+  if (el.tagName === 'BUTTON') return true;
+  if (el.getAttribute('role') === 'button') return true;
+  return false;
+}
+
+function printableSourceChildren(el: Element): Element[] {
+  return Array.from(el.children).filter((c) => !isOmittedFromPrintClone(c));
+}
+
+/** 화면 DOM과 인쇄 클론(버튼 제거 후) 자식을 짝지어 computed 스타일을 인라인 */
 export function inlineComputedStylesForPrint(source: Element, target: Element): void {
   if (source instanceof HTMLElement && target instanceof HTMLElement) {
     const computed = window.getComputedStyle(source);
@@ -114,16 +128,45 @@ export function inlineComputedStylesForPrint(source: Element, target: Element): 
     }
   }
 
-  const sourceChildren = source.children;
-  const targetChildren = target.children;
+  const sourceChildren = printableSourceChildren(source);
+  const targetChildren = Array.from(target.children);
   const len = Math.min(sourceChildren.length, targetChildren.length);
   for (let i = 0; i < len; i += 1) {
     inlineComputedStylesForPrint(sourceChildren[i]!, targetChildren[i]!);
   }
 }
 
+function applyPrintColorAdjustExact(root: HTMLElement): void {
+  root.style.setProperty('-webkit-print-color-adjust', 'exact');
+  root.style.setProperty('print-color-adjust', 'exact');
+  root.querySelectorAll('*').forEach((el) => {
+    if (el instanceof HTMLElement || el instanceof SVGElement) {
+      el.style.setProperty('-webkit-print-color-adjust', 'exact');
+      el.style.setProperty('print-color-adjust', 'exact');
+    }
+  });
+}
+
+function stripPrintHeavyEffects(clone: HTMLElement): void {
+  clone.querySelectorAll('*').forEach((el) => {
+    if (!(el instanceof HTMLElement)) return;
+    el.style.setProperty('box-shadow', 'none', 'important');
+    el.style.setProperty('text-shadow', 'none', 'important');
+  });
+}
+
+/** 화면과 동일 색·레이아웃(인라인 computed) 유지 */
+export function applyPrintScreenFidelityTheme(clone: HTMLElement): void {
+  applyPrintColorAdjustExact(clone);
+  stripPrintHeavyEffects(clone);
+}
+
 /** 흰 배경·검은 본문, 그래프 영역(data-ego-ok-print-preserve-colors)은 화면 색 유지 */
 export function applyPrintWhiteBlackTheme(clone: HTMLElement): void {
+  if (clone.hasAttribute('data-ego-ok-print-screen-fidelity')) {
+    applyPrintScreenFidelityTheme(clone);
+    return;
+  }
   const preserveRoots = Array.from(clone.querySelectorAll('[data-ego-ok-print-preserve-colors]'));
   clone.style.backgroundColor = '#ffffff';
   clone.style.color = '#000000';

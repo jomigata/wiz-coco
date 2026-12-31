@@ -14,14 +14,14 @@ function escapeHtml(text: string): string {
 
 function preparePrintableClone(source: HTMLElement): HTMLElement {
   const clone = source.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('[data-ego-ok-print-collapsed-fallback]').forEach((el) => {
+    if (el instanceof HTMLElement) el.classList.remove('hidden');
+  });
   clone.querySelectorAll('[data-ego-ok-no-print]').forEach((el) => el.remove());
   clone.querySelectorAll('button, [role="button"]').forEach((el) => {
     if (!(el instanceof HTMLElement)) return;
     if (el.dataset.egoOkKeepInPrint === 'true') return;
     el.remove();
-  });
-  clone.querySelectorAll('[data-ego-ok-print-collapsed-fallback]').forEach((el) => {
-    if (el instanceof HTMLElement) el.classList.remove('hidden');
   });
   inlineComputedStylesForPrint(source, clone);
   stripChartMagnifierForPrint(clone);
@@ -47,9 +47,10 @@ function stripChartMagnifierForPrint(clone: HTMLElement): void {
 }
 
 function stabilizePrintBlockLayout(clone: HTMLElement): void {
+  const screenFidelity = clone.hasAttribute('data-ego-ok-print-screen-fidelity');
   clone.style.width = '100%';
   clone.style.maxWidth = '100%';
-  clone.style.minWidth = '0';
+  clone.style.minWidth = screenFidelity ? '100%' : '0';
   clone.style.writingMode = 'horizontal-tb';
   clone.querySelectorAll('*').forEach((el) => {
     if (!(el instanceof HTMLElement)) return;
@@ -123,17 +124,19 @@ function buildMultiBlockPrintHtml(
     }
     .print-block-sub { font-size: 10pt; color: #333 !important; margin: 0 0 10px; }
     .print-block-body {
-      color: #000 !important;
-      background: #fff !important;
       width: 100% !important;
       max-width: 100% !important;
       overflow: visible !important;
       writing-mode: horizontal-tb !important;
+      background: transparent !important;
     }
-    .print-block-body *:not(svg):not(svg *) {
-      color: #000000 !important;
+    .print-block-body * {
       writing-mode: horizontal-tb !important;
-      white-space: normal !important;
+    }
+    .print-block-body [data-ego-ok-print-screen-fidelity],
+    .print-block-body [data-ego-ok-print-screen-fidelity] * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
     .print-block-body [data-ego-ok-inner-mind-chart-surface] {
       width: 16.75rem !important;

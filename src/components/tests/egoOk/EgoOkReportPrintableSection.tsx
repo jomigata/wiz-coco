@@ -74,6 +74,7 @@ export function EgoOkReportPrintableSection({
       ref={rootRef}
       className={className}
       data-ego-ok-print-block
+      data-ego-ok-print-screen-fidelity
       data-ego-ok-print-section={blockId}
     >
       {heading ? (
@@ -114,6 +115,7 @@ export function EgoOkReportPrintableOverlay({
       ref={rootRef}
       className={`relative ${className}`}
       data-ego-ok-print-block
+      data-ego-ok-print-screen-fidelity
       {...(preserveChartColors ? { 'data-ego-ok-print-preserve-colors': 'true' } : {})}
     >
       <div className={`absolute right-1 top-1 sm:right-2 sm:top-2 ${PRINT_BTN_WRAP}`} data-ego-ok-no-print>
