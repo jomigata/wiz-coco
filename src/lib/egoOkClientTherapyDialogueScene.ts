@@ -6,6 +6,7 @@ import type {
   ClientTherapyPracticalScenario,
   ClientTherapyScenarioMode,
 } from '@/lib/egoOkClientTherapyPracticalScenarios';
+import type { InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
 import {
   displayScenarioSpeakerLabel,
   normalizeScenarioBeat,
@@ -167,6 +168,52 @@ export function practicalScenariosFromDialogueScenes(scenes: string[]): ClientTh
 }
 
 /** steps만 있는 playbook(속마음·부정성 등)용 실전예제 생성 */
+/** 속마음 자율치료 — 상담 정하기 + 일상 직접 이행(행동) + 저녁 메모 대본 */
+export function buildInnerMindSelfHelpPracticalScenarios(
+  row: InnerMindAnalysisRow,
+  title: string,
+  purpose: string,
+  steps: string[],
+): ClientTherapyPracticalScenario[] {
+  const stepAt = (i: number) =>
+    clipDialogueSpeakable(steps[Math.min(i, Math.max(0, steps.length - 1))] ?? purpose);
+  const pairLine = `겉 ${row.egoShort}와 속 ${row.okShort}`;
+  const topicShort = clipDialogueSpeakable(title, 48);
+
+  const scenes = [
+    dialogueScene('상담실·무엇을 할지 정하기', [
+      {
+        role: '나레이션',
+        text: `이번 주 실천 주제는 「${topicShort}」입니다. 시험처럼 잘하는 게 아니라, 한 번만 해 보면 됩니다.`,
+      },
+      { role: '상담사', text: clipDialogueSpeakable(purpose) },
+      { role: '내담자', text: stepAt(0) },
+      {
+        role: '내담자',
+        text: `네. ${pairLine} 차이를 의식하면서, 이번 주 행동 하나와 날짜를 정할게요.`,
+      },
+    ]),
+    dialogueScene('일상·직접 이행하는 날', [
+      {
+        role: '나레이션',
+        text: '정해 둔 날, 아래 순서대로 직접 해 봅니다. (메모 → 행동 → 속마음 체크)',
+      },
+      { role: '내담자', text: stepAt(1) },
+      { role: '내담자', text: stepAt(2) },
+      {
+        role: '나레이션',
+        text: '행동 직후, 속마음이 조금이라도 가벼워졌는지 0~10으로 잠깐 떠올립니다.',
+      },
+    ]),
+    dialogueScene('그날 저녁·한 줄 메모', [
+      { role: '나레이션', text: '하루가 끝나고, 잠들기 전 메모장을 펼칩니다.' },
+      { role: '내담자', text: stepAt(3) },
+      { role: '내담자', text: '다음 상담 때 이 메모만 가져가면 되겠다.' },
+    ]),
+  ];
+  return practicalScenariosFromDialogueScenes(scenes);
+}
+
 export function buildPracticalScenariosFromPlaybookSteps(
   title: string,
   purpose: string,

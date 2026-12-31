@@ -469,6 +469,31 @@ export function formatInnerMindCounselFlowChip(row: InnerMindAnalysisRow): strin
   return axis ? `${row.egoId}·${axis} ${pct}` : `${row.egoId} ${pct}`;
 }
 
+/** 겉 이고 ↔ 속 오케이 — 자율치료 주제 표기(자아 기호 중복 없음) */
+export function formatInnerMindEgoOkPairShort(row: InnerMindAnalysisRow): string {
+  return `겉 ${row.egoShort}↔속 ${row.okShort}`;
+}
+
+/**
+ * 속마음 자율치료 카드 제목.
+ * 「자기」= I+·I−(오케이) 축, 「타인」= U+·U− 축 — 겉은 이고, 속은 오케이 한 쌍입니다.
+ */
+export function formatInnerMindSelfHelpExampleTitle(row: InnerMindAnalysisRow): string {
+  const pct = formatInnerMindGapPct(row.okMinusEgo, row.gapPct);
+  return `${formatInnerMindEgoOkPairShort(row)} (${pct}) 맞추기`;
+}
+
+export function formatInnerMindOkAxisLegend(row: InnerMindAnalysisRow): string {
+  const axis = INNER_MIND_COUNSEL_FLOW_AXIS_LABEL[row.egoId];
+  if (axis === '타인') {
+    return `타인 축(U+·U− 오케이) — 이 쌍은 겉 ${row.egoShort}와 속 ${row.okShort}`;
+  }
+  if (axis === '자기') {
+    return `자기 축(I+·I− 오케이) — 이 쌍은 겉 ${row.egoShort}와 속 ${row.okShort}`;
+  }
+  return `겉 ${row.egoShort} · 속 ${row.okShort}`;
+}
+
 /** 상담 순서 속마음 — 11%↑ 전부·없으면 최고 1쌍, 칩은 ` / ` 로 구분 (U±·I± 숫자는 생략) */
 export function buildInnerMindCounselFlowTopic(rows: InnerMindAnalysisRow[]): string {
   const sorted = [...rows].sort(

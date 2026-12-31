@@ -10,11 +10,15 @@ import {
   buildEgogramPolarityRows,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
+import { buildInnerMindSelfHelpPracticalScenarios } from '@/lib/egoOkClientTherapyDialogueScene';
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindOverviewSummary,
   buildInnerMindPairs,
   formatInnerMindCounselFlowChip,
+  formatInnerMindEgoOkPairShort,
+  formatInnerMindOkAxisLegend,
+  formatInnerMindSelfHelpExampleTitle,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import {
@@ -46,38 +50,45 @@ function attachPlaybookScenarios(
 
 /** 속마음 분석 행별 — 자율치료 탭 「속마음」 주제와 동일 playbook */
 export function buildInnerMindRowClientTherapyExample(row: InnerMindAnalysisRow): ClientTherapyExampleItem {
-  const title = `${row.egoId} 겉·속(${formatInnerMindCounselFlowChip(row)}) 맞추기`;
+  const title = formatInnerMindSelfHelpExampleTitle(row);
+  const pairLine = formatInnerMindEgoOkPairShort(row);
+  const axisLegend = formatInnerMindOkAxisLegend(row);
   const whySelfHelp =
     '두 줄 메모만으로 끝나 상담 없이도 시작할 수 있고, 겉·속 차이가 클 때 역할 피로를 스스로 점검하는 자율치료에 맞습니다.';
-  const egoTherapyImpact = `${row.egoShort}(${row.egoId}) 치료는 겉으로 보이는 태도와 속마음이 어긋날 때 역할 피로·찜찜함을 줄이는 데 초점을 둡니다. 이 연습은 “연기한 나”와 “진짜 기분”을 맞춰 보게 해, ${row.egoId} 자율치료의 겉·속 조율과 직접 연결됩니다.`;
+  const egoTherapyImpact = `${pairLine} 쌍 치료는 겉으로 보이는 태도와 속마음(오케이)이 어긋날 때 역할 피로·찜찜함을 줄이는 데 초점을 둡니다. 이 연습은 “연기한 나”와 “진짜 기분”을 맞춰 보게 해, ${row.egoShort} 자율치료의 겉·속 조율과 직접 연결됩니다.`;
   const alignedMaintain =
     row.band === 'aligned'
-      ? `겉·속이 맞는 ${row.egoShort} 축에서도, 이번 주 잘 통했던 장면 하나를 골라 같은 방식으로 한 번 더 써 봅니다.`
+      ? `겉·속이 맞는 ${pairLine} 축에서도, 이번 주 잘 통했던 장면 하나를 골라 같은 방식으로 한 번 더 써 봅니다.`
       : null;
   const stepThree =
     row.counselPoints[0] ??
     (alignedMaintain ?? '이번 주에 겉·속을 조금만 맞출 말·행동 한 가지를 정합니다.');
 
+  const purpose = `${pairLine}에서 겉으로 보이는 나와 속마음이 다를 때, 그 차이를 알아차리고 한 번만 맞춰 보는 연습이에요.`;
+  const topicSummary = `「${title}」은 ${pairLine}에서 겉모습과 속마음이 어긋날 때, 차이를 알아차리고 한 번만 맞춰 보는 주제예요.`;
+  const steps = [
+    `최근 「겉으로는 ○○인데 속으로는 △△했다」던 ${row.egoLabel}(${row.egoShort}) 장면 하나를 떠올립니다.`,
+    `종이 왼쪽에 겉(${row.egoShort})에서 한 말·태도, 오른쪽에 속(${row.okShort}) 기분을 각각 한 줄로 적습니다.`,
+    stepThree,
+    '해 본 뒤: 편안함(0~10)과 상대 반응을 한 줄씩 적어 두었다가 다음 상담에 가져갑니다.',
+  ];
+
   return {
     title,
-    playbook: attachPlaybookScenarios(title, {
-      purpose: `${row.egoShort}에서 겉으로 보이는 나와 속마음이 다를 때, 그 차이를 알아차리고 한 번만 맞춰 보는 연습이에요.`,
-      topicSummary: `${row.egoShort}(${row.egoId})에서 겉모습과 속마음이 어긋날 때, 차이를 알아차리고 한 번만 맞춰 보는 주제예요.`,
-      topicDetail: `관계에서 말·태도와 속 기분이 다르면 ${row.egoId} 역할 피로가 쌓일 수 있어요. 왼쪽·오른쪽에 한 줄씩 적고, 이번 주에 맞출 말·행동 하나만 정해 보면 됩니다. ${defaultTopicDetail(whySelfHelp, egoTherapyImpact)}`,
+    playbook: {
+      purpose,
+      topicSummary,
+      topicDetail: `${axisLegend}. 관계에서 말·태도와 속 기분이 다르면 역할 피로가 쌓일 수 있어요. 왼쪽·오른쪽에 한 줄씩 적고, 이번 주에 맞출 말·행동 하나만 정해 보면 됩니다. ${defaultTopicDetail(whySelfHelp, egoTherapyImpact)}`,
       whySelfHelp,
       egoTherapyImpact,
       expectedEffects: [
-        `${row.egoId} 쪽에서 겉말과 속기분을 나란히 보며 패턴을 알아차릴 수 있어요.`,
+        `${pairLine}에서 겉말과 속기분을 나란히 보며 패턴을 알아차릴 수 있어요.`,
         '이번 주에 맞출 한 가지 행동이 구체적으로 정해질 수 있어요.',
         '찜찜했던 장면을 다음 상담 사례로 말하기 쉬워져요.',
       ],
-      steps: [
-        `최근 「겉으로는 ○○인데 속으로는 △△했다」던 ${row.egoShort} 장면 하나를 떠올립니다.`,
-        `종이 왼쪽에 겉에서 한 말·태도, 오른쪽에 속 기분을 각각 한 줄로 적습니다.`,
-        stepThree,
-        '해 본 뒤: 편안함(0~10)과 상대 반응을 한 줄씩 적어 두었다가 다음 상담에 가져갑니다.',
-      ],
-    }),
+      steps,
+      scenarios: buildInnerMindSelfHelpPracticalScenarios(row, title, purpose, steps),
+    },
   };
 }
 
