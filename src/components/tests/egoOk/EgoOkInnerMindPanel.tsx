@@ -156,7 +156,7 @@ function InnerMindSignCriteriaCell({
 }) {
   const isPlus = sign === '+';
   const signSize = compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[1.65rem]';
-  const signPctSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
+  const signPctSize = compact ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm';
   const signTone = isPlus ? 'text-orange-500' : 'text-sky-500';
 
   return innerMindCriteriaCellShell(
@@ -169,7 +169,7 @@ function InnerMindSignCriteriaCell({
         >
           {sign}
         </span>
-        <span className={`font-medium tabular-nums leading-none text-white ${signPctSize}`}>(%)</span>
+        <span className={`font-medium tabular-nums leading-none text-slate-400 ${signPctSize}`}>(%)</span>
       </span>
       <InnerMindSignCriteriaRelation sign={sign} compact={compact} />
     </p>,
