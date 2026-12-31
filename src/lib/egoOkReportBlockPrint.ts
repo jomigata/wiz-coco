@@ -34,6 +34,17 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function removePrintExcludedNodes(clone: HTMLElement): void {
+  let removed = true;
+  while (removed) {
+    removed = false;
+    for (const el of Array.from(clone.querySelectorAll('[data-ego-ok-print-exclude="true"]'))) {
+      el.remove();
+      removed = true;
+    }
+  }
+}
+
 export function preparePrintableClone(
   source: HTMLElement,
   options?: { layoutWidthPx?: number },
@@ -51,7 +62,7 @@ export function preparePrintableClone(
   inlineComputedStylesForPrint(source, clone);
   stripChartMagnifierForPrint(clone);
   stabilizePrintBlockLayout(clone, options?.layoutWidthPx);
-  clone.querySelectorAll('[data-ego-ok-print-exclude="true"]').forEach((el) => el.remove());
+  removePrintExcludedNodes(clone);
   applyPrintWhiteBlackTheme(clone);
   if (options?.layoutWidthPx && options.layoutWidthPx > 0) {
     clone.style.width = `${options.layoutWidthPx}px`;

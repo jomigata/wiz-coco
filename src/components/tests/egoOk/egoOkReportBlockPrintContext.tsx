@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { printEgoOkReportDomBlocks } from '@/lib/egoOkReportBlockPrint';
+import { filterSelectedBlockIdsForPrint } from '@/lib/egoOkTherapyPrintBlocks';
 
 export type EgoOkReportPrintBlockMeta = {
   id: string;
@@ -138,7 +139,8 @@ export function EgoOkReportBlockPrintProvider({
   }, []);
 
   const printSelected = useCallback(() => {
-    const blocks = Array.from(selectedIds)
+    const idsToPrint = filterSelectedBlockIdsForPrint(selectedIds, parentChildrenRef.current);
+    const blocks = idsToPrint
       .map((id) => registryRef.current.get(id))
       .filter((b): b is EgoOkReportPrintBlockMeta => Boolean(b))
       .map((b) => {
