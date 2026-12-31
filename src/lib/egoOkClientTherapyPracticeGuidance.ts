@@ -24,11 +24,36 @@ function splitGuidanceChunks(text: string): string[] {
   return chunks;
 }
 
+function guidanceWords(text: string): string[] {
+  return text
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 2);
+}
+
+function isWordOverlapRedundant(candidate: string, kept: string): boolean {
+  const wa = guidanceWords(candidate);
+  const wb = guidanceWords(kept);
+  if (wa.length < 4 || wb.length < 4) return false;
+  const shorter = wa.length <= wb.length ? wa : wb;
+  const longer = wa.length > wb.length ? wa : wb;
+  const set = new Set(longer);
+  let hit = 0;
+  for (const w of shorter) {
+    if (set.has(w)) hit += 1;
+  }
+  return hit / shorter.length >= 0.65;
+}
+
 function isRedundantChunk(candidate: string, kept: string): boolean {
   const c = normalizeForCompare(candidate);
   const k = normalizeForCompare(kept);
   if (!c || !k) return false;
   if (c === k) return true;
+  if (isWordOverlapRedundant(candidate, kept)) return true;
+  const prefixLen = Math.min(28, c.length, k.length);
+  if (prefixLen >= 16 && c.slice(0, prefixLen) === k.slice(0, prefixLen)) return true;
   const minLen = Math.min(c.length, k.length);
   if (minLen < 12) return false;
   if (c.includes(k) || k.includes(c)) return true;
@@ -93,8 +118,9 @@ function extractPracticeGoal(
   return undefined;
 }
 
-/** 펼침 UI 「실천 안내」— 목표 1줄 + 추가 조언 2줄 */
-export function mergeClientTherapyPracticeGuidanceLines(
+export const CLIENT_THERAPY_GUIDANCE_LINES_PER_BLOCK = 3;
+
+function mergePlaybookGuidanceChunks(
   playbook: Pick<ClientTherapyPlaybook, 'topicSummary' | 'topicDetail' | 'purpose' | 'egoTherapyImpact'>,
 ): string[] {
   const order = [
@@ -112,22 +138,71 @@ export function mergeClientTherapyPracticeGuidanceLines(
     }
   }
 
+  return merged;
+}
+
+function pushUniqueLine(
+  target: string[],
+  usedKeys: string[],
+  raw: string,
+  limit: number,
+): void {
+  if (target.length >= limit) return;
+  const line = ensureSentenceEnd(raw);
+  if (usedKeys.some((u) => isRedundantChunk(u, line))) return;
+  if (target.some((t) => isRedundantChunk(t, line))) return;
+  target.push(line);
+  usedKeys.push(line);
+}
+
+/** 실천 안내·예상 자아 변화 — 블록당 최대 3줄, 블록 간 중복은 한 번만 */
+export function buildClientTherapyGuidanceDisplayLines(
+  playbook: Pick<
+    ClientTherapyPlaybook,
+  'topicSummary' | 'topicDetail' | 'purpose' | 'egoTherapyImpact' | 'expectedEffects'
+  >,
+): { practiceLines: string[]; expectedEffectLines: string[] } {
+  const limit = CLIENT_THERAPY_GUIDANCE_LINES_PER_BLOCK;
+  const merged = mergePlaybookGuidanceChunks(playbook);
   const goal = extractPracticeGoal(playbook, merged);
   const adviceCandidates = merged
     .filter((c) => c !== goal && (!goal || !isRedundantChunk(c, goal)))
     .filter((c) => !isPracticeMetaIntroChunk(c))
     .sort((a, b) => advicePriorityScore(b) - advicePriorityScore(a));
 
-  const advice: string[] = [];
+  const used: string[] = [];
+  const practiceLines: string[] = [];
+
+  if (goal) pushUniqueLine(practiceLines, used, goal, limit);
+
   for (const chunk of adviceCandidates) {
-    if (advice.length >= 2) break;
-    if (advice.some((a) => isRedundantChunk(a, chunk))) continue;
-    advice.push(ensureSentenceEnd(chunk));
+    if (practiceLines.length >= limit) break;
+    pushUniqueLine(practiceLines, used, chunk, limit);
   }
 
-  if (goal) {
-    return [goal, ...advice].slice(0, 3);
+  if (practiceLines.length < limit) {
+    for (const chunk of merged) {
+      if (practiceLines.length >= limit) break;
+      if (isPracticeMetaIntroChunk(chunk)) continue;
+      pushUniqueLine(practiceLines, used, chunk, limit);
+    }
   }
 
-  return advice.slice(0, 3);
+  const expectedEffectLines: string[] = [];
+  for (const effect of playbook.expectedEffects) {
+    if (expectedEffectLines.length >= limit) break;
+    pushUniqueLine(expectedEffectLines, used, effect, limit);
+  }
+
+  return { practiceLines, expectedEffectLines };
+}
+
+/** @deprecated use buildClientTherapyGuidanceDisplayLines */
+export function mergeClientTherapyPracticeGuidanceLines(
+  playbook: Pick<ClientTherapyPlaybook, 'topicSummary' | 'topicDetail' | 'purpose' | 'egoTherapyImpact'>,
+): string[] {
+  return buildClientTherapyGuidanceDisplayLines({
+    ...playbook,
+    expectedEffects: [],
+  }).practiceLines;
 }

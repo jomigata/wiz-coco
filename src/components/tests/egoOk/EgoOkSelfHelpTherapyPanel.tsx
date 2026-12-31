@@ -31,7 +31,7 @@ import {
   displayScenarioSpeakerLabel,
   normalizeScenarioBeat,
 } from '@/lib/egoOkClientTherapyScenarioBeat';
-import { mergeClientTherapyPracticeGuidanceLines } from '@/lib/egoOkClientTherapyPracticeGuidance';
+import { buildClientTherapyGuidanceDisplayLines } from '@/lib/egoOkClientTherapyPracticeGuidance';
 import { filterCounselObservationForEgoScale } from '@/lib/egoOkSelfHelpCounselObservation';
 import { formatCurrentStageStageOnlyLeadIn, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
@@ -356,8 +356,8 @@ function ClientTherapyExampleCard({
     ? 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30'
     : 'rounded-lg border border-white/10 bg-black/20';
 
-  const practiceGuidanceLines = useMemo(
-    () => mergeClientTherapyPracticeGuidanceLines(example.playbook),
+  const { practiceLines, expectedEffectLines } = useMemo(
+    () => buildClientTherapyGuidanceDisplayLines(example.playbook),
     [example.playbook],
   );
 
@@ -397,7 +397,7 @@ function ClientTherapyExampleCard({
           <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
             <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
             <ClientTherapyDottedLinesList
-              lines={practiceGuidanceLines}
+              lines={practiceLines}
               borderClass="border-violet-400/20"
               backgroundClass="bg-slate-900/55"
             />
@@ -411,7 +411,7 @@ function ClientTherapyExampleCard({
             ) : null}
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">예상 자아 변화</p>
             <ClientTherapyDottedLinesList
-              lines={example.playbook.expectedEffects}
+              lines={expectedEffectLines}
               borderClass="border-indigo-400/20"
               backgroundClass="bg-indigo-950/25"
             />
