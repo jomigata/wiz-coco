@@ -290,6 +290,18 @@ function ClientTherapyExampleCard({
             <p className="mt-1.5 whitespace-pre-line rounded-md bg-slate-900/50 px-2 py-1.5 text-sm leading-relaxed text-slate-300">
               {example.playbook.purpose}
             </p>
+            {example.playbook.steps.length > 0 ? (
+              <>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-300/85">
+                  실전예제
+                </p>
+                <ol className="mt-1.5 list-decimal space-y-1.5 rounded-md border border-rose-400/25 bg-rose-950/20 px-2.5 py-2 pl-5 text-sm leading-relaxed text-slate-100 [word-break:keep-all]">
+                  {example.playbook.steps.map((step, stepIndex) => (
+                    <li key={`${stepIndex}-${step.slice(0, 32)}`}>{step}</li>
+                  ))}
+                </ol>
+              </>
+            ) : null}
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-indigo-300/80">
               「{example.title}」의 예상 자아 변화
             </p>

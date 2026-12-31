@@ -19,7 +19,7 @@ export type ClientTherapyPlaybook = {
   egoTherapyImpact: string;
   /** 기대되는 변화·효과 */
   expectedEffects: string[];
-  /** 상담 용어 팝업·정합 검증용 (진행 방법 펼침 UI에는 노출하지 않음) */
+  /** 실전예제 — 자율치료 안내 펼침 UI·대화 사례용 진행 단계 */
   steps: string[];
 };
 
