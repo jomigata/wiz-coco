@@ -16,8 +16,8 @@ import {
   type Pattern243Plus,
 } from '@/lib/egogram243Plus';
 
-/** 비교 도표 「표기 예」 — A− B+ B B A− (ABBBA 대응) */
-const PLUS243_COMPARISON_TABLE_EXAMPLE_RAW_SCORES = [39, 34, 30, 30, 39] as const;
+/** 비교 도표 「표기 예」 — A B+ B B A− (AB+BBA−) */
+const PLUS243_COMPARISON_TABLE_EXAMPLE_RAW_SCORES = [43, 34, 30, 30, 39] as const;
 
 function Pattern243ComparisonTablePlusExample() {
   return (
