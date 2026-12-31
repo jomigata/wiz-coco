@@ -29,6 +29,7 @@ function InnerMindOverviewChartCard({
 }) {
   return (
     <div
+      data-ego-ok-inner-mind-chart-surface
       className={`w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL} ${className}`.trim()}
       style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
     >

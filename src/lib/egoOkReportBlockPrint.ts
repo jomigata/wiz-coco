@@ -1,7 +1,6 @@
 import { printHtmlViaIframe } from '@/lib/assessmentReportPrint';
 import {
   applyPrintWhiteBlackTheme,
-  collectSameOriginStylesheetCss,
   inlineComputedStylesForPrint,
 } from '@/lib/egoOkReportBlockPrintStyles';
 
@@ -25,9 +24,43 @@ function preparePrintableClone(source: HTMLElement): HTMLElement {
     if (el instanceof HTMLElement) el.classList.remove('hidden');
   });
   inlineComputedStylesForPrint(source, clone);
+  stripChartMagnifierForPrint(clone);
+  stabilizePrintBlockLayout(clone);
   clone.querySelectorAll('[data-ego-ok-print-exclude="true"]').forEach((el) => el.remove());
   applyPrintWhiteBlackTheme(clone);
   return clone;
+}
+
+/** 돋보기·고정 위치 래퍼 제거 — 막대 카드만 인쇄 */
+function stripChartMagnifierForPrint(clone: HTMLElement): void {
+  clone.querySelectorAll('[data-ego-ok-print-preserve-colors]').forEach((root) => {
+    if (!(root instanceof HTMLElement)) return;
+    const surface = root.querySelector('[data-ego-ok-inner-mind-chart-surface]');
+    if (surface instanceof HTMLElement) {
+      root.replaceChildren(surface);
+    }
+    root.style.position = 'relative';
+    root.style.width = '16.75rem';
+    root.style.maxWidth = '100%';
+    root.style.overflow = 'visible';
+  });
+}
+
+function stabilizePrintBlockLayout(clone: HTMLElement): void {
+  clone.style.width = '100%';
+  clone.style.maxWidth = '100%';
+  clone.style.minWidth = '0';
+  clone.style.writingMode = 'horizontal-tb';
+  clone.querySelectorAll('*').forEach((el) => {
+    if (!(el instanceof HTMLElement)) return;
+    if (el.style.writingMode && el.style.writingMode !== 'horizontal-tb') {
+      el.style.writingMode = 'horizontal-tb';
+    }
+    const pos = el.style.position;
+    if (pos === 'fixed' || pos === 'sticky') {
+      el.style.position = 'relative';
+    }
+  });
 }
 
 type PrintSection = { title: string; subtitle?: string; html: string };
@@ -89,9 +122,24 @@ function buildMultiBlockPrintHtml(
       padding-bottom: 4px;
     }
     .print-block-sub { font-size: 10pt; color: #333 !important; margin: 0 0 10px; }
-    .print-block-body { color: #000 !important; background: #fff !important; }
+    .print-block-body {
+      color: #000 !important;
+      background: #fff !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+      writing-mode: horizontal-tb !important;
+    }
     .print-block-body *:not(svg):not(svg *) {
       color: #000000 !important;
+      writing-mode: horizontal-tb !important;
+      white-space: normal !important;
+    }
+    .print-block-body [data-ego-ok-inner-mind-chart-surface] {
+      width: 16.75rem !important;
+      max-width: 100% !important;
+      margin-left: auto;
+      margin-right: auto;
     }
     [data-ego-ok-print-preserve-colors] *:not(svg):not(svg *) {
       color: revert !important;
@@ -132,8 +180,7 @@ export function printEgoOkReportDomBlocks(
     const clone = preparePrintableClone(block.root);
     return { title: block.title, subtitle: block.subtitle, html: clone.outerHTML };
   });
-  const css = collectSameOriginStylesheetCss();
-  const html = buildMultiBlockPrintHtml(input.reportLabel, sections, css);
+  const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '');
   printHtmlViaIframe(html, onAfterPrint);
 }
 

@@ -68,6 +68,16 @@ const INLINE_PROPS = [
   'fill',
   'stroke',
   'stroke-width',
+  'box-sizing',
+  'flex-basis',
+  'align-self',
+  'justify-self',
+  'column-gap',
+  'row-gap',
+  'writing-mode',
+  'direction',
+  'overflow-wrap',
+  'word-wrap',
 ];
 
 function isSvgGraphics(el: Element): boolean {
