@@ -16,7 +16,9 @@ import { EGO_ENERGY_DISPLAY_NAMES } from '@/lib/egogramEnergyStageComments';
 import {
   LINKAGE_SCALE_CHIP_COLOR as LINKAGE_PEER_SCALE_COLOR,
   LinkageImpactRichText,
+  LinkageImpactStageLead,
 } from '@/components/tests/egoOk/egoOkLinkageImpactLead';
+import { splitLinkageImpactLead } from '@/lib/egoOkLinkageImpactLead';
 import { PolarityShareRich, renderTextWithPolarityShares } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
@@ -646,18 +648,113 @@ function LinkagePeerPairTitle({
   compact?: boolean;
 }) {
   return (
-    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0 leading-snug">
-      <span className={`${SCALE_SIDE_CARD_LABEL} text-slate-500`}>연계</span>
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-snug">
       <span
-        className={`shrink-0 font-semibold tabular-nums text-amber-300/95 ${
-          compact ? 'text-xs' : 'text-sm'
-        }`}
-        aria-hidden
+        className={`inline-flex items-center gap-1 rounded-md border border-white/10 bg-black/30 px-1.5 py-0.5 ${compact ? 'text-[10px]' : 'text-[11px]'} font-semibold uppercase tracking-wide text-slate-400`}
       >
-        {linkageCounselOrderMarker(orderIndex)}
+        연계
+        <span className="tabular-nums text-amber-300/95" aria-hidden>
+          {linkageCounselOrderMarker(orderIndex)}
+        </span>
       </span>
       <LinkagePeerEmphasis compact={compact} peerId={peerId} />
+      <span className={`font-medium text-slate-400 ${compact ? 'text-xs' : 'text-sm'}`}>
+        {EGO_ENERGY_DISPLAY_NAMES[peerId]}
+      </span>
     </p>
+  );
+}
+
+const LINKAGE_PEER_CARD_SHELL: Record<EgoScaleId, string> = {
+  CP: 'border-l-rose-400/70 bg-gradient-to-br from-rose-950/15 to-black/35 ring-rose-500/10',
+  NP: 'border-l-emerald-400/65 bg-gradient-to-br from-emerald-950/12 to-black/35 ring-emerald-500/10',
+  A: 'border-l-sky-400/70 bg-gradient-to-br from-sky-950/18 to-black/35 ring-sky-500/10',
+  FC: 'border-l-amber-400/65 bg-gradient-to-br from-amber-950/14 to-black/35 ring-amber-500/10',
+  AC: 'border-l-violet-400/65 bg-gradient-to-br from-violet-950/16 to-black/35 ring-violet-500/10',
+};
+
+function splitLinkageReadableSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?。])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+const LINKAGE_BODY_ITEM =
+  "flex gap-2 text-sm leading-relaxed text-slate-100/95 [word-break:keep-all] before:mt-2 before:h-1 before:w-1 before:shrink-0 before:rounded-full before:content-['']";
+
+function LinkageReadableSentences({ text }: { text: string }) {
+  const sentences = splitLinkageReadableSentences(text);
+  if (sentences.length <= 1) {
+    return <RichEgogramText text={text} />;
+  }
+  return (
+    <ul className="mt-1.5 space-y-2">
+      {sentences.map((sentence) => (
+        <li key={sentence.slice(0, 48)} className={`${LINKAGE_BODY_ITEM} before:bg-rose-400/75`}>
+          <RichEgogramText text={sentence} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function LinkageCounselCautionBlock({
+  impact,
+  peerId,
+  compact,
+}: {
+  impact: string;
+  peerId: EgoScaleId;
+  compact?: boolean;
+}) {
+  const parsed = splitLinkageImpactLead(impact);
+  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
+  return (
+    <div className={`rounded-md border border-rose-400/25 bg-rose-950/20 ${pad}`}>
+      <p className="text-[10px] font-bold uppercase tracking-wide text-rose-200/95">주의</p>
+      <div className={`${compact ? 'mt-1' : 'mt-1.5'} text-sm leading-relaxed text-slate-100/95`}>
+        {parsed ? (
+          <>
+            <LinkageImpactStageLead
+              left={parsed.left.id === peerId ? parsed.left : parsed.right}
+              right={parsed.left.id === peerId ? parsed.right : parsed.left}
+              className="mb-1.5"
+            />
+            <LinkageReadableSentences text={parsed.body} />
+          </>
+        ) : (
+          <LinkageImpactRichText
+            impact={impact}
+            peerId={peerId}
+            renderBody={(body) => <LinkageReadableSentences text={body} />}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LinkageCounselAdviceBlock({ counsel, compact }: { counsel: string; compact?: boolean }) {
+  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
+  const sentences = splitLinkageReadableSentences(counsel);
+  return (
+    <div className={`rounded-md border border-amber-400/30 bg-amber-950/15 ${pad}`}>
+      <p className="text-[10px] font-bold uppercase tracking-wide text-amber-200/95">조언</p>
+      {sentences.length > 1 ? (
+        <ul className={`${compact ? 'mt-1' : 'mt-1.5'} space-y-1.5`}>
+          {sentences.map((sentence) => (
+            <li key={sentence.slice(0, 48)} className={`${LINKAGE_BODY_ITEM} before:bg-amber-400/85`}>
+              <RichEgogramText text={sentence} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={`${compact ? 'mt-1' : 'mt-1.5'} text-sm leading-relaxed text-amber-50/95`}>
+          <RichEgogramText text={counsel} />
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -677,32 +774,18 @@ function EgogramLinkageCounselList({
     <div className={compact ? 'space-y-2' : 'space-y-3'}>
       <EgogramLinkageRecommendedOrder compact={compact} steps={recommendedOrder} />
       {orderedItems.map((item, orderIndex) => (
-        <div
+        <article
           key={item.peerId}
-          className={
-            compact
-              ? 'rounded-lg border border-white/10 bg-black/20 px-2.5 py-2'
-              : 'rounded-lg border border-white/10 bg-black/20 px-3 py-2.5'
-          }
+          className={`rounded-lg border border-white/10 border-l-[3px] ring-1 ring-inset ${
+            compact ? 'px-2.5 py-2' : 'px-3 py-2.5'
+          } ${LINKAGE_PEER_CARD_SHELL[item.peerId]}`}
         >
           <LinkagePeerPairTitle compact={compact} peerId={item.peerId} orderIndex={orderIndex} />
-          <ScaleNoteLine compact={compact}>
-            <span>
-              <span className={`${SCALE_SIDE_CARD_LABEL} text-rose-200/90`}>주의 </span>
-              <LinkageImpactRichText
-                impact={item.impact}
-                peerId={item.peerId}
-                renderBody={(body) => <RichEgogramText text={body} />}
-              />
-            </span>
-          </ScaleNoteLine>
-          <ScaleNoteLine compact={compact}>
-            <span>
-              <span className={`${SCALE_SIDE_CARD_LABEL} text-amber-200/90`}>조언 </span>
-              <RichEgogramText text={item.counsel} />
-            </span>
-          </ScaleNoteLine>
-        </div>
+          <div className={`${compact ? 'mt-2 space-y-2' : 'mt-2.5 space-y-2.5'}`}>
+            <LinkageCounselCautionBlock impact={item.impact} peerId={item.peerId} compact={compact} />
+            <LinkageCounselAdviceBlock counsel={item.counsel} compact={compact} />
+          </div>
+        </article>
       ))}
     </div>
   );
