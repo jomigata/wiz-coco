@@ -369,9 +369,9 @@ function buildFallbackTopicPresentation(
     whySelfHelp,
     egoTherapyImpact,
     expectedEffects: [
-      `「${title}」을 시도하면 ${label} 쪽 변화가 일상 장면과 연결되는 감이 생길 수 있어요.`,
       `이 주제와 관련해 상대 반응·내 기분을 짧게라도 알아차릴 수 있어요.`,
-      `“한 번 해 봤다”는 경험이 ${scaleId} 자율치료를 이어가게 합니다.`,
+      `측정에서 안내한 말·태도가 실제 장면에서 어떻게 느껴지는지 구체적으로 떠올리기 쉬워질 수 있어요.`,
+      `다음 면담에 「무엇을 했는지 / 반응 / 내 느낌」을 짧게 말할 재료가 생길 수 있어요.`,
     ],
   };
 }

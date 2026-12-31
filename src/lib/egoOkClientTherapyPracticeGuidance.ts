@@ -51,6 +51,9 @@ function isRedundantChunk(candidate: string, kept: string): boolean {
   const k = normalizeForCompare(kept);
   if (!c || !k) return false;
   if (c === k) return true;
+  const bucketA = guidanceSemanticBucket(candidate);
+  const bucketB = guidanceSemanticBucket(kept);
+  if (bucketA && bucketB && bucketA === bucketB) return true;
   if (isWordOverlapRedundant(candidate, kept)) return true;
   const prefixLen = Math.min(28, c.length, k.length);
   if (prefixLen >= 16 && c.slice(0, prefixLen) === k.slice(0, prefixLen)) return true;
@@ -86,12 +89,41 @@ function isPracticeMetaIntroChunk(chunk: string): boolean {
   );
 }
 
+function guidanceSemanticBucket(text: string): string | undefined {
+  const t = normalizeForCompare(text);
+  if (/목표는/.test(t)) return undefined;
+  if (/일상|관계/.test(t) && /감|느껴|연결/.test(t)) return 'daily-link';
+  if (/상담|면담/.test(t) && /정한|치료|느껴|감을잡/.test(t)) return 'counsel-bridge';
+  if (/시도하면|시도해보면|한번시도|한 번 시도|해봤다|해 봤/.test(t)) return 'try-once-bridge';
+  if (/상대반응|내기분|알아차릴/.test(t)) return 'observe';
+  return undefined;
+}
+
+function isGenericCounselBridgeChunk(chunk: string): boolean {
+  return (
+    /이 과제는.+자율치료와 맞물립니다/.test(chunk) ||
+    /한 번 시도해 보면 상담에서 정한/.test(chunk) ||
+    /감을 잡기 쉬워/.test(chunk)
+  );
+}
+
+function isGenericExpectedEffectTemplate(chunk: string): boolean {
+  return (
+    /을 시도하면.+쪽 변화가 일상 장면과 연결/.test(chunk) ||
+    /을 시도하면.+변화가 일상/.test(chunk) ||
+    /자율치료를 이어가게 합니다/.test(chunk) ||
+    (/시도하면/.test(chunk) && /일상/.test(chunk) && /감/.test(chunk))
+  );
+}
+
 function advicePriorityScore(chunk: string): number {
   let score = 0;
-  if (/부담|작은 행동|한 번|메모|상담|면담/.test(chunk)) score += 3;
+  if (/부담|작은 행동|메모/.test(chunk)) score += 4;
   if (/치료는|연습이|맞습니다|좋아요|도움이/.test(chunk)) score += 2;
-  if (/혼자|일상|관계/.test(chunk)) score += 1;
+  if (/혼자|확인|질문|경청|말/.test(chunk)) score += 1;
   if (isPracticeMetaIntroChunk(chunk)) score -= 10;
+  if (isGenericCounselBridgeChunk(chunk)) score -= 12;
+  if (isGenericExpectedEffectTemplate(chunk)) score -= 12;
   return score;
 }
 
@@ -159,7 +191,12 @@ function pushUniqueLine(
 export function buildClientTherapyGuidanceDisplayLines(
   playbook: Pick<
     ClientTherapyPlaybook,
-  'topicSummary' | 'topicDetail' | 'purpose' | 'egoTherapyImpact' | 'expectedEffects'
+    | 'topicSummary'
+    | 'topicDetail'
+    | 'purpose'
+    | 'egoTherapyImpact'
+    | 'whySelfHelp'
+    | 'expectedEffects'
   >,
 ): { practiceLines: string[]; expectedEffectLines: string[] } {
   const limit = CLIENT_THERAPY_GUIDANCE_LINES_PER_BLOCK;
@@ -168,6 +205,7 @@ export function buildClientTherapyGuidanceDisplayLines(
   const adviceCandidates = merged
     .filter((c) => c !== goal && (!goal || !isRedundantChunk(c, goal)))
     .filter((c) => !isPracticeMetaIntroChunk(c))
+    .filter((c) => !isGenericCounselBridgeChunk(c))
     .sort((a, b) => advicePriorityScore(b) - advicePriorityScore(a));
 
   const used: string[] = [];
@@ -184,13 +222,22 @@ export function buildClientTherapyGuidanceDisplayLines(
     for (const chunk of merged) {
       if (practiceLines.length >= limit) break;
       if (isPracticeMetaIntroChunk(chunk)) continue;
+      if (isGenericCounselBridgeChunk(chunk)) continue;
       pushUniqueLine(practiceLines, used, chunk, limit);
     }
   }
 
+  const expectedPool = [
+    ...playbook.expectedEffects,
+    ...splitGuidanceChunks(playbook.whySelfHelp),
+    ...splitGuidanceChunks(playbook.topicDetail),
+    ...splitGuidanceChunks(playbook.topicSummary),
+  ].filter((c) => !isGenericExpectedEffectTemplate(c));
+
   const expectedEffectLines: string[] = [];
-  for (const effect of playbook.expectedEffects) {
+  for (const effect of expectedPool) {
     if (expectedEffectLines.length >= limit) break;
+    if (isGenericCounselBridgeChunk(effect)) continue;
     pushUniqueLine(expectedEffectLines, used, effect, limit);
   }
 
