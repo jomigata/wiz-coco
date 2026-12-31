@@ -126,7 +126,7 @@ function buildReportHtml(input: AssessmentReportInput): string {
 </html>`;
 }
 
-function printHtmlViaIframe(html: string): void {
+export function printHtmlViaIframe(html: string, onAfterPrint?: () => void): void {
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
   iframe.style.right = '0';
@@ -157,11 +157,15 @@ function printHtmlViaIframe(html: string): void {
     }, 500);
   };
 
-  win.addEventListener('afterprint', cleanup, { once: true });
+  const onDone = () => {
+    onAfterPrint?.();
+    cleanup();
+  };
+  win.addEventListener('afterprint', onDone, { once: true });
   setTimeout(() => {
     win.focus();
     win.print();
-    setTimeout(cleanup, 60_000);
+    setTimeout(onDone, 60_000);
   }, 300);
 }
 

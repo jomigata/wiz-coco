@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
 import {
   scrollReportPanelElementToVisibleLine,
   scrollReportPanelElementToVisibleTop,
@@ -83,11 +84,13 @@ function SelfHelpSubsection({
   variant,
   children,
   className = '',
+  blockPrint,
 }: {
   label: string;
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
   children: ReactNode;
   className?: string;
+  blockPrint?: { title: string; subtitle?: string };
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -104,11 +107,25 @@ function SelfHelpSubsection({
     sky: 'text-sky-300/90',
     amber: 'text-amber-200/90',
   };
+  const rootRef = useRef<HTMLDivElement>(null);
   return (
     <div
+      ref={rootRef}
+      data-ego-ok-print-block
       className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
     >
-      <p className={`text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>
+          {label}
+        </p>
+        {blockPrint ? (
+          <EgoOkReportBlockPrintButton
+            title={blockPrint.title}
+            subtitle={blockPrint.subtitle}
+            getRoot={() => rootRef.current}
+          />
+        ) : null}
+      </div>
       <div className="mt-2">{children}</div>
     </div>
   );
@@ -576,6 +593,7 @@ export function ClientSelfHelpTherapyTealSection({
   layout = 'list',
   subtitleTopicMode = 'innerMind',
   className = '',
+  blockPrint,
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
@@ -583,6 +601,7 @@ export function ClientSelfHelpTherapyTealSection({
   layout?: 'list' | 'single';
   subtitleTopicMode?: 'innerMind' | 'polarity';
   className?: string;
+  blockPrint?: { title: string; subtitle?: string };
 }) {
   if (examples.length === 0) return null;
   const isSingle = layout === 'single';
@@ -594,7 +613,7 @@ export function ClientSelfHelpTherapyTealSection({
     (isSingle ? CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION : CLIENT_THERAPY_DOMAIN_INSTRUCTION);
 
   return (
-    <SelfHelpSubsection label={sectionLabel} variant="teal" className={className}>
+    <SelfHelpSubsection label={sectionLabel} variant="teal" className={className} blockPrint={blockPrint}>
       <p className="text-sm leading-relaxed text-slate-200">{lead}</p>
       <ClientTherapyExamplesList
         examples={examples}
