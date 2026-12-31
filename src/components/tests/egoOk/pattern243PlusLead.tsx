@@ -44,7 +44,7 @@ export function Pattern243VsPlusTooltipBody() {
           <tbody className="text-slate-800">
             <tr className="border-b border-slate-100">
               <th className="px-2 py-1.5 text-left font-medium text-slate-600">구간</th>
-              <td className="px-2 py-1.5">CP~AC → A·B·C 5글자</td>
+              <td className="px-2 py-1.5">3단계 → A.B.C</td>
               <td className="px-2 py-1.5">ABC 각 3등분 → 9단계</td>
             </tr>
             <tr className="border-b border-slate-100">
@@ -55,7 +55,7 @@ export function Pattern243VsPlusTooltipBody() {
             <tr>
               <th className="px-2 py-1.5 text-left font-medium text-slate-600">표기 예</th>
               <td className="px-2 py-1.5 font-mono">ABBBA</td>
-              <td className="px-2 py-1.5 font-mono">A⁻B⁺A …</td>
+              <td className="px-2 py-1.5 font-mono">A-B+BB-A</td>
             </tr>
           </tbody>
         </table>
