@@ -25,6 +25,7 @@ import {
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
 import { mergeSimilarClientTherapyExamples } from '@/lib/egoOkClientTherapyExampleMerge';
+import { buildTherapySubPrintBlockIdsForExamples } from '@/lib/egoOkTherapyPrintBlocks';
 import {
   CLIENT_THERAPY_SCENARIO_MODE_LABEL,
   type ClientTherapyPracticalScenario,
@@ -649,20 +650,6 @@ function ClientTherapyExampleCard({
     <InnerMindEgoOkPairRichText text={line} className="text-slate-200" />
   );
 
-  const selectBlock = useEgoOkReportBlockPrintOptional()?.selectBlock;
-  useLayoutEffect(() => {
-    if (!isOpen || !therapyPrintScopeId || !selectBlock) return;
-    const subIds = [
-      `${therapyPrintScopeId}-practice`,
-      `${therapyPrintScopeId}-scenarios`,
-      `${therapyPrintScopeId}-effects`,
-    ];
-    for (const id of subIds) {
-      if (example.playbook.scenarios.length === 0 && id.endsWith('-scenarios')) continue;
-      selectBlock(id, true);
-    }
-  }, [example.playbook.scenarios.length, isOpen, selectBlock, therapyPrintScopeId]);
-
   const guidanceBody = (
     <ClientTherapyExampleGuidanceBody
       example={example}
@@ -756,6 +743,24 @@ export function ClientSelfHelpTherapyTealSection({
   therapyPrintScopeId?: string;
   therapyPrintTitlePrefix?: string;
 }) {
+  const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
+  const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
+
+  useLayoutEffect(() => {
+    if (!blockPrint?.id || !therapyPrintScopeId || !registerParentChildren || !unregisterParentChildren) {
+      return;
+    }
+    const childIds = buildTherapySubPrintBlockIdsForExamples(therapyPrintScopeId, examples);
+    registerParentChildren(blockPrint.id, childIds);
+    return () => unregisterParentChildren(blockPrint.id);
+  }, [
+    blockPrint?.id,
+    examples,
+    registerParentChildren,
+    therapyPrintScopeId,
+    unregisterParentChildren,
+  ]);
+
   if (examples.length === 0) return null;
   const isSingle = layout === 'single';
   const sectionLabel = isSingle

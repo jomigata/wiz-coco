@@ -27,6 +27,9 @@ type EgoOkReportBlockPrintContextValue = {
   isSelected: (id: string) => boolean;
   registerBlock: (block: EgoOkReportPrintBlockMeta) => void;
   unregisterBlock: (id: string) => void;
+  /** 대표 블록 선택 시 함께 토글할 하위 인쇄 id (접힘 여부와 무관) */
+  registerParentChildren: (parentId: string, childIds: string[]) => void;
+  unregisterParentChildren: (parentId: string) => void;
   selectedCount: number;
   clearAllSelections: () => void;
   printSelected: () => void;
@@ -43,7 +46,17 @@ export function EgoOkReportBlockPrintProvider({
   children: ReactNode;
 }) {
   const registryRef = useRef<Registry>(new Map());
+  const parentChildrenRef = useRef<Map<string, string[]>>(new Map());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+
+  const cascadeParentChildSelection = useCallback((parentId: string, selected: boolean, next: Set<string>) => {
+    const children = parentChildrenRef.current.get(parentId);
+    if (!children?.length) return;
+    for (const childId of children) {
+      if (selected) next.add(childId);
+      else next.delete(childId);
+    }
+  }, []);
   const [printing, setPrinting] = useState(false);
 
   const registerBlock = useCallback((block: EgoOkReportPrintBlockMeta) => {
@@ -52,6 +65,7 @@ export function EgoOkReportBlockPrintProvider({
 
   const unregisterBlock = useCallback((id: string) => {
     registryRef.current.delete(id);
+    parentChildrenRef.current.delete(id);
     setSelectedIds((prev) => {
       if (!prev.has(id)) return prev;
       const next = new Set(prev);
@@ -60,27 +74,43 @@ export function EgoOkReportBlockPrintProvider({
     });
   }, []);
 
-  const selectBlock = useCallback((id: string, selected: boolean) => {
-    setSelectedIds((prev) => {
-      const has = prev.has(id);
-      if (selected && has) return prev;
-      if (!selected && !has) return prev;
-      const next = new Set(prev);
-      if (selected) next.add(id);
-      else next.delete(id);
-      return next;
-    });
+  const registerParentChildren = useCallback((parentId: string, childIds: string[]) => {
+    parentChildrenRef.current.set(parentId, [...childIds]);
   }, []);
 
-  const toggleBlock = useCallback((id: string) => {
-    setSelectedIds((prev) => {
-      const has = prev.has(id);
-      const next = new Set(prev);
-      if (has) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const unregisterParentChildren = useCallback((parentId: string) => {
+    parentChildrenRef.current.delete(parentId);
   }, []);
+
+  const selectBlock = useCallback(
+    (id: string, selected: boolean) => {
+      setSelectedIds((prev) => {
+        const has = prev.has(id);
+        if (selected && has) return prev;
+        if (!selected && !has) return prev;
+        const next = new Set(prev);
+        if (selected) next.add(id);
+        else next.delete(id);
+        cascadeParentChildSelection(id, selected, next);
+        return next;
+      });
+    },
+    [cascadeParentChildSelection],
+  );
+
+  const toggleBlock = useCallback(
+    (id: string) => {
+      setSelectedIds((prev) => {
+        const has = prev.has(id);
+        const next = new Set(prev);
+        if (has) next.delete(id);
+        else next.add(id);
+        cascadeParentChildSelection(id, !has, next);
+        return next;
+      });
+    },
+    [cascadeParentChildSelection],
+  );
 
   const isSelected = useCallback(
     (id: string) => selectedIds.has(id),
@@ -120,6 +150,8 @@ export function EgoOkReportBlockPrintProvider({
       isSelected,
       registerBlock,
       unregisterBlock,
+      registerParentChildren,
+      unregisterParentChildren,
       selectedCount: selectedIds.size,
       clearAllSelections,
       printSelected,
@@ -132,6 +164,8 @@ export function EgoOkReportBlockPrintProvider({
       isSelected,
       registerBlock,
       unregisterBlock,
+      registerParentChildren,
+      unregisterParentChildren,
       selectedIds,
       clearAllSelections,
       printSelected,
