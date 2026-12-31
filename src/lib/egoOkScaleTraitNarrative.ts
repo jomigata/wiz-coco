@@ -14,6 +14,7 @@ import {
   buildPlus243StageGuidance,
   buildSelfHelpTherapyScalePlan,
   bothDeficitRaisePriorityLine,
+  getManualNineStageBlock,
   type EgogramStageMap,
   type ManualNineStageInsight,
   type SelfHelpTherapyScalePlan,
@@ -1055,6 +1056,42 @@ export type EgoScaleOverviewOptions = {
   /** 속마음 불일치 시 상담 포인트에 한 줄 추가 */
   innerMindCounselLine?: string | null;
 };
+
+function briefOverviewClause(text: string, max = 100): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  return `${t.slice(0, max - 1)}…`;
+}
+
+/** 상담 순서 · CP 자아 카드 — 분석 탭 「지금 상태」 첫 줄(과잉/부족 요약) */
+export function buildEgoScaleCounselFlowStatusPrompt(
+  scaleId: EgoScaleId,
+  egogram: readonly EgoOkScaleScore[],
+  stages?: EgogramStageMap,
+): string | null {
+  const scale = egogram.find((s) => s.id === scaleId);
+  if (!scale) return null;
+  const stage = rawScoreToPlus243Tier(scale.raw).stage;
+  const guidance = buildPlus243StageGuidance(scaleId, stage, stages);
+  const head = guidance[0];
+  if (!head) return null;
+  const prefix = `${scaleId} ·`;
+  const body = head.startsWith(prefix) ? head.slice(prefix.length).trim() : head.trim();
+  return briefOverviewClause(body, 100);
+}
+
+/** 상담 순서 — 「특징」 블록(수동 trait, 지금 상태와 겹치지 않게) */
+export function buildEgoScaleCounselFlowTraitPrompt(
+  scaleId: EgoScaleId,
+  stage: Plus243Stage,
+  statusPrompt: string | null,
+): string | null {
+  const trait = getManualNineStageBlock(scaleId, stage).trait.trim();
+  if (!trait) return null;
+  const brief = briefOverviewClause(trait, 100);
+  if (statusPrompt && brief.length > 24 && statusPrompt.includes(brief.slice(0, 24))) return null;
+  return `특징: ${brief}`;
+}
 
 /** 이고그램 특징 탭 · 개요(특성 + 이번 검사 눈여겨볼 포인트) */
 export function buildEgoScaleOverviewContent(

@@ -75,7 +75,7 @@ export function isSimilarDialogueScene(a: string, b: string): boolean {
   const setB = dialogueSceneLineSet(b);
   if (setA.size === 0 || setB.size === 0) return false;
   let overlap = 0;
-  for (const line of setA) {
+  for (const line of Array.from(setA)) {
     if (setB.has(line)) overlap += 1;
   }
   const union = setA.size + setB.size - overlap;

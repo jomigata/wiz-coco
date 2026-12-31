@@ -8,7 +8,7 @@ export function clientTherapyTopicMergeKey(example: ClientTherapyExampleItem): s
     return `tools:${[...terms].sort().join('\u0001')}`;
   }
   const norm = example.title
-    .replace(/…$/u, '')
+    .replace(/\u2026$/, '')
     .replace(/\s+/g, '')
     .replace(/[「」『』]/g, '')
     .toLowerCase();

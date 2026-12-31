@@ -26,7 +26,7 @@ function splitGuidanceChunks(text: string): string[] {
 
 function guidanceWords(text: string): string[] {
   return text
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/[^0-9A-Za-z\u3131-\u318E\uAC00-\uD7A3]+/g, ' ')
     .split(/\s+/)
     .map((w) => w.trim())
     .filter((w) => w.length >= 2);
@@ -250,6 +250,7 @@ export function mergeClientTherapyPracticeGuidanceLines(
 ): string[] {
   return buildClientTherapyGuidanceDisplayLines({
     ...playbook,
+    whySelfHelp: '',
     expectedEffects: [],
   }).practiceLines;
 }

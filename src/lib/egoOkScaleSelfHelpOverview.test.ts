@@ -2,7 +2,6 @@ import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import {
   buildEgoScaleCounselFlowStatusPrompt,
   buildEgoScaleOverviewContent,
-  buildEgoScaleSelfHelpOverviewBlock,
 } from '@/lib/egoOkScaleTraitNarrative';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -26,16 +25,16 @@ describe('ego scale self-help overview block', () => {
     const egogram = (['CP', 'NP', 'A', 'FC', 'AC'] as const).map((id) => mockScale(id, 30));
     const scale = egogram[0]!;
     const entry = { tier: rawScoreToPlus243Tier(scale.raw), pattern243Letter: 'B' as const };
-    const content = buildEgoScaleOverviewContent(scale.id, scale, entry as never, [], { egogram });
+    const content = buildEgoScaleOverviewContent(scale.id, scale, entry as never, [], {}, egogram);
     expect(content.blocks.map((b) => b.title)).toEqual([
       '특성',
       '상담 포인트',
       '연계 이고그램간의 관계',
       '자율치료',
     ]);
-    const selfHelp = buildEgoScaleSelfHelpOverviewBlock('CP', egogram);
-    expect(selfHelp.lines[0]).toContain('주제 중 하나');
-    expect(selfHelp.lines.length).toBeGreaterThan(1);
+    const selfHelp = content.blocks.find((b) => b.title === '자율치료');
+    expect(selfHelp?.selfHelpPlan?.scaleId).toBe('CP');
+    expect(selfHelp?.selfHelpPlan?.clientTherapyExamples.length).toBeGreaterThan(0);
   });
 
   it('status prompt for CP excess aligns with stage guidance', () => {

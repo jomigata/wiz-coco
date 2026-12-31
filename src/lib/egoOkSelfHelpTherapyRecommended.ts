@@ -264,7 +264,9 @@ export function shortClientTherapyTitleFromMeasure(line: string): string {
 }
 
 function extractQuotedTherapyPhrases(sourceLine: string): string[] {
-  return [...sourceLine.matchAll(/『([^』]+)』/g)].map((m) => m[1].trim()).filter(Boolean);
+  return Array.from(sourceLine.matchAll(/『([^』]+)』/g))
+    .map((m) => m[1].trim())
+    .filter(Boolean);
 }
 
 function isAcDomineeringLanguageMeasure(sourceLine: string): boolean {

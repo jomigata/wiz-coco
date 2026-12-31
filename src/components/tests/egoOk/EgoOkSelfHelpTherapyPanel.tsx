@@ -167,9 +167,9 @@ function parseCounselGuidanceLine(line: string): { label?: string; body: string;
   if (caution) return { label: '주의', body: caution[1]!.trim(), tone: 'caution' };
   const recommend = line.match(/^권장:\s*(.*)$/);
   if (recommend) return { label: '권장', body: recommend[1]!.trim(), tone: 'recommend' };
-  const bullet = line.match(/^•\s*(.*)$/s);
+  const bullet = line.match(/^•\s*([\s\S]*)$/);
   if (bullet) return { body: bullet[1]!.trim(), tone: 'neutral' };
-  const scaleLead = line.match(/^(CP|NP|A|FC|AC)\s*·\s*(.*)$/s);
+  const scaleLead = line.match(/^(CP|NP|A|FC|AC)\s*·\s*([\s\S]*)$/);
   if (scaleLead) return { label: scaleLead[1], body: scaleLead[2]!.trim(), tone: 'neutral' };
   return { body: line.trim(), tone: 'neutral' };
 }
