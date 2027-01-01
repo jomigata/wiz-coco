@@ -25,10 +25,7 @@ import {
   type SelfHelpTherapyScalePlan,
 } from '@/lib/egogramManualNineStage';
 import { mergeSimilarClientTherapyExamples } from '@/lib/egoOkClientTherapyExampleMerge';
-import {
-  buildTherapySubPrintBlockIds,
-  buildTherapySubPrintBlockIdsForExamples,
-} from '@/lib/egoOkTherapyPrintBlocks';
+import { buildTherapySubPrintBlockIdsForExamples } from '@/lib/egoOkTherapyPrintBlocks';
 import {
   CLIENT_THERAPY_SCENARIO_MODE_LABEL,
   type ClientTherapyPracticalScenario,
@@ -565,7 +562,6 @@ function ClientTherapyExampleGuidanceBody({
   partialPrintToggles,
   clientInstruction,
   subtitleTopicMode = 'innerMind',
-  parentSelfHelpPrintId,
 }: {
   example: ClientTherapyExampleItem;
   practiceLines: string[];
@@ -577,21 +573,11 @@ function ClientTherapyExampleGuidanceBody({
   partialPrintToggles: boolean;
   clientInstruction?: string;
   subtitleTopicMode?: 'innerMind' | 'polarity';
-  parentSelfHelpPrintId?: string;
 }) {
   const practiceBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-practice` : '';
   const scenariosBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-scenarios` : '';
   const effectsBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-effects` : '';
   const titleBase = printTitlePrefix ?? '자율치료';
-  const therapySubIds = therapyPrintScopeId
-    ? buildTherapySubPrintBlockIds(therapyPrintScopeId, example)
-    : [];
-  const printTrim = {
-    printTrimParentId: parentSelfHelpPrintId,
-    printTrimSiblingIds: therapySubIds,
-    collapseWhenDeselected: true as const,
-  };
-
   const practiceBlock = (
     <>
       <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
@@ -649,7 +635,6 @@ function ClientTherapyExampleGuidanceBody({
           }
           syncExcludeAttribute
           contentClassName="mt-0"
-          {...printTrim}
         >
           {subPrintPreface}
           <ClientTherapyDottedLinesList
@@ -669,7 +654,6 @@ function ClientTherapyExampleGuidanceBody({
             }
             syncExcludeAttribute
             contentClassName="mt-0"
-            {...printTrim}
           >
             {subPrintPreface}
             <ClientTherapyPracticalScenariosBlock
@@ -687,7 +671,6 @@ function ClientTherapyExampleGuidanceBody({
           }
           syncExcludeAttribute
           contentClassName="mt-0"
-          {...printTrim}
         >
           {subPrintPreface}
           <ClientTherapyDottedLinesList
@@ -720,7 +703,6 @@ function ClientTherapyExampleCard({
   therapyPrintScopeId,
   printTitlePrefix,
   clientInstruction,
-  parentSelfHelpPrintId,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -731,7 +713,6 @@ function ClientTherapyExampleCard({
   therapyPrintScopeId?: string;
   printTitlePrefix?: string;
   clientInstruction?: string;
-  parentSelfHelpPrintId?: string;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -764,7 +745,6 @@ function ClientTherapyExampleCard({
       partialPrintToggles={Boolean(therapyPrintScopeId)}
       clientInstruction={clientInstruction}
       subtitleTopicMode={subtitleTopicMode}
-      parentSelfHelpPrintId={parentSelfHelpPrintId}
     />
   );
 
@@ -780,7 +760,6 @@ function ClientTherapyExampleCard({
       partialPrintToggles={Boolean(therapyPrintScopeId) && isOpen}
       clientInstruction={clientInstruction}
       subtitleTopicMode={subtitleTopicMode}
-      parentSelfHelpPrintId={parentSelfHelpPrintId}
     />
   );
 
@@ -993,7 +972,6 @@ function ClientTherapyExamplesList({
             therapyPrintScopeId={therapyPrintScopeId}
             printTitlePrefix={therapyPrintTitlePrefix}
             clientInstruction={clientInstruction}
-            parentSelfHelpPrintId={parentSelfHelpPrintId}
           />
         );
       })}

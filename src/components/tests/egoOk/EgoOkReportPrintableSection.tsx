@@ -26,44 +26,21 @@ function useRegisterPrintBlock(
   }, [blockId, printSubtitle, printTitle, registerBlock, unregisterBlock, rootRef]);
 }
 
-export type EgoOkPrintExcludeTrimOptions = {
-  /** 대표(내담자 자율치료 등) 인쇄 id */
-  parentId?: string;
-  /** 같은 카드 안 형제 하위 블록 id */
-  scopeSiblingIds?: string[];
-  /** 인쇄 선택 중 미선택 블록을 화면에서도 접어 카드 테두리 높이 맞춤 */
-  collapseWhenDeselected?: boolean;
-};
-
-/** 상위 블록 인쇄 시 — 미선택 하위 섹션 제외 */
+/** 상위 블록 인쇄 시 — 미선택 하위 섹션은 인쇄 클론에서만 제외 (화면에는 유지) */
 export function useEgoOkPrintExcludeWhenDeselected(
   blockId: string,
   rootRef: React.RefObject<HTMLElement | null>,
   enabled: boolean,
-  trim?: EgoOkPrintExcludeTrimOptions,
 ) {
-  const ctx = useEgoOkReportBlockPrintOptional();
-  const selected = ctx?.isSelected(blockId) ?? false;
-  const parentSelected = trim?.parentId ? (ctx?.isSelected(trim.parentId) ?? false) : false;
-  const anySiblingSelected =
-    trim?.scopeSiblingIds?.some((id) => ctx?.isSelected(id)) ?? false;
-  const trimUi =
-    Boolean(trim?.collapseWhenDeselected) &&
-    (parentSelected || anySiblingSelected || selected);
-
+  const isSelected = useEgoOkReportBlockPrintOptional()?.isSelected;
+  const selected = isSelected?.(blockId) ?? false;
   useLayoutEffect(() => {
     if (!enabled) return;
     const el = rootRef.current;
     if (!el) return;
-    if (selected) {
-      el.removeAttribute('data-ego-ok-print-exclude');
-      el.classList.remove('hidden');
-    } else {
-      el.setAttribute('data-ego-ok-print-exclude', 'true');
-      if (trimUi) el.classList.add('hidden');
-      else el.classList.remove('hidden');
-    }
-  }, [blockId, enabled, selected, trimUi, rootRef]);
+    if (selected) el.removeAttribute('data-ego-ok-print-exclude');
+    else el.setAttribute('data-ego-ok-print-exclude', 'true');
+  }, [blockId, enabled, selected, rootRef]);
 }
 
 /** 속마음 등 — 섹션 헤더 우측 인쇄 선택 + 블록 단위 인쇄 영역 */
@@ -77,9 +54,6 @@ export function EgoOkReportPrintableSection({
   contentClassName = '',
   compact = false,
   syncExcludeAttribute = false,
-  printTrimParentId,
-  printTrimSiblingIds,
-  collapseWhenDeselected = false,
 }: {
   blockId: string;
   printTitle: string;
@@ -90,17 +64,10 @@ export function EgoOkReportPrintableSection({
   contentClassName?: string;
   compact?: boolean;
   syncExcludeAttribute?: boolean;
-  printTrimParentId?: string;
-  printTrimSiblingIds?: string[];
-  collapseWhenDeselected?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   useRegisterPrintBlock(blockId, printTitle, printSubtitle, rootRef);
-  useEgoOkPrintExcludeWhenDeselected(blockId, rootRef, syncExcludeAttribute, {
-    parentId: printTrimParentId,
-    scopeSiblingIds: printTrimSiblingIds,
-    collapseWhenDeselected,
-  });
+  useEgoOkPrintExcludeWhenDeselected(blockId, rootRef, syncExcludeAttribute);
 
   return (
     <div
