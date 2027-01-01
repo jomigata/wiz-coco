@@ -47,10 +47,13 @@ import {
   EgoOkReportInsightSectionLabel,
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
-import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
-import { EgoOkReportPrintBottomPadding } from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
-import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
+import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
+import {
+  CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION,
+  ClientSelfHelpTherapyTealSection,
+  ClientTherapyTopicPrintLead,
+} from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
@@ -442,6 +445,7 @@ function InnerMindAnalysisRow({
   /** 인쇄 섹션 제목 — 화면 자아 행(번호·겉·속 쌍)과 동일 */
   const rowPrintSectionTitle = `${index + 1} ${row.egoShort} ${row.egoLabel} ↔ ${row.okShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
+  const topicPrintBlockId = `inner-mind-${row.egoId}-topic-print`;
   const printContextHeader = useMemo(
     () => (
       <InnerMindPrintOnlyOnPaper redundantInBundle>
@@ -536,13 +540,6 @@ function InnerMindAnalysisRow({
               >
                 <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
               </button>
-              <EgoOkReportBlockPrintButton
-                blockId={insightsBlockId}
-                compact={compact}
-                onBeforeToggle={() => {
-                  if (!detailOpen) onOpenDetailIfClosed();
-                }}
-              />
             </div>
             <div
               className={`col-start-1 row-start-2 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${compact ? 'mt-0' : 'mt-0.5'}`}
@@ -615,9 +612,27 @@ function InnerMindAnalysisRow({
               }}
               therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
               therapyPrintTitlePrefix={rowPrintSectionTitle}
+              topicPrintBlockId={topicPrintBlockId}
+              onTopicPrintBefore={() => {
+                if (!detailOpen) onOpenDetailIfClosed();
+              }}
             />
           </div>
         </div>
+        <EgoOkReportPrintableRoot
+          blockId={topicPrintBlockId}
+          printTitle={rowPrintSectionTitle}
+          className="sr-only absolute h-px w-px overflow-hidden"
+          aria-hidden
+        >
+          <p className="mb-3 text-base font-semibold text-slate-900">속마음 분석</p>
+          <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
+          <ClientTherapyTopicPrintLead
+            example={clientSelfHelpExample}
+            instruction={CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION}
+            sectionLabel="내담자 자율치료"
+          />
+        </EgoOkReportPrintableRoot>
       </div>
     </li>
   );
@@ -714,7 +729,7 @@ export default function EgoOkInnerMindPanel({
   }, [analysisRows, embedMode]);
 
   return (
-    <EgoOkReportPrintBottomPadding className="mx-auto w-full max-w-[753px] space-y-2">
+    <div className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
         <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
           <EgoOkReportPrintableRoot
@@ -722,11 +737,7 @@ export default function EgoOkInnerMindPanel({
             printTitle="속마음 — 한눈 요약"
             printSubtitle="겉·속 차이 개요"
           >
-            <InnerMindAtAGlanceBlock
-              rows={rows}
-              compact={compactTab}
-              titleTrailing={<EgoOkReportBlockPrintButton blockId="inner-mind-glance" compact={compactTab} />}
-            />
+            <InnerMindAtAGlanceBlock rows={rows} compact={compactTab} />
           </EgoOkReportPrintableRoot>
           <EgoOkReportPrintableRoot
             blockId="inner-mind-chart-criteria"
@@ -750,12 +761,7 @@ export default function EgoOkInnerMindPanel({
                 <InnerMindHeroCard
                   compact={compactTab}
                   titleNode={
-                    <InnerMindInterpretationCriteriaTitle
-                      compact={compactTab}
-                      titleTrailing={
-                        <EgoOkReportBlockPrintButton blockId="inner-mind-chart-criteria" compact={compactTab} />
-                      }
-                    />
+                    <InnerMindInterpretationCriteriaTitle compact={compactTab} />
                   }
                 >
                   <InnerMindInterpretationCriteriaGrid compact={compactTab} />
@@ -773,13 +779,20 @@ export default function EgoOkInnerMindPanel({
       >
         <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
-            <div ref={analysisTitleRef}>
-              <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
-                속마음 분석
-              </p>
-              <EgoOkAnalysisSectionSubtitle compact={compactTab}>
-                {INNER_MIND_ANALYSIS_LIST_HINT}
-              </EgoOkAnalysisSectionSubtitle>
+            <div ref={analysisTitleRef} className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
+                  속마음 분석
+                </p>
+                <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                  {INNER_MIND_ANALYSIS_LIST_HINT}
+                </EgoOkAnalysisSectionSubtitle>
+              </div>
+              <EgoOkReportPrintImmediateButton
+                mode="all"
+                compact={compactTab}
+                ariaLabel="속마음 전체 인쇄"
+              />
             </div>
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
               {analysisRows.map((row, index) => (
@@ -797,6 +810,6 @@ export default function EgoOkInnerMindPanel({
           </section>
         </div>
       </ReportInsightBlock>
-      </EgoOkReportPrintBottomPadding>
+      </div>
   );
 }

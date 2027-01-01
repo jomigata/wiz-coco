@@ -1,8 +1,8 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
 import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
+import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
 import { EgoOkReportPrintableSection } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import {
   scrollReportPanelElementToVisibleLine,
@@ -91,7 +91,7 @@ function SelfHelpPrintOnlyOnPaper({ children }: { children: ReactNode }) {
   );
 }
 
-function ClientTherapyTopicPrintLead({
+export function ClientTherapyTopicPrintLead({
   example,
   subtitleTopicMode = 'innerMind',
   instruction,
@@ -236,11 +236,8 @@ function SelfHelpSubsection({
         >
           {label}
         </p>
-        {headerActionsBesidePrint || blockPrint ? (
-          <div className="flex shrink-0 items-center gap-1.5">
-            {headerActionsBesidePrint}
-            {blockPrint ? <EgoOkReportBlockPrintButton blockId={blockPrint.id} /> : null}
-          </div>
+        {headerActionsBesidePrint ? (
+          <div className="flex shrink-0 items-center gap-1.5">{headerActionsBesidePrint}</div>
         ) : null}
       </div>
       {blockPrint?.omitSectionHeadingInBundle ? (
@@ -667,6 +664,7 @@ function ClientTherapyExampleGuidanceBody({
       instruction={clientInstruction}
     />
   );
+  const hidePrintButton = Boolean(therapyPrintScopeId?.startsWith('inner-mind-'));
 
   if (partialPrintToggles && therapyPrintScopeId) {
     return (
@@ -682,6 +680,7 @@ function ClientTherapyExampleGuidanceBody({
             <p className="text-xs font-semibold uppercase tracking-wide text-violet-300/80">실천 안내</p>
           }
           syncExcludeAttribute
+          hidePrintButton={hidePrintButton}
           contentClassName="mt-0"
         >
           {subPrintPreface}
@@ -701,6 +700,7 @@ function ClientTherapyExampleGuidanceBody({
               <p className="text-xs font-semibold uppercase tracking-wide text-rose-300/85">실전예제</p>
             }
             syncExcludeAttribute
+            hidePrintButton={hidePrintButton}
             contentClassName="mt-0"
           >
             {subPrintPreface}
@@ -718,6 +718,7 @@ function ClientTherapyExampleGuidanceBody({
             <p className="text-xs font-semibold uppercase tracking-wide text-indigo-300/80">예상 자아 변화</p>
           }
           syncExcludeAttribute
+          hidePrintButton={hidePrintButton}
           contentClassName="mt-0"
         >
           {subPrintPreface}
@@ -787,6 +788,8 @@ function ClientTherapyExampleCard({
   printTitlePrefix,
   clientInstruction,
   hideGuideToggleOnCard = false,
+  topicPrintBlockId,
+  onTopicPrintBefore,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -799,6 +802,8 @@ function ClientTherapyExampleCard({
   clientInstruction?: string;
   /** 속마음 단일 주제 — 안내 버튼은 섹션 헤더(프린터 위) */
   hideGuideToggleOnCard?: boolean;
+  topicPrintBlockId?: string;
+  onTopicPrintBefore?: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -852,9 +857,21 @@ function ClientTherapyExampleCard({
   const topicTitle =
     titleVariant === 'subtitle' ? (
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
-          이번 주 실천 주제
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
+            이번 주 실천 주제
+          </p>
+          {topicPrintBlockId ? (
+            <EgoOkReportPrintImmediateButton
+              mode="block"
+              blockId={topicPrintBlockId}
+              compact
+              ariaLabel="이번 주 실천 주제 인쇄"
+              className="!p-1"
+              onBeforePrint={onTopicPrintBefore}
+            />
+          ) : null}
+        </div>
         <div className="mt-1">
           {subtitleTopicMode === 'polarity' ? (
             <PolaritySelfHelpTopicTitle title={example.title} />
@@ -925,6 +942,8 @@ export function ClientSelfHelpTherapyTealSection({
   therapyPrintScopeId,
   therapyPrintTitlePrefix,
   printContextHeader,
+  topicPrintBlockId,
+  onTopicPrintBefore,
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
@@ -937,6 +956,8 @@ export function ClientSelfHelpTherapyTealSection({
   therapyPrintScopeId?: string;
   therapyPrintTitlePrefix?: string;
   printContextHeader?: ReactNode;
+  topicPrintBlockId?: string;
+  onTopicPrintBefore?: () => void;
 }) {
   const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
   const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
@@ -1021,6 +1042,8 @@ export function ClientSelfHelpTherapyTealSection({
           isSingle ? (index) => setSingleGuideOpen(index === 0) : undefined
         }
         hideCardGuideToggle={isSingle}
+        topicPrintBlockId={topicPrintBlockId}
+        onTopicPrintBefore={onTopicPrintBefore}
       />
     </SelfHelpSubsection>
   );
@@ -1037,6 +1060,8 @@ function ClientTherapyExamplesList({
   controlledOpenIndex,
   onControlledOpenIndexChange,
   hideCardGuideToggle = false,
+  topicPrintBlockId,
+  onTopicPrintBefore,
 }: {
   examples: ClientTherapyExampleItem[];
   titleVariant?: 'numbered' | 'subtitle';
@@ -1049,6 +1074,8 @@ function ClientTherapyExamplesList({
   controlledOpenIndex?: number | null;
   onControlledOpenIndexChange?: (index: number | null) => void;
   hideCardGuideToggle?: boolean;
+  topicPrintBlockId?: string;
+  onTopicPrintBefore?: () => void;
 }) {
   const [internalOpenIndex, setInternalOpenIndex] = useState<number | null>(null);
   const controlled = controlledOpenIndex !== undefined;
@@ -1097,6 +1124,8 @@ function ClientTherapyExamplesList({
             printTitlePrefix={therapyPrintTitlePrefix}
             clientInstruction={clientInstruction}
             hideGuideToggleOnCard={hideCardGuideToggle}
+            topicPrintBlockId={topicPrintBlockId}
+            onTopicPrintBefore={onTopicPrintBefore}
           />
         );
       })}

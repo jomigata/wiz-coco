@@ -307,6 +307,9 @@ function buildMultiBlockPrintHtml(
       color: #111827 !important;
       font-weight: 700 !important;
     }
+  [data-ego-ok-print-row-header] {
+      margin-bottom: 10px !important;
+    }
     [data-ego-ok-print-self-help-summary-card] {
       margin-top: 8px !important;
       padding: 10px 12px !important;

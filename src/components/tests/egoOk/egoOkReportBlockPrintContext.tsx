@@ -44,6 +44,8 @@ type EgoOkReportBlockPrintContextValue = {
   clearAllSelections: () => void;
   printSelected: () => void;
   printAll: () => void;
+  /** 인쇄 목록 없이 블록 하나 즉시 출력 */
+  printBlockNow: (id: string) => void;
   printing: boolean;
   /** 현재 탭 등에 등록된 인쇄 블록 수 */
   registeredBlockCount: number;
@@ -251,11 +253,19 @@ export function EgoOkReportBlockPrintProvider({
     runPrintForIds(selectedIds);
   }, [runPrintForIds, selectedIds]);
 
+  const printBlockNow = useCallback(
+    (id: string) => {
+      runPrintForIds(new Set([id]));
+    },
+    [runPrintForIds],
+  );
+
   const printAll = useCallback(() => {
     const allIds = new Set(registryRef.current.keys());
     const effective = new Set<string>();
     const emptyOverrides: ParentChildPrintOverrides = new Map();
     for (const id of Array.from(allIds)) {
+      if (/-topic-print$/.test(id)) continue;
       effective.add(id);
       if (parentChildrenRef.current.has(id)) {
         applyParentChildPrintCascade(id, true, effective, parentChildrenRef.current, emptyOverrides);
@@ -280,6 +290,7 @@ export function EgoOkReportBlockPrintProvider({
       clearAllSelections,
       printSelected,
       printAll,
+      printBlockNow,
       printing,
       registeredBlockCount,
     }),
@@ -296,6 +307,7 @@ export function EgoOkReportBlockPrintProvider({
       clearAllSelections,
       printSelected,
       printAll,
+      printBlockNow,
       printing,
       registeredBlockCount,
       registryTick,

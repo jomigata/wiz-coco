@@ -54,6 +54,7 @@ export function EgoOkReportPrintableSection({
   contentClassName = '',
   compact = false,
   syncExcludeAttribute = false,
+  hidePrintButton = false,
 }: {
   blockId: string;
   printTitle: string;
@@ -64,6 +65,7 @@ export function EgoOkReportPrintableSection({
   contentClassName?: string;
   compact?: boolean;
   syncExcludeAttribute?: boolean;
+  hidePrintButton?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   useRegisterPrintBlock(blockId, printTitle, printSubtitle, rootRef);
@@ -80,9 +82,11 @@ export function EgoOkReportPrintableSection({
       {heading ? (
         <div className="mb-0 flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">{heading}</div>
-          <div className={PRINT_BTN_WRAP}>
-            <EgoOkReportBlockPrintButton blockId={blockId} compact={compact} />
-          </div>
+          {hidePrintButton ? null : (
+            <div className={PRINT_BTN_WRAP}>
+              <EgoOkReportBlockPrintButton blockId={blockId} compact={compact} />
+            </div>
+          )}
         </div>
       ) : null}
       <div className={heading ? `mt-1.5 ${contentClassName}` : contentClassName}>{children}</div>

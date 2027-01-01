@@ -69,7 +69,6 @@ import EgoOkCounselorReportTabShell, {
   type CounselorReportTab,
 } from '@/components/tests/egoOk/EgoOkCounselorReportTabShell';
 import { EgoOkReportBlockPrintProvider } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
-import { EgoOkReportPrintExecuteBar } from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
 import EgoOkReportTabPageHeader from '@/components/tests/egoOk/EgoOkReportTabPageHeader';
 import {
   egoOkReportSectionNumber,
@@ -1698,7 +1697,6 @@ export default function EgoOkCounselorReport({
     <div className="mx-auto w-full max-w-[min(100%,112rem)] pb-4">
       <EgoOkReportBlockPrintProvider reportLabel="속마음">
         <EgoOkCounselorReportTabShell tabs={reportTabs} defaultTabId="cover" fixedTopClass="top-[6.25rem]" />
-        <EgoOkReportPrintExecuteBar />
       </EgoOkReportBlockPrintProvider>
 
       <p className="relative z-30 mt-2 text-center text-[10px] text-slate-600">
