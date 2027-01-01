@@ -10,7 +10,7 @@ import {
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
   OVERVIEW_BAR_CHART_VALUE_COL_CLASS,
   OverviewBarPlot,
-  OverviewBarRefMarkLabel,
+  RefMarkLabelAtAnchor,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import { EgoOkScaleOrdinalBadge } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
@@ -263,8 +263,8 @@ function InnerMindSingleRowGapChart({ row }: { row: InnerMindAnalysisRow }) {
       >
         <div className="relative h-full">
           <div className="pointer-events-none absolute left-1/2 top-[-3px] bottom-[-3px] z-10 w-px -translate-x-1/2 bg-emerald-600" />
-          <span className="absolute left-1/2 top-[-15px] -translate-x-1/2">
-            <OverviewBarRefMarkLabel percent={0} parenHint="기준%" />
+          <span className="absolute left-1/2 top-[-15px]">
+            <RefMarkLabelAtAnchor percent={0} parenHint="기준%" />
           </span>
         </div>
       </div>

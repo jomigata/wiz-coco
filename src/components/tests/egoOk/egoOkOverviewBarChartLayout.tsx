@@ -38,8 +38,8 @@ type OverviewBarPlotProps = {
   children: ReactNode;
 };
 
-/** 기준선 상단 — 수치 % + (힌트) 한 줄, 기준선과 가로 중앙 정렬 */
-export function OverviewBarRefMarkLabel({
+/** 기준선 앵커(w-0 부모의 left) — 수치 % 중심이 선과 일치, (힌트)는 약 2칸(0.5em) 뒤 */
+export function RefMarkLabelAtAnchor({
   percent,
   parenHint,
   className = '',
@@ -48,14 +48,29 @@ export function OverviewBarRefMarkLabel({
   parenHint: string;
   className?: string;
 }) {
+  const halfCh = (String(percent).length + 1) * 0.55;
   return (
-    <span
-      className={`inline-flex items-baseline justify-center whitespace-nowrap text-[10px] font-semibold leading-none text-emerald-800 ${className}`}
-    >
-      <span className="tabular-nums">{percent}%</span>
-      <span className="text-[8.5px] font-medium text-emerald-900/90">({parenHint})</span>
+    <span className={`relative block w-0 overflow-visible ${className}`} aria-hidden>
+      <span className="absolute top-0 left-0 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold leading-none tabular-nums text-emerald-800">
+        {percent}%
+      </span>
+      <span
+        className="absolute top-0 left-0 whitespace-nowrap text-[8.5px] font-medium leading-none text-emerald-900/90"
+        style={{ transform: `translateX(calc(-50% + ${halfCh}ch + 0.5em))` }}
+      >
+        ({parenHint})
+      </span>
     </span>
   );
+}
+
+/** @deprecated RefMarkLabelAtAnchor — 기준선 부모에 배치 */
+export function OverviewBarRefMarkLabel(props: {
+  percent: number;
+  parenHint: string;
+  className?: string;
+}) {
+  return <RefMarkLabelAtAnchor {...props} />;
 }
 
 /** 막대 상단 % 라벨 + 트랙(수직선은 막대 열만, 하단 범례와 분리) */
@@ -79,25 +94,32 @@ export function OverviewBarPlot({
       <div className={`${rowClassName} mb-2`}>
         <span aria-hidden />
         <div className="relative h-4">
-          <span
-            className={`pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap text-center text-[10px] font-semibold leading-none text-emerald-800 ${
-              refLabelText ? '' : 'flex flex-col items-center'
-            }`}
-            style={{ left: `${linePct}%` }}
-          >
-            {refLabelParenHint ? (
-              <OverviewBarRefMarkLabel percent={labelPct} parenHint={refLabelParenHint} />
-            ) : refLabelText ? (
-              refLabelText
-            ) : (
-              <>
-                <span>{labelPct}%</span>
-                {refLabelHint ? (
-                  <span className="mt-0.5 text-[9px] font-medium text-emerald-900/85">{refLabelHint}</span>
-                ) : null}
-              </>
-            )}
-          </span>
+          {refLabelParenHint ? (
+            <span
+              className="pointer-events-none absolute top-0"
+              style={{ left: `${linePct}%` }}
+            >
+              <RefMarkLabelAtAnchor percent={labelPct} parenHint={refLabelParenHint} />
+            </span>
+          ) : (
+            <span
+              className={`pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap text-center text-[10px] font-semibold leading-none text-emerald-800 ${
+                refLabelText ? '' : 'flex flex-col items-center'
+              }`}
+              style={{ left: `${linePct}%` }}
+            >
+              {refLabelText ? (
+                refLabelText
+              ) : (
+                <>
+                  <span>{labelPct}%</span>
+                  {refLabelHint ? (
+                    <span className="mt-0.5 text-[9px] font-medium text-emerald-900/85">{refLabelHint}</span>
+                  ) : null}
+                </>
+              )}
+            </span>
+          )}
         </div>
         <span aria-hidden />
       </div>
