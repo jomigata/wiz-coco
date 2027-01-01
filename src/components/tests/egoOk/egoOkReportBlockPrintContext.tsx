@@ -24,6 +24,8 @@ export type EgoOkReportPrintBlockMeta = {
   title: string;
   subtitle?: string;
   getRoot: () => HTMLElement | null;
+  /** 전체·다중 인쇄 시 섹션 바깥 제목 생략 */
+  omitSectionHeadingInBundle?: boolean;
 };
 
 type Registry = Map<string, EgoOkReportPrintBlockMeta>;
@@ -220,7 +222,12 @@ export function EgoOkReportBlockPrintProvider({
         .map((b) => {
           const root = b.getRoot();
           if (!root) return null;
-          return { title: b.title, subtitle: b.subtitle, root };
+          return {
+            title: b.title,
+            subtitle: b.subtitle,
+            root,
+            omitSectionHeading: b.omitSectionHeadingInBundle,
+          };
         })
         .filter((b): b is NonNullable<typeof b> => Boolean(b));
 

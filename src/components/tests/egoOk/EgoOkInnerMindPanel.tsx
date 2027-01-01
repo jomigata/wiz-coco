@@ -299,9 +299,21 @@ function InnerMindAtAGlanceBlock({
 }
 
 /** 화면에서는 숨기고 인쇄 클론에서만 타이틀·점수 노출 */
-function InnerMindPrintOnlyOnPaper({ children }: { children: ReactNode }) {
+function InnerMindPrintOnlyOnPaper({
+  children,
+  redundantInBundle = false,
+}: {
+  children: ReactNode;
+  /** 묶음 인쇄 시 직전 블록과 같은 자아 헤더 중복 제거 */
+  redundantInBundle?: boolean;
+}) {
   return (
-    <div className="hidden" data-ego-ok-print-only aria-hidden>
+    <div
+      className="hidden"
+      data-ego-ok-print-only
+      aria-hidden
+      {...(redundantInBundle ? { 'data-ego-ok-print-redundant-in-bundle': 'true' } : {})}
+    >
       {children}
     </div>
   );
@@ -432,7 +444,7 @@ function InnerMindAnalysisRow({
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
   const printContextHeader = useMemo(
     () => (
-      <InnerMindPrintOnlyOnPaper>
+      <InnerMindPrintOnlyOnPaper redundantInBundle>
         <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
       </InnerMindPrintOnlyOnPaper>
     ),
@@ -604,6 +616,7 @@ function InnerMindAnalysisRow({
                 id: `inner-mind-${row.egoId}-self-help`,
                 title: `${printTitlePrefix} · 내담자 자율치료`,
                 subtitle: printSubtitle,
+                omitSectionHeadingInBundle: true,
               }}
               therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
               therapyPrintTitlePrefix={printTitlePrefix}

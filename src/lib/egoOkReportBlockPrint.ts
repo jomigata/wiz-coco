@@ -82,7 +82,7 @@ function trimEmptyPrintShells(clone: HTMLElement): void {
 
 export function preparePrintableClone(
   source: HTMLElement,
-  options?: { layoutWidthPx?: number },
+  options?: { layoutWidthPx?: number; bundlePrint?: boolean },
 ): HTMLElement {
   const clone = source.cloneNode(true) as HTMLElement;
   clone.querySelectorAll('[data-ego-ok-print-collapsed-fallback]').forEach((el) => {
@@ -95,6 +95,9 @@ export function preparePrintableClone(
     }
   });
   clone.querySelectorAll('[data-ego-ok-no-print]').forEach((el) => el.remove());
+  if (options?.bundlePrint) {
+    clone.querySelectorAll('[data-ego-ok-print-redundant-in-bundle]').forEach((el) => el.remove());
+  }
   clone.querySelectorAll('button, [role="button"]').forEach((el) => {
     if (!(el instanceof HTMLElement)) return;
     if (el.dataset.egoOkKeepInPrint === 'true') return;
@@ -151,7 +154,12 @@ function stabilizePrintBlockLayout(clone: HTMLElement, fixedWidthPx?: number): v
   });
 }
 
-type PrintSection = { title: string; subtitle?: string; html: string };
+type PrintSection = {
+  title: string;
+  subtitle?: string;
+  html: string;
+  omitSectionHeading?: boolean;
+};
 
 function buildMultiBlockPrintHtml(
   reportLabel: string,
@@ -167,14 +175,17 @@ function buildMultiBlockPrintHtml(
   });
 
   const bodySections = sections
-    .map(
-      (sec) => `
-    <section class="print-block">
-      <h2>${escapeHtml(sec.title)}</h2>
-      ${sec.subtitle ? `<p class="print-block-sub">${escapeHtml(sec.subtitle)}</p>` : ''}
+    .map((sec) => {
+      const heading = sec.omitSectionHeading
+        ? ''
+        : `<h2>${escapeHtml(sec.title)}</h2>
+      ${sec.subtitle ? `<p class="print-block-sub">${escapeHtml(sec.subtitle)}</p>` : ''}`;
+      return `
+    <section class="print-block${sec.omitSectionHeading ? ' print-block--no-heading' : ''}">
+      ${heading}
       <div class="print-block-body">${sec.html}</div>
-    </section>`,
-    )
+    </section>`;
+    })
     .join('\n');
 
   return `<!DOCTYPE html>
@@ -276,9 +287,15 @@ export function printEgoOkReportDomBlocks(
   try {
     void document.body.offsetHeight;
     const ordered = sortPrintBlocksByDocumentOrder(input.blocks);
+    const bundlePrint = ordered.length > 1;
     const sections = ordered.map((block) => {
-      const clone = preparePrintableClone(block.root);
-      return { title: block.title, subtitle: block.subtitle, html: clone.outerHTML };
+      const clone = preparePrintableClone(block.root, { bundlePrint });
+      return {
+        title: block.title,
+        subtitle: block.subtitle,
+        html: clone.outerHTML,
+        omitSectionHeading: bundlePrint && block.omitSectionHeading,
+      };
     });
     const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '');
     printHtmlViaIframe(html, onAfterPrint);

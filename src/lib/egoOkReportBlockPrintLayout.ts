@@ -2,6 +2,8 @@ export type EgoOkReportPrintBlockInput = {
   title: string;
   subtitle?: string;
   root: HTMLElement;
+  /** 다중 블록 인쇄 시 바깥 h2·부제 생략 (본문에 동일 타이틀 있음) */
+  omitSectionHeading?: boolean;
 };
 
 export type PositionedPrintBlock = EgoOkReportPrintBlockInput & {
