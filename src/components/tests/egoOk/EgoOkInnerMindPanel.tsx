@@ -518,7 +518,7 @@ function InnerMindAnalysisRow({
               </span>
             </div>
             <div
-              className="col-start-2 row-span-2 flex shrink-0 flex-col items-end justify-center gap-1.5 self-center"
+              className="col-start-2 row-span-2 flex shrink-0 items-center justify-end gap-1.5 self-center"
               data-ego-ok-no-print
             >
               <button
