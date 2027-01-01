@@ -223,6 +223,7 @@ export function EgoOkReportBlockPrintProvider({
           const root = b.getRoot();
           if (!root) return null;
           return {
+            id: b.id,
             title: b.title,
             subtitle: b.subtitle,
             root,

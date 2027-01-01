@@ -1,5 +1,6 @@
 import { printHtmlViaIframe } from '@/lib/assessmentReportPrint';
 import {
+  shouldMergeInnerMindInsightsWithSelfHelp,
   sortPrintBlocksByDocumentOrder,
   type EgoOkReportPrintBlockInput,
 } from '@/lib/egoOkReportBlockPrintLayout';
@@ -235,6 +236,9 @@ function buildMultiBlockPrintHtml(
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    .print-block-body [data-ego-ok-print-block] + [data-ego-ok-print-block] {
+      margin-top: 10px !important;
+    }
     .print-block-body [data-ego-ok-print-block]:not([data-ego-ok-print-preserve-colors]),
     .print-block-body [data-ego-ok-print-block]:not([data-ego-ok-print-preserve-colors]) *:not(svg):not(svg *) {
       color: #000000 !important;
@@ -309,15 +313,29 @@ export function printEgoOkReportDomBlocks(
     void document.body.offsetHeight;
     const ordered = sortPrintBlocksByDocumentOrder(input.blocks);
     const bundlePrint = ordered.length > 1;
-    const sections = ordered.map((block) => {
+    const sections: PrintSection[] = [];
+    for (let i = 0; i < ordered.length; i += 1) {
+      const block = ordered[i]!;
+      const next = ordered[i + 1];
+      if (bundlePrint && shouldMergeInnerMindInsightsWithSelfHelp(block, next)) {
+        const insightsHtml = preparePrintableClone(block.root, { bundlePrint }).outerHTML;
+        const selfHelpHtml = preparePrintableClone(next!.root, { bundlePrint }).outerHTML;
+        sections.push({
+          title: block.title,
+          subtitle: block.subtitle,
+          html: `${insightsHtml}${selfHelpHtml}`,
+        });
+        i += 1;
+        continue;
+      }
       const clone = preparePrintableClone(block.root, { bundlePrint });
-      return {
+      sections.push({
         title: block.title,
         subtitle: block.subtitle,
         html: clone.outerHTML,
         omitSectionHeading: bundlePrint && block.omitSectionHeading,
-      };
-    });
+      });
+    }
     const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '');
     printHtmlViaIframe(html, onAfterPrint);
   } finally {

@@ -1,10 +1,37 @@
 export type EgoOkReportPrintBlockInput = {
+  id?: string;
   title: string;
   subtitle?: string;
   root: HTMLElement;
   /** 다중 블록 인쇄 시 바깥 h2·부제 생략 (본문에 동일 타이틀 있음) */
   omitSectionHeading?: boolean;
 };
+
+const INNER_MIND_INSIGHTS_ID = /^inner-mind-(.+)-insights$/;
+const INNER_MIND_SELF_HELP_ID = /^inner-mind-(.+)-self-help$/;
+
+function innerMindEgoIdFromInsightsBlock(id: string | undefined): string | null {
+  if (!id) return null;
+  const m = id.match(INNER_MIND_INSIGHTS_ID);
+  return m?.[1] ?? null;
+}
+
+function innerMindEgoIdFromSelfHelpBlock(id: string | undefined): string | null {
+  if (!id) return null;
+  const m = id.match(INNER_MIND_SELF_HELP_ID);
+  return m?.[1] ?? null;
+}
+
+/** 속마음 — 해석·상담 다음 내담자 자율치료를 한 인쇄 섹션으로 붙임 */
+export function shouldMergeInnerMindInsightsWithSelfHelp(
+  insights: EgoOkReportPrintBlockInput,
+  selfHelp: EgoOkReportPrintBlockInput | undefined,
+): boolean {
+  if (!selfHelp) return false;
+  const egoId = innerMindEgoIdFromInsightsBlock(insights.id);
+  if (!egoId) return false;
+  return innerMindEgoIdFromSelfHelpBlock(selfHelp.id) === egoId;
+}
 
 export type PositionedPrintBlock = EgoOkReportPrintBlockInput & {
   x: number;
