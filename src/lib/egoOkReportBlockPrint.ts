@@ -234,7 +234,8 @@ function buildMultiBlockPrintHtml(
       border: 1px solid #d1d5db;
       border-radius: 10px;
       background: #fff !important;
-      page-break-inside: avoid;
+      break-inside: auto;
+      page-break-inside: auto;
     }
     .print-block h2 {
       font-size: 12pt;
@@ -366,12 +367,12 @@ export function printEgoOkReportDomBlocks(
         bundlePrint,
         innerMindSelfHelpSummaryOnly: innerMindSelfHelpSummaryOnlyForClone(block.root, bundlePrint),
       });
-      sections.push({
-        title: block.title,
-        subtitle: block.subtitle,
-        html: clone.outerHTML,
-        omitSectionHeading: bundlePrint && block.omitSectionHeading,
-      });
+        sections.push({
+          title: block.title,
+          subtitle: block.subtitle,
+          html: clone.outerHTML,
+          omitSectionHeading: Boolean(block.omitSectionHeading),
+        });
     }
     const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '');
     printHtmlViaIframe(html, onAfterPrint);

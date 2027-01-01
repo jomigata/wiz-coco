@@ -444,7 +444,6 @@ function InnerMindAnalysisRow({
   const printContextHeader = useMemo(
     () => (
       <InnerMindPrintOnlyOnPaper redundantInBundle>
-        <p className="mb-3 text-base font-semibold text-slate-100">속마음 분석</p>
         <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
       </InnerMindPrintOnlyOnPaper>
     ),
