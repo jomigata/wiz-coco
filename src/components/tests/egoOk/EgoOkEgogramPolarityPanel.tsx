@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { PolarityCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
@@ -324,11 +325,15 @@ function PolarityReadingInsightSections({
   scaleId,
   scale,
   report,
+  polarityRow,
+  polarityRowIndex,
   compact = false,
 }: {
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
   report?: EgoOkReport;
+  polarityRow: EgogramPolarityRow;
+  polarityRowIndex: number;
   compact?: boolean;
 }) {
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
@@ -364,6 +369,11 @@ function PolarityReadingInsightSections({
             />
           ))}
         </div>
+        <PolarityCounselMetricChartBlock
+          row={polarityRow}
+          index={polarityRowIndex}
+          compact={compact}
+        />
       </div>
     </div>
   );
@@ -432,6 +442,8 @@ function EgoPolarityAnalysisRow({
           scaleId={row.id as EgoScaleId}
           scale={scale}
           report={report}
+          polarityRow={row}
+          polarityRowIndex={index}
           compact={compact}
         />
       </EgoOkReportPrintableRoot>

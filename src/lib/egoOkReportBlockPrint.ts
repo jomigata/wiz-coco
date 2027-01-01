@@ -149,6 +149,11 @@ export function preparePrintableClone(
   clone.querySelectorAll('[data-ego-ok-no-print]').forEach((el) => el.remove());
   if (options?.bundlePrint) {
     clone.querySelectorAll('[data-ego-ok-print-redundant-in-bundle]').forEach((el) => el.remove());
+    if (isSingleAnalysisSelfHelpRoot(clone)) {
+      clone
+        .querySelectorAll('[data-ego-ok-print-self-help-preface] [data-ego-ok-print-row-header-below-section]')
+        .forEach((el) => el.remove());
+    }
   }
   const summaryOnly =
     options?.innerMindSelfHelpSummaryOnly ??

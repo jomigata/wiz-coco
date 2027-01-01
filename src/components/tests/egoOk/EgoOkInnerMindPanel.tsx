@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { InnerMindCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkInnerMindAnalysisRowId,
@@ -506,6 +507,7 @@ function InnerMindAnalysisRow({
           <section className="border-t border-white/10 pt-2.5">
             <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
             <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
+            <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
           </section>
         </>
       ) : (
@@ -514,6 +516,7 @@ function InnerMindAnalysisRow({
           <p className={`${bodyLead} mt-1.5`}>
             <Plus243KeyText text={row.counselPoints[0]} />
           </p>
+          <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
         </section>
       )}
     </>
