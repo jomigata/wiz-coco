@@ -439,8 +439,8 @@ function InnerMindAnalysisRow({
     () => buildInnerMindRowClientTherapyExample(row),
     [row],
   );
-  const printSubtitle = `겉 ${row.egoShort} ↔ 속 ${row.okShort} · ${row.egoLabel}`;
-  const printTitlePrefix = `속마음 — ${row.egoShort}`;
+  /** 인쇄 섹션 제목 — 화면 자아 행(번호·겉·속 쌍)과 동일 */
+  const rowPrintSectionTitle = `${index + 1} ${row.egoShort} ${row.egoLabel} ↔ ${row.okShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
   const printContextHeader = useMemo(
     () => (
@@ -597,13 +597,9 @@ function InnerMindAnalysisRow({
         >
           <EgoOkReportPrintableRoot
             blockId={insightsBlockId}
-            printTitle={`${printTitlePrefix} · 해석·주의·상담`}
-            printSubtitle={printSubtitle}
+            printTitle={rowPrintSectionTitle}
             className="min-w-0"
           >
-            <InnerMindPrintOnlyOnPaper>
-              <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
-            </InnerMindPrintOnlyOnPaper>
             {insightSections}
           </EgoOkReportPrintableRoot>
           <div className="border-t border-white/10 pt-2.5">
@@ -614,12 +610,11 @@ function InnerMindAnalysisRow({
               printContextHeader={printContextHeader}
               blockPrint={{
                 id: `inner-mind-${row.egoId}-self-help`,
-                title: `${printTitlePrefix} · 내담자 자율치료`,
-                subtitle: printSubtitle,
+                title: rowPrintSectionTitle,
                 omitSectionHeadingInBundle: true,
               }}
               therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
-              therapyPrintTitlePrefix={printTitlePrefix}
+              therapyPrintTitlePrefix={rowPrintSectionTitle}
             />
           </div>
         </div>
