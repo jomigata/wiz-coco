@@ -238,8 +238,11 @@ function SelfHelpSubsection({
       ref={rootRef}
       data-ego-ok-print-block
       className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
-      {...(blockPrint?.omitSectionHeadingInBundle
+      {...(blockPrint?.omitSectionHeadingInBundle && blockPrint.id.startsWith('inner-mind-')
         ? { 'data-ego-ok-inner-mind-self-help-single': 'true' }
+        : {})}
+      {...(blockPrint?.omitSectionHeadingInBundle && blockPrint.id.startsWith('polarity-')
+        ? { 'data-ego-ok-polarity-self-help-single': 'true' }
         : {})}
     >
       {printContextHeader}
@@ -675,7 +678,9 @@ function ClientTherapyExampleGuidanceBody({
     </>
   );
 
-  const hidePrintButton = Boolean(therapyPrintScopeId?.startsWith('inner-mind-'));
+  const hidePrintButton = Boolean(
+    therapyPrintScopeId?.startsWith('inner-mind-') || therapyPrintScopeId?.startsWith('polarity-'),
+  );
   /** 속마음 — 상단 printLead에 주제 카드가 있으므로 하위 블록마다 중복 preface 제외 */
   const subPrintPreface =
     hidePrintButton ? null : (

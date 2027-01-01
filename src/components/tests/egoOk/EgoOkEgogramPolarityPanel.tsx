@@ -45,6 +45,8 @@ import { buildPolarityAtAGlanceSections } from '@/lib/egoOkPolarityAtAGlance';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
+import { useEgoOkReportPrintTabLabel } from '@/components/tests/egoOk/useEgoOkReportPrintTabLabel';
 import {
   EGO_OK_REPORT_READABLE_BODY,
   EGO_OK_REPORT_READABLE_BODY_COMPACT,
@@ -318,14 +320,12 @@ function PolarityBandStarRating({
   );
 }
 
-function PolarityReadingSubsections({
-  polarityRow,
+function PolarityReadingInsightSections({
   scaleId,
   scale,
   report,
   compact = false,
 }: {
-  polarityRow: EgogramPolarityRow;
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
   report?: EgoOkReport;
@@ -333,10 +333,6 @@ function PolarityReadingSubsections({
 }) {
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
   const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
-  const clientSelfHelpExample = useMemo(
-    () => buildPolarityRowClientTherapyExample(polarityRow, counselLines[0]),
-    [polarityRow, counselLines],
-  );
   const gap = compact ? 'space-y-2.5' : 'space-y-3';
   return (
     <div className={gap}>
@@ -369,14 +365,6 @@ function PolarityReadingSubsections({
           ))}
         </div>
       </div>
-      <div className="border-t border-white/10 pt-2.5">
-        <ClientSelfHelpTherapyTealSection
-          examples={[clientSelfHelpExample]}
-          layout="single"
-          subtitleTopicMode="polarity"
-          className="!mt-0"
-        />
-      </div>
     </div>
   );
 }
@@ -388,6 +376,7 @@ function EgoPolarityAnalysisRow({
   report,
   detailOpen,
   onTitleActivate,
+  onOpenDetailIfClosed,
   compact = false,
 }: {
   row: EgogramPolarityRow;
@@ -396,10 +385,79 @@ function EgoPolarityAnalysisRow({
   report?: EgoOkReport;
   detailOpen: boolean;
   onTitleActivate: () => void;
+  onOpenDetailIfClosed: () => void;
   compact?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
+  const rowPrintSectionTitle = `${index + 1} ${row.id} ${row.label}`;
+  const insightsBlockId = `polarity-${row.id}-insights`;
+  const selfHelpPrintBlockId = `polarity-${row.id}-self-help`;
+  const { counselLines } = buildPolarityReadingSections(row.id as EgoScaleId, scale);
+  const clientSelfHelpExample = useMemo(
+    () => buildPolarityRowClientTherapyExample(row, counselLines[0]),
+    [counselLines, row],
+  );
+  const printSectionBelowLabel = useMemo(
+    () => (
+      <div
+        className={`mb-3 border-b border-white/15 pb-3 ${compact ? 'space-y-1.5' : 'space-y-2'}`}
+        data-ego-ok-print-row-header-below-section
+        data-ego-ok-print-keep-color
+      >
+        <p
+          className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+        >
+          <span className="mr-2 inline-flex align-middle">
+            <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+          </span>
+          <span className="text-slate-50">{row.id}</span>
+          <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
+        </p>
+        <PolarityEgoAnalysisMetricStrip
+          compact={compact}
+          negativePct={row.negativePct}
+          negativeBand={row.band}
+          verdictSlot={<PolarityBandStarRating band={row.band} compact={compact} />}
+        />
+      </div>
+    ),
+    [compact, index, row],
+  );
+
+  const detailBody = (
+    <>
+      <EgoOkReportPrintableRoot blockId={insightsBlockId} printTitle={rowPrintSectionTitle} className="min-w-0">
+        <PolarityReadingInsightSections
+          scaleId={row.id as EgoScaleId}
+          scale={scale}
+          report={report}
+          compact={compact}
+        />
+      </EgoOkReportPrintableRoot>
+      <div className="border-t border-white/10 pt-2.5">
+        <ClientSelfHelpTherapyTealSection
+          examples={[clientSelfHelpExample]}
+          layout="single"
+          subtitleTopicMode="polarity"
+          className="!mt-0"
+          printSectionBelowLabel={printSectionBelowLabel}
+          blockPrint={{
+            id: selfHelpPrintBlockId,
+            title: rowPrintSectionTitle,
+            omitSectionHeadingInBundle: true,
+            documentHeadingSuffix: '내담자 자율치료',
+          }}
+          therapyPrintScopeId={`polarity-${row.id}-therapy`}
+          therapyPrintTitlePrefix={rowPrintSectionTitle}
+          selfHelpPrintBlockId={selfHelpPrintBlockId}
+          onSelfHelpPrintBefore={() => {
+            if (!detailOpen) onOpenDetailIfClosed();
+          }}
+        />
+      </div>
+    </>
+  );
 
   return (
     <li
@@ -447,13 +505,22 @@ function EgoPolarityAnalysisRow({
               compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
             }`}
           >
-            <PolarityReadingSubsections
-              polarityRow={row}
-              scaleId={row.id as EgoScaleId}
-              scale={scale}
-              report={report}
-              compact={compact}
-            />
+            {detailBody}
+          </div>
+        ) : null}
+        {!detailOpen ? (
+          <div
+            className="hidden"
+            data-ego-ok-print-collapsed-fallback
+            aria-hidden
+          >
+            <div
+              className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
+                compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
+              }`}
+            >
+              {detailBody}
+            </div>
           </div>
         ) : null}
       </div>
@@ -509,6 +576,16 @@ export default function EgoOkEgogramPolarityPanel({
     setOpenEgoId((prev) => (prev === id ? null : id));
   }, []);
 
+  const openEgoDetailOnly = useCallback(
+    (id: EgoScaleId) => {
+      setOpenEgoId(id);
+      scrollAnalysisTitleToTop();
+    },
+    [scrollAnalysisTitleToTop],
+  );
+
+  useEgoOkReportPrintTabLabel('부정성');
+
   const activateEgoFromTitle = useCallback(
     (id: EgoScaleId) => {
       toggleEgoDetail(id);
@@ -545,30 +622,43 @@ export default function EgoOkEgogramPolarityPanel({
     <div className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
         <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
-          <EgoOkReportAtAGlanceBlock
-            sections={polarityGlanceSections}
-            compact={compactTab}
-            signalsMode="polarity"
-          />
-          <div
-            className={
-              compactTab
-                ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
-                : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
-            }
+          <EgoOkReportPrintableRoot
+            blockId="polarity-glance"
+            printTitle="부정성 — 한눈 요약"
+            printSubtitle="긍정·부정 % 개요"
           >
-            <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
-              <EgoOkEgogramPolarityOverviewChart rows={chartRows} />
+            <EgoOkReportAtAGlanceBlock
+              sections={polarityGlanceSections}
+              compact={compactTab}
+              signalsMode="polarity"
+            />
+          </EgoOkReportPrintableRoot>
+          <EgoOkReportPrintableRoot
+            blockId="polarity-chart-criteria"
+            printTitle="부정성 — 비율 차트 · 해석 기준"
+            printSubtitle="부정 % · 구간"
+            preserveChartColors
+          >
+            <div
+              className={
+                compactTab
+                  ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                  : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+              }
+            >
+              <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
+                <EgoOkEgogramPolarityOverviewChart rows={chartRows} />
+              </div>
+              <div className="flex min-w-0 w-full flex-1 flex-col">
+                <PolarityInsightCard
+                  compact={compactTab}
+                  titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
+                >
+                  <PolarityInterpretationCriteriaGrid compact={compactTab} />
+                </PolarityInsightCard>
+              </div>
             </div>
-            <div className="flex min-w-0 w-full flex-1 flex-col">
-              <PolarityInsightCard
-                compact={compactTab}
-                titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
-              >
-                <PolarityInterpretationCriteriaGrid compact={compactTab} />
-              </PolarityInsightCard>
-            </div>
-          </div>
+          </EgoOkReportPrintableRoot>
         </div>
       </ReportInsightBlock>
 
@@ -597,6 +687,7 @@ export default function EgoOkEgogramPolarityPanel({
                   report={report}
                   detailOpen={openEgoId === row.id}
                   onTitleActivate={() => activateEgoFromTitle(row.id as EgoScaleId)}
+                  onOpenDetailIfClosed={() => openEgoDetailOnly(row.id as EgoScaleId)}
                   compact={compactTab}
                 />
               ))}

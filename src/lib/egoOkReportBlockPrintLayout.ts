@@ -11,6 +11,8 @@ export type EgoOkReportPrintBlockInput = {
 
 const INNER_MIND_INSIGHTS_ID = /^inner-mind-(.+)-insights$/;
 const INNER_MIND_SELF_HELP_ID = /^inner-mind-(.+)-self-help$/;
+const POLARITY_INSIGHTS_ID = /^polarity-(.+)-insights$/;
+const POLARITY_SELF_HELP_ID = /^polarity-(.+)-self-help$/;
 
 function innerMindEgoIdFromInsightsBlock(id: string | undefined): string | null {
   if (!id) return null;
@@ -22,6 +24,29 @@ function innerMindEgoIdFromSelfHelpBlock(id: string | undefined): string | null 
   if (!id) return null;
   const m = id.match(INNER_MIND_SELF_HELP_ID);
   return m?.[1] ?? null;
+}
+
+function polarityEgoIdFromInsightsBlock(id: string | undefined): string | null {
+  if (!id) return null;
+  const m = id.match(POLARITY_INSIGHTS_ID);
+  return m?.[1] ?? null;
+}
+
+function polarityEgoIdFromSelfHelpBlock(id: string | undefined): string | null {
+  if (!id) return null;
+  const m = id.match(POLARITY_SELF_HELP_ID);
+  return m?.[1] ?? null;
+}
+
+/** 부정성 — 해석·상담 다음 내담자 자율치료를 한 인쇄 섹션으로 붙임 */
+export function shouldMergePolarityInsightsWithSelfHelp(
+  insights: EgoOkReportPrintBlockInput,
+  selfHelp: EgoOkReportPrintBlockInput | undefined,
+): boolean {
+  if (!selfHelp) return false;
+  const egoId = polarityEgoIdFromInsightsBlock(insights.id);
+  if (!egoId) return false;
+  return polarityEgoIdFromSelfHelpBlock(selfHelp.id) === egoId;
 }
 
 /** 속마음 — 해석·상담 다음 내담자 자율치료를 한 인쇄 섹션으로 붙임 */

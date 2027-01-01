@@ -1,6 +1,7 @@
 import { printHtmlViaIframe } from '@/lib/assessmentReportPrint';
 import {
   shouldMergeInnerMindInsightsWithSelfHelp,
+  shouldMergePolarityInsightsWithSelfHelp,
   sortPrintBlocksByDocumentOrder,
   type EgoOkReportPrintBlockInput,
 } from '@/lib/egoOkReportBlockPrintLayout';
@@ -112,11 +113,18 @@ function trimEmptyPrintShells(clone: HTMLElement): void {
   });
 }
 
+function isSingleAnalysisSelfHelpRoot(root: HTMLElement): boolean {
+  return (
+    root.hasAttribute('data-ego-ok-inner-mind-self-help-single') ||
+    root.hasAttribute('data-ego-ok-polarity-self-help-single')
+  );
+}
+
 function innerMindSelfHelpSummaryOnlyForClone(
   root: HTMLElement,
   bundlePrint: boolean | undefined,
 ): boolean {
-  return Boolean(bundlePrint && root.hasAttribute('data-ego-ok-inner-mind-self-help-single'));
+  return Boolean(bundlePrint && isSingleAnalysisSelfHelpRoot(root));
 }
 
 export function preparePrintableClone(
@@ -148,7 +156,7 @@ export function preparePrintableClone(
   if (summaryOnly) {
     clone.querySelectorAll('[data-ego-ok-print-self-help-detail]').forEach((el) => el.remove());
   }
-  if (clone.hasAttribute('data-ego-ok-inner-mind-self-help-single')) {
+  if (isSingleAnalysisSelfHelpRoot(clone)) {
     clone
       .querySelectorAll('[data-ego-ok-print-self-help-preface] [data-ego-ok-print-section-label]')
       .forEach((el) => el.remove());
@@ -409,7 +417,11 @@ export function printEgoOkReportDomBlocks(
     for (let i = 0; i < ordered.length; i += 1) {
       const block = ordered[i]!;
       const next = ordered[i + 1];
-      if (bundlePrint && shouldMergeInnerMindInsightsWithSelfHelp(block, next)) {
+      if (
+        bundlePrint &&
+        (shouldMergeInnerMindInsightsWithSelfHelp(block, next) ||
+          shouldMergePolarityInsightsWithSelfHelp(block, next))
+      ) {
         const insightsHtml = preparePrintableClone(block.root, { bundlePrint }).outerHTML;
         const selfHelpHtml = preparePrintableClone(next!.root, {
           bundlePrint,

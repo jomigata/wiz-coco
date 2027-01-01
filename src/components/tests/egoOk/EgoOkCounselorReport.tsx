@@ -1635,7 +1635,17 @@ export default function EgoOkCounselorReport({
         short: '부정성',
         description: '긍정·부정 % · 자아별 주의·대책',
         panel: (
-          <SectionCard compact pageTitle="부정성 분석">
+          <SectionCard
+            compact
+            pageTitle="부정성 분석"
+            pageTitleTrailing={
+              <EgoOkReportPrintImmediateButton
+                mode="all"
+                compact
+                ariaLabel="부정성 전체 인쇄"
+              />
+            }
+          >
             <EgoOkEgogramPolarityPanel egogram={report.egogram} report={report} compactTab />
           </SectionCard>
         ),

@@ -38,6 +38,7 @@ type Registry = Map<string, EgoOkReportPrintBlockMeta>;
 
 type EgoOkReportBlockPrintContextValue = {
   reportLabel: string;
+  setReportLabel: (label: string) => void;
   toggleBlock: (id: string) => void;
   selectBlock: (id: string, selected: boolean) => void;
   isSelected: (id: string) => boolean;
@@ -60,12 +61,13 @@ type EgoOkReportBlockPrintContextValue = {
 const EgoOkReportBlockPrintContext = createContext<EgoOkReportBlockPrintContextValue | null>(null);
 
 export function EgoOkReportBlockPrintProvider({
-  reportLabel,
+  reportLabel: initialReportLabel,
   children,
 }: {
   reportLabel: string;
   children: ReactNode;
 }) {
+  const [reportLabel, setReportLabel] = useState(initialReportLabel);
   const registryRef = useRef<Registry>(new Map());
   const parentChildrenRef = useRef<Map<string, string[]>>(new Map());
   const childDeselectOverrideRef = useRef<ParentChildPrintOverrides>(new Map());
@@ -285,9 +287,14 @@ export function EgoOkReportBlockPrintProvider({
 
   const registeredBlockCount = registryRef.current.size;
 
+  const setReportLabelStable = useCallback((label: string) => {
+    setReportLabel(label);
+  }, []);
+
   const value = useMemo(
     () => ({
       reportLabel,
+      setReportLabel: setReportLabelStable,
       toggleBlock,
       selectBlock,
       isSelected,
@@ -305,6 +312,7 @@ export function EgoOkReportBlockPrintProvider({
     }),
     [
       reportLabel,
+      setReportLabelStable,
       toggleBlock,
       selectBlock,
       isSelected,

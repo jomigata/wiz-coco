@@ -50,6 +50,7 @@ import {
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
+import { useEgoOkReportPrintTabLabel } from '@/components/tests/egoOk/useEgoOkReportPrintTabLabel';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
 
@@ -714,6 +715,8 @@ export default function EgoOkInnerMindPanel({
     },
     [scrollAnalysisTitleToTop],
   );
+
+  useEgoOkReportPrintTabLabel('속마음');
 
   useLayoutEffect(() => {
     if (embedMode) return;
