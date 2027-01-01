@@ -625,7 +625,6 @@ function ClientTherapyExampleCard({
   subtitleTopicMode = 'innerMind',
   therapyPrintScopeId,
   printTitlePrefix,
-  lockCollapseWhenParentPrintSelected = false,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -635,8 +634,6 @@ function ClientTherapyExampleCard({
   subtitleTopicMode?: 'innerMind' | 'polarity';
   therapyPrintScopeId?: string;
   printTitlePrefix?: string;
-  /** 내담자 자율치료 대표 인쇄 선택 시 접기 비활성 */
-  lockCollapseWhenParentPrintSelected?: boolean;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -691,14 +688,10 @@ function ClientTherapyExampleCard({
           tabIndex={0}
           className={`flex cursor-pointer items-start justify-between gap-2 p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
           aria-expanded={isOpen}
-          onClick={() => {
-            if (lockCollapseWhenParentPrintSelected && isOpen) return;
-            onToggle();
-          }}
+          onClick={onToggle}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              if (lockCollapseWhenParentPrintSelected && isOpen) return;
               onToggle();
             }
           }}
@@ -727,18 +720,11 @@ function ClientTherapyExampleCard({
           <span
             className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
               isOpen
-                ? lockCollapseWhenParentPrintSelected
-                  ? 'border-sky-400/45 bg-sky-950/50 text-sky-100/90'
-                  : 'border-amber-300/50 bg-amber-900/40 text-amber-100'
+                ? 'border-amber-300/50 bg-amber-900/40 text-amber-100'
                 : 'border-teal-400/40 bg-teal-950/50 text-teal-100'
             }`}
-            title={
-              lockCollapseWhenParentPrintSelected && isOpen
-                ? '인쇄 선택 중 — 대표 인쇄를 끄면 접을 수 있습니다'
-                : undefined
-            }
           >
-            {isOpen ? (lockCollapseWhenParentPrintSelected ? '펼침(인쇄)' : '접기') : '자율치료 안내'}
+            {isOpen ? '접기' : '자율치료 안내'}
           </span>
         </div>
         {isOpen ? guidanceBody : null}
@@ -871,7 +857,6 @@ function ClientTherapyExamplesList({
             subtitleTopicMode={subtitleTopicMode}
             therapyPrintScopeId={therapyPrintScopeId}
             printTitlePrefix={therapyPrintTitlePrefix}
-            lockCollapseWhenParentPrintSelected={isSingleTopic && parentPrintSelected}
           />
         );
       })}
