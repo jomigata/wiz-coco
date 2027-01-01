@@ -265,7 +265,6 @@ export function EgoOkReportBlockPrintProvider({
     const effective = new Set<string>();
     const emptyOverrides: ParentChildPrintOverrides = new Map();
     for (const id of Array.from(allIds)) {
-      if (/-topic-print$/.test(id)) continue;
       effective.add(id);
       if (parentChildrenRef.current.has(id)) {
         applyParentChildPrintCascade(id, true, effective, parentChildrenRef.current, emptyOverrides);

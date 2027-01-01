@@ -48,11 +48,7 @@ import {
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
-import {
-  CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION,
-  ClientSelfHelpTherapyTealSection,
-  ClientTherapyTopicPrintLead,
-} from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
@@ -444,10 +440,11 @@ function InnerMindAnalysisRow({
   /** 인쇄 섹션 제목 — 화면 자아 행(번호·겉·속 쌍)과 동일 */
   const rowPrintSectionTitle = `${index + 1} ${row.egoShort} ${row.egoLabel} ↔ ${row.okShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
-  const topicPrintBlockId = `inner-mind-${row.egoId}-topic-print`;
+  const selfHelpPrintBlockId = `inner-mind-${row.egoId}-self-help`;
   const printContextHeader = useMemo(
     () => (
       <InnerMindPrintOnlyOnPaper redundantInBundle>
+        <p className="mb-3 text-base font-semibold text-slate-100">속마음 분석</p>
         <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
       </InnerMindPrintOnlyOnPaper>
     ),
@@ -605,33 +602,19 @@ function InnerMindAnalysisRow({
               className="!mt-0"
               printContextHeader={printContextHeader}
               blockPrint={{
-                id: `inner-mind-${row.egoId}-self-help`,
+                id: selfHelpPrintBlockId,
                 title: rowPrintSectionTitle,
                 omitSectionHeadingInBundle: true,
               }}
               therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
               therapyPrintTitlePrefix={rowPrintSectionTitle}
-              topicPrintBlockId={topicPrintBlockId}
-              onTopicPrintBefore={() => {
+              selfHelpPrintBlockId={selfHelpPrintBlockId}
+              onSelfHelpPrintBefore={() => {
                 if (!detailOpen) onOpenDetailIfClosed();
               }}
             />
           </div>
         </div>
-        <EgoOkReportPrintableRoot
-          blockId={topicPrintBlockId}
-          printTitle={rowPrintSectionTitle}
-          className="sr-only absolute h-px w-px overflow-hidden"
-          aria-hidden
-        >
-          <p className="mb-3 text-base font-semibold text-slate-900">속마음 분석</p>
-          <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
-          <ClientTherapyTopicPrintLead
-            example={clientSelfHelpExample}
-            instruction={CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION}
-            sectionLabel="내담자 자율치료"
-          />
-        </EgoOkReportPrintableRoot>
       </div>
     </li>
   );

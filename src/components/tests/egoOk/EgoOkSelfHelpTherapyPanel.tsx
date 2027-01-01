@@ -788,8 +788,8 @@ function ClientTherapyExampleCard({
   printTitlePrefix,
   clientInstruction,
   hideGuideToggleOnCard = false,
-  topicPrintBlockId,
-  onTopicPrintBefore,
+  selfHelpPrintBlockId,
+  onSelfHelpPrintBefore,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -802,8 +802,8 @@ function ClientTherapyExampleCard({
   clientInstruction?: string;
   /** 속마음 단일 주제 — 안내 버튼은 섹션 헤더(프린터 위) */
   hideGuideToggleOnCard?: boolean;
-  topicPrintBlockId?: string;
-  onTopicPrintBefore?: () => void;
+  selfHelpPrintBlockId?: string;
+  onSelfHelpPrintBefore?: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -861,14 +861,14 @@ function ClientTherapyExampleCard({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
             이번 주 실천 주제
           </p>
-          {topicPrintBlockId && isOpen ? (
+          {selfHelpPrintBlockId && isOpen ? (
             <EgoOkReportPrintImmediateButton
               mode="block"
-              blockId={topicPrintBlockId}
+              blockId={selfHelpPrintBlockId}
               compact
-              ariaLabel="이번 주 실천 주제 인쇄"
+              ariaLabel="내담자 자율치료 전체 인쇄"
               className="!p-1"
-              onBeforePrint={onTopicPrintBefore}
+              onBeforePrint={onSelfHelpPrintBefore}
             />
           ) : null}
         </div>
@@ -942,8 +942,8 @@ export function ClientSelfHelpTherapyTealSection({
   therapyPrintScopeId,
   therapyPrintTitlePrefix,
   printContextHeader,
-  topicPrintBlockId,
-  onTopicPrintBefore,
+  selfHelpPrintBlockId,
+  onSelfHelpPrintBefore,
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
@@ -956,8 +956,8 @@ export function ClientSelfHelpTherapyTealSection({
   therapyPrintScopeId?: string;
   therapyPrintTitlePrefix?: string;
   printContextHeader?: ReactNode;
-  topicPrintBlockId?: string;
-  onTopicPrintBefore?: () => void;
+  selfHelpPrintBlockId?: string;
+  onSelfHelpPrintBefore?: () => void;
 }) {
   const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
   const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
@@ -1042,8 +1042,11 @@ export function ClientSelfHelpTherapyTealSection({
           isSingle ? (index) => setSingleGuideOpen(index === 0) : undefined
         }
         hideCardGuideToggle={isSingle}
-        topicPrintBlockId={topicPrintBlockId}
-        onTopicPrintBefore={onTopicPrintBefore}
+        selfHelpPrintBlockId={selfHelpPrintBlockId}
+        onSelfHelpPrintBefore={() => {
+          if (isSingle) setSingleGuideOpen(true);
+          onSelfHelpPrintBefore?.();
+        }}
       />
     </SelfHelpSubsection>
   );
@@ -1060,8 +1063,8 @@ function ClientTherapyExamplesList({
   controlledOpenIndex,
   onControlledOpenIndexChange,
   hideCardGuideToggle = false,
-  topicPrintBlockId,
-  onTopicPrintBefore,
+  selfHelpPrintBlockId,
+  onSelfHelpPrintBefore,
 }: {
   examples: ClientTherapyExampleItem[];
   titleVariant?: 'numbered' | 'subtitle';
@@ -1074,8 +1077,8 @@ function ClientTherapyExamplesList({
   controlledOpenIndex?: number | null;
   onControlledOpenIndexChange?: (index: number | null) => void;
   hideCardGuideToggle?: boolean;
-  topicPrintBlockId?: string;
-  onTopicPrintBefore?: () => void;
+  selfHelpPrintBlockId?: string;
+  onSelfHelpPrintBefore?: () => void;
 }) {
   const [internalOpenIndex, setInternalOpenIndex] = useState<number | null>(null);
   const controlled = controlledOpenIndex !== undefined;
@@ -1124,8 +1127,8 @@ function ClientTherapyExamplesList({
             printTitlePrefix={therapyPrintTitlePrefix}
             clientInstruction={clientInstruction}
             hideGuideToggleOnCard={hideCardGuideToggle}
-            topicPrintBlockId={topicPrintBlockId}
-            onTopicPrintBefore={onTopicPrintBefore}
+            selfHelpPrintBlockId={selfHelpPrintBlockId}
+            onSelfHelpPrintBefore={onSelfHelpPrintBefore}
           />
         );
       })}
