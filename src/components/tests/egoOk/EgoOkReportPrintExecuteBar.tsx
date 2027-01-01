@@ -6,8 +6,7 @@ import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOk
 function usePrintBarVisible() {
   const ctx = useEgoOkReportBlockPrintOptional();
   if (!ctx) return { ctx: null, visible: false };
-  const visible =
-    ctx.printing || ctx.selectedCount > 0 || ctx.registeredBlockCount > 0;
+  const visible = ctx.printing || ctx.selectedCount > 0;
   return { ctx, visible };
 }
 
