@@ -45,6 +45,19 @@ function removePrintExcludedNodes(clone: HTMLElement): void {
   }
 }
 
+/** 하위 블록 전부 제외된 래퍼 — 인쇄 시 빈 여백·테두리 제거 */
+function trimEmptyPrintShells(clone: HTMLElement): void {
+  clone.querySelectorAll('[data-ego-ok-print-trim-empty]').forEach((node) => {
+    if (!(node instanceof HTMLElement)) return;
+    const hasContent = Array.from(node.children).some((child) => {
+      if (!(child instanceof HTMLElement)) return false;
+      if (child.hasAttribute('data-ego-ok-print-exclude')) return false;
+      return child.textContent?.trim() || child.querySelector('img, svg, table, ul, ol');
+    });
+    if (!hasContent) node.remove();
+  });
+}
+
 export function preparePrintableClone(
   source: HTMLElement,
   options?: { layoutWidthPx?: number },
@@ -69,6 +82,7 @@ export function preparePrintableClone(
   stripChartMagnifierForPrint(clone);
   stabilizePrintBlockLayout(clone, options?.layoutWidthPx);
   removePrintExcludedNodes(clone);
+  trimEmptyPrintShells(clone);
   applyPrintWhiteBlackTheme(clone);
   if (options?.layoutWidthPx && options.layoutWidthPx > 0) {
     clone.style.width = `${options.layoutWidthPx}px`;
