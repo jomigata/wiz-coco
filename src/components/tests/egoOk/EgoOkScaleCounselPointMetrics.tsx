@@ -92,9 +92,13 @@ export function EgoOkScaleCounselPointMetrics({
       : 0;
 
   const gap = compact ? 'space-y-2.5' : 'space-y-3';
+  const polarityLead = compact
+    ? 'border-t border-white/10 pt-4 mt-1'
+    : 'border-t border-white/10 pt-5 mt-2';
 
   return (
     <div className={gap}>
+      <div className={polarityLead}>
       <PolarityCounselMetricChartBlock
         row={polarityRow}
         index={polarityIndex >= 0 ? polarityIndex : 0}
@@ -103,6 +107,7 @@ export function EgoOkScaleCounselPointMetrics({
         detailLinkLabel="(부정성 상세보기)"
         detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       />
+      </div>
       {innerMindRow ? (
         <InnerMindCounselMetricChartBlock
           row={innerMindRow}

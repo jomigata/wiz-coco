@@ -10,6 +10,7 @@ import {
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
   OVERVIEW_BAR_CHART_VALUE_COL_CLASS,
   OverviewBarPlot,
+  OverviewBarRefMarkLabel,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import { EgoOkScaleOrdinalBadge } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
 import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
@@ -262,8 +263,8 @@ function InnerMindSingleRowGapChart({ row }: { row: InnerMindAnalysisRow }) {
       >
         <div className="relative h-full">
           <div className="pointer-events-none absolute left-1/2 top-[-3px] bottom-[-3px] z-10 w-px -translate-x-1/2 bg-emerald-600" />
-          <span className="absolute left-1/2 top-[-15px] -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold leading-none text-emerald-800">
-            0%(기준%)
+          <span className="absolute left-1/2 top-[-15px] -translate-x-1/2">
+            <OverviewBarRefMarkLabel percent={0} parenHint="기준%" />
           </span>
         </div>
       </div>
@@ -393,7 +394,7 @@ export function PolarityCounselMetricChartBlock({
       style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
     >
       <div className="px-1 pt-1 pb-2">
-        <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT} refLabelText="40%(권장%)">
+        <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT} refLabelParenHint="권장%">
           <div className="contents">
             <span
               className="font-mono text-xs font-bold"

@@ -31,10 +31,32 @@ type OverviewBarPlotProps = {
   refLabelHint?: string;
   /** 상단 기준 라벨 전체 치환 — 한 줄, 예: (권장%) */
   refLabelText?: string;
+  /** 괄호 안 보조 — 앞에 {refLabelPercent}% 와 한 줄, 괄호 글자만 약간 작게 */
+  refLabelParenHint?: string;
   /** 기본 `OVERVIEW_BAR_CHART_ROW_CLASS` — 속마음은 `OVERVIEW_BAR_CHART_VALUE_COL_CLASS` */
   rowClassName?: string;
   children: ReactNode;
 };
+
+/** 기준선 상단 — 수치 % + (힌트) 한 줄, 기준선과 가로 중앙 정렬 */
+export function OverviewBarRefMarkLabel({
+  percent,
+  parenHint,
+  className = '',
+}: {
+  percent: number;
+  parenHint: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`inline-flex items-baseline justify-center whitespace-nowrap text-[10px] font-semibold leading-none text-emerald-800 ${className}`}
+    >
+      <span className="tabular-nums">{percent}%</span>
+      <span className="text-[8.5px] font-medium text-emerald-900/90">({parenHint})</span>
+    </span>
+  );
+}
 
 /** 막대 상단 % 라벨 + 트랙(수직선은 막대 열만, 하단 범례와 분리) */
 export function OverviewBarPlot({
@@ -42,6 +64,7 @@ export function OverviewBarPlot({
   refLabelPercent,
   refLabelHint,
   refLabelText,
+  refLabelParenHint,
   rowClassName = OVERVIEW_BAR_CHART_ROW_CLASS,
   children,
 }: OverviewBarPlotProps) {
@@ -62,7 +85,9 @@ export function OverviewBarPlot({
             }`}
             style={{ left: `${linePct}%` }}
           >
-            {refLabelText ? (
+            {refLabelParenHint ? (
+              <OverviewBarRefMarkLabel percent={labelPct} parenHint={refLabelParenHint} />
+            ) : refLabelText ? (
               refLabelText
             ) : (
               <>
