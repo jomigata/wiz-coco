@@ -101,18 +101,22 @@ function ClientTherapyTopicPrintLead({
   instruction?: string;
 }) {
   return (
-    <div
-      className="mb-3 max-w-full border-b border-white/10 pb-3 text-slate-200"
-      data-ego-ok-print-self-help-preface
-    >
+    <div className="max-w-full text-slate-200" data-ego-ok-print-self-help-preface>
       {instruction ? <p className="mb-3 text-sm leading-relaxed">{instruction}</p> : null}
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700">이번 주 실천 주제</p>
-      <div className="mt-1.5 text-base font-semibold">
-        {subtitleTopicMode === 'polarity' ? (
-          <PolaritySelfHelpTopicTitle title={example.title} />
-        ) : (
-          <InnerMindSelfHelpTopicTitle title={example.title} />
-        )}
+      <div
+        className="rounded-md border border-white/10 bg-black/15 px-2.5 py-2"
+        data-ego-ok-print-self-help-summary-card
+      >
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700">
+          이번 주 실천 주제
+        </p>
+        <div className="mt-1.5 text-base font-semibold">
+          {subtitleTopicMode === 'polarity' ? (
+            <PolaritySelfHelpTopicTitle title={example.title} />
+          ) : (
+            <InnerMindSelfHelpTopicTitle title={example.title} />
+          )}
+        </div>
       </div>
     </div>
   );
@@ -210,7 +214,7 @@ function SelfHelpSubsection({
         : {})}
     >
       {printContextHeader}
-      {printLead}
+      {blockPrint?.omitSectionHeadingInBundle ? null : printLead}
       <div className="flex items-start justify-between gap-2">
         <p className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>
           {label}
@@ -222,7 +226,17 @@ function SelfHelpSubsection({
           </div>
         ) : null}
       </div>
-      <div className="mt-2">{children}</div>
+      {blockPrint?.omitSectionHeadingInBundle ? (
+        <div className="mt-2">{printLead}</div>
+      ) : null}
+      <div
+        className="mt-2"
+        {...(blockPrint?.omitSectionHeadingInBundle
+          ? { 'data-ego-ok-print-self-help-detail': 'true' }
+          : {})}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -642,6 +656,7 @@ function ClientTherapyExampleGuidanceBody({
       <div
         className="border-t border-amber-400/35 px-3 pb-3 pt-2.5"
         data-ego-ok-print-trim-empty
+        data-ego-ok-print-self-help-detail
       >
         <EgoOkReportPrintableSection
           blockId={practiceBlockId}
@@ -701,7 +716,10 @@ function ClientTherapyExampleGuidanceBody({
   }
 
   return (
-    <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
+    <div
+      className="border-t border-amber-400/35 px-3 pb-3 pt-2.5"
+      data-ego-ok-print-self-help-detail
+    >
       {practiceBlock}
       {scenariosBlock}
       {effectsBlock}
@@ -861,9 +879,16 @@ function ClientTherapyExampleCard({
             <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} />
           ) : null}
         </div>
-        {isOpen ? guidanceBody : null}
+        {isOpen ? (
+          <div data-ego-ok-print-self-help-detail>{guidanceBody}</div>
+        ) : null}
         {!isOpen ? (
-          <div className="hidden" data-ego-ok-print-collapsed-fallback aria-hidden>
+          <div
+            className="hidden"
+            data-ego-ok-print-collapsed-fallback
+            data-ego-ok-print-self-help-detail
+            aria-hidden
+          >
             {guidanceBodyCollapsedPrint}
           </div>
         ) : null}
@@ -1035,7 +1060,10 @@ function ClientTherapyExamplesList({
   if (mergedExamples.length === 0) return null;
 
   return (
-    <ul className="mt-3 space-y-2">
+    <ul
+      className="mt-3 space-y-2"
+      {...(hideCardGuideToggle ? { 'data-ego-ok-print-self-help-detail': 'true' } : {})}
+    >
       {mergedExamples.map((example, index) => {
         const isOpen = openIndex === index;
         return (

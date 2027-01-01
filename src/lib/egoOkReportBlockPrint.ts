@@ -81,9 +81,21 @@ function trimEmptyPrintShells(clone: HTMLElement): void {
   });
 }
 
+function innerMindSelfHelpSummaryOnlyForClone(
+  root: HTMLElement,
+  bundlePrint: boolean | undefined,
+): boolean {
+  return Boolean(bundlePrint && root.hasAttribute('data-ego-ok-inner-mind-self-help-single'));
+}
+
 export function preparePrintableClone(
   source: HTMLElement,
-  options?: { layoutWidthPx?: number; bundlePrint?: boolean },
+  options?: {
+    layoutWidthPx?: number;
+    bundlePrint?: boolean;
+    /** 전체 인쇄 — 속마음 자율치료는 안내 펼치기 전 요약만 */
+    innerMindSelfHelpSummaryOnly?: boolean;
+  },
 ): HTMLElement {
   const clone = source.cloneNode(true) as HTMLElement;
   clone.querySelectorAll('[data-ego-ok-print-collapsed-fallback]').forEach((el) => {
@@ -98,6 +110,12 @@ export function preparePrintableClone(
   clone.querySelectorAll('[data-ego-ok-no-print]').forEach((el) => el.remove());
   if (options?.bundlePrint) {
     clone.querySelectorAll('[data-ego-ok-print-redundant-in-bundle]').forEach((el) => el.remove());
+  }
+  const summaryOnly =
+    options?.innerMindSelfHelpSummaryOnly ??
+    innerMindSelfHelpSummaryOnlyForClone(source, options?.bundlePrint);
+  if (summaryOnly) {
+    clone.querySelectorAll('[data-ego-ok-print-self-help-detail]').forEach((el) => el.remove());
   }
   clone.querySelectorAll('button, [role="button"]').forEach((el) => {
     if (!(el instanceof HTMLElement)) return;
@@ -285,10 +303,12 @@ function buildMultiBlockPrintHtml(
       width: 100% !important;
       max-width: 100% !important;
     }
-    [data-ego-ok-inner-mind-self-help-single] ul {
-      margin: 0 !important;
-      padding: 0 !important;
-      list-style: none !important;
+    [data-ego-ok-print-self-help-summary-card] {
+      margin-top: 8px !important;
+      padding: 10px 12px !important;
+      border: 1px solid #d1d5db !important;
+      border-radius: 8px !important;
+      background: #ffffff !important;
     }
     @media print {
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -323,7 +343,10 @@ export function printEgoOkReportDomBlocks(
       const next = ordered[i + 1];
       if (bundlePrint && shouldMergeInnerMindInsightsWithSelfHelp(block, next)) {
         const insightsHtml = preparePrintableClone(block.root, { bundlePrint }).outerHTML;
-        const selfHelpHtml = preparePrintableClone(next!.root, { bundlePrint }).outerHTML;
+        const selfHelpHtml = preparePrintableClone(next!.root, {
+          bundlePrint,
+          innerMindSelfHelpSummaryOnly: true,
+        }).outerHTML;
         sections.push({
           title: block.title,
           subtitle: block.subtitle,
@@ -332,7 +355,10 @@ export function printEgoOkReportDomBlocks(
         i += 1;
         continue;
       }
-      const clone = preparePrintableClone(block.root, { bundlePrint });
+      const clone = preparePrintableClone(block.root, {
+        bundlePrint,
+        innerMindSelfHelpSummaryOnly: innerMindSelfHelpSummaryOnlyForClone(block.root, bundlePrint),
+      });
       sections.push({
         title: block.title,
         subtitle: block.subtitle,
