@@ -1068,53 +1068,11 @@ export type EgoScaleOverviewOptions = {
   innerMindExtraCounselLines?: readonly string[];
 };
 
-const SCALE_OVERVIEW_COUNSEL_MIN = 3;
-const SCALE_OVERVIEW_COUNSEL_MAX = 5;
+/** 자아 요약(6~10) 상담 포인트 — 고정 문장만, 최대 3줄 */
+const SCALE_OVERVIEW_COUNSEL_MAX = 3;
 
-function uniqueCounselLines(candidates: (string | null | undefined)[]): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const raw of candidates) {
-    const t = raw?.replace(/\s+/g, ' ').trim();
-    if (!t || t.length < 8 || seen.has(t)) continue;
-    seen.add(t);
-    out.push(t);
-    if (out.length >= SCALE_OVERVIEW_COUNSEL_MAX) break;
-  }
-  return out;
-}
-
-function buildScaleOverviewCounselPointLines(
-  scaleId: EgoScaleId,
-  scale: EgoOkScaleScore,
-  stage: Plus243Stage,
-  staticLines: readonly string[],
-  options: EgoScaleOverviewOptions,
-  egogram?: readonly EgoOkScaleScore[],
-): string[] {
-  const reading = buildPolarityReadingSections(scaleId, scale, stage);
-  const polarityOverview = describePolarityCounselForScaleOverview(scaleId, scale, stage);
-  const statusPrompt =
-    egogram && egogram.length > 0 ? buildEgoScaleCounselFlowStatusPrompt(scaleId, egogram) : null;
-
-  let merged = uniqueCounselLines([
-    ...staticLines,
-    ...reading.counselLines,
-    polarityOverview,
-    statusPrompt,
-    options.innerMindCounselLine,
-    ...(options.innerMindExtraCounselLines ?? []),
-  ]);
-
-  if (merged.length < SCALE_OVERVIEW_COUNSEL_MIN) {
-    const negHint = stripPolarityTraitLead(EGO_POLARITY_READING_TRAITS[scaleId].negative);
-    merged = uniqueCounselLines([
-      ...merged,
-      `부정 측면 점검: ${briefOverviewClause(negHint, 120)}`,
-    ]);
-  }
-
-  return merged.slice(0, SCALE_OVERVIEW_COUNSEL_MAX);
+function buildScaleOverviewCounselPointLines(staticLines: readonly string[]): string[] {
+  return staticLines.slice(0, SCALE_OVERVIEW_COUNSEL_MAX);
 }
 
 function briefOverviewClause(text: string, max = 100): string {
@@ -1184,17 +1142,7 @@ export function buildEgoScaleOverviewContent(
         return { title: b.title, lines: [...b.lines, examHeadLine] };
       }
       if (b.title === '상담 포인트') {
-        return {
-          title: b.title,
-          lines: buildScaleOverviewCounselPointLines(
-            scaleId,
-            scale,
-            entry.tier.stage,
-            b.lines,
-            options,
-            egogram,
-          ),
-        };
+        return { title: b.title, lines: buildScaleOverviewCounselPointLines(b.lines) };
       }
       return { title: b.title, lines: [...b.lines] };
     });

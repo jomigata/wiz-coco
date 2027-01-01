@@ -255,16 +255,15 @@ export function PolarityAnalysisRowPrintHeaderBlock({
 function InnerMindSingleRowGapChart({ row }: { row: InnerMindAnalysisRow }) {
   const valueTone = innerMindGapValueTextClass(row.okMinusEgo, 'onLight');
   return (
-    <div className="relative pt-5">
+    <div className="relative pt-4">
       <div
-        className="pointer-events-none absolute bottom-0 left-[calc(2.25rem+0.5rem)] right-[calc(3.35rem+0.5rem)] top-5 z-10"
+        className="pointer-events-none absolute bottom-0 left-[calc(2.25rem+0.5rem)] right-[calc(3.35rem+0.5rem)] top-4 z-10"
         aria-hidden
       >
         <div className="relative h-full">
           <div className="pointer-events-none absolute left-1/2 top-[-3px] bottom-[-3px] z-10 w-px -translate-x-1/2 bg-emerald-600" />
-          <span className="absolute left-1/2 top-[-22px] flex -translate-x-1/2 flex-col items-center text-[10px] font-semibold leading-none text-emerald-800">
-            <span>0%</span>
-            <span className="mt-0.5 text-[9px] font-medium text-emerald-900/85">(기준)</span>
+          <span className="absolute left-1/2 top-[-15px] -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold leading-none text-emerald-800">
+            (기준%)
           </span>
         </div>
       </div>
@@ -394,7 +393,7 @@ export function PolarityCounselMetricChartBlock({
       style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
     >
       <div className="px-1 pt-1 pb-2">
-        <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT} refLabelHint="(권장)">
+        <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT} refLabelText="(권장%)">
           <div className="contents">
             <span
               className="font-mono text-xs font-bold"

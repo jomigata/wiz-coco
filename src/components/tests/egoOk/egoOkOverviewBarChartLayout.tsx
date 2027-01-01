@@ -29,6 +29,8 @@ type OverviewBarPlotProps = {
   refLabelPercent?: number;
   /** 기준 % 라벨 바로 아래·옆 보조 문구 — 예: (권장), (기준) */
   refLabelHint?: string;
+  /** 상단 기준 라벨 전체 치환 — 한 줄, 예: (권장%) */
+  refLabelText?: string;
   /** 기본 `OVERVIEW_BAR_CHART_ROW_CLASS` — 속마음은 `OVERVIEW_BAR_CHART_VALUE_COL_CLASS` */
   rowClassName?: string;
   children: ReactNode;
@@ -39,6 +41,7 @@ export function OverviewBarPlot({
   refPercentOnTrack,
   refLabelPercent,
   refLabelHint,
+  refLabelText,
   rowClassName = OVERVIEW_BAR_CHART_ROW_CLASS,
   children,
 }: OverviewBarPlotProps) {
@@ -54,13 +57,21 @@ export function OverviewBarPlot({
         <span aria-hidden />
         <div className="relative h-4">
           <span
-            className="pointer-events-none absolute top-0 flex -translate-x-1/2 flex-col items-center text-center text-[10px] font-semibold leading-none text-emerald-800"
+            className={`pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap text-center text-[10px] font-semibold leading-none text-emerald-800 ${
+              refLabelText ? '' : 'flex flex-col items-center'
+            }`}
             style={{ left: `${linePct}%` }}
           >
-            <span>{labelPct}%</span>
-            {refLabelHint ? (
-              <span className="mt-0.5 text-[9px] font-medium text-emerald-900/85">{refLabelHint}</span>
-            ) : null}
+            {refLabelText ? (
+              refLabelText
+            ) : (
+              <>
+                <span>{labelPct}%</span>
+                {refLabelHint ? (
+                  <span className="mt-0.5 text-[9px] font-medium text-emerald-900/85">{refLabelHint}</span>
+                ) : null}
+              </>
+            )}
           </span>
         </div>
         <span aria-hidden />
