@@ -26,6 +26,37 @@ export function revealPrintAncestors(root: HTMLElement): () => void {
   };
 }
 
+/** 화면에서 숨긴 인쇄 전용·접힘 fallback — 클론 스타일 복사 전 잠시 표시 */
+export function revealPrintSurfacesInSubtree(root: HTMLElement): () => void {
+  const touched: HTMLElement[] = [];
+  root
+    .querySelectorAll('[data-ego-ok-print-only], [data-ego-ok-print-collapsed-fallback]')
+    .forEach((node) => {
+      if (!(node instanceof HTMLElement)) return;
+      if (!node.classList.contains('hidden')) return;
+      touched.push(node);
+      node.classList.remove('hidden');
+      node.removeAttribute('aria-hidden');
+    });
+  return () => {
+    for (const node of touched) {
+      node.classList.add('hidden');
+      node.setAttribute('aria-hidden', 'true');
+    }
+  };
+}
+
+function forceRevealedPrintSurfacesVisible(clone: HTMLElement): void {
+  clone
+    .querySelectorAll('[data-ego-ok-print-only], [data-ego-ok-print-collapsed-fallback]')
+    .forEach((node) => {
+      if (!(node instanceof HTMLElement)) return;
+      node.classList.remove('hidden');
+      node.removeAttribute('aria-hidden');
+      node.style.setProperty('display', 'block', 'important');
+    });
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -123,6 +154,7 @@ export function preparePrintableClone(
     el.remove();
   });
   inlineComputedStylesForPrint(source, clone);
+  forceRevealedPrintSurfacesVisible(clone);
   stripChartMagnifierForPrint(clone);
   stabilizePrintBlockLayout(clone, options?.layoutWidthPx);
   // 블록 루트 인쇄 — 화면 선택 토글(exclude)과 무관하게 이 루트 안은 전부 포함
@@ -350,7 +382,10 @@ export function printEgoOkReportDomBlocks(
   onAfterPrint?: () => void,
 ): void {
   if (typeof window === 'undefined' || !input.blocks.length) return;
-  const restores = input.blocks.map((block) => revealPrintAncestors(block.root));
+  const restores = input.blocks.flatMap((block) => [
+    revealPrintAncestors(block.root),
+    revealPrintSurfacesInSubtree(block.root),
+  ]);
   try {
     void document.body.offsetHeight;
     const ordered = sortPrintBlocksByDocumentOrder(input.blocks);

@@ -9,7 +9,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { printEgoOkReportDomBlocks, revealPrintAncestors } from '@/lib/egoOkReportBlockPrint';
+import {
+  printEgoOkReportDomBlocks,
+  revealPrintAncestors,
+  revealPrintSurfacesInSubtree,
+} from '@/lib/egoOkReportBlockPrint';
 import { sortPrintBlocksByDocumentOrder } from '@/lib/egoOkReportBlockPrintLayout';
 import {
   applyParentChildPrintCascade,
@@ -236,7 +240,10 @@ export function EgoOkReportBlockPrintProvider({
 
       if (!blocks.length) return;
 
-      const restores = blocks.map((block) => revealPrintAncestors(block.root));
+      const restores = blocks.flatMap((block) => [
+        revealPrintAncestors(block.root),
+        revealPrintSurfacesInSubtree(block.root),
+      ]);
       try {
         void document.body.offsetHeight;
         const ordered = sortPrintBlocksByDocumentOrder(blocks);
