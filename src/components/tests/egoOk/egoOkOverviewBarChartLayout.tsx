@@ -48,7 +48,9 @@ export function RefMarkLabelAtAnchor({
   parenHint: string;
   className?: string;
 }) {
-  const halfCh = (String(percent).length + 1) * 0.55;
+  /** 수치 중심(앵커) → 오른쪽 끝까지 대략 거리 — tabular 10px 기준 */
+  const halfWidthCh = (String(percent).length + 1) * 0.72;
+  const gapEm = 0.55;
   return (
     <span className={`relative block w-0 overflow-visible ${className}`} aria-hidden>
       <span className="absolute top-0 left-0 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold leading-none tabular-nums text-emerald-800">
@@ -56,7 +58,7 @@ export function RefMarkLabelAtAnchor({
       </span>
       <span
         className="absolute top-0 left-0 whitespace-nowrap text-[8.5px] font-medium leading-none text-emerald-900/90"
-        style={{ transform: `translateX(calc(-50% + ${halfCh}ch + 0.5em))` }}
+        style={{ transform: `translateX(calc(${halfWidthCh}ch + ${gapEm}em))` }}
       >
         ({parenHint})
       </span>
