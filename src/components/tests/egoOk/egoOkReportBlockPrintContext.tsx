@@ -41,7 +41,10 @@ type EgoOkReportBlockPrintContextValue = {
   selectedCount: number;
   clearAllSelections: () => void;
   printSelected: () => void;
+  printAll: () => void;
   printing: boolean;
+  /** 현재 탭 등에 등록된 인쇄 블록 수 */
+  registeredBlockCount: number;
 };
 
 const EgoOkReportBlockPrintContext = createContext<EgoOkReportBlockPrintContextValue | null>(null);
@@ -58,9 +61,15 @@ export function EgoOkReportBlockPrintProvider({
   const childDeselectOverrideRef = useRef<ParentChildPrintOverrides>(new Map());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [printing, setPrinting] = useState(false);
+  const [registryTick, setRegistryTick] = useState(0);
+
+  const bumpRegistry = useCallback(() => {
+    setRegistryTick((t) => t + 1);
+  }, []);
 
   const registerBlock = useCallback((block: EgoOkReportPrintBlockMeta) => {
     registryRef.current.set(block.id, block);
+    bumpRegistry();
     setSelectedIds((prev) => {
       const parentId = findPrintParentIdForChild(block.id, parentChildrenRef.current);
       if (!parentId || !prev.has(parentId)) return prev;
@@ -71,12 +80,15 @@ export function EgoOkReportBlockPrintProvider({
       next.add(block.id);
       return next;
     });
-  }, []);
+  }, [bumpRegistry]);
 
   /** 접기/펼침으로 DOM이 바뀌어도 선택 상태는 유지 (레지스트리만 해제) */
-  const unregisterBlock = useCallback((id: string) => {
-    registryRef.current.delete(id);
-  }, []);
+  const unregisterBlock = useCallback(
+    (id: string) => {
+      if (registryRef.current.delete(id)) bumpRegistry();
+    },
+    [bumpRegistry],
+  );
 
   const registerParentChildren = useCallback((parentId: string, childIds: string[]) => {
     parentChildrenRef.current.set(parentId, [...childIds]);
@@ -199,30 +211,52 @@ export function EgoOkReportBlockPrintProvider({
     childDeselectOverrideRef.current.clear();
   }, []);
 
+  const runPrintForIds = useCallback(
+    (ids: Set<string>) => {
+      const idsToPrint = filterSelectedBlockIdsForPrint(ids, parentChildrenRef.current);
+      const blocks = idsToPrint
+        .map((id) => registryRef.current.get(id))
+        .filter((b): b is EgoOkReportPrintBlockMeta => Boolean(b))
+        .map((b) => {
+          const root = b.getRoot();
+          if (!root) return null;
+          return { title: b.title, subtitle: b.subtitle, root };
+        })
+        .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+      if (!blocks.length) return;
+
+      const restores = blocks.map((block) => revealPrintAncestors(block.root));
+      try {
+        void document.body.offsetHeight;
+        const ordered = sortPrintBlocksByDocumentOrder(blocks);
+        setPrinting(true);
+        printEgoOkReportDomBlocks({ reportLabel, blocks: ordered }, () => setPrinting(false));
+      } finally {
+        for (const restore of restores) restore();
+      }
+    },
+    [reportLabel],
+  );
+
   const printSelected = useCallback(() => {
-    const idsToPrint = filterSelectedBlockIdsForPrint(selectedIds, parentChildrenRef.current);
-    const blocks = idsToPrint
-      .map((id) => registryRef.current.get(id))
-      .filter((b): b is EgoOkReportPrintBlockMeta => Boolean(b))
-      .map((b) => {
-        const root = b.getRoot();
-        if (!root) return null;
-        return { title: b.title, subtitle: b.subtitle, root };
-      })
-      .filter((b): b is NonNullable<typeof b> => Boolean(b));
+    runPrintForIds(selectedIds);
+  }, [runPrintForIds, selectedIds]);
 
-    if (!blocks.length) return;
-
-    const restores = blocks.map((block) => revealPrintAncestors(block.root));
-    try {
-      void document.body.offsetHeight;
-      const ordered = sortPrintBlocksByDocumentOrder(blocks);
-      setPrinting(true);
-      printEgoOkReportDomBlocks({ reportLabel, blocks: ordered }, () => setPrinting(false));
-    } finally {
-      for (const restore of restores) restore();
+  const printAll = useCallback(() => {
+    const allIds = new Set(registryRef.current.keys());
+    const effective = new Set<string>();
+    const emptyOverrides: ParentChildPrintOverrides = new Map();
+    for (const id of Array.from(allIds)) {
+      effective.add(id);
+      if (parentChildrenRef.current.has(id)) {
+        applyParentChildPrintCascade(id, true, effective, parentChildrenRef.current, emptyOverrides);
+      }
     }
-  }, [reportLabel, selectedIds]);
+    runPrintForIds(effective);
+  }, [runPrintForIds]);
+
+  const registeredBlockCount = registryRef.current.size;
 
   const value = useMemo(
     () => ({
@@ -237,7 +271,9 @@ export function EgoOkReportBlockPrintProvider({
       selectedCount: selectedIds.size,
       clearAllSelections,
       printSelected,
+      printAll,
       printing,
+      registeredBlockCount,
     }),
     [
       reportLabel,
@@ -251,7 +287,10 @@ export function EgoOkReportBlockPrintProvider({
       selectedIds,
       clearAllSelections,
       printSelected,
+      printAll,
       printing,
+      registeredBlockCount,
+      registryTick,
     ],
   );
 
