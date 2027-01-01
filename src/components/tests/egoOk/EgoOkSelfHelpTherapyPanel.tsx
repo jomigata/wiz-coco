@@ -667,14 +667,16 @@ function ClientTherapyExampleGuidanceBody({
     </>
   );
 
-  const subPrintPreface = (
-    <TherapyGuidancePrintPreface
-      example={example}
-      subtitleTopicMode={subtitleTopicMode}
-      instruction={clientInstruction}
-    />
-  );
   const hidePrintButton = Boolean(therapyPrintScopeId?.startsWith('inner-mind-'));
+  /** 속마음 — 상단 printLead에 주제 카드가 있으므로 하위 블록마다 중복 preface 제외 */
+  const subPrintPreface =
+    hidePrintButton ? null : (
+      <TherapyGuidancePrintPreface
+        example={example}
+        subtitleTopicMode={subtitleTopicMode}
+        instruction={clientInstruction}
+      />
+    );
 
   if (partialPrintToggles && therapyPrintScopeId) {
     return (

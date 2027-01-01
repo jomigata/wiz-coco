@@ -148,6 +148,16 @@ export function preparePrintableClone(
   if (summaryOnly) {
     clone.querySelectorAll('[data-ego-ok-print-self-help-detail]').forEach((el) => el.remove());
   }
+  if (clone.hasAttribute('data-ego-ok-inner-mind-self-help-single')) {
+    let keptTopicSummary = false;
+    clone.querySelectorAll('[data-ego-ok-print-self-help-summary-card]').forEach((el) => {
+      if (!keptTopicSummary && el.closest('[data-ego-ok-print-self-help-preface]')) {
+        keptTopicSummary = true;
+        return;
+      }
+      el.remove();
+    });
+  }
   clone.querySelectorAll('button, [role="button"]').forEach((el) => {
     if (!(el instanceof HTMLElement)) return;
     if (el.dataset.egoOkKeepInPrint === 'true') return;
