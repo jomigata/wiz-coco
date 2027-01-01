@@ -82,6 +82,62 @@ export const CLIENT_THERAPY_DOMAIN_INSTRUCTION =
 export const CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION =
   '아래 주제를 내담자에게 읽어 주거나 함께 봅니다. 「다음 면담까지 일상에서 한 번만 해 보면 된다」고 말해 주면 부담이 줄어듭니다.';
 
+/** 화면 숨김 — 인쇄 클론에서만 설명·주제 헤더 노출 */
+function SelfHelpPrintOnlyOnPaper({ children }: { children: ReactNode }) {
+  return (
+    <div className="hidden" data-ego-ok-print-only aria-hidden>
+      {children}
+    </div>
+  );
+}
+
+function ClientTherapyTopicPrintLead({
+  example,
+  subtitleTopicMode = 'innerMind',
+  instruction,
+}: {
+  example: ClientTherapyExampleItem;
+  subtitleTopicMode?: 'innerMind' | 'polarity';
+  instruction?: string;
+}) {
+  return (
+    <div className="mb-3 border-b border-white/10 pb-3 text-slate-200">
+      {instruction ? <p className="mb-3 text-sm leading-relaxed">{instruction}</p> : null}
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700">이번 주 실천 주제</p>
+      <div className="mt-1.5 text-base font-semibold">
+        {subtitleTopicMode === 'polarity' ? (
+          <PolaritySelfHelpTopicTitle title={example.title} />
+        ) : (
+          <InnerMindSelfHelpTopicTitle title={example.title} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TherapyGuidancePrintPreface({
+  example,
+  subtitleTopicMode = 'innerMind',
+  instruction,
+  withInstruction = false,
+}: {
+  example: ClientTherapyExampleItem;
+  subtitleTopicMode?: 'innerMind' | 'polarity';
+  instruction?: string;
+  /** true면 설명 문단도 인쇄 상단에 포함 (대표 블록) */
+  withInstruction?: boolean;
+}) {
+  return (
+    <SelfHelpPrintOnlyOnPaper>
+      <ClientTherapyTopicPrintLead
+        example={example}
+        subtitleTopicMode={subtitleTopicMode}
+        instruction={withInstruction ? instruction : undefined}
+      />
+    </SelfHelpPrintOnlyOnPaper>
+  );
+}
+
 function SelfHelpSubsection({
   label,
   variant,
@@ -89,6 +145,7 @@ function SelfHelpSubsection({
   className = '',
   blockPrint,
   printContextHeader,
+  printLead,
 }: {
   label: string;
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
@@ -97,6 +154,8 @@ function SelfHelpSubsection({
   blockPrint?: { id: string; title: string; subtitle?: string };
   /** 인쇄 블록 상단 — 속마음 자아 타이틀·점수 등 */
   printContextHeader?: ReactNode;
+  /** 인쇄 시에만 설명·실천 주제 (화면 중복 방지) */
+  printLead?: ReactNode;
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -140,6 +199,7 @@ function SelfHelpSubsection({
       className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
     >
       {printContextHeader}
+      {printLead}
       <div className="flex items-start justify-between gap-2">
         <p className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>
           {label}
@@ -500,6 +560,8 @@ function ClientTherapyExampleGuidanceBody({
   therapyPrintScopeId,
   printTitlePrefix,
   partialPrintToggles,
+  clientInstruction,
+  subtitleTopicMode = 'innerMind',
 }: {
   example: ClientTherapyExampleItem;
   practiceLines: string[];
@@ -509,6 +571,8 @@ function ClientTherapyExampleGuidanceBody({
   therapyPrintScopeId?: string;
   printTitlePrefix?: string;
   partialPrintToggles: boolean;
+  clientInstruction?: string;
+  subtitleTopicMode?: 'innerMind' | 'polarity';
 }) {
   const practiceBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-practice` : '';
   const scenariosBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-scenarios` : '';
@@ -550,6 +614,14 @@ function ClientTherapyExampleGuidanceBody({
     </>
   );
 
+  const subPrintPreface = (
+    <TherapyGuidancePrintPreface
+      example={example}
+      subtitleTopicMode={subtitleTopicMode}
+      instruction={clientInstruction}
+    />
+  );
+
   if (partialPrintToggles && therapyPrintScopeId) {
     return (
       <div className="border-t border-amber-400/35 px-3 pb-3 pt-2.5">
@@ -562,6 +634,7 @@ function ClientTherapyExampleGuidanceBody({
           syncExcludeAttribute
           contentClassName="mt-0"
         >
+          {subPrintPreface}
           <ClientTherapyDottedLinesList
             lines={practiceLines}
             borderClass="border-violet-400/20"
@@ -580,6 +653,7 @@ function ClientTherapyExampleGuidanceBody({
             syncExcludeAttribute
             contentClassName="mt-0"
           >
+            {subPrintPreface}
             <ClientTherapyPracticalScenariosBlock
               scenarios={example.playbook.scenarios}
               richInnerMindPairs={richPairs}
@@ -596,6 +670,7 @@ function ClientTherapyExampleGuidanceBody({
           syncExcludeAttribute
           contentClassName="mt-0"
         >
+          {subPrintPreface}
           <ClientTherapyDottedLinesList
             lines={expectedEffectLines}
             borderClass="border-indigo-400/20"
@@ -625,6 +700,7 @@ function ClientTherapyExampleCard({
   subtitleTopicMode = 'innerMind',
   therapyPrintScopeId,
   printTitlePrefix,
+  clientInstruction,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -634,6 +710,7 @@ function ClientTherapyExampleCard({
   subtitleTopicMode?: 'innerMind' | 'polarity';
   therapyPrintScopeId?: string;
   printTitlePrefix?: string;
+  clientInstruction?: string;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -664,6 +741,8 @@ function ClientTherapyExampleCard({
       therapyPrintScopeId={therapyPrintScopeId}
       printTitlePrefix={printTitlePrefix}
       partialPrintToggles={Boolean(therapyPrintScopeId)}
+      clientInstruction={clientInstruction}
+      subtitleTopicMode={subtitleTopicMode}
     />
   );
 
@@ -677,55 +756,66 @@ function ClientTherapyExampleCard({
       therapyPrintScopeId={therapyPrintScopeId}
       printTitlePrefix={printTitlePrefix}
       partialPrintToggles={Boolean(therapyPrintScopeId) && isOpen}
+      clientInstruction={clientInstruction}
+      subtitleTopicMode={subtitleTopicMode}
     />
   );
+
+  const topicTitle =
+    titleVariant === 'subtitle' ? (
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
+          이번 주 실천 주제
+        </p>
+        <div className="mt-1">
+          {subtitleTopicMode === 'polarity' ? (
+            <PolaritySelfHelpTopicTitle title={example.title} />
+          ) : (
+            <InnerMindSelfHelpTopicTitle title={example.title} />
+          )}
+        </div>
+      </div>
+    ) : (
+      <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
+        <span className="mr-1.5 font-mono text-xs font-bold tabular-nums text-teal-300/90">{index + 1}.</span>
+        「{example.title}」
+      </p>
+    );
 
   return (
     <li>
       <div ref={cardRef} className={shellClass}>
         <div
-          role="button"
-          tabIndex={0}
-          className={`flex cursor-pointer items-start justify-between gap-2 p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
-          aria-expanded={isOpen}
-          onClick={onToggle}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onToggle();
-            }
-          }}
+          className={`flex items-start justify-between gap-2 p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
         >
-          {titleVariant === 'subtitle' ? (
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
-                이번 주 실천 주제
-              </p>
-              <div className="mt-1">
-                {subtitleTopicMode === 'polarity' ? (
-                  <PolaritySelfHelpTopicTitle title={example.title} />
-                ) : (
-                  <InnerMindSelfHelpTopicTitle title={example.title} />
-                )}
-              </div>
-            </div>
-          ) : (
-            <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
-              <span className="mr-1.5 font-mono text-xs font-bold tabular-nums text-teal-300/90">
-                {index + 1}.
-              </span>
-              「{example.title}」
-            </p>
-          )}
-          <span
-            className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium ${
+          <div
+            className="min-w-0 flex-1 cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35"
+            role="presentation"
+            tabIndex={0}
+            aria-expanded={isOpen}
+            onClick={onToggle}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onToggle();
+              }
+            }}
+          >
+            {topicTitle}
+          </div>
+          <button
+            type="button"
+            data-ego-ok-no-print
+            className={`shrink-0 cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium ${
               isOpen
                 ? 'border-amber-300/50 bg-amber-900/40 text-amber-100'
                 : 'border-teal-400/40 bg-teal-950/50 text-teal-100'
             }`}
+            aria-expanded={isOpen}
+            onClick={onToggle}
           >
             {isOpen ? '접기' : '자율치료 안내'}
-          </span>
+          </button>
         </div>
         {isOpen ? guidanceBody : null}
         {!isOpen ? (
@@ -789,6 +879,16 @@ export function ClientSelfHelpTherapyTealSection({
     instruction ??
     (isSingle ? CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION : CLIENT_THERAPY_DOMAIN_INSTRUCTION);
 
+  const printLead =
+    blockPrint && isSingle && examples[0] ? (
+      <TherapyGuidancePrintPreface
+        example={examples[0]}
+        subtitleTopicMode={subtitleTopicMode}
+        instruction={lead}
+        withInstruction
+      />
+    ) : null;
+
   return (
     <SelfHelpSubsection
       label={sectionLabel}
@@ -796,6 +896,7 @@ export function ClientSelfHelpTherapyTealSection({
       className={className}
       blockPrint={blockPrint}
       printContextHeader={printContextHeader}
+      printLead={printLead}
     >
       <p className="text-sm leading-relaxed text-slate-200">{lead}</p>
       <ClientTherapyExamplesList
@@ -805,6 +906,7 @@ export function ClientSelfHelpTherapyTealSection({
         therapyPrintScopeId={therapyPrintScopeId}
         therapyPrintTitlePrefix={therapyPrintTitlePrefix}
         parentSelfHelpPrintId={blockPrint?.id}
+        clientInstruction={lead}
       />
     </SelfHelpSubsection>
   );
@@ -817,6 +919,7 @@ function ClientTherapyExamplesList({
   therapyPrintScopeId,
   therapyPrintTitlePrefix,
   parentSelfHelpPrintId,
+  clientInstruction,
 }: {
   examples: ClientTherapyExampleItem[];
   titleVariant?: 'numbered' | 'subtitle';
@@ -825,6 +928,7 @@ function ClientTherapyExamplesList({
   therapyPrintTitlePrefix?: string;
   /** 대표 인쇄 선택 시 자율치료 안내 자동 펼침 */
   parentSelfHelpPrintId?: string;
+  clientInstruction?: string;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const printCtx = useEgoOkReportBlockPrintOptional();
@@ -857,6 +961,7 @@ function ClientTherapyExamplesList({
             subtitleTopicMode={subtitleTopicMode}
             therapyPrintScopeId={therapyPrintScopeId}
             printTitlePrefix={therapyPrintTitlePrefix}
+            clientInstruction={clientInstruction}
           />
         );
       })}
