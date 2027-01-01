@@ -466,24 +466,19 @@ function InnerMindAnalysisRow({
   const rowPrintSectionTitle = `${index + 1} ${row.egoShort} ${row.egoLabel} ↔ ${row.okShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
   const selfHelpPrintBlockId = `inner-mind-${row.egoId}-self-help`;
-  const printContextHeader = useMemo(
+  /** 인쇄 — 「내담자 자율치료」 바로 아래(번호·자아명·겉/속·차이) */
+  const printSectionBelowLabel = useMemo(
     () => (
-      <InnerMindPrintOnlyOnPaper redundantInBundle>
-        <div
-          className={`mb-3 border-b border-white/10 pb-3 ${compact ? 'space-y-1.5' : 'space-y-2'}`}
-          data-ego-ok-print-row-header
-        >
-          <InnerMindAnalysisRowPrintTitleLine row={row} index={index} compact={compact} />
-        </div>
-      </InnerMindPrintOnlyOnPaper>
+      <div
+        className={`mb-3 border-b border-white/15 pb-3 ${compact ? 'space-y-1.5' : 'space-y-2'}`}
+        data-ego-ok-print-row-header-below-section
+        data-ego-ok-print-keep-color
+      >
+        <InnerMindAnalysisRowPrintTitleLine row={row} index={index} compact={compact} />
+        <InnerMindAnalysisRowPrintMetrics row={row} compact={compact} layout="strip" />
+      </div>
     ),
     [compact, index, row],
-  );
-  const printSectionSubtitle = useMemo(
-    () => (
-      <InnerMindAnalysisRowPrintMetrics row={row} compact={compact} layout="inline" />
-    ),
-    [compact, row],
   );
 
   const activateTitleFromKeyboard = (event: KeyboardEvent) => {
@@ -635,8 +630,7 @@ function InnerMindAnalysisRow({
               examples={[clientSelfHelpExample]}
               layout="single"
               className="!mt-0"
-              printContextHeader={printContextHeader}
-              printSectionSubtitle={printSectionSubtitle}
+              printSectionBelowLabel={printSectionBelowLabel}
               blockPrint={{
                 id: selfHelpPrintBlockId,
                 title: rowPrintSectionTitle,
