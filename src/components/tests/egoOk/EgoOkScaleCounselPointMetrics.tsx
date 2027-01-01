@@ -91,7 +91,7 @@ export function EgoOkScaleCounselPointMetrics({
       ? (['CP', 'NP', 'A', 'FC', 'AC'] as const).indexOf(innerMindRow.egoId as EgoScaleId)
       : 0;
 
-  const gap = compact ? 'mt-2.5 space-y-2.5' : 'mt-3 space-y-3';
+  const gap = compact ? 'space-y-2.5' : 'space-y-3';
 
   return (
     <div className={gap}>

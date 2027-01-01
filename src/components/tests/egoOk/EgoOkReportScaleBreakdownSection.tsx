@@ -570,6 +570,33 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
+/** 상담 포인트 — 「예:」 이후 예시 문장은 다음 줄 */
+function CounselPointNoteLine({ text, compact = false }: { text: string; compact?: boolean }) {
+  const exMatch = text.match(/\s예:\s*/);
+  if (!exMatch || exMatch.index === undefined) {
+    return (
+      <ScaleNoteLine compact={compact}>
+        <RichEgogramText text={text} />
+      </ScaleNoteLine>
+    );
+  }
+  const lead = text.slice(0, exMatch.index).trim();
+  const example = text.slice(exMatch.index + exMatch[0].length).trim();
+  return (
+    <ScaleNoteLine compact={compact}>
+      <span className="block min-w-0">
+        <RichEgogramText text={lead} />
+        {example ? (
+          <span className={`mt-1.5 block pl-0 text-slate-300/95 ${compact ? 'text-xs sm:text-sm' : ''}`}>
+            <span className="text-slate-400">예: </span>
+            <RichEgogramText text={example} />
+          </span>
+        ) : null}
+      </span>
+    </ScaleNoteLine>
+  );
+}
+
 function orderLinkageCounselItemsByRecommended(
   items: readonly EgogramLinkageCounselItem[],
   recommendedOrder: readonly EgogramLinkageCounselOrderStep[],
@@ -962,12 +989,12 @@ export function EgoOkScalePoster({
                       />
                     ) : block.title === '상담 포인트' && polarityRow ? (
                       <>
-                        {block.lines.map((line) => (
-                          <ScaleNoteLine key={line} compact={compact}>
-                            <RichEgogramText text={line} />
-                          </ScaleNoteLine>
-                        ))}
-                        <div className={block.lines.length > 0 ? (compact ? 'mt-2' : 'mt-2.5') : undefined}>
+                        <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
+                          {block.lines.map((line) => (
+                            <CounselPointNoteLine key={line} text={line} compact={compact} />
+                          ))}
+                        </div>
+                        <div className={block.lines.length > 0 ? (compact ? 'mt-4' : 'mt-5') : undefined}>
                           <EgoOkScaleCounselPointMetrics
                             scaleId={scaleId}
                             scale={scale}
