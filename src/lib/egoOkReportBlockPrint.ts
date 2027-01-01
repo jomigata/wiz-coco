@@ -1,6 +1,7 @@
 import { printHtmlViaIframe } from '@/lib/assessmentReportPrint';
 import {
   buildScreenRelativePrintLayout,
+  compressPrintLayoutVertical,
   type EgoOkReportPrintBlockInput,
   type PrintLayoutCanvas,
 } from '@/lib/egoOkReportBlockPrintLayout';
@@ -322,10 +323,22 @@ export function printEgoOkReportDomBlocks(
   try {
     const canvas = buildScreenRelativePrintLayout(input.blocks);
     if (canvas) {
-      const prepared = canvas.items.map((item) =>
-        preparePrintableClone(item.root, { layoutWidthPx: item.width }).outerHTML,
+      const prepared = canvas.items.map((item) => {
+        const clone = preparePrintableClone(item.root, { layoutWidthPx: item.width });
+        const height = Math.max(clone.scrollHeight, clone.getBoundingClientRect().height, 1);
+        return { html: clone.outerHTML, height };
+      });
+      const canvasWithHeights = compressPrintLayoutVertical({
+        ...canvas,
+        items: canvas.items.map((item, index) => ({
+          ...item,
+          height: prepared[index]?.height ?? item.height,
+        })),
+      });
+      const canvasBody = buildCanvasPrintBody(
+        canvasWithHeights,
+        prepared.map((p) => p.html),
       );
-      const canvasBody = buildCanvasPrintBody(canvas, prepared);
       const html = buildMultiBlockPrintHtml(input.reportLabel, [], '', canvasBody);
       printHtmlViaIframe(html, onAfterPrint);
       return;

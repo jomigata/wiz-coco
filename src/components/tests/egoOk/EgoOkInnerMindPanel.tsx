@@ -484,15 +484,9 @@ function InnerMindAnalysisRow({
       }`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
-        <EgoOkReportPrintableRoot
-          blockId={insightsBlockId}
-          printTitle={`${printTitlePrefix} · 해석·주의·상담`}
-          printSubtitle={printSubtitle}
-          className="min-w-0"
+        <div
+          className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
-          <div
-            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
-          >
             <div
               className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
               role="presentation"
@@ -582,31 +576,40 @@ function InnerMindAnalysisRow({
             </div>
           </div>
 
-          <div
-            className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
-              compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
-            } ${detailOpen ? '' : 'hidden'}`}
-            {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
-            aria-hidden={!detailOpen}
+        <div
+          className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
+            compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
+          } ${detailOpen ? '' : 'hidden'}`}
+          {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
+          aria-hidden={!detailOpen}
+        >
+          <EgoOkReportPrintableRoot
+            blockId={insightsBlockId}
+            printTitle={`${printTitlePrefix} · 해석·주의·상담`}
+            printSubtitle={printSubtitle}
+            className="min-w-0"
           >
+            <InnerMindPrintOnlyOnPaper>
+              <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
+            </InnerMindPrintOnlyOnPaper>
             {insightSections}
-            <div className="border-t border-white/10 pt-2.5" data-ego-ok-print-exclude="true">
-              <ClientSelfHelpTherapyTealSection
-                examples={[clientSelfHelpExample]}
-                layout="single"
-                className="!mt-0"
-                printContextHeader={printContextHeader}
-                blockPrint={{
-                  id: `inner-mind-${row.egoId}-self-help`,
-                  title: `${printTitlePrefix} · 내담자 자율치료`,
-                  subtitle: printSubtitle,
-                }}
-                therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
-                therapyPrintTitlePrefix={printTitlePrefix}
-              />
-            </div>
+          </EgoOkReportPrintableRoot>
+          <div className="border-t border-white/10 pt-2.5">
+            <ClientSelfHelpTherapyTealSection
+              examples={[clientSelfHelpExample]}
+              layout="single"
+              className="!mt-0"
+              printContextHeader={printContextHeader}
+              blockPrint={{
+                id: `inner-mind-${row.egoId}-self-help`,
+                title: `${printTitlePrefix} · 내담자 자율치료`,
+                subtitle: printSubtitle,
+              }}
+              therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
+              therapyPrintTitlePrefix={printTitlePrefix}
+            />
           </div>
-        </EgoOkReportPrintableRoot>
+        </div>
       </div>
     </li>
   );
