@@ -107,6 +107,10 @@ export function preparePrintableClone(
   inlineComputedStylesForPrint(source, clone);
   stripChartMagnifierForPrint(clone);
   stabilizePrintBlockLayout(clone, options?.layoutWidthPx);
+  // 블록 루트 인쇄 — 화면 선택 토글(exclude)과 무관하게 이 루트 안은 전부 포함
+  clone.querySelectorAll('[data-ego-ok-print-exclude]').forEach((el) => {
+    el.removeAttribute('data-ego-ok-print-exclude');
+  });
   removePrintExcludedNodes(clone);
   trimEmptyPrintShells(clone);
   relaxLayoutHeightsAfterExcludeRemoval(clone);
