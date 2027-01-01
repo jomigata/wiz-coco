@@ -1,9 +1,7 @@
 import { printHtmlViaIframe } from '@/lib/assessmentReportPrint';
 import {
-  buildScreenRelativePrintLayout,
-  compressPrintLayoutVertical,
+  sortPrintBlocksByDocumentOrder,
   type EgoOkReportPrintBlockInput,
-  type PrintLayoutCanvas,
 } from '@/lib/egoOkReportBlockPrintLayout';
 import {
   applyPrintWhiteBlackTheme,
@@ -155,54 +153,10 @@ function stabilizePrintBlockLayout(clone: HTMLElement, fixedWidthPx?: number): v
 
 type PrintSection = { title: string; subtitle?: string; html: string };
 
-function printLayoutStyles(): string {
-  return `
-  .print-layout-scaler {
-    width: 100%;
-    overflow: visible;
-    margin: 12px 0 20px;
-  }
-  .print-layout-canvas {
-    position: relative;
-    margin: 0 auto;
-    transform-origin: top left;
-  }
-  .print-layout-item {
-    position: absolute;
-    box-sizing: border-box;
-    height: auto !important;
-    min-height: 0 !important;
-  }
-  .print-layout-item > [data-ego-ok-print-block] {
-    width: 100% !important;
-    min-height: 100%;
-    box-sizing: border-box;
-  }
-  `;
-}
-
-function buildCanvasPrintBody(canvas: PrintLayoutCanvas, preparedHtml: string[]): string {
-  const itemsHtml = canvas.items
-    .map((item, index) => {
-      const html = preparedHtml[index] ?? '';
-      return `<div class="print-layout-item" style="left:${item.x}px;top:${item.y}px;width:${item.width}px;">${html}</div>`;
-    })
-    .join('\n');
-  const scaledW = canvas.width * canvas.scale;
-  const scaledH = canvas.height * canvas.scale;
-  return `
-  <div class="print-layout-scaler" style="height:${scaledH}px;">
-    <div class="print-layout-canvas" style="width:${canvas.width}px;height:${canvas.height}px;transform:scale(${canvas.scale});">
-      ${itemsHtml}
-    </div>
-  </div>`;
-}
-
 function buildMultiBlockPrintHtml(
   reportLabel: string,
   sections: PrintSection[],
   extraCss: string,
-  canvasBody?: string,
 ): string {
   const generatedAt = new Date().toLocaleString('ko-KR', {
     year: 'numeric',
@@ -296,7 +250,6 @@ function buildMultiBlockPrintHtml(
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    ${printLayoutStyles()}
     @media print {
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -306,7 +259,7 @@ function buildMultiBlockPrintHtml(
 <body>
   <p class="meta">WizCoCo · ${escapeHtml(reportLabel)} · ${escapeHtml(generatedAt)}</p>
   <h1>${escapeHtml(reportLabel)}</h1>
-  ${canvasBody ?? bodySections}
+  ${bodySections}
 </body>
 </html>`;
 }
@@ -321,33 +274,13 @@ export function printEgoOkReportDomBlocks(
   if (typeof window === 'undefined' || !input.blocks.length) return;
   const restores = input.blocks.map((block) => revealPrintAncestors(block.root));
   try {
-    const canvas = buildScreenRelativePrintLayout(input.blocks);
-    if (canvas) {
-      const prepared = canvas.items.map((item) => {
-        const clone = preparePrintableClone(item.root, { layoutWidthPx: item.width });
-        const height = Math.max(clone.scrollHeight, clone.getBoundingClientRect().height, 1);
-        return { html: clone.outerHTML, height };
-      });
-      const canvasWithHeights = compressPrintLayoutVertical({
-        ...canvas,
-        items: canvas.items.map((item, index) => ({
-          ...item,
-          height: prepared[index]?.height ?? item.height,
-        })),
-      });
-      const canvasBody = buildCanvasPrintBody(
-        canvasWithHeights,
-        prepared.map((p) => p.html),
-      );
-      const html = buildMultiBlockPrintHtml(input.reportLabel, [], '', canvasBody);
-      printHtmlViaIframe(html, onAfterPrint);
-      return;
-    }
-    const sections = input.blocks.map((block) => {
+    void document.body.offsetHeight;
+    const ordered = sortPrintBlocksByDocumentOrder(input.blocks);
+    const sections = ordered.map((block) => {
       const clone = preparePrintableClone(block.root);
       return { title: block.title, subtitle: block.subtitle, html: clone.outerHTML };
     });
-    const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '', undefined);
+    const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '');
     printHtmlViaIframe(html, onAfterPrint);
   } finally {
     for (const restore of restores) restore();
