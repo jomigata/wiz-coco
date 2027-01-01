@@ -261,6 +261,27 @@ function buildMultiBlockPrintHtml(
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    [data-ego-ok-print-self-help-preface],
+    [data-ego-ok-inner-mind-self-help-single] {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    [data-ego-ok-print-self-help-preface] .whitespace-nowrap,
+    [data-ego-ok-inner-mind-self-help-single] .whitespace-nowrap {
+      white-space: normal !important;
+    }
+    [data-ego-ok-print-self-help-preface] p,
+    [data-ego-ok-inner-mind-self-help-single] p,
+    [data-ego-ok-inner-mind-self-help-single] li {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    [data-ego-ok-inner-mind-self-help-single] ul {
+      margin: 0 !important;
+      padding: 0 !important;
+      list-style: none !important;
+    }
     @media print {
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }

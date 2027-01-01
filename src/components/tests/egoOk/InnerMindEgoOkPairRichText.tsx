@@ -20,7 +20,7 @@ function pairSegment(
   const egoColor = egoOkInnerMindGlanceSignalEgoColor(ego);
   const pairWeight = emphasize ? 'font-semibold text-[15px] sm:text-base' : 'font-semibold';
   return (
-    <span key={key} className={`whitespace-nowrap ${pairWeight}`}>
+    <span key={key} className={`[word-break:keep-all] ${pairWeight}`}>
       <span className="font-normal text-slate-400/95">겉 </span>
       <span
         className={EGO_OK_REPORT_ACCENT_SPAN_CLASS}

@@ -101,7 +101,10 @@ function ClientTherapyTopicPrintLead({
   instruction?: string;
 }) {
   return (
-    <div className="mb-3 border-b border-white/10 pb-3 text-slate-200">
+    <div
+      className="mb-3 max-w-full border-b border-white/10 pb-3 text-slate-200"
+      data-ego-ok-print-self-help-preface
+    >
       {instruction ? <p className="mb-3 text-sm leading-relaxed">{instruction}</p> : null}
       <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700">이번 주 실천 주제</p>
       <div className="mt-1.5 text-base font-semibold">
@@ -202,6 +205,9 @@ function SelfHelpSubsection({
       ref={rootRef}
       data-ego-ok-print-block
       className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
+      {...(blockPrint?.omitSectionHeadingInBundle
+        ? { 'data-ego-ok-inner-mind-self-help-single': 'true' }
+        : {})}
     >
       {printContextHeader}
       {printLead}
@@ -834,6 +840,7 @@ function ClientTherapyExampleCard({
       <div ref={cardRef} className={shellClass}>
         <div
           className={`flex items-start justify-between gap-2 p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
+          {...(hideGuideToggleOnCard ? { 'data-ego-ok-no-print': true } : {})}
         >
           <div
             className="min-w-0 flex-1 cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35"
@@ -952,7 +959,12 @@ export function ClientSelfHelpTherapyTealSection({
         ) : undefined
       }
     >
-      <p className="text-sm leading-relaxed text-slate-200">{lead}</p>
+      <p
+        className="text-sm leading-relaxed text-slate-200"
+        {...(isSingle ? { 'data-ego-ok-no-print': true } : {})}
+      >
+        {lead}
+      </p>
       <ClientTherapyExamplesList
         examples={examples}
         titleVariant={isSingle ? 'subtitle' : 'numbered'}
