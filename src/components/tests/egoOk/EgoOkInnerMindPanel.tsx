@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkInnerMindAnalysisRowId,
@@ -422,12 +431,49 @@ function InnerMindAnalysisRow({
   const printTitlePrefix = `속마음 — ${row.egoShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
   const printContextHeader = useMemo(
-  () => (
+    () => (
       <InnerMindPrintOnlyOnPaper>
         <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
       </InnerMindPrintOnlyOnPaper>
     ),
     [compact, index, row],
+  );
+
+  const activateTitleFromKeyboard = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onTitleActivate();
+    }
+  };
+
+  const insightSections = (
+    <>
+      <section>
+        <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
+        <p className={`${bodyLead} mt-1.5`}>
+          <Plus243KeyText text={row.summary} />
+        </p>
+      </section>
+      {needsCare ? (
+        <>
+          <section className="border-t border-white/10 pt-2.5">
+            <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
+            <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
+          </section>
+          <section className="border-t border-white/10 pt-2.5">
+            <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+            <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
+          </section>
+        </>
+      ) : (
+        <section className="border-t border-white/10 pt-2.5">
+          <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+          <p className={`${bodyLead} mt-1.5`}>
+            <Plus243KeyText text={row.counselPoints[0]} />
+          </p>
+        </section>
+      )}
+    </>
   );
 
   return (
@@ -438,150 +484,129 @@ function InnerMindAnalysisRow({
       }`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
-        <div
-          className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
+        <EgoOkReportPrintableRoot
+          blockId={insightsBlockId}
+          printTitle={`${printTitlePrefix} · 해석·주의·상담`}
+          printSubtitle={printSubtitle}
+          className="min-w-0"
         >
-          <button
-            type="button"
-            className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
-            aria-expanded={detailOpen}
-            onClick={onTitleActivate}
-          >
-            <span className={`flex min-w-0 items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
-              <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-              <span
-                className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-              >
-                <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="text-slate-50">{row.egoShort}</span>
-                  <span className="font-normal text-slate-400">{row.egoLabel}</span>
-                </span>
-                <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
-                  ↔
-                </span>
-                <span className="font-normal text-slate-300">{row.okShort}</span>
-              </span>
-            </span>
-          </button>
           <div
-            className="col-start-2 row-span-2 flex shrink-0 flex-col items-end justify-center gap-1.5 self-center"
-            data-ego-ok-no-print
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
           >
-            <button
-              type="button"
-              className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+            <div
+              className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
+              role="presentation"
+              tabIndex={0}
               aria-expanded={detailOpen}
-              aria-label={detailOpen ? '상세 접기' : '상세보기'}
               onClick={onTitleActivate}
+              onKeyDown={activateTitleFromKeyboard}
             >
-              <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
-            </button>
-            <EgoOkReportBlockPrintButton
-              blockId={insightsBlockId}
-              compact={compact}
-              onBeforeToggle={() => {
-                if (!detailOpen) onOpenDetailIfClosed();
-              }}
-            />
+              <span className={`flex min-w-0 items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
+                <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+                <span
+                  className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+                >
+                  <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+                    <span className="text-slate-50">{row.egoShort}</span>
+                    <span className="font-normal text-slate-400">{row.egoLabel}</span>
+                  </span>
+                  <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
+                    ↔
+                  </span>
+                  <span className="font-normal text-slate-300">{row.okShort}</span>
+                </span>
+              </span>
+            </div>
+            <div
+              className="col-start-2 row-span-2 flex shrink-0 flex-col items-end justify-center gap-1.5 self-center"
+              data-ego-ok-no-print
+            >
+              <button
+                type="button"
+                className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+                aria-expanded={detailOpen}
+                aria-label={detailOpen ? '상세 접기' : '상세보기'}
+                onClick={onTitleActivate}
+              >
+                <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
+              </button>
+              <EgoOkReportBlockPrintButton
+                blockId={insightsBlockId}
+                compact={compact}
+                onBeforeToggle={() => {
+                  if (!detailOpen) onOpenDetailIfClosed();
+                }}
+              />
+            </div>
+            <div
+              className={`col-start-1 row-start-2 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${compact ? 'mt-0' : 'mt-0.5'}`}
+              role="presentation"
+              tabIndex={0}
+              aria-expanded={detailOpen}
+              onClick={onTitleActivate}
+              onKeyDown={activateTitleFromKeyboard}
+            >
+              <span
+                className={`block ${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+              >
+                <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+                  <span className="text-slate-400">겉({row.egoShort})</span>
+                  <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+                </span>
+                <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+                  ·
+                </span>
+                <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+                  <span className="text-slate-400">속({row.okShort})</span>
+                  <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+                </span>
+                <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+                  ·
+                </span>
+                <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+                  <span className="text-slate-300">차이(</span>
+                  <InnerMindGapPctLabel
+                    okMinusEgo={row.okMinusEgo}
+                    gapPct={row.gapPct}
+                    tone="onDark"
+                    attachSignToValue
+                    className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
+                    valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
+                  />
+                  <span className="text-slate-300">)</span>
+                </span>
+                <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
+                  <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
+                </span>
+              </span>
+            </div>
           </div>
-          <button
-            type="button"
-            className={`col-start-1 row-start-2 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${compact ? 'mt-0' : 'mt-0.5'}`}
-            aria-expanded={detailOpen}
-            onClick={onTitleActivate}
-          >
-            <span
-              className={`block ${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
-            >
-              <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-                <span className="text-slate-400">겉({row.egoShort})</span>
-                <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
-              </span>
-              <span className={INNER_MIND_METRIC_SEP} aria-hidden>
-                ·
-              </span>
-              <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-                <span className="text-slate-400">속({row.okShort})</span>
-                <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
-              </span>
-              <span className={INNER_MIND_METRIC_SEP} aria-hidden>
-                ·
-              </span>
-              <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-                <span className="text-slate-300">차이(</span>
-                <InnerMindGapPctLabel
-                  okMinusEgo={row.okMinusEgo}
-                  gapPct={row.gapPct}
-                  tone="onDark"
-                  attachSignToValue
-                  className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
-                  valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
-                />
-                <span className="text-slate-300">)</span>
-              </span>
-              <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
-                <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
-              </span>
-            </span>
-          </button>
-        </div>
 
-        <div
-          className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
-            compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
-          } ${detailOpen ? '' : 'hidden'}`}
-          {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
-          aria-hidden={!detailOpen}
-        >
-          <EgoOkReportPrintableRoot
-            blockId={insightsBlockId}
-            printTitle={`${printTitlePrefix} · 해석·주의·상담`}
-            printSubtitle={printSubtitle}
-            className="rounded-lg border border-white/15 bg-slate-950/35 p-2.5 ring-1 ring-white/[0.06] sm:p-3"
+          <div
+            className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
+              compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
+            } ${detailOpen ? '' : 'hidden'}`}
+            {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
+            aria-hidden={!detailOpen}
           >
-            {printContextHeader}
-            <section>
-              <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
-              <p className={`${bodyLead} mt-1.5`}>
-                <Plus243KeyText text={row.summary} />
-              </p>
-            </section>
-            {needsCare ? (
-              <>
-                <section className="border-t border-white/10 pt-2.5">
-                  <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
-                  <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
-                </section>
-                <section className="border-t border-white/10 pt-2.5">
-                  <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-                  <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
-                </section>
-              </>
-            ) : (
-              <section className="border-t border-white/10 pt-2.5">
-                <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-                <p className={`${bodyLead} mt-1.5`}>
-                  <Plus243KeyText text={row.counselPoints[0]} />
-                </p>
-              </section>
-            )}
-          </EgoOkReportPrintableRoot>
-          <div className="border-t border-white/10 pt-2.5">
-            <ClientSelfHelpTherapyTealSection
-              examples={[clientSelfHelpExample]}
-              layout="single"
-              className="!mt-0"
-              printContextHeader={printContextHeader}
-              blockPrint={{
-                id: `inner-mind-${row.egoId}-self-help`,
-                title: `${printTitlePrefix} · 내담자 자율치료`,
-                subtitle: printSubtitle,
-              }}
-              therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
-              therapyPrintTitlePrefix={printTitlePrefix}
-            />
+            {insightSections}
+            <div className="border-t border-white/10 pt-2.5" data-ego-ok-print-exclude="true">
+              <ClientSelfHelpTherapyTealSection
+                examples={[clientSelfHelpExample]}
+                layout="single"
+                className="!mt-0"
+                printContextHeader={printContextHeader}
+                blockPrint={{
+                  id: `inner-mind-${row.egoId}-self-help`,
+                  title: `${printTitlePrefix} · 내담자 자율치료`,
+                  subtitle: printSubtitle,
+                }}
+                therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
+                therapyPrintTitlePrefix={printTitlePrefix}
+              />
+            </div>
           </div>
-        </div>
+        </EgoOkReportPrintableRoot>
       </div>
     </li>
   );
