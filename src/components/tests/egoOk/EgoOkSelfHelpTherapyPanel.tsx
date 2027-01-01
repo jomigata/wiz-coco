@@ -146,7 +146,7 @@ function SelfHelpSubsection({
   blockPrint,
   printContextHeader,
   printLead,
-  headerActionsAbovePrint,
+  headerActionsBesidePrint,
 }: {
   label: string;
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
@@ -157,8 +157,8 @@ function SelfHelpSubsection({
   printContextHeader?: ReactNode;
   /** 인쇄 시에만 설명·실천 주제 (화면 중복 방지) */
   printLead?: ReactNode;
-  /** 제목 행 우측 — 프린터 버튼 위 (자율치료 안내 등) */
-  headerActionsAbovePrint?: ReactNode;
+  /** 제목 행 우측 — 인쇄 버튼 왼쪽 (자율치료 안내 등) */
+  headerActionsBesidePrint?: ReactNode;
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -207,9 +207,9 @@ function SelfHelpSubsection({
         <p className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>
           {label}
         </p>
-        {headerActionsAbovePrint || blockPrint ? (
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
-            {headerActionsAbovePrint}
+        {headerActionsBesidePrint || blockPrint ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {headerActionsBesidePrint}
             {blockPrint ? <EgoOkReportBlockPrintButton blockId={blockPrint.id} /> : null}
           </div>
         ) : null}
@@ -941,7 +941,7 @@ export function ClientSelfHelpTherapyTealSection({
       blockPrint={blockPrint}
       printContextHeader={printContextHeader}
       printLead={printLead}
-      headerActionsAbovePrint={
+      headerActionsBesidePrint={
         isSingle ? (
           <ClientTherapyGuideToggleButton
             isOpen={singleGuideOpen}
