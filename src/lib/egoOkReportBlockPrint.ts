@@ -45,31 +45,27 @@ function removePrintExcludedNodes(clone: HTMLElement): void {
   }
 }
 
-/** 자율치료 — 제외 후 높이·중복 머리말 정리 */
-function polishTherapySelfHelpPrintClone(clone: HTMLElement): void {
-  if (clone.querySelector('[data-ego-ok-therapy-print-preface]')) {
-    clone.querySelectorAll('[data-ego-ok-therapy-screen-topic]').forEach((el) => el.remove());
-    clone.querySelectorAll('[data-ego-ok-therapy-visible-lead]').forEach((el) => el.remove());
-  }
-  const prefices = Array.from(clone.querySelectorAll('[data-ego-ok-therapy-print-preface]'));
-  for (let i = 1; i < prefices.length; i += 1) prefices[i]?.remove();
-
-  const resetHeight = (el: HTMLElement) => {
-    el.style.setProperty('height', 'auto', 'important');
-    el.style.setProperty('min-height', '0', 'important');
-    el.style.setProperty('max-height', 'none', 'important');
+/** exclude 제거 후에도 인라인 height가 남으면 카드 테두리 안에 빈 공간 생김 */
+function relaxLayoutHeightsAfterExcludeRemoval(clone: HTMLElement): void {
+  const preserveLayout = (el: Element): boolean => {
+    if (!(el instanceof HTMLElement)) return true;
+    if (el.hasAttribute('data-ego-ok-inner-mind-chart-surface')) return true;
+    if (el.hasAttribute('data-ego-ok-print-preserve-colors')) return true;
+    return Boolean(el.closest('[data-ego-ok-print-preserve-colors]'));
   };
 
-  resetHeight(clone);
-  clone.querySelectorAll('[data-ego-ok-therapy-example-card]').forEach((card) => {
-    if (card instanceof HTMLElement) resetHeight(card);
+  clone.querySelectorAll('*').forEach((node) => {
+    if (!(node instanceof HTMLElement)) return;
+    if (preserveLayout(node)) return;
+    node.style.setProperty('height', 'auto', 'important');
+    node.style.setProperty('min-height', '0', 'important');
+    node.style.setProperty('max-height', 'none', 'important');
   });
-  clone.querySelectorAll('[data-ego-ok-print-trim-empty]').forEach((shell) => {
-    if (shell instanceof HTMLElement) resetHeight(shell);
-  });
-  clone.querySelectorAll('[data-ego-ok-print-section]').forEach((section) => {
-    if (section instanceof HTMLElement) resetHeight(section);
-  });
+  if (!preserveLayout(clone)) {
+    clone.style.setProperty('height', 'auto', 'important');
+    clone.style.setProperty('min-height', '0', 'important');
+    clone.style.setProperty('max-height', 'none', 'important');
+  }
 }
 
 /** 하위 블록 전부 제외된 래퍼 — 인쇄 시 빈 여백·테두리 제거 */
@@ -110,7 +106,7 @@ export function preparePrintableClone(
   stabilizePrintBlockLayout(clone, options?.layoutWidthPx);
   removePrintExcludedNodes(clone);
   trimEmptyPrintShells(clone);
-  polishTherapySelfHelpPrintClone(clone);
+  relaxLayoutHeightsAfterExcludeRemoval(clone);
   applyPrintWhiteBlackTheme(clone);
   if (options?.layoutWidthPx && options.layoutWidthPx > 0) {
     clone.style.width = `${options.layoutWidthPx}px`;
