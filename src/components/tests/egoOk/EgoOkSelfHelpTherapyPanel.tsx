@@ -88,12 +88,15 @@ function SelfHelpSubsection({
   children,
   className = '',
   blockPrint,
+  printContextHeader,
 }: {
   label: string;
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
   children: ReactNode;
   className?: string;
   blockPrint?: { id: string; title: string; subtitle?: string };
+  /** 인쇄 블록 상단 — 속마음 자아 타이틀·점수 등 */
+  printContextHeader?: ReactNode;
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -136,6 +139,7 @@ function SelfHelpSubsection({
       data-ego-ok-print-block
       className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
     >
+      {printContextHeader}
       <div className="flex items-start justify-between gap-2">
         <p className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>
           {label}
@@ -758,6 +762,7 @@ export function ClientSelfHelpTherapyTealSection({
   blockPrint,
   therapyPrintScopeId,
   therapyPrintTitlePrefix,
+  printContextHeader,
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
@@ -769,6 +774,7 @@ export function ClientSelfHelpTherapyTealSection({
   /** 펼침 시 하위(실천·실전·예상) 인쇄 토글 id 접두 */
   therapyPrintScopeId?: string;
   therapyPrintTitlePrefix?: string;
+  printContextHeader?: ReactNode;
 }) {
   const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
   const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
@@ -798,7 +804,13 @@ export function ClientSelfHelpTherapyTealSection({
     (isSingle ? CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION : CLIENT_THERAPY_DOMAIN_INSTRUCTION);
 
   return (
-    <SelfHelpSubsection label={sectionLabel} variant="teal" className={className} blockPrint={blockPrint}>
+    <SelfHelpSubsection
+      label={sectionLabel}
+      variant="teal"
+      className={className}
+      blockPrint={blockPrint}
+      printContextHeader={printContextHeader}
+    >
       <p className="text-sm leading-relaxed text-slate-200">{lead}</p>
       <ClientTherapyExamplesList
         examples={examples}

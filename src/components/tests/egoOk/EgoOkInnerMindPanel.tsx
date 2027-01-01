@@ -42,7 +42,11 @@ import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOk
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { EgoOkReportPrintBottomPadding } from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
 import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
-import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
+import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
+import {
+  EgoOkReportPrintableRoot,
+  EgoOkReportPrintableSection,
+} from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
 
@@ -289,6 +293,83 @@ function InnerMindAtAGlanceBlock({
   );
 }
 
+/** 인쇄물 상단 — 자아 타이틀 · 겉/속 점수 · 차이% · 결과(밴드) */
+function InnerMindAnalysisRowPrintHeader({
+  row,
+  index,
+  compact = false,
+}: {
+  row: InnerMindAnalysisRow;
+  index: number;
+  compact?: boolean;
+}) {
+  const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
+  return (
+    <div
+      className={`mb-3 border-b border-white/10 pb-3 ${compact ? 'space-y-1.5' : 'space-y-2'}`}
+      data-ego-ok-print-row-header
+    >
+      <p
+        className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+      >
+        <span className="mr-2 inline-flex align-middle">
+          <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+        </span>
+        <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+          <span className="text-slate-50">{row.egoShort}</span>
+          <span className="font-normal text-slate-400">{row.egoLabel}</span>
+        </span>
+        <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
+          ↔
+        </span>
+        <span className="font-normal text-slate-300">{row.okShort}</span>
+      </p>
+      <div
+        className={`${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+      >
+        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+          <span className="text-slate-400">겉({row.egoShort})</span>
+          <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+        </span>
+        <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+          ·
+        </span>
+        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+          <span className="text-slate-400">속({row.okShort})</span>
+          <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+        </span>
+        <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+          ·
+        </span>
+        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+          <span className="text-slate-300">차이(</span>
+          <InnerMindGapPctLabel
+            okMinusEgo={row.okMinusEgo}
+            gapPct={row.gapPct}
+            tone="onDark"
+            attachSignToValue
+            className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
+            valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
+          />
+          <span className="text-slate-300">)</span>
+        </span>
+        <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
+          <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function buildInnerMindInsightChildBlockIds(row: InnerMindAnalysisRow): string[] {
+  const egoId = row.egoId;
+  const ids = [`inner-mind-${egoId}-summary`, `inner-mind-${egoId}-counsel`];
+  if (row.band !== 'aligned') {
+    ids.splice(1, 0, `inner-mind-${egoId}-signals`);
+  }
+  return ids;
+}
+
 function InnerMindHeroCard({
   title,
   titleNode,
@@ -342,6 +423,24 @@ function InnerMindAnalysisRow({
   const printSubtitle = `겉 ${row.egoShort} ↔ 속 ${row.okShort} · ${row.egoLabel}`;
   const printTitlePrefix = `속마음 — ${row.egoShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
+  const insightChildIds = useMemo(() => buildInnerMindInsightChildBlockIds(row), [row]);
+  const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
+  const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
+  const printContextHeader = useMemo(
+    () => <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />,
+    [compact, index, row],
+  );
+
+  useLayoutEffect(() => {
+    if (!registerParentChildren || !unregisterParentChildren) return;
+    registerParentChildren(insightsBlockId, insightChildIds);
+    return () => unregisterParentChildren(insightsBlockId);
+  }, [
+    insightChildIds,
+    insightsBlockId,
+    registerParentChildren,
+    unregisterParentChildren,
+  ]);
 
   return (
     <li
@@ -444,32 +543,66 @@ function InnerMindAnalysisRow({
             blockId={insightsBlockId}
             printTitle={`${printTitlePrefix} · 해석·주의·상담`}
             printSubtitle={printSubtitle}
-            className="space-y-3"
+            className="rounded-lg border border-white/15 bg-slate-950/35 p-2.5 ring-1 ring-white/[0.06] sm:p-3"
           >
-            <section>
-              <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
-              <p className={`${bodyLead} mt-1.5`}>
+            {printContextHeader}
+            <EgoOkReportPrintableSection
+              blockId={`inner-mind-${row.egoId}-summary`}
+              compact={compact}
+              printTitle={`${printTitlePrefix} · 한 줄 해석`}
+              printSubtitle={printSubtitle}
+              syncExcludeAttribute
+              heading={<EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>}
+            >
+              <p className={bodyLead}>
                 <Plus243KeyText text={row.summary} />
               </p>
-            </section>
+            </EgoOkReportPrintableSection>
             {needsCare ? (
               <>
-                <section className="border-t border-white/10 pt-2.5">
-                  <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
-                  <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
-                </section>
-                <section className="border-t border-white/10 pt-2.5">
-                  <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-                  <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
-                </section>
+                <EgoOkReportPrintableSection
+                  blockId={`inner-mind-${row.egoId}-signals`}
+                  compact={compact}
+                  className="border-t border-white/10 pt-2.5"
+                  printTitle={`${printTitlePrefix} · 주의 신호`}
+                  printSubtitle={printSubtitle}
+                  syncExcludeAttribute
+                  heading={
+                    <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
+                  }
+                >
+                  <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-0" />
+                </EgoOkReportPrintableSection>
+                <EgoOkReportPrintableSection
+                  blockId={`inner-mind-${row.egoId}-counsel`}
+                  compact={compact}
+                  className="border-t border-white/10 pt-2.5"
+                  printTitle={`${printTitlePrefix} · 상담 포인트`}
+                  printSubtitle={printSubtitle}
+                  syncExcludeAttribute
+                  heading={
+                    <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+                  }
+                >
+                  <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-0" />
+                </EgoOkReportPrintableSection>
               </>
             ) : (
-              <section className="border-t border-white/10 pt-2.5">
-                <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-                <p className={`${bodyLead} mt-1.5`}>
+              <EgoOkReportPrintableSection
+                blockId={`inner-mind-${row.egoId}-counsel`}
+                compact={compact}
+                className="border-t border-white/10 pt-2.5"
+                printTitle={`${printTitlePrefix} · 상담 포인트`}
+                printSubtitle={printSubtitle}
+                syncExcludeAttribute
+                heading={
+                  <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+                }
+              >
+                <p className={bodyLead}>
                   <Plus243KeyText text={row.counselPoints[0]} />
                 </p>
-              </section>
+              </EgoOkReportPrintableSection>
             )}
           </EgoOkReportPrintableRoot>
           <div className="border-t border-white/10 pt-2.5">
@@ -477,6 +610,7 @@ function InnerMindAnalysisRow({
               examples={[clientSelfHelpExample]}
               layout="single"
               className="!mt-0"
+              printContextHeader={printContextHeader}
               blockPrint={{
                 id: `inner-mind-${row.egoId}-self-help`,
                 title: `${printTitlePrefix} · 내담자 자율치료`,
