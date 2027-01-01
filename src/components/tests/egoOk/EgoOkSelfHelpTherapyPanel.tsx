@@ -806,7 +806,7 @@ function ClientTherapyExampleCard({
           <button
             type="button"
             data-ego-ok-no-print
-            className={`shrink-0 cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium ${
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
               isOpen
                 ? 'border-amber-300/50 bg-amber-900/40 text-amber-100'
                 : 'border-teal-400/40 bg-teal-950/50 text-teal-100'
@@ -815,6 +815,14 @@ function ClientTherapyExampleCard({
             onClick={onToggle}
           >
             {isOpen ? '접기' : '자율치료 안내'}
+            <svg
+              className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform ${isOpen ? '-rotate-90' : 'rotate-90'}`}
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden
+            >
+              <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
+            </svg>
           </button>
         </div>
         {isOpen ? guidanceBody : null}
