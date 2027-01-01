@@ -234,6 +234,7 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       lines: [
         '「규칙」이 나에게도 똑같이 적용되는지, 남에게만 요구되는지부터 짚어 보세요. 예: 본인은 「바빠서 어쩔 수 없다」고 넘기면서 타인 지각만 공개적으로 꾸짖는 경우.',
         '비판·통제가 일상에 자주 나오는지 확인하세요. 예: 회의에서 실수를 집어 주거나, 집에서 「해야 한다」가 반복되는 경우.',
+        '짜증·분노 직전에 몸과 말이 어떻게 반응하는지 함께 짚어 보세요. 예: 한숨·꾸짖음 직후 「어쩔 수 없이 한 말」로 정당화하는 패턴.',
       ],
     },
     {
@@ -250,6 +251,8 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '상담 포인트',
       lines: [
         '돌봄·격려가 잘 나오는지, 거절하기 어렵고 부담이 쌓이지 않는지 함께 보세요. 예: 도와 달라는 말에 거절하지 못해 본인 일정이 밀리는 경우.',
+        '칭찬·인정 표현이 관계에 실제로 도달하는지 확인하세요. 예: 「잘했어」라고 말했지만 바로 다음 주제로 넘어가 상대가 무뎌지는 경우.',
+        '과한 책임감으로 스스로를 태우지 않는지 봅니다. 예: 상대 감정까지 전부 내 책임이라 느껴 쉬지 못하는 경우.',
       ],
     },
     {
@@ -266,6 +269,8 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '상담 포인트',
       lines: [
         '감정과 분리해 사실을 모아 판단하는지, 결정이 흔들리지 않는지 확인하세요. 예: 같은 문제를 어제와 오늘 다르게 결론 내리는 경우.',
+        '말하기 전에 근거·선택지를 한 번 정리하는지 봅니다. 예: 「그냥 느낌이 그래서」만 반복하고 기록·사실 확인은 생략하는 경우.',
+        '충동적 즉흥 결정 뒤 후회가 반복되지 않는지 짚습니다. 예: 당일 기분에 따라 약속·계획을 바꾸고 나중에 신뢰가 깎이는 경우.',
       ],
     },
     {
@@ -282,6 +287,8 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '상담 포인트',
       lines: [
         '즐거움·새로움을 받아들이는 편인지, 충동적으로 약속을 바꾸지 않는지 보세요. 예: 재미있어 보여 바로 결정했다가 일정을 미루는 경우.',
+        '스트레스를 억누르다 한꺼번에 터지지 않는지 확인하세요. 예: 평소 참다가 유희·소비·말다툼으로 풀는 경우.',
+        '창의적 아이디어를 실행으로 이어가는지, 시작만 반복하지 않는지 봅니다. 예: 새 프로젝트는 많지만 마무리가 적은 경우.',
       ],
     },
     {
@@ -298,6 +305,8 @@ const EGO_SCALE_OVERVIEW_STATIC: Record<EgoScaleId, readonly EgoScaleOverviewSta
       title: '상담 포인트',
       lines: [
         '「착한 사람」 역할에 얽매이거나, 거절 뒤 오래 자책·불안하지 않는지 보세요. 예: 거절한 뒤 「내가 나쁘다」며 며칠 동안 마음이 무거운 경우.',
+        '타인 기대에 맞추느라 본인 의견이 묻히지 않는지 짚습니다. 예: 회의에서 먼저 동의하고 나중에 속으로 불만을 품는 경우.',
+        '작은 지적에도 과하게 낙심하지 않는지 확인하세요. 예: 피드백 한마디에 하루 종일 위축되는 경우.',
       ],
     },
     {
@@ -1055,7 +1064,58 @@ export type EgoScalePeerStage = { id: EgoScaleId; stage: Plus243Stage };
 export type EgoScaleOverviewOptions = {
   /** 속마음 불일치 시 상담 포인트에 한 줄 추가 */
   innerMindCounselLine?: string | null;
+  /** 속마음 쌍별 상담 문장 추가(최대 5개까지 채울 때) */
+  innerMindExtraCounselLines?: readonly string[];
 };
+
+const SCALE_OVERVIEW_COUNSEL_MIN = 3;
+const SCALE_OVERVIEW_COUNSEL_MAX = 5;
+
+function uniqueCounselLines(candidates: (string | null | undefined)[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of candidates) {
+    const t = raw?.replace(/\s+/g, ' ').trim();
+    if (!t || t.length < 8 || seen.has(t)) continue;
+    seen.add(t);
+    out.push(t);
+    if (out.length >= SCALE_OVERVIEW_COUNSEL_MAX) break;
+  }
+  return out;
+}
+
+function buildScaleOverviewCounselPointLines(
+  scaleId: EgoScaleId,
+  scale: EgoOkScaleScore,
+  stage: Plus243Stage,
+  staticLines: readonly string[],
+  options: EgoScaleOverviewOptions,
+  egogram?: readonly EgoOkScaleScore[],
+): string[] {
+  const reading = buildPolarityReadingSections(scaleId, scale, stage);
+  const polarityOverview = describePolarityCounselForScaleOverview(scaleId, scale, stage);
+  const statusPrompt =
+    egogram && egogram.length > 0 ? buildEgoScaleCounselFlowStatusPrompt(scaleId, egogram) : null;
+
+  let merged = uniqueCounselLines([
+    ...staticLines,
+    ...reading.counselLines,
+    polarityOverview,
+    statusPrompt,
+    options.innerMindCounselLine,
+    ...(options.innerMindExtraCounselLines ?? []),
+  ]);
+
+  if (merged.length < SCALE_OVERVIEW_COUNSEL_MIN) {
+    const negHint = stripPolarityTraitLead(EGO_POLARITY_READING_TRAITS[scaleId].negative);
+    merged = uniqueCounselLines([
+      ...merged,
+      `부정 측면 점검: ${briefOverviewClause(negHint, 120)}`,
+    ]);
+  }
+
+  return merged.slice(0, SCALE_OVERVIEW_COUNSEL_MAX);
+}
 
 function briefOverviewClause(text: string, max = 100): string {
   const t = text.replace(/\s+/g, ' ').trim();
@@ -1122,6 +1182,19 @@ export function buildEgoScaleOverviewContent(
       }
       if (b.title === '특성') {
         return { title: b.title, lines: [...b.lines, examHeadLine] };
+      }
+      if (b.title === '상담 포인트') {
+        return {
+          title: b.title,
+          lines: buildScaleOverviewCounselPointLines(
+            scaleId,
+            scale,
+            entry.tier.stage,
+            b.lines,
+            options,
+            egogram,
+          ),
+        };
       }
       return { title: b.title, lines: [...b.lines] };
     });

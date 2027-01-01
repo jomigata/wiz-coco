@@ -61,17 +61,19 @@ function CounselMetricDetailLink({
   linkLabel,
   onClick,
   compact,
+  className = '',
 }: {
   linkLabel: string;
   onClick: () => void;
   compact?: boolean;
+  className?: string;
 }) {
   const size = compact ? 'text-xs' : 'text-sm';
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`mt-2 inline-flex shrink-0 items-center gap-0.5 transition-colors ${size} hover:opacity-90`}
+      className={`inline-flex shrink-0 items-center gap-0.5 transition-colors ${size} hover:opacity-90 ${className}`}
       data-ego-ok-no-print
     >
       <span className="font-normal text-white">{linkLabel}</span>
@@ -80,7 +82,27 @@ function CounselMetricDetailLink({
   );
 }
 
-/** 상담 포인트·인쇄 — 자아 번호·쌍 + 겉/속·차이 두 줄 (차트 상단 타이틀) */
+function CounselAnalysisKindTitle({
+  kind,
+  egoId,
+  compact,
+}: {
+  kind: 'polarity' | 'inner-mind';
+  egoId: string;
+  compact?: boolean;
+}) {
+  const label = kind === 'polarity' ? `부정성 분석 (${egoId})` : `속마음 분석 (${egoId})`;
+  return (
+    <p
+      className={`font-semibold text-slate-200 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+      data-ego-ok-counsel-analysis-title
+    >
+      {label}
+    </p>
+  );
+}
+
+/** 인쇄 묶음·자율치료 preface — 자아 번호·쌍 + 겉/속·차이 두 줄 */
 export function InnerMindAnalysisRowPrintHeaderBlock({
   row,
   index,
@@ -187,15 +209,16 @@ export function PolarityAnalysisRowPrintHeaderBlock({
 function InnerMindSingleRowGapChart({ row }: { row: InnerMindAnalysisRow }) {
   const valueTone = innerMindGapValueTextClass(row.okMinusEgo, 'onLight');
   return (
-    <div className="relative pt-4">
+    <div className="relative pt-5">
       <div
-        className="pointer-events-none absolute bottom-0 left-[calc(2.25rem+0.5rem)] right-[calc(3.35rem+0.5rem)] top-4 z-10"
+        className="pointer-events-none absolute bottom-0 left-[calc(2.25rem+0.5rem)] right-[calc(3.35rem+0.5rem)] top-5 z-10"
         aria-hidden
       >
         <div className="relative h-full">
           <div className="pointer-events-none absolute left-1/2 top-[-3px] bottom-[-3px] z-10 w-px -translate-x-1/2 bg-emerald-600" />
-          <span className="absolute left-1/2 top-[-15px] -translate-x-1/2 text-[10px] font-semibold leading-none text-emerald-800">
-            0%
+          <span className="absolute left-1/2 top-[-22px] flex -translate-x-1/2 flex-col items-center text-[10px] font-semibold leading-none text-emerald-800">
+            <span>0%</span>
+            <span className="mt-0.5 text-[9px] font-medium text-emerald-900/85">(기준)</span>
           </span>
         </div>
       </div>
@@ -216,9 +239,33 @@ function InnerMindSingleRowGapChart({ row }: { row: InnerMindAnalysisRow }) {
   );
 }
 
+function CounselMetricChartAside({
+  sentence,
+  detailHref,
+  detailLinkLabel,
+  compact,
+  bodyLead,
+}: {
+  sentence?: ReactNode;
+  detailHref?: () => void;
+  detailLinkLabel?: string;
+  compact?: boolean;
+  bodyLead: string;
+}) {
+  if (!sentence && !(detailHref && detailLinkLabel)) return null;
+  return (
+    <div className="flex min-w-[10rem] flex-1 flex-col justify-center gap-2">
+      {sentence ? <p className={`${bodyLead} text-slate-200`}>{sentence}</p> : null}
+      {detailHref && detailLinkLabel ? (
+        <CounselMetricDetailLink compact={compact} linkLabel={detailLinkLabel} onClick={detailHref} />
+      ) : null}
+    </div>
+  );
+}
+
 export function InnerMindCounselMetricChartBlock({
   row,
-  index,
+  index: _index,
   compact = false,
   sentence,
   detailHref,
@@ -234,28 +281,33 @@ export function InnerMindCounselMetricChartBlock({
   const bodyLead = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
 
   return (
-    <div className="mt-2" data-ego-ok-counsel-metric-block="inner-mind">
-      <InnerMindAnalysisRowPrintHeaderBlock row={row} index={index} compact={compact} />
-      <div
-        className={`mt-2 w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL}`}
-        data-ego-ok-inner-mind-chart-surface
-        style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
-      >
-        <div className="px-1 pt-1 pb-2">
-          <InnerMindSingleRowGapChart row={row} />
+    <div className={`${compact ? 'mt-2 space-y-2' : 'mt-2.5 space-y-2.5'}`} data-ego-ok-counsel-metric-block="inner-mind">
+      <CounselAnalysisKindTitle kind="inner-mind" egoId={row.egoShort} compact={compact} />
+      <div className="flex flex-wrap items-center gap-3 gap-y-2">
+        <div
+          className={`w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL}`}
+          data-ego-ok-inner-mind-chart-surface
+          style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
+        >
+          <div className="px-1 pt-1 pb-2">
+            <InnerMindSingleRowGapChart row={row} />
+          </div>
         </div>
+        <CounselMetricChartAside
+          sentence={sentence}
+          detailHref={detailHref}
+          detailLinkLabel={detailLinkLabel}
+          compact={compact}
+          bodyLead={bodyLead}
+        />
       </div>
-      {sentence ? <p className={`${bodyLead} mt-2 text-slate-200`}>{sentence}</p> : null}
-      {detailHref && detailLinkLabel ? (
-        <CounselMetricDetailLink compact={compact} linkLabel={detailLinkLabel} onClick={detailHref} />
-      ) : null}
     </div>
   );
 }
 
 export function PolarityCounselMetricChartBlock({
   row,
-  index,
+  index: _index,
   compact = false,
   sentence,
   detailHref,
@@ -271,46 +323,51 @@ export function PolarityCounselMetricChartBlock({
   const bodyLead = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
 
   return (
-    <div className="mt-2" data-ego-ok-counsel-metric-block="polarity">
-      <PolarityAnalysisRowPrintHeaderBlock row={row} index={index} compact={compact} />
-      <div
-        className={`mt-2 w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL}`}
-        data-ego-ok-print-preserve-colors="true"
-        style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
-      >
-        <div className="px-1 pt-1 pb-2">
-          <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT}>
-            <div className="contents">
-              <span
-                className="font-mono text-xs font-bold"
-                style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.id] }}
-              >
-                {row.id}
-              </span>
-              <div
-                className="relative h-3 overflow-hidden rounded-full ring-1 ring-slate-500/25"
-                style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
-              >
+    <div className={`${compact ? 'mt-2 space-y-2' : 'mt-2.5 space-y-2.5'}`} data-ego-ok-counsel-metric-block="polarity">
+      <CounselAnalysisKindTitle kind="polarity" egoId={row.id} compact={compact} />
+      <div className="flex flex-wrap items-center gap-3 gap-y-2">
+        <div
+          className={`w-[16.75rem] max-w-full shrink-0 ${EGO_OK_OVERVIEW_CHART_CARD_SHELL}`}
+          data-ego-ok-print-preserve-colors="true"
+          style={{ backgroundColor: EGO_OK_OVERVIEW_CHART_SURFACE_BG }}
+        >
+          <div className="px-1 pt-1 pb-2">
+            <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT} refLabelHint="(권장)">
+              <div className="contents">
+                <span
+                  className="font-mono text-xs font-bold"
+                  style={{ color: PLUS243_EGO_ID_COLOR_ON_LIGHT[row.id] }}
+                >
+                  {row.id}
+                </span>
                 <div
-                  className={`h-full rounded-full ${negativeBarClass(row.band)}`}
-                  style={{ width: `${Math.min(100, row.negativePct)}%` }}
-                />
+                  className="relative h-3 overflow-hidden rounded-full ring-1 ring-slate-500/25"
+                  style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
+                >
+                  <div
+                    className={`h-full rounded-full ${negativeBarClass(row.band)}`}
+                    style={{ width: `${Math.min(100, row.negativePct)}%` }}
+                  />
+                </div>
+                <span
+                  className={`text-right text-xs font-bold tabular-nums ${
+                    row.negativePct <= 50 ? 'text-emerald-700' : 'text-rose-700'
+                  }`}
+                >
+                  {row.negativePct}%
+                </span>
               </div>
-              <span
-                className={`text-right text-xs font-bold tabular-nums ${
-                  row.negativePct <= 50 ? 'text-emerald-700' : 'text-rose-700'
-                }`}
-              >
-                {row.negativePct}%
-              </span>
-            </div>
-          </OverviewBarPlot>
+            </OverviewBarPlot>
+          </div>
         </div>
+        <CounselMetricChartAside
+          sentence={sentence}
+          detailHref={detailHref}
+          detailLinkLabel={detailLinkLabel}
+          compact={compact}
+          bodyLead={bodyLead}
+        />
       </div>
-      {sentence ? <p className={`${bodyLead} mt-2 text-slate-200`}>{sentence}</p> : null}
-      {detailHref && detailLinkLabel ? (
-        <CounselMetricDetailLink compact={compact} linkLabel={detailLinkLabel} onClick={detailHref} />
-      ) : null}
     </div>
   );
 }

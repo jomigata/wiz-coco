@@ -22,6 +22,7 @@ import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollR
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindPairs,
+  describeInnerMindCounselForScaleOverview,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import { buildEgogramPolarityRows } from '@/lib/egoOkEgogramPolarity';
@@ -902,10 +903,6 @@ export function EgoOkScalePoster({
     id,
     stage: report.pattern243Plus.byScale[id].tier.stage,
   }));
-  const overview = useMemo(
-    () => buildEgoScaleOverviewContent(scaleId, scale, entry, peers, {}, report.egogram),
-    [scaleId, scale, entry, peers, report.egogram],
-  );
   const polarityRow = useMemo(
     () => buildEgogramPolarityRows(report.egogram).find((row) => row.id === scaleId),
     [report.egogram, scaleId],
@@ -915,6 +912,20 @@ export function EgoOkScalePoster({
     const pairs = buildInnerMindPairs(report.egogram, report.okgram);
     return buildInnerMindAnalysisRows(pairs).find((row) => row.egoId === scaleId) ?? null;
   }, [report.egogram, report.okgram, scaleId]);
+  const overview = useMemo(() => {
+    const innerMindCounselLine = innerMindRow
+      ? describeInnerMindCounselForScaleOverview(innerMindRow)
+      : null;
+    const innerMindExtraCounselLines = innerMindRow?.counselPoints.slice(0, 2);
+    return buildEgoScaleOverviewContent(
+      scaleId,
+      scale,
+      entry,
+      peers,
+      { innerMindCounselLine, innerMindExtraCounselLines },
+      report.egogram,
+    );
+  }, [scaleId, scale, entry, peers, report.egogram, innerMindRow]);
   const displayBlocks = overview.blocks;
   const titleText = compact ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const rowPad = compact ? 'gap-2 px-2.5 py-2 sm:px-3' : 'gap-2.5 px-3 py-3 first:border-t-0 sm:gap-3 sm:px-4';
