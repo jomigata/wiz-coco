@@ -69,6 +69,7 @@ import EgoOkCounselorReportTabShell, {
   type CounselorReportTab,
 } from '@/components/tests/egoOk/EgoOkCounselorReportTabShell';
 import { EgoOkReportBlockPrintProvider } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
+import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
 import EgoOkReportTabPageHeader from '@/components/tests/egoOk/EgoOkReportTabPageHeader';
 import {
   egoOkReportSectionNumber,
@@ -123,6 +124,7 @@ function ThreeLevelBadge({ level }: { level: string }) {
 
 function SectionCard({
   pageTitle,
+  pageTitleTrailing,
   title,
   subtitle,
   children,
@@ -131,6 +133,7 @@ function SectionCard({
 }: {
   /** 패널 메인 타이틀 (설정 시 기본 title 헤더 생략) */
   pageTitle?: string;
+  pageTitleTrailing?: React.ReactNode;
   title?: ReactNode;
   subtitle?: React.ReactNode;
   children: React.ReactNode;
@@ -147,7 +150,9 @@ function SectionCard({
           : 'rounded-2xl border-2 border-white bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-indigo-950/80 p-6 shadow-xl shadow-black/30'
       }
     >
-      {pageTitle ? <EgoOkReportTabPageHeader title={pageTitle} compact={compact} /> : null}
+      {pageTitle ? (
+        <EgoOkReportTabPageHeader title={pageTitle} compact={compact} titleTrailing={pageTitleTrailing} />
+      ) : null}
       {showLegacyHeader ? (
         <header className={headerClassName ?? (compact ? 'border-b border-white/10 pb-2' : 'mb-5 border-b border-white pb-4')}>
           {typeof title === 'string' ? (
@@ -1641,7 +1646,17 @@ export default function EgoOkCounselorReport({
         short: '속마음',
         description: '겉(이고)·속(오케이) 차이 · 쌍별 상담 포인트',
         panel: (
-          <SectionCard compact pageTitle="속마음 분석">
+          <SectionCard
+            compact
+            pageTitle="속마음 분석"
+            pageTitleTrailing={
+              <EgoOkReportPrintImmediateButton
+                mode="all"
+                compact
+                ariaLabel="속마음 전체 인쇄"
+              />
+            }
+          >
             <EgoOkInnerMindPanel pairs={innerMindPairs} compactTab />
           </SectionCard>
         ),

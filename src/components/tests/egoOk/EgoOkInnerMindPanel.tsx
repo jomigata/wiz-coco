@@ -48,7 +48,6 @@ import {
   EgoOkReportReadableLines,
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
-import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
 import {
   CLIENT_THERAPY_SINGLE_TOPIC_INSTRUCTION,
   ClientSelfHelpTherapyTealSection,
@@ -779,20 +778,13 @@ export default function EgoOkInnerMindPanel({
       >
         <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
-            <div ref={analysisTitleRef} className="flex items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
-                  속마음 분석
-                </p>
-                <EgoOkAnalysisSectionSubtitle compact={compactTab}>
-                  {INNER_MIND_ANALYSIS_LIST_HINT}
-                </EgoOkAnalysisSectionSubtitle>
-              </div>
-              <EgoOkReportPrintImmediateButton
-                mode="all"
-                compact={compactTab}
-                ariaLabel="속마음 전체 인쇄"
-              />
+            <div ref={analysisTitleRef}>
+              <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
+                속마음 분석
+              </p>
+              <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                {INNER_MIND_ANALYSIS_LIST_HINT}
+              </EgoOkAnalysisSectionSubtitle>
             </div>
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
               {analysisRows.map((row, index) => (

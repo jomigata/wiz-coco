@@ -861,7 +861,7 @@ function ClientTherapyExampleCard({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
             이번 주 실천 주제
           </p>
-          {topicPrintBlockId ? (
+          {topicPrintBlockId && isOpen ? (
             <EgoOkReportPrintImmediateButton
               mode="block"
               blockId={topicPrintBlockId}

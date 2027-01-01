@@ -1,12 +1,16 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 /** 탭 패널 최상단 — 번호 없음 · 입체 사각 프레임 타이틀 */
 export default function EgoOkReportTabPageHeader({
   title,
   compact = false,
+  titleTrailing,
 }: {
   title: string;
   compact?: boolean;
+  titleTrailing?: ReactNode;
 }) {
   return (
     <header className={compact ? 'pb-0.5' : 'pb-1'}>
@@ -18,9 +22,16 @@ export default function EgoOkReportTabPageHeader({
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.07)_0%,transparent_42%,transparent_58%,rgba(0,0,0,0.12)_100%)]"
           aria-hidden
         />
-        <h2 className="relative text-center text-base font-bold tracking-wide text-white/95 [text-shadow:0_1px_2px_rgba(0,0,0,0.45)] sm:text-lg">
-          {title}
-        </h2>
+        <div className="relative flex items-center justify-center">
+          <h2 className="text-center text-base font-bold tracking-wide text-white/95 [text-shadow:0_1px_2px_rgba(0,0,0,0.45)] sm:text-lg">
+            {title}
+          </h2>
+          {titleTrailing ? (
+            <div className={`absolute top-1/2 -translate-y-1/2 ${compact ? 'right-1.5' : 'right-2'}`}>
+              {titleTrailing}
+            </div>
+          ) : null}
+        </div>
       </div>
     </header>
   );
