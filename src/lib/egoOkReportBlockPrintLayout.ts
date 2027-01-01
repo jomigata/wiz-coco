@@ -5,6 +5,8 @@ export type EgoOkReportPrintBlockInput = {
   root: HTMLElement;
   /** 다중 블록 인쇄 시 바깥 h2·부제 생략 (본문에 동일 타이틀 있음) */
   omitSectionHeading?: boolean;
+  /** 단일 블록 인쇄 시 h1을 「{탭명} — {suffix}」 로 표시 */
+  documentHeadingSuffix?: string;
 };
 
 const INNER_MIND_INSIGHTS_ID = /^inner-mind-(.+)-insights$/;

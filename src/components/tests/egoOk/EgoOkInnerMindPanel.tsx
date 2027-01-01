@@ -635,6 +635,7 @@ function InnerMindAnalysisRow({
                 id: selfHelpPrintBlockId,
                 title: rowPrintSectionTitle,
                 omitSectionHeadingInBundle: true,
+                documentHeadingSuffix: '내담자 자율치료',
               }}
               therapyPrintScopeId={`inner-mind-${row.egoId}-therapy`}
               therapyPrintTitlePrefix={rowPrintSectionTitle}

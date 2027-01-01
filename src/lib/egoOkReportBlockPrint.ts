@@ -149,6 +149,9 @@ export function preparePrintableClone(
     clone.querySelectorAll('[data-ego-ok-print-self-help-detail]').forEach((el) => el.remove());
   }
   if (clone.hasAttribute('data-ego-ok-inner-mind-self-help-single')) {
+    clone
+      .querySelectorAll('[data-ego-ok-print-self-help-preface] [data-ego-ok-print-section-label]')
+      .forEach((el) => el.remove());
     let keptTopicSummary = false;
     clone.querySelectorAll('[data-ego-ok-print-self-help-summary-card]').forEach((el) => {
       if (!keptTopicSummary && el.closest('[data-ego-ok-print-self-help-preface]')) {
@@ -230,7 +233,9 @@ function buildMultiBlockPrintHtml(
   reportLabel: string,
   sections: PrintSection[],
   extraCss: string,
+  options?: { documentHeading?: string },
 ): string {
+  const documentHeading = options?.documentHeading ?? reportLabel;
   const generatedAt = new Date().toLocaleString('ko-KR', {
     year: 'numeric',
     month: '2-digit',
@@ -257,7 +262,7 @@ function buildMultiBlockPrintHtml(
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(reportLabel)} · 인쇄</title>
+  <title>${escapeHtml(documentHeading)} · 인쇄</title>
   <style>
     @page { size: A4; margin: 14mm; }
     body {
@@ -377,8 +382,8 @@ function buildMultiBlockPrintHtml(
   </style>
 </head>
 <body>
-  <p class="meta">WizCoCo · ${escapeHtml(reportLabel)} · ${escapeHtml(generatedAt)}</p>
-  <h1>${escapeHtml(reportLabel)}</h1>
+  <p class="meta">WizCoCo · ${escapeHtml(documentHeading)} · ${escapeHtml(generatedAt)}</p>
+  <h1>${escapeHtml(documentHeading)}</h1>
   ${bodySections}
 </body>
 </html>`;
@@ -429,7 +434,13 @@ export function printEgoOkReportDomBlocks(
           omitSectionHeading: Boolean(block.omitSectionHeading),
         });
     }
-    const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '');
+    const documentHeading =
+      !bundlePrint &&
+      ordered.length === 1 &&
+      ordered[0]!.documentHeadingSuffix
+        ? `${input.reportLabel} — ${ordered[0]!.documentHeadingSuffix}`
+        : input.reportLabel;
+    const html = buildMultiBlockPrintHtml(input.reportLabel, sections, '', { documentHeading });
     printHtmlViaIframe(html, onAfterPrint);
   } finally {
     for (const restore of restores) restore();

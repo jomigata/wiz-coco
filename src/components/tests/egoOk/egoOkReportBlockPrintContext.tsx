@@ -30,6 +30,8 @@ export type EgoOkReportPrintBlockMeta = {
   getRoot: () => HTMLElement | null;
   /** 전체·다중 인쇄 시 섹션 바깥 제목 생략 */
   omitSectionHeadingInBundle?: boolean;
+  /** 단일 블록 즉시 인쇄 — h1 뒤에 붙일 부제(예: 내담자 자율치료) */
+  documentHeadingSuffix?: string;
 };
 
 type Registry = Map<string, EgoOkReportPrintBlockMeta>;
@@ -234,6 +236,7 @@ export function EgoOkReportBlockPrintProvider({
             subtitle: b.subtitle,
             root,
             omitSectionHeading: b.omitSectionHeadingInBundle,
+            documentHeadingSuffix: b.documentHeadingSuffix,
           };
         })
         .filter((b): b is NonNullable<typeof b> => Boolean(b));

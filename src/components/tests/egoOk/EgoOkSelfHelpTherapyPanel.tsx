@@ -180,7 +180,13 @@ function SelfHelpSubsection({
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
   children: ReactNode;
   className?: string;
-  blockPrint?: { id: string; title: string; subtitle?: string; omitSectionHeadingInBundle?: boolean };
+  blockPrint?: {
+    id: string;
+    title: string;
+    subtitle?: string;
+    omitSectionHeadingInBundle?: boolean;
+    documentHeadingSuffix?: string;
+  };
   /** 인쇄 블록 상단 — 속마음 자아 타이틀·점수 등 */
   printContextHeader?: ReactNode;
   /** 인쇄 시에만 설명·실천 주제 (화면 중복 방지) */
@@ -213,11 +219,13 @@ function SelfHelpSubsection({
       title: blockPrint.title,
       subtitle: blockPrint.subtitle,
       omitSectionHeadingInBundle: blockPrint.omitSectionHeadingInBundle,
+      documentHeadingSuffix: blockPrint.documentHeadingSuffix,
       getRoot: () => rootRef.current,
     });
     return () => unregisterBlock(blockPrint.id);
   }, [
     blockPrint?.id,
+    blockPrint?.documentHeadingSuffix,
     blockPrint?.omitSectionHeadingInBundle,
     blockPrint?.subtitle,
     blockPrint?.title,
@@ -964,7 +972,13 @@ export function ClientSelfHelpTherapyTealSection({
   layout?: 'list' | 'single';
   subtitleTopicMode?: 'innerMind' | 'polarity';
   className?: string;
-  blockPrint?: { id: string; title: string; subtitle?: string; omitSectionHeadingInBundle?: boolean };
+  blockPrint?: {
+    id: string;
+    title: string;
+    subtitle?: string;
+    omitSectionHeadingInBundle?: boolean;
+    documentHeadingSuffix?: string;
+  };
   /** 펼침 시 하위(실천·실전·예상) 인쇄 토글 id 접두 */
   therapyPrintScopeId?: string;
   therapyPrintTitlePrefix?: string;
@@ -1017,7 +1031,7 @@ export function ClientSelfHelpTherapyTealSection({
         subtitleTopicMode={subtitleTopicMode}
         instruction={lead}
         withInstruction
-        sectionLabel={sectionLabel}
+        sectionLabel={blockPrint?.documentHeadingSuffix ? undefined : sectionLabel}
         sectionBelowLabel={printSectionBelowLabel}
       />
     ) : null;
