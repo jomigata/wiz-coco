@@ -308,6 +308,25 @@ function buildMultiBlockPrintHtml(
       color: #111827 !important;
       font-weight: 700 !important;
     }
+    [data-ego-ok-print-section-label-row] {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: baseline !important;
+      gap: 4px 12px !important;
+      width: auto !important;
+      max-width: 100% !important;
+    }
+    [data-ego-ok-print-section-label-row] [data-ego-ok-print-section-label] {
+      width: auto !important;
+      margin: 0 !important;
+    }
+    [data-ego-ok-print-section-label-sub] {
+      width: auto !important;
+      max-width: 100% !important;
+      font-weight: 400 !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
   [data-ego-ok-print-row-header] {
       margin-bottom: 10px !important;
     }

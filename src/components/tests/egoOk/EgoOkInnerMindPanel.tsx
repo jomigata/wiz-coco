@@ -317,8 +317,72 @@ function InnerMindPrintOnlyOnPaper({
   );
 }
 
-/** 인쇄물 상단 — 자아 타이틀 · 겉/속 점수 · 차이% · 결과(밴드) */
-function InnerMindAnalysisRowPrintHeader({
+function InnerMindAnalysisRowPrintMetrics({
+  row,
+  compact = false,
+  layout = 'strip',
+}: {
+  row: InnerMindAnalysisRow;
+  compact?: boolean;
+  layout?: 'strip' | 'inline';
+}) {
+  const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
+  const textSize = compact ? 'text-xs leading-snug' : 'text-sm leading-snug';
+  const scoreLine = (
+    <>
+      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+        <span className="text-slate-400">겉({row.egoShort})</span>
+        <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
+      </span>
+      <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+        ·
+      </span>
+      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+        <span className="text-slate-400">속({row.okShort})</span>
+        <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
+      </span>
+      <span className={INNER_MIND_METRIC_SEP} aria-hidden>
+        ·
+      </span>
+      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+        <span className="text-slate-300">차이(</span>
+        <InnerMindGapPctLabel
+          okMinusEgo={row.okMinusEgo}
+          gapPct={row.gapPct}
+          tone="onDark"
+          attachSignToValue
+          className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
+          valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
+        />
+        <span className="text-slate-300">)</span>
+      </span>
+    </>
+  );
+
+  if (layout === 'inline') {
+    return (
+      <span
+        className={`inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 font-normal normal-case tracking-normal ${textSize}`}
+        data-ego-ok-print-section-label-sub
+        data-ego-ok-print-keep-color
+      >
+        {scoreLine}
+      </span>
+    );
+  }
+
+  return (
+    <div className={`${innerMindMetricStripShell(row.band)} ${textSize}`}>
+      {scoreLine}
+      <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
+        <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
+      </span>
+    </div>
+  );
+}
+
+/** 인쇄물 상단 — 자아 타이틀(한 줄) */
+function InnerMindAnalysisRowPrintTitleLine({
   row,
   index,
   compact = false,
@@ -327,61 +391,22 @@ function InnerMindAnalysisRowPrintHeader({
   index: number;
   compact?: boolean;
 }) {
-  const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
   return (
-    <div
-      className={`mb-3 border-b border-white/10 pb-3 ${compact ? 'space-y-1.5' : 'space-y-2'}`}
-      data-ego-ok-print-row-header
+    <p
+      className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
     >
-      <p
-        className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
-      >
-        <span className="mr-2 inline-flex align-middle">
-          <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-        </span>
-        <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
-          <span className="text-slate-50">{row.egoShort}</span>
-          <span className="font-normal text-slate-400">{row.egoLabel}</span>
-        </span>
-        <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
-          ↔
-        </span>
-        <span className="font-normal text-slate-300">{row.okShort}</span>
-      </p>
-      <div
-        className={`${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
-      >
-        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-          <span className="text-slate-400">겉({row.egoShort})</span>
-          <span className="ml-1 font-semibold tabular-nums text-sky-200">{row.egoScore}점</span>
-        </span>
-        <span className={INNER_MIND_METRIC_SEP} aria-hidden>
-          ·
-        </span>
-        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-          <span className="text-slate-400">속({row.okShort})</span>
-          <span className="ml-1 font-semibold tabular-nums text-fuchsia-200">{row.okScore}점</span>
-        </span>
-        <span className={INNER_MIND_METRIC_SEP} aria-hidden>
-          ·
-        </span>
-        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-          <span className="text-slate-300">차이(</span>
-          <InnerMindGapPctLabel
-            okMinusEgo={row.okMinusEgo}
-            gapPct={row.gapPct}
-            tone="onDark"
-            attachSignToValue
-            className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
-            valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
-          />
-          <span className="text-slate-300">)</span>
-        </span>
-        <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
-          <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
-        </span>
-      </div>
-    </div>
+      <span className="mr-2 inline-flex align-middle">
+        <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+      </span>
+      <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+        <span className="text-slate-50">{row.egoShort}</span>
+        <span className="font-normal text-slate-400">{row.egoLabel}</span>
+      </span>
+      <span className={INNER_MIND_PAIR_LINK_CLASS} aria-hidden title="겉·속 쌍">
+        ↔
+      </span>
+      <span className="font-normal text-slate-300">{row.okShort}</span>
+    </p>
   );
 }
 
@@ -444,10 +469,21 @@ function InnerMindAnalysisRow({
   const printContextHeader = useMemo(
     () => (
       <InnerMindPrintOnlyOnPaper redundantInBundle>
-        <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
+        <div
+          className={`mb-3 border-b border-white/10 pb-3 ${compact ? 'space-y-1.5' : 'space-y-2'}`}
+          data-ego-ok-print-row-header
+        >
+          <InnerMindAnalysisRowPrintTitleLine row={row} index={index} compact={compact} />
+        </div>
       </InnerMindPrintOnlyOnPaper>
     ),
     [compact, index, row],
+  );
+  const printSectionSubtitle = useMemo(
+    () => (
+      <InnerMindAnalysisRowPrintMetrics row={row} compact={compact} layout="inline" />
+    ),
+    [compact, row],
   );
 
   const activateTitleFromKeyboard = (event: KeyboardEvent) => {
@@ -600,6 +636,7 @@ function InnerMindAnalysisRow({
               layout="single"
               className="!mt-0"
               printContextHeader={printContextHeader}
+              printSectionSubtitle={printSectionSubtitle}
               blockPrint={{
                 id: selfHelpPrintBlockId,
                 title: rowPrintSectionTitle,

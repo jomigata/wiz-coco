@@ -96,22 +96,31 @@ export function ClientTherapyTopicPrintLead({
   subtitleTopicMode = 'innerMind',
   instruction,
   sectionLabel,
+  sectionSubtitle,
 }: {
   example: ClientTherapyExampleItem;
   subtitleTopicMode?: 'innerMind' | 'polarity';
   instruction?: string;
   /** 인쇄 preface 좌상단 — 내담자 자율치료 등 */
   sectionLabel?: string;
+  /** 인쇄 시 섹션 라벨 옆 — 겉/속·차이 수치 등 */
+  sectionSubtitle?: ReactNode;
 }) {
   return (
     <div className="max-w-full text-slate-200" data-ego-ok-print-self-help-preface>
       {sectionLabel ? (
-        <p
-          className="mb-2 text-xs font-semibold uppercase tracking-wide text-teal-800"
-          data-ego-ok-print-section-label
+        <div
+          className="mb-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1"
+          data-ego-ok-print-section-label-row
         >
-          {sectionLabel}
-        </p>
+          <p
+            className="shrink-0 text-xs font-semibold uppercase tracking-wide text-teal-800"
+            data-ego-ok-print-section-label
+          >
+            {sectionLabel}
+          </p>
+          {sectionSubtitle}
+        </div>
       ) : null}
       {instruction ? <p className="mb-3 text-sm leading-relaxed">{instruction}</p> : null}
       <div
@@ -139,6 +148,7 @@ function TherapyGuidancePrintPreface({
   instruction,
   withInstruction = false,
   sectionLabel,
+  sectionSubtitle,
 }: {
   example: ClientTherapyExampleItem;
   subtitleTopicMode?: 'innerMind' | 'polarity';
@@ -146,6 +156,7 @@ function TherapyGuidancePrintPreface({
   /** true면 설명 문단도 인쇄 상단에 포함 (대표 블록) */
   withInstruction?: boolean;
   sectionLabel?: string;
+  sectionSubtitle?: ReactNode;
 }) {
   return (
     <SelfHelpPrintOnlyOnPaper>
@@ -154,6 +165,7 @@ function TherapyGuidancePrintPreface({
         subtitleTopicMode={subtitleTopicMode}
         instruction={withInstruction ? instruction : undefined}
         sectionLabel={sectionLabel}
+        sectionSubtitle={sectionSubtitle}
       />
     </SelfHelpPrintOnlyOnPaper>
   );
@@ -233,6 +245,9 @@ function SelfHelpSubsection({
         <p
           className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}
           data-ego-ok-print-keep-color
+          {...(blockPrint?.omitSectionHeadingInBundle && printLead
+            ? { 'data-ego-ok-print-redundant-in-bundle': 'true' }
+            : {})}
         >
           {label}
         </p>
@@ -942,6 +957,7 @@ export function ClientSelfHelpTherapyTealSection({
   therapyPrintScopeId,
   therapyPrintTitlePrefix,
   printContextHeader,
+  printSectionSubtitle,
   selfHelpPrintBlockId,
   onSelfHelpPrintBefore,
 }: {
@@ -956,6 +972,8 @@ export function ClientSelfHelpTherapyTealSection({
   therapyPrintScopeId?: string;
   therapyPrintTitlePrefix?: string;
   printContextHeader?: ReactNode;
+  /** 인쇄 시 「내담자 자율치료」 라벨 옆 부타이틀(겉/속·차이) */
+  printSectionSubtitle?: ReactNode;
   selfHelpPrintBlockId?: string;
   onSelfHelpPrintBefore?: () => void;
 }) {
@@ -1003,6 +1021,7 @@ export function ClientSelfHelpTherapyTealSection({
         instruction={lead}
         withInstruction
         sectionLabel={sectionLabel}
+        sectionSubtitle={printSectionSubtitle}
       />
     ) : null;
 
