@@ -90,6 +90,38 @@ export function EgoOkReportPrintableSection({
   );
 }
 
+/** 인쇄 등록만 — 버튼은 제목 행 등 원하는 위치에 별도 배치 */
+export function EgoOkReportPrintableRoot({
+  blockId,
+  printTitle,
+  printSubtitle,
+  children,
+  className = '',
+  preserveChartColors = false,
+}: {
+  blockId: string;
+  printTitle: string;
+  printSubtitle?: string;
+  children: ReactNode;
+  className?: string;
+  preserveChartColors?: boolean;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useRegisterPrintBlock(blockId, printTitle, printSubtitle, rootRef);
+
+  return (
+    <div
+      ref={rootRef}
+      className={className}
+      data-ego-ok-print-block
+      data-ego-ok-print-screen-fidelity
+      {...(preserveChartColors ? { 'data-ego-ok-print-preserve-colors': 'true' } : {})}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function EgoOkReportPrintableOverlay({
   blockId,
   printTitle,

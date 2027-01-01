@@ -41,10 +41,8 @@ import {
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { EgoOkReportPrintBottomPadding } from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
-import {
-  EgoOkReportPrintableOverlay,
-  EgoOkReportPrintableSection,
-} from '@/components/tests/egoOk/EgoOkReportPrintableSection';
+import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
+import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
 
@@ -75,16 +73,18 @@ function innerMindMetricStripShell(_band: InnerMindGapBand): string {
   return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
 }
 
-function InnerMindRowDetailAffordance({ compact }: { compact?: boolean }) {
+function InnerMindRowDetailAffordance({ compact, open }: { compact?: boolean; open: boolean }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 font-medium text-slate-400 ${
-        compact ? 'text-[11px]' : 'text-xs'
-      }`}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 font-medium ${
+        open
+          ? 'border-sky-400/40 bg-sky-950/40 text-sky-100'
+          : 'border-white/15 bg-white/[0.04] text-slate-400'
+      } ${compact ? 'text-[11px]' : 'text-xs'}`}
     >
-      상세보기
+      {open ? '접기' : '상세보기'}
       <svg
-        className="h-3.5 w-3.5 shrink-0 rotate-90 text-rose-400"
+        className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
         viewBox="0 0 20 20"
         fill="currentColor"
         aria-hidden
@@ -95,17 +95,26 @@ function InnerMindRowDetailAffordance({ compact }: { compact?: boolean }) {
   );
 }
 
-function InnerMindInterpretationCriteriaTitle({ compact }: { compact?: boolean }) {
+function InnerMindInterpretationCriteriaTitle({
+  compact,
+  titleTrailing,
+}: {
+  compact?: boolean;
+  titleTrailing?: ReactNode;
+}) {
   const main = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
   const badge = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-      <span className={`${main} font-semibold text-slate-300`}>해석 기준</span>
-      <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-sky-200/90 ring-1 ring-white/10 ${badge}`}
-      >
-        차이 %
+    <span className="flex w-full min-w-0 items-center justify-between gap-2">
+      <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <span className={`${main} font-semibold text-slate-300`}>해석 기준</span>
+        <span
+          className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-sky-200/90 ring-1 ring-white/10 ${badge}`}
+        >
+          차이 %
+        </span>
       </span>
+      {titleTrailing ? <span className="shrink-0">{titleTrailing}</span> : null}
     </span>
   );
 }
@@ -263,12 +272,21 @@ function InnerMindInterpretationCriteriaGrid({ compact }: { compact?: boolean })
 function InnerMindAtAGlanceBlock({
   rows,
   compact,
+  titleTrailing,
 }: {
   rows: InnerMindAnalysisRow[];
   compact?: boolean;
+  titleTrailing?: ReactNode;
 }) {
   const sections = useMemo(() => buildInnerMindAtAGlanceSections(rows), [rows]);
-  return <EgoOkReportAtAGlanceBlock sections={sections} compact={compact} signalsMode="innerMind" />;
+  return (
+    <EgoOkReportAtAGlanceBlock
+      sections={sections}
+      compact={compact}
+      signalsMode="innerMind"
+      titleTrailing={titleTrailing}
+    />
+  );
 }
 
 function InnerMindHeroCard({
@@ -323,26 +341,29 @@ function InnerMindAnalysisRow({
   );
   const printSubtitle = `겉 ${row.egoShort} ↔ 속 ${row.okShort} · ${row.egoLabel}`;
   const printTitlePrefix = `속마음 — ${row.egoShort}`;
+  const insightsBlockId = `inner-mind-${row.egoId}-insights`;
 
   return (
     <li
       id={egoOkInnerMindAnalysisRowId(row.egoId as EgoScaleId)}
-      className={`first:border-t-0 ${rowPad}`}
+      className={`first:border-t-0 ${rowPad} ${
+        detailOpen ? 'rounded-xl border border-sky-400/35 bg-sky-950/10 ring-1 ring-sky-400/20' : ''
+      }`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
-        <button
-          type="button"
-          className={`block w-full cursor-pointer rounded-lg px-0.5 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
-            compact ? 'py-1' : 'py-1.5'
-          }`}
-          aria-expanded={detailOpen}
-          onClick={onTitleActivate}
+        <div
+          className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
-          <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
-            <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-            <div className="relative min-w-0 flex-1">
-              <p
-                className={`min-w-0 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+          <button
+            type="button"
+            className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
+            aria-expanded={detailOpen}
+            onClick={onTitleActivate}
+          >
+            <span className={`flex min-w-0 items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
+              <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+              <span
+                className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
               >
                 <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
                   <span className="text-slate-50">{row.egoShort}</span>
@@ -352,17 +373,32 @@ function InnerMindAnalysisRow({
                   ↔
                 </span>
                 <span className="font-normal text-slate-300">{row.okShort}</span>
-              </p>
-              {!detailOpen ? (
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <InnerMindRowDetailAffordance compact={compact} />
-                </span>
-              ) : null}
-            </div>
+              </span>
+            </span>
+          </button>
+          <div
+            className="col-start-2 row-span-2 flex shrink-0 flex-col items-end justify-center gap-1.5 self-center"
+            data-ego-ok-no-print
+          >
+            <button
+              type="button"
+              className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+              aria-expanded={detailOpen}
+              aria-label={detailOpen ? '상세 접기' : '상세보기'}
+              onClick={onTitleActivate}
+            >
+              <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
+            </button>
+            <EgoOkReportBlockPrintButton blockId={insightsBlockId} compact={compact} />
           </div>
-          <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
-            <div
-              className={`${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+          <button
+            type="button"
+            className={`col-start-1 row-start-2 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${compact ? 'mt-0' : 'mt-0.5'}`}
+            aria-expanded={detailOpen}
+            onClick={onTitleActivate}
+          >
+            <span
+              className={`block ${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
             >
               <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
                 <span className="text-slate-400">겉({row.egoShort})</span>
@@ -393,9 +429,9 @@ function InnerMindAnalysisRow({
               <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
                 <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
               </span>
-            </div>
-          </div>
-        </button>
+            </span>
+          </button>
+        </div>
 
         <div
           className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
@@ -404,60 +440,38 @@ function InnerMindAnalysisRow({
           {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
           aria-hidden={!detailOpen}
         >
-          <EgoOkReportPrintableSection
-            blockId={`inner-mind-${row.egoId}-summary`}
-            compact={compact}
-            printTitle={`${printTitlePrefix} · 한 줄 해석`}
+          <EgoOkReportPrintableRoot
+            blockId={insightsBlockId}
+            printTitle={`${printTitlePrefix} · 해석·주의·상담`}
             printSubtitle={printSubtitle}
-            heading={<EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>}
+            className="space-y-3"
           >
-            <p className={bodyLead}>
-              <Plus243KeyText text={row.summary} />
-            </p>
-          </EgoOkReportPrintableSection>
-          {needsCare ? (
-            <>
-              <EgoOkReportPrintableSection
-                blockId={`inner-mind-${row.egoId}-signals`}
-                compact={compact}
-                className="border-t border-white/10 pt-2.5"
-                printTitle={`${printTitlePrefix} · 주의 신호`}
-                printSubtitle={printSubtitle}
-                heading={
-                  <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
-                }
-              >
-                <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-0" />
-              </EgoOkReportPrintableSection>
-              <EgoOkReportPrintableSection
-                blockId={`inner-mind-${row.egoId}-counsel`}
-                compact={compact}
-                className="border-t border-white/10 pt-2.5"
-                printTitle={`${printTitlePrefix} · 상담 포인트`}
-                printSubtitle={printSubtitle}
-                heading={
-                  <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-                }
-              >
-                <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-0" />
-              </EgoOkReportPrintableSection>
-            </>
-          ) : (
-            <EgoOkReportPrintableSection
-              blockId={`inner-mind-${row.egoId}-counsel`}
-              compact={compact}
-              className="border-t border-white/10 pt-2.5"
-              printTitle={`${printTitlePrefix} · 상담 포인트`}
-              printSubtitle={printSubtitle}
-              heading={
-                <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-              }
-            >
-              <p className={bodyLead}>
-                <Plus243KeyText text={row.counselPoints[0]} />
+            <section>
+              <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
+              <p className={`${bodyLead} mt-1.5`}>
+                <Plus243KeyText text={row.summary} />
               </p>
-            </EgoOkReportPrintableSection>
-          )}
+            </section>
+            {needsCare ? (
+              <>
+                <section className="border-t border-white/10 pt-2.5">
+                  <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
+                  <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
+                </section>
+                <section className="border-t border-white/10 pt-2.5">
+                  <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+                  <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
+                </section>
+              </>
+            ) : (
+              <section className="border-t border-white/10 pt-2.5">
+                <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+                <p className={`${bodyLead} mt-1.5`}>
+                  <Plus243KeyText text={row.counselPoints[0]} />
+                </p>
+              </section>
+            )}
+          </EgoOkReportPrintableRoot>
           <div className="border-t border-white/10 pt-2.5">
             <ClientSelfHelpTherapyTealSection
               examples={[clientSelfHelpExample]}
@@ -564,48 +578,52 @@ export default function EgoOkInnerMindPanel({
     <EgoOkReportPrintBottomPadding className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
         <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
-          <EgoOkReportPrintableOverlay
+          <EgoOkReportPrintableRoot
             blockId="inner-mind-glance"
-            compact={compactTab}
             printTitle="속마음 — 한눈 요약"
             printSubtitle="겉·속 차이 개요"
           >
-            <InnerMindAtAGlanceBlock rows={rows} compact={compactTab} />
-          </EgoOkReportPrintableOverlay>
-          <div
-            className={
-              compactTab
-                ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
-                : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
-            }
-          >
-            <EgoOkReportPrintableOverlay
-              blockId="inner-mind-chart"
+            <InnerMindAtAGlanceBlock
+              rows={rows}
               compact={compactTab}
-              preserveChartColors
-              className="relative z-0 mx-auto w-[16.75rem] max-w-full shrink-0 overflow-visible lg:mx-0 lg:shrink-0"
-              printTitle="속마음 — 겉·속 차이 차트"
+              titleTrailing={<EgoOkReportBlockPrintButton blockId="inner-mind-glance" compact={compactTab} />}
+            />
+          </EgoOkReportPrintableRoot>
+          <EgoOkReportPrintableRoot
+            blockId="inner-mind-chart-criteria"
+            printTitle="속마음 — 차이 차트 · 해석 기준"
+            printSubtitle="겉·속 차이 · 차이 % 구간"
+            preserveChartColors
+          >
+            <div
+              className={
+                compactTab
+                  ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                  : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+              }
             >
-              <div className="flex w-full flex-col items-stretch gap-2">
-                <EgoOkInnerMindOverviewChart rows={chartRows} />
+              <div className="relative z-0 mx-auto w-[16.75rem] max-w-full shrink-0 overflow-visible lg:mx-0 lg:shrink-0">
+                <div className="flex w-full flex-col items-stretch gap-2">
+                  <EgoOkInnerMindOverviewChart rows={chartRows} />
+                </div>
               </div>
-            </EgoOkReportPrintableOverlay>
-            <div className="flex min-w-0 w-full flex-1 flex-col">
-              <EgoOkReportPrintableOverlay
-                blockId="inner-mind-criteria"
-                compact={compactTab}
-                printTitle="속마음 — 해석 기준"
-                printSubtitle="차이 % 구간"
-              >
+              <div className="flex min-w-0 w-full flex-1 flex-col">
                 <InnerMindHeroCard
                   compact={compactTab}
-                  titleNode={<InnerMindInterpretationCriteriaTitle compact={compactTab} />}
+                  titleNode={
+                    <InnerMindInterpretationCriteriaTitle
+                      compact={compactTab}
+                      titleTrailing={
+                        <EgoOkReportBlockPrintButton blockId="inner-mind-chart-criteria" compact={compactTab} />
+                      }
+                    />
+                  }
                 >
                   <InnerMindInterpretationCriteriaGrid compact={compactTab} />
                 </InnerMindHeroCard>
-              </EgoOkReportPrintableOverlay>
+              </div>
             </div>
-          </div>
+          </EgoOkReportPrintableRoot>
         </div>
       </ReportInsightBlock>
 

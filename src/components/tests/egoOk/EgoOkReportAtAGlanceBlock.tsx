@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { InnerMindGlanceSignalReadableLines } from '@/components/tests/egoOk/InnerMindGlanceSignalText';
 import { PolarityGlanceSignalReadableLines } from '@/components/tests/egoOk/PolarityGlanceSignalText';
 import {
@@ -19,10 +20,13 @@ export function EgoOkReportAtAGlanceBlock({
   sections,
   compact,
   signalsMode = 'innerMind',
+  titleTrailing,
 }: {
   sections: EgoOkReportAtAGlanceSection[];
   compact?: boolean;
   signalsMode?: 'innerMind' | 'polarity';
+  /** 한눈 요약 제목 행 우측 (인쇄 등) */
+  titleTrailing?: ReactNode;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const innerShell = compact
@@ -31,7 +35,12 @@ export function EgoOkReportAtAGlanceBlock({
   const proseStack = compact ? 'mt-1.5 space-y-1.5' : 'mt-1.5 space-y-2';
 
   return (
-    <ScaleGraphSideCard compact={compact} title="한눈 요약" titleClassName="text-sky-300">
+    <ScaleGraphSideCard
+      compact={compact}
+      title="한눈 요약"
+      titleClassName="text-sky-300"
+      titleTrailing={titleTrailing}
+    >
       <div className={innerShell}>
         {sections.map((section, index) => (
           <div key={section.key} className={index > 0 ? 'border-t border-white/10 pt-2.5' : ''}>

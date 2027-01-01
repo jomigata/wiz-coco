@@ -475,12 +475,14 @@ export function EgoOkScaleOrdinalBadge({
 export function ScaleGraphSideCard({
   title,
   titleClassName = 'text-indigo-200/90',
+  titleTrailing,
   underTitle,
   children,
   compact = false,
 }: {
   title: ReactNode;
   titleClassName?: string;
+  titleTrailing?: ReactNode;
   underTitle?: ReactNode;
   children: ReactNode;
   compact?: boolean;
@@ -489,7 +491,10 @@ export function ScaleGraphSideCard({
   const bodyClass = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : SCALE_SIDE_CARD_BODY;
   return (
     <div className={`w-full rounded-lg border border-white/15 bg-slate-950/45 ${pad}`}>
-      <p className={`${SCALE_SIDE_CARD_LABEL} ${titleClassName}`}>{title}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className={`min-w-0 flex-1 ${SCALE_SIDE_CARD_LABEL} ${titleClassName}`}>{title}</p>
+        {titleTrailing ? <div className="shrink-0">{titleTrailing}</div> : null}
+      </div>
       {underTitle ? <div className={compact ? 'mt-1' : 'mt-1.5'}>{underTitle}</div> : null}
       <div className={`text-slate-200 ${compact ? 'mt-1' : 'mt-2'} ${bodyClass}`}>{children}</div>
     </div>
