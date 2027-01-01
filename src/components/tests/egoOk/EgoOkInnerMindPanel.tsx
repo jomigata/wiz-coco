@@ -42,11 +42,7 @@ import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOk
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { EgoOkReportPrintBottomPadding } from '@/components/tests/egoOk/EgoOkReportPrintExecuteBar';
 import { EgoOkReportBlockPrintButton } from '@/components/tests/egoOk/EgoOkReportBlockPrintButton';
-import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
-import {
-  EgoOkReportPrintableRoot,
-  EgoOkReportPrintableSection,
-} from '@/components/tests/egoOk/EgoOkReportPrintableSection';
+import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
 
@@ -293,6 +289,15 @@ function InnerMindAtAGlanceBlock({
   );
 }
 
+/** 화면에서는 숨기고 인쇄 클론에서만 타이틀·점수 노출 */
+function InnerMindPrintOnlyOnPaper({ children }: { children: ReactNode }) {
+  return (
+    <div className="hidden" data-ego-ok-print-only aria-hidden>
+      {children}
+    </div>
+  );
+}
+
 /** 인쇄물 상단 — 자아 타이틀 · 겉/속 점수 · 차이% · 결과(밴드) */
 function InnerMindAnalysisRowPrintHeader({
   row,
@@ -361,15 +366,6 @@ function InnerMindAnalysisRowPrintHeader({
   );
 }
 
-function buildInnerMindInsightChildBlockIds(row: InnerMindAnalysisRow): string[] {
-  const egoId = row.egoId;
-  const ids = [`inner-mind-${egoId}-summary`, `inner-mind-${egoId}-counsel`];
-  if (row.band !== 'aligned') {
-    ids.splice(1, 0, `inner-mind-${egoId}-signals`);
-  }
-  return ids;
-}
-
 function InnerMindHeroCard({
   title,
   titleNode,
@@ -404,12 +400,14 @@ function InnerMindAnalysisRow({
   index,
   detailOpen,
   onTitleActivate,
+  onOpenDetailIfClosed,
   compact = false,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
   detailOpen: boolean;
   onTitleActivate: () => void;
+  onOpenDetailIfClosed: () => void;
   compact?: boolean;
 }) {
   const needsCare = row.band !== 'aligned';
@@ -423,24 +421,14 @@ function InnerMindAnalysisRow({
   const printSubtitle = `겉 ${row.egoShort} ↔ 속 ${row.okShort} · ${row.egoLabel}`;
   const printTitlePrefix = `속마음 — ${row.egoShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
-  const insightChildIds = useMemo(() => buildInnerMindInsightChildBlockIds(row), [row]);
-  const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
-  const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
   const printContextHeader = useMemo(
-    () => <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />,
+  () => (
+      <InnerMindPrintOnlyOnPaper>
+        <InnerMindAnalysisRowPrintHeader row={row} index={index} compact={compact} />
+      </InnerMindPrintOnlyOnPaper>
+    ),
     [compact, index, row],
   );
-
-  useLayoutEffect(() => {
-    if (!registerParentChildren || !unregisterParentChildren) return;
-    registerParentChildren(insightsBlockId, insightChildIds);
-    return () => unregisterParentChildren(insightsBlockId);
-  }, [
-    insightChildIds,
-    insightsBlockId,
-    registerParentChildren,
-    unregisterParentChildren,
-  ]);
 
   return (
     <li
@@ -488,7 +476,13 @@ function InnerMindAnalysisRow({
             >
               <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
             </button>
-            <EgoOkReportBlockPrintButton blockId={insightsBlockId} compact={compact} />
+            <EgoOkReportBlockPrintButton
+              blockId={insightsBlockId}
+              compact={compact}
+              onBeforeToggle={() => {
+                if (!detailOpen) onOpenDetailIfClosed();
+              }}
+            />
           </div>
           <button
             type="button"
@@ -546,63 +540,30 @@ function InnerMindAnalysisRow({
             className="rounded-lg border border-white/15 bg-slate-950/35 p-2.5 ring-1 ring-white/[0.06] sm:p-3"
           >
             {printContextHeader}
-            <EgoOkReportPrintableSection
-              blockId={`inner-mind-${row.egoId}-summary`}
-              compact={compact}
-              printTitle={`${printTitlePrefix} · 한 줄 해석`}
-              printSubtitle={printSubtitle}
-              syncExcludeAttribute
-              heading={<EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>}
-            >
-              <p className={bodyLead}>
+            <section>
+              <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
+              <p className={`${bodyLead} mt-1.5`}>
                 <Plus243KeyText text={row.summary} />
               </p>
-            </EgoOkReportPrintableSection>
+            </section>
             {needsCare ? (
               <>
-                <EgoOkReportPrintableSection
-                  blockId={`inner-mind-${row.egoId}-signals`}
-                  compact={compact}
-                  className="border-t border-white/10 pt-2.5"
-                  printTitle={`${printTitlePrefix} · 주의 신호`}
-                  printSubtitle={printSubtitle}
-                  syncExcludeAttribute
-                  heading={
-                    <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
-                  }
-                >
-                  <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-0" />
-                </EgoOkReportPrintableSection>
-                <EgoOkReportPrintableSection
-                  blockId={`inner-mind-${row.egoId}-counsel`}
-                  compact={compact}
-                  className="border-t border-white/10 pt-2.5"
-                  printTitle={`${printTitlePrefix} · 상담 포인트`}
-                  printSubtitle={printSubtitle}
-                  syncExcludeAttribute
-                  heading={
-                    <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-                  }
-                >
-                  <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-0" />
-                </EgoOkReportPrintableSection>
+                <section className="border-t border-white/10 pt-2.5">
+                  <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
+                  <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
+                </section>
+                <section className="border-t border-white/10 pt-2.5">
+                  <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+                  <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
+                </section>
               </>
             ) : (
-              <EgoOkReportPrintableSection
-                blockId={`inner-mind-${row.egoId}-counsel`}
-                compact={compact}
-                className="border-t border-white/10 pt-2.5"
-                printTitle={`${printTitlePrefix} · 상담 포인트`}
-                printSubtitle={printSubtitle}
-                syncExcludeAttribute
-                heading={
-                  <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-                }
-              >
-                <p className={bodyLead}>
+              <section className="border-t border-white/10 pt-2.5">
+                <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+                <p className={`${bodyLead} mt-1.5`}>
                   <Plus243KeyText text={row.counselPoints[0]} />
                 </p>
-              </EgoOkReportPrintableSection>
+              </section>
             )}
           </EgoOkReportPrintableRoot>
           <div className="border-t border-white/10 pt-2.5">
@@ -680,6 +641,14 @@ export default function EgoOkInnerMindPanel({
       scrollAnalysisTitleToTop();
     },
     [scrollAnalysisTitleToTop, toggleEgoDetail],
+  );
+
+  const openEgoDetailOnly = useCallback(
+    (id: EgoScaleId) => {
+      setOpenEgoId(id);
+      scrollAnalysisTitleToTop();
+    },
+    [scrollAnalysisTitleToTop],
   );
 
   useLayoutEffect(() => {
@@ -784,6 +753,7 @@ export default function EgoOkInnerMindPanel({
                   index={index}
                   detailOpen={openEgoId === row.egoId}
                   onTitleActivate={() => activateEgoFromTitle(row.egoId as EgoScaleId)}
+                  onOpenDetailIfClosed={() => openEgoDetailOnly(row.egoId as EgoScaleId)}
                   compact={compactTab}
                 />
               ))}

@@ -27,10 +27,13 @@ export function EgoOkReportBlockPrintButton({
   blockId,
   compact = false,
   className = '',
+  onBeforeToggle,
 }: {
   blockId: string;
   compact?: boolean;
   className?: string;
+  /** 인쇄 선택 전 (예: 상세 패널 펼치기) */
+  onBeforeToggle?: () => void;
 }) {
   const ctx = useEgoOkReportBlockPrintOptional();
   const active = ctx?.isSelected(blockId) ?? false;
@@ -43,9 +46,10 @@ export function EgoOkReportBlockPrintButton({
   const handleClick = useCallback(
     (event: React.MouseEvent) => {
       stop(event);
+      onBeforeToggle?.();
       ctx?.toggleBlock(blockId);
     },
-    [blockId, ctx, stop],
+    [blockId, ctx, onBeforeToggle, stop],
   );
 
   if (!ctx) return null;

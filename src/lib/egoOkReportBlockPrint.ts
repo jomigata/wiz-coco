@@ -53,6 +53,12 @@ export function preparePrintableClone(
   clone.querySelectorAll('[data-ego-ok-print-collapsed-fallback]').forEach((el) => {
     if (el instanceof HTMLElement) el.classList.remove('hidden');
   });
+  clone.querySelectorAll('[data-ego-ok-print-only]').forEach((el) => {
+    if (el instanceof HTMLElement) {
+      el.classList.remove('hidden');
+      el.removeAttribute('aria-hidden');
+    }
+  });
   clone.querySelectorAll('[data-ego-ok-no-print]').forEach((el) => el.remove());
   clone.querySelectorAll('button, [role="button"]').forEach((el) => {
     if (!(el instanceof HTMLElement)) return;
