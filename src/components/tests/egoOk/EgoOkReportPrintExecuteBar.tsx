@@ -59,7 +59,7 @@ export function EgoOkReportPrintExecuteBar() {
               : 'border border-violet-400/45 bg-violet-500/20 text-violet-100 hover:bg-violet-500/30'
           }`}
         >
-          {printing ? '인쇄 준비…' : '전체 인쇄실행'}
+          {printing ? '인쇄 준비…' : '전체 인쇄'}
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-sky-200/95">{reportLabel} · 선택 인쇄</p>
@@ -92,7 +92,7 @@ export function EgoOkReportPrintExecuteBar() {
           >
             {printing
               ? '인쇄 준비…'
-              : `선택 인쇄실행${selectedCount > 0 ? ` (${selectedCount})` : ''}`}
+              : `선택 인쇄${selectedCount > 0 ? ` (${selectedCount})` : ''}`}
           </button>
         </div>
       </div>

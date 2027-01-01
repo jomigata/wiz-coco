@@ -95,13 +95,24 @@ function ClientTherapyTopicPrintLead({
   example,
   subtitleTopicMode = 'innerMind',
   instruction,
+  sectionLabel,
 }: {
   example: ClientTherapyExampleItem;
   subtitleTopicMode?: 'innerMind' | 'polarity';
   instruction?: string;
+  /** 인쇄 preface 좌상단 — 내담자 자율치료 등 */
+  sectionLabel?: string;
 }) {
   return (
     <div className="max-w-full text-slate-200" data-ego-ok-print-self-help-preface>
+      {sectionLabel ? (
+        <p
+          className="mb-2 text-xs font-semibold uppercase tracking-wide text-teal-800"
+          data-ego-ok-print-section-label
+        >
+          {sectionLabel}
+        </p>
+      ) : null}
       {instruction ? <p className="mb-3 text-sm leading-relaxed">{instruction}</p> : null}
       <div
         className="rounded-md border border-white/10 bg-black/15 px-2.5 py-2"
@@ -127,12 +138,14 @@ function TherapyGuidancePrintPreface({
   subtitleTopicMode = 'innerMind',
   instruction,
   withInstruction = false,
+  sectionLabel,
 }: {
   example: ClientTherapyExampleItem;
   subtitleTopicMode?: 'innerMind' | 'polarity';
   instruction?: string;
   /** true면 설명 문단도 인쇄 상단에 포함 (대표 블록) */
   withInstruction?: boolean;
+  sectionLabel?: string;
 }) {
   return (
     <SelfHelpPrintOnlyOnPaper>
@@ -140,6 +153,7 @@ function TherapyGuidancePrintPreface({
         example={example}
         subtitleTopicMode={subtitleTopicMode}
         instruction={withInstruction ? instruction : undefined}
+        sectionLabel={sectionLabel}
       />
     </SelfHelpPrintOnlyOnPaper>
   );
@@ -216,7 +230,10 @@ function SelfHelpSubsection({
       {printContextHeader}
       {blockPrint?.omitSectionHeadingInBundle ? null : printLead}
       <div className="flex items-start justify-between gap-2">
-        <p className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}>
+        <p
+          className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}
+          data-ego-ok-print-keep-color
+        >
           {label}
         </p>
         {headerActionsBesidePrint || blockPrint ? (
@@ -964,6 +981,7 @@ export function ClientSelfHelpTherapyTealSection({
         subtitleTopicMode={subtitleTopicMode}
         instruction={lead}
         withInstruction
+        sectionLabel={sectionLabel}
       />
     ) : null;
 
