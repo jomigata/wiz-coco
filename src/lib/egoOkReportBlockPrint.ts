@@ -45,6 +45,33 @@ function removePrintExcludedNodes(clone: HTMLElement): void {
   }
 }
 
+/** 자율치료 — 제외 후 높이·중복 머리말 정리 */
+function polishTherapySelfHelpPrintClone(clone: HTMLElement): void {
+  if (clone.querySelector('[data-ego-ok-therapy-print-preface]')) {
+    clone.querySelectorAll('[data-ego-ok-therapy-screen-topic]').forEach((el) => el.remove());
+    clone.querySelectorAll('[data-ego-ok-therapy-visible-lead]').forEach((el) => el.remove());
+  }
+  const prefices = Array.from(clone.querySelectorAll('[data-ego-ok-therapy-print-preface]'));
+  for (let i = 1; i < prefices.length; i += 1) prefices[i]?.remove();
+
+  const resetHeight = (el: HTMLElement) => {
+    el.style.setProperty('height', 'auto', 'important');
+    el.style.setProperty('min-height', '0', 'important');
+    el.style.setProperty('max-height', 'none', 'important');
+  };
+
+  resetHeight(clone);
+  clone.querySelectorAll('[data-ego-ok-therapy-example-card]').forEach((card) => {
+    if (card instanceof HTMLElement) resetHeight(card);
+  });
+  clone.querySelectorAll('[data-ego-ok-print-trim-empty]').forEach((shell) => {
+    if (shell instanceof HTMLElement) resetHeight(shell);
+  });
+  clone.querySelectorAll('[data-ego-ok-print-section]').forEach((section) => {
+    if (section instanceof HTMLElement) resetHeight(section);
+  });
+}
+
 /** 하위 블록 전부 제외된 래퍼 — 인쇄 시 빈 여백·테두리 제거 */
 function trimEmptyPrintShells(clone: HTMLElement): void {
   clone.querySelectorAll('[data-ego-ok-print-trim-empty]').forEach((node) => {
@@ -83,6 +110,7 @@ export function preparePrintableClone(
   stabilizePrintBlockLayout(clone, options?.layoutWidthPx);
   removePrintExcludedNodes(clone);
   trimEmptyPrintShells(clone);
+  polishTherapySelfHelpPrintClone(clone);
   applyPrintWhiteBlackTheme(clone);
   if (options?.layoutWidthPx && options.layoutWidthPx > 0) {
     clone.style.width = `${options.layoutWidthPx}px`;

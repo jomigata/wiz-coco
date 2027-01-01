@@ -101,7 +101,10 @@ function ClientTherapyTopicPrintLead({
   instruction?: string;
 }) {
   return (
-    <div className="mb-3 border-b border-white/10 pb-3 text-slate-200">
+    <div
+      className="mb-3 border-b border-white/10 pb-3 text-slate-200"
+      data-ego-ok-therapy-print-preface
+    >
       {instruction ? <p className="mb-3 text-sm leading-relaxed">{instruction}</p> : null}
       <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700">이번 주 실천 주제</p>
       <div className="mt-1.5 text-base font-semibold">
@@ -786,7 +789,7 @@ function ClientTherapyExampleCard({
 
   return (
     <li>
-      <div ref={cardRef} className={shellClass}>
+      <div ref={cardRef} className={shellClass} data-ego-ok-therapy-example-card>
         <div
           className={`flex items-start justify-between gap-2 p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
         >
@@ -794,6 +797,7 @@ function ClientTherapyExampleCard({
             className="min-w-0 flex-1 cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35"
             role="presentation"
             tabIndex={0}
+            data-ego-ok-therapy-screen-topic
             aria-expanded={isOpen}
             onClick={onToggle}
             onKeyDown={(e) => {
@@ -908,7 +912,9 @@ export function ClientSelfHelpTherapyTealSection({
       printContextHeader={printContextHeader}
       printLead={printLead}
     >
-      <p className="text-sm leading-relaxed text-slate-200">{lead}</p>
+      <p className="text-sm leading-relaxed text-slate-200" data-ego-ok-therapy-visible-lead>
+        {lead}
+      </p>
       <ClientTherapyExamplesList
         examples={examples}
         titleVariant={isSingle ? 'subtitle' : 'numbered'}
