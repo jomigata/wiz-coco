@@ -60,26 +60,32 @@ function PolarityBandStarRating({ band, compact = false }: { band: EgogramPolari
   );
 }
 
+function counselMetricDetailLinkLabel(label: string): string {
+  return label.replace(/^\s*\(|\)\s*$/g, '').trim();
+}
+
+/** 6~10 자아 요약 — 분석 카드 우측 상세보기 (pill, 카드 톤에 맞춘 테두리·배경) */
 function CounselMetricDetailLink({
   linkLabel,
   onClick,
   compact,
-  className = '',
+  pillClass,
 }: {
   linkLabel: string;
   onClick: () => void;
   compact?: boolean;
-  className?: string;
+  pillClass: string;
 }) {
   const size = compact ? 'text-xs' : 'text-sm';
+  const text = counselMetricDetailLinkLabel(linkLabel);
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex shrink-0 items-center gap-0.5 transition-colors ${size} hover:opacity-90 ${className}`}
+      className={`inline-flex w-fit shrink-0 items-center gap-1 self-start rounded-lg border px-2.5 py-1.5 font-medium transition-colors ${size} ${pillClass}`}
       data-ego-ok-no-print
     >
-      <span className="font-normal text-white">{linkLabel}</span>
+      <span>{text}</span>
       <EgoOkReportNavTriangle direction="right" />
     </button>
   );
@@ -91,14 +97,16 @@ const COUNSEL_ANALYSIS_KIND_META = {
     headerShell: 'border-l-[3px] border-l-rose-400/75 bg-rose-950/20',
     titleClass: 'text-rose-100',
     asideShell: 'bg-rose-950/10 ring-rose-400/10',
-    linkClass: 'text-rose-200 hover:text-rose-100',
+    detailPillClass:
+      'border-rose-400/40 bg-rose-950/35 text-rose-100 hover:bg-rose-950/55',
   },
   'inner-mind': {
     label: '속마음 분석',
     headerShell: 'border-l-[3px] border-l-violet-400/75 bg-violet-950/20',
     titleClass: 'text-violet-100',
     asideShell: 'bg-violet-950/10 ring-violet-400/10',
-    linkClass: 'text-violet-200 hover:text-violet-100',
+    detailPillClass:
+      'border-violet-400/40 bg-violet-950/35 text-violet-100 hover:bg-violet-950/55',
   },
 } as const;
 
@@ -324,7 +332,7 @@ function CounselMetricChartAside({
           compact={compact}
           linkLabel={detailLinkLabel}
           onClick={detailHref}
-          className={meta.linkClass}
+          pillClass={meta.detailPillClass}
         />
       ) : null}
     </div>

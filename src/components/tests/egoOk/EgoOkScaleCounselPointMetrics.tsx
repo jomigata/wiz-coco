@@ -1,10 +1,7 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
-import {
-  EgoOkScaleAnalysisDetailSheet,
-  type EgoOkScaleAnalysisSheetTarget,
-} from '@/components/tests/egoOk/EgoOkScaleAnalysisDetailSheet';
+import type { ReactNode } from 'react';
+import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
 import {
   InnerMindCounselMetricChartBlock,
   PolarityCounselMetricChartBlock,
@@ -22,7 +19,7 @@ import {
   innerMindCounselRelativeSizePhrase,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
-import type { EgoOkReport, EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
+import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 export function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarityRow }) {
   const gapLabel = formatNegativePctGapFromRecommended(polarityRow.negativePct);
@@ -77,19 +74,17 @@ function polarityRowListIndex(scaleId: EgoScaleId, polarityRow: EgogramPolarityR
 export function EgoOkScaleCounselPointMetrics({
   scaleId,
   scale: _scale,
-  report,
   polarityRow,
   innerMindRow,
   compact = false,
 }: {
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
-  report: EgoOkReport;
   polarityRow: EgogramPolarityRow;
   innerMindRow: InnerMindAnalysisRow | null;
   compact?: boolean;
 }) {
-  const [sheetTarget, setSheetTarget] = useState<EgoOkScaleAnalysisSheetTarget | null>(null);
+  const tabNav = useEgoOkReportTabNav();
   const polarityIndex = polarityRowListIndex(scaleId, polarityRow);
   const innerIndex =
     innerMindRow != null
@@ -109,8 +104,8 @@ export function EgoOkScaleCounselPointMetrics({
         index={polarityIndex >= 0 ? polarityIndex : 0}
         compact={compact}
         sentence={<PolarityCounselSentence polarityRow={polarityRow} />}
-        detailLinkLabel="(부정성 상세보기)"
-        detailHref={() => setSheetTarget({ tab: 'polarity', scaleId })}
+        detailLinkLabel="부정성 상세보기"
+        detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       />
       </div>
       {innerMindRow ? (
@@ -119,15 +114,10 @@ export function EgoOkScaleCounselPointMetrics({
           index={innerIndex >= 0 ? innerIndex : 0}
           compact={compact}
           sentence={<InnerMindCounselSentence row={innerMindRow} />}
-          detailLinkLabel="(속마음 상세보기)"
-          detailHref={() => setSheetTarget({ tab: 'inner', scaleId })}
+          detailLinkLabel="속마음 상세보기"
+          detailHref={tabNav ? () => tabNav.openAnalysisDetail('inner', scaleId) : undefined}
         />
       ) : null}
-      <EgoOkScaleAnalysisDetailSheet
-        target={sheetTarget}
-        report={report}
-        onClose={() => setSheetTarget(null)}
-      />
     </div>
   );
 }
