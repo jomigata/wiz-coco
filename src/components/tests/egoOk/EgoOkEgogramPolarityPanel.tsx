@@ -252,7 +252,18 @@ function PolarityInterpretationCriteriaCell({
   );
 }
 
-/** 해석 기준 — 긍·부 비율 1행(통합), 부정% 구간 2행×2열 */
+function PolarityInterpretationCriteriaLeadTitle({ compact }: { compact?: boolean }) {
+  const titleClass = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  return (
+    <p
+      className={`pb-0.5 text-center font-semibold tracking-tight text-slate-100 [word-break:keep-all] ${titleClass}`}
+    >
+      4단계 부정 % 구간
+    </p>
+  );
+}
+
+/** 해석 기준 — 타이틀 · 긍·부 비율 · 부정% 구간 2행×2열 */
 function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
   const pairRows: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number][][] = [];
   for (let i = 0; i < EGOGRAM_POLARITY_INTERPRETATION_RULES.length; i += 2) {
@@ -266,6 +277,7 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
     <div
       className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
     >
+      <PolarityInterpretationCriteriaLeadTitle compact={compact} />
       <PolarityShareFormulaUnifiedRow compact={compact} />
       {pairRows.map((pair, rowIndex) => (
         <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
