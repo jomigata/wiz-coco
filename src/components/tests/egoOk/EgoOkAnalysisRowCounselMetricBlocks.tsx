@@ -47,27 +47,28 @@ function negativeBarClass(band: EgogramPolarityRow['band']): string {
   return 'bg-rose-500';
 }
 
-/** 부정성 막대(negativeBarClass)와 동일 채움색 — 상세보기 pill */
-function polarityDetailPillFromBand(band: EgogramPolarityRow['band']): string {
-  const fill = negativeBarClass(band);
-  const tone: Record<string, string> = {
-    'bg-emerald-500': 'border-emerald-600/50 hover:bg-emerald-400',
-    'bg-amber-500': 'border-amber-600/50 hover:bg-amber-400',
-    'bg-orange-500': 'border-orange-600/50 hover:bg-orange-400',
-    'bg-rose-500': 'border-rose-600/50 hover:bg-rose-400',
-  };
-  return `border font-semibold text-slate-950 ${fill} ${tone[fill] ?? 'hover:brightness-110'}`;
+function polarityDetailPillClass(band: EgogramPolarityRow['band']): string {
+  const bg = negativeBarClass(band);
+  const hover =
+    band === 'within40'
+      ? 'hover:bg-emerald-600'
+      : band === '41-45' || band === '46-50'
+        ? 'hover:bg-amber-600'
+        : band === '51-55'
+          ? 'hover:bg-orange-600'
+          : 'hover:bg-rose-600';
+  return `border-transparent ${bg} text-white ${hover}`;
 }
 
-/** 속마음 막대(InnerMindBidirectionalGapBar)와 동일 — 겉<속 sky, 겉>속 orange */
-function innerMindDetailPillFromGap(okMinusEgo: number): string {
+/** 속마음 막대 — 좌(−) sky-500 · 우(+) orange-500 (`InnerMindBidirectionalGapBar`) */
+function innerMindDetailPillClass(okMinusEgo: number): string {
   if (okMinusEgo > 0) {
-    return 'border-orange-600/50 bg-orange-500 font-semibold text-slate-950 hover:bg-orange-400';
+    return 'border-transparent bg-orange-500 text-white hover:bg-orange-600';
   }
   if (okMinusEgo < 0) {
-    return 'border-sky-600/50 bg-sky-500 font-semibold text-slate-950 hover:bg-sky-400';
+    return 'border-transparent bg-sky-500 text-white hover:bg-sky-600';
   }
-  return 'border-slate-500/40 bg-slate-600 font-semibold text-slate-100 hover:bg-slate-500';
+  return 'border-transparent bg-slate-500 text-white hover:bg-slate-600';
 }
 
 function PolarityBandStarRating({ band, compact = false }: { band: EgogramPolarityRow['band']; compact?: boolean }) {
@@ -338,18 +339,17 @@ function CounselMetricChartAside({
   sentence,
   detailHref,
   detailLinkLabel,
+  detailPillClass,
   compact,
   bodyLead,
-  detailPillClass,
 }: {
   kind: 'polarity' | 'inner-mind';
   sentence?: ReactNode;
   detailHref?: () => void;
   detailLinkLabel?: string;
+  detailPillClass?: string;
   compact?: boolean;
   bodyLead: string;
-  /** 막대 색과 동일 — 미지정 시 kind 기본 톤 */
-  detailPillClass?: string;
 }) {
   if (!sentence && !(detailHref && detailLinkLabel)) return null;
   const meta = COUNSEL_ANALYSIS_KIND_META[kind];
@@ -416,9 +416,9 @@ export function InnerMindCounselMetricChartBlock({
           sentence={sentence}
           detailHref={detailHref}
           detailLinkLabel={detailLinkLabel}
+          detailPillClass={innerMindDetailPillClass(row.okMinusEgo)}
           compact={compact}
           bodyLead={bodyLead}
-          detailPillClass={innerMindDetailPillFromGap(row.okMinusEgo)}
         />
       }
     />
@@ -494,9 +494,9 @@ export function PolarityCounselMetricChartBlock({
           sentence={sentence}
           detailHref={detailHref}
           detailLinkLabel={detailLinkLabel}
+          detailPillClass={polarityDetailPillClass(row.band)}
           compact={compact}
           bodyLead={bodyLead}
-          detailPillClass={polarityDetailPillFromBand(row.band)}
         />
       }
     />
