@@ -114,7 +114,7 @@ export function InnerMindGapDifferenceParen({
       />
       <span className={labelClassName}>)</span>
       {trailing ? (
-        <span className="ml-[3ch] inline-flex min-w-0 items-center gap-x-2">{trailing}</span>
+        <span className="inline-flex min-w-0 shrink-0 items-baseline">{trailing}</span>
       ) : null}
     </span>
   );

@@ -253,12 +253,17 @@ export function InnerMindAnalysisRowPrintHeaderBlock({
           okMinusEgo={row.okMinusEgo}
           gapPct={row.gapPct}
           tone="onDark"
+          trailing={
+            <>
+              <span className="text-slate-300" aria-hidden>
+                {'  :  '}
+              </span>
+              <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>
+                {row.bandLabel}
+              </span>
+            </>
+          }
         />
-        <span className="ml-auto inline-flex shrink-0 pl-2">
-          <span className={`min-w-[5.75rem] text-right text-xs font-medium sm:text-[13px] ${bandTextTone}`}>
-            {row.bandLabel}
-          </span>
-        </span>
       </div>
     </div>
   );

@@ -88,10 +88,19 @@ function innerMindMetricStripShell(_band: InnerMindGapBand): string {
 
 const INNER_MIND_BAND_LABEL_CLASS = 'text-xs font-medium sm:text-[13px]';
 /** 구간 라벨 열 — 행마다 우측 정렬 맞춤 */
-const INNER_MIND_BAND_LABEL_COL_CLASS = 'min-w-[5.75rem] shrink-0 text-right';
-
 export function innerMindAnalysisRowPrintBlockId(egoId: EgoScaleId): string {
   return `inner-mind-${egoId}-row`;
+}
+
+function innerMindGapBandAfterDifference(bandLabel: string, bandTextTone: string) {
+  return (
+    <>
+      <span className="text-slate-300" aria-hidden>
+        {'  :  '}
+      </span>
+      <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>{bandLabel}</span>
+    </>
+  );
 }
 
 function InnerMindRowDetailAffordance({
@@ -365,12 +374,8 @@ function InnerMindAnalysisRowPrintMetrics({
         okMinusEgo={row.okMinusEgo}
         gapPct={row.gapPct}
         tone="onDark"
+        trailing={innerMindGapBandAfterDifference(row.bandLabel, bandTextTone)}
       />
-      <span className="ml-auto inline-flex shrink-0 items-center gap-2 pl-2">
-        <span className={`${INNER_MIND_BAND_LABEL_COL_CLASS} ${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>
-          {row.bandLabel}
-        </span>
-      </span>
     </>
   );
 
@@ -646,35 +651,7 @@ function InnerMindAnalysisRow({
                   </span>
                   <span className="font-normal text-slate-300">{row.okShort}</span>
                 </span>
-                {!hideDetailToggle ? (
-                  <span
-                    className="inline-flex shrink-0 items-center gap-2"
-                    data-ego-ok-no-print
-                    onClick={(event) => event.stopPropagation()}
-                    onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
-                      aria-expanded={detailOpen}
-                      aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onTitleActivate();
-                      }}
-                    >
-                      <InnerMindRowDetailAffordance open={detailOpen} compact={compact} />
-                    </button>
-                    {detailOpen ? (
-                      <EgoOkReportPrintImmediateButton
-                        mode="block"
-                        blockId={rowPrintBlockId}
-                        compact={compact}
-                        ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
-                      />
-                    ) : null}
-                  </span>
-                ) : detailOpen ? (
+                {hideDetailToggle && detailOpen ? (
                   <EgoOkReportPrintImmediateButton
                     mode="block"
                     blockId={rowPrintBlockId}
@@ -717,13 +694,36 @@ function InnerMindAnalysisRow({
                   okMinusEgo={row.okMinusEgo}
                   gapPct={row.gapPct}
                   tone="onDark"
+                  trailing={innerMindGapBandAfterDifference(row.bandLabel, bandTextTone)}
                 />
-                <span className="ml-auto inline-flex shrink-0 items-center justify-end pl-2">
-                  <span
-                    className={`${INNER_MIND_BAND_LABEL_COL_CLASS} ${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}
-                  >
-                    {row.bandLabel}
-                  </span>
+                <span
+                  className="ml-auto inline-flex shrink-0 items-center justify-end gap-2 pl-2"
+                  data-ego-ok-no-print
+                  onClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => event.stopPropagation()}
+                >
+                  {!hideDetailToggle ? (
+                    <button
+                      type="button"
+                      className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+                      aria-expanded={detailOpen}
+                      aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onTitleActivate();
+                      }}
+                    >
+                      <InnerMindRowDetailAffordance open={detailOpen} compact={compact} />
+                    </button>
+                  ) : null}
+                  {detailOpen ? (
+                    <EgoOkReportPrintImmediateButton
+                      mode="block"
+                      blockId={rowPrintBlockId}
+                      compact={compact}
+                      ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
+                    />
+                  ) : null}
                 </span>
               </span>
             </div>
