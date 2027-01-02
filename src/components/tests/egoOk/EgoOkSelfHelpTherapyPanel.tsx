@@ -650,6 +650,7 @@ function ClientTherapyExampleGuidanceBody({
   partialPrintToggles,
   clientInstruction,
   subtitleTopicMode = 'innerMind',
+  detailTopBorderClass = 'border-amber-400/35',
 }: {
   example: ClientTherapyExampleItem;
   practiceLines: string[];
@@ -661,6 +662,7 @@ function ClientTherapyExampleGuidanceBody({
   partialPrintToggles: boolean;
   clientInstruction?: string;
   subtitleTopicMode?: 'innerMind' | 'polarity';
+  detailTopBorderClass?: string;
 }) {
   const practiceBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-practice` : '';
   const scenariosBlockId = therapyPrintScopeId ? `${therapyPrintScopeId}-scenarios` : '';
@@ -717,7 +719,7 @@ function ClientTherapyExampleGuidanceBody({
   if (partialPrintToggles && therapyPrintScopeId) {
     return (
       <div
-        className="border-t border-amber-400/35 px-3 pb-3 pt-2.5"
+        className={`border-t ${detailTopBorderClass} px-3 pb-3 pt-2.5`}
         data-ego-ok-print-trim-empty
         data-ego-ok-print-self-help-detail
       >
@@ -783,7 +785,7 @@ function ClientTherapyExampleGuidanceBody({
 
   return (
     <div
-      className="border-t border-amber-400/35 px-3 pb-3 pt-2.5"
+      className={`border-t ${detailTopBorderClass} px-3 pb-3 pt-2.5`}
       data-ego-ok-print-self-help-detail
     >
       {practiceBlock}
@@ -871,9 +873,11 @@ function ClientTherapyExampleCard({
     return () => cancelAnimationFrame(id);
   }, [guideScrollBlockRef, isOpen, example.title]);
 
-  const shellClass = isOpen
-    ? 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30'
-    : 'rounded-lg border border-white/10 bg-black/20';
+  const singleSubtitleCard = titleVariant === 'subtitle';
+  const shellClass =
+    singleSubtitleCard || !isOpen
+      ? 'rounded-lg border border-white/10 bg-black/20'
+      : 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30';
 
   const { practiceLines, expectedEffectLines } = useMemo(
     () => buildClientTherapyGuidanceDisplayLines(example.playbook),
@@ -911,6 +915,7 @@ function ClientTherapyExampleCard({
       partialPrintToggles={Boolean(therapyPrintScopeId) && isOpen}
       clientInstruction={clientInstruction}
       subtitleTopicMode={subtitleTopicMode}
+      detailTopBorderClass={singleSubtitleCard ? 'border-white/10' : 'border-amber-400/35'}
     />
   );
 
@@ -923,34 +928,32 @@ function ClientTherapyExampleCard({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
             이번 주 실천 주제
           </p>
-          <div className="flex shrink-0 items-center" data-ego-ok-no-print>
-            {isOpen && selfHelpPrintBlockId ? (
-              <EgoOkReportPrintImmediateButton
-                mode="block"
-                blockId={selfHelpPrintBlockId}
-                compact
-                ariaLabel="내담자 자율치료 전체 인쇄"
-                className="!p-1"
-                onBeforePrint={onSelfHelpPrintBefore}
-              />
-            ) : !isOpen ? (
-              <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
-            ) : null}
-          </div>
-        </div>
-        <div className="mt-1 flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            {subtitleTopicMode === 'polarity' ? (
-              <PolaritySelfHelpTopicTitle title={example.title} />
+          <div className="flex shrink-0 flex-col items-end gap-1.5" data-ego-ok-no-print>
+            {isOpen ? (
+              <>
+                {selfHelpPrintBlockId ? (
+                  <EgoOkReportPrintImmediateButton
+                    mode="block"
+                    blockId={selfHelpPrintBlockId}
+                    compact
+                    ariaLabel="내담자 자율치료 전체 인쇄"
+                    className="!p-1"
+                    onBeforePrint={onSelfHelpPrintBefore}
+                  />
+                ) : null}
+                <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
+              </>
             ) : (
-              <InnerMindSelfHelpTopicTitle title={example.title} />
+              <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
             )}
           </div>
-          {isOpen ? (
-            <div className="shrink-0 self-start" data-ego-ok-no-print>
-              <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
-            </div>
-          ) : null}
+        </div>
+        <div className="mt-1">
+          {subtitleTopicMode === 'polarity' ? (
+            <PolaritySelfHelpTopicTitle title={example.title} />
+          ) : (
+            <InnerMindSelfHelpTopicTitle title={example.title} />
+          )}
         </div>
       </div>
     ) : (
@@ -967,13 +970,15 @@ function ClientTherapyExampleCard({
     <li>
       <div ref={cardRef} className={shellClass}>
         <div
-          className={`p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
+          className={`p-2.5 ${
+            isOpen && !singleSubtitleCard ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'
+          }`}
           {...(hideGuideToggleOnCard ? { 'data-ego-ok-no-print': true } : {})}
         >
           <div
-            className={`min-w-0 rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35 ${
-              singleTopicHeaderToggles ? '' : 'cursor-pointer'
-            }`}
+            className={`min-w-0 rounded-md outline-none ring-offset-2 ring-offset-slate-950 ${
+              singleSubtitleCard ? 'focus-visible:ring-2 focus-visible:ring-teal-400/35' : 'focus-visible:ring-2 focus-visible:ring-amber-400/35'
+            } ${singleTopicHeaderToggles ? '' : 'cursor-pointer'}`}
             role={singleTopicHeaderToggles ? undefined : 'button'}
             tabIndex={singleTopicHeaderToggles ? undefined : 0}
             aria-expanded={singleTopicHeaderToggles ? undefined : isOpen}
