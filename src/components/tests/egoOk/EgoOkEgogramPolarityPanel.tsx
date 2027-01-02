@@ -108,15 +108,81 @@ function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean })
   const main = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
   const badge = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+    <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
       <span className={`${main} font-semibold text-slate-300`}>해석 기준</span>
       <span
         className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-bold tabular-nums leading-none tracking-tight text-sky-200/90 ring-1 ring-white/10 ${badge}`}
       >
         부정 %
       </span>
-      <span className={`font-normal text-slate-400 ${badge}`}>(40%↓ · 50%↓ · 60%↓ · 61%↑)</span>
     </span>
+  );
+}
+
+const POLARITY_POLE_CRITERIA_LABEL_CLASS = {
+  긍정: 'text-[#5ec8e8]',
+  부정: 'text-[#ff6b7a]',
+} as const;
+
+function polarityCriteriaCellShell(compact: boolean | undefined, children: ReactNode) {
+  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
+  return (
+    <div
+      className={`min-w-0 rounded-lg border border-white/10 bg-white/[0.04] ring-1 ring-white/[0.06] ${pad}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function PolarityPoleCriteriaRelation({
+  pole,
+  compact,
+}: {
+  pole: '긍정' | '부정';
+  compact?: boolean;
+}) {
+  const body = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
+  const parenClass = 'font-normal text-slate-500';
+  const poleClass = `font-semibold ${POLARITY_POLE_CRITERIA_LABEL_CLASS[pole]}`;
+  const sumClass = 'font-semibold text-slate-300';
+  const opClass = `inline-flex shrink-0 items-center font-mono text-sm font-black text-white/95 sm:text-base ${
+    compact ? 'px-0.5' : 'px-1'
+  }`;
+
+  return (
+    <span className={`inline-flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 leading-snug ${body}`}>
+      <span className={parenClass}>(</span>
+      <span className={poleClass}>{pole}</span>
+      <span className={opClass} aria-label="나누기">
+        ÷
+      </span>
+      <span className={sumClass}>긍정+부정</span>
+      <span className={parenClass}>)</span>
+    </span>
+  );
+}
+
+function PolarityPoleCriteriaCell({
+  pole,
+  compact,
+}: {
+  pole: '긍정' | '부정';
+  compact?: boolean;
+}) {
+  const labelSize = compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[1.65rem]';
+  const pctSize = compact ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm';
+  const labelTone = POLARITY_POLE_CRITERIA_LABEL_CLASS[pole];
+
+  return polarityCriteriaCellShell(
+    compact,
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 leading-snug [word-break:keep-all]">
+      <span className="inline-flex shrink-0 items-baseline gap-px">
+        <span className={`font-bold leading-none ${labelSize} ${labelTone}`}>{pole}</span>
+        <span className={`font-medium tabular-nums leading-none text-slate-400 ${pctSize}`}>(%)</span>
+      </span>
+      <PolarityPoleCriteriaRelation pole={pole} compact={compact} />
+    </p>,
   );
 }
 
@@ -161,40 +227,41 @@ function PolarityInterpretationCriteriaCell({
   rule: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number];
   compact?: boolean;
 }) {
-  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
   const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
 
-  return (
-    <div
-      className={`min-w-0 rounded-lg border border-white/10 bg-white/[0.04] ring-1 ring-white/[0.06] ${pad}`}
-    >
-      <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
-        <PolarityCriteriaRangeText range={rule.negativePctRange} band={rule.band} compact={compact} />
-        <span className={`font-normal text-slate-100 ${parenSize}`}>
-          <span className="font-normal text-slate-500">(</span>
-          {rule.label}
-          <span className="font-normal text-slate-500">)</span>
-        </span>
-      </p>
-    </div>
+  return polarityCriteriaCellShell(
+    compact,
+    <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
+      <PolarityCriteriaRangeText range={rule.negativePctRange} band={rule.band} compact={compact} />
+      <span className={`font-normal text-slate-100 ${parenSize}`}>
+        <span className="font-normal text-slate-500">(</span>
+        {rule.label}
+        <span className="font-normal text-slate-500">)</span>
+      </span>
+    </p>,
   );
 }
 
-/** 해석 기준 — 4구간을 2열×2행 카드 */
+/** 해석 기준 — 긍·부 비율 1행, 부정% 구간 2행×2열 (속마음 +/− 행과 동일 구조) */
 function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
   const pairRows: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number][][] = [];
   for (let i = 0; i < EGOGRAM_POLARITY_INTERPRETATION_RULES.length; i += 2) {
     pairRows.push(EGOGRAM_POLARITY_INTERPRETATION_RULES.slice(i, i + 2));
   }
 
+  const rowGap = compact ? 'gap-1.5' : 'gap-2';
+  const stackGap = compact ? 'space-y-1.5' : 'space-y-2';
+
   return (
     <div
-      className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${
-        compact ? 'space-y-1.5' : 'space-y-2'
-      }`}
+      className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
     >
+      <div className={`grid grid-cols-2 ${rowGap}`}>
+        <PolarityPoleCriteriaCell pole="긍정" compact={compact} />
+        <PolarityPoleCriteriaCell pole="부정" compact={compact} />
+      </div>
       {pairRows.map((pair, rowIndex) => (
-        <div key={rowIndex} className={`grid grid-cols-2 ${compact ? 'gap-1.5' : 'gap-2'}`}>
+        <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
           {pair.map((rule) => (
             <PolarityInterpretationCriteriaCell key={rule.band} rule={rule} compact={compact} />
           ))}
