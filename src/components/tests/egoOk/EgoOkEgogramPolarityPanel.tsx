@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { EgoOkAnalysisSingleEgoBanner } from '@/components/tests/egoOk/EgoOkAnalysisSingleEgoBanner';
+import { EgoOkAnalysisSingleEgoTitleRow } from '@/components/tests/egoOk/EgoOkAnalysisSingleEgoTitleRow';
 import { PolarityCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
@@ -702,19 +702,28 @@ export default function EgoOkEgogramPolarityPanel({
       >
         <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
-            <div ref={analysisTitleRef}>
-              <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
-                {singleEgoId ? `${singleEgoId} 부정성 분석` : '자아별 부정성 분석'}
-              </p>
-              <EgoOkAnalysisSectionSubtitle compact={compactTab}>
-                {singleEgoId
-                  ? '요약 상세보기로 이동한 화면입니다. 다른 자아는 숨겨져 있습니다.'
-                  : POLARITY_ANALYSIS_LIST_HINT}
-              </EgoOkAnalysisSectionSubtitle>
-            </div>
             {singleEgoId ? (
-              <EgoOkAnalysisSingleEgoBanner tab="polarity" egoId={singleEgoId} compact={compactTab} />
-            ) : null}
+              <EgoOkAnalysisSingleEgoTitleRow
+                titleRef={analysisTitleRef}
+                titleTextClass={titleText}
+                compact={compactTab}
+                title={`${singleEgoId} 부정성 분석`}
+                subtitle={
+                  <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                    요약 상세보기로 이동한 화면입니다. 다른 자아는 숨겨져 있습니다.
+                  </EgoOkAnalysisSectionSubtitle>
+                }
+              />
+            ) : (
+              <div ref={analysisTitleRef}>
+                <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
+                  자아별 부정성 분석
+                </p>
+                <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                  {POLARITY_ANALYSIS_LIST_HINT}
+                </EgoOkAnalysisSectionSubtitle>
+              </div>
+            )}
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
               {listRows.map((row) => (
                 <EgoPolarityAnalysisRow

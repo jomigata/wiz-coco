@@ -592,13 +592,11 @@ function ScaleCounselPointLine({ text, compact = false }: { text: string; compac
         <RichEgogramText text={lead} />
         {example ? (
           <span
-            className={`block rounded-md border border-sky-400/20 border-l-[3px] border-l-sky-400/55 bg-sky-950/30 py-1.5 pl-2 pr-2 ${exampleBody}`}
+            className={`mt-1 inline-block max-w-full rounded-md border border-sky-400/20 border-l-[3px] border-l-sky-400/55 bg-sky-950/30 px-2 py-1 ${exampleBody} text-slate-100/90`}
             data-ego-ok-counsel-point-example
           >
-            <span className="mb-0.5 block text-[11px] font-semibold tracking-wide text-sky-300/95">예시</span>
-            <span className="text-slate-100/90">
-              <RichEgogramText text={example} />
-            </span>
+            <span className="mr-1 font-semibold text-sky-300/95">예시 :</span>
+            <RichEgogramText text={example} />
           </span>
         ) : null}
       </span>
@@ -1005,7 +1003,6 @@ export function EgoOkScalePoster({
                           <EgoOkScaleCounselPointMetrics
                             scaleId={scaleId}
                             scale={scale}
-                            report={report}
                             polarityRow={polarityRow}
                             innerMindRow={innerMindRow}
                             compact={compact}

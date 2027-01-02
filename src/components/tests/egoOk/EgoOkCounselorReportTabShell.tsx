@@ -63,6 +63,8 @@ export default function EgoOkCounselorReportTabShell({
 }: Props) {
   const firstId = tabs[0]?.id ?? '';
   const [activeId, setActiveId] = useState(defaultTabId ?? firstId);
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
   const [previewId, setPreviewId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const tabScrollRef = useRef<HTMLDivElement>(null);
@@ -90,6 +92,11 @@ export default function EgoOkCounselorReportTabShell({
     tabs.find((t) => t.id === displayId)?.panel ?? tabs.find((t) => t.id === activeId)?.panel;
 
   const selectTab = useCallback((id: string) => {
+    const prev = activeIdRef.current;
+    if (id !== prev && (prev === 'polarity' || prev === 'inner')) {
+      setSingleEgoView(null);
+      syncEgoOkAnalysisDeeplink(null);
+    }
     setActiveId(id);
     setPreviewId(null);
   }, []);
