@@ -22,7 +22,8 @@ describe('polarityPlus243 adjust counsel', () => {
     expect(classifyPolarityPlus243AdjustKind(2, '51-60')).toBe('polarity_first');
     const line = describePolarityPlus243AdjustmentCounsel('NP', 2, '51-60');
     expect(line).toMatch(/부정적인 표현·생각을 먼저 본다/);
-    expect(line).not.toMatch(/1순위.*243\+.*에너지/);
+    expect(line).toMatch(/243\+패턴 \(2단계\)의 에너지는 그다음에 함께 맞춘다/);
+    expect(line).not.toMatch(/먼저다/);
   });
 
   it('maps deficit stage + low neg to energy first', () => {
