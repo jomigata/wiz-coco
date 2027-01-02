@@ -850,6 +850,7 @@ export default function EgoOkInnerMindPanel({
                 titleRef={analysisTitleRef}
                 titleTextClass={titleText}
                 compact={compactTab}
+                egoScaleId={singleEgoId}
                 title={`${singleEgoId} 속마음 분석`}
                 subtitle={
                   <EgoOkAnalysisSectionSubtitle compact={compactTab}>

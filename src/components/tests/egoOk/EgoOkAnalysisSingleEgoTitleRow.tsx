@@ -2,18 +2,21 @@
 
 import type { ReactNode } from 'react';
 import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
+import type { EgoScaleId } from '@/lib/egoOkScoring';
 
-/** 단일 자아 보기 — 섹션 타이틀 행 우측 「자아 요약으로 돌아가기」 */
+/** 단일 자아 보기 — 섹션 타이틀 행 우측 「{자아} 요약으로 돌아가기」 */
 export function EgoOkAnalysisSingleEgoTitleRow({
   title,
   subtitle,
   titleTextClass,
+  egoScaleId,
   compact = false,
   titleRef,
 }: {
   title: ReactNode;
   subtitle: ReactNode;
   titleTextClass: string;
+  egoScaleId: EgoScaleId;
   compact?: boolean;
   titleRef?: React.RefObject<HTMLDivElement | null>;
 }) {
@@ -39,7 +42,7 @@ export function EgoOkAnalysisSingleEgoTitleRow({
           }`}
           onClick={() => tabNav.returnToAnalysisOrigin()}
         >
-          자아 요약으로 돌아가기
+          {egoScaleId} 요약으로 돌아가기
         </button>
       ) : null}
     </div>

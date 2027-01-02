@@ -721,6 +721,7 @@ export default function EgoOkEgogramPolarityPanel({
                 titleRef={analysisTitleRef}
                 titleTextClass={titleText}
                 compact={compactTab}
+                egoScaleId={singleEgoId}
                 title={`${singleEgoId} 부정성 분석`}
                 subtitle={
                   <EgoOkAnalysisSectionSubtitle compact={compactTab}>
