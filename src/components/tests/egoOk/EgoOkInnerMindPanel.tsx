@@ -455,6 +455,7 @@ function InnerMindAnalysisRow({
   onOpenDetailIfClosed,
   compact = false,
   hideOrdinalBadge = false,
+  hideDetailToggle = false,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
@@ -463,6 +464,8 @@ function InnerMindAnalysisRow({
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
   hideOrdinalBadge?: boolean;
+  /** 요약 상세보기 단일 자아 — 우측 접기·상세보기 토글 숨김 */
+  hideDetailToggle?: boolean;
 }) {
   const needsCare = row.band !== 'aligned';
   const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
@@ -576,15 +579,21 @@ function InnerMindAnalysisRow({
     >
       <div className={`min-w-0 ${bodyLead}`}>
         <div
-          className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
+          className={`grid items-center rounded-lg px-0.5 ${
+            hideDetailToggle ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'
+          } ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
             <div
-              className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
-              role="presentation"
-              tabIndex={0}
-              aria-expanded={detailOpen}
-              onClick={onTitleActivate}
-              onKeyDown={activateTitleFromKeyboard}
+              className={`col-start-1 row-start-1 min-w-0 rounded-md text-left ${
+                hideDetailToggle
+                  ? ''
+                  : 'cursor-pointer outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40'
+              }`}
+              role={hideDetailToggle ? undefined : 'presentation'}
+              tabIndex={hideDetailToggle ? undefined : 0}
+              aria-expanded={hideDetailToggle ? undefined : detailOpen}
+              onClick={hideDetailToggle ? undefined : onTitleActivate}
+              onKeyDown={hideDetailToggle ? undefined : activateTitleFromKeyboard}
             >
               <span className={`flex min-w-0 items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
                 {!hideOrdinalBadge ? (
@@ -604,27 +613,33 @@ function InnerMindAnalysisRow({
                 </span>
               </span>
             </div>
-            <div
-              className="col-start-2 row-span-2 flex shrink-0 items-center justify-end gap-1.5 self-center"
-              data-ego-ok-no-print
-            >
-              <button
-                type="button"
-                className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
-                aria-expanded={detailOpen}
-                aria-label={detailOpen ? '상세 접기' : '상세보기'}
-                onClick={onTitleActivate}
+            {hideDetailToggle ? null : (
+              <div
+                className="col-start-2 row-span-2 flex shrink-0 items-center justify-end gap-1.5 self-center"
+                data-ego-ok-no-print
               >
-                <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+                  aria-expanded={detailOpen}
+                  aria-label={detailOpen ? '상세 접기' : '상세보기'}
+                  onClick={onTitleActivate}
+                >
+                  <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
+                </button>
+              </div>
+            )}
             <div
-              className={`col-start-1 row-start-2 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${compact ? 'mt-0' : 'mt-0.5'}`}
-              role="presentation"
-              tabIndex={0}
-              aria-expanded={detailOpen}
-              onClick={onTitleActivate}
-              onKeyDown={activateTitleFromKeyboard}
+              className={`col-start-1 row-start-2 min-w-0 rounded-md text-left ${compact ? 'mt-0' : 'mt-0.5'} ${
+                hideDetailToggle
+                  ? ''
+                  : 'cursor-pointer outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40'
+              }`}
+              role={hideDetailToggle ? undefined : 'presentation'}
+              tabIndex={hideDetailToggle ? undefined : 0}
+              aria-expanded={hideDetailToggle ? undefined : detailOpen}
+              onClick={hideDetailToggle ? undefined : onTitleActivate}
+              onKeyDown={hideDetailToggle ? undefined : activateTitleFromKeyboard}
             >
               <span
                 className={`block ${innerMindMetricStripShell(row.band)} ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
@@ -900,6 +915,7 @@ export default function EgoOkInnerMindPanel({
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.egoId as EgoScaleId)}
                   compact={compactTab}
                   hideOrdinalBadge={singleEgoId != null}
+                  hideDetailToggle={singleEgoId != null}
                 />
               ))}
             </ol>
