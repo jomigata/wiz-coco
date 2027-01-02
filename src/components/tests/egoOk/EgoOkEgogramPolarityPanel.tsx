@@ -253,12 +253,15 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
 
   const rowGap = compact ? 'gap-1.5' : 'gap-2';
   const stackGap = compact ? 'space-y-1.5' : 'space-y-2';
+  const headerBlockMb = compact ? 'mb-1' : 'mb-2';
 
   return (
     <div
       className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
     >
-      <PolarityInterpretationCriteriaBandTitleRow compact={compact} />
+      <div className={headerBlockMb}>
+        <PolarityInterpretationCriteriaBandTitleRow compact={compact} />
+      </div>
       {pairRows.map((pair, rowIndex) => (
         <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
           {pair.map((rule) => (
