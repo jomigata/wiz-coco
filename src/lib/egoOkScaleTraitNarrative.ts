@@ -27,8 +27,8 @@ import {
   formatNegativePctGapFromRecommended,
 } from '@/lib/egoOkEgogramPolarity';
 import { formatScaleIdWithExactStage } from '@/lib/egoOkPlus243StageWording';
+import { describePolarityPlus243AdjustmentCounselFromScale } from '@/lib/egoOkPolarityPlus243Adjust';
 import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
-import { buildPolarityEnergyCoordinationCounselLineForScale } from '@/lib/egoOkPolarityEnergyCoordination';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
 /**
@@ -1023,9 +1023,12 @@ export function buildPolarityReadingSections(
   const interpret =
     idx >= 0 ? closing.slice(0, idx).trimEnd().replace(/\.\s*$/, '') : closing.replace(/\.\s*$/, '');
   const counsel = idx >= 0 ? closing.slice(idx + marker.length).trim() : '';
-  const counselLines = counsel ? [interpret, counsel] : interpret ? [interpret] : [];
-  const energyLine = buildPolarityEnergyCoordinationCounselLineForScale(scaleId, scale);
-  if (energyLine) counselLines.push(energyLine);
+  let counselLines = counsel ? [interpret, counsel] : interpret ? [interpret] : [];
+  const plus243Adjust = describePolarityPlus243AdjustmentCounselFromScale(
+    scale,
+    classifyEgogramNegativePct(egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw).negPct),
+  );
+  counselLines = [...counselLines, plus243Adjust];
   return {
     positiveBody: stripPolarityTraitLead(traits.positive),
     negativeBody: stripPolarityTraitLead(traits.negative),

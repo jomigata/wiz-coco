@@ -19,41 +19,29 @@ import {
   innerMindCounselRelativeSizePhrase,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
-import { buildPolarityEnergyCoordinationGlanceClause } from '@/lib/egoOkPolarityEnergyCoordination';
-import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
-export function PolarityCounselSentence({
-  polarityRow,
-  scale,
-}: {
-  polarityRow: EgogramPolarityRow;
-  scale?: EgoOkScaleScore;
-}) {
+export function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramPolarityRow }) {
   const gapLabel = formatNegativePctGapFromRecommended(polarityRow.negativePct);
   const band = egogramPolarityBandChipCopy(polarityRow.band).label;
   const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
-  const energyClause =
-    scale &&
-    buildPolarityEnergyCoordinationGlanceClause(
-      polarityRow.id,
-      polarityRow.negativePct,
-      rawScoreToPlus243Tier(scale.raw).stage,
-    );
 
   return (
     <>
-      부정{' '}
-      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>이며, 권장
-      구간(40% 이하) 대비{' '}
-      <span className="font-bold tabular-nums text-amber-200">{gapLabel}</span>로{' '}
-      <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
-      {energyClause ? (
-        <>
-          {' '}
-          <span className="text-slate-300/95">{energyClause}.</span>
-        </>
-      ) : null}
+      <span className="block">
+        {polarityRow.id}{' '}
+        <span className="font-bold tabular-nums text-slate-200">{polarityRow.plus243Stage}단계</span>
+        {polarityRow.plus243InRecommended ? null : (
+          <span className="text-amber-200/90"> (권장 4~6 밖)</span>
+        )}
+        {' · '}
+        부정{' '}
+        <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>이며,
+        권장 구간(40% 이하) 대비{' '}
+        <span className="font-bold tabular-nums text-amber-200">{gapLabel}</span>로{' '}
+        <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
+      </span>
+      <span className="mt-1 block text-slate-300/95">{polarityRow.plus243AdjustCounselLine}</span>
     </>
   );
 }
@@ -94,7 +82,7 @@ function polarityRowListIndex(scaleId: EgoScaleId, polarityRow: EgogramPolarityR
 
 export function EgoOkScaleCounselPointMetrics({
   scaleId,
-  scale,
+  scale: _scale,
   polarityRow,
   innerMindRow,
   compact = false,
@@ -124,7 +112,7 @@ export function EgoOkScaleCounselPointMetrics({
         row={polarityRow}
         index={polarityIndex >= 0 ? polarityIndex : 0}
         compact={compact}
-        sentence={<PolarityCounselSentence polarityRow={polarityRow} scale={scale} />}
+        sentence={<PolarityCounselSentence polarityRow={polarityRow} />}
         detailLinkLabel="부정성 상세보기"
         detailHref={tabNav ? () => tabNav.openAnalysisDetail('polarity', scaleId) : undefined}
       />

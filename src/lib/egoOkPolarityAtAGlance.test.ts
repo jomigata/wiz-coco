@@ -17,6 +17,9 @@ function polarityRow(
     positivePctExplain: '',
     negativePctExplain: '',
     scaleLikertContext: '',
+    plus243Stage: 5,
+    plus243InRecommended: true,
+    plus243AdjustCounselLine: 'CP 5단계는 권장 에너지(4~6)이고 부정 40% 이하이므로 이 축은 유지한다.',
     ...partial,
   } as EgogramPolarityRow;
 }
@@ -32,13 +35,6 @@ describe('buildPolarityAtAGlanceSections', () => {
   });
 
   it('prioritizes 51%+ egos in overview and counsel', () => {
-    const egogram = [
-      { id: 'CP', label: 'CP', raw: 35, max: 50, min: 10, positiveRaw: 17, negativeRaw: 18 },
-      { id: 'NP', label: 'NP', raw: 40, max: 50, min: 10, positiveRaw: 23, negativeRaw: 17 },
-      { id: 'A', label: 'A', raw: 30, max: 50, min: 10, positiveRaw: 21, negativeRaw: 9 },
-      { id: 'FC', label: 'FC', raw: 25, max: 50, min: 10, positiveRaw: 12, negativeRaw: 13 },
-      { id: 'AC', label: 'AC', raw: 29, max: 50, min: 10, positiveRaw: 15, negativeRaw: 14 },
-    ] as const;
     const rows = [
       polarityRow({ id: 'CP', negativePct: 35, band: 'within40' }),
       polarityRow({ id: 'NP', negativePct: 43, band: '41-50' }),
@@ -51,10 +47,9 @@ describe('buildPolarityAtAGlanceSections', () => {
       }),
       polarityRow({ id: 'AC', negativePct: 48, band: '41-50' }),
     ];
-    const sections = buildPolarityAtAGlanceSections(rows, [...egogram]);
+    const sections = buildPolarityAtAGlanceSections(rows);
     expect(sections[0]!.lines.join(' ')).toContain('51% 이상');
-    expect(sections[0]!.lines.join(' ')).toMatch(/우선순위|9단계/);
-    expect(sections[0]!.lines.join(' ')).toContain('FC(');
+    expect(sections[0]!.lines.join(' ')).toContain('FC(강한 주의)');
     expect(sections[1]!.lines.some((l) => l.includes('FC'))).toBe(true);
     expect(sections[2]!.lines[0]).toContain('FC');
     for (const section of sections) {

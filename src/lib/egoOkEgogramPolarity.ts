@@ -1,5 +1,10 @@
+import {
+  isPlus243RecommendedStage,
+  rawScoreToPlus243Tier,
+  type Plus243Stage,
+} from '@/lib/egogram243Plus';
 import { explainEgogramPolarityLikert } from '@/lib/egoOkLikertInterpretation';
-import { buildPolarityEnergyCoordinationCounselLineForScale } from '@/lib/egoOkPolarityEnergyCoordination';
+import { describePolarityPlus243AdjustmentCounselFromScale } from '@/lib/egoOkPolarityPlus243Adjust';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 /** 부정성 비율(긍정+부정 합 대비) 구간 */
@@ -23,6 +28,11 @@ export type EgogramPolarityRow = {
   positivePctExplain: string;
   negativePctExplain: string;
   scaleLikertContext: string;
+  /** 243+ 9단계 — 척도 합(raw) 기준 */
+  plus243Stage: Plus243Stage;
+  plus243InRecommended: boolean;
+  /** 243+ 단계 × 부정 구간 — 조절 우선(상담·한눈요약) */
+  plus243AdjustCounselLine: string;
 };
 
 const BAND_LABEL: Record<EgogramNegativeBand, string> = {
@@ -234,6 +244,9 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
     const positivePct = total > 0 ? Math.round((s.positiveRaw / total) * 100) : 0;
     const negativePct = total > 0 ? Math.round((s.negativeRaw / total) * 100) : 0;
     const band = classifyEgogramNegativePct(negativePct);
+    const plus243Stage = rawScoreToPlus243Tier(s.raw).stage;
+    const plus243InRecommended = isPlus243RecommendedStage(plus243Stage);
+    const plus243AdjustCounselLine = describePolarityPlus243AdjustmentCounselFromScale(s, band);
     const copy = SCALE_COPY[s.id];
     const strengths = copy.strengths;
     let cautions: string[] = [];
@@ -275,6 +288,9 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
       positivePctExplain: likert.positivePctExplain,
       negativePctExplain: likert.negativePctExplain,
       scaleLikertContext: likert.scaleContext,
+      plus243Stage,
+      plus243InRecommended,
+      plus243AdjustCounselLine,
     };
   });
 }
@@ -331,26 +347,16 @@ export type EgogramPolarityCounselTopic = {
 export function buildEgogramPolarityCounselTopics(
   egogram: EgoOkScaleScore[],
 ): EgogramPolarityCounselTopic[] {
-  const byId = Object.fromEntries(egogram.map((s) => [s.id, s])) as Record<
-    EgoScaleId,
-    EgoOkScaleScore
-  >;
   return buildEgogramPolarityCounselFocusRows(egogram)
     .filter((row) => row.negativePct >= POLARITY_COUNSEL_TOPIC_MIN_NEGATIVE_PCT)
     .map((row) => {
       const caution = polarityRowCounselSnippet(row);
       const remedy = row.remedies[0] ?? '';
-      const energyLine = buildPolarityEnergyCoordinationCounselLineForScale(
-        row.id,
-        byId[row.id]!,
-        row.negativePct,
-      );
-      const counsel = [energyLine, remedy].filter(Boolean).join(' ');
       return {
         title: `부정성(${row.id}) 주의 - ${POLARITY_TOPIC_TRAIT_SHORT[row.id]}`,
-        label: `${row.id} 부정 ${row.negativePct}% · ${BAND_TOPIC_SHORT[row.band]}`,
+        label: `${row.id} 부정 ${row.negativePct}% · ${row.plus243Stage}단계 · ${BAND_TOPIC_SHORT[row.band]}`,
         evidence: caution,
-        counsel,
+        counsel: remedy ? `${remedy} ${row.plus243AdjustCounselLine}` : row.plus243AdjustCounselLine,
         priority: true,
       };
     });

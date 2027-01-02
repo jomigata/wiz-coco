@@ -1,0 +1,34 @@
+import {
+  classifyPolarityPlus243AdjustKind,
+  describePolarityPlus243AdjustmentCounsel,
+} from './egoOkPolarityPlus243Adjust';
+
+describe('polarityPlus243 adjust counsel', () => {
+  it('maps recommended stage + low neg to maintain', () => {
+    expect(classifyPolarityPlus243AdjustKind(5, 'within40')).toBe('maintain');
+    const line = describePolarityPlus243AdjustmentCounsel('CP', 5, 'within40');
+    expect(line).toMatch(/유지/);
+  });
+
+  it('maps recommended + mid neg to polarity prevent', () => {
+    expect(classifyPolarityPlus243AdjustKind(5, '41-50')).toBe('polarity_prevent');
+  });
+
+  it('maps recommended + high neg to polarity first', () => {
+    expect(classifyPolarityPlus243AdjustKind(4, '51-60')).toBe('polarity_first');
+  });
+
+  it('maps deficit stage + high neg to energy first', () => {
+    expect(classifyPolarityPlus243AdjustKind(2, '51-60')).toBe('energy_first');
+    const line = describePolarityPlus243AdjustmentCounsel('NP', 2, '51-60');
+    expect(line).toMatch(/에너지/);
+  });
+
+  it('maps peak stage + high neg to both', () => {
+    expect(classifyPolarityPlus243AdjustKind(8, 'over60')).toBe('both');
+  });
+
+  it('maps peak stage + low neg to energy primary', () => {
+    expect(classifyPolarityPlus243AdjustKind(9, 'within40')).toBe('energy_primary');
+  });
+});
