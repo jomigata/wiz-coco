@@ -626,7 +626,7 @@ function InnerMindAnalysisRow({
               onClick={hideDetailToggle ? undefined : onTitleActivate}
               onKeyDown={hideDetailToggle ? undefined : activateTitleFromKeyboard}
             >
-              <span className={`flex min-w-0 items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
+              <span className={`flex min-w-0 items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
                 {!hideOrdinalBadge ? (
                   <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
                 ) : null}
@@ -642,7 +642,35 @@ function InnerMindAnalysisRow({
                   </span>
                   <span className="font-normal text-slate-300">{row.okShort}</span>
                 </span>
-                {hideDetailToggle && detailOpen ? (
+                {!hideDetailToggle ? (
+                  <span
+                    className="inline-flex shrink-0 items-center gap-2"
+                    data-ego-ok-no-print
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+                      aria-expanded={detailOpen}
+                      aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onTitleActivate();
+                      }}
+                    >
+                      <InnerMindRowDetailAffordance open={detailOpen} />
+                    </button>
+                    {detailOpen ? (
+                      <EgoOkReportPrintImmediateButton
+                        mode="block"
+                        blockId={rowPrintBlockId}
+                        compact={compact}
+                        ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
+                      />
+                    ) : null}
+                  </span>
+                ) : detailOpen ? (
                   <EgoOkReportPrintImmediateButton
                     mode="block"
                     blockId={rowPrintBlockId}
@@ -686,35 +714,12 @@ function InnerMindAnalysisRow({
                   gapPct={row.gapPct}
                   tone="onDark"
                 />
-                <span className="ml-auto inline-flex shrink-0 items-center justify-end gap-2 pl-2">
+                <span className="ml-auto inline-flex shrink-0 items-center justify-end pl-2">
                   <span
                     className={`${INNER_MIND_BAND_LABEL_COL_CLASS} ${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}
                   >
                     {row.bandLabel}
                   </span>
-                  {hideDetailToggle ? null : (
-                    <button
-                      type="button"
-                      className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
-                      aria-expanded={detailOpen}
-                      aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
-                      data-ego-ok-no-print
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onTitleActivate();
-                      }}
-                    >
-                      <InnerMindRowDetailAffordance open={detailOpen} />
-                    </button>
-                  )}
-                  {detailOpen ? (
-                    <EgoOkReportPrintImmediateButton
-                      mode="block"
-                      blockId={rowPrintBlockId}
-                      compact={compact}
-                      ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
-                    />
-                  ) : null}
                 </span>
               </span>
             </div>
