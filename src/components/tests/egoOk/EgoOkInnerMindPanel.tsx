@@ -10,10 +10,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { EgoOkAnalysisSummaryFocusBanner } from '@/components/tests/egoOk/EgoOkAnalysisSummaryFocusBanner';
 import { InnerMindCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkInnerMindAnalysisRowId,
+  egoOkSummaryFocusScaleId,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -448,6 +450,8 @@ function InnerMindAnalysisRow({
   onTitleActivate,
   onOpenDetailIfClosed,
   compact = false,
+  summaryFocusPeer = false,
+  summaryFocusActive = false,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
@@ -455,6 +459,8 @@ function InnerMindAnalysisRow({
   onTitleActivate: () => void;
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
+  summaryFocusPeer?: boolean;
+  summaryFocusActive?: boolean;
 }) {
   const needsCare = row.band !== 'aligned';
   const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
@@ -483,7 +489,10 @@ function InnerMindAnalysisRow({
     [compact, index, row],
   );
 
+  const rowOpen = detailOpen && !summaryFocusPeer;
+
   const activateTitleFromKeyboard = (event: KeyboardEvent) => {
+    if (summaryFocusPeer) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       onTitleActivate();
@@ -526,19 +535,28 @@ function InnerMindAnalysisRow({
     <li
       id={egoOkInnerMindAnalysisRowId(row.egoId as EgoScaleId)}
       className={`first:border-t-0 ${rowPad} ${
-        detailOpen ? 'rounded-xl border border-sky-400/35 bg-sky-950/10 ring-1 ring-sky-400/20' : ''
-      }`}
+        summaryFocusPeer ? 'pointer-events-none opacity-[0.38] saturate-[0.7]' : ''
+      } ${
+        rowOpen && !summaryFocusPeer
+          ? 'rounded-xl border border-sky-400/35 bg-sky-950/10 ring-1 ring-sky-400/20'
+          : ''
+      } ${summaryFocusActive ? 'relative z-[1] ring-1 ring-inset ring-violet-400/35' : ''}`}
+      data-ego-ok-summary-focus-peer={summaryFocusPeer ? 'true' : undefined}
     >
       <div className={`min-w-0 ${bodyLead}`}>
         <div
           className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
             <div
-              className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
+              className={`col-start-1 row-start-1 min-w-0 rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 ${
+                summaryFocusPeer
+                  ? ''
+                  : 'cursor-pointer transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40'
+              }`}
               role="presentation"
-              tabIndex={0}
-              aria-expanded={detailOpen}
-              onClick={onTitleActivate}
+              tabIndex={summaryFocusPeer ? -1 : 0}
+              aria-expanded={rowOpen}
+              onClick={summaryFocusPeer ? undefined : onTitleActivate}
               onKeyDown={activateTitleFromKeyboard}
             >
               <span className={`flex min-w-0 items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
@@ -564,19 +582,25 @@ function InnerMindAnalysisRow({
               <button
                 type="button"
                 className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
-                aria-expanded={detailOpen}
-                aria-label={detailOpen ? '상세 접기' : '상세보기'}
-                onClick={onTitleActivate}
+                aria-expanded={rowOpen}
+                aria-label={rowOpen ? '상세 접기' : '상세보기'}
+                onClick={summaryFocusPeer ? undefined : onTitleActivate}
+                tabIndex={summaryFocusPeer ? -1 : undefined}
+                disabled={summaryFocusPeer}
               >
-                <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
+                <InnerMindRowDetailAffordance compact={compact} open={rowOpen} />
               </button>
             </div>
             <div
-              className={`col-start-1 row-start-2 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${compact ? 'mt-0' : 'mt-0.5'}`}
+              className={`col-start-1 row-start-2 min-w-0 rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 ${
+                summaryFocusPeer
+                  ? ''
+                  : `cursor-pointer transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${compact ? 'mt-0' : 'mt-0.5'}`
+              }`}
               role="presentation"
-              tabIndex={0}
-              aria-expanded={detailOpen}
-              onClick={onTitleActivate}
+              tabIndex={summaryFocusPeer ? -1 : 0}
+              aria-expanded={rowOpen}
+              onClick={summaryFocusPeer ? undefined : onTitleActivate}
               onKeyDown={activateTitleFromKeyboard}
             >
               <span
@@ -618,9 +642,9 @@ function InnerMindAnalysisRow({
         <div
           className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
             compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
-          } ${detailOpen ? '' : 'hidden'}`}
-          {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
-          aria-hidden={!detailOpen}
+          } ${rowOpen ? '' : 'hidden'}`}
+          {...(!rowOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
+          aria-hidden={!rowOpen}
         >
           <EgoOkReportPrintableRoot
             blockId={insightsBlockId}
@@ -694,6 +718,7 @@ export default function EgoOkInnerMindPanel({
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
   const openedFromDetailLinkRef = useRef(false);
+  const summaryFocusScaleId = egoOkSummaryFocusScaleId(tabNav?.analysisReturnTarget);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -705,18 +730,20 @@ export default function EgoOkInnerMindPanel({
 
   const activateEgoFromTitle = useCallback(
     (id: EgoScaleId) => {
+      if (summaryFocusScaleId && id !== summaryFocusScaleId) return;
       toggleEgoDetail(id);
       scrollAnalysisTitleToTop();
     },
-    [scrollAnalysisTitleToTop, toggleEgoDetail],
+    [scrollAnalysisTitleToTop, summaryFocusScaleId, toggleEgoDetail],
   );
 
   const openEgoDetailOnly = useCallback(
     (id: EgoScaleId) => {
+      if (summaryFocusScaleId && id !== summaryFocusScaleId) return;
       setOpenEgoId(id);
       scrollAnalysisTitleToTop();
     },
-    [scrollAnalysisTitleToTop],
+    [scrollAnalysisTitleToTop, summaryFocusScaleId],
   );
 
   useEgoOkReportPrintTabLabel('속마음');
@@ -744,13 +771,21 @@ export default function EgoOkInnerMindPanel({
       openedFromDetailLinkRef.current = false;
       return;
     }
+    if (summaryFocusScaleId) {
+      setOpenEgoId(summaryFocusScaleId);
+      return;
+    }
     setOpenEgoId(analysisRows[0]?.egoId ?? null);
-  }, [analysisRows, embedMode]);
+  }, [analysisRows, embedMode, summaryFocusScaleId]);
 
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
-        <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
+        <div
+          className={`${compactTab ? 'space-y-2' : 'space-y-3'} ${
+            summaryFocusScaleId ? 'pointer-events-none opacity-45' : ''
+          }`}
+        >
           <EgoOkReportPrintableRoot
             blockId="inner-mind-glance"
             printTitle="속마음 — 한눈 요약"
@@ -798,6 +833,9 @@ export default function EgoOkInnerMindPanel({
       >
         <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
+            {summaryFocusScaleId ? (
+              <EgoOkAnalysisSummaryFocusBanner scaleId={summaryFocusScaleId} compact={compactTab} />
+            ) : null}
             <div ref={analysisTitleRef}>
               <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
                 속마음 분석
@@ -816,6 +854,8 @@ export default function EgoOkInnerMindPanel({
                   onTitleActivate={() => activateEgoFromTitle(row.egoId as EgoScaleId)}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.egoId as EgoScaleId)}
                   compact={compactTab}
+                  summaryFocusPeer={Boolean(summaryFocusScaleId && row.egoId !== summaryFocusScaleId)}
+                  summaryFocusActive={Boolean(summaryFocusScaleId && row.egoId === summaryFocusScaleId)}
                 />
               ))}
             </ol>

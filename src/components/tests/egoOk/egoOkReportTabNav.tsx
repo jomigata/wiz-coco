@@ -228,6 +228,14 @@ export function egoOkScaleAnalysisTitle(scaleId: EgoScaleId): string {
   return EGO_SCALE_TAB_MENU_LABEL[tabId] ?? `${scaleId} 자아`;
 }
 
+/** 5~9 자아 요약에서 상세보기 진입 시 — 포커스할 자아 id */
+export function egoOkSummaryFocusScaleId(
+  returnTarget: EgoOkAnalysisReturnTarget | null | undefined,
+): EgoScaleId | null {
+  if (returnTarget?.kind !== 'scale-analysis') return null;
+  return returnTarget.scaleId;
+}
+
 /** 탭 바에 쓰는 짧은 제목 (패널 헤더 문구와 다를 수 있음) */
 export function egoOkReportTabMenuLabel(tabId: string, panelTitle: string): string {
   if (tabId === 'ktaa') return '그래프';

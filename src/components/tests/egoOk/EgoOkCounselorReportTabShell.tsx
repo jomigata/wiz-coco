@@ -173,6 +173,7 @@ export default function EgoOkCounselorReportTabShell({
   const returnToAnalysisOrigin = useCallback(() => {
     const target = analysisReturnTarget;
     if (!target) return;
+    setAnalysisReturnTarget(null);
     if (target.kind === 'counsel-flow') {
       setCounselFlowScrollToStep({ stepOrder: target.stepOrder, scaleId: target.scaleId });
       selectTab('counsel-flow');
