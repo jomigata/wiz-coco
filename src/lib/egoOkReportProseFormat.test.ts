@@ -1,4 +1,5 @@
 import {
+  joinReportNoteLines,
   normalizeReportProse,
   parseReportProseStructure,
 } from './egoOkReportProseFormat';
@@ -12,6 +13,17 @@ describe('egoOkReportProseFormat', () => {
     expect(out).not.toMatch(/입니다,/);
     expect(out).toContain('『멋대로 해』, 『손해 본다』');
     expect(out).toContain('\n• 방약무인');
+  });
+
+  it('bridges energy-step sentence into following strength hint', () => {
+    const merged = joinReportNoteLines([
+      '부정 %가 51% 이상일 때는 FC 에너지를 무리하게 키우기보다 자기비판·무기력·회피를 살피고 부정적인 표현·생각을 먼저 보고, FC 단계·에너지는 그다음에 한 단계 맞춥니다.',
+      '개방적 태도로 주변에 즐거움을 줍니다.',
+    ]);
+    expect(merged).toMatch(
+      /FC 단계·에너지는 그다음에 한 단계 맞춤으로써, 개방적 태도로 주변에 즐거움을 줍니다\./,
+    );
+    expect(merged).not.toMatch(/맞춥니다\.\s+개방적/);
   });
 
   it('splits diagnosis and action bullets', () => {

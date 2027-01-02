@@ -105,6 +105,14 @@ export function parseReportProseStructure(raw: string): ReportProseStructure {
   return { diagnosis, bullets };
 }
 
+/** 부정 우선 뒤 4~6단계 강점 문장이 이어질 때 「맞춥니다. ○○」 → 「맞춤으로써, ○○」 */
+export function bridgeEnergyStepToStrengthHintInProse(text: string): string {
+  return text.replace(
+    /([A-Z]{2}) 단계·에너지는 그다음에 한 단계 맞춥니다\.\s+/g,
+    '$1 단계·에너지는 그다음에 한 단계 맞춤으로써, ',
+  );
+}
+
 /** 리포트 카드용: 설명은 마침표로 이어 붙이고, `•` 줄은 줄바꿈으로 유지 */
 export function joinReportNoteLines(lines: string[]): string {
   const proseChunks: string[] = [];
@@ -126,9 +134,11 @@ export function joinReportNoteLines(lines: string[]): string {
     .map((part) => part.trim().replace(/[.。]$/, ''))
     .filter(Boolean);
 
-  const diagnosis = sentences
+  let diagnosis = sentences
     .map((s) => (s.endsWith('!') || s.endsWith('?') ? s : `${s}.`))
     .join(' ');
+
+  diagnosis = bridgeEnergyStepToStrengthHintInProse(diagnosis);
 
   if (!bulletLines.length) return diagnosis;
   if (!diagnosis) return bulletLines.join('\n');
