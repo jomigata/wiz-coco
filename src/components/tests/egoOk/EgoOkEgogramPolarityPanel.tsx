@@ -321,14 +321,14 @@ function PolarityBandStarRating({
   );
 }
 
-export function PolarityReadingInsightSections({
+export function EgoOkPolarityEgoDetailSections({
   scaleId,
   scale,
   report,
   polarityRow,
   polarityRowIndex,
   compact = false,
-  omitCounselMetricChart = false,
+  showCounselMetricChart = true,
 }: {
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
@@ -336,8 +336,8 @@ export function PolarityReadingInsightSections({
   polarityRow: EgogramPolarityRow;
   polarityRowIndex: number;
   compact?: boolean;
-  /** 자아 요약(6~10) — 상단에 차트가 이미 있을 때 중복 제거 */
-  omitCounselMetricChart?: boolean;
+  /** 요약 카드에서 이미 본 차트 — 시트에서는 생략 */
+  showCounselMetricChart?: boolean;
 }) {
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
   const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
@@ -372,13 +372,13 @@ export function PolarityReadingInsightSections({
             />
           ))}
         </div>
-        {omitCounselMetricChart ? null : (
+        {showCounselMetricChart ? (
           <PolarityCounselMetricChartBlock
             row={polarityRow}
             index={polarityRowIndex}
             compact={compact}
           />
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -443,7 +443,7 @@ function EgoPolarityAnalysisRow({
   const detailBody = (
     <>
       <EgoOkReportPrintableRoot blockId={insightsBlockId} printTitle={rowPrintSectionTitle} className="min-w-0">
-        <PolarityReadingInsightSections
+        <EgoOkPolarityEgoDetailSections
           scaleId={row.id as EgoScaleId}
           scale={scale}
           report={report}

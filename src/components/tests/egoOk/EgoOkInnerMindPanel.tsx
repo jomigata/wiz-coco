@@ -441,23 +441,20 @@ function InnerMindHeroCard({
   );
 }
 
-export function InnerMindRowInsightSections({
+export function EgoOkInnerMindEgoDetailSections({
   row,
   index,
   compact = false,
-  bodyLead: bodyLeadProp,
-  needsCare: needsCareProp,
-  omitCounselMetricChart = false,
+  showCounselMetricChart = true,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
   compact?: boolean;
-  bodyLead?: string;
-  needsCare?: boolean;
-  omitCounselMetricChart?: boolean;
+  showCounselMetricChart?: boolean;
 }) {
-  const bodyLead = bodyLeadProp ?? (compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY);
-  const needsCare = needsCareProp ?? row.band !== 'aligned';
+  const needsCare = row.band !== 'aligned';
+  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
+
   return (
     <>
       <section>
@@ -475,9 +472,9 @@ export function InnerMindRowInsightSections({
           <section className="border-t border-white/10 pt-2.5">
             <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
             <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
-            {omitCounselMetricChart ? null : (
+            {showCounselMetricChart ? (
               <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
-            )}
+            ) : null}
           </section>
         </>
       ) : (
@@ -486,9 +483,9 @@ export function InnerMindRowInsightSections({
           <p className={`${bodyLead} mt-1.5`}>
             <Plus243KeyText text={row.counselPoints[0]} />
           </p>
-          {omitCounselMetricChart ? null : (
+          {showCounselMetricChart ? (
             <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
-          )}
+          ) : null}
         </section>
       )}
     </>
@@ -545,13 +542,7 @@ function InnerMindAnalysisRow({
   };
 
   const insightSections = (
-    <InnerMindRowInsightSections
-      row={row}
-      index={index}
-      compact={compact}
-      bodyLead={bodyLead}
-      needsCare={needsCare}
-    />
+    <EgoOkInnerMindEgoDetailSections row={row} index={index} compact={compact} />
   );
 
   return (

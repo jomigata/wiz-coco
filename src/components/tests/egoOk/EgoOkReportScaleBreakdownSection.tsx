@@ -1005,9 +1005,9 @@ export function EgoOkScalePoster({
                           <EgoOkScaleCounselPointMetrics
                             scaleId={scaleId}
                             scale={scale}
+                            report={report}
                             polarityRow={polarityRow}
                             innerMindRow={innerMindRow}
-                            report={report}
                             compact={compact}
                           />
                         </div>
