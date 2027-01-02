@@ -207,7 +207,7 @@ function InnerMindSignCriteriaCell({
 
   return innerMindCriteriaCellShell(
     compact,
-    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 leading-snug [word-break:keep-all]">
+    <p className="flex flex-col items-center justify-center gap-y-1 leading-snug [word-break:keep-all]">
       <span className="inline-flex shrink-0 items-baseline gap-px">
         <span
           className={`font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
