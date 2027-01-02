@@ -389,6 +389,7 @@ function EgoPolarityAnalysisRow({
   onTitleActivate,
   onOpenDetailIfClosed,
   compact = false,
+  hideOrdinalBadge = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
@@ -398,6 +399,8 @@ function EgoPolarityAnalysisRow({
   onTitleActivate: () => void;
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
+  /** 요약 상세보기 단일 자아 화면 — 행 앞 순번 숨김 */
+  hideOrdinalBadge?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
@@ -419,9 +422,11 @@ function EgoPolarityAnalysisRow({
         <p
           className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
         >
-          <span className="mr-2 inline-flex align-middle">
-            <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-          </span>
+          {!hideOrdinalBadge ? (
+            <span className="mr-2 inline-flex align-middle">
+              <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+            </span>
+          ) : null}
           <span className="text-slate-50">{row.id}</span>
           <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
         </p>
@@ -433,7 +438,7 @@ function EgoPolarityAnalysisRow({
         />
       </div>
     ),
-    [compact, index, row],
+    [compact, hideOrdinalBadge, index, row],
   );
 
   const detailBody = (
@@ -487,7 +492,9 @@ function EgoPolarityAnalysisRow({
           onClick={onTitleActivate}
         >
           <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
-            <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+            {!hideOrdinalBadge ? (
+              <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+            ) : null}
             <div className="relative min-w-0 flex-1">
               <p
                 className={`min-w-0 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
@@ -629,6 +636,7 @@ export default function EgoOkEgogramPolarityPanel({
     }
     requestAnimationFrame(() => {
       scrollAnalysisTitleToTop();
+      if (singleEgoId) return;
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(
           document.getElementById(egoOkPolarityAnalysisRowId(focusEgo)),
@@ -736,6 +744,7 @@ export default function EgoOkEgogramPolarityPanel({
                   onTitleActivate={() => activateEgoFromTitle(row.id as EgoScaleId)}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.id as EgoScaleId)}
                   compact={compactTab}
+                  hideOrdinalBadge={singleEgoId != null}
                 />
               ))}
             </ol>

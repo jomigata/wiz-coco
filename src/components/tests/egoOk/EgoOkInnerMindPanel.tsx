@@ -389,18 +389,22 @@ function InnerMindAnalysisRowPrintTitleLine({
   row,
   index,
   compact = false,
+  hideOrdinalBadge = false,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
   compact?: boolean;
+  hideOrdinalBadge?: boolean;
 }) {
   return (
     <p
       className={`font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
     >
-      <span className="mr-2 inline-flex align-middle">
-        <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-      </span>
+      {!hideOrdinalBadge ? (
+        <span className="mr-2 inline-flex align-middle">
+          <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+        </span>
+      ) : null}
       <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
         <span className="text-slate-50">{row.egoShort}</span>
         <span className="font-normal text-slate-400">{row.egoLabel}</span>
@@ -449,6 +453,7 @@ function InnerMindAnalysisRow({
   onTitleActivate,
   onOpenDetailIfClosed,
   compact = false,
+  hideOrdinalBadge = false,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
@@ -456,6 +461,7 @@ function InnerMindAnalysisRow({
   onTitleActivate: () => void;
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
+  hideOrdinalBadge?: boolean;
 }) {
   const needsCare = row.band !== 'aligned';
   const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
@@ -477,11 +483,16 @@ function InnerMindAnalysisRow({
         data-ego-ok-print-row-header-below-section
         data-ego-ok-print-keep-color
       >
-        <InnerMindAnalysisRowPrintTitleLine row={row} index={index} compact={compact} />
+        <InnerMindAnalysisRowPrintTitleLine
+          row={row}
+          index={index}
+          compact={compact}
+          hideOrdinalBadge={hideOrdinalBadge}
+        />
         <InnerMindAnalysisRowPrintMetrics row={row} compact={compact} layout="strip" />
       </div>
     ),
-    [compact, index, row],
+    [compact, hideOrdinalBadge, index, row],
   );
 
   const activateTitleFromKeyboard = (event: KeyboardEvent) => {
@@ -543,7 +554,9 @@ function InnerMindAnalysisRow({
               onKeyDown={activateTitleFromKeyboard}
             >
               <span className={`flex min-w-0 items-start ${compact ? 'gap-2' : 'gap-2.5'}`}>
-                <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+                {!hideOrdinalBadge ? (
+                  <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+                ) : null}
                 <span
                   className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
                 >
@@ -745,6 +758,7 @@ export default function EgoOkInnerMindPanel({
     }
     requestAnimationFrame(() => {
       scrollAnalysisTitleToTop();
+      if (singleEgoId) return;
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(
           document.getElementById(egoOkInnerMindAnalysisRowId(focusEgo)),
@@ -851,6 +865,7 @@ export default function EgoOkInnerMindPanel({
                   onTitleActivate={() => activateEgoFromTitle(row.egoId as EgoScaleId)}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.egoId as EgoScaleId)}
                   compact={compactTab}
+                  hideOrdinalBadge={singleEgoId != null}
                 />
               ))}
             </ol>
