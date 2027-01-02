@@ -170,7 +170,6 @@ function InnerMindSignCriteriaRelation({
   compact?: boolean;
 }) {
   const body = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
-  const pctClass = `shrink-0 font-mono font-semibold tabular-nums text-slate-300 ${body}`;
   const parenClass = 'font-normal text-slate-500';
   const innerClass = 'font-semibold text-orange-400';
   const outerClass = 'font-semibold text-sky-400';
@@ -179,12 +178,10 @@ function InnerMindSignCriteriaRelation({
   }`;
 
   const isPlus = sign === '+';
-  const threshold = isPlus ? '0% 이상' : '0% 미만';
   const op = isPlus ? '>' : '<';
 
   return (
     <span className={`inline-flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 leading-snug ${body}`}>
-      <span className={pctClass}>{threshold}</span>
       <span className={parenClass}>(</span>
       <span className={innerClass}>속마음</span>
       <span className={opClass} aria-label={isPlus ? '보다 큼' : '보다 작음'}>
