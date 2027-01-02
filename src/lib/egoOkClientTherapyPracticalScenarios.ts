@@ -162,7 +162,7 @@ export const CLIENT_THERAPY_PRACTICAL_SCENARIOS: Record<string, ClientTherapyPra
   '하고 싶은 말 한 줄': [
     {
       mode: 'dialogue',
-      heading: '안전한 친구에게',
+      heading: '마음 편한 친구에게',
       beats: [
         { speaker: '나', text: '사실 그때 좀 서운했어. 농담처럼 말했지만 진짜였어.' },
         { speaker: '상대', text: '몰랐네, 미안.' },

@@ -434,7 +434,7 @@ export function buildClientBooklet(profile: ClientBookletProfile): ClientBooklet
         caption:
           ok.otherPlus >= ok.otherMinus
             ? '사람을 신뢰하는 쪽이 큽니다. 선 긋기는 차가움이 아니라 관계가 오래 가는 울타리입니다.'
-            : '기대를 낮추는 쪽이 큽니다. 모두를 열 필요 없이, 안전한 한 사람에게만 문을 조금 엽니다.',
+            : '기대를 낮추는 쪽이 큽니다. 모두를 열 필요 없이, 마음 편한 한 사람에게만 문을 조금 엽니다.',
       },
       {
         type: 'dual',

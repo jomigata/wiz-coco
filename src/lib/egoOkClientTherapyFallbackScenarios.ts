@@ -94,7 +94,7 @@ const GENERIC_SCENARIO_VARIANTS: ClientTherapyPracticalScenario[][] = [
     {
       mode: 'dialogue',
       heading: '카페에서 만난 친구',
-      setup: '안전한 관계에서 먼저 연습합니다.',
+      setup: '마음 편한 사람과 먼저 연습합니다.',
       beats: [
         { speaker: '상대', line: '요즘 뭐 좀 힘들어.' },
         {
