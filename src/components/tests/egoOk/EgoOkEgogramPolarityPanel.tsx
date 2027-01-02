@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,10 +11,13 @@ import {
 import { PolarityCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
+  EGO_OK_ANALYSIS_ROW_DETAIL_LINK_HIGHLIGHT_CLASS,
+  EGO_OK_ANALYSIS_ROW_ITEM_CLASS,
   egoOkPolarityAnalysisRowId,
+  egoOkPolarityAnalysisRowTitleId,
   scrollReportPanelElementToVisibleTop,
-  useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { useEgoOkAnalysisDetailLinkRowFocus } from '@/components/tests/egoOk/useEgoOkAnalysisDetailLinkRowFocus';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
@@ -321,14 +323,13 @@ function PolarityBandStarRating({
   );
 }
 
-export function EgoOkPolarityEgoDetailSections({
+function PolarityReadingInsightSections({
   scaleId,
   scale,
   report,
   polarityRow,
   polarityRowIndex,
   compact = false,
-  showCounselMetricChart = true,
 }: {
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
@@ -336,8 +337,6 @@ export function EgoOkPolarityEgoDetailSections({
   polarityRow: EgogramPolarityRow;
   polarityRowIndex: number;
   compact?: boolean;
-  /** 요약 카드에서 이미 본 차트 — 시트에서는 생략 */
-  showCounselMetricChart?: boolean;
 }) {
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
   const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
@@ -372,13 +371,11 @@ export function EgoOkPolarityEgoDetailSections({
             />
           ))}
         </div>
-        {showCounselMetricChart ? (
-          <PolarityCounselMetricChartBlock
-            row={polarityRow}
-            index={polarityRowIndex}
-            compact={compact}
-          />
-        ) : null}
+        <PolarityCounselMetricChartBlock
+          row={polarityRow}
+          index={polarityRowIndex}
+          compact={compact}
+        />
       </div>
     </div>
   );
@@ -390,6 +387,7 @@ function EgoPolarityAnalysisRow({
   scale,
   report,
   detailOpen,
+  detailLinkHighlighted = false,
   onTitleActivate,
   onOpenDetailIfClosed,
   compact = false,
@@ -399,6 +397,7 @@ function EgoPolarityAnalysisRow({
   scale: EgoOkScaleScore;
   report?: EgoOkReport;
   detailOpen: boolean;
+  detailLinkHighlighted?: boolean;
   onTitleActivate: () => void;
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
@@ -443,7 +442,7 @@ function EgoPolarityAnalysisRow({
   const detailBody = (
     <>
       <EgoOkReportPrintableRoot blockId={insightsBlockId} printTitle={rowPrintSectionTitle} className="min-w-0">
-        <EgoOkPolarityEgoDetailSections
+        <PolarityReadingInsightSections
           scaleId={row.id as EgoScaleId}
           scale={scale}
           report={report}
@@ -479,7 +478,10 @@ function EgoPolarityAnalysisRow({
   return (
     <li
       id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)}
-      className={`first:border-t-0 ${rowPad}`}
+      data-ego-ok-analysis-row
+      className={`first:border-t-0 ${rowPad} ${EGO_OK_ANALYSIS_ROW_ITEM_CLASS} ${
+        detailLinkHighlighted ? EGO_OK_ANALYSIS_ROW_DETAIL_LINK_HIGHLIGHT_CLASS : ''
+      }`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
         <button
@@ -490,7 +492,11 @@ function EgoPolarityAnalysisRow({
           aria-expanded={detailOpen}
           onClick={onTitleActivate}
         >
-          <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
+          <div
+            id={egoOkPolarityAnalysisRowTitleId(row.id as EgoScaleId)}
+            data-ego-ok-analysis-row-title-anchor
+            className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}
+          >
             <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
             <div className="relative min-w-0 flex-1">
               <p
@@ -582,8 +588,6 @@ export default function EgoOkEgogramPolarityPanel({
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
-  const tabNav = useEgoOkReportTabNav();
-  const openedFromDetailLinkRef = useRef(false);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -601,6 +605,9 @@ export default function EgoOkEgogramPolarityPanel({
     [scrollAnalysisTitleToTop],
   );
 
+  const { openedFromDetailLinkRef, isRowHighlighted, clearRowHighlight } =
+    useEgoOkAnalysisDetailLinkRowFocus('polarity', setOpenEgoId);
+
   useEgoOkReportPrintTabLabel('부정성');
 
   const activateEgoFromTitle = useCallback(
@@ -610,22 +617,6 @@ export default function EgoOkEgogramPolarityPanel({
     },
     [scrollAnalysisTitleToTop, toggleEgoDetail],
   );
-
-  useLayoutEffect(() => {
-    const focus = tabNav?.analysisDetailFocus;
-    if (focus?.tab !== 'polarity') return;
-    openedFromDetailLinkRef.current = true;
-    setOpenEgoId(focus.egoId);
-    tabNav?.clearAnalysisDetailFocus('polarity');
-    requestAnimationFrame(() => {
-      scrollAnalysisTitleToTop();
-      requestAnimationFrame(() => {
-        scrollReportPanelElementToVisibleTop(
-          document.getElementById(egoOkPolarityAnalysisRowId(focus.egoId)),
-        );
-      });
-    });
-  }, [tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
 
   useEffect(() => {
     if (openedFromDetailLinkRef.current) {
@@ -703,7 +694,11 @@ export default function EgoOkEgogramPolarityPanel({
                   scale={scaleById[row.id]!}
                   report={report}
                   detailOpen={openEgoId === row.id}
-                  onTitleActivate={() => activateEgoFromTitle(row.id as EgoScaleId)}
+                  detailLinkHighlighted={isRowHighlighted(row.id as EgoScaleId)}
+                  onTitleActivate={() => {
+                    clearRowHighlight();
+                    activateEgoFromTitle(row.id as EgoScaleId);
+                  }}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.id as EgoScaleId)}
                   compact={compactTab}
                 />

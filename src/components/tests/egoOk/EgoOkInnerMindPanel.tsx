@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,10 +12,13 @@ import {
 import { InnerMindCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
+  EGO_OK_ANALYSIS_ROW_DETAIL_LINK_HIGHLIGHT_CLASS,
+  EGO_OK_ANALYSIS_ROW_ITEM_CLASS,
   egoOkInnerMindAnalysisRowId,
+  egoOkInnerMindAnalysisRowTitleId,
   scrollReportPanelElementToVisibleTop,
-  useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { useEgoOkAnalysisDetailLinkRowFocus } from '@/components/tests/egoOk/useEgoOkAnalysisDetailLinkRowFocus';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
@@ -441,61 +443,11 @@ function InnerMindHeroCard({
   );
 }
 
-export function EgoOkInnerMindEgoDetailSections({
-  row,
-  index,
-  compact = false,
-  showCounselMetricChart = true,
-}: {
-  row: InnerMindAnalysisRow;
-  index: number;
-  compact?: boolean;
-  showCounselMetricChart?: boolean;
-}) {
-  const needsCare = row.band !== 'aligned';
-  const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
-
-  return (
-    <>
-      <section>
-        <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
-        <p className={`${bodyLead} mt-1.5`}>
-          <Plus243KeyText text={row.summary} />
-        </p>
-      </section>
-      {needsCare ? (
-        <>
-          <section className="border-t border-white/10 pt-2.5">
-            <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
-            <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
-          </section>
-          <section className="border-t border-white/10 pt-2.5">
-            <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-            <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
-            {showCounselMetricChart ? (
-              <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
-            ) : null}
-          </section>
-        </>
-      ) : (
-        <section className="border-t border-white/10 pt-2.5">
-          <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
-          <p className={`${bodyLead} mt-1.5`}>
-            <Plus243KeyText text={row.counselPoints[0]} />
-          </p>
-          {showCounselMetricChart ? (
-            <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
-          ) : null}
-        </section>
-      )}
-    </>
-  );
-}
-
 function InnerMindAnalysisRow({
   row,
   index,
   detailOpen,
+  detailLinkHighlighted = false,
   onTitleActivate,
   onOpenDetailIfClosed,
   compact = false,
@@ -503,6 +455,7 @@ function InnerMindAnalysisRow({
   row: InnerMindAnalysisRow;
   index: number;
   detailOpen: boolean;
+  detailLinkHighlighted?: boolean;
   onTitleActivate: () => void;
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
@@ -542,14 +495,47 @@ function InnerMindAnalysisRow({
   };
 
   const insightSections = (
-    <EgoOkInnerMindEgoDetailSections row={row} index={index} compact={compact} />
+    <>
+      <section>
+        <EgoOkReportInsightSectionLabel tone="summary">한 줄 해석</EgoOkReportInsightSectionLabel>
+        <p className={`${bodyLead} mt-1.5`}>
+          <Plus243KeyText text={row.summary} />
+        </p>
+      </section>
+      {needsCare ? (
+        <>
+          <section className="border-t border-white/10 pt-2.5">
+            <EgoOkReportInsightSectionLabel tone="caution">주의 신호</EgoOkReportInsightSectionLabel>
+            <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
+          </section>
+          <section className="border-t border-white/10 pt-2.5">
+            <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+            <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
+            <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
+          </section>
+        </>
+      ) : (
+        <section className="border-t border-white/10 pt-2.5">
+          <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+          <p className={`${bodyLead} mt-1.5`}>
+            <Plus243KeyText text={row.counselPoints[0]} />
+          </p>
+          <InnerMindCounselMetricChartBlock row={row} index={index} compact={compact} />
+        </section>
+      )}
+    </>
   );
 
   return (
     <li
       id={egoOkInnerMindAnalysisRowId(row.egoId as EgoScaleId)}
-      className={`first:border-t-0 ${rowPad} ${
-        detailOpen ? 'rounded-xl border border-sky-400/35 bg-sky-950/10 ring-1 ring-sky-400/20' : ''
+      data-ego-ok-analysis-row
+      className={`first:border-t-0 ${rowPad} ${EGO_OK_ANALYSIS_ROW_ITEM_CLASS} ${
+        detailLinkHighlighted ? EGO_OK_ANALYSIS_ROW_DETAIL_LINK_HIGHLIGHT_CLASS : ''
+      } ${
+        detailOpen && !detailLinkHighlighted
+          ? 'rounded-xl border border-sky-400/35 bg-sky-950/10 ring-1 ring-sky-400/20'
+          : ''
       }`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
@@ -557,6 +543,8 @@ function InnerMindAnalysisRow({
           className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
             <div
+              id={egoOkInnerMindAnalysisRowTitleId(row.egoId as EgoScaleId)}
+              data-ego-ok-analysis-row-title-anchor
               className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
               role="presentation"
               tabIndex={0}
@@ -715,8 +703,6 @@ export default function EgoOkInnerMindPanel({
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(defaultOpenEgoId);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
-  const tabNav = useEgoOkReportTabNav();
-  const openedFromDetailLinkRef = useRef(false);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -742,24 +728,14 @@ export default function EgoOkInnerMindPanel({
     [scrollAnalysisTitleToTop],
   );
 
-  useEgoOkReportPrintTabLabel('속마음');
+  const setOpenEgoFromDetailLink = useCallback((id: EgoScaleId) => {
+    setOpenEgoId(id);
+  }, []);
 
-  useLayoutEffect(() => {
-    if (embedMode) return;
-    const focus = tabNav?.analysisDetailFocus;
-    if (focus?.tab !== 'inner') return;
-    openedFromDetailLinkRef.current = true;
-    setOpenEgoId(focus.egoId);
-    tabNav?.clearAnalysisDetailFocus('inner');
-    requestAnimationFrame(() => {
-      scrollAnalysisTitleToTop();
-      requestAnimationFrame(() => {
-        scrollReportPanelElementToVisibleTop(
-          document.getElementById(egoOkInnerMindAnalysisRowId(focus.egoId)),
-        );
-      });
-    });
-  }, [embedMode, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+  const { openedFromDetailLinkRef, isRowHighlighted, clearRowHighlight } =
+    useEgoOkAnalysisDetailLinkRowFocus('inner', setOpenEgoFromDetailLink, !embedMode);
+
+  useEgoOkReportPrintTabLabel('속마음');
 
   useEffect(() => {
     if (embedMode) return;
@@ -836,7 +812,11 @@ export default function EgoOkInnerMindPanel({
                   row={row}
                   index={index}
                   detailOpen={openEgoId === row.egoId}
-                  onTitleActivate={() => activateEgoFromTitle(row.egoId as EgoScaleId)}
+                  detailLinkHighlighted={isRowHighlighted(row.egoId as EgoScaleId)}
+                  onTitleActivate={() => {
+                    clearRowHighlight();
+                    activateEgoFromTitle(row.egoId as EgoScaleId);
+                  }}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.egoId as EgoScaleId)}
                   compact={compactTab}
                 />

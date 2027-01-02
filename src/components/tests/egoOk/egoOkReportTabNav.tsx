@@ -106,9 +106,42 @@ export function egoOkPolarityAnalysisRowId(egoId: EgoScaleId): string {
   return `ego-ok-polarity-row-${egoId}`;
 }
 
+export function egoOkPolarityAnalysisRowTitleId(egoId: EgoScaleId): string {
+  return `ego-ok-polarity-row-title-${egoId}`;
+}
+
 export function egoOkInnerMindAnalysisRowId(egoId: EgoScaleId): string {
   return `ego-ok-inner-row-${egoId}`;
 }
+
+export function egoOkInnerMindAnalysisRowTitleId(egoId: EgoScaleId): string {
+  return `ego-ok-inner-row-title-${egoId}`;
+}
+
+/** 요약 상세보기 — 행 타이틀 앵커를 패널 스크롤 최상단에 맞춤 (즉시) */
+export function scrollAnalysisRowTitleToPanelTopInstant(
+  egoId: EgoScaleId,
+  tab: EgoOkAnalysisDetailTab,
+) {
+  const id =
+    tab === 'polarity' ? egoOkPolarityAnalysisRowTitleId(egoId) : egoOkInnerMindAnalysisRowTitleId(egoId);
+  const element = document.getElementById(id);
+  if (!element) return;
+  requestAnimationFrame(() => {
+    const scroller = element.closest('[data-ego-ok-report-panel-scroll]') as HTMLElement | null;
+    if (!scroller) return;
+    const nextTop =
+      scroller.scrollTop +
+      (element.getBoundingClientRect().top - scroller.getBoundingClientRect().top) -
+      scroller.clientTop;
+    scroller.scrollTo({ top: Math.max(0, nextTop), behavior: 'auto' });
+  });
+}
+
+export const EGO_OK_ANALYSIS_ROW_ITEM_CLASS =
+  'snap-start scroll-mt-2 transition-shadow duration-300';
+export const EGO_OK_ANALYSIS_ROW_DETAIL_LINK_HIGHLIGHT_CLASS =
+  'relative z-[1] rounded-xl ring-2 ring-sky-400/80 ring-offset-2 ring-offset-slate-950 shadow-lg shadow-sky-950/35';
 
 export function scrollReportPanelElementToVisibleTop(element: HTMLElement | null) {
   scrollReportPanelElementToVisibleLine(element, 1);
@@ -226,14 +259,6 @@ const EGO_SCALE_TAB_MENU_LABEL: Partial<Record<EgoOkReportTabId, string>> = {
 export function egoOkScaleAnalysisTitle(scaleId: EgoScaleId): string {
   const tabId = EGO_OK_SCALE_ANALYSIS_TAB[scaleId];
   return EGO_SCALE_TAB_MENU_LABEL[tabId] ?? `${scaleId} 자아`;
-}
-
-/** 5~9 자아 요약에서 상세보기 진입 시 — 포커스할 자아 id */
-export function egoOkSummaryFocusScaleId(
-  returnTarget: EgoOkAnalysisReturnTarget | null | undefined,
-): EgoScaleId | null {
-  if (returnTarget?.kind !== 'scale-analysis') return null;
-  return returnTarget.scaleId;
 }
 
 /** 탭 바에 쓰는 짧은 제목 (패널 헤더 문구와 다를 수 있음) */
