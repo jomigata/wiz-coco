@@ -33,9 +33,12 @@ const INNER_MIND_PAIR_LINK_CLASS =
 
 const NEG_REF_PCT = 40;
 
-/** 6~10 자아 요약 — 부정성·속마음 분석 카드 면 (기본 black/25보다 약간 밝음) */
-const COUNSEL_METRIC_BLOCK_SURFACE =
-  'bg-slate-800/50 shadow-sm ring-1 ring-inset ring-white/10';
+/** 6~10 자아 요약 — 부정성·속마음·연계 peer 카드 공통 외곽 테두리 */
+export const EGO_SUMMARY_INSIGHT_CARD_FRAME =
+  'overflow-hidden rounded-xl border border-white/15 shadow-sm ring-1 ring-inset ring-white/10';
+
+/** 부정성·속마음 분석 카드 면 (기본 black/25보다 약간 밝음) */
+const COUNSEL_METRIC_BLOCK_SURFACE = 'bg-slate-800/50';
 
 function negativeBarClass(band: EgogramPolarityRow['band']): string {
   if (band === 'within40') return 'bg-emerald-500';
@@ -134,7 +137,7 @@ function CounselAnalysisMetricShell({
   const pad = compact ? 'p-2.5' : 'p-3 sm:p-3.5';
   return (
     <section
-      className={`overflow-hidden rounded-xl border border-white/15 ${COUNSEL_METRIC_BLOCK_SURFACE} ${pad}`}
+      className={`${EGO_SUMMARY_INSIGHT_CARD_FRAME} ${COUNSEL_METRIC_BLOCK_SURFACE} ${pad}`}
       data-ego-ok-counsel-metric-block={kind === 'polarity' ? 'polarity' : 'inner-mind'}
     >
       <header

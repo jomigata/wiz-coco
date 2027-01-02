@@ -25,6 +25,7 @@ import {
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
 import { buildEgogramPolarityRows } from '@/lib/egoOkEgogramPolarity';
+import { EGO_SUMMARY_INSIGHT_CARD_FRAME } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkScaleCounselPointMetrics } from '@/components/tests/egoOk/EgoOkScaleCounselPointMetrics';
 import { ScaleSelfHelpTherapyPosterBody } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
 import {
@@ -723,7 +724,7 @@ function EgogramLinkageCounselList({
       {orderedItems.map((item, orderIndex) => (
         <article
           key={item.peerId}
-          className={`rounded-lg border border-white/12 ${EGO_LINKAGE_CARD_SURFACE} ${
+          className={`${EGO_SUMMARY_INSIGHT_CARD_FRAME} ${EGO_LINKAGE_CARD_SURFACE} ${
             compact ? 'space-y-1.5 px-2.5 py-2' : 'space-y-2 px-3 py-2.5'
           }`}
         >
