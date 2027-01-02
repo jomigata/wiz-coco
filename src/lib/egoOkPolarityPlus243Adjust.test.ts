@@ -2,6 +2,7 @@ import {
   classifyPolarityPlus243AdjustKind,
   describePolarityPlus243AdjustmentCounsel,
   describeStatusScaleEnergyRaiseLine,
+  statusEnergyWordingUsesPolarity,
 } from './egoOkPolarityPlus243Adjust';
 
 describe('polarityPlus243 adjust counsel', () => {
@@ -39,10 +40,23 @@ describe('polarityPlus243 adjust counsel', () => {
     expect(classifyPolarityPlus243AdjustKind(9, 'within40')).toBe('energy_primary');
   });
 
-  it('status raise line ties deficit + high neg to polarity before energy', () => {
+  it('status polarity weave only from 51% bands', () => {
+    expect(statusEnergyWordingUsesPolarity('41-50')).toBe(false);
+    expect(statusEnergyWordingUsesPolarity('51-60')).toBe(true);
+    expect(statusEnergyWordingUsesPolarity('over60')).toBe(true);
+  });
+
+  it('status raise line ties deficit + high neg (51%+) to polarity before energy', () => {
     const line = describeStatusScaleEnergyRaiseLine('FC', 3, '51-60');
     expect(line).toMatch(/부정적인 표현·생각을 먼저/);
+    expect(line).toMatch(/51%/);
     expect(line).not.toMatch(/먼저 FC 에너지를 한 단계 키우는 것이 중요/);
+  });
+
+  it('status raise line at 41–50% keeps energy-first raise wording', () => {
+    const line = describeStatusScaleEnergyRaiseLine('FC', 3, '41-50');
+    expect(line).toMatch(/먼저 FC 에너지를 한 단계 키우는 것이 중요/);
+    expect(line).not.toMatch(/무리하게 키우기보다/);
   });
 
   it('status raise line ties deficit + low neg to energy first', () => {

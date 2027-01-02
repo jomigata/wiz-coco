@@ -4,6 +4,7 @@ import {
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
 import type { EgogramNegativeBand } from '@/lib/egoOkEgogramPolarity';
+import { POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT } from '@/lib/egoOkPolarityAtAGlance';
 import { polaritySelfHelpDaPolish } from '@/lib/egoOkPolaritySelfHelpCopy';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
@@ -82,43 +83,57 @@ export function describePolarityPlus243AdjustmentCounselFromScale(
 
 const STATUS_REC_LABEL = '권장구간';
 
-/** CP~AC 「지금 상태」— 부족·과잉일 때 한 단계 키우기 한 줄 (부정 % 없으면 기존 문구) */
+/** CP~AC 「지금 상태」— 부정 51% 이상 구간(51–60, 61%↑) */
+export function statusEnergyWordingUsesPolarity(negativeBand?: EgogramNegativeBand): boolean {
+  if (!negativeBand) return false;
+  return negativeBand === '51-60' || negativeBand === 'over60';
+}
+
+function statusNegAtLeastPriorityMin(negativeBand: EgogramNegativeBand): boolean {
+  return statusEnergyWordingUsesPolarity(negativeBand);
+}
+
+/** CP~AC 「지금 상태」— 부족·과잉일 때 한 단계 키우기 한 줄 */
 export function describeStatusScaleEnergyRaiseLine(
   scaleId: EgoScaleId,
-  stage: Plus243Stage,
+  _stage: Plus243Stage,
   negativeBand?: EgogramNegativeBand,
 ): string {
   if (!negativeBand) {
     return `먼저 ${scaleId} 에너지를 한 단계 키우는 것이 중요합니다.`;
   }
-  const kind = classifyPolarityPlus243AdjustKind(stage, negativeBand);
-  if (kind === 'polarity_first' || (kind === 'polarity_prevent' && stage <= 3)) {
+  if (statusNegAtLeastPriorityMin(negativeBand)) {
     return (
-      `부정 %가 높을 때는 ${scaleId} 에너지를 무리하게 키우기보다 ${NEG_EXPR_THOUGHT_OBJ} 먼저 보고, ` +
+      `부정 %가 ${POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT}% 이상일 때는 ${scaleId} 에너지를 무리하게 키우기보다 자기비판·무기력·회피를 살피고 ${NEG_EXPR_THOUGHT_OBJ} 먼저 보고, ` +
       `${scaleId} 단계·에너지는 그다음에 한 단계 맞춥니다.`
     );
   }
-  return (
-    `부정 %가 40% 이하이므로 먼저 ${scaleId} 에너지를 한 단계 키우는 것이 중요하고, ` +
-    `${NEG_EXPR_THOUGHT_OBJ} 짧게만 점검합니다.`
-  );
+  if (negativeBand === 'within40') {
+    return (
+      `부정 %가 40% 이하이므로 먼저 ${scaleId} 에너지를 한 단계 키우는 것이 중요하고, ` +
+      `${NEG_EXPR_THOUGHT_OBJ} 짧게만 점검합니다.`
+    );
+  }
+  return `먼저 ${scaleId} 에너지를 한 단계 키우는 것이 중요합니다.`;
 }
 
 export function describeStatusDeficitRaisePriorityTail(
-  focusStage: Plus243Stage,
+  _focusStage: Plus243Stage,
   negativeBand?: EgogramNegativeBand,
 ): string {
   if (!negativeBand) {
     return '높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.';
   }
-  const kind = classifyPolarityPlus243AdjustKind(focusStage, negativeBand);
-  if (kind === 'polarity_first' || kind === 'polarity_prevent') {
+  if (statusNegAtLeastPriorityMin(negativeBand)) {
     return (
-      `부정 %가 높을 때는 무리하게 키우기보다 ${NEG_EXPR_THOUGHT_OBJ} 먼저 보고, ` +
+      `부정 %가 ${POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT}% 이상일 때는 무리하게 키우기보다 자기비판·무기력·회피를 살피고 ${NEG_EXPR_THOUGHT_OBJ} 먼저 보고, ` +
       `각 자아 단계·에너지는 그다음에 한 단계씩 맞춥니다.`
     );
   }
-  return '부정 %가 40% 이하이므로 높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.';
+  if (negativeBand === 'within40') {
+    return '부정 %가 40% 이하이므로 높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.';
+  }
+  return '높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.';
 }
 
 /** CP~AC 「지금 상태」— 둘 다 부족일 때 키우기 우선 한 줄 */
@@ -136,20 +151,16 @@ export function describeStatusBothDeficitRaiseLine(
 export function describeStatusRecommendedEnergyMicroAdjust(
   negativeBand?: EgogramNegativeBand,
 ): string {
-  if (!negativeBand || negativeBand === 'within40') {
-    return (
-      `에너지를 한 단계만 키우거나 낮춰도 ${STATUS_REC_LABEL} 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`
-    );
+  const microStable = `에너지를 한 단계만 키우거나 낮춰도 ${STATUS_REC_LABEL} 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`;
+  if (!negativeBand || negativeBand === 'within40' || negativeBand === '41-50') {
+    return microStable;
   }
-  const kind = classifyPolarityPlus243AdjustKind(5, negativeBand);
-  if (kind === 'polarity_first') {
+  if (statusNegAtLeastPriorityMin(negativeBand)) {
     return (
       `1순위는 ${NEG_EXPR_THOUGHT_OBJ} 먼저 다루는 것이고, 에너지는 한 단계만 움직여도 ${STATUS_REC_LABEL} 안이면 굳이 바꿀 필요 없습니다.`
     );
   }
-  return (
-    `1순위는 ${NEG_EXPR_THOUGHT_SUBJ} 더 오르지 않게 막는 것이고, 에너지를 한 단계만 키우거나 낮춰도 ${STATUS_REC_LABEL} 안이면 지금처럼 쓰는 편이 안정적입니다.`
-  );
+  return microStable;
 }
 
 /** 부족 구간 「권장」 줄 — 한 단계 올리기 */
@@ -161,51 +172,51 @@ export function describeStatusDeficitRaiseRecommendTail(
   negativeBand?: EgogramNegativeBand,
 ): string {
   const rec = STATUS_REC_LABEL;
-  if (!negativeBand) {
-    return (
-      `한 단계 올리면 ${nextStage}단계에 들어옵니다 (${rec}). ${strengthHint} ` +
-      `급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`
-    );
-  }
-  const kind = classifyPolarityPlus243AdjustKind(stage, negativeBand);
-  if (kind === 'polarity_first' || kind === 'polarity_prevent') {
+  const base =
+    `한 단계 올리면 ${nextStage}단계에 들어옵니다 (${rec}). ${strengthHint} ` +
+    `급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`;
+  if (!negativeBand) return base;
+  if (statusNegAtLeastPriorityMin(negativeBand)) {
     return (
       `여유가 되면 한 단계 올려 ${nextStage}단계(${rec})를 목표로 잡되, 그 전에 ${NEG_EXPR_THOUGHT_OBJ} 먼저 봅니다. ` +
       `${strengthHint} 급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`
     );
   }
-  return (
-    `부정 %가 낮으므로 한 단계 올리면 ${nextStage}단계에 들어옵니다 (${rec}). ${strengthHint} ` +
-    `급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`
-  );
+  if (negativeBand === 'within40') {
+    return (
+      `부정 %가 낮으므로 한 단계 올리면 ${nextStage}단계에 들어옵니다 (${rec}). ${strengthHint} ` +
+      `급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`
+    );
+  }
+  return base;
 }
 
 /** 과잉 구간 「권장」 줄 — 한 단계 내리기 */
 export function describeStatusExcessLowerRecommendTail(
   scaleId: EgoScaleId,
-  stage: Plus243Stage,
+  _stage: Plus243Stage,
   prevStage: Plus243Stage,
   strengthHint: string,
   negativeBand?: EgogramNegativeBand,
 ): string {
   const rec = STATUS_REC_LABEL;
-  if (!negativeBand) {
+  const base =
+    `한 단계 내리면 ${prevStage}단계에 가까워집니다 (${rec}). ${strengthHint} ` +
+    `한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`;
+  if (!negativeBand) return base;
+  if (statusNegAtLeastPriorityMin(negativeBand)) {
     return (
-      `한 단계 내리면 ${prevStage}단계에 가까워집니다 (${rec}). ${strengthHint} ` +
-      `한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`
-    );
-  }
-  const kind = classifyPolarityPlus243AdjustKind(stage, negativeBand);
-  if (kind === 'both') {
-    return (
-      `과잉 ${scaleId}를 한 단계 내려 ${prevStage}단계(${rec})에 가깝게 하면서 ${NEG_EXPR_THOUGHT_OBJ} 함께 봅니다. ` +
+      `과잉 ${scaleId}를 한 단계 내려 ${prevStage}단계(${rec})에 가깝게 하면서 자기비판·억누름·충동과 함께 ${NEG_EXPR_THOUGHT_OBJ} 봅니다. ` +
       `${strengthHint} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`
     );
   }
-  return (
-    `부정 %가 낮아도 먼저 한 단계 내려 ${prevStage}단계(${rec})에 가깝게 하고, ` +
-    `${NEG_EXPR_THOUGHT_OBJ} 부정성 탭에서 보조 점검합니다. ${strengthHint} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`
-  );
+  if (negativeBand === 'within40') {
+    return (
+      `부정 %가 낮아도 먼저 한 단계 내려 ${prevStage}단계(${rec})에 가깝게 하고, ` +
+      `${NEG_EXPR_THOUGHT_OBJ} 부정성 탭에서 보조 점검합니다. ${strengthHint} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`
+    );
+  }
+  return base;
 }
 
 /** 한눈요약 — CP(5단계·주의)처럼 짧게 */

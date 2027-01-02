@@ -184,6 +184,20 @@ describe('243+ recommended stage (single source of truth)', () => {
     expect(text).not.toMatch(/가정 비교/);
   });
 
+  it('FC deficit at 3 with neg 51%+ weaves polarity before energy raise', () => {
+    const stages = { CP: 5 as const, NP: 5 as const, A: 5 as const, FC: 3 as const, AC: 5 as const };
+    const text = buildPlus243StageGuidance('FC', 3, stages, '51-60').join(' ');
+    expect(text).toMatch(/부정적인 표현·생각을 먼저/);
+    expect(text).not.toMatch(/먼저 FC 에너지를 한 단계 키우는 것이 중요/);
+  });
+
+  it('FC deficit at 3 with neg 41–50% keeps energy-first raise line', () => {
+    const stages = { CP: 5 as const, NP: 5 as const, A: 5 as const, FC: 3 as const, AC: 5 as const };
+    const text = buildPlus243StageGuidance('FC', 3, stages, '41-50').join(' ');
+    expect(text).toMatch(/먼저 FC 에너지를 한 단계 키우는 것이 중요/);
+    expect(text).not.toMatch(/무리하게 키우기보다/);
+  });
+
   it('A excess with FC in recommended skips workaholic trope', () => {
     const stages = { CP: 5 as const, NP: 5 as const, A: 8 as const, FC: 5 as const, AC: 5 as const };
     const text = buildPlus243StageGuidance('A', 8, stages).join(' ');

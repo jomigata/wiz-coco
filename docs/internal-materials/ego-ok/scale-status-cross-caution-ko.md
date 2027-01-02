@@ -9,7 +9,7 @@
 3. 설명글 기본 표기는 **`권장구간`만** 쓰고, 같은 말 뒤에 `(4,5,6단계)`를 반복하지 않는다.
 4. **검사 결과에 없는 패턴**과의 대비 문구를 넣지 않는다.  
    예: CP 과잉 + AC 권장일 때 「참다가 폭발하는 조합보다」는 **CP·AC 둘 다 과잉**일 때만 해당한다.
-5. 원고의 「○가 높은데 △가 낮으면」 같은 **가정형** 문장은, 단계가 맞을 때만 **팩트 문장**(각 자아 N단계로 …)으로 바꾸고, 맞지 않으면 **탭 자아 중심 한 줄**로 대체한다. **에너지 키우기·내리기** 문장은 해당 자아 **부정 % 구간**과 짝지어 `egoOkPolarityPlus243Adjust`의 조절 우선(부정 우선 · 에너지 우선 등)과 같은 뜻으로 쓴다.
+5. 원고의 「○가 높은데 △가 낮으면」 같은 **가정형** 문장은, 단계가 맞을 때만 **팩트 문장**(각 자아 N단계로 …)으로 바꾸고, 맞지 않으면 **탭 자아 중심 한 줄**(먼저 ○ 에너지를 한 단계 키우는 것이 중요)로 대체한다. 해당 자아 **부정 %가 51% 이상**(51–60, 61%↑)이면 에너지 키우기·내리기 문장은 `describeStatus*`(`egoOkPolarityPlus243Adjust`)로 **부정적인 표현·생각을 먼저** 본 뒤 단계·에너지를 맞추는 순서와 같은 뜻으로 쓴다. 41–50%는 기존 에너지 우선 문구를 유지한다.
 6. 「~보다」「가정 비교보다」는 **둘 다 부족(1~3)** 처럼 비교 자체가 무의미할 때, 또는 상담 우선순위 안내로만 제한적으로 쓴다.
 
 ## 구현 위치
@@ -17,7 +17,8 @@
 | 역할 | 파일 · 심볼 |
 |------|-------------|
 | 교차 주의 보정 | `src/lib/egogramManualNineStage.ts` · `adaptCrossScaleCautionLines`, `cpAcTogetherHighCautionLine`, `npDeficitCpCautionLine`, `cpDeficitFcCautionLine`, `fcDeficitCpAcCautionLine`, `acDeficitFcTraitLine`, `aExcessFcCautionLine` |
-| 지금 상태 조립 | `buildPlus243StageGuidance(scaleId, stage, stages)` — `scaleId`를 adapt에 넘김 |
+| 지금 상태 조립 | `buildPlus243StageGuidance(scaleId, stage, stages, negativeBand)` — `egogramNegativeBandForScale` |
+| 부정·에너지 문장 | `egoOkPolarityPlus243Adjust.ts` · `describeStatusScaleEnergyRaiseLine` 등 |
 | UI | `EgoOkCounselorReport.tsx` · `consolidatePlus243ScaleNotes` |
 
 ## 대표 케이스
