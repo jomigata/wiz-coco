@@ -78,6 +78,21 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   },
 ];
 
+export type EgogramPolarityInterpretationRule =
+  (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number];
+
+/** 해석 기준 UI 2×2 — ①④ / ②③ 행 배치(2·3번 칸 위치 교차) */
+export function egogramPolarityInterpretationCriteriaGridRows(): readonly [
+  readonly [EgogramPolarityInterpretationRule, EgogramPolarityInterpretationRule],
+  readonly [EgogramPolarityInterpretationRule, EgogramPolarityInterpretationRule],
+] {
+  const [r1, r2, r3, r4] = EGOGRAM_POLARITY_INTERPRETATION_RULES;
+  return [
+    [r1, r3],
+    [r2, r4],
+  ] as const;
+}
+
 /** 권장 부정 비율 상한(이하) — 해석 기준·상담 포인트와 동일 */
 export const EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT = 40;
 

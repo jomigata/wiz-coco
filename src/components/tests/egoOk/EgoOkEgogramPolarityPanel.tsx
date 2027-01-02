@@ -43,6 +43,7 @@ import {
   egogramPolarityBandChipCopy,
   egogramPolarityBandStarCount,
   EGOGRAM_POLARITY_CRITERIA_BAND_TITLE,
+  egogramPolarityInterpretationCriteriaGridRows,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
   negativeBandTone,
   negativePctTierCriteriaPanelClass,
@@ -246,10 +247,7 @@ function PolarityInterpretationCriteriaCell({
 
 /** 해석 기준 — 4구간 타이틀 1행, 부정% 구간 2행×2열 */
 function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
-  const pairRows: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number][][] = [];
-  for (let i = 0; i < EGOGRAM_POLARITY_INTERPRETATION_RULES.length; i += 2) {
-    pairRows.push(EGOGRAM_POLARITY_INTERPRETATION_RULES.slice(i, i + 2));
-  }
+  const pairRows = egogramPolarityInterpretationCriteriaGridRows();
 
   const rowGap = compact ? 'gap-1.5' : 'gap-2';
   const stackGap = compact ? 'gap-1.5' : 'gap-2';
