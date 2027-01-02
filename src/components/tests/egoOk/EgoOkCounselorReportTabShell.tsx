@@ -173,6 +173,7 @@ export default function EgoOkCounselorReportTabShell({
   const returnToAnalysisOrigin = useCallback(() => {
     const target = analysisReturnTarget;
     if (!target) return;
+    setAnalysisReturnTarget(null);
     if (target.kind === 'counsel-flow') {
       setCounselFlowScrollToStep({ stepOrder: target.stepOrder, scaleId: target.scaleId });
       selectTab('counsel-flow');
@@ -268,7 +269,7 @@ export default function EgoOkCounselorReportTabShell({
         <EgoOkReportScrollRegion
           scrollRef={scrollRef}
           className="h-full min-h-0"
-          scrollClassName={`h-full snap-y snap-proximity overflow-auto overscroll-contain p-2 [scrollbar-width:thin] ${EGO_OK_REPORT_PANEL_SCROLL}`}
+          scrollClassName={`h-full overflow-auto overscroll-contain p-2 [scrollbar-width:thin] ${EGO_OK_REPORT_PANEL_SCROLL}`}
           scrollDataAttrs={{ 'data-ego-ok-report-panel-scroll': '' }}
           regionTopRef={navRef}
           pinEdges

@@ -3,22 +3,21 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { EgoOkAnalysisDetailOriginBanner } from '@/components/tests/egoOk/EgoOkAnalysisDetailOriginBanner';
 import { InnerMindCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
-  EGO_OK_ANALYSIS_ROW_DETAIL_LINK_HIGHLIGHT_CLASS,
-  EGO_OK_ANALYSIS_ROW_ITEM_CLASS,
   egoOkInnerMindAnalysisRowId,
-  egoOkInnerMindAnalysisRowTitleId,
   scrollReportPanelElementToVisibleTop,
+  useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
-import { useEgoOkAnalysisDetailLinkRowFocus } from '@/components/tests/egoOk/useEgoOkAnalysisDetailLinkRowFocus';
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
@@ -447,7 +446,6 @@ function InnerMindAnalysisRow({
   row,
   index,
   detailOpen,
-  detailLinkHighlighted = false,
   onTitleActivate,
   onOpenDetailIfClosed,
   compact = false,
@@ -455,7 +453,6 @@ function InnerMindAnalysisRow({
   row: InnerMindAnalysisRow;
   index: number;
   detailOpen: boolean;
-  detailLinkHighlighted?: boolean;
   onTitleActivate: () => void;
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
@@ -529,13 +526,8 @@ function InnerMindAnalysisRow({
   return (
     <li
       id={egoOkInnerMindAnalysisRowId(row.egoId as EgoScaleId)}
-      data-ego-ok-analysis-row
-      className={`first:border-t-0 ${rowPad} ${EGO_OK_ANALYSIS_ROW_ITEM_CLASS} ${
-        detailLinkHighlighted ? EGO_OK_ANALYSIS_ROW_DETAIL_LINK_HIGHLIGHT_CLASS : ''
-      } ${
-        detailOpen && !detailLinkHighlighted
-          ? 'rounded-xl border border-sky-400/35 bg-sky-950/10 ring-1 ring-sky-400/20'
-          : ''
+      className={`first:border-t-0 ${rowPad} ${
+        detailOpen ? 'rounded-xl border border-sky-400/35 bg-sky-950/10 ring-1 ring-sky-400/20' : ''
       }`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
@@ -543,8 +535,6 @@ function InnerMindAnalysisRow({
           className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
             <div
-              id={egoOkInnerMindAnalysisRowTitleId(row.egoId as EgoScaleId)}
-              data-ego-ok-analysis-row-title-anchor
               className="col-start-1 row-start-1 min-w-0 cursor-pointer rounded-md text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40"
               role="presentation"
               tabIndex={0}
@@ -703,6 +693,8 @@ export default function EgoOkInnerMindPanel({
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(defaultOpenEgoId);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
+  const tabNav = useEgoOkReportTabNav();
+  const openedFromDetailLinkRef = useRef(false);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -728,14 +720,24 @@ export default function EgoOkInnerMindPanel({
     [scrollAnalysisTitleToTop],
   );
 
-  const setOpenEgoFromDetailLink = useCallback((id: EgoScaleId) => {
-    setOpenEgoId(id);
-  }, []);
-
-  const { openedFromDetailLinkRef, isRowHighlighted, clearRowHighlight } =
-    useEgoOkAnalysisDetailLinkRowFocus('inner', setOpenEgoFromDetailLink, !embedMode);
-
   useEgoOkReportPrintTabLabel('속마음');
+
+  useLayoutEffect(() => {
+    if (embedMode) return;
+    const focus = tabNav?.analysisDetailFocus;
+    if (focus?.tab !== 'inner') return;
+    openedFromDetailLinkRef.current = true;
+    setOpenEgoId(focus.egoId);
+    tabNav?.clearAnalysisDetailFocus('inner');
+    requestAnimationFrame(() => {
+      scrollAnalysisTitleToTop();
+      requestAnimationFrame(() => {
+        scrollReportPanelElementToVisibleTop(
+          document.getElementById(egoOkInnerMindAnalysisRowId(focus.egoId)),
+        );
+      });
+    });
+  }, [embedMode, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
 
   useEffect(() => {
     if (embedMode) return;
@@ -748,6 +750,9 @@ export default function EgoOkInnerMindPanel({
 
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
+      {!embedMode ? (
+        <EgoOkAnalysisDetailOriginBanner detailTab="inner" compact={compactTab} />
+      ) : null}
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
         <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
           <EgoOkReportPrintableRoot
@@ -812,11 +817,7 @@ export default function EgoOkInnerMindPanel({
                   row={row}
                   index={index}
                   detailOpen={openEgoId === row.egoId}
-                  detailLinkHighlighted={isRowHighlighted(row.egoId as EgoScaleId)}
-                  onTitleActivate={() => {
-                    clearRowHighlight();
-                    activateEgoFromTitle(row.egoId as EgoScaleId);
-                  }}
+                  onTitleActivate={() => activateEgoFromTitle(row.egoId as EgoScaleId)}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.egoId as EgoScaleId)}
                   compact={compactTab}
                 />
