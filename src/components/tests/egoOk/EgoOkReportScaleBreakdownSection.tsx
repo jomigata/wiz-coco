@@ -565,7 +565,7 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
         aria-hidden
         className={`h-1.5 w-1.5 shrink-0 rotate-45 bg-sky-200/80 ${compact ? 'mt-[0.35rem]' : 'mt-[0.55rem]'}`}
       />
-      <span>{children}</span>
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -589,10 +589,12 @@ function ScaleCounselPointLine({ text, compact = false }: { text: string; compac
   return (
     <ScaleNoteLine compact={compact}>
       <span className="block min-w-0 space-y-1.5">
-        <RichEgogramText text={lead} />
+        <span className="block min-w-0">
+          <RichEgogramText text={lead} />
+        </span>
         {example ? (
           <span
-            className={`mt-1 inline-block max-w-full rounded-md border border-sky-400/20 border-l-[3px] border-l-sky-400/55 bg-sky-950/30 px-2 py-1 ${exampleBody} text-slate-100/90`}
+            className={`block w-full rounded-md border border-sky-400/20 border-l-[3px] border-l-sky-400/55 bg-sky-950/30 px-2 py-1 ${exampleBody} text-slate-100/90`}
             data-ego-ok-counsel-point-example
           >
             <span className="mr-1 font-semibold text-sky-300/95">예시 :</span>
