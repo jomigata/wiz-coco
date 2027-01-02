@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -1047,11 +1048,14 @@ export function ClientSelfHelpTherapyTealSection({
   selfHelpPrintBlockId,
   onSelfHelpPrintBefore,
   guideToggleLabels,
+  singleGuideStartsClosed = false,
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
   /** list: 자율치료 탭(복수 주제) · single: 속마음·부정성 행당 주제 1개 */
   layout?: 'list' | 'single';
+  /** 6~10 → 속마음 상세보기 — 실천예제 접힌 상태로 시작 */
+  singleGuideStartsClosed?: boolean;
   subtitleTopicMode?: 'innerMind' | 'polarity';
   className?: string;
   blockPrint?: {
@@ -1094,11 +1098,18 @@ export function ClientSelfHelpTherapyTealSection({
   ]);
 
   const isSingle = layout === 'single';
+  const singleTopicKey = isSingle && examples[0] ? examples[0].title : '';
+
+  useEffect(() => {
+    if (!isSingle || !singleGuideStartsClosed) return;
+    setSingleGuideOpen(false);
+  }, [isSingle, singleGuideStartsClosed, singleTopicKey]);
 
   useLayoutEffect(() => {
     if (!isSingle || !parentPrintSelected || examples.length === 0) return;
+    if (singleGuideStartsClosed) return;
     setSingleGuideOpen(true);
-  }, [examples.length, isSingle, parentPrintSelected]);
+  }, [examples.length, isSingle, parentPrintSelected, singleGuideStartsClosed]);
 
   if (examples.length === 0) return null;
   const sectionLabel = isSingle

@@ -749,6 +749,7 @@ function InnerMindAnalysisRow({
               examples={[clientSelfHelpExample]}
               layout="single"
               className="!mt-0"
+              singleGuideStartsClosed={hideDetailToggle}
               guideToggleLabels={{ open: '실천예제 보기', close: '실천예제 닫기' }}
               printSectionBelowLabel={printSectionBelowLabel}
               blockPrint={{
