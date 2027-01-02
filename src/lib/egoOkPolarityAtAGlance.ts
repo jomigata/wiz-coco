@@ -159,7 +159,7 @@ function polarityGlanceCounselLines(priority: EgogramPolarityRow[], mildFallback
     if (!mild) return [];
     return polarityGlanceClampLines([
       polaritySelfHelpDaPolish(
-        '주의 구간 자아는 일상에서 부정 말 한 번만 짧게 묻고, 부담 없으면 깊게 파지 않는다',
+        '주의 구간 자아는 일상에서 부정적인 표현·생각이 한 번 스칠 때만 짧게 묻고, 부담 없으면 깊게 파지 않는다',
       ),
       polarityGlanceClampBrief(mild.plus243AdjustCounselLine, 96),
     ]);
@@ -168,7 +168,7 @@ function polarityGlanceCounselLines(priority: EgogramPolarityRow[], mildFallback
   const top = priority[0]!;
   const topRemedy = polarityGlanceFirstSentence(top.remedies[0] ?? '');
   const lead = polaritySelfHelpDaPolish(
-    `우선 ${focus}에서 부정 말·행동을 한 가지 바꾸고 아래 자율치료 예시를 골라 쓴다`,
+    `우선 ${focus}에서 부정적인 표현·생각·행동을 하나 먼저 바꾸고 아래 자율치료 예시를 골라 쓴다`,
   );
   const lines = [lead];
   const adjustLine = polarityGlanceClampBrief(top.plus243AdjustCounselLine, 96);
@@ -209,7 +209,7 @@ export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): Pola
     const mildIds = mildOnly.map((row) => row.id).join('·');
     overviewLines = [
       polaritySelfHelpDaPolish(
-        `부정 41% 이상은 ${mildIds} 등 주의(50% 이하)뿐이다. 51% 이상은 없으니 이번 주 부정 말·생각만 짧게 확인하면 된다`,
+        `부정 41% 이상은 ${mildIds} 등 주의(50% 이하)뿐이다. 51% 이상은 없으니 이번 주 부정적인 표현·생각만 짧게 확인하면 된다`,
       ),
     ];
   } else {
@@ -236,7 +236,7 @@ export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): Pola
   } else if (priority.length === 0) {
     signalLines = [
       polarityGlanceSignalProseLine(
-        '51% 이상은 없다. 부정 말·생각이 스칠 때만 짧게 짚어 보면 충분하다',
+        '51% 이상은 없다. 부정적인 표현·생각이 스칠 때만 짧게 짚어 보면 충분하다',
       ),
     ];
   } else {
