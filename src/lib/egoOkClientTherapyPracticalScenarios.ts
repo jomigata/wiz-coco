@@ -166,7 +166,7 @@ export const CLIENT_THERAPY_PRACTICAL_SCENARIOS: Record<string, ClientTherapyPra
       beats: [
         { speaker: '나', text: '사실 그때 좀 서운했어. 농담처럼 말했지만 진짜였어.' },
         { speaker: '상대', text: '몰랐네, 미안.' },
-        { text: '(한 문장만 꺼내 FC 표현을 되살린 장면)' },
+        { text: '(한 문장만 꺼내 웃음·말을 다시 쓴 장면)' },
       ],
     },
   ],
