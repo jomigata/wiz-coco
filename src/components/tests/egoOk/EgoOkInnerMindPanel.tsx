@@ -151,8 +151,19 @@ function InnerMindInterpretationCriteriaTitle({
   );
 }
 
-function innerMindCriteriaCellShell(compact: boolean | undefined, children: ReactNode) {
-  const pad = compact ? 'px-2 py-1.5' : 'px-2.5 py-2';
+function innerMindCriteriaCellShell(
+  compact: boolean | undefined,
+  children: ReactNode,
+  variant: 'default' | 'signHead' = 'default',
+) {
+  const pad =
+    variant === 'signHead'
+      ? compact
+        ? 'px-2 py-0.5'
+        : 'px-2 py-1'
+      : compact
+        ? 'px-2 py-1.5'
+        : 'px-2.5 py-2';
   return (
     <div
       className={`min-w-0 rounded-lg border border-white/10 bg-white/[0.04] ring-1 ring-white/[0.06] ${pad}`}
@@ -173,8 +184,8 @@ function InnerMindSignCriteriaRelation({
   const parenClass = 'font-normal text-slate-500';
   const innerClass = 'font-semibold text-orange-400';
   const outerClass = 'font-semibold text-sky-400';
-  const opClass = `inline-flex shrink-0 items-center font-mono text-sm font-black text-white/95 sm:text-base ${
-    compact ? 'px-0.5' : 'px-1'
+  const opClass = `inline-flex shrink-0 items-center font-mono text-xs font-black text-white/95 sm:text-sm ${
+    compact ? 'px-0.5' : 'px-0.5'
   }`;
 
   const isPlus = sign === '+';
@@ -201,13 +212,13 @@ function InnerMindSignCriteriaCell({
   compact?: boolean;
 }) {
   const isPlus = sign === '+';
-  const signSize = compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[1.65rem]';
-  const signPctSize = compact ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm';
+  const signSize = compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl';
+  const signPctSize = compact ? 'text-[10px]' : 'text-[10px] sm:text-xs';
   const signTone = isPlus ? 'text-orange-500' : 'text-sky-500';
 
   return innerMindCriteriaCellShell(
     compact,
-    <p className="flex flex-col items-center justify-center gap-y-1 leading-snug [word-break:keep-all]">
+    <p className="flex flex-col items-center justify-center gap-y-0.5 leading-tight [word-break:keep-all]">
       <span className="inline-flex shrink-0 items-baseline gap-px">
         <span
           className={`font-mono font-black tabular-nums leading-none ${signSize} ${signTone}`}
@@ -219,6 +230,7 @@ function InnerMindSignCriteriaCell({
       </span>
       <InnerMindSignCriteriaRelation sign={sign} compact={compact} />
     </p>,
+    'signHead',
   );
 }
 
