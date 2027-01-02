@@ -8,14 +8,19 @@ import type { EgoScaleId } from '@/lib/egoOkScoring';
 export function EgoOkCounselPointSectionHeading({
   scaleId,
   compact = false,
+  hideReturnLink = false,
 }: {
   scaleId: EgoScaleId;
   compact?: boolean;
+  /** 부정성·속마음 탭 — 복귀는 분석 카드 타이틀 행으로 이동 */
+  hideReturnLink?: boolean;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-2">
       <EgoOkReportInsightSectionLabel tone="remedy">상담 포인트</EgoOkReportInsightSectionLabel>
-      <EgoOkScaleAnalysisShortcutLink scaleId={scaleId} compact={compact} />
+      {hideReturnLink ? null : (
+        <EgoOkScaleAnalysisShortcutLink scaleId={scaleId} compact={compact} />
+      )}
     </div>
   );
 }

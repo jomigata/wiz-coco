@@ -8,7 +8,19 @@ import {
 import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
-/** 9·10번 상세 — 자아 타이틀 복귀(4~8 탭 또는 13번 상담 순서 상세) */
+function useScaleReturnToSummaryAction(scaleId: EgoScaleId) {
+  const tabNav = useEgoOkReportTabNav();
+  if (!tabNav) return null;
+  return () => {
+    if (tabNav.analysisReturnTarget) {
+      tabNav.returnToAnalysisOrigin();
+      return;
+    }
+    tabNav.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[scaleId]);
+  };
+}
+
+/** 9·10 상담 포인트 — 괄호·화살표 인라인 링크 */
 export function EgoOkScaleAnalysisShortcutLink({
   scaleId,
   compact = false,
@@ -16,29 +28,47 @@ export function EgoOkScaleAnalysisShortcutLink({
   scaleId: EgoScaleId;
   compact?: boolean;
 }) {
-  const tabNav = useEgoOkReportTabNav();
+  const onClick = useScaleReturnToSummaryAction(scaleId);
   const size = compact ? 'text-xs' : 'text-sm';
   const scaleTitle = egoOkScaleAnalysisTitle(scaleId);
-  if (!tabNav) return null;
-
-  const handleClick = () => {
-    if (tabNav.analysisReturnTarget) {
-      tabNav.returnToAnalysisOrigin();
-      return;
-    }
-    tabNav.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[scaleId]);
-  };
+  if (!onClick) return null;
 
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={onClick}
       className={`inline-flex shrink-0 items-center gap-0.5 transition-colors ${size} hover:opacity-90`}
+      data-ego-ok-no-print
     >
       <span className="font-normal text-white">
         ({scaleTitle} 돌아가기{' '}
         <EgoOkReportNavTriangle direction="left" />)
       </span>
+    </button>
+  );
+}
+
+/** 부정성·속마음 분석 카드 타이틀 행 — 앰버 pill (단일 보기 상단 버튼과 동일 톤) */
+export function EgoOkScaleReturnToSummaryButton({
+  scaleId,
+  compact = false,
+}: {
+  scaleId: EgoScaleId;
+  compact?: boolean;
+}) {
+  const onClick = useScaleReturnToSummaryAction(scaleId);
+  if (!onClick) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`shrink-0 rounded-lg border border-amber-400/40 bg-amber-950/35 px-2.5 py-1.5 font-medium text-amber-100 transition-colors hover:bg-amber-950/55 ${
+        compact ? 'text-xs' : 'text-sm'
+      }`}
+      data-ego-ok-no-print
+    >
+      {egoOkScaleAnalysisTitle(scaleId)} 돌아가기
     </button>
   );
 }

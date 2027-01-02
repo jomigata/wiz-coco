@@ -518,7 +518,11 @@ function InnerMindAnalysisRow({
             <EgoOkReportReadableLines lines={row.watchSignals} compact={compact} className="mt-1.5" />
           </section>
           <section className="border-t border-white/10 pt-2.5">
-            <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+            <EgoOkCounselPointSectionHeading
+              scaleId={row.egoId as EgoScaleId}
+              compact={compact}
+              hideReturnLink
+            />
             <EgoOkReportReadableLines lines={row.counselPoints} compact={compact} className="mt-1.5" />
             <div
               className={
@@ -529,6 +533,7 @@ function InnerMindAnalysisRow({
                 row={row}
                 index={index}
                 compact={compact}
+                scaleReturnInHeader
                 sentence={<InnerMindCounselSentence row={row} />}
               />
             </div>
@@ -536,7 +541,11 @@ function InnerMindAnalysisRow({
         </>
       ) : (
         <section className="border-t border-white/10 pt-2.5">
-          <EgoOkCounselPointSectionHeading scaleId={row.egoId as EgoScaleId} compact={compact} />
+          <EgoOkCounselPointSectionHeading
+            scaleId={row.egoId as EgoScaleId}
+            compact={compact}
+            hideReturnLink
+          />
           <p className={`${bodyLead} mt-1.5`}>
             <Plus243KeyText text={row.counselPoints[0]} />
           </p>
@@ -549,6 +558,7 @@ function InnerMindAnalysisRow({
               row={row}
               index={index}
               compact={compact}
+              scaleReturnInHeader
               sentence={<InnerMindCounselSentence row={row} />}
             />
           </div>

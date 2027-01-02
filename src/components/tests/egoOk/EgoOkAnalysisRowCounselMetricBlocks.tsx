@@ -13,7 +13,9 @@ import {
   RefMarkLabelAtAnchor,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import { EgoOkScaleOrdinalBadge } from '@/components/tests/egoOk/EgoOkReportScaleBreakdownSection';
+import { EgoOkScaleReturnToSummaryButton } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
+import type { EgoScaleId } from '@/lib/egoOkScoring';
 import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243Display';
 import {
   egogramPolarityBandChipCopy,
@@ -63,15 +65,11 @@ function CounselMetricDetailLink({
   onClick,
   compact,
   className = '',
-  expanded = false,
-  controlsId,
 }: {
   linkLabel: string;
   onClick: () => void;
   compact?: boolean;
   className?: string;
-  expanded?: boolean;
-  controlsId?: string;
 }) {
   const size = compact ? 'text-xs' : 'text-sm';
   return (
@@ -79,12 +77,10 @@ function CounselMetricDetailLink({
       type="button"
       onClick={onClick}
       className={`inline-flex shrink-0 items-center gap-0.5 transition-colors ${size} hover:opacity-90 ${className}`}
-      aria-expanded={expanded}
-      {...(controlsId ? { 'aria-controls': controlsId } : {})}
       data-ego-ok-no-print
     >
       <span className="font-normal text-white">{linkLabel}</span>
-      <EgoOkReportNavTriangle direction={expanded ? 'down' : 'right'} />
+      <EgoOkReportNavTriangle direction="right" />
     </button>
   );
 }
@@ -112,12 +108,15 @@ function CounselAnalysisMetricShell({
   compact,
   chart,
   aside,
+  scaleReturnInHeader = false,
 }: {
   kind: 'polarity' | 'inner-mind';
   egoId: string;
   compact?: boolean;
   chart: ReactNode;
   aside: ReactNode;
+  /** 부정성·속마음 탭 — 타이틀 줄 우측 「CP 자아 돌아가기」 pill */
+  scaleReturnInHeader?: boolean;
 }) {
   const meta = COUNSEL_ANALYSIS_KIND_META[kind];
   const pad = compact ? 'p-2.5' : 'p-3 sm:p-3.5';
@@ -129,13 +128,18 @@ function CounselAnalysisMetricShell({
       <header
         className={`-mx-2.5 mb-2.5 border-b border-white/10 px-2.5 py-2 sm:-mx-3.5 sm:px-3.5 ${meta.headerShell} ${compact ? 'sm:-mx-2.5 sm:px-2.5' : ''}`}
       >
-        <h4
-          className={`font-semibold tracking-tight ${meta.titleClass} ${compact ? 'text-sm' : 'text-sm sm:text-[15px]'}`}
-          data-ego-ok-counsel-analysis-title
-        >
-          {meta.label}{' '}
-          <span className="font-mono text-[0.92em] tabular-nums text-slate-50">({egoId})</span>
-        </h4>
+        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
+          <h4
+            className={`min-w-0 font-semibold tracking-tight ${meta.titleClass} ${compact ? 'text-sm' : 'text-sm sm:text-[15px]'}`}
+            data-ego-ok-counsel-analysis-title
+          >
+            {meta.label}{' '}
+            <span className="font-mono text-[0.92em] tabular-nums text-slate-50">({egoId})</span>
+          </h4>
+          {scaleReturnInHeader ? (
+            <EgoOkScaleReturnToSummaryButton scaleId={egoId as EgoScaleId} compact={compact} />
+          ) : null}
+        </div>
       </header>
       <div
         className={`flex flex-col gap-3 sm:flex-row sm:items-stretch ${compact ? 'gap-2.5 sm:gap-3.5' : 'gap-3 sm:gap-4'}`}
@@ -296,8 +300,6 @@ function CounselMetricChartAside({
   sentence,
   detailHref,
   detailLinkLabel,
-  detailExpanded,
-  detailControlsId,
   compact,
   bodyLead,
 }: {
@@ -305,8 +307,6 @@ function CounselMetricChartAside({
   sentence?: ReactNode;
   detailHref?: () => void;
   detailLinkLabel?: string;
-  detailExpanded?: boolean;
-  detailControlsId?: string;
   compact?: boolean;
   bodyLead: string;
 }) {
@@ -325,8 +325,6 @@ function CounselMetricChartAside({
           linkLabel={detailLinkLabel}
           onClick={detailHref}
           className={meta.linkClass}
-          expanded={detailExpanded}
-          controlsId={detailControlsId}
         />
       ) : null}
     </div>
@@ -340,8 +338,7 @@ export function InnerMindCounselMetricChartBlock({
   sentence,
   detailHref,
   detailLinkLabel,
-  detailExpanded,
-  detailControlsId,
+  scaleReturnInHeader = false,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
@@ -349,8 +346,7 @@ export function InnerMindCounselMetricChartBlock({
   sentence?: ReactNode;
   detailHref?: () => void;
   detailLinkLabel?: string;
-  detailExpanded?: boolean;
-  detailControlsId?: string;
+  scaleReturnInHeader?: boolean;
 }) {
   const bodyLead = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
 
@@ -371,6 +367,7 @@ export function InnerMindCounselMetricChartBlock({
       kind="inner-mind"
       egoId={row.egoShort}
       compact={compact}
+      scaleReturnInHeader={scaleReturnInHeader}
       chart={chart}
       aside={
         <CounselMetricChartAside
@@ -378,8 +375,6 @@ export function InnerMindCounselMetricChartBlock({
           sentence={sentence}
           detailHref={detailHref}
           detailLinkLabel={detailLinkLabel}
-          detailExpanded={detailExpanded}
-          detailControlsId={detailControlsId}
           compact={compact}
           bodyLead={bodyLead}
         />
@@ -395,8 +390,7 @@ export function PolarityCounselMetricChartBlock({
   sentence,
   detailHref,
   detailLinkLabel,
-  detailExpanded,
-  detailControlsId,
+  scaleReturnInHeader = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
@@ -404,8 +398,7 @@ export function PolarityCounselMetricChartBlock({
   sentence?: ReactNode;
   detailHref?: () => void;
   detailLinkLabel?: string;
-  detailExpanded?: boolean;
-  detailControlsId?: string;
+  scaleReturnInHeader?: boolean;
 }) {
   const bodyLead = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
 
@@ -451,6 +444,7 @@ export function PolarityCounselMetricChartBlock({
       kind="polarity"
       egoId={row.id}
       compact={compact}
+      scaleReturnInHeader={scaleReturnInHeader}
       chart={chart}
       aside={
         <CounselMetricChartAside
@@ -458,8 +452,6 @@ export function PolarityCounselMetricChartBlock({
           sentence={sentence}
           detailHref={detailHref}
           detailLinkLabel={detailLinkLabel}
-          detailExpanded={detailExpanded}
-          detailControlsId={detailControlsId}
           compact={compact}
           bodyLead={bodyLead}
         />

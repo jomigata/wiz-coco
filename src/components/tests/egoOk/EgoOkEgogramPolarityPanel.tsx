@@ -360,7 +360,7 @@ function PolarityReadingInsightSections({
         />
       </div>
       <div className="border-t border-white/10 pt-2.5">
-        <EgoOkCounselPointSectionHeading scaleId={scaleId} compact={compact} />
+        <EgoOkCounselPointSectionHeading scaleId={scaleId} compact={compact} hideReturnLink />
         <div className={`mt-1.5 ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
           {counselLines.map((line, index) => (
             <PolarityAccentBody
@@ -380,6 +380,7 @@ function PolarityReadingInsightSections({
             row={polarityRow}
             index={polarityRowIndex}
             compact={compact}
+            scaleReturnInHeader
             sentence={<PolarityCounselSentence polarityRow={polarityRow} />}
           />
         </div>
