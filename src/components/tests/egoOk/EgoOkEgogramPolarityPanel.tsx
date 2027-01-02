@@ -115,7 +115,7 @@ function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean })
       >
         부정 %
       </span>
-      <span className={`font-normal text-slate-400 ${badge}`}>(권장구간 &lt; 주의1~4 &lt; 개입권고)</span>
+      <span className={`font-normal text-slate-400 ${badge}`}>(40%↓ · 50%↓ · 60%↓ · 61%↑)</span>
     </span>
   );
 }
@@ -180,7 +180,7 @@ function PolarityInterpretationCriteriaCell({
   );
 }
 
-/** 해석 기준 — 6구간을 2열×3행 카드 */
+/** 해석 기준 — 4구간을 2열×2행 카드 */
 function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
   const pairRows: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number][][] = [];
   for (let i = 0; i < EGOGRAM_POLARITY_INTERPRETATION_RULES.length; i += 2) {

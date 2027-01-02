@@ -7,8 +7,8 @@ import {
 import { polaritySelfHelpDaPolish } from '@/lib/egoOkPolaritySelfHelpCopy';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
-/** 한눈 요약·상담 우선 — 부정 46% 이상(주의 요함 이상) */
-export const POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT = 46;
+/** 한눈 요약·상담 우선 — 부정 51% 이상(강한 주의 이상) */
+export const POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT = 51;
 
 const POLARITY_GLANCE_MAX_LINES = 2;
 const POLARITY_GLANCE_SIGNAL_BRIEF_MAX = 52;
@@ -78,9 +78,9 @@ function polarityGlanceSignalTag(row: EgogramPolarityRow): string {
 }
 
 function polarityGlanceSignalBrief(row: EgogramPolarityRow): string {
-  if (row.band === '41-45') {
+  if (row.band === '41-50') {
     return polarityGlanceClampBrief(
-      `부정 ${row.negativePct}%는 경미하니 더 오르지 않게 살핀다`,
+      `부정 ${row.negativePct}%는 주의 구간이라 더 오르지 않게 살핀다`,
     );
   }
   const source = row.cautions.find((line) => !/^부정 \d+%/.test(line)) ?? row.cautions[0] ?? '';
@@ -155,7 +155,7 @@ function polarityGlanceCounselLines(priority: EgogramPolarityRow[]): string[] {
 /**
  * 부정성 탭 — 5자아 한눈 요약 (현황 / 주의 신호 / 상담 방향)
  *
- * - 상담 우선은 부정 46% 이상; 41~45%(경미 주의)는 보조만
+ * - 상담 우선은 부정 51% 이상; 41~50%(주의)는 보조만
  * - 문안은 평서형 「~다.」 (말줄임 없음)
  */
 export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): PolarityAtAGlanceSection[] {
@@ -166,7 +166,7 @@ export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): Pola
 
   const focus = polarityGlanceFocusRows(ordered);
   const priority = polarityGlancePriorityRows(ordered);
-  const mildOnly = ordered.filter((row) => row.band === '41-45');
+  const mildOnly = ordered.filter((row) => row.band === '41-50');
   const widespread = focus.length >= 3;
 
   let overviewLines: string[];
@@ -180,7 +180,7 @@ export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): Pola
     const mildIds = mildOnly.map((row) => row.id).join('·');
     overviewLines = [
       polaritySelfHelpDaPolish(
-        `부정 41% 이상은 ${mildIds} 등 경미 주의(41~45%)뿐이다. 46% 이상은 없으니 이번 주 부정 말·생각만 짧게 확인하면 된다`,
+        `부정 41% 이상은 ${mildIds} 등 주의(50% 이하)뿐이다. 51% 이상은 없으니 이번 주 부정 말·생각만 짧게 확인하면 된다`,
       ),
     ];
   } else {
@@ -188,7 +188,7 @@ export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): Pola
       ? polaritySelfHelpDaPolish(
           '다섯 자아 중 부정이 권장을 넘는 곳이 여럿이라 부정 패턴이 겹치기 쉽다',
         )
-      : polaritySelfHelpDaPolish('부정 46% 이상인 자아가 있어 주의가 필요하다');
+      : polaritySelfHelpDaPolish('부정 51% 이상인 자아가 있어 주의가 필요하다');
     overviewLines = polarityGlanceClampLines([
       lead,
       polaritySelfHelpDaPolish(
@@ -207,7 +207,7 @@ export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): Pola
   } else if (priority.length === 0) {
     signalLines = [
       polarityGlanceSignalProseLine(
-        '46% 이상은 없다. 부정 말·생각이 스칠 때만 짧게 짚어 보면 충분하다',
+        '51% 이상은 없다. 부정 말·생각이 스칠 때만 짧게 짚어 보면 충분하다',
       ),
     ];
   } else {
@@ -222,7 +222,7 @@ export function buildPolarityAtAGlanceSections(rows: EgogramPolarityRow[]): Pola
   } else if (priority.length === 0) {
     counselLines = [
       polaritySelfHelpDaPolish(
-        '경미 주의 자아는 일상에서 부정 말 한 번만 짧게 묻고, 부담 없으면 깊게 파지 않는다',
+        '주의 구간 자아는 일상에서 부정 말 한 번만 짧게 묻고, 부담 없으면 깊게 파지 않는다',
       ),
     ];
   } else {

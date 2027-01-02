@@ -64,14 +64,14 @@ describe('buildPolarityRowClientTherapyExample', () => {
     expect(scenarioBlob).toContain('일정이 꽉 차서');
   });
 
-  it('uses mild-focus copy for 41–45% band without ellipsis', () => {
+  it('uses mild-focus copy for 41–50% band without ellipsis', () => {
     const egogram = (['CP', 'NP', 'A', 'FC', 'AC'] as const).map((id) =>
       stubScale(id, id === 'CP' ? 9 : 6, id === 'CP' ? 11 : 14),
     );
     const cp = buildEgogramPolarityRows(egogram).find((r) => r.id === 'CP')!;
-    expect(cp.band).toBe('41-45');
+    expect(cp.band).toBe('41-50');
     const example = buildPolarityRowClientTherapyExample(cp);
-    expect(example.title).toContain('경미함을 알리고');
+    expect(example.title).toContain('주의 구간');
     expect(example.title).not.toContain('…');
     expect(example.playbook.purpose).toContain('경미');
     assertPolarityCopyEndsWithDa(example.playbook.topicSummary);

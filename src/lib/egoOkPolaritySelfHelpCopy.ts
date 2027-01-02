@@ -27,7 +27,7 @@ export function polaritySelfHelpDaPolish(text: string): string {
 }
 
 export function isPolarityMildOrBelow(band: EgogramNegativeBand): boolean {
-  return band === 'within40' || band === '41-45';
+  return band === 'within40' || band === '41-50';
 }
 
 /** 상담 포인트·이번 검사 해석문 — 실전 대사로 쓰면 안 되는 패턴 */
@@ -53,7 +53,7 @@ type PolaritySpeakTier = 'mild' | 'mid' | 'high';
 
 function polaritySpeakTier(band: EgogramNegativeBand): PolaritySpeakTier {
   if (isPolarityMildOrBelow(band)) return 'mild';
-  if (band === '46-50' || band === '51-55') return 'mid';
+  if (band === '51-60') return 'mid';
   return 'high';
 }
 
@@ -106,12 +106,10 @@ export function resolvePolarityAlternativeDialogueLine(
 
 function polarityAlertTitleTail(band: EgogramNegativeBand): string {
   switch (band) {
-    case '46-50':
+    case '41-50':
       return '말·행동을 한 번 바꿔 본다';
-    case '51-55':
+    case '51-60':
       return '대안 말 한 문장을 연습한다';
-    case '56-60':
-      return '짧은 조절 루틴을 정한다';
     case 'over60':
       return '즉시 쓸 멈춤 문장을 정한다';
     default:
@@ -124,8 +122,8 @@ export function polaritySelfHelpExampleTitle(row: EgogramPolarityRow): string {
   if (row.band === 'within40') {
     return polaritySelfHelpDaPolish(`${head} 긍정을 한 번 더 쓴다`);
   }
-  if (row.band === '41-45') {
-    return polaritySelfHelpDaPolish(`${head} 경미함을 알리고 더 오르지 않게 한다`);
+  if (row.band === '41-50') {
+    return polaritySelfHelpDaPolish(`${head} 주의 구간임을 알리고 더 오르지 않게 한다`);
   }
   return polaritySelfHelpDaPolish(`${head} ${polarityAlertTitleTail(row.band)}`);
 }

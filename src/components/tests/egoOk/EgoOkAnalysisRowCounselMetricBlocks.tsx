@@ -50,11 +50,11 @@ function polarityDetailPillClass(band: EgogramPolarityRow['band']): string {
   const rest =
     band === 'within40'
       ? 'bg-emerald-600 hover:bg-emerald-500'
-      : band === '41-45' || band === '46-50'
-        ? 'bg-amber-600 hover:bg-amber-500'
-        : band === '51-55'
-          ? 'bg-orange-600 hover:bg-orange-500'
-          : 'bg-rose-600 hover:bg-rose-500';
+      : band === '41-50'
+        ? 'bg-sky-600 hover:bg-sky-500'
+        : band === '51-60'
+          ? 'bg-orange-500 hover:bg-orange-400'
+          : 'bg-orange-800 hover:bg-orange-700';
   return `border-transparent text-white ${rest}`;
 }
 

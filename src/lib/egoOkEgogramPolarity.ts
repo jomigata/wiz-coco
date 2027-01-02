@@ -2,13 +2,7 @@ import { explainEgogramPolarityLikert } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 /** 부정성 비율(긍정+부정 합 대비) 구간 */
-export type EgogramNegativeBand =
-  | 'within40'
-  | '41-45'
-  | '46-50'
-  | '51-55'
-  | '56-60'
-  | 'over60';
+export type EgogramNegativeBand = 'within40' | '41-50' | '51-60' | 'over60';
 
 export type EgogramPolarityRow = {
   id: EgoScaleId;
@@ -32,11 +26,9 @@ export type EgogramPolarityRow = {
 
 const BAND_LABEL: Record<EgogramNegativeBand, string> = {
   within40: '부정 40% 이하 (권장)',
-  '41-45': '부정 41~45% (경미 주의)',
-  '46-50': '부정 46~50% (주의)',
-  '51-55': '부정 51~55% (강한 주의)',
-  '56-60': '부정 56~60% (고강도 주의)',
-  over60: '부정 60% 초과 (즉시 개입 권고)',
+  '41-50': '부정 50% 이하 (주의)',
+  '51-60': '부정 60% 이하 (강한 주의)',
+  over60: '부정 61% 이상 (즉시 개입 권고)',
 };
 
 /** 부정성 탭 해석 기준 표 — 자아별 긍·부정 5문항 합(각 5~25점) 비율 */
@@ -53,28 +45,16 @@ export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
     meaning: '긍정 진술 동의가 상대적으로 많음',
   },
   {
-    band: '41-45',
-    negativePctRange: '41~45%',
-    label: '경미 주의',
-    meaning: '부정 진술 비중이 조금 높아짐',
+    band: '41-50',
+    negativePctRange: '50% 이하',
+    label: '주의',
+    meaning: '부정·제약 쪽 자아상 비중이 권장을 넘어감',
   },
   {
-    band: '46-50',
-    negativePctRange: '46~50%',
-    label: '주의 요함',
-    meaning: '부정·제약 쪽 자아상이 절반에 가까움',
-  },
-  {
-    band: '51-55',
-    negativePctRange: '51~55%',
+    band: '51-60',
+    negativePctRange: '60% 이하',
     label: '강한 주의',
-    meaning: '부정 진술이 긍정보다 우세',
-  },
-  {
-    band: '56-60',
-    negativePctRange: '56~60%',
-    label: '고강도 주의',
-    meaning: '부정 반응이 뚜렷히 많음',
+    meaning: '부정 진술이 긍정보다 우세하거나 뚜렷함',
   },
   {
     band: 'over60',
@@ -129,10 +109,8 @@ export function buildEgogramPolarityCounselFlowTopic(egogram: EgoOkScaleScore[])
 
 export function classifyEgogramNegativePct(negativePct: number): EgogramNegativeBand {
   if (negativePct <= 40) return 'within40';
-  if (negativePct <= 45) return '41-45';
-  if (negativePct <= 50) return '46-50';
-  if (negativePct <= 55) return '51-55';
-  if (negativePct <= 60) return '56-60';
+  if (negativePct <= 50) return '41-50';
+  if (negativePct <= 60) return '51-60';
   return 'over60';
 }
 
@@ -149,21 +127,13 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
       '규범을 통해 타인을 보호하려는 건강한 부모 기능',
     ],
     byBand: {
-      '41-45': {
-        cautions: ['비판 톤이 잦아지면 관계가 방어적으로 굳어질 수 있습니다.'],
-        remedies: ['피드백 전 “의도(돕기)”를 한 문장으로 말한 뒤 요청하세요.'],
+      '41-50': {
+        cautions: ['비판·규범 반응이 늘면 관계가 경직되기 쉽습니다.'],
+        remedies: ['피드백 전 “의도(돕기)”를 말하고, 규칙 1개는 협의 가능하게 조정해 보세요.'],
       },
-      '46-50': {
-        cautions: ['옳고 그름에 집착하면 유연성과 공감이 줄어듭니다.'],
-        remedies: ['규칙 1개를 협의·조정 가능한 항목으로 바꿔 보세요.'],
-      },
-      '51-55': {
-        cautions: ['통제·잔소리로 인식되어 친밀감이 떨어지기 쉽습니다.'],
-        remedies: ['주 1회 “칭찬·인정만” 대화 시간을 따로 잡으세요.'],
-      },
-      '56-60': {
-        cautions: ['타인의 자율을 위협하는 CP가 되기 쉬워 갈등이 반복됩니다.'],
-        remedies: ['상담에서 비판적 부모가 자주 켜지는 상황을 기록하고, 대체 문장 3개를 연습하세요.'],
+      '51-60': {
+        cautions: ['통제·비판으로 인식되어 친밀감이 떨어지고 갈등이 반복되기 쉽습니다.'],
+        remedies: ['주 1회 인정·칭찬 시간을 두고, 비판이 잦은 상황을 기록해 대체 문장을 연습하세요.'],
       },
       over60: {
         cautions: ['비판적 부모가 관계·팀 분위기를 지속적으로 위축시킬 수 있습니다.'],
@@ -178,21 +148,13 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
       '온기 있는 양육적 부모로 조직 문화를 부드럽게 만듦',
     ],
     byBand: {
-      '41-45': {
-        cautions: ['과잉 배려가 자신의 한계를 넘어설 수 있습니다.'],
-        remedies: ['돕기 전 “오늘 내가 줄 수 있는 시간”을 먼저 정하세요.'],
+      '41-50': {
+        cautions: ['과잉 배려·거절 죄책감이 커지면 자신의 한계를 넘기 쉽습니다.'],
+        remedies: ['돕기 전 “오늘 줄 수 있는 시간”을 정하고, 가능/불가를 분명히 말해 보세요.'],
       },
-      '46-50': {
-        cautions: ['거절할 때 죄책감이 커지거나, 남을 기쁘게 하려는 태도가 앞설 수 있습니다.'],
-        remedies: ['“아니오” 대신 “이때는 가능/불가” 형태로 선 긋기를 연습하세요.'],
-      },
-      '51-55': {
-        cautions: ['타인 문제를 떠안아 번아웃·억울함·불만으로 이어지기 쉽습니다.'],
-        remedies: ['돌봄 일지를 쓰며 감정 노동량을 가시화하세요.'],
-      },
-      '56-60': {
-        cautions: ['돌봄만 앞세우는 태도로 고정되면 관계가 불균형하고 의존적으로 변합니다.'],
-        remedies: ['상담에서 역할 재분담·자기 돌봄 계획을 구체화하세요.'],
+      '51-60': {
+        cautions: ['타인 문제를 떠안아 번아웃·억울함으로 이어지기 쉽습니다.'],
+        remedies: ['돌봄 일지로 감정 노동량을 가시화하고, 역할·자기 돌봄 계획을 구체화하세요.'],
       },
       over60: {
         cautions: ['과보호·과개입이 상대 성장을 막고 관계 갈등을 키울 수 있습니다.'],
@@ -207,21 +169,13 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
       '중재·협상에서 객관성을 유지하는 힘',
     ],
     byBand: {
-      '41-45': {
-        cautions: ['감정 표현이 줄면 “차갑다”는 인상을 줄 수 있습니다.'],
-        remedies: ['결론 전 감정 한 줄(인정)을 습관화하세요.'],
+      '41-50': {
+        cautions: ['감정 표현이 줄거나 이성화만 앞서면 “차갑다”는 인상을 줄 수 있습니다.'],
+        remedies: ['결론 전 감정 한 줄(인정)을 습관화하고, “해결”과 “연결” 둘 다를 목표로 하세요.'],
       },
-      '46-50': {
-        cautions: ['지나친 이성화로 관계 니즈를 놓치기 쉽습니다.'],
-        remedies: ['대화 목표를 “해결”과 “연결” 둘 다로 설정하세요.'],
-      },
-      '51-55': {
-        cautions: ['감정 회피·거리두기가 커질 수 있습니다.'],
-        remedies: ['주 1회 감정 라벨링(이름 붙이기) 연습을 권합니다.'],
-      },
-      '56-60': {
-        cautions: ['어른 기능이 방어적 냉소로 변질될 수 있습니다.'],
-        remedies: ['상담에서 이성(어른) 중심만 쓰는 대화 패턴과 켜지는 상황을 분석하세요.'],
+      '51-60': {
+        cautions: ['감정 회피·방어적 냉소로 관계가 멀어지기 쉽습니다.'],
+        remedies: ['감정 라벨링 연습과, 이성만 쓰는 대화 패턴·상황을 함께 분석하세요.'],
       },
       over60: {
         cautions: ['감정 단절·무관심으로 위기 신호를 놓칠 위험이 큽니다.'],
@@ -236,21 +190,13 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
       '진솔한 감정 표현으로 친밀감을 높임',
     ],
     byBand: {
-      '41-45': {
-        cautions: ['즉흥성이 커지면 약속·일정 관리가 흔들릴 수 있습니다.'],
-        remedies: ['중요 일정만 “고정 블록”으로 달력에 넣으세요.'],
+      '41-50': {
+        cautions: ['즉흥·충동이 커지면 약속·일정 관리가 흔들릴 수 있습니다.'],
+        remedies: ['중요 일정은 “고정 블록”으로 두고, 결정 전 10분 지연 규칙을 써 보세요.'],
       },
-      '46-50': {
-        cautions: ['충동·지름길 선택이 늘 수 있습니다.'],
-        remedies: ['결정 전 10분 지연 규칙을 적용해 보세요.'],
-      },
-      '51-55': {
-        cautions: ['쾌락·회피 쪽 FC가 강해져 책임 회피로 보일 수 있습니다.'],
-        remedies: ['즐거움 활동과 의무 활동을 1:1 짝지어 계획하세요.'],
-      },
-      '56-60': {
-        cautions: ['규칙·타인 기대를 무시하는 행동으로 갈등이 커질 수 있습니다.'],
-        remedies: ['상담에서 자유로운 아이 에너지가 과하게 튀는 상황·대가를 기록하고 대체 행동을 설계하세요.'],
+      '51-60': {
+        cautions: ['쾌락·회피 쪽 FC가 강해져 책임 회피·갈등으로 보일 수 있습니다.'],
+        remedies: ['즐거움과 의무를 1:1로 짝지어 계획하고, 과한 상황·대가를 기록해 대체 행동을 설계하세요.'],
       },
       over60: {
         cautions: ['무모·중독적 패턴(과소비·과음 등) 위험 신호를 점검해야 합니다.'],
@@ -265,21 +211,13 @@ const SCALE_COPY: Record<EgoScaleId, ScaleCopy> = {
       '타인 눈치를 빠르게 읽어 갈등을 완화',
     ],
     byBand: {
-      '41-45': {
-        cautions: ['착한 아이가 과해지면 자기 욕구 표현이 줄어듭니다.'],
-        remedies: ['작은 요청 1가지를 매일 명확히 말하는 연습을 하세요.'],
+      '41-50': {
+        cautions: ['착한 아이가 과해지거나 불만을 삼키면 자기 욕구 표현이 줄어듭니다.'],
+        remedies: ['작은 요청을 매일 말하는 연습과 「나-전달」 3문장 틀을 일지에 써 보세요.'],
       },
-      '46-50': {
-        cautions: ['불만을 삼키며 수동·우울감이 쌓일 수 있습니다.'],
-        remedies: ['「나-전달」 3문장 틀(사실·느낌·요청)을 일지에 써 보세요.'],
-      },
-      '51-55': {
-        cautions: ['과하게 맞추거나 자기를 깎아내리는 태도가 자존감을 깎을 수 있습니다.'],
-        remedies: ['거절·지연 응답 연습과 순응하는 아이·비판적 부모(내면 비판)를 나누어 보세요.'],
-      },
-      '56-60': {
-        cautions: ['억압·희생이 폭발적 수동공격·신체화로 이어질 수 있습니다.'],
-        remedies: ['상담에서 억압 감정·몸 신호를 추적하고 자기주장 훈련을 권합니다.'],
+      '51-60': {
+        cautions: ['과한 맞춤·억압이 수동공격·신체화로 이어질 수 있습니다.'],
+        remedies: ['거절·지연 응답 연습과 억압 감정·몸 신호 추적, 자기주장 훈련을 권합니다.'],
       },
       over60: {
         cautions: ['자기 부정·공포 기반 순응이 관계·진로 선택을 크게 제한할 수 있습니다.'],
@@ -342,11 +280,9 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
 
 export const NEGATIVE_BAND_ATTENTION_RANK: Record<EgogramNegativeBand, number> = {
   within40: 0,
-  '41-45': 1,
-  '46-50': 2,
-  '51-55': 3,
-  '56-60': 4,
-  over60: 5,
+  '41-50': 1,
+  '51-60': 2,
+  over60: 3,
 };
 
 /** 상담 시 주의·관심이 필요한 자아 — 부정 41% 이상, 부정 %·구간 강도 순 */
@@ -377,10 +313,8 @@ export const POLARITY_COUNSEL_TOPIC_MIN_NEGATIVE_PCT = 56;
 
 const BAND_TOPIC_SHORT: Record<EgogramNegativeBand, string> = {
   within40: '권장',
-  '41-45': '경미 주의',
-  '46-50': '주의',
-  '51-55': '강한 주의',
-  '56-60': '고강도 주의',
+  '41-50': '주의',
+  '51-60': '강한 주의',
   over60: '즉시 개입',
 };
 
@@ -418,7 +352,7 @@ export function buildEgogramPolarityOverviewSummary(egogram: EgoOkScaleScore[]):
     return '5지선다 부정 진술 동의는 5자아 모두 40% 이하(권장)입니다. 9단계 상담과 함께 각 자아의 긍정 기능·강점 유지를 보면 됩니다.';
   }
   const peak = [...rows].sort((a, b) => b.negativePct - a.negativePct)[0]!;
-  const strongCount = focus.filter((row) => NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 3).length;
+  const strongCount = focus.filter((row) => NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 2).length;
   const strongPart = strongCount ? ` 그중 강한 주의 이상 ${strongCount}곳이며,` : '';
   return (
     `5자아 중 부정 41% 이상이 ${focus.length}곳입니다.${strongPart} 가장 높은 부정 비율은 ` +
@@ -438,20 +372,24 @@ export function egogramPolarityBandChipCopy(band: EgogramNegativeBand): {
   };
 }
 
-/** 해석 기준 구간 순서 — 권장(1) ~ 즉시 개입(6) */
+/** 해석 기준 구간 순서 — 권장(1) ~ 즉시 개입(4) */
 export function egogramPolarityBandStarCount(band: EgogramNegativeBand): number {
   const idx = EGOGRAM_POLARITY_INTERPRETATION_RULES.findIndex((r) => r.band === band);
   return idx >= 0 ? idx + 1 : 1;
 }
 
-/** 해석 기준·차트 — 40↓녹색 · 50↓하늘 · 60↓분홍 · 61↑주황 */
-export type NegativePctColorTier = 'recommended' | 'cautionSky' | 'cautionPink' | 'intervention';
+/** 해석 기준·차트 — 40↓녹색 · 50↓하늘 · 60↓밝은주황 · 61↑짙은주황 */
+export type NegativePctColorTier =
+  | 'recommended'
+  | 'cautionSky'
+  | 'cautionOrangeLight'
+  | 'cautionOrangeDark';
 
 export function negativePctColorTierFromBand(band: EgogramNegativeBand): NegativePctColorTier {
   if (band === 'within40') return 'recommended';
-  if (band === '41-45' || band === '46-50') return 'cautionSky';
-  if (band === '51-55' || band === '56-60') return 'cautionPink';
-  return 'intervention';
+  if (band === '41-50') return 'cautionSky';
+  if (band === '51-60') return 'cautionOrangeLight';
+  return 'cautionOrangeDark';
 }
 
 export function negativePctColorTierFromPct(negativePct: number): NegativePctColorTier {
@@ -464,10 +402,10 @@ export function negativePctTierBarClass(band: EgogramNegativeBand): string {
       return 'bg-emerald-500';
     case 'cautionSky':
       return 'bg-sky-500';
-    case 'cautionPink':
-      return 'bg-pink-500';
+    case 'cautionOrangeLight':
+      return 'bg-orange-400';
     default:
-      return 'bg-orange-500';
+      return 'bg-orange-700';
   }
 }
 
@@ -477,10 +415,10 @@ export function negativePctTierTextClassOnDark(band: EgogramNegativeBand): strin
       return 'text-emerald-300';
     case 'cautionSky':
       return 'text-sky-300';
-    case 'cautionPink':
-      return 'text-pink-300';
-    default:
+    case 'cautionOrangeLight':
       return 'text-orange-300';
+    default:
+      return 'text-orange-400';
   }
 }
 
@@ -490,10 +428,10 @@ export function negativePctTierTextClassOnLight(negativePct: number): string {
       return 'text-emerald-700';
     case 'cautionSky':
       return 'text-sky-700';
-    case 'cautionPink':
-      return 'text-pink-600';
+    case 'cautionOrangeLight':
+      return 'text-orange-500';
     default:
-      return 'text-orange-600';
+      return 'text-orange-800';
   }
 }
 
@@ -504,9 +442,9 @@ export function negativeBandTone(band: EgogramNegativeBand): string {
       return `${text} ring-emerald-500/30`;
     case 'cautionSky':
       return `${text} ring-sky-500/30`;
-    case 'cautionPink':
-      return `${text} ring-pink-500/35`;
+    case 'cautionOrangeLight':
+      return `${text} ring-orange-400/35`;
     default:
-      return `${text} ring-orange-500/40`;
+      return `${text} ring-orange-700/45`;
   }
 }

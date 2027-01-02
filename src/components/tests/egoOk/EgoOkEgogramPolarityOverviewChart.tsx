@@ -68,10 +68,10 @@ function EgogramPolarityOverviewChartCard({
             <span className="inline-block h-2 w-2 rounded-full bg-sky-500" /> ≤50
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-pink-500" /> ≤60
+            <span className="inline-block h-2 w-2 rounded-full bg-orange-400" /> ≤60
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-orange-500" /> 61%+
+            <span className="inline-block h-2 w-2 rounded-full bg-orange-700" /> 61%+
           </span>
         </div>
       </div>
