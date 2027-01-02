@@ -47,6 +47,29 @@ function negativeBarClass(band: EgogramPolarityRow['band']): string {
   return 'bg-rose-500';
 }
 
+/** 부정성 막대(negativeBarClass)와 동일 채움색 — 상세보기 pill */
+function polarityDetailPillFromBand(band: EgogramPolarityRow['band']): string {
+  const fill = negativeBarClass(band);
+  const tone: Record<string, string> = {
+    'bg-emerald-500': 'border-emerald-600/50 hover:bg-emerald-400',
+    'bg-amber-500': 'border-amber-600/50 hover:bg-amber-400',
+    'bg-orange-500': 'border-orange-600/50 hover:bg-orange-400',
+    'bg-rose-500': 'border-rose-600/50 hover:bg-rose-400',
+  };
+  return `border font-semibold text-slate-950 ${fill} ${tone[fill] ?? 'hover:brightness-110'}`;
+}
+
+/** 속마음 막대(InnerMindBidirectionalGapBar)와 동일 — 겉<속 sky, 겉>속 orange */
+function innerMindDetailPillFromGap(okMinusEgo: number): string {
+  if (okMinusEgo > 0) {
+    return 'border-orange-600/50 bg-orange-500 font-semibold text-slate-950 hover:bg-orange-400';
+  }
+  if (okMinusEgo < 0) {
+    return 'border-sky-600/50 bg-sky-500 font-semibold text-slate-950 hover:bg-sky-400';
+  }
+  return 'border-slate-500/40 bg-slate-600 font-semibold text-slate-100 hover:bg-slate-500';
+}
+
 function PolarityBandStarRating({ band, compact = false }: { band: EgogramPolarityRow['band']; compact?: boolean }) {
   const filled = egogramPolarityBandStarCount(band);
   const starSize = compact ? 'text-[11px]' : 'text-xs';
@@ -317,6 +340,7 @@ function CounselMetricChartAside({
   detailLinkLabel,
   compact,
   bodyLead,
+  detailPillClass,
 }: {
   kind: 'polarity' | 'inner-mind';
   sentence?: ReactNode;
@@ -324,6 +348,8 @@ function CounselMetricChartAside({
   detailLinkLabel?: string;
   compact?: boolean;
   bodyLead: string;
+  /** 막대 색과 동일 — 미지정 시 kind 기본 톤 */
+  detailPillClass?: string;
 }) {
   if (!sentence && !(detailHref && detailLinkLabel)) return null;
   const meta = COUNSEL_ANALYSIS_KIND_META[kind];
@@ -339,7 +365,7 @@ function CounselMetricChartAside({
           compact={compact}
           linkLabel={detailLinkLabel}
           onClick={detailHref}
-          pillClass={meta.detailPillClass}
+          pillClass={detailPillClass ?? meta.detailPillClass}
         />
       ) : null}
     </div>
@@ -392,6 +418,7 @@ export function InnerMindCounselMetricChartBlock({
           detailLinkLabel={detailLinkLabel}
           compact={compact}
           bodyLead={bodyLead}
+          detailPillClass={innerMindDetailPillFromGap(row.okMinusEgo)}
         />
       }
     />
@@ -469,6 +496,7 @@ export function PolarityCounselMetricChartBlock({
           detailLinkLabel={detailLinkLabel}
           compact={compact}
           bodyLead={bodyLead}
+          detailPillClass={polarityDetailPillFromBand(row.band)}
         />
       }
     />
