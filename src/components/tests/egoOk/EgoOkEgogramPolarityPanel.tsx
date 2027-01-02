@@ -252,23 +252,23 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
   }
 
   const rowGap = compact ? 'gap-1.5' : 'gap-2';
-  const stackGap = compact ? 'space-y-1.5' : 'space-y-2';
-  const titleToGridGap = compact ? 'mb-1' : 'mb-1.5';
+  const stackGap = compact ? 'gap-1.5' : 'gap-2';
+  const headToGridGap = compact ? 'gap-3' : 'gap-3.5';
 
   return (
     <div
-      className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
+      className={`flex flex-col rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${headToGridGap}`}
     >
-      <div className={titleToGridGap}>
-        <PolarityInterpretationCriteriaBandTitleRow compact={compact} />
+      <PolarityInterpretationCriteriaBandTitleRow compact={compact} />
+      <div className={`flex flex-col ${stackGap}`}>
+        {pairRows.map((pair, rowIndex) => (
+          <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
+            {pair.map((rule) => (
+              <PolarityInterpretationCriteriaCell key={rule.band} rule={rule} compact={compact} />
+            ))}
+          </div>
+        ))}
       </div>
-      {pairRows.map((pair, rowIndex) => (
-        <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
-          {pair.map((rule) => (
-            <PolarityInterpretationCriteriaCell key={rule.band} rule={rule} compact={compact} />
-          ))}
-        </div>
-      ))}
     </div>
   );
 }

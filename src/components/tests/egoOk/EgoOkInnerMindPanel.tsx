@@ -277,24 +277,26 @@ function InnerMindInterpretationCriteriaGrid({ compact }: { compact?: boolean })
   }
 
   const rowGap = compact ? 'gap-1.5' : 'gap-2';
-  const stackGap = compact ? 'space-y-1.5' : 'space-y-2';
-  const signRowToGridGap = compact ? 'mb-1' : 'mb-1.5';
+  const stackGap = compact ? 'gap-1.5' : 'gap-2';
+  const headToGridGap = compact ? 'gap-3' : 'gap-3.5';
 
   return (
     <div
-      className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
+      className={`flex flex-col rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${headToGridGap}`}
     >
-      <div className={`grid grid-cols-2 ${rowGap} ${signRowToGridGap}`}>
+      <div className={`grid grid-cols-2 ${rowGap}`}>
         <InnerMindSignCriteriaCell sign="+" compact={compact} />
         <InnerMindSignCriteriaCell sign="−" compact={compact} />
       </div>
-      {gapRows.map((pair, rowIndex) => (
-        <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
-          {pair.map((rule) => (
-            <InnerMindGapCriteriaCell key={rule.band} rule={rule} compact={compact} />
-          ))}
-        </div>
-      ))}
+      <div className={`flex flex-col ${stackGap}`}>
+        {gapRows.map((pair, rowIndex) => (
+          <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
+            {pair.map((rule) => (
+              <InnerMindGapCriteriaCell key={rule.band} rule={rule} compact={compact} />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
