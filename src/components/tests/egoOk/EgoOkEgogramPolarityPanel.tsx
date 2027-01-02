@@ -370,11 +370,17 @@ function PolarityReadingInsightSections({
             />
           ))}
         </div>
-        <PolarityCounselMetricChartBlock
-          row={polarityRow}
-          index={polarityRowIndex}
-          compact={compact}
-        />
+        <div
+          className={
+            compact ? 'mt-3 border-t border-white/10 pt-3' : 'mt-4 border-t border-white/10 pt-4'
+          }
+        >
+          <PolarityCounselMetricChartBlock
+            row={polarityRow}
+            index={polarityRowIndex}
+            compact={compact}
+          />
+        </div>
       </div>
     </div>
   );

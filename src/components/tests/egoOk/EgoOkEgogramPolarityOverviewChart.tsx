@@ -40,7 +40,7 @@ function EgogramPolarityOverviewChartCard({
       </p>
       <div className="mt-2 border-b border-slate-500/25" />
       <div className="pt-3">
-        <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT}>
+        <OverviewBarPlot refPercentOnTrack={NEG_REF_PCT} refLabelParenHint="권장%">
           {rows.map((row) => (
             <div key={row.id} className="contents">
               <span
