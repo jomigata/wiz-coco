@@ -30,13 +30,16 @@ export function EgoOkReportPrintImmediateButton({
   ariaLabel,
   className = '',
   onBeforePrint,
+  onPrint,
 }: {
-  mode: 'all' | 'block';
+  mode?: 'all' | 'block';
   blockId?: string;
   compact?: boolean;
   ariaLabel: string;
   className?: string;
   onBeforePrint?: () => void;
+  /** block/all 대신 선택·인쇄 등 커스텀 동작 */
+  onPrint?: () => void;
 }) {
   const ctx = useEgoOkReportBlockPrintOptional();
 
@@ -49,15 +52,19 @@ export function EgoOkReportPrintImmediateButton({
     (event: MouseEvent) => {
       stop(event);
       onBeforePrint?.();
+      if (onPrint) {
+        onPrint();
+        return;
+      }
       if (!ctx) return;
       if (mode === 'all') ctx.printAll();
       else if (blockId) ctx.printBlockNow(blockId);
     },
-    [blockId, ctx, mode, onBeforePrint, stop],
+    [blockId, ctx, mode, onBeforePrint, onPrint, stop],
   );
 
   if (!ctx) return null;
-  if (mode === 'block' && !blockId) return null;
+  if (!onPrint && mode === 'block' && !blockId) return null;
 
   const pad = compact ? 'p-1' : 'p-1.5';
 

@@ -233,7 +233,7 @@ export function InnerMindAnalysisRowPrintHeaderBlock({
         <span className="font-normal text-slate-300">{row.okShort}</span>
       </p>
       <div
-        className={`flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2 ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
+        className={`flex w-full flex-wrap items-center gap-y-1 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2 ${compact ? 'text-xs leading-snug' : 'text-sm leading-snug'}`}
       >
         <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
           <span className="text-slate-400">겉({row.egoShort})</span>
@@ -253,10 +253,12 @@ export function InnerMindAnalysisRowPrintHeaderBlock({
           okMinusEgo={row.okMinusEgo}
           gapPct={row.gapPct}
           tone="onDark"
-          trailing={
-            <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
-          }
         />
+        <span className="ml-auto inline-flex shrink-0 pl-2">
+          <span className={`min-w-[5.75rem] text-right text-xs font-medium sm:text-[13px] ${bandTextTone}`}>
+            {row.bandLabel}
+          </span>
+        </span>
       </div>
     </div>
   );

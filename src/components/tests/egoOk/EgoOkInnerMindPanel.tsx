@@ -82,10 +82,16 @@ const INNER_MIND_METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
 
 /** 부정성 탭 metric strip과 동일 셸 */
 function innerMindMetricStripShell(_band: InnerMindGapBand): string {
-  return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
+  return 'flex w-full flex-wrap items-center gap-y-1 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
 }
 
 const INNER_MIND_BAND_LABEL_CLASS = 'text-xs font-medium sm:text-[13px]';
+/** 구간 라벨 열 — 행마다 우측 정렬 맞춤 */
+const INNER_MIND_BAND_LABEL_COL_CLASS = 'min-w-[5.75rem] shrink-0 text-right';
+
+export function innerMindAnalysisRowPrintBlockId(egoId: EgoScaleId): string {
+  return `inner-mind-${egoId}-row`;
+}
 
 function InnerMindRowDetailAffordance({ open }: { open: boolean }) {
   return (
@@ -355,10 +361,12 @@ function InnerMindAnalysisRowPrintMetrics({
         okMinusEgo={row.okMinusEgo}
         gapPct={row.gapPct}
         tone="onDark"
-        trailing={
-          <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>{row.bandLabel}</span>
-        }
       />
+      <span className="ml-auto inline-flex shrink-0 items-center gap-2 pl-2">
+        <span className={`${INNER_MIND_BAND_LABEL_COL_CLASS} ${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>
+          {row.bandLabel}
+        </span>
+      </span>
     </>
   );
 
@@ -473,7 +481,7 @@ function InnerMindAnalysisRow({
   const rowPrintSectionTitle = `${index + 1} ${row.egoShort} ${row.egoLabel} ↔ ${row.okShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
   const selfHelpPrintBlockId = `inner-mind-${row.egoId}-self-help`;
-  const rowPrintBlockId = `inner-mind-${row.egoId}-row`;
+  const rowPrintBlockId = innerMindAnalysisRowPrintBlockId(row.egoId as EgoScaleId);
   const rowDetailBundleRef = useRef<HTMLDivElement>(null);
   const registerBlock = useEgoOkReportBlockPrintOptional()?.registerBlock;
   const unregisterBlock = useEgoOkReportBlockPrintOptional()?.unregisterBlock;
@@ -634,15 +642,14 @@ function InnerMindAnalysisRow({
                   </span>
                   <span className="font-normal text-slate-300">{row.okShort}</span>
                 </span>
-                <EgoOkReportPrintImmediateButton
-                  mode="block"
-                  blockId={rowPrintBlockId}
-                  compact={compact}
-                  ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
-                  onBeforePrint={() => {
-                    if (!detailOpen) onOpenDetailIfClosed();
-                  }}
-                />
+                {hideDetailToggle && detailOpen ? (
+                  <EgoOkReportPrintImmediateButton
+                    mode="block"
+                    blockId={rowPrintBlockId}
+                    compact={compact}
+                    ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
+                  />
+                ) : null}
               </span>
             </div>
             <div
@@ -678,29 +685,37 @@ function InnerMindAnalysisRow({
                   okMinusEgo={row.okMinusEgo}
                   gapPct={row.gapPct}
                   tone="onDark"
-                  trailing={
-                    <>
-                      <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>
-                        {row.bandLabel}
-                      </span>
-                      {hideDetailToggle ? null : (
-                        <button
-                          type="button"
-                          className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
-                          aria-expanded={detailOpen}
-                          aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
-                          data-ego-ok-no-print
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onTitleActivate();
-                          }}
-                        >
-                          <InnerMindRowDetailAffordance open={detailOpen} />
-                        </button>
-                      )}
-                    </>
-                  }
                 />
+                <span className="ml-auto inline-flex shrink-0 items-center justify-end gap-2 pl-2">
+                  <span
+                    className={`${INNER_MIND_BAND_LABEL_COL_CLASS} ${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}
+                  >
+                    {row.bandLabel}
+                  </span>
+                  {hideDetailToggle ? null : (
+                    <button
+                      type="button"
+                      className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+                      aria-expanded={detailOpen}
+                      aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
+                      data-ego-ok-no-print
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onTitleActivate();
+                      }}
+                    >
+                      <InnerMindRowDetailAffordance open={detailOpen} />
+                    </button>
+                  )}
+                  {detailOpen ? (
+                    <EgoOkReportPrintImmediateButton
+                      mode="block"
+                      blockId={rowPrintBlockId}
+                      compact={compact}
+                      ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
+                    />
+                  ) : null}
+                </span>
               </span>
             </div>
           </div>
@@ -785,7 +800,20 @@ export default function EgoOkInnerMindPanel({
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(defaultOpenEgoId);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
+  const printCtx = useEgoOkReportBlockPrintOptional();
   const openedFromDetailLinkRef = useRef(false);
+  const analysisListRowPrintIds = useMemo(
+    () => analysisRows.map((row) => innerMindAnalysisRowPrintBlockId(row.egoId as EgoScaleId)),
+    [analysisRows],
+  );
+  const printAllAnalysisListRows = useCallback(() => {
+    if (!printCtx || analysisListRowPrintIds.length === 0) return;
+    printCtx.clearAllSelections();
+    for (const id of analysisListRowPrintIds) {
+      printCtx.selectBlock(id, true);
+    }
+    printCtx.printSelected();
+  }, [analysisListRowPrintIds, printCtx]);
   const singleEgoId =
     tabNav?.singleEgoView?.tab === 'inner' ? tabNav.singleEgoView.egoId : null;
   const listRows = useMemo(() => {
@@ -925,13 +953,23 @@ export default function EgoOkInnerMindPanel({
                 }
               />
             ) : (
-              <div ref={analysisTitleRef}>
-                <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
-                  속마음 분석
-                </p>
-                <EgoOkAnalysisSectionSubtitle compact={compactTab}>
-                  {INNER_MIND_ANALYSIS_LIST_HINT}
-                </EgoOkAnalysisSectionSubtitle>
+              <div
+                ref={analysisTitleRef}
+                className="flex items-start justify-between gap-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
+                    속마음 분석
+                  </p>
+                  <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                    {INNER_MIND_ANALYSIS_LIST_HINT}
+                  </EgoOkAnalysisSectionSubtitle>
+                </div>
+                <EgoOkReportPrintImmediateButton
+                  onPrint={printAllAnalysisListRows}
+                  compact={compactTab}
+                  ariaLabel="속마음 분석 네 자아 모두 선택 후 인쇄"
+                />
               </div>
             )}
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
