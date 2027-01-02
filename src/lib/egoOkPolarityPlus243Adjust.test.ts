@@ -21,7 +21,8 @@ describe('polarityPlus243 adjust counsel', () => {
   it('maps deficit stage + high neg to energy first', () => {
     expect(classifyPolarityPlus243AdjustKind(2, '51-60')).toBe('energy_first');
     const line = describePolarityPlus243AdjustmentCounsel('NP', 2, '51-60');
-    expect(line).toMatch(/에너지/);
+    expect(line).toMatch(/1순위.*243\+/);
+    expect(line).toMatch(/2순위/);
   });
 
   it('maps peak stage + high neg to both', () => {
