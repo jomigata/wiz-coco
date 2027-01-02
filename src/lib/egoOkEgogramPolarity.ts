@@ -444,19 +444,69 @@ export function egogramPolarityBandStarCount(band: EgogramNegativeBand): number 
   return idx >= 0 ? idx + 1 : 1;
 }
 
-export function negativeBandTone(band: EgogramNegativeBand): string {
-  switch (band) {
-    case 'within40':
-      return 'text-emerald-300 ring-emerald-500/30';
-    case '41-45':
-      return 'text-sky-300 ring-sky-500/30';
-    case '46-50':
-      return 'text-amber-200 ring-amber-500/30';
-    case '51-55':
-      return 'text-orange-300 ring-orange-500/40';
-    case '56-60':
-      return 'text-rose-300 ring-rose-500/40';
+/** 해석 기준·차트 — 40↓녹색 · 50↓하늘 · 60↓분홍 · 61↑주황 */
+export type NegativePctColorTier = 'recommended' | 'cautionSky' | 'cautionPink' | 'intervention';
+
+export function negativePctColorTierFromBand(band: EgogramNegativeBand): NegativePctColorTier {
+  if (band === 'within40') return 'recommended';
+  if (band === '41-45' || band === '46-50') return 'cautionSky';
+  if (band === '51-55' || band === '56-60') return 'cautionPink';
+  return 'intervention';
+}
+
+export function negativePctColorTierFromPct(negativePct: number): NegativePctColorTier {
+  return negativePctColorTierFromBand(classifyEgogramNegativePct(negativePct));
+}
+
+export function negativePctTierBarClass(band: EgogramNegativeBand): string {
+  switch (negativePctColorTierFromBand(band)) {
+    case 'recommended':
+      return 'bg-emerald-500';
+    case 'cautionSky':
+      return 'bg-sky-500';
+    case 'cautionPink':
+      return 'bg-pink-500';
     default:
-      return 'text-rose-200 ring-rose-600/50';
+      return 'bg-orange-500';
+  }
+}
+
+export function negativePctTierTextClassOnDark(band: EgogramNegativeBand): string {
+  switch (negativePctColorTierFromBand(band)) {
+    case 'recommended':
+      return 'text-emerald-300';
+    case 'cautionSky':
+      return 'text-sky-300';
+    case 'cautionPink':
+      return 'text-pink-300';
+    default:
+      return 'text-orange-300';
+  }
+}
+
+export function negativePctTierTextClassOnLight(negativePct: number): string {
+  switch (negativePctColorTierFromPct(negativePct)) {
+    case 'recommended':
+      return 'text-emerald-700';
+    case 'cautionSky':
+      return 'text-sky-700';
+    case 'cautionPink':
+      return 'text-pink-600';
+    default:
+      return 'text-orange-600';
+  }
+}
+
+export function negativeBandTone(band: EgogramNegativeBand): string {
+  const text = negativePctTierTextClassOnDark(band);
+  switch (negativePctColorTierFromBand(band)) {
+    case 'recommended':
+      return `${text} ring-emerald-500/30`;
+    case 'cautionSky':
+      return `${text} ring-sky-500/30`;
+    case 'cautionPink':
+      return `${text} ring-pink-500/35`;
+    default:
+      return `${text} ring-orange-500/40`;
   }
 }

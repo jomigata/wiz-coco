@@ -24,6 +24,8 @@ import { PLUS243_EGO_ID_COLOR_ON_LIGHT } from '@/components/tests/egoOk/Plus243D
 import {
   egogramPolarityBandChipCopy,
   egogramPolarityBandStarCount,
+  negativePctTierBarClass,
+  negativePctTierTextClassOnLight,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import {
@@ -43,13 +45,6 @@ export const EGO_SUMMARY_INSIGHT_CARD_FRAME =
 
 /** 부정성·속마음 분석 카드 면 (기본 black/25보다 약간 밝음) */
 const COUNSEL_METRIC_BLOCK_SURFACE = 'bg-slate-800/50';
-
-function negativeBarClass(band: EgogramPolarityRow['band']): string {
-  if (band === 'within40') return 'bg-emerald-500';
-  if (band === '41-45' || band === '46-50') return 'bg-amber-500';
-  if (band === '51-55') return 'bg-orange-500';
-  return 'bg-rose-500';
-}
 
 function polarityDetailPillClass(band: EgogramPolarityRow['band']): string {
   const rest =
@@ -464,14 +459,12 @@ export function PolarityCounselMetricChartBlock({
               style={{ backgroundColor: EGO_OK_OVERVIEW_BAR_TRACK_BG }}
             >
               <div
-                className={`h-full rounded-full ${negativeBarClass(row.band)}`}
+                className={`h-full rounded-full ${negativePctTierBarClass(row.band)}`}
                 style={{ width: `${Math.min(100, row.negativePct)}%` }}
               />
             </div>
             <span
-              className={`text-right text-xs font-bold tabular-nums ${
-                row.negativePct <= 50 ? 'text-emerald-700' : 'text-rose-700'
-              }`}
+              className={`text-right text-xs font-bold tabular-nums ${negativePctTierTextClassOnLight(row.negativePct)}`}
             >
               {row.negativePct}%
             </span>

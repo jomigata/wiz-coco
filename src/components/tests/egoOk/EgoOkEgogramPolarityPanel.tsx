@@ -115,6 +115,7 @@ function PolarityInterpretationCriteriaTitle({ compact }: { compact?: boolean })
       >
         부정 %
       </span>
+      <span className={`font-normal text-slate-400 ${badge}`}>(권장구간 &lt; 주의1~4 &lt; 개입권고)</span>
     </span>
   );
 }
