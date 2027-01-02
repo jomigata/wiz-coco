@@ -5,19 +5,18 @@ import {
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import {
-  buildPolarityPlus243RegulationPlan,
-  formatPolarityPlus243GlancePriorityChain,
-} from '@/lib/egoOkPolarityPlus243Bridge';
+  buildPolarityEnergyCoordinationOverviewHint,
+  buildPolarityGlanceCounselLeadWithEnergy,
+  scaleByIdFromEgogram,
+} from '@/lib/egoOkPolarityEnergyCoordination';
 import { polaritySelfHelpDaPolish } from '@/lib/egoOkPolaritySelfHelpCopy';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
-import { isPlus243RecommendedStage, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 
 /** 한눈 요약·상담 우선 — 부정 51% 이상(강한 주의 이상) */
 export const POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT = 51;
 
 const POLARITY_GLANCE_MAX_LINES = 2;
-const POLARITY_GLANCE_SIGNAL_BRIEF_MAX = 64;
-const POLARITY_GLANCE_OVERVIEW_BRIEF_MAX = 72;
+const POLARITY_GLANCE_SIGNAL_BRIEF_MAX = 52;
 
 export type PolarityAtAGlanceSection = {
   key: 'overview' | 'signals' | 'counsel';
@@ -83,20 +82,7 @@ function polarityGlanceSignalTag(row: EgogramPolarityRow): string {
   return `${row.id}(${polarityGlanceBandShort(row.band)})`;
 }
 
-function polarityGlanceSignalBrief(
-  row: EgogramPolarityRow,
-  scale?: EgoOkScaleScore,
-): string {
-  if (scale && row.band !== 'within40') {
-    const plan = buildPolarityPlus243RegulationPlan(scale, row);
-    return polarityGlanceClampBrief(
-      `${plan.priorityOrderLabel} — ${plan.polarityRegulation.replace(/^부정 \d+%\([^)]+\) — /, '')}`,
-    );
-  }
-  if (scale && !isPlus243RecommendedStage(rawScoreToPlus243Tier(scale.raw).stage)) {
-    const plan = buildPolarityPlus243RegulationPlan(scale, row);
-    return polarityGlanceClampBrief(plan.energyRegulation);
-  }
+function polarityGlanceSignalBrief(row: EgogramPolarityRow): string {
   if (row.band === '41-50') {
     return polarityGlanceClampBrief(
       `부정 ${row.negativePct}%는 주의 구간이라 더 오르지 않게 살핀다`,
@@ -107,8 +93,8 @@ function polarityGlanceSignalBrief(
   return polarityGlanceClampBrief('부정 동의가 늘기 쉬우니 한 가지 대안 말을 정한다');
 }
 
-function polarityGlanceOneSignalClause(row: EgogramPolarityRow, scaleById?: Record<EgoScaleId, EgoOkScaleScore>) {
-  return `${polarityGlanceSignalTag(row)}—${polarityGlanceSignalBrief(row, scaleById?.[row.id])}`;
+function polarityGlanceOneSignalClause(row: EgogramPolarityRow): string {
+  return `${polarityGlanceSignalTag(row)}—${polarityGlanceSignalBrief(row)}`;
 }
 
 function polarityGlanceGroupedSignalTag(rows: EgogramPolarityRow[]): string {
@@ -123,14 +109,11 @@ function polarityGlanceGroupedSignalTag(rows: EgogramPolarityRow[]): string {
   return ordered.map((row) => polarityGlanceSignalTag(row)).join('·');
 }
 
-function polarityGlanceGroupedSignalClauses(
-  sorted: EgogramPolarityRow[],
-  scaleById?: Record<EgoScaleId, EgoOkScaleScore>,
-): string[] {
+function polarityGlanceGroupedSignalClauses(sorted: EgogramPolarityRow[]): string[] {
   const briefToRows = new Map<string, EgogramPolarityRow[]>();
   const briefOrder: string[] = [];
   for (const row of sorted) {
-    const brief = polarityGlanceSignalBrief(row, scaleById?.[row.id]);
+    const brief = polarityGlanceSignalBrief(row);
     if (!briefToRows.has(brief)) {
       briefToRows.set(brief, []);
       briefOrder.push(brief);
@@ -139,18 +122,15 @@ function polarityGlanceGroupedSignalClauses(
   }
   return briefOrder.map((brief) => {
     const group = briefToRows.get(brief)!;
-    if (group.length === 1) return polarityGlanceOneSignalClause(group[0]!, scaleById);
+    if (group.length === 1) return polarityGlanceOneSignalClause(group[0]!);
     return `${polarityGlanceGroupedSignalTag(group)}—${brief}`;
   });
 }
 
-function polarityGlanceSignalLines(
-  priority: EgogramPolarityRow[],
-  scaleById?: Record<EgoScaleId, EgoOkScaleScore>,
-): string[] {
+function polarityGlanceSignalLines(priority: EgogramPolarityRow[]): string[] {
   const sorted = polarityGlanceSortByNegative(priority);
   if (!sorted.length) return [];
-  const clauses = polarityGlanceGroupedSignalClauses(sorted, scaleById);
+  const clauses = polarityGlanceGroupedSignalClauses(sorted);
   if (clauses.length <= 2) return polarityGlanceClampLines(clauses);
   const mid = Math.ceil(clauses.length / 2);
   return polarityGlanceClampLines([clauses.slice(0, mid).join(' · '), clauses.slice(mid).join(' · ')]);
@@ -163,47 +143,19 @@ export function polarityGlanceSignalProseLine(text: string): string {
 
 function polarityGlanceCounselLines(
   priority: EgogramPolarityRow[],
-  scaleById?: Record<EgoScaleId, EgoOkScaleScore>,
+  scalesById: Record<EgoScaleId, EgoOkScaleScore> | undefined,
 ): string[] {
   if (!priority.length) return [];
-  const ranked = polarityGlanceSortByNegative(priority)
-    .map((row) => ({
-      row,
-      scale: scaleById?.[row.id],
-      rank: scaleById?.[row.id]
-        ? buildPolarityPlus243RegulationPlan(scaleById[row.id]!, row).priorityRank
-        : row.negativePct,
-    }))
-    .sort((a, b) => b.rank - a.rank);
-  const top = ranked[0]!.row;
-  const topScale = ranked[0]!.scale;
-  const focus = ranked.map((m) => m.row.id).join('·');
-  let lead: string;
-  if (topScale) {
-    const plan = buildPolarityPlus243RegulationPlan(topScale, top);
-    lead = polaritySelfHelpDaPolish(
-      `${focus} — ${plan.priorityOrderLabel}. 에너지: ${plan.energyRegulation.replace(/^9단계 \d+\([^)]+\) — /, '9단계 — ')}`,
-    );
-  } else {
-    lead = polaritySelfHelpDaPolish(
-      `우선 ${focus}에서 부정 말·행동을 한 가지 바꾸고 아래 자율치료 예시를 골라 쓴다`,
-    );
-  }
-  const lines = [polarityGlanceClampBrief(lead, POLARITY_GLANCE_OVERVIEW_BRIEF_MAX)];
-  if (topScale) {
-    const plan = buildPolarityPlus243RegulationPlan(topScale, top);
-    lines.push(
-      polarityGlanceClampBrief(
-        polaritySelfHelpDaPolish(`부정성: ${plan.polarityRegulation}.`),
-        POLARITY_GLANCE_OVERVIEW_BRIEF_MAX,
-      ),
-    );
-  } else {
-    const topRemedy = polarityGlanceFirstSentence(top.remedies[0] ?? '');
-    if (topRemedy) {
-      const tail = polarityGlanceClampBrief(topRemedy);
-      if (!lead.includes(tail.slice(0, 10))) lines.push(tail);
-    }
+  const focus = priority.map((row) => row.id).join('·');
+  const top = priority[0]!;
+  const topRemedy = polarityGlanceFirstSentence(top.remedies[0] ?? '');
+  const lead = polaritySelfHelpDaPolish(
+    buildPolarityGlanceCounselLeadWithEnergy(top, scalesById, focus),
+  );
+  const lines = [lead];
+  if (topRemedy) {
+    const tail = polarityGlanceClampBrief(topRemedy);
+    if (!lead.includes(tail.slice(0, 10))) lines.push(tail);
   }
   return polarityGlanceClampLines(lines);
 }
@@ -218,9 +170,7 @@ export function buildPolarityAtAGlanceSections(
   rows: EgogramPolarityRow[],
   egogram?: readonly EgoOkScaleScore[],
 ): PolarityAtAGlanceSection[] {
-  const scaleById = egogram
-    ? (Object.fromEntries(egogram.map((s) => [s.id, s])) as Record<EgoScaleId, EgoOkScaleScore>)
-    : undefined;
+  const scalesById = egogram ? scaleByIdFromEgogram(egogram) : undefined;
   const ordered = orderPolarityGlanceRows(rows);
   if (!ordered.length) {
     return [{ key: 'overview', label: '현황', lines: ['부정성 비교 데이터가 없다.'] }];
@@ -240,29 +190,36 @@ export function buildPolarityAtAGlanceSections(
     ]);
   } else if (priority.length === 0) {
     const mildIds = mildOnly.map((row) => row.id).join('·');
-    overviewLines = [
-      polaritySelfHelpDaPolish(
-        `부정 41% 이상은 ${mildIds} 등 주의(50% 이하)뿐이다. 51% 이상은 없으니 이번 주 부정 말·생각만 짧게 확인하면 된다`,
-      ),
-    ];
+    const mildEnergyHint = buildPolarityEnergyCoordinationOverviewHint(mildOnly, scalesById);
+    overviewLines = polarityGlanceClampLines(
+      mildEnergyHint
+        ? [
+            polaritySelfHelpDaPolish(
+              `부정 41% 이상은 ${mildIds} 등 주의(50% 이하)뿐이다. 51% 이상은 없으니 이번 주 부정 말·생각만 짧게 확인하면 된다`,
+            ),
+            polaritySelfHelpDaPolish(mildEnergyHint),
+          ]
+        : [
+            polaritySelfHelpDaPolish(
+              `부정 41% 이상은 ${mildIds} 등 주의(50% 이하)뿐이다. 51% 이상은 없으니 이번 주 부정 말·생각만 짧게 확인하면 된다`,
+            ),
+          ],
+    );
   } else {
     const lead = widespread
       ? polaritySelfHelpDaPolish(
           '다섯 자아 중 부정이 권장을 넘는 곳이 여럿이라 부정 패턴이 겹치기 쉽다',
         )
       : polaritySelfHelpDaPolish('부정 51% 이상인 자아가 있어 주의가 필요하다');
-    const chain243 = scaleById ? formatPolarityPlus243GlancePriorityChain(ordered, scaleById) : '';
-    const second = chain243
-      ? polaritySelfHelpDaPolish(
-          `우선순위(9단계↔부정 %): ${chain243}`,
-        )
-      : polaritySelfHelpDaPolish(
-          `우선 부정 ${POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT}% 이상 ${polarityGlancePriorityChain(ordered)} 순으로 상담 주제를 잡는다`,
-        );
-    overviewLines = polarityGlanceClampLines([
-      polarityGlanceClampBrief(lead, POLARITY_GLANCE_OVERVIEW_BRIEF_MAX),
-      polarityGlanceClampBrief(second, POLARITY_GLANCE_OVERVIEW_BRIEF_MAX),
-    ]);
+    const chainLine = polaritySelfHelpDaPolish(
+      `우선 부정 ${POLARITY_GLANCE_PRIORITY_MIN_NEGATIVE_PCT}% 이상 ${polarityGlancePriorityChain(ordered)} 순으로 상담 주제를 잡는다`,
+    );
+    const energyHint = buildPolarityEnergyCoordinationOverviewHint(priority, scalesById);
+    const overviewMax = energyHint ? 3 : POLARITY_GLANCE_MAX_LINES;
+    overviewLines = polarityGlanceClampLines(
+      energyHint ? [lead, polaritySelfHelpDaPolish(energyHint), chainLine] : [lead, chainLine],
+      overviewMax,
+    );
   }
 
   let signalLines: string[];
@@ -279,7 +236,7 @@ export function buildPolarityAtAGlanceSections(
       ),
     ];
   } else {
-    signalLines = polarityGlanceSignalLines(priority, scaleById);
+    signalLines = polarityGlanceSignalLines(priority);
   }
 
   let counselLines: string[];
@@ -294,7 +251,7 @@ export function buildPolarityAtAGlanceSections(
       ),
     ];
   } else {
-    counselLines = polarityGlanceCounselLines(priority, scaleById);
+    counselLines = polarityGlanceCounselLines(priority, scalesById);
   }
 
   return [

@@ -19,9 +19,8 @@ import {
   innerMindCounselRelativeSizePhrase,
   type InnerMindAnalysisRow,
 } from '@/lib/egoOkInnerMind';
-import { formatPolarityCounselMetricRegulationClause } from '@/lib/egoOkPolarityPlus243Bridge';
+import { buildPolarityEnergyCoordinationGlanceClause } from '@/lib/egoOkPolarityEnergyCoordination';
 import { rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
-import { plus243BandParenLabel } from '@/lib/egoOkPlus243StageWording';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 export function PolarityCounselSentence({
@@ -34,38 +33,26 @@ export function PolarityCounselSentence({
   const gapLabel = formatNegativePctGapFromRecommended(polarityRow.negativePct);
   const band = egogramPolarityBandChipCopy(polarityRow.band).label;
   const bandTone = negativeBandTone(polarityRow.band).split(' ')[0] ?? 'text-slate-200';
-  const stageClause =
-    scale && formatPolarityCounselMetricRegulationClause(scale, polarityRow);
-  const stage = scale ? rawScoreToPlus243Tier(scale.raw).stage : null;
-  const stageParen = stage !== null ? plus243BandParenLabel(stage) : null;
+  const energyClause =
+    scale &&
+    buildPolarityEnergyCoordinationGlanceClause(
+      polarityRow.id,
+      polarityRow.negativePct,
+      rawScoreToPlus243Tier(scale.raw).stage,
+    );
 
   return (
     <>
-      {stage !== null ? (
+      부정{' '}
+      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>이며, 권장
+      구간(40% 이하) 대비{' '}
+      <span className="font-bold tabular-nums text-amber-200">{gapLabel}</span>로{' '}
+      <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
+      {energyClause ? (
         <>
-          243+{' '}
-          <span className="font-bold tabular-nums text-slate-200">{stage}단계</span>
-          {stageParen ? (
-            <span className="text-slate-400">({stageParen})</span>
-          ) : (
-            <span className="text-slate-400">(권장)</span>
-          )}
-          와 부정{' '}
+          {' '}
+          <span className="text-slate-300/95">{energyClause}.</span>
         </>
-      ) : (
-        <>부정 </>
-      )}
-      <span className="font-bold tabular-nums text-rose-300">{polarityRow.negativePct}%</span>
-      {stage !== null ? <>를 짝지어</> : <>이며, 권장 구간(40% 이하) 대비</>}{' '}
-      {stage === null ? (
-        <>
-          <span className="font-bold tabular-nums text-amber-200">{gapLabel}</span>로{' '}
-        </>
-      ) : null}{' '}
-      <span className={`font-semibold ${bandTone}`}>{band}</span>
-      {stage !== null ? <> 구간이다.</> : <> 수준이다.</>}
-      {stageClause ? (
-        <span className="mt-1 block text-slate-300/95">{stageClause}</span>
       ) : null}
     </>
   );

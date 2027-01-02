@@ -25,11 +25,10 @@ import {
   EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT,
   egogramPolarityBandChipCopy,
   formatNegativePctGapFromRecommended,
-  type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
 import { formatScaleIdWithExactStage } from '@/lib/egoOkPlus243StageWording';
-import { buildPolarityPlus243CounselRegulationLines } from '@/lib/egoOkPolarityPlus243Bridge';
 import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
+import { buildPolarityEnergyCoordinationCounselLineForScale } from '@/lib/egoOkPolarityEnergyCoordination';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
 
 /**
@@ -1025,15 +1024,8 @@ export function buildPolarityReadingSections(
     idx >= 0 ? closing.slice(0, idx).trimEnd().replace(/\.\s*$/, '') : closing.replace(/\.\s*$/, '');
   const counsel = idx >= 0 ? closing.slice(idx + marker.length).trim() : '';
   const counselLines = counsel ? [interpret, counsel] : interpret ? [interpret] : [];
-  const { negPct } = egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw);
-  const regulation = buildPolarityPlus243CounselRegulationLines(scale, {
-    id: scaleId,
-    negativePct: negPct,
-    band: classifyEgogramNegativePct(negPct),
-  } as EgogramPolarityRow);
-  if (regulation.length) {
-    counselLines.push(...regulation.slice(0, 2));
-  }
+  const energyLine = buildPolarityEnergyCoordinationCounselLineForScale(scaleId, scale);
+  if (energyLine) counselLines.push(energyLine);
   return {
     positiveBody: stripPolarityTraitLead(traits.positive),
     negativeBody: stripPolarityTraitLead(traits.negative),
