@@ -42,8 +42,8 @@ const BAND_LABEL: Record<EgogramNegativeBand, string> = {
   over60: '부정 61% 이상 (즉시 개입 권고)',
 };
 
-/** 부정성 탭 해석 기준 카드 — 4구간 표 제목(첫 칸) */
-export const EGOGRAM_POLARITY_CRITERIA_BAND_TITLE = '4단계 부정 % 구간';
+/** 부정성 탭 해석 기준 카드 — 4구간 표 제목(첫 칸, 접근성·인쇄용 전체 문구) */
+export const EGOGRAM_POLARITY_CRITERIA_BAND_TITLE = '4구간 부정 % 구간';
 
 /** 부정성 탭 해석 기준 표 — 자아별 긍·부정 5문항 합(각 5~25점) 비율 */
 export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
@@ -432,6 +432,34 @@ export function negativePctTierBarClass(band: EgogramNegativeBand): string {
       return 'bg-orange-400';
     default:
       return 'bg-orange-700';
+  }
+}
+
+/** 해석 기준 4칸 — 구간별 사각 배경 */
+export function negativePctTierCriteriaPanelClass(band: EgogramNegativeBand): string {
+  switch (negativePctColorTierFromBand(band)) {
+    case 'recommended':
+      return 'border-emerald-500/35 bg-emerald-500/[0.14] ring-1 ring-emerald-400/20';
+    case 'cautionSky':
+      return 'border-sky-500/35 bg-sky-500/[0.14] ring-1 ring-sky-400/20';
+    case 'cautionOrangeLight':
+      return 'border-orange-400/40 bg-orange-400/[0.16] ring-1 ring-orange-400/25';
+    default:
+      return 'border-orange-700/45 bg-orange-700/[0.22] ring-1 ring-orange-600/30';
+  }
+}
+
+/** 해석 기준 — 구간 순번(1~4) 뱃지 */
+export function negativePctTierCriteriaStepBadgeClass(band: EgogramNegativeBand): string {
+  switch (negativePctColorTierFromBand(band)) {
+    case 'recommended':
+      return 'border-emerald-400/50 bg-emerald-950/50 text-emerald-200';
+    case 'cautionSky':
+      return 'border-sky-400/50 bg-sky-950/50 text-sky-200';
+    case 'cautionOrangeLight':
+      return 'border-orange-300/55 bg-orange-950/45 text-orange-200';
+    default:
+      return 'border-orange-500/55 bg-orange-950/55 text-orange-100';
   }
 }
 

@@ -45,6 +45,8 @@ import {
   EGOGRAM_POLARITY_CRITERIA_BAND_TITLE,
   EGOGRAM_POLARITY_INTERPRETATION_RULES,
   negativeBandTone,
+  negativePctTierCriteriaPanelClass,
+  negativePctTierCriteriaStepBadgeClass,
   type EgogramNegativeBand,
   type EgogramPolarityRow,
 } from '@/lib/egoOkEgogramPolarity';
@@ -132,13 +134,16 @@ function polarityCriteriaCellShell(compact: boolean | undefined, children: React
 }
 
 function PolarityInterpretationCriteriaBandTitleRow({ compact }: { compact?: boolean }) {
-  const titleSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const titleSize = compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
   return polarityCriteriaCellShell(
     compact,
     <p
-      className={`text-center font-semibold leading-snug tracking-tight text-slate-200 ${titleSize}`}
+      className={`text-center font-bold leading-snug tracking-tight [word-break:keep-all] ${titleSize}`}
+      aria-label={EGOGRAM_POLARITY_CRITERIA_BAND_TITLE}
     >
-      {EGOGRAM_POLARITY_CRITERIA_BAND_TITLE}
+      <span className="text-slate-100">4구간 </span>
+      <span className="text-[#ff6b7a]">부정 %</span>
+      <span className="font-semibold text-slate-400"> 구간</span>
     </p>,
   );
 }
@@ -177,6 +182,41 @@ function PolarityCriteriaRangeText({
   );
 }
 
+function PolarityCriteriaStepBadge({
+  step,
+  band,
+  compact,
+}: {
+  step: number;
+  band: EgogramNegativeBand;
+  compact?: boolean;
+}) {
+  const size = compact ? 'h-5 w-5 text-[11px]' : 'h-6 w-6 text-xs';
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-md border font-bold tabular-nums leading-none ${size} ${negativePctTierCriteriaStepBadgeClass(band)}`}
+      aria-hidden
+    >
+      {step}
+    </span>
+  );
+}
+
+function polarityCriteriaBandCellShell(
+  band: EgogramNegativeBand,
+  compact: boolean | undefined,
+  children: ReactNode,
+) {
+  const pad = compact ? 'px-2 py-2' : 'px-2.5 py-2.5';
+  return (
+    <div
+      className={`min-w-0 rounded-lg border ${negativePctTierCriteriaPanelClass(band)} ${pad}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 function PolarityInterpretationCriteriaCell({
   rule,
   compact,
@@ -185,15 +225,20 @@ function PolarityInterpretationCriteriaCell({
   compact?: boolean;
 }) {
   const parenSize = compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+  const step = egogramPolarityBandStarCount(rule.band);
 
-  return polarityCriteriaCellShell(
+  return polarityCriteriaBandCellShell(
+    rule.band,
     compact,
-    <p className="flex flex-wrap items-baseline gap-x-1 leading-snug [word-break:keep-all]">
-      <PolarityCriteriaRangeText range={rule.negativePctRange} band={rule.band} compact={compact} />
-      <span className={`font-normal text-slate-100 ${parenSize}`}>
-        <span className="font-normal text-slate-500">(</span>
-        {rule.label}
-        <span className="font-normal text-slate-500">)</span>
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 leading-snug [word-break:keep-all]">
+      <PolarityCriteriaStepBadge step={step} band={rule.band} compact={compact} />
+      <span className="inline-flex flex-wrap items-baseline gap-x-1">
+        <PolarityCriteriaRangeText range={rule.negativePctRange} band={rule.band} compact={compact} />
+        <span className={`font-normal text-slate-100 ${parenSize}`}>
+          <span className="font-normal text-slate-500">(</span>
+          {rule.label}
+          <span className="font-normal text-slate-500">)</span>
+        </span>
       </span>
     </p>,
   );
