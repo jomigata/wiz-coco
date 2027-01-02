@@ -26,6 +26,7 @@ import {
   egogramPolarityBandChipCopy,
   formatNegativePctGapFromRecommended,
 } from '@/lib/egoOkEgogramPolarity';
+import { polarityStageNegCounselHint } from '@/lib/egoOkPolarityInterpretationRules';
 import { formatScaleIdWithExactStage } from '@/lib/egoOkPlus243StageWording';
 import { formatEgogramPoleSharePhrase } from '@/lib/egoOkLikertInterpretation';
 import type { EgoOkScaleScore, EgoScaleId, OkScaleId } from '@/lib/egoOkScoring';
@@ -977,12 +978,14 @@ export function describePolarityReadingClosingLine(
   const scaleWithStage = `${scaleId} ${plus243Stage}단계`;
   const negShare = formatEgogramPoleSharePhrase('부정', negPct, neg);
   const negGapFromRecommended = formatNegativePctGapFromRecommended(negPct);
-  const bandLabel = egogramPolarityBandChipCopy(classifyEgogramNegativePct(negPct)).label;
+  const band = classifyEgogramNegativePct(negPct);
+  const bandLabel = egogramPolarityBandChipCopy(band).label;
   const quotedBandLabel = formatPolarityCounselQuotedBandLabel(bandLabel);
+  const stageNegHint = polarityStageNegCounselHint(plus243Stage, band);
 
   const diffPart =
-    `이번 검사 ${scaleWithStage}는 ${negShare}로 권장구간 ${EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}%이하와 ` +
-    `차이가 부정 ${negGapFromRecommended}로${quotedBandLabel}입니다`;
+    `이번 검사 ${scaleWithStage}는 ${negShare}로 부정 % 권장 ${EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT}% 이하와 ` +
+    `차이 부정 ${negGapFromRecommended} — ${quotedBandLabel}. 9단계는 에너지 양, 부정 %는 진술 방향이며, ${stageNegHint}`;
 
   let counsel: string;
   if (posPct > negPct + 8) {

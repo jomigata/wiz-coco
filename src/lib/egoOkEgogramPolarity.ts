@@ -1,4 +1,5 @@
 import { explainEgogramPolarityLikert } from '@/lib/egoOkLikertInterpretation';
+import { polarityOverviewSummaryPlus243Clause } from '@/lib/egoOkPolarityInterpretationRules';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 /** 부정성 비율(긍정+부정 합 대비) 구간 */
@@ -31,7 +32,10 @@ const BAND_LABEL: Record<EgogramNegativeBand, string> = {
   over60: '부정 61% 이상 (즉시 개입 권고)',
 };
 
-/** 부정성 탭 해석 기준 표 — 자아별 긍·부정 5문항 합(각 5~25점) 비율 */
+/**
+ * 부정성 탭 해석 기준 표 — 자아별 긍·부정 5문항 합(각 5~25점) 비율
+ * 243+ 9단계(척도 합)와의 관계·상담 우선: `egoOkPolarityInterpretationRules.ts`
+ */
 export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   band: EgogramNegativeBand;
   negativePctRange: string;
@@ -249,7 +253,9 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
       cautions = [
         `부정 ${negativePct}%이며, 5지선다 기준 부정 진술 동의 비중이 40% 이하입니다. 긍정 ${positivePct}%와 함께 건설적 ${s.id} 사용이 상대적으로 많습니다.`,
       ];
-      remedies = ['강점을 구체적 행동으로 유지(칭찬, 선 긋기, 휴식, 계획)하세요.'];
+      remedies = [
+        '강점을 구체적 행동으로 유지(칭찬, 선 긋기, 휴식, 계획)하세요. 243+ 9단계도 권장(4~6)이면 에너지·부정 % 모두 유지하면 됩니다.',
+      ];
     } else {
       const tier = copy.byBand[band];
       cautions = [
@@ -346,17 +352,22 @@ export function buildEgogramPolarityCounselTopics(
 }
 
 export function buildEgogramPolarityOverviewSummary(egogram: EgoOkScaleScore[]): string {
+  const plus243Clause = polarityOverviewSummaryPlus243Clause(egogram);
   const rows = buildEgogramPolarityRows(egogram);
   const focus = rows.filter((row) => row.band !== 'within40');
   if (!focus.length) {
-    return '5지선다 부정 진술 동의는 5자아 모두 40% 이하(권장)입니다. 9단계 상담과 함께 각 자아의 긍정 기능·강점 유지를 보면 됩니다.';
+    return (
+      '5지선다 부정 진술 동의는 5자아 모두 40% 이하(권장)입니다.' +
+      plus243Clause +
+      ' 각 자아 9단계·강점 유지를 보면 됩니다.'
+    );
   }
   const peak = [...rows].sort((a, b) => b.negativePct - a.negativePct)[0]!;
   const strongCount = focus.filter((row) => NEGATIVE_BAND_ATTENTION_RANK[row.band] >= 2).length;
   const strongPart = strongCount ? ` 그중 강한 주의 이상 ${strongCount}곳이며,` : '';
   return (
     `5자아 중 부정 41% 이상이 ${focus.length}곳입니다.${strongPart} 가장 높은 부정 비율은 ` +
-    `${peak.id} ${peak.negativePct}%입니다. 아래에서 주의·관심 자아와 5자아 상세 해석을 순서대로 확인하세요.`
+    `${peak.id} ${peak.negativePct}%입니다.${plus243Clause} 같은 자아에서 9단계와 부정 %를 짝지어 상세 해석을 확인하세요.`
   );
 }
 

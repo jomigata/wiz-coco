@@ -7,6 +7,7 @@ import {
 } from '@/lib/egogramManualNineStage';
 import { formatCurrentStageLeadInWithScaleId, rawScoreToPlus243Tier } from '@/lib/egogram243Plus';
 import { buildEgogramPolarityOverviewSummary } from '@/lib/egoOkEgogramPolarity';
+import { POLARITY_COUNSEL_ORDER_VS_STAGE_NOTE } from '@/lib/egoOkPolarityInterpretationRules';
 import {
   buildInnerMindAnalysisRows,
   buildInnerMindCounselFlowTopic,
@@ -325,13 +326,10 @@ function buildCounselFlowOmittedBlocks(
         : briefClause(polarityLine.split('.')[0] ?? polarityLine, 100),
       stateLine: withinRecommended
         ? briefClause(polarityLine, 140)
-        : briefClause(
-            '부정 반응이 있는 축은 있으나, 긍정·강점 해석과 함께 보면 균형 잡힌 대화가 가능합니다.',
-            120,
-          ),
+        : briefClause(polarityLine, 140),
       closingLine: withinRecommended
-        ? '부정성이 높게 튀지 않아 별도 면담 블록으로 올리지 않았습니다. 각 자아의 강점을 유지하는 쪽으로 보면 되고, 크게 염려할 만한 수준은 아닙니다.'
-        : '부정 비율만으로 면담 순서를 앞당기지는 않았습니다. 아래 부정성 탭에서 해당 자아를 함께 보며, 한 번에 다루기보다 한 축씩 가볍게 조절하면 됩니다.',
+        ? '부정 %는 권장 안입니다. 243+ 9단계·강점 유지를 보면 되며, 부정성은 진술 방향 점검용으로 참고하면 됩니다.'
+        : briefClause(POLARITY_COUNSEL_ORDER_VS_STAGE_NOTE, 160),
       relatedTabId: 'polarity',
     });
   }

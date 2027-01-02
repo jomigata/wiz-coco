@@ -49,6 +49,7 @@ import {
 } from '@/lib/egoOkEgogramPolarity';
 import { buildPolarityReadingSections } from '@/lib/egoOkScaleTraitNarrative';
 import { buildTraitScalePolaritySideLinesFromReport } from '@/lib/egoOkTraitOverviewSummary';
+import { POLARITY_INTERPRETATION_CRITERIA_LEAD } from '@/lib/egoOkPolarityInterpretationRules';
 import { buildPolarityAtAGlanceSections } from '@/lib/egoOkPolarityAtAGlance';
 import type { EgoOkReport, EgoOkScaleScore } from '@/lib/egoOkScoring';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
@@ -101,6 +102,15 @@ function PolarityRowDetailAffordance({
         sizeClass={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}
       />
     </span>
+  );
+}
+
+function PolarityInterpretationCriteriaLead({ compact }: { compact?: boolean }) {
+  const body = compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs';
+  return (
+    <p className={`mb-2 leading-snug text-slate-400 [word-break:keep-all] ${body}`}>
+      {POLARITY_INTERPRETATION_CRITERIA_LEAD}
+    </p>
   );
 }
 
@@ -749,8 +759,8 @@ export default function EgoOkEgogramPolarityPanel({
     [polarityRows],
   );
   const polarityGlanceSections = useMemo(
-    () => buildPolarityAtAGlanceSections(polarityRows),
-    [polarityRows],
+    () => buildPolarityAtAGlanceSections(polarityRows, egogram),
+    [polarityRows, egogram],
   );
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
@@ -880,6 +890,7 @@ export default function EgoOkEgogramPolarityPanel({
                     compact={compactTab}
                     titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
                   >
+                    <PolarityInterpretationCriteriaLead compact={compactTab} />
                     <PolarityInterpretationCriteriaGrid compact={compactTab} />
                   </PolarityInsightCard>
                 </div>
