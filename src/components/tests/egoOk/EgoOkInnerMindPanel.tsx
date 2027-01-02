@@ -22,11 +22,10 @@ import {
 import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
-import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import {
-  INNER_MIND_CRITERIA_PCT_RANGE_CLASS,
-  innerMindGapValueTextClass,
-} from '@/lib/egoOkInnerMind';
+  InnerMindGapDifferenceParen,
+} from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import { INNER_MIND_CRITERIA_PCT_RANGE_CLASS } from '@/lib/egoOkInnerMind';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
   EgoOkScaleOrdinalBadge,
@@ -352,18 +351,14 @@ function InnerMindAnalysisRowPrintMetrics({
       <span className={INNER_MIND_METRIC_SEP} aria-hidden>
         ·
       </span>
-      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-        <span className="text-slate-300">차이(</span>
-        <InnerMindGapPctLabel
-          okMinusEgo={row.okMinusEgo}
-          gapPct={row.gapPct}
-          tone="onDark"
-          attachSignToValue
-          className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
-          valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
-        />
-        <span className="text-slate-300">)</span>
-      </span>
+      <InnerMindGapDifferenceParen
+        okMinusEgo={row.okMinusEgo}
+        gapPct={row.gapPct}
+        tone="onDark"
+        trailing={
+          <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>{row.bandLabel}</span>
+        }
+      />
     </>
   );
 
@@ -380,12 +375,7 @@ function InnerMindAnalysisRowPrintMetrics({
   }
 
   return (
-    <div className={`${innerMindMetricStripShell(row.band)} ${textSize}`}>
-      {scoreLine}
-      <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
-        <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
-      </span>
-    </div>
+    <div className={`${innerMindMetricStripShell(row.band)} ${textSize}`}>{scoreLine}</div>
   );
 }
 
@@ -684,36 +674,33 @@ function InnerMindAnalysisRow({
                 <span className={INNER_MIND_METRIC_SEP} aria-hidden>
                   ·
                 </span>
-                <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-                  <span className="text-slate-300">차이(</span>
-                  <InnerMindGapPctLabel
-                    okMinusEgo={row.okMinusEgo}
-                    gapPct={row.gapPct}
-                    tone="onDark"
-                    attachSignToValue
-                    className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
-                    valueClassName={`font-semibold tabular-nums ${innerMindGapValueTextClass(row.okMinusEgo, 'onDark')}`}
-                  />
-                  <span className="text-slate-300">)</span>
-                </span>
-                <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
-                  <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>{row.bandLabel}</span>
-                  {hideDetailToggle ? null : (
-                    <button
-                      type="button"
-                      className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
-                      aria-expanded={detailOpen}
-                      aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
-                      data-ego-ok-no-print
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onTitleActivate();
-                      }}
-                    >
-                      <InnerMindRowDetailAffordance open={detailOpen} />
-                    </button>
-                  )}
-                </span>
+                <InnerMindGapDifferenceParen
+                  okMinusEgo={row.okMinusEgo}
+                  gapPct={row.gapPct}
+                  tone="onDark"
+                  trailing={
+                    <>
+                      <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>
+                        {row.bandLabel}
+                      </span>
+                      {hideDetailToggle ? null : (
+                        <button
+                          type="button"
+                          className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+                          aria-expanded={detailOpen}
+                          aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
+                          data-ego-ok-no-print
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onTitleActivate();
+                          }}
+                        >
+                          <InnerMindRowDetailAffordance open={detailOpen} />
+                        </button>
+                      )}
+                    </>
+                  }
+                />
               </span>
             </div>
           </div>

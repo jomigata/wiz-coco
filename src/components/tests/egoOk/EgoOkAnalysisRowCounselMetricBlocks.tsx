@@ -2,7 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { InnerMindBidirectionalGapBar } from '@/components/tests/egoOk/InnerMindBidirectionalGapBar';
-import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
+import {
+  InnerMindGapDifferenceParen,
+  InnerMindGapPctLabel,
+} from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import { PolarityEgoAnalysisMetricStrip } from '@/components/tests/egoOk/egoOkPolarityShareRich';
 import {
   EGO_OK_OVERVIEW_BAR_TRACK_BG,
@@ -208,7 +211,6 @@ export function InnerMindAnalysisRowPrintHeaderBlock({
   compact?: boolean;
 }) {
   const bandTextTone = innerMindBandTone(row.band).split(' ')[0] ?? 'text-slate-200';
-  const gapValueTone = innerMindGapValueTextClass(row.okMinusEgo, 'onDark');
   return (
     <div
       className={`${compact ? 'space-y-1.5' : 'space-y-2'}`}
@@ -247,21 +249,14 @@ export function InnerMindAnalysisRowPrintHeaderBlock({
         <span className="mx-1.5 text-slate-500" aria-hidden>
           ·
         </span>
-        <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-          <span className="text-slate-300">차이(</span>
-          <InnerMindGapPctLabel
-            okMinusEgo={row.okMinusEgo}
-            gapPct={row.gapPct}
-            tone="onDark"
-            attachSignToValue
-            className="inline-grid grid-cols-[1ch_auto] items-center gap-x-2"
-            valueClassName={`font-semibold tabular-nums ${gapValueTone}`}
-          />
-          <span className="text-slate-300">)</span>
-        </span>
-        <span className={`ml-auto inline-flex shrink-0 pl-2 text-xs font-medium sm:text-[13px] ${bandTextTone}`}>
-          {row.bandLabel}
-        </span>
+        <InnerMindGapDifferenceParen
+          okMinusEgo={row.okMinusEgo}
+          gapPct={row.gapPct}
+          tone="onDark"
+          trailing={
+            <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
+          }
+        />
       </div>
     </div>
   );

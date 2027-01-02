@@ -1,7 +1,9 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
   INNER_MIND_GAP_SIGN_CLASS,
+  innerMindGapValueTextClass,
   splitInnerMindGapPct,
 } from '@/lib/egoOkInnerMind';
 
@@ -10,9 +12,8 @@ type InnerMindGapPctTone = keyof typeof INNER_MIND_GAP_SIGN_CLASS.plus;
 const GAP_SIGN_GLYPH_CLASS = 'text-[15px] font-black leading-none';
 const GAP_SIGN_SLOT_CLASS = 'inline-flex w-[1.05em] shrink-0 items-center justify-center';
 
-/** 부호 열(상하 정렬 우선) + 공백 + % — 그래프 우측 정렬 */
-const GAP_SIGN_ATTACHED_LAYOUT =
-  'inline-grid w-full grid-cols-[1ch_auto] items-center justify-end gap-x-2';
+/** + / − 와 % — 한 칸 공백만 */
+const GAP_SIGN_ATTACHED_LAYOUT = 'inline-flex items-baseline';
 
 /** 차트·목록 — 차이% 부호는 주황(+)/파랑(−), 숫자는 `valueClassName` */
 export function InnerMindGapPctLabel({
@@ -57,7 +58,7 @@ export function InnerMindGapPctLabel({
       <span className={layoutClass}>
         <span className={`${glyph} ${signTone}`} aria-hidden>
           {signChar}
-        </span>
+        </span>{' '}
         <span className={`leading-none ${valueClassName}`}>{pct}%</span>
       </span>
     );
@@ -76,6 +77,45 @@ export function InnerMindGapPctLabel({
         )}
       </span>
       <span className={`text-right ${valueClassName}`}>{pct}%</span>
+    </span>
+  );
+}
+
+/** 목록·인쇄 — `차이 (+ 37%)` 괄호·공백 규칙 통일 */
+export function InnerMindGapDifferenceParen({
+  okMinusEgo,
+  gapPct,
+  tone = 'onDark',
+  valueClassName,
+  labelClassName = 'text-slate-300',
+  trailing,
+}: {
+  okMinusEgo: number;
+  gapPct: number;
+  tone?: InnerMindGapPctTone;
+  valueClassName?: string;
+  labelClassName?: string;
+  /** 닫는 괄호 뒤 공백 3칸 다음 (구간 라벨·버튼 등) */
+  trailing?: ReactNode;
+}) {
+  const valueCls =
+    valueClassName ??
+    `font-semibold tabular-nums ${innerMindGapValueTextClass(okMinusEgo, tone)}`;
+  return (
+    <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
+      <span className={labelClassName}>차이</span>
+      <span className={labelClassName}> (</span>
+      <InnerMindGapPctLabel
+        okMinusEgo={okMinusEgo}
+        gapPct={gapPct}
+        tone={tone}
+        attachSignToValue
+        valueClassName={valueCls}
+      />
+      <span className={labelClassName}>)</span>
+      {trailing ? (
+        <span className="ml-[3ch] inline-flex min-w-0 items-center gap-x-2">{trailing}</span>
+      ) : null}
     </span>
   );
 }
