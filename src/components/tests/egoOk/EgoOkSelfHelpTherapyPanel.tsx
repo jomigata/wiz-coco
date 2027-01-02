@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'reac
 import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
 import { EgoOkReportPrintableSection } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
+import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
 import {
   scrollReportPanelElementToVisibleLine,
   scrollReportPanelElementToVisibleTop,
@@ -424,10 +425,14 @@ function CounselObservationExplanation({
 function DetailToggleChip({ open }: { open: boolean }) {
   return (
     <span
-      className="shrink-0 inline-flex items-center gap-1 rounded-md border border-violet-400/35 bg-violet-950/40 px-2.5 py-1 text-xs font-medium text-violet-200"
+      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-violet-400/35 bg-violet-950/40 px-2.5 py-1 text-xs font-medium text-violet-200"
       aria-hidden
     >
-      {open ? '접기' : '상세보기'}
+      상세보기
+      <EgoOkReportNavTriangle
+        direction={open ? 'up' : 'down'}
+        sizeClass="h-[1em] w-[1em]"
+      />
     </span>
   );
 }
@@ -773,31 +778,30 @@ function ClientTherapyExampleGuidanceBody({
 function ClientTherapyGuideToggleButton({
   isOpen,
   onToggle,
+  compact = false,
 }: {
   isOpen: boolean;
   onToggle: () => void;
+  compact?: boolean;
 }) {
+  const size = compact ? 'text-xs' : 'text-sm';
   return (
     <button
       type="button"
       data-ego-ok-no-print
-      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
-        isOpen
-          ? 'border-amber-300/50 bg-amber-900/40 text-amber-100'
-          : 'border-teal-400/40 bg-teal-950/50 text-teal-100'
-      }`}
+      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-teal-400/40 bg-teal-950/45 px-2.5 py-1 font-medium text-teal-100 transition-colors hover:bg-teal-950/65 ${size}`}
       aria-expanded={isOpen}
-      onClick={onToggle}
+      aria-label={isOpen ? '상세 접기' : '상세보기'}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
     >
-      {isOpen ? '접기' : '자율치료 안내'}
-      <svg
-        className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform ${isOpen ? '-rotate-90' : 'rotate-90'}`}
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
-      </svg>
+      상세보기
+      <EgoOkReportNavTriangle
+        direction={isOpen ? 'up' : 'down'}
+        sizeClass="h-[1em] w-[1em]"
+      />
     </button>
   );
 }
@@ -886,16 +890,19 @@ function ClientTherapyExampleCard({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
             이번 주 실천 주제
           </p>
-          {selfHelpPrintBlockId && isOpen ? (
-            <EgoOkReportPrintImmediateButton
-              mode="block"
-              blockId={selfHelpPrintBlockId}
-              compact
-              ariaLabel="내담자 자율치료 전체 인쇄"
-              className="!p-1"
-              onBeforePrint={onSelfHelpPrintBefore}
-            />
-          ) : null}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {selfHelpPrintBlockId && isOpen ? (
+              <EgoOkReportPrintImmediateButton
+                mode="block"
+                blockId={selfHelpPrintBlockId}
+                compact
+                ariaLabel="내담자 자율치료 전체 인쇄"
+                className="!p-1"
+                onBeforePrint={onSelfHelpPrintBefore}
+              />
+            ) : null}
+            <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
+          </div>
         </div>
         <div className="mt-1">
           {subtitleTopicMode === 'polarity' ? (
@@ -906,21 +913,24 @@ function ClientTherapyExampleCard({
         </div>
       </div>
     ) : (
-      <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
-        <span className="mr-1.5 font-mono text-xs font-bold tabular-nums text-teal-300/90">{index + 1}.</span>
-        「{example.title}」
-      </p>
+      <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+        <p className="min-w-0 flex-1 text-sm leading-snug text-slate-200">
+          <span className="mr-1.5 font-mono text-xs font-bold tabular-nums text-teal-300/90">{index + 1}.</span>
+          「{example.title}」
+        </p>
+        <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} />
+      </div>
     );
 
   return (
     <li>
       <div ref={cardRef} className={shellClass}>
         <div
-          className={`flex items-start justify-between gap-2 p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
+          className={`p-2.5 ${isOpen ? 'hover:bg-amber-950/35' : 'hover:bg-white/[0.03]'}`}
           {...(hideGuideToggleOnCard ? { 'data-ego-ok-no-print': true } : {})}
         >
           <div
-            className="min-w-0 flex-1 cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35"
+            className="min-w-0 cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35"
             role="presentation"
             tabIndex={0}
             aria-expanded={isOpen}
@@ -934,9 +944,6 @@ function ClientTherapyExampleCard({
           >
             {topicTitle}
           </div>
-          {!hideGuideToggleOnCard ? (
-            <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} />
-          ) : null}
         </div>
         {isOpen ? (
           <div data-ego-ok-print-self-help-detail>{guidanceBody}</div>
@@ -1049,14 +1056,6 @@ export function ClientSelfHelpTherapyTealSection({
       blockPrint={blockPrint}
       printContextHeader={printContextHeader}
       printLead={printLead}
-      headerActionsBesidePrint={
-        isSingle ? (
-          <ClientTherapyGuideToggleButton
-            isOpen={singleGuideOpen}
-            onToggle={() => setSingleGuideOpen((prev) => !prev)}
-          />
-        ) : undefined
-      }
     >
       <p
         className="text-sm leading-relaxed text-slate-200"
@@ -1332,7 +1331,7 @@ export function EgoOkSelfHelpTherapyPanel({
             블록은 <span className="font-semibold text-amber-200/90">상담 진행 순서</span>와 같이 다룰 우선순으로 정렬됩니다.
             권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 각 블록 오른쪽{' '}
             <span className="text-slate-200">「상세보기」</span>·실천 주제 옆{' '}
-            <span className="text-slate-200">「자율치료 안내」</span>를 펼치면 요약·이유·예상 효과를 볼 수 있습니다.
+            <span className="text-slate-200">「상세보기」</span>를 펼치면 요약·이유·예상 효과를 볼 수 있습니다.
           </p>
         </div>
       ) : null}
