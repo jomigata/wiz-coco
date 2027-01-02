@@ -18,6 +18,8 @@ export type EgoOkReportTabNav = {
   clearSingleEgoView: (tab: EgoOkAnalysisDetailTab) => void;
   analysisReturnTarget: EgoOkAnalysisReturnTarget | null;
   returnToAnalysisOrigin: () => void;
+  /** 10·11 또는 요약 상담포인트 — 지정 자아 요약 탭으로 (단일 보기·해시 해제) */
+  navigateToScaleAnalysisSummary: (scaleId: EgoScaleId) => void;
   /** 4번 상담 순서 — 열린 상세 단계 (되돌아가기·기억용) */
   setCounselFlowOpenStep: (order: number | null) => void;
   /** 속마음·부정성에서 4번 상담 순서 복귀 — 단계 상세 유지·요약 타이틀 상단 스크롤 */

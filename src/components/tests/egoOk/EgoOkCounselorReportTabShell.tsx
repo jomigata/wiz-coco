@@ -19,6 +19,7 @@ import {
 } from '@/components/tests/egoOk/egoOkReportChrome';
 import EgoOkReportScrollRegion from '@/components/tests/egoOk/EgoOkReportScrollRegion';
 import {
+  EGO_OK_SCALE_ANALYSIS_TAB,
   EgoOkReportTabNavContext,
   egoScaleIdFromAnalysisTab,
   formatEgoOkSectionTitle,
@@ -234,6 +235,17 @@ export default function EgoOkCounselorReportTabShell({
     selectTab(target.tabId);
   }, [analysisReturnTarget, selectTab]);
 
+  const navigateToScaleAnalysisSummary = useCallback(
+    (scaleId: EgoScaleId) => {
+      setSingleEgoView(null);
+      syncEgoOkAnalysisDeeplink(null);
+      setAnalysisDetailFocus(null);
+      setScaleAnalysisScrollToSummary(scaleId);
+      selectTab(EGO_OK_SCALE_ANALYSIS_TAB[scaleId]);
+    },
+    [selectTab],
+  );
+
   const tabNav = useMemo(
     () => ({
       selectTab,
@@ -245,6 +257,7 @@ export default function EgoOkCounselorReportTabShell({
       clearSingleEgoView,
       analysisReturnTarget,
       returnToAnalysisOrigin,
+      navigateToScaleAnalysisSummary,
       setCounselFlowOpenStep,
       counselFlowScrollToStep,
       clearCounselFlowScrollToStep,
@@ -259,6 +272,7 @@ export default function EgoOkCounselorReportTabShell({
       clearSingleEgoView,
       analysisReturnTarget,
       returnToAnalysisOrigin,
+      navigateToScaleAnalysisSummary,
       setCounselFlowOpenStep,
       counselFlowScrollToStep,
       clearCounselFlowScrollToStep,

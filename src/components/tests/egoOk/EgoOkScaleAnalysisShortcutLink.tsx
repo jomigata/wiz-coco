@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  EGO_OK_SCALE_ANALYSIS_TAB,
   egoOkScaleAnalysisTitle,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -12,11 +11,12 @@ function useScaleReturnToSummaryAction(scaleId: EgoScaleId) {
   const tabNav = useEgoOkReportTabNav();
   if (!tabNav) return null;
   return () => {
-    if (tabNav.analysisReturnTarget) {
+    const returnTarget = tabNav.analysisReturnTarget;
+    if (returnTarget?.scaleId === scaleId) {
       tabNav.returnToAnalysisOrigin();
       return;
     }
-    tabNav.selectTab(EGO_OK_SCALE_ANALYSIS_TAB[scaleId]);
+    tabNav.navigateToScaleAnalysisSummary(scaleId);
   };
 }
 
