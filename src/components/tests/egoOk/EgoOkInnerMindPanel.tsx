@@ -51,6 +51,7 @@ import {
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
 import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
 import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
 import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
@@ -93,22 +94,27 @@ export function innerMindAnalysisRowPrintBlockId(egoId: EgoScaleId): string {
   return `inner-mind-${egoId}-row`;
 }
 
-function InnerMindRowDetailAffordance({ open }: { open: boolean }) {
+function InnerMindRowDetailAffordance({
+  open,
+  compact = false,
+}: {
+  open: boolean;
+  compact?: boolean;
+}) {
+  const textSize = compact ? 'text-[11px]' : 'text-xs';
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 text-sm font-normal text-slate-400 sm:text-base ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-normal text-slate-400 ${textSize} ${
         open ? 'border-sky-400/40 bg-sky-950/40' : 'border-white/15 bg-white/[0.04]'
       }`}
+      aria-hidden
     >
-      {open ? '상세보기 닫기' : '상세보기 열기'}
-      <svg
-        className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
-      </svg>
+      상세보기
+      <EgoOkReportNavTriangle
+        direction={open ? 'up' : 'down'}
+        className="text-slate-400"
+        sizeClass={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}
+      />
     </span>
   );
 }
@@ -657,7 +663,7 @@ function InnerMindAnalysisRow({
                         onTitleActivate();
                       }}
                     >
-                      <InnerMindRowDetailAffordance open={detailOpen} />
+                      <InnerMindRowDetailAffordance open={detailOpen} compact={compact} />
                     </button>
                     {detailOpen ? (
                       <EgoOkReportPrintImmediateButton
