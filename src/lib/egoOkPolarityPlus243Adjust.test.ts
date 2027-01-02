@@ -1,7 +1,6 @@
 import {
   classifyPolarityPlus243AdjustKind,
   describePolarityPlus243AdjustmentCounsel,
-  describePolarityPlus243AdjustmentMetricLines,
 } from './egoOkPolarityPlus243Adjust';
 
 describe('polarityPlus243 adjust counsel', () => {
@@ -25,10 +24,6 @@ describe('polarityPlus243 adjust counsel', () => {
     expect(line).toMatch(/부정적인 표현·생각을 먼저 본다/);
     expect(line).toMatch(/243\+패턴 \(2단계\)의 에너지는 그다음에 함께 맞춘다/);
     expect(line).not.toMatch(/먼저다/);
-    const metric = describePolarityPlus243AdjustmentMetricLines('FC', 3, 'over60');
-    expect(metric).toHaveLength(2);
-    expect(metric[0]).toMatch(/부정적인 표현·생각을 먼저 본다/);
-    expect(metric[1]).toMatch(/243\+패턴 \(3단계\)/);
   });
 
   it('maps deficit stage + low neg to energy first', () => {

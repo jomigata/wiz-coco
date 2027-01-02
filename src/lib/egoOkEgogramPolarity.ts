@@ -4,10 +4,7 @@ import {
   type Plus243Stage,
 } from '@/lib/egogram243Plus';
 import { explainEgogramPolarityLikert } from '@/lib/egoOkLikertInterpretation';
-import {
-  describePolarityPlus243AdjustmentCounselFromScale,
-  describePolarityPlus243AdjustmentMetricLinesFromScale,
-} from '@/lib/egoOkPolarityPlus243Adjust';
+import { describePolarityPlus243AdjustmentCounselFromScale } from '@/lib/egoOkPolarityPlus243Adjust';
 import type { EgoOkScaleScore, EgoScaleId } from '@/lib/egoOkScoring';
 
 /** 부정성 비율(긍정+부정 합 대비) 구간 */
@@ -36,8 +33,6 @@ export type EgogramPolarityRow = {
   plus243InRecommended: boolean;
   /** 243+ 단계 × 부정 구간 — 조절 우선(상담·한눈요약) */
   plus243AdjustCounselLine: string;
-  /** 차트 옆 — 짧은 2줄 안내 */
-  plus243AdjustMetricLines: string[];
 };
 
 const BAND_LABEL: Record<EgogramNegativeBand, string> = {
@@ -252,7 +247,6 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
     const plus243Stage = rawScoreToPlus243Tier(s.raw).stage;
     const plus243InRecommended = isPlus243RecommendedStage(plus243Stage);
     const plus243AdjustCounselLine = describePolarityPlus243AdjustmentCounselFromScale(s, band);
-    const plus243AdjustMetricLines = describePolarityPlus243AdjustmentMetricLinesFromScale(s, band);
     const copy = SCALE_COPY[s.id];
     const strengths = copy.strengths;
     let cautions: string[] = [];
@@ -297,7 +291,6 @@ export function buildEgogramPolarityRows(egogram: EgoOkScaleScore[]): EgogramPol
       plus243Stage,
       plus243InRecommended,
       plus243AdjustCounselLine,
-      plus243AdjustMetricLines,
     };
   });
 }
