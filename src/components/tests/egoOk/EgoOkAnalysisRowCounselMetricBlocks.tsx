@@ -33,6 +33,10 @@ const INNER_MIND_PAIR_LINK_CLASS =
 
 const NEG_REF_PCT = 40;
 
+/** 6~10 자아 요약 — 부정성·속마음 분석 카드 면 (기본 black/25보다 약간 밝음) */
+const COUNSEL_METRIC_BLOCK_SURFACE =
+  'bg-slate-800/50 shadow-sm ring-1 ring-inset ring-white/10';
+
 function negativeBarClass(band: EgogramPolarityRow['band']): string {
   if (band === 'within40') return 'bg-emerald-500';
   if (band === '41-45' || band === '46-50') return 'bg-amber-500';
@@ -94,17 +98,17 @@ function CounselMetricDetailLink({
 const COUNSEL_ANALYSIS_KIND_META = {
   polarity: {
     label: '부정성 분석',
-    headerShell: 'border-l-[3px] border-l-rose-400/75 bg-rose-950/20',
+    headerShell: 'border-l-[3px] border-l-rose-400/75 bg-rose-950/32',
     titleClass: 'text-rose-100',
-    asideShell: 'bg-rose-950/10 ring-rose-400/10',
+    asideShell: 'bg-rose-950/22 ring-rose-400/15',
     detailPillClass:
       'border-rose-400/40 bg-rose-950/35 text-rose-100 hover:bg-rose-950/55',
   },
   'inner-mind': {
     label: '속마음 분석',
-    headerShell: 'border-l-[3px] border-l-violet-400/75 bg-violet-950/20',
+    headerShell: 'border-l-[3px] border-l-violet-400/75 bg-violet-950/32',
     titleClass: 'text-violet-100',
-    asideShell: 'bg-violet-950/10 ring-violet-400/10',
+    asideShell: 'bg-violet-950/22 ring-violet-400/15',
     detailPillClass:
       'border-violet-400/40 bg-violet-950/35 text-violet-100 hover:bg-violet-950/55',
   },
@@ -130,7 +134,7 @@ function CounselAnalysisMetricShell({
   const pad = compact ? 'p-2.5' : 'p-3 sm:p-3.5';
   return (
     <section
-      className={`overflow-hidden rounded-xl border border-white/12 bg-black/25 shadow-sm ring-1 ring-inset ring-white/[0.06] ${pad}`}
+      className={`overflow-hidden rounded-xl border border-white/15 ${COUNSEL_METRIC_BLOCK_SURFACE} ${pad}`}
       data-ego-ok-counsel-metric-block={kind === 'polarity' ? 'polarity' : 'inner-mind'}
     >
       <header

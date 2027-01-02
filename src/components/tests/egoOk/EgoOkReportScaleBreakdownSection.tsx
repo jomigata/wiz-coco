@@ -424,6 +424,11 @@ function EgogramLinkageTable({
 /** 연계 이고그램·요약·CP~AC 분석 본문 공통 글자 크기 */
 export const SCALE_COPY_TEXT = 'text-sm leading-relaxed sm:text-base';
 
+/** 6~10 자아 요약 — 연계 이고그램 블록 면 */
+const EGO_LINKAGE_BLOCK_SURFACE = 'bg-slate-800/50';
+const EGO_LINKAGE_CARD_SURFACE = 'bg-slate-800/42';
+const EGO_LINKAGE_EMBEDDED_SURFACE = 'bg-slate-800/38';
+
 /** 종합 해석·4~10 탭 압축 본문 */
 export const SCALE_COPY_TEXT_COMPACT = `text-sm ${EGO_OK_REPORT_READABLE_LEADING_COMPACT}`;
 
@@ -521,6 +526,7 @@ function ScaleNoteBlock({
   tone = 'general',
   embedded = false,
   compact = false,
+  embeddedInnerSurface,
   children,
 }: {
   title: string;
@@ -528,10 +534,13 @@ function ScaleNoteBlock({
   /** 번호 목록 안 — 바깥 카드 테두리 생략 */
   embedded?: boolean;
   compact?: boolean;
+  /** embedded 본문 박스 배경 (연계·상담 지표 등) */
+  embeddedInnerSurface?: string;
   children: ReactNode;
 }) {
   const titleClass = compact ? SCALE_BLOCK_TITLE_COMPACT : SCALE_BLOCK_TITLE;
   const bodyClass = compact ? SCALE_BLOCK_BODY_COMPACT : SCALE_BLOCK_BODY;
+  const embeddedBg = embeddedInnerSurface ?? 'bg-black/20';
   const shell = embedded
     ? 'min-w-0'
     : compact
@@ -546,8 +555,8 @@ function ScaleNoteBlock({
         className={
           embedded
             ? compact
-              ? `mt-2 space-y-2 rounded-lg border border-white/10 bg-black/20 px-2.5 py-2.5 ${bodyClass}`
-              : `mt-2.5 space-y-2.5 rounded-lg border border-white/10 bg-black/20 px-3 py-3 ${bodyClass}`
+              ? `mt-2 space-y-2 rounded-lg border border-white/12 ${embeddedBg} px-2.5 py-2.5 ${bodyClass}`
+              : `mt-2.5 space-y-2.5 rounded-lg border border-white/12 ${embeddedBg} px-3 py-3 ${bodyClass}`
             : `mt-2 space-y-2.5 ${bodyClass}`
         }
       >
@@ -714,7 +723,7 @@ function EgogramLinkageCounselList({
       {orderedItems.map((item, orderIndex) => (
         <article
           key={item.peerId}
-          className={`rounded-lg border border-white/10 bg-black/25 ${
+          className={`rounded-lg border border-white/12 ${EGO_LINKAGE_CARD_SURFACE} ${
             compact ? 'space-y-1.5 px-2.5 py-2' : 'space-y-2 px-3 py-2.5'
           }`}
         >
@@ -986,6 +995,13 @@ export function EgoOkScalePoster({
                     tone={block.title.includes('이번 검사') ? 'positive' : 'general'}
                     embedded
                     compact={compact}
+                    embeddedInnerSurface={
+                      block.linkageCounsel
+                        ? EGO_LINKAGE_EMBEDDED_SURFACE
+                        : block.title === '상담 포인트' && polarityRow
+                          ? EGO_LINKAGE_BLOCK_SURFACE
+                          : undefined
+                    }
                   >
                     {block.selfHelpPlan ? (
                       <ScaleSelfHelpTherapyPosterBody plan={block.selfHelpPlan} />
