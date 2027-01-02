@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { EgoOkAnalysisSingleEgoTitleRow } from '@/components/tests/egoOk/EgoOkAnalysisSingleEgoTitleRow';
 import { PolarityCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
+import { PolarityCounselSentence } from '@/components/tests/egoOk/EgoOkScaleCounselPointMetrics';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
@@ -379,6 +380,7 @@ function PolarityReadingInsightSections({
             row={polarityRow}
             index={polarityRowIndex}
             compact={compact}
+            sentence={<PolarityCounselSentence polarityRow={polarityRow} />}
           />
         </div>
       </div>
