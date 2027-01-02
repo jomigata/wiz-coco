@@ -48,27 +48,26 @@ function negativeBarClass(band: EgogramPolarityRow['band']): string {
 }
 
 function polarityDetailPillClass(band: EgogramPolarityRow['band']): string {
-  const bg = negativeBarClass(band);
-  const hover =
+  const rest =
     band === 'within40'
-      ? 'hover:bg-emerald-600'
+      ? 'bg-emerald-600 hover:bg-emerald-500'
       : band === '41-45' || band === '46-50'
-        ? 'hover:bg-amber-600'
+        ? 'bg-amber-600 hover:bg-amber-500'
         : band === '51-55'
-          ? 'hover:bg-orange-600'
-          : 'hover:bg-rose-600';
-  return `border-transparent ${bg} text-white ${hover}`;
+          ? 'bg-orange-600 hover:bg-orange-500'
+          : 'bg-rose-600 hover:bg-rose-500';
+  return `border-transparent text-white ${rest}`;
 }
 
-/** 속마음 막대 — 좌(−) sky-500 · 우(+) orange-500 (`InnerMindBidirectionalGapBar`) */
+/** 속마음 막대 — 좌(−) sky · 우(+) orange (`InnerMindBidirectionalGapBar`) */
 function innerMindDetailPillClass(okMinusEgo: number): string {
   if (okMinusEgo > 0) {
-    return 'border-transparent bg-orange-500 text-white hover:bg-orange-600';
+    return 'border-transparent bg-orange-600 text-white hover:bg-orange-500';
   }
   if (okMinusEgo < 0) {
-    return 'border-transparent bg-sky-500 text-white hover:bg-sky-600';
+    return 'border-transparent bg-sky-600 text-white hover:bg-sky-500';
   }
-  return 'border-transparent bg-slate-500 text-white hover:bg-slate-600';
+  return 'border-transparent bg-slate-600 text-white hover:bg-slate-500';
 }
 
 function PolarityBandStarRating({ band, compact = false }: { band: EgogramPolarityRow['band']; compact?: boolean }) {
@@ -113,7 +112,7 @@ function CounselMetricDetailLink({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex w-fit shrink-0 items-center gap-1 self-start rounded-lg border px-2.5 py-1.5 font-medium transition-colors ${size} ${pillClass}`}
+      className={`inline-flex w-fit shrink-0 items-center gap-1 self-start rounded-lg border px-2 py-1 font-medium transition-colors ${size} ${pillClass}`}
       data-ego-ok-no-print
     >
       <span>{text}</span>
