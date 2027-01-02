@@ -20,6 +20,7 @@ function polarityRow(
     plus243Stage: 5,
     plus243InRecommended: true,
     plus243AdjustCounselLine: 'CP 5단계는 권장 에너지(4~6)이고 부정 40% 이하이므로 이 축은 유지한다.',
+    plus243AdjustMetricLines: ['CP 5단계·부정 % 모두 괜찮다. 이 축은 유지한다.'],
     ...partial,
   } as EgogramPolarityRow;
 }

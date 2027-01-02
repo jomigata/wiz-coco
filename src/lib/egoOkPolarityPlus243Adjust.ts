@@ -62,6 +62,62 @@ const KIND_PROSE: Record<
     `${scaleId} ${stage}단계는 243+ 과잉(7~9)이 핵심이다. 부정 %가 낮아도 1순위는 과잉 에너지를 조절하는 것이고, 억누름·번아웃·폭발 같은 신호는 부정성 탭으로 보조 점검한다`,
 };
 
+/** 부정성 분석 차트 옆 — 2줄 이내 짧은 안내 */
+const KIND_PROSE_METRIC: Record<
+  PolarityPlus243AdjustKind,
+  (ctx: { scaleId: EgoScaleId; stage: Plus243Stage; band: EgogramNegativeBand }) => readonly string[]
+> = {
+  maintain: ({ scaleId, stage }) => [
+    `${scaleId} ${stage}단계·부정 % 모두 괜찮다. 이 축은 유지한다.`,
+  ],
+  polarity_prevent: ({ scaleId, stage }) => [
+    `${scaleId} ${stage}단계는 권장 에너지다. ${NEG_EXPR_THOUGHT_SUBJ} 더 오르지 않게 막고, 대안 표현부터 본다.`,
+  ],
+  polarity_first: ({ scaleId, stage, band }) =>
+    stage <= 3 && band !== 'within40'
+      ? [
+          `${scaleId} ${stage}단계는 에너지 부족(권장 4~6 밖). 무리한 키우기보다 자기비판·무기력·회피와 ${NEG_EXPR_THOUGHT_OBJ} 먼저 본다.`,
+          `243+패턴 (${stage}단계) 에너지는 그다음 함께 맞춘다.`,
+        ]
+      : [
+          `${scaleId} ${stage}단계는 권장 에너지다. ${NEG_EXPR_THOUGHT_OBJ} 먼저 다루고 부정성 과제를 중심에 둔다.`,
+        ],
+  energy_first: ({ scaleId, stage }) => [
+    `${scaleId} ${stage}단계는 에너지 부족(권장 밖)이다. 243+ 단계·에너지를 먼저 맞춘다.`,
+    `${NEG_EXPR_THOUGHT_OBJ} 유지·보조로만 짧게 본다.`,
+  ],
+  both: ({ scaleId, stage }) => [
+    `${scaleId} ${stage}단계 과잉·부정 동의 모두 높다. 에너지와 ${NEG_EXPR_THOUGHT_OBJ} 함께 본다.`,
+    `관계·충동·통제 리스크를 점검한다.`,
+  ],
+  energy_primary: ({ scaleId, stage }) => [
+    `${scaleId} ${stage}단계는 과잉이 핵심이다. 에너지 조절을 먼저 한다.`,
+    `억누름·번아웃·폭발은 부정성 탭으로 보조 점검한다.`,
+  ],
+};
+
+function polishMetricLines(lines: readonly string[]): string[] {
+  return lines.map((line) => polaritySelfHelpDaPolish(line));
+}
+
+/** 그래프 옆 243+·부정 조절 안내 (최대 2줄) */
+export function describePolarityPlus243AdjustmentMetricLines(
+  scaleId: EgoScaleId,
+  stage: Plus243Stage,
+  band: EgogramNegativeBand,
+): string[] {
+  const kind = classifyPolarityPlus243AdjustKind(stage, band);
+  return polishMetricLines(KIND_PROSE_METRIC[kind]({ scaleId, stage, band }));
+}
+
+export function describePolarityPlus243AdjustmentMetricLinesFromScale(
+  scale: EgoOkScaleScore,
+  band: EgogramNegativeBand,
+): string[] {
+  const stage = rawScoreToPlus243Tier(scale.raw).stage;
+  return describePolarityPlus243AdjustmentMetricLines(scale.id, stage, band);
+}
+
 /** 상담 포인트·한눈요약 — 243+ 단계와 부정 구간 짝지은 조절 우선 문장 */
 export function describePolarityPlus243AdjustmentCounsel(
   scaleId: EgoScaleId,

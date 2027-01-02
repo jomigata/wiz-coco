@@ -41,7 +41,13 @@ export function PolarityCounselSentence({ polarityRow }: { polarityRow: EgogramP
         <span className="font-bold tabular-nums text-amber-200">{gapLabel}</span>로{' '}
         <span className={`font-semibold ${bandTone}`}>{band}</span> 수준이다.
       </span>
-      <span className="mt-1 block text-slate-300/95">{polarityRow.plus243AdjustCounselLine}</span>
+      <span className="mt-1 block space-y-0.5 text-slate-300/95">
+        {polarityRow.plus243AdjustMetricLines.map((line, index) => (
+          <span key={index} className="block leading-snug">
+            {line}
+          </span>
+        ))}
+      </span>
     </>
   );
 }
