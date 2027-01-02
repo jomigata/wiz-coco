@@ -96,15 +96,13 @@ export function innerMindAnalysisRowPrintBlockId(egoId: EgoScaleId): string {
 function InnerMindRowDetailAffordance({ open }: { open: boolean }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 ${INNER_MIND_BAND_LABEL_CLASS} ${
-        open
-          ? 'border-sky-400/40 bg-sky-950/40 text-white'
-          : 'border-white/15 bg-white/[0.04] text-white'
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 text-sm font-normal text-slate-400 sm:text-base ${
+        open ? 'border-sky-400/40 bg-sky-950/40' : 'border-white/15 bg-white/[0.04]'
       }`}
     >
       {open ? '상세보기 닫기' : '상세보기 열기'}
       <svg
-        className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
+        className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
         viewBox="0 0 20 20"
         fill="currentColor"
         aria-hidden
