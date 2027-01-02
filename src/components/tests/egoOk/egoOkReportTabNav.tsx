@@ -115,6 +115,10 @@ export function egoOkInnerMindAnalysisRowId(egoId: EgoScaleId): string {
   return `ego-ok-inner-row-${egoId}`;
 }
 
+export function polarityAnalysisRowPrintBlockId(egoId: EgoScaleId): string {
+  return `polarity-${egoId}-row`;
+}
+
 export function scrollReportPanelElementToVisibleTop(
   element: HTMLElement | null,
   options?: { insetPx?: number },

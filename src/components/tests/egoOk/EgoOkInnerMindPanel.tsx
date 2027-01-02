@@ -749,8 +749,7 @@ function InnerMindAnalysisRow({
               examples={[clientSelfHelpExample]}
               layout="single"
               className="!mt-0"
-              singleGuideStartsClosed={hideDetailToggle}
-              guideToggleLabels={{ open: '실천예제 보기', close: '실천예제 닫기' }}
+              singleGuideStartsClosed
               printSectionBelowLabel={printSectionBelowLabel}
               blockPrint={{
                 id: selfHelpPrintBlockId,
@@ -896,7 +895,7 @@ export default function EgoOkInnerMindPanel({
       openedFromDetailLinkRef.current = false;
       return;
     }
-    setOpenEgoId(analysisRows[0]?.egoId ?? null);
+    setOpenEgoId(null);
   }, [analysisRows, embedMode, singleEgoId]);
 
   return (

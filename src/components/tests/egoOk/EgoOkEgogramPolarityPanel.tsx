@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { EgoOkAnalysisSingleEgoTitleRow } from '@/components/tests/egoOk/EgoOkAnalysisSingleEgoTitleRow';
@@ -15,9 +16,13 @@ import { PolarityCounselSentence } from '@/components/tests/egoOk/EgoOkScaleCoun
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
+  polarityAnalysisRowPrintBlockId,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
+import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
+import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
+import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 import EgoOkEgogramPolarityOverviewChart from '@/components/tests/egoOk/EgoOkEgogramPolarityOverviewChart';
 import { ReportInsightBlock } from '@/components/tests/egoOk/egoOkReportInsight';
 import {
@@ -74,22 +79,27 @@ function EgoOkAnalysisSectionSubtitle({ compact, children }: { compact?: boolean
   );
 }
 
-function PolarityRowDetailAffordance({ compact }: { compact?: boolean }) {
+function PolarityRowDetailAffordance({
+  open,
+  compact = false,
+}: {
+  open: boolean;
+  compact?: boolean;
+}) {
+  const textSize = compact ? 'text-[11px]' : 'text-xs';
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 font-medium text-slate-400 ${
-        compact ? 'text-[11px]' : 'text-xs'
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-normal text-slate-400 ${textSize} ${
+        open ? 'border-sky-400/40 bg-sky-950/40' : 'border-white/15 bg-white/[0.04]'
       }`}
+      aria-hidden
     >
       상세보기
-      <svg
-        className="h-3.5 w-3.5 shrink-0 rotate-90 text-rose-400"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path d="M7.75 5.25 12.5 10l-4.75 4.75V5.25z" />
-      </svg>
+      <EgoOkReportNavTriangle
+        direction={open ? 'up' : 'down'}
+        className="text-slate-400"
+        sizeClass={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}
+      />
     </span>
   );
 }
@@ -399,6 +409,7 @@ function EgoPolarityAnalysisRow({
   onOpenDetailIfClosed,
   compact = false,
   hideOrdinalBadge = false,
+  hideDetailToggle = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
@@ -410,12 +421,45 @@ function EgoPolarityAnalysisRow({
   compact?: boolean;
   /** 요약 상세보기 단일 자아 화면 — 행 앞 순번 숨김 */
   hideOrdinalBadge?: boolean;
+  /** 요약 상세보기 단일 자아 — 상세보기 토글 숨김 */
+  hideDetailToggle?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
   const rowPrintSectionTitle = `${index + 1} ${row.id} ${row.label}`;
   const insightsBlockId = `polarity-${row.id}-insights`;
   const selfHelpPrintBlockId = `polarity-${row.id}-self-help`;
+  const rowPrintBlockId = polarityAnalysisRowPrintBlockId(row.id as EgoScaleId);
+  const rowDetailBundleRef = useRef<HTMLDivElement>(null);
+  const registerBlock = useEgoOkReportBlockPrintOptional()?.registerBlock;
+  const unregisterBlock = useEgoOkReportBlockPrintOptional()?.unregisterBlock;
+  const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
+  const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
+
+  useLayoutEffect(() => {
+    if (!registerBlock || !unregisterBlock || !registerParentChildren || !unregisterParentChildren) {
+      return;
+    }
+    registerBlock({
+      id: rowPrintBlockId,
+      title: rowPrintSectionTitle,
+      getRoot: () => rowDetailBundleRef.current,
+    });
+    registerParentChildren(rowPrintBlockId, [insightsBlockId, selfHelpPrintBlockId]);
+    return () => {
+      unregisterParentChildren(rowPrintBlockId);
+      unregisterBlock(rowPrintBlockId);
+    };
+  }, [
+    insightsBlockId,
+    registerBlock,
+    registerParentChildren,
+    rowPrintBlockId,
+    rowPrintSectionTitle,
+    selfHelpPrintBlockId,
+    unregisterBlock,
+    unregisterParentChildren,
+  ]);
   const { counselLines } = buildPolarityReadingSections(row.id as EgoScaleId, scale);
   const clientSelfHelpExample = useMemo(
     () => buildPolarityRowClientTherapyExample(row, counselLines[0]),
@@ -468,6 +512,7 @@ function EgoPolarityAnalysisRow({
           layout="single"
           subtitleTopicMode="polarity"
           className="!mt-0"
+          singleGuideStartsClosed
           printSectionBelowLabel={printSectionBelowLabel}
           blockPrint={{
             id: selfHelpPrintBlockId,
@@ -486,72 +531,120 @@ function EgoPolarityAnalysisRow({
     </>
   );
 
+  const activateTitleFromKeyboard = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onTitleActivate();
+    }
+  };
+
+  const metricActionsEnd = (
+    <span
+      className="inline-flex shrink-0 items-center gap-2"
+      data-ego-ok-no-print
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
+      {!hideDetailToggle ? (
+        <button
+          type="button"
+          className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+          aria-expanded={detailOpen}
+          aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
+          onClick={(event) => {
+            event.stopPropagation();
+            onTitleActivate();
+          }}
+        >
+          <PolarityRowDetailAffordance open={detailOpen} compact={compact} />
+        </button>
+      ) : null}
+      {detailOpen ? (
+        <EgoOkReportPrintImmediateButton
+          mode="block"
+          blockId={rowPrintBlockId}
+          compact={compact}
+          ariaLabel={`${row.id} 부정성 분석 인쇄`}
+        />
+      ) : null}
+    </span>
+  );
+
   return (
     <li
       id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)}
-      className={`first:border-t-0 ${rowPad}`}
+      className={`first:border-t-0 ${rowPad} ${
+        detailOpen ? 'rounded-xl border border-rose-400/30 bg-rose-950/10 ring-1 ring-rose-400/15' : ''
+      }`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
-        <button
-          type="button"
-          className={`block w-full cursor-pointer rounded-lg px-0.5 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
-            compact ? 'py-1' : 'py-1.5'
-          }`}
-          aria-expanded={detailOpen}
-          onClick={onTitleActivate}
+        <div
+          className={`grid grid-cols-1 items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
-          <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
-            {!hideOrdinalBadge ? (
-              <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
-            ) : null}
-            <div className="relative min-w-0 flex-1">
+          <div
+            className={`col-start-1 row-start-1 min-w-0 rounded-md text-left ${
+              hideDetailToggle
+                ? ''
+                : 'cursor-pointer outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40'
+            }`}
+            role={hideDetailToggle ? undefined : 'presentation'}
+            tabIndex={hideDetailToggle ? undefined : 0}
+            aria-expanded={hideDetailToggle ? undefined : detailOpen}
+            onClick={hideDetailToggle ? undefined : onTitleActivate}
+            onKeyDown={hideDetailToggle ? undefined : activateTitleFromKeyboard}
+          >
+            <span className={`flex min-w-0 items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
+              {!hideOrdinalBadge ? (
+                <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
+              ) : null}
               <p
-                className={`min-w-0 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
+                className={`min-w-0 flex-1 font-semibold leading-snug text-slate-100 ${compact ? 'text-sm' : 'text-sm sm:text-base'}`}
               >
                 <span className="text-slate-50">{row.id}</span>
                 <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
               </p>
-              {!detailOpen ? (
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <PolarityRowDetailAffordance compact={compact} />
-                </span>
+              {hideDetailToggle && detailOpen ? (
+                <EgoOkReportPrintImmediateButton
+                  mode="block"
+                  blockId={rowPrintBlockId}
+                  compact={compact}
+                  ariaLabel={`${row.id} 부정성 분석 인쇄`}
+                />
               ) : null}
-            </div>
+            </span>
           </div>
-          <div className={`${compact ? 'mt-1.5' : 'mt-2'} pointer-events-none`}>
+          <div
+            className={`col-start-1 row-start-2 min-w-0 rounded-md text-left ${compact ? 'mt-0' : 'mt-0.5'} ${
+              hideDetailToggle
+                ? ''
+                : 'cursor-pointer outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40'
+            }`}
+            role={hideDetailToggle ? undefined : 'presentation'}
+            tabIndex={hideDetailToggle ? undefined : 0}
+            aria-expanded={hideDetailToggle ? undefined : detailOpen}
+            onClick={hideDetailToggle ? undefined : onTitleActivate}
+            onKeyDown={hideDetailToggle ? undefined : activateTitleFromKeyboard}
+          >
             <PolarityEgoAnalysisMetricStrip
               compact={compact}
               negativePct={row.negativePct}
               negativeBand={row.band}
               verdictSlot={<PolarityBandStarRating band={row.band} compact={compact} />}
+              actionsEnd={hideDetailToggle ? null : metricActionsEnd}
             />
           </div>
-        </button>
+        </div>
 
-        {detailOpen ? (
-          <div
-            className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
-              compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
-            }`}
-          >
-            {detailBody}
-          </div>
-        ) : null}
-        {!detailOpen ? (
-          <div
-            className="hidden"
-            data-ego-ok-print-collapsed-fallback
-            aria-hidden
-          >
-            <div
-              className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
-                compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
-              }`}
-            >
-              {detailBody}
-            </div>
-          </div>
-        ) : null}
+        <div
+          ref={rowDetailBundleRef}
+          className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
+            compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
+          } ${detailOpen ? '' : 'hidden'}`}
+          {...(!detailOpen ? { 'data-ego-ok-print-collapsed-fallback': true } : {})}
+          aria-hidden={!detailOpen}
+        >
+          {detailBody}
+        </div>
       </div>
     </li>
   );
@@ -595,7 +688,20 @@ export default function EgoOkEgogramPolarityPanel({
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
+  const printCtx = useEgoOkReportBlockPrintOptional();
   const openedFromDetailLinkRef = useRef(false);
+  const analysisListRowPrintIds = useMemo(
+    () => analysisRows.map((row) => polarityAnalysisRowPrintBlockId(row.id as EgoScaleId)),
+    [analysisRows],
+  );
+  const printAllAnalysisListRows = useCallback(() => {
+    if (!printCtx || analysisListRowPrintIds.length === 0) return;
+    printCtx.clearAllSelections();
+    for (const id of analysisListRowPrintIds) {
+      printCtx.selectBlock(id, true);
+    }
+    printCtx.printSelected();
+  }, [analysisListRowPrintIds, printCtx]);
   const singleEgoId =
     tabNav?.singleEgoView?.tab === 'polarity' ? tabNav.singleEgoView.egoId : null;
   const listRows = useMemo(() => {
@@ -666,7 +772,7 @@ export default function EgoOkEgogramPolarityPanel({
       openedFromDetailLinkRef.current = false;
       return;
     }
-    setOpenEgoId(analysisRows[0]?.id ?? null);
+    setOpenEgoId(null);
   }, [analysisRows, singleEgoId]);
 
   return (
@@ -736,13 +842,23 @@ export default function EgoOkEgogramPolarityPanel({
                 }
               />
             ) : (
-              <div ref={analysisTitleRef}>
-                <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
-                  자아별 부정성 분석
-                </p>
-                <EgoOkAnalysisSectionSubtitle compact={compactTab}>
-                  {POLARITY_ANALYSIS_LIST_HINT}
-                </EgoOkAnalysisSectionSubtitle>
+              <div
+                ref={analysisTitleRef}
+                className="flex items-start justify-between gap-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
+                    자아별 부정성 분석
+                  </p>
+                  <EgoOkAnalysisSectionSubtitle compact={compactTab}>
+                    {POLARITY_ANALYSIS_LIST_HINT}
+                  </EgoOkAnalysisSectionSubtitle>
+                </div>
+                <EgoOkReportPrintImmediateButton
+                  onPrint={printAllAnalysisListRows}
+                  compact={compactTab}
+                  ariaLabel="부정성 분석 다섯 자아 모두 선택 후 인쇄"
+                />
               </div>
             )}
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
@@ -758,6 +874,7 @@ export default function EgoOkEgogramPolarityPanel({
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.id as EgoScaleId)}
                   compact={compactTab}
                   hideOrdinalBadge={singleEgoId != null}
+                  hideDetailToggle={singleEgoId != null}
                 />
               ))}
             </ol>

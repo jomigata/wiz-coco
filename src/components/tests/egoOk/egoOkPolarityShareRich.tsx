@@ -71,7 +71,7 @@ const POLARITY_METRIC_SEP = 'mx-1.5 shrink-0 text-slate-600/90 select-none';
 
 /** CP~AC 자아 탭(ScaleGraphSideCard)과 동일 톤 */
 function polarityMetricStripShell(_band: EgogramNegativeBand): string {
-  return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
+  return 'flex w-full flex-wrap items-center gap-y-1 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
 }
 
 /** 부정성 탭 — 한 줄 지표 스트립 (칩 대신) */
@@ -80,12 +80,15 @@ export function PolarityEgoAnalysisMetricStrip({
   negativeBand,
   compact = false,
   verdictSlot,
+  actionsEnd,
 }: {
   negativePct: number;
   negativeBand: EgogramNegativeBand;
   compact?: boolean;
-  /** 구간 라벨·별 등 우측 슬롯 */
+  /** 구간 라벨 뒤 — 별 등 */
   verdictSlot?: ReactNode;
+  /** 상세보기·행 인쇄 등 — 스트립 최우측 */
+  actionsEnd?: ReactNode;
 }) {
   const gap = negativePctGapFromRecommended(negativePct);
   const diffLabel = formatNegativePctGapFromRecommended(negativePct);
@@ -112,14 +115,18 @@ export function PolarityEgoAnalysisMetricStrip({
       <span className={POLARITY_METRIC_SEP} aria-hidden>
         ·
       </span>
-      <span className="inline-flex items-baseline whitespace-nowrap">
+      <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
         <span className="text-slate-300">차이</span>
         <span className={`ml-1 font-semibold tabular-nums ${gapTone}`}>{diffLabel}</span>
-      </span>
-      <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
+        <span className="text-slate-300" aria-hidden>
+          {'   :   '}
+        </span>
         <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{bandCopy.label}</span>
-        {verdictSlot}
+        {verdictSlot ? <span className="ml-1.5 inline-flex items-center">{verdictSlot}</span> : null}
       </span>
+      {actionsEnd ? (
+        <span className="ml-auto inline-flex shrink-0 items-center justify-end gap-2 pl-2">{actionsEnd}</span>
+      ) : null}
     </div>
   );
 }

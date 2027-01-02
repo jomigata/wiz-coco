@@ -800,8 +800,8 @@ function ClientTherapyGuideToggleButton({
   isOpen,
   onToggle,
   compact = false,
-  openLabel = '상세보기 열기',
-  closeLabel = '상세보기 닫기',
+  openLabel = '실전예제 보기',
+  closeLabel = '실전예제 닫기',
 }: {
   isOpen: boolean;
   onToggle: () => void;
@@ -809,12 +809,12 @@ function ClientTherapyGuideToggleButton({
   openLabel?: string;
   closeLabel?: string;
 }) {
-  const size = compact ? 'text-xs' : 'text-sm';
+  const textSize = compact ? 'text-[11px]' : 'text-xs';
   return (
     <button
       type="button"
       data-ego-ok-no-print
-      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-teal-400/40 bg-teal-950/45 px-2.5 py-1 font-medium text-teal-100 transition-colors hover:bg-teal-950/65 ${size}`}
+      className="inline-flex shrink-0 cursor-pointer items-center rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-teal-400/40"
       aria-expanded={isOpen}
       aria-label={isOpen ? closeLabel : openLabel}
       onClick={(e) => {
@@ -822,11 +822,18 @@ function ClientTherapyGuideToggleButton({
         onToggle();
       }}
     >
-      {isOpen ? closeLabel : openLabel}
-      <EgoOkReportNavTriangle
-        direction={isOpen ? 'up' : 'down'}
-        sizeClass="h-[1em] w-[1em]"
-      />
+      <span
+        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-normal text-slate-400 ${textSize} ${
+          isOpen ? 'border-teal-400/40 bg-teal-950/40' : 'border-white/15 bg-white/[0.04]'
+        }`}
+      >
+        실전예제
+        <EgoOkReportNavTriangle
+          direction={isOpen ? 'up' : 'down'}
+          className="text-slate-400"
+          sizeClass={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}
+        />
+      </span>
     </button>
   );
 }
@@ -1048,7 +1055,7 @@ export function ClientSelfHelpTherapyTealSection({
   selfHelpPrintBlockId,
   onSelfHelpPrintBefore,
   guideToggleLabels,
-  singleGuideStartsClosed = false,
+  singleGuideStartsClosed,
 }: {
   examples: ClientTherapyExampleItem[];
   instruction?: string;
@@ -1099,17 +1106,18 @@ export function ClientSelfHelpTherapyTealSection({
 
   const isSingle = layout === 'single';
   const singleTopicKey = isSingle && examples[0] ? examples[0].title : '';
+  const guideStartsClosed = singleGuideStartsClosed ?? isSingle;
 
   useEffect(() => {
-    if (!isSingle || !singleGuideStartsClosed) return;
+    if (!isSingle || !guideStartsClosed) return;
     setSingleGuideOpen(false);
-  }, [isSingle, singleGuideStartsClosed, singleTopicKey]);
+  }, [guideStartsClosed, isSingle, singleTopicKey]);
 
   useLayoutEffect(() => {
     if (!isSingle || !parentPrintSelected || examples.length === 0) return;
-    if (singleGuideStartsClosed) return;
+    if (guideStartsClosed) return;
     setSingleGuideOpen(true);
-  }, [examples.length, isSingle, parentPrintSelected, singleGuideStartsClosed]);
+  }, [examples.length, guideStartsClosed, isSingle, parentPrintSelected]);
 
   if (examples.length === 0) return null;
   const sectionLabel = isSingle
