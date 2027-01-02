@@ -63,11 +63,15 @@ function CounselMetricDetailLink({
   onClick,
   compact,
   className = '',
+  expanded = false,
+  controlsId,
 }: {
   linkLabel: string;
   onClick: () => void;
   compact?: boolean;
   className?: string;
+  expanded?: boolean;
+  controlsId?: string;
 }) {
   const size = compact ? 'text-xs' : 'text-sm';
   return (
@@ -75,10 +79,12 @@ function CounselMetricDetailLink({
       type="button"
       onClick={onClick}
       className={`inline-flex shrink-0 items-center gap-0.5 transition-colors ${size} hover:opacity-90 ${className}`}
+      aria-expanded={expanded}
+      {...(controlsId ? { 'aria-controls': controlsId } : {})}
       data-ego-ok-no-print
     >
       <span className="font-normal text-white">{linkLabel}</span>
-      <EgoOkReportNavTriangle direction="right" />
+      <EgoOkReportNavTriangle direction={expanded ? 'down' : 'right'} />
     </button>
   );
 }
@@ -290,6 +296,8 @@ function CounselMetricChartAside({
   sentence,
   detailHref,
   detailLinkLabel,
+  detailExpanded,
+  detailControlsId,
   compact,
   bodyLead,
 }: {
@@ -297,6 +305,8 @@ function CounselMetricChartAside({
   sentence?: ReactNode;
   detailHref?: () => void;
   detailLinkLabel?: string;
+  detailExpanded?: boolean;
+  detailControlsId?: string;
   compact?: boolean;
   bodyLead: string;
 }) {
@@ -315,6 +325,8 @@ function CounselMetricChartAside({
           linkLabel={detailLinkLabel}
           onClick={detailHref}
           className={meta.linkClass}
+          expanded={detailExpanded}
+          controlsId={detailControlsId}
         />
       ) : null}
     </div>
@@ -328,6 +340,8 @@ export function InnerMindCounselMetricChartBlock({
   sentence,
   detailHref,
   detailLinkLabel,
+  detailExpanded,
+  detailControlsId,
 }: {
   row: InnerMindAnalysisRow;
   index: number;
@@ -335,6 +349,8 @@ export function InnerMindCounselMetricChartBlock({
   sentence?: ReactNode;
   detailHref?: () => void;
   detailLinkLabel?: string;
+  detailExpanded?: boolean;
+  detailControlsId?: string;
 }) {
   const bodyLead = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
 
@@ -362,6 +378,8 @@ export function InnerMindCounselMetricChartBlock({
           sentence={sentence}
           detailHref={detailHref}
           detailLinkLabel={detailLinkLabel}
+          detailExpanded={detailExpanded}
+          detailControlsId={detailControlsId}
           compact={compact}
           bodyLead={bodyLead}
         />
@@ -377,6 +395,8 @@ export function PolarityCounselMetricChartBlock({
   sentence,
   detailHref,
   detailLinkLabel,
+  detailExpanded,
+  detailControlsId,
 }: {
   row: EgogramPolarityRow;
   index: number;
@@ -384,6 +404,8 @@ export function PolarityCounselMetricChartBlock({
   sentence?: ReactNode;
   detailHref?: () => void;
   detailLinkLabel?: string;
+  detailExpanded?: boolean;
+  detailControlsId?: string;
 }) {
   const bodyLead = compact ? 'text-xs leading-relaxed sm:text-sm' : 'text-sm leading-relaxed sm:text-base';
 
@@ -436,6 +458,8 @@ export function PolarityCounselMetricChartBlock({
           sentence={sentence}
           detailHref={detailHref}
           detailLinkLabel={detailLinkLabel}
+          detailExpanded={detailExpanded}
+          detailControlsId={detailControlsId}
           compact={compact}
           bodyLead={bodyLead}
         />

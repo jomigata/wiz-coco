@@ -1007,6 +1007,7 @@ export function EgoOkScalePoster({
                             scale={scale}
                             polarityRow={polarityRow}
                             innerMindRow={innerMindRow}
+                            report={report}
                             compact={compact}
                           />
                         </div>

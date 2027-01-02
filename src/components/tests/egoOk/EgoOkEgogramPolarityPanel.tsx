@@ -9,12 +9,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { EgoOkAnalysisSummaryFocusBanner } from '@/components/tests/egoOk/EgoOkAnalysisSummaryFocusBanner';
 import { PolarityCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
-  egoOkSummaryFocusScaleId,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -323,13 +321,14 @@ function PolarityBandStarRating({
   );
 }
 
-function PolarityReadingInsightSections({
+export function PolarityReadingInsightSections({
   scaleId,
   scale,
   report,
   polarityRow,
   polarityRowIndex,
   compact = false,
+  omitCounselMetricChart = false,
 }: {
   scaleId: EgoScaleId;
   scale: EgoOkScaleScore;
@@ -337,6 +336,8 @@ function PolarityReadingInsightSections({
   polarityRow: EgogramPolarityRow;
   polarityRowIndex: number;
   compact?: boolean;
+  /** 자아 요약(6~10) — 상단에 차트가 이미 있을 때 중복 제거 */
+  omitCounselMetricChart?: boolean;
 }) {
   const { positiveBody, negativeBody, counselLines } = buildPolarityReadingSections(scaleId, scale);
   const traitSideLines = report ? buildTraitScalePolaritySideLinesFromReport(scale, report) : null;
@@ -371,11 +372,13 @@ function PolarityReadingInsightSections({
             />
           ))}
         </div>
-        <PolarityCounselMetricChartBlock
-          row={polarityRow}
-          index={polarityRowIndex}
-          compact={compact}
-        />
+        {omitCounselMetricChart ? null : (
+          <PolarityCounselMetricChartBlock
+            row={polarityRow}
+            index={polarityRowIndex}
+            compact={compact}
+          />
+        )}
       </div>
     </div>
   );
@@ -390,8 +393,6 @@ function EgoPolarityAnalysisRow({
   onTitleActivate,
   onOpenDetailIfClosed,
   compact = false,
-  summaryFocusPeer = false,
-  summaryFocusActive = false,
 }: {
   row: EgogramPolarityRow;
   index: number;
@@ -401,8 +402,6 @@ function EgoPolarityAnalysisRow({
   onTitleActivate: () => void;
   onOpenDetailIfClosed: () => void;
   compact?: boolean;
-  summaryFocusPeer?: boolean;
-  summaryFocusActive?: boolean;
 }) {
   const bodyLead = compact ? EGO_OK_REPORT_READABLE_BODY_COMPACT : EGO_OK_REPORT_READABLE_BODY;
   const rowPad = compact ? 'px-2.5 py-2 sm:px-3' : 'px-3 py-3 sm:px-4';
@@ -477,27 +476,19 @@ function EgoPolarityAnalysisRow({
     </>
   );
 
-  const rowOpen = detailOpen && !summaryFocusPeer;
-
   return (
     <li
       id={egoOkPolarityAnalysisRowId(row.id as EgoScaleId)}
-      className={`first:border-t-0 ${rowPad} ${
-        summaryFocusPeer ? 'pointer-events-none opacity-[0.38] saturate-[0.7]' : ''
-      } ${summaryFocusActive ? 'relative z-[1] bg-sky-950/20 ring-1 ring-inset ring-sky-400/40' : ''}`}
-      data-ego-ok-summary-focus-peer={summaryFocusPeer ? 'true' : undefined}
+      className={`first:border-t-0 ${rowPad}`}
     >
       <div className={`min-w-0 ${bodyLead}`}>
         <button
           type="button"
-          className={`block w-full rounded-lg px-0.5 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors ${
-            summaryFocusPeer
-              ? 'cursor-default'
-              : 'cursor-pointer hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40'
-          } ${compact ? 'py-1' : 'py-1.5'}`}
-          aria-expanded={rowOpen}
-          onClick={summaryFocusPeer ? undefined : onTitleActivate}
-          tabIndex={summaryFocusPeer ? -1 : undefined}
+          className={`block w-full cursor-pointer rounded-lg px-0.5 text-left outline-none ring-offset-2 ring-offset-slate-950 transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-sky-400/40 ${
+            compact ? 'py-1' : 'py-1.5'
+          }`}
+          aria-expanded={detailOpen}
+          onClick={onTitleActivate}
         >
           <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'}`}>
             <EgoOkScaleOrdinalBadge n={index + 1} tone="neutral" compact={compact} />
@@ -508,7 +499,7 @@ function EgoPolarityAnalysisRow({
                 <span className="text-slate-50">{row.id}</span>
                 <span className="ml-1.5 font-normal text-slate-400">{row.label}</span>
               </p>
-              {!rowOpen && !summaryFocusPeer ? (
+              {!detailOpen ? (
                 <span className="absolute inset-0 flex items-center justify-center">
                   <PolarityRowDetailAffordance compact={compact} />
                 </span>
@@ -525,7 +516,7 @@ function EgoPolarityAnalysisRow({
           </div>
         </button>
 
-        {rowOpen ? (
+        {detailOpen ? (
           <div
             className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
               compact ? 'px-2.5 py-2.5' : 'px-3 py-3'
@@ -534,7 +525,7 @@ function EgoPolarityAnalysisRow({
             {detailBody}
           </div>
         ) : null}
-        {!rowOpen ? (
+        {!detailOpen ? (
           <div
             className="hidden"
             data-ego-ok-print-collapsed-fallback
@@ -593,7 +584,6 @@ export default function EgoOkEgogramPolarityPanel({
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
   const openedFromDetailLinkRef = useRef(false);
-  const summaryFocusScaleId = egoOkSummaryFocusScaleId(tabNav?.analysisReturnTarget);
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -605,22 +595,20 @@ export default function EgoOkEgogramPolarityPanel({
 
   const openEgoDetailOnly = useCallback(
     (id: EgoScaleId) => {
-      if (summaryFocusScaleId && id !== summaryFocusScaleId) return;
       setOpenEgoId(id);
       scrollAnalysisTitleToTop();
     },
-    [scrollAnalysisTitleToTop, summaryFocusScaleId],
+    [scrollAnalysisTitleToTop],
   );
 
   useEgoOkReportPrintTabLabel('부정성');
 
   const activateEgoFromTitle = useCallback(
     (id: EgoScaleId) => {
-      if (summaryFocusScaleId && id !== summaryFocusScaleId) return;
       toggleEgoDetail(id);
       scrollAnalysisTitleToTop();
     },
-    [scrollAnalysisTitleToTop, summaryFocusScaleId, toggleEgoDetail],
+    [scrollAnalysisTitleToTop, toggleEgoDetail],
   );
 
   useLayoutEffect(() => {
@@ -644,21 +632,13 @@ export default function EgoOkEgogramPolarityPanel({
       openedFromDetailLinkRef.current = false;
       return;
     }
-    if (summaryFocusScaleId) {
-      setOpenEgoId(summaryFocusScaleId);
-      return;
-    }
     setOpenEgoId(analysisRows[0]?.id ?? null);
-  }, [analysisRows, summaryFocusScaleId]);
+  }, [analysisRows]);
 
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
       <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
-        <div
-          className={`${compactTab ? 'space-y-2' : 'space-y-3'} ${
-            summaryFocusScaleId ? 'pointer-events-none opacity-45' : ''
-          }`}
-        >
+        <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
           <EgoOkReportPrintableRoot
             blockId="polarity-glance"
             printTitle="부정성 — 한눈 요약"
@@ -706,9 +686,6 @@ export default function EgoOkEgogramPolarityPanel({
       >
         <div className={compactTab ? 'grid gap-2' : 'grid gap-5'}>
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
-            {summaryFocusScaleId ? (
-              <EgoOkAnalysisSummaryFocusBanner scaleId={summaryFocusScaleId} compact={compactTab} />
-            ) : null}
             <div ref={analysisTitleRef}>
               <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
                 자아별 부정성 분석
@@ -729,8 +706,6 @@ export default function EgoOkEgogramPolarityPanel({
                   onTitleActivate={() => activateEgoFromTitle(row.id as EgoScaleId)}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.id as EgoScaleId)}
                   compact={compactTab}
-                  summaryFocusPeer={Boolean(summaryFocusScaleId && row.id !== summaryFocusScaleId)}
-                  summaryFocusActive={Boolean(summaryFocusScaleId && row.id === summaryFocusScaleId)}
                 />
               ))}
             </ol>
