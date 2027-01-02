@@ -115,8 +115,11 @@ export function egoOkInnerMindAnalysisRowId(egoId: EgoScaleId): string {
   return `ego-ok-inner-row-${egoId}`;
 }
 
-export function scrollReportPanelElementToVisibleTop(element: HTMLElement | null) {
-  scrollReportPanelElementToVisibleLine(element, 1);
+export function scrollReportPanelElementToVisibleTop(
+  element: HTMLElement | null,
+  options?: { insetPx?: number },
+) {
+  scrollReportPanelElementToVisibleLine(element, 1, 26, options?.insetPx ?? 0);
 }
 
 /** 패널 보이는 영역에서 element 상단을 N번째 줄 위치에 맞춤 (1=맨 위, 3=세 번째 줄) */
@@ -124,9 +127,10 @@ export function scrollReportPanelElementToVisibleLine(
   element: HTMLElement | null,
   lineFromTop: number,
   lineHeightPx = 26,
+  topInsetPx = 0,
 ) {
   if (!element) return;
-  const offsetPx = Math.max(0, (Math.max(1, lineFromTop) - 1) * lineHeightPx);
+  const offsetPx = Math.max(0, (Math.max(1, lineFromTop) - 1) * lineHeightPx) + Math.max(0, topInsetPx);
   requestAnimationFrame(() => {
     const scroller = element.closest('[data-ego-ok-report-panel-scroll]') as HTMLElement | null;
     if (scroller) {

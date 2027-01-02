@@ -184,6 +184,7 @@ function SelfHelpSubsection({
   printLead,
   headerActionsBesidePrint,
   labelRef,
+  scrollAnchorRef,
 }: {
   label: string;
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
@@ -204,6 +205,8 @@ function SelfHelpSubsection({
   headerActionsBesidePrint?: ReactNode;
   /** 펼침 시 스크롤 앵커 — 「내담자 자율치료」 라벨 */
   labelRef?: RefObject<HTMLParagraphElement | null>;
+  /** 펼침 스크롤 — teal 블록 테두리 상단(라벨·여백 포함) */
+  scrollAnchorRef?: RefObject<HTMLDivElement | null>;
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -221,6 +224,10 @@ function SelfHelpSubsection({
     amber: 'text-amber-200/90',
   };
   const rootRef = useRef<HTMLDivElement>(null);
+  const setRootEl = (el: HTMLDivElement | null) => {
+    rootRef.current = el;
+    if (scrollAnchorRef) scrollAnchorRef.current = el;
+  };
   const registerBlock = useEgoOkReportBlockPrintOptional()?.registerBlock;
   const unregisterBlock = useEgoOkReportBlockPrintOptional()?.unregisterBlock;
   useLayoutEffect(() => {
@@ -246,7 +253,7 @@ function SelfHelpSubsection({
 
   return (
     <div
-      ref={rootRef}
+      ref={setRootEl}
       data-ego-ok-print-block
       className={`mt-4 rounded-lg border border-white/[0.08] border-l-[3px] px-3 py-2.5 shadow-sm shadow-black/20 ${shell[variant]} ${className}`}
       {...(blockPrint?.omitSectionHeadingInBundle && blockPrint.id.startsWith('inner-mind-')
@@ -830,7 +837,7 @@ function ClientTherapyExampleCard({
   hideGuideToggleOnCard = false,
   selfHelpPrintBlockId,
   onSelfHelpPrintBefore,
-  guideScrollTitleRef,
+  guideScrollBlockRef,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -846,18 +853,23 @@ function ClientTherapyExampleCard({
   selfHelpPrintBlockId?: string;
   onSelfHelpPrintBefore?: () => void;
   /** 부정성·속마음 단일 — 펼침 시 「내담자 자율치료」 라벨을 화면 상단으로 */
-  guideScrollTitleRef?: RefObject<HTMLParagraphElement | null>;
+  guideScrollBlockRef?: RefObject<HTMLDivElement | null>;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     if (!isOpen) return;
-    if (guideScrollTitleRef?.current) {
-      scrollReportPanelElementToVisibleTop(guideScrollTitleRef.current);
-      return;
-    }
-    scrollReportPanelElementToVisibleLine(cardRef.current, 2);
-  }, [guideScrollTitleRef, isOpen, example.title]);
+    const runScroll = () => {
+      if (guideScrollBlockRef?.current) {
+        scrollReportPanelElementToVisibleTop(guideScrollBlockRef.current, { insetPx: 12 });
+        return;
+      }
+      scrollReportPanelElementToVisibleLine(cardRef.current, 2);
+    };
+    runScroll();
+    const id = requestAnimationFrame(() => requestAnimationFrame(runScroll));
+    return () => cancelAnimationFrame(id);
+  }, [guideScrollBlockRef, isOpen, example.title]);
 
   const shellClass = isOpen
     ? 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30'
@@ -902,28 +914,6 @@ function ClientTherapyExampleCard({
     />
   );
 
-  const singleTopicActionsFooter =
-    titleVariant === 'subtitle' && isOpen ? (
-      <div
-        className="flex justify-end border-t border-amber-400/25 px-2.5 py-2"
-        data-ego-ok-no-print
-      >
-        <div className="flex flex-col items-end gap-1.5">
-          {selfHelpPrintBlockId ? (
-            <EgoOkReportPrintImmediateButton
-              mode="block"
-              blockId={selfHelpPrintBlockId}
-              compact
-              ariaLabel="내담자 자율치료 전체 인쇄"
-              className="!p-1"
-              onBeforePrint={onSelfHelpPrintBefore}
-            />
-          ) : null}
-          <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
-        </div>
-      </div>
-    ) : null;
-
   const singleTopicHeaderToggles = titleVariant === 'subtitle' && isOpen;
 
   const topicTitle =
@@ -933,16 +923,34 @@ function ClientTherapyExampleCard({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
             이번 주 실천 주제
           </p>
-          {!isOpen ? (
-            <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
-          ) : null}
+          <div className="flex shrink-0 items-center" data-ego-ok-no-print>
+            {isOpen && selfHelpPrintBlockId ? (
+              <EgoOkReportPrintImmediateButton
+                mode="block"
+                blockId={selfHelpPrintBlockId}
+                compact
+                ariaLabel="내담자 자율치료 전체 인쇄"
+                className="!p-1"
+                onBeforePrint={onSelfHelpPrintBefore}
+              />
+            ) : !isOpen ? (
+              <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
+            ) : null}
+          </div>
         </div>
-        <div className="mt-1">
-          {subtitleTopicMode === 'polarity' ? (
-            <PolaritySelfHelpTopicTitle title={example.title} />
-          ) : (
-            <InnerMindSelfHelpTopicTitle title={example.title} />
-          )}
+        <div className="mt-1 flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            {subtitleTopicMode === 'polarity' ? (
+              <PolaritySelfHelpTopicTitle title={example.title} />
+            ) : (
+              <InnerMindSelfHelpTopicTitle title={example.title} />
+            )}
+          </div>
+          {isOpen ? (
+            <div className="shrink-0 self-start" data-ego-ok-no-print>
+              <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
+            </div>
+          ) : null}
         </div>
       </div>
     ) : (
@@ -984,12 +992,7 @@ function ClientTherapyExampleCard({
             {topicTitle}
           </div>
         </div>
-        {isOpen ? (
-          <>
-            <div data-ego-ok-print-self-help-detail>{guidanceBody}</div>
-            {singleTopicActionsFooter}
-          </>
-        ) : null}
+        {isOpen ? <div data-ego-ok-print-self-help-detail>{guidanceBody}</div> : null}
         {!isOpen ? (
           <div
             className="hidden"
@@ -1046,7 +1049,7 @@ export function ClientSelfHelpTherapyTealSection({
   const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
   const printCtx = useEgoOkReportBlockPrintOptional();
   const [singleGuideOpen, setSingleGuideOpen] = useState(false);
-  const sectionTitleRef = useRef<HTMLParagraphElement>(null);
+  const sectionBlockRef = useRef<HTMLDivElement>(null);
   const parentPrintSelected = blockPrint?.id ? (printCtx?.isSelected(blockPrint.id) ?? false) : false;
 
   useLayoutEffect(() => {
@@ -1099,7 +1102,7 @@ export function ClientSelfHelpTherapyTealSection({
       blockPrint={blockPrint}
       printContextHeader={printContextHeader}
       printLead={printLead}
-      labelRef={isSingle ? sectionTitleRef : undefined}
+      scrollAnchorRef={isSingle ? sectionBlockRef : undefined}
     >
       <p
         className="text-sm leading-relaxed text-slate-200"
@@ -1125,7 +1128,7 @@ export function ClientSelfHelpTherapyTealSection({
           if (isSingle) setSingleGuideOpen(true);
           onSelfHelpPrintBefore?.();
         }}
-        guideScrollTitleRef={isSingle ? sectionTitleRef : undefined}
+        guideScrollBlockRef={isSingle ? sectionBlockRef : undefined}
       />
     </SelfHelpSubsection>
   );
@@ -1144,7 +1147,7 @@ function ClientTherapyExamplesList({
   hideCardGuideToggle = false,
   selfHelpPrintBlockId,
   onSelfHelpPrintBefore,
-  guideScrollTitleRef,
+  guideScrollBlockRef,
 }: {
   examples: ClientTherapyExampleItem[];
   titleVariant?: 'numbered' | 'subtitle';
@@ -1159,7 +1162,7 @@ function ClientTherapyExamplesList({
   hideCardGuideToggle?: boolean;
   selfHelpPrintBlockId?: string;
   onSelfHelpPrintBefore?: () => void;
-  guideScrollTitleRef?: RefObject<HTMLParagraphElement | null>;
+  guideScrollBlockRef?: RefObject<HTMLDivElement | null>;
 }) {
   const [internalOpenIndex, setInternalOpenIndex] = useState<number | null>(null);
   const controlled = controlledOpenIndex !== undefined;
@@ -1210,7 +1213,7 @@ function ClientTherapyExamplesList({
             hideGuideToggleOnCard={hideCardGuideToggle}
             selfHelpPrintBlockId={selfHelpPrintBlockId}
             onSelfHelpPrintBefore={onSelfHelpPrintBefore}
-            guideScrollTitleRef={guideScrollTitleRef}
+            guideScrollBlockRef={guideScrollBlockRef}
           />
         );
       })}
