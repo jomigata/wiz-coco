@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { EgoOkAnalysisDetailOriginBanner } from '@/components/tests/egoOk/EgoOkAnalysisDetailOriginBanner';
+import { EgoOkAnalysisSingleEgoBanner } from '@/components/tests/egoOk/EgoOkAnalysisSingleEgoBanner';
 import { InnerMindCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
@@ -695,6 +695,16 @@ export default function EgoOkInnerMindPanel({
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
   const openedFromDetailLinkRef = useRef(false);
+  const singleEgoId =
+    tabNav?.singleEgoView?.tab === 'inner' ? tabNav.singleEgoView.egoId : null;
+  const listRows = useMemo(() => {
+    if (!singleEgoId) return analysisRows;
+    return analysisRows.filter((row) => row.egoId === singleEgoId);
+  }, [analysisRows, singleEgoId]);
+  const displayIndexByEgoId = useMemo(
+    () => Object.fromEntries(analysisRows.map((row, index) => [row.egoId, index])),
+    [analysisRows],
+  );
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -724,76 +734,83 @@ export default function EgoOkInnerMindPanel({
 
   useLayoutEffect(() => {
     if (embedMode) return;
-    const focus = tabNav?.analysisDetailFocus;
-    if (focus?.tab !== 'inner') return;
+    const focusEgo =
+      singleEgoId ??
+      (tabNav?.analysisDetailFocus?.tab === 'inner' ? tabNav.analysisDetailFocus.egoId : null);
+    if (!focusEgo) return;
     openedFromDetailLinkRef.current = true;
-    setOpenEgoId(focus.egoId);
-    tabNav?.clearAnalysisDetailFocus('inner');
+    setOpenEgoId(focusEgo);
+    if (tabNav?.analysisDetailFocus?.tab === 'inner') {
+      tabNav.clearAnalysisDetailFocus('inner');
+    }
     requestAnimationFrame(() => {
       scrollAnalysisTitleToTop();
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(
-          document.getElementById(egoOkInnerMindAnalysisRowId(focus.egoId)),
+          document.getElementById(egoOkInnerMindAnalysisRowId(focusEgo)),
         );
       });
     });
-  }, [embedMode, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+  }, [embedMode, singleEgoId, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
 
   useEffect(() => {
     if (embedMode) return;
+    if (singleEgoId) {
+      setOpenEgoId(singleEgoId);
+      return;
+    }
     if (openedFromDetailLinkRef.current) {
       openedFromDetailLinkRef.current = false;
       return;
     }
     setOpenEgoId(analysisRows[0]?.egoId ?? null);
-  }, [analysisRows, embedMode]);
+  }, [analysisRows, embedMode, singleEgoId]);
 
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
-      {!embedMode ? (
-        <EgoOkAnalysisDetailOriginBanner detailTab="inner" compact={compactTab} />
-      ) : null}
-      <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
-        <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
-          <EgoOkReportPrintableRoot
-            blockId="inner-mind-glance"
-            printTitle="속마음 — 한눈 요약"
-            printSubtitle="겉·속 차이 개요"
-          >
-            <InnerMindAtAGlanceBlock rows={rows} compact={compactTab} />
-          </EgoOkReportPrintableRoot>
-          <EgoOkReportPrintableRoot
-            blockId="inner-mind-chart-criteria"
-            printTitle="속마음 — 차이 차트 · 해석 기준"
-            printSubtitle="겉·속 차이 · 차이 % 구간"
-            preserveChartColors
-          >
-            <div
-              className={
-                compactTab
-                  ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
-                  : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
-              }
+      {!singleEgoId ? (
+        <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
+          <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
+            <EgoOkReportPrintableRoot
+              blockId="inner-mind-glance"
+              printTitle="속마음 — 한눈 요약"
+              printSubtitle="겉·속 차이 개요"
             >
-              <div className="relative z-0 mx-auto w-[16.75rem] max-w-full shrink-0 overflow-visible lg:mx-0 lg:shrink-0">
-                <div className="flex w-full flex-col items-stretch gap-2">
-                  <EgoOkInnerMindOverviewChart rows={chartRows} />
+              <InnerMindAtAGlanceBlock rows={rows} compact={compactTab} />
+            </EgoOkReportPrintableRoot>
+            <EgoOkReportPrintableRoot
+              blockId="inner-mind-chart-criteria"
+              printTitle="속마음 — 차이 차트 · 해석 기준"
+              printSubtitle="겉·속 차이 · 차이 % 구간"
+              preserveChartColors
+            >
+              <div
+                className={
+                  compactTab
+                    ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                    : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+                }
+              >
+                <div className="relative z-0 mx-auto w-[16.75rem] max-w-full shrink-0 overflow-visible lg:mx-0 lg:shrink-0">
+                  <div className="flex w-full flex-col items-stretch gap-2">
+                    <EgoOkInnerMindOverviewChart rows={chartRows} />
+                  </div>
+                </div>
+                <div className="flex min-w-0 w-full flex-1 flex-col">
+                  <InnerMindHeroCard
+                    compact={compactTab}
+                    titleNode={
+                      <InnerMindInterpretationCriteriaTitle compact={compactTab} />
+                    }
+                  >
+                    <InnerMindInterpretationCriteriaGrid compact={compactTab} />
+                  </InnerMindHeroCard>
                 </div>
               </div>
-              <div className="flex min-w-0 w-full flex-1 flex-col">
-                <InnerMindHeroCard
-                  compact={compactTab}
-                  titleNode={
-                    <InnerMindInterpretationCriteriaTitle compact={compactTab} />
-                  }
-                >
-                  <InnerMindInterpretationCriteriaGrid compact={compactTab} />
-                </InnerMindHeroCard>
-              </div>
-            </div>
-          </EgoOkReportPrintableRoot>
-        </div>
-      </ReportInsightBlock>
+            </EgoOkReportPrintableRoot>
+          </div>
+        </ReportInsightBlock>
+      ) : null}
 
       <ReportInsightBlock
         tone="sky"
@@ -804,18 +821,23 @@ export default function EgoOkInnerMindPanel({
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
             <div ref={analysisTitleRef}>
               <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
-                속마음 분석
+                {singleEgoId ? `${singleEgoId} 속마음 분석` : '속마음 분석'}
               </p>
               <EgoOkAnalysisSectionSubtitle compact={compactTab}>
-                {INNER_MIND_ANALYSIS_LIST_HINT}
+                {singleEgoId
+                  ? '요약 상세보기로 이동한 화면입니다. 다른 자아는 숨겨져 있습니다.'
+                  : INNER_MIND_ANALYSIS_LIST_HINT}
               </EgoOkAnalysisSectionSubtitle>
             </div>
+            {singleEgoId ? (
+              <EgoOkAnalysisSingleEgoBanner tab="inner" egoId={singleEgoId} compact={compactTab} />
+            ) : null}
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-              {analysisRows.map((row, index) => (
+              {listRows.map((row) => (
                 <InnerMindAnalysisRow
                   key={row.egoId}
                   row={row}
-                  index={index}
+                  index={displayIndexByEgoId[row.egoId] ?? 0}
                   detailOpen={openEgoId === row.egoId}
                   onTitleActivate={() => activateEgoFromTitle(row.egoId as EgoScaleId)}
                   onOpenDetailIfClosed={() => openEgoDetailOnly(row.egoId as EgoScaleId)}

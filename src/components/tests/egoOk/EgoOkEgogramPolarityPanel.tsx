@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { EgoOkAnalysisDetailOriginBanner } from '@/components/tests/egoOk/EgoOkAnalysisDetailOriginBanner';
+import { EgoOkAnalysisSingleEgoBanner } from '@/components/tests/egoOk/EgoOkAnalysisSingleEgoBanner';
 import { PolarityCounselMetricChartBlock } from '@/components/tests/egoOk/EgoOkAnalysisRowCounselMetricBlocks';
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
@@ -580,6 +580,16 @@ export default function EgoOkEgogramPolarityPanel({
   const analysisTitleRef = useRef<HTMLDivElement>(null);
   const tabNav = useEgoOkReportTabNav();
   const openedFromDetailLinkRef = useRef(false);
+  const singleEgoId =
+    tabNav?.singleEgoView?.tab === 'polarity' ? tabNav.singleEgoView.egoId : null;
+  const listRows = useMemo(() => {
+    if (!singleEgoId) return analysisRows;
+    return analysisRows.filter((row) => row.id === singleEgoId);
+  }, [analysisRows, singleEgoId]);
+  const displayIndexByEgoId = useMemo(
+    () => Object.fromEntries(analysisRows.map((row, index) => [row.id, index])),
+    [analysisRows],
+  );
 
   const scrollAnalysisTitleToTop = useCallback(() => {
     scrollReportPanelElementToVisibleTop(analysisTitleRef.current);
@@ -608,73 +618,82 @@ export default function EgoOkEgogramPolarityPanel({
   );
 
   useLayoutEffect(() => {
-    const focus = tabNav?.analysisDetailFocus;
-    if (focus?.tab !== 'polarity') return;
+    const focusEgo =
+      singleEgoId ??
+      (tabNav?.analysisDetailFocus?.tab === 'polarity' ? tabNav.analysisDetailFocus.egoId : null);
+    if (!focusEgo) return;
     openedFromDetailLinkRef.current = true;
-    setOpenEgoId(focus.egoId);
-    tabNav?.clearAnalysisDetailFocus('polarity');
+    setOpenEgoId(focusEgo);
+    if (tabNav?.analysisDetailFocus?.tab === 'polarity') {
+      tabNav.clearAnalysisDetailFocus('polarity');
+    }
     requestAnimationFrame(() => {
       scrollAnalysisTitleToTop();
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(
-          document.getElementById(egoOkPolarityAnalysisRowId(focus.egoId)),
+          document.getElementById(egoOkPolarityAnalysisRowId(focusEgo)),
         );
       });
     });
-  }, [tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+  }, [singleEgoId, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
 
   useEffect(() => {
+    if (singleEgoId) {
+      setOpenEgoId(singleEgoId);
+      return;
+    }
     if (openedFromDetailLinkRef.current) {
       openedFromDetailLinkRef.current = false;
       return;
     }
     setOpenEgoId(analysisRows[0]?.id ?? null);
-  }, [analysisRows]);
+  }, [analysisRows, singleEgoId]);
 
   return (
     <div className="mx-auto w-full max-w-[753px] space-y-2">
-      <EgoOkAnalysisDetailOriginBanner detailTab="polarity" compact={compactTab} />
-      <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
-        <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
-          <EgoOkReportPrintableRoot
-            blockId="polarity-glance"
-            printTitle="부정성 — 한눈 요약"
-            printSubtitle="긍정·부정 % 개요"
-          >
-            <EgoOkReportAtAGlanceBlock
-              sections={polarityGlanceSections}
-              compact={compactTab}
-              signalsMode="polarity"
-            />
-          </EgoOkReportPrintableRoot>
-          <EgoOkReportPrintableRoot
-            blockId="polarity-chart-criteria"
-            printTitle="부정성 — 비율 차트 · 해석 기준"
-            printSubtitle="부정 % · 구간"
-            preserveChartColors
-          >
-            <div
-              className={
-                compactTab
-                  ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
-                  : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
-              }
+      {!singleEgoId ? (
+        <ReportInsightBlock tone="indigo" compact className={compactTab ? '!p-2.5' : undefined}>
+          <div className={compactTab ? 'space-y-2' : 'space-y-3'}>
+            <EgoOkReportPrintableRoot
+              blockId="polarity-glance"
+              printTitle="부정성 — 한눈 요약"
+              printSubtitle="긍정·부정 % 개요"
             >
-              <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
-                <EgoOkEgogramPolarityOverviewChart rows={chartRows} />
+              <EgoOkReportAtAGlanceBlock
+                sections={polarityGlanceSections}
+                compact={compactTab}
+                signalsMode="polarity"
+              />
+            </EgoOkReportPrintableRoot>
+            <EgoOkReportPrintableRoot
+              blockId="polarity-chart-criteria"
+              printTitle="부정성 — 비율 차트 · 해석 기준"
+              printSubtitle="부정 % · 구간"
+              preserveChartColors
+            >
+              <div
+                className={
+                  compactTab
+                    ? 'flex w-full flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-3'
+                    : 'flex w-full flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-4'
+                }
+              >
+                <div className="relative z-0 mx-auto flex w-[16.75rem] max-w-full shrink-0 flex-col items-stretch gap-2 overflow-visible lg:mx-0 lg:shrink-0">
+                  <EgoOkEgogramPolarityOverviewChart rows={chartRows} />
+                </div>
+                <div className="flex min-w-0 w-full flex-1 flex-col">
+                  <PolarityInsightCard
+                    compact={compactTab}
+                    titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
+                  >
+                    <PolarityInterpretationCriteriaGrid compact={compactTab} />
+                  </PolarityInsightCard>
+                </div>
               </div>
-              <div className="flex min-w-0 w-full flex-1 flex-col">
-                <PolarityInsightCard
-                  compact={compactTab}
-                  titleNode={<PolarityInterpretationCriteriaTitle compact={compactTab} />}
-                >
-                  <PolarityInterpretationCriteriaGrid compact={compactTab} />
-                </PolarityInsightCard>
-              </div>
-            </div>
-          </EgoOkReportPrintableRoot>
-        </div>
-      </ReportInsightBlock>
+            </EgoOkReportPrintableRoot>
+          </div>
+        </ReportInsightBlock>
+      ) : null}
 
       <ReportInsightBlock
         tone="sky"
@@ -685,18 +704,23 @@ export default function EgoOkEgogramPolarityPanel({
           <section className={compactTab ? 'space-y-1.5' : 'space-y-3'}>
             <div ref={analysisTitleRef}>
               <p className={`${compactTab ? 'mb-0.5' : 'mb-1'} font-semibold text-slate-100 ${titleText}`}>
-                자아별 부정성 분석
+                {singleEgoId ? `${singleEgoId} 부정성 분석` : '자아별 부정성 분석'}
               </p>
               <EgoOkAnalysisSectionSubtitle compact={compactTab}>
-                {POLARITY_ANALYSIS_LIST_HINT}
+                {singleEgoId
+                  ? '요약 상세보기로 이동한 화면입니다. 다른 자아는 숨겨져 있습니다.'
+                  : POLARITY_ANALYSIS_LIST_HINT}
               </EgoOkAnalysisSectionSubtitle>
             </div>
+            {singleEgoId ? (
+              <EgoOkAnalysisSingleEgoBanner tab="polarity" egoId={singleEgoId} compact={compactTab} />
+            ) : null}
             <ol className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/15">
-              {analysisRows.map((row, index) => (
+              {listRows.map((row) => (
                 <EgoPolarityAnalysisRow
                   key={row.id}
                   row={row}
-                  index={index}
+                  index={displayIndexByEgoId[row.id] ?? 0}
                   scale={scaleById[row.id]!}
                   report={report}
                   detailOpen={openEgoId === row.id}

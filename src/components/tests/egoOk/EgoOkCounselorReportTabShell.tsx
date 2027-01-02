@@ -29,6 +29,11 @@ import {
   type EgoOkCounselFlowScrollTarget,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
+import {
+  parseEgoOkAnalysisDeeplink,
+  syncEgoOkAnalysisDeeplink,
+  type EgoOkAnalysisDeeplink,
+} from '@/lib/egoOkReportAnalysisDeeplink';
 
 export type CounselorReportTab = {
   id: string;
@@ -112,6 +117,7 @@ export default function EgoOkCounselorReportTabShell({
     tab: EgoOkAnalysisDetailTab;
     egoId: EgoScaleId;
   } | null>(null);
+  const [singleEgoView, setSingleEgoView] = useState<EgoOkAnalysisDeeplink | null>(null);
   const [analysisReturnTarget, setAnalysisReturnTarget] =
     useState<EgoOkAnalysisReturnTarget | null>(null);
   const counselFlowOpenStepRef = useRef<number | null>(null);
@@ -124,6 +130,30 @@ export default function EgoOkCounselorReportTabShell({
     if (counselFlowScrollToStep != null || scaleAnalysisScrollToSummary != null) return;
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeId, counselFlowScrollToStep, scaleAnalysisScrollToSummary]);
+
+  const applyAnalysisDeeplink = useCallback((link: EgoOkAnalysisDeeplink | null) => {
+    if (!link) {
+      setSingleEgoView(null);
+      syncEgoOkAnalysisDeeplink(null);
+      return;
+    }
+    setSingleEgoView(link);
+    setAnalysisDetailFocus(link);
+    setActiveId(link.tab);
+    setPreviewId(null);
+    syncEgoOkAnalysisDeeplink(link);
+  }, []);
+
+  useEffect(() => {
+    const applyFromHash = () => {
+      const next = parseEgoOkAnalysisDeeplink(window.location.hash);
+      if (next) applyAnalysisDeeplink(next);
+      else setSingleEgoView(null);
+    };
+    applyFromHash();
+    window.addEventListener('hashchange', applyFromHash);
+    return () => window.removeEventListener('hashchange', applyFromHash);
+  }, [applyAnalysisDeeplink]);
 
   useEffect(() => {
     const scaleId = scaleAnalysisScrollToSummary;
@@ -160,7 +190,10 @@ export default function EgoOkCounselorReportTabShell({
           scaleId,
         });
       }
-      setAnalysisDetailFocus({ tab, egoId });
+      const link: EgoOkAnalysisDeeplink = { tab, egoId };
+      setSingleEgoView(link);
+      setAnalysisDetailFocus(link);
+      syncEgoOkAnalysisDeeplink(link);
       selectTab(tab);
     },
     [activeId, selectTab],
@@ -170,10 +203,21 @@ export default function EgoOkCounselorReportTabShell({
     setAnalysisDetailFocus((prev) => (prev?.tab === tab ? null : prev));
   }, []);
 
+  const clearSingleEgoView = useCallback((tab: EgoOkAnalysisDetailTab) => {
+    setSingleEgoView((prev) => {
+      if (prev?.tab !== tab) return prev;
+      syncEgoOkAnalysisDeeplink(null);
+      return null;
+    });
+    setAnalysisDetailFocus(null);
+  }, []);
+
   const returnToAnalysisOrigin = useCallback(() => {
     const target = analysisReturnTarget;
+    setSingleEgoView(null);
+    syncEgoOkAnalysisDeeplink(null);
+    setAnalysisDetailFocus(null);
     if (!target) return;
-    setAnalysisReturnTarget(null);
     if (target.kind === 'counsel-flow') {
       setCounselFlowScrollToStep({ stepOrder: target.stepOrder, scaleId: target.scaleId });
       selectTab('counsel-flow');
@@ -190,6 +234,8 @@ export default function EgoOkCounselorReportTabShell({
       analysisDetailFocus,
       openAnalysisDetail,
       clearAnalysisDetailFocus,
+      singleEgoView,
+      clearSingleEgoView,
       analysisReturnTarget,
       returnToAnalysisOrigin,
       setCounselFlowOpenStep,
@@ -202,6 +248,8 @@ export default function EgoOkCounselorReportTabShell({
       analysisDetailFocus,
       openAnalysisDetail,
       clearAnalysisDetailFocus,
+      singleEgoView,
+      clearSingleEgoView,
       analysisReturnTarget,
       returnToAnalysisOrigin,
       setCounselFlowOpenStep,
