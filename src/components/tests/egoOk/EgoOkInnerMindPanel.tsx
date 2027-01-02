@@ -52,7 +52,9 @@ import {
 } from '@/components/tests/egoOk/egoOkReportReadable';
 import { EgoOkReportAtAGlanceBlock } from '@/components/tests/egoOk/EgoOkReportAtAGlanceBlock';
 import { ClientSelfHelpTherapyTealSection } from '@/components/tests/egoOk/EgoOkSelfHelpTherapyPanel';
+import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
 import { EgoOkReportPrintableRoot } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
+import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 import { useEgoOkReportPrintTabLabel } from '@/components/tests/egoOk/useEgoOkReportPrintTabLabel';
 import { Plus243KeyText } from '@/components/tests/egoOk/Plus243Display';
 import { buildInnerMindRowClientTherapyExample } from '@/lib/egoOkSelfHelpTherapySupplementary';
@@ -84,16 +86,18 @@ function innerMindMetricStripShell(_band: InnerMindGapBand): string {
   return 'flex w-full flex-wrap items-center gap-y-0.5 rounded-lg border border-white/10 bg-black/15 px-2.5 py-2';
 }
 
-function InnerMindRowDetailAffordance({ compact, open }: { compact?: boolean; open: boolean }) {
+const INNER_MIND_BAND_LABEL_CLASS = 'text-xs font-medium sm:text-[13px]';
+
+function InnerMindRowDetailAffordance({ open }: { open: boolean }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 font-medium ${
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md border px-2 py-0.5 ${INNER_MIND_BAND_LABEL_CLASS} ${
         open
-          ? 'border-sky-400/40 bg-sky-950/40 text-sky-100'
-          : 'border-white/15 bg-white/[0.04] text-slate-400'
-      } ${compact ? 'text-[11px]' : 'text-xs'}`}
+          ? 'border-sky-400/40 bg-sky-950/40 text-white'
+          : 'border-white/15 bg-white/[0.04] text-white'
+      }`}
     >
-      {open ? '접기' : '상세보기'}
+      {open ? '상세보기 닫기' : '상세보기 열기'}
       <svg
         className={`h-3.5 w-3.5 shrink-0 text-rose-400 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
         viewBox="0 0 20 20"
@@ -479,6 +483,37 @@ function InnerMindAnalysisRow({
   const rowPrintSectionTitle = `${index + 1} ${row.egoShort} ${row.egoLabel} ↔ ${row.okShort}`;
   const insightsBlockId = `inner-mind-${row.egoId}-insights`;
   const selfHelpPrintBlockId = `inner-mind-${row.egoId}-self-help`;
+  const rowPrintBlockId = `inner-mind-${row.egoId}-row`;
+  const rowDetailBundleRef = useRef<HTMLDivElement>(null);
+  const registerBlock = useEgoOkReportBlockPrintOptional()?.registerBlock;
+  const unregisterBlock = useEgoOkReportBlockPrintOptional()?.unregisterBlock;
+  const registerParentChildren = useEgoOkReportBlockPrintOptional()?.registerParentChildren;
+  const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
+
+  useLayoutEffect(() => {
+    if (!registerBlock || !unregisterBlock || !registerParentChildren || !unregisterParentChildren) {
+      return;
+    }
+    registerBlock({
+      id: rowPrintBlockId,
+      title: rowPrintSectionTitle,
+      getRoot: () => rowDetailBundleRef.current,
+    });
+    registerParentChildren(rowPrintBlockId, [insightsBlockId, selfHelpPrintBlockId]);
+    return () => {
+      unregisterParentChildren(rowPrintBlockId);
+      unregisterBlock(rowPrintBlockId);
+    };
+  }, [
+    insightsBlockId,
+    registerBlock,
+    registerParentChildren,
+    rowPrintBlockId,
+    rowPrintSectionTitle,
+    selfHelpPrintBlockId,
+    unregisterBlock,
+    unregisterParentChildren,
+  ]);
   /** 인쇄 — 「내담자 자율치료」 바로 아래(번호·자아명·겉/속·차이) */
   const printSectionBelowLabel = useMemo(
     () => (
@@ -579,9 +614,7 @@ function InnerMindAnalysisRow({
     >
       <div className={`min-w-0 ${bodyLead}`}>
         <div
-          className={`grid items-center rounded-lg px-0.5 ${
-            hideDetailToggle ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'
-          } ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
+          className={`grid grid-cols-1 items-center rounded-lg px-0.5 ${compact ? 'gap-x-2 gap-y-1 py-1' : 'gap-x-2.5 gap-y-1.5 py-1.5'}`}
         >
             <div
               className={`col-start-1 row-start-1 min-w-0 rounded-md text-left ${
@@ -611,24 +644,17 @@ function InnerMindAnalysisRow({
                   </span>
                   <span className="font-normal text-slate-300">{row.okShort}</span>
                 </span>
+                <EgoOkReportPrintImmediateButton
+                  mode="block"
+                  blockId={rowPrintBlockId}
+                  compact={compact}
+                  ariaLabel={`${row.egoShort} 속마음 분석 인쇄`}
+                  onBeforePrint={() => {
+                    if (!detailOpen) onOpenDetailIfClosed();
+                  }}
+                />
               </span>
             </div>
-            {hideDetailToggle ? null : (
-              <div
-                className="col-start-2 row-span-2 flex shrink-0 items-center justify-end gap-1.5 self-center"
-                data-ego-ok-no-print
-              >
-                <button
-                  type="button"
-                  className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
-                  aria-expanded={detailOpen}
-                  aria-label={detailOpen ? '상세 접기' : '상세보기'}
-                  onClick={onTitleActivate}
-                >
-                  <InnerMindRowDetailAffordance compact={compact} open={detailOpen} />
-                </button>
-              </div>
-            )}
             <div
               className={`col-start-1 row-start-2 min-w-0 rounded-md text-left ${compact ? 'mt-0' : 'mt-0.5'} ${
                 hideDetailToggle
@@ -671,13 +697,29 @@ function InnerMindAnalysisRow({
                   <span className="text-slate-300">)</span>
                 </span>
                 <span className="ml-auto inline-flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-0.5 pl-2">
-                  <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{row.bandLabel}</span>
+                  <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>{row.bandLabel}</span>
+                  {hideDetailToggle ? null : (
+                    <button
+                      type="button"
+                      className="cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+                      aria-expanded={detailOpen}
+                      aria-label={detailOpen ? '상세보기 닫기' : '상세보기 열기'}
+                      data-ego-ok-no-print
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onTitleActivate();
+                      }}
+                    >
+                      <InnerMindRowDetailAffordance open={detailOpen} />
+                    </button>
+                  )}
                 </span>
               </span>
             </div>
           </div>
 
         <div
+          ref={rowDetailBundleRef}
           className={`mt-2 rounded-lg border border-white/15 bg-slate-950/45 ${
             compact ? 'space-y-3 px-2.5 py-2.5' : 'space-y-3.5 px-3 py-3'
           } ${detailOpen ? '' : 'hidden'}`}
@@ -696,6 +738,7 @@ function InnerMindAnalysisRow({
               examples={[clientSelfHelpExample]}
               layout="single"
               className="!mt-0"
+              guideToggleLabels={{ open: '실천예제 보기', close: '실천예제 닫기' }}
               printSectionBelowLabel={printSectionBelowLabel}
               blockPrint={{
                 id: selfHelpPrintBlockId,
