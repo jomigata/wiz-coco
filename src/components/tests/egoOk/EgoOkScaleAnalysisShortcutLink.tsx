@@ -7,6 +7,12 @@ import {
 import { EgoOkReportNavTriangle } from '@/components/tests/egoOk/egoOkReportNavTriangle';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
+function useShowScaleReturnFromAnalysisOrigin(scaleId: EgoScaleId): boolean {
+  const tabNav = useEgoOkReportTabNav();
+  const target = tabNav?.analysisReturnTarget;
+  return target != null && target.scaleId === scaleId;
+}
+
 function useScaleReturnToSummaryAction(scaleId: EgoScaleId) {
   const tabNav = useEgoOkReportTabNav();
   if (!tabNav) return null;
@@ -29,9 +35,10 @@ export function EgoOkScaleAnalysisShortcutLink({
   compact?: boolean;
 }) {
   const onClick = useScaleReturnToSummaryAction(scaleId);
+  const showReturn = useShowScaleReturnFromAnalysisOrigin(scaleId);
   const size = compact ? 'text-xs' : 'text-sm';
   const scaleTitle = egoOkScaleAnalysisTitle(scaleId);
-  if (!onClick) return null;
+  if (!onClick || !showReturn) return null;
 
   return (
     <button
@@ -57,7 +64,8 @@ export function EgoOkScaleReturnToSummaryButton({
   compact?: boolean;
 }) {
   const onClick = useScaleReturnToSummaryAction(scaleId);
-  if (!onClick) return null;
+  const showReturn = useShowScaleReturnFromAnalysisOrigin(scaleId);
+  if (!onClick || !showReturn) return null;
 
   return (
     <button

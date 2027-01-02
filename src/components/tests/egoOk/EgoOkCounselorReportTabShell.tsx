@@ -92,11 +92,14 @@ export default function EgoOkCounselorReportTabShell({
   const activePanel =
     tabs.find((t) => t.id === displayId)?.panel ?? tabs.find((t) => t.id === activeId)?.panel;
 
-  const selectTab = useCallback((id: string) => {
+  const selectTab = useCallback((id: string, options?: { preserveAnalysisReturn?: boolean }) => {
     const prev = activeIdRef.current;
     if (id !== prev && (prev === 'polarity' || prev === 'inner')) {
       setSingleEgoView(null);
       syncEgoOkAnalysisDeeplink(null);
+    }
+    if ((id === 'polarity' || id === 'inner') && !options?.preserveAnalysisReturn) {
+      setAnalysisReturnTarget(null);
     }
     setActiveId(id);
     setPreviewId(null);
@@ -202,7 +205,7 @@ export default function EgoOkCounselorReportTabShell({
       setSingleEgoView(link);
       setAnalysisDetailFocus(link);
       syncEgoOkAnalysisDeeplink(link);
-      selectTab(tab);
+      selectTab(tab, { preserveAnalysisReturn: true });
     },
     [activeId, selectTab],
   );

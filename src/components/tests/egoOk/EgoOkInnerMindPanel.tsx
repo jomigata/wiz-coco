@@ -96,7 +96,7 @@ function innerMindGapBandAfterDifference(bandLabel: string, bandTextTone: string
   return (
     <>
       <span className="text-slate-300" aria-hidden>
-        {'  :  '}
+        {'   :   '}
       </span>
       <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>{bandLabel}</span>
     </>

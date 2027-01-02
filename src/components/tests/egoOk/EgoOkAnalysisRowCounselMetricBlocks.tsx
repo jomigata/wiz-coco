@@ -256,7 +256,7 @@ export function InnerMindAnalysisRowPrintHeaderBlock({
           trailing={
             <>
               <span className="text-slate-300" aria-hidden>
-                {'  :  '}
+                {'   :   '}
               </span>
               <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>
                 {row.bandLabel}

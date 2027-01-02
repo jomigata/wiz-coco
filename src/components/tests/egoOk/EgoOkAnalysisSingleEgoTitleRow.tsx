@@ -24,7 +24,8 @@ export function EgoOkAnalysisSingleEgoTitleRow({
   titleRef?: React.RefObject<HTMLDivElement | null>;
 }) {
   const tabNav = useEgoOkReportTabNav();
-  const showReturn = tabNav?.analysisReturnTarget != null;
+  const returnTarget = tabNav?.analysisReturnTarget;
+  const showReturn = returnTarget != null && returnTarget.scaleId === egoScaleId;
 
   return (
     <div
@@ -43,7 +44,7 @@ export function EgoOkAnalysisSingleEgoTitleRow({
           className={`shrink-0 rounded-lg border border-amber-400/40 bg-amber-950/35 px-2.5 py-1.5 font-medium text-amber-100 transition-colors hover:bg-amber-950/55 ${
             compact ? 'text-xs' : 'text-sm'
           }`}
-          onClick={() => tabNav.returnToAnalysisOrigin()}
+          onClick={() => tabNav?.returnToAnalysisOrigin()}
         >
           {egoOkScaleAnalysisTitle(egoScaleId)} 돌아가기
         </button>
