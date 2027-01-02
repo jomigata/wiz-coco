@@ -163,25 +163,35 @@ function PolarityPoleCriteriaRelation({
   );
 }
 
-function PolarityPoleCriteriaCell({
-  pole,
-  compact,
-}: {
-  pole: '긍정' | '부정';
-  compact?: boolean;
-}) {
-  const labelSize = compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-[1.65rem]';
+function PolarityShareFormulaUnifiedRow({ compact }: { compact?: boolean }) {
+  const labelSize = compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl';
   const pctSize = compact ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm';
-  const labelTone = POLARITY_POLE_CRITERIA_LABEL_CLASS[pole];
+  const body = compact ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm';
 
-  return polarityCriteriaCellShell(
-    compact,
-    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 leading-snug [word-break:keep-all]">
+  const poleBlock = (pole: '긍정' | '부정') => (
+    <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
       <span className="inline-flex shrink-0 items-baseline gap-px">
-        <span className={`font-bold leading-none ${labelSize} ${labelTone}`}>{pole}</span>
+        <span
+          className={`font-bold leading-none ${labelSize} ${POLARITY_POLE_CRITERIA_LABEL_CLASS[pole]}`}
+        >
+          {pole}
+        </span>
         <span className={`font-medium tabular-nums leading-none text-slate-400 ${pctSize}`}>(%)</span>
       </span>
       <PolarityPoleCriteriaRelation pole={pole} compact={compact} />
+    </span>
+  );
+
+  return polarityCriteriaCellShell(
+    compact,
+    <p
+      className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 leading-snug [word-break:keep-all] ${body}`}
+    >
+      {poleBlock('긍정')}
+      <span className="shrink-0 font-normal text-slate-500" aria-hidden>
+        ·
+      </span>
+      {poleBlock('부정')}
     </p>,
   );
 }
@@ -242,7 +252,7 @@ function PolarityInterpretationCriteriaCell({
   );
 }
 
-/** 해석 기준 — 긍·부 비율 1행, 부정% 구간 2행×2열 (속마음 +/− 행과 동일 구조) */
+/** 해석 기준 — 긍·부 비율 1행(통합), 부정% 구간 2행×2열 */
 function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) {
   const pairRows: (typeof EGOGRAM_POLARITY_INTERPRETATION_RULES)[number][][] = [];
   for (let i = 0; i < EGOGRAM_POLARITY_INTERPRETATION_RULES.length; i += 2) {
@@ -256,10 +266,7 @@ function PolarityInterpretationCriteriaGrid({ compact }: { compact?: boolean }) 
     <div
       className={`rounded-xl border border-white/10 bg-black/15 p-2 ring-1 ring-white/[0.06] ${stackGap}`}
     >
-      <div className={`grid grid-cols-2 ${rowGap}`}>
-        <PolarityPoleCriteriaCell pole="긍정" compact={compact} />
-        <PolarityPoleCriteriaCell pole="부정" compact={compact} />
-      </div>
+      <PolarityShareFormulaUnifiedRow compact={compact} />
       {pairRows.map((pair, rowIndex) => (
         <div key={rowIndex} className={`grid grid-cols-2 ${rowGap}`}>
           {pair.map((rule) => (
@@ -459,7 +466,7 @@ function PolarityReadingInsightSections({
             index={polarityRowIndex}
             compact={compact}
             scaleReturnInHeader
-            sentence={<PolarityCounselSentence polarityRow={polarityRow} scale={scale} />}
+            sentence={<PolarityCounselSentence polarityRow={polarityRow} />}
           />
         </div>
       </div>
@@ -749,8 +756,8 @@ export default function EgoOkEgogramPolarityPanel({
     [polarityRows],
   );
   const polarityGlanceSections = useMemo(
-    () => buildPolarityAtAGlanceSections(polarityRows, egogram),
-    [polarityRows, egogram],
+    () => buildPolarityAtAGlanceSections(polarityRows),
+    [polarityRows],
   );
   const titleText = compactTab ? SCALE_COPY_TEXT_COMPACT : SCALE_COPY_TEXT;
   const [openEgoId, setOpenEgoId] = useState<EgoScaleId | null>(null);
