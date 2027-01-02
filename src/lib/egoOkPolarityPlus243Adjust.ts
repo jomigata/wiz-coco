@@ -49,11 +49,11 @@ const KIND_PROSE: Record<
   maintain: ({ scaleId, stage }) =>
     `${scaleId} ${stage}단계는 243+ 권장 에너지(4~6)이고 부정도 40% 이하이다. 이 자아는 잘 쓰이고 있는 편이니 유지하고, 시간은 다른 자아나 다른 탭에 둔다`,
   polarity_prevent: ({ scaleId, stage }) =>
-    `${scaleId} ${stage}단계 에너지는 권장(4~6)에 가깝다. 1순위는 에너지를 건드리기보다 ${NEG_EXPR_THOUGHT_SUBJ} 더 오르지 않게 막는 것이고, 실전에서 쓸 대안 표현 한 가지부터 먼저 본다`,
+    `${scaleId} ${stage}단계 에너지는 권장구간이다. 1순위는 에너지를 건드리기보다 ${NEG_EXPR_THOUGHT_SUBJ} 더 오르지 않게 막는 것이고, 실전에서 쓸 대안 표현 한 가지부터 먼저 본다`,
   polarity_first: ({ scaleId, stage, band }) =>
     stage <= 3 && band !== 'within40'
       ? `${scaleId} ${stage}단계는 243+ 권장(4~6)보다 낮아 에너지가 부족한 편이다. 부정 %가 높을 때는 에너지를 무리하게 키우기보다, 자기비판·무기력·회피를 살피고 ${NEG_EXPR_THOUGHT_OBJ} 먼저 본다. 243+패턴 (${stage}단계)의 에너지는 그다음에 함께 맞춘다`
-      : `${scaleId} ${stage}단계 에너지는 권장(4~6)에 가깝다. 1순위는 부정 진술 동의(비판·제약 쪽)를 줄이고 ${NEG_EXPR_THOUGHT_OBJ} 먼저 다룬다. 부정성 탭 과제를 중심에 둔다`,
+      : `${scaleId} ${stage}단계 에너지는 권장구간이다. 1순위는 부정 진술 동의(비판·제약 쪽)를 줄이고 ${NEG_EXPR_THOUGHT_OBJ} 먼저 다룬다. 부정성 탭 과제를 중심에 둔다`,
   energy_first: ({ scaleId, stage }) =>
     `${scaleId} ${stage}단계는 243+ 권장(4~6)보다 낮아 에너지가 부족한 편이다. 부정 %는 40% 이하이므로 1순위는 243+에서 단계·에너지를 맞추는 것이고, ${NEG_EXPR_THOUGHT_OBJ} 유지·보조로 짧게만 본다`,
   both: ({ scaleId, stage }) =>
