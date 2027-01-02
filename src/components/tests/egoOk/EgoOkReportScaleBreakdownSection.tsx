@@ -570,26 +570,35 @@ function ScaleNoteLine({ children, compact = false }: { children: ReactNode; com
   );
 }
 
-/** 상담 포인트 — 「예:」 이후 예시 문장은 다음 줄 */
-function CounselPointNoteLine({ text, compact = false }: { text: string; compact?: boolean }) {
-  const exMatch = text.match(/\s예:\s*/);
-  if (!exMatch || exMatch.index === undefined) {
-    return (
-      <ScaleNoteLine compact={compact}>
-        <RichEgogramText text={text} />
-      </ScaleNoteLine>
-    );
+const COUNSEL_POINT_EXAMPLE_SPLIT = /\s예:\s*/;
+
+function splitCounselPointLeadAndExample(line: string): { lead: string; example: string | null } {
+  const match = line.match(COUNSEL_POINT_EXAMPLE_SPLIT);
+  if (!match || match.index === undefined) {
+    return { lead: line, example: null };
   }
-  const lead = text.slice(0, exMatch.index).trim();
-  const example = text.slice(exMatch.index + exMatch[0].length).trim();
+  const lead = line.slice(0, match.index).trimEnd();
+  const example = line.slice(match.index + match[0].length).trim();
+  return { lead, example: example.length > 0 ? example : null };
+}
+
+/** 상담 포인트 — 본문과 「예:」 사례를 시각적으로 분리 */
+function ScaleCounselPointLine({ text, compact = false }: { text: string; compact?: boolean }) {
+  const { lead, example } = splitCounselPointLeadAndExample(text);
+  const exampleBody = compact ? 'text-xs leading-relaxed' : 'text-sm leading-relaxed';
   return (
     <ScaleNoteLine compact={compact}>
-      <span className="block min-w-0">
+      <span className="block min-w-0 space-y-1.5">
         <RichEgogramText text={lead} />
         {example ? (
-          <span className={`mt-1.5 block pl-0 text-slate-300/95 ${compact ? 'text-xs sm:text-sm' : ''}`}>
-            <span className="text-slate-400">예: </span>
-            <RichEgogramText text={example} />
+          <span
+            className={`block rounded-md border border-sky-400/20 border-l-[3px] border-l-sky-400/55 bg-sky-950/30 py-1.5 pl-2 pr-2 ${exampleBody}`}
+            data-ego-ok-counsel-point-example
+          >
+            <span className="mb-0.5 block text-[11px] font-semibold tracking-wide text-sky-300/95">예시</span>
+            <span className="text-slate-100/90">
+              <RichEgogramText text={example} />
+            </span>
           </span>
         ) : null}
       </span>
@@ -989,12 +998,10 @@ export function EgoOkScalePoster({
                       />
                     ) : block.title === '상담 포인트' && polarityRow ? (
                       <>
-                        <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
-                          {block.lines.map((line) => (
-                            <CounselPointNoteLine key={line} text={line} compact={compact} />
-                          ))}
-                        </div>
-                        <div className={block.lines.length > 0 ? (compact ? 'mt-4' : 'mt-5') : undefined}>
+                        {block.lines.map((line) => (
+                          <ScaleCounselPointLine key={line} text={line} compact={compact} />
+                        ))}
+                        <div className={block.lines.length > 0 ? (compact ? 'mt-2' : 'mt-2.5') : undefined}>
                           <EgoOkScaleCounselPointMetrics
                             scaleId={scaleId}
                             scale={scale}
