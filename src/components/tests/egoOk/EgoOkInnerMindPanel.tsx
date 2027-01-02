@@ -16,7 +16,6 @@ import { InnerMindCounselSentence } from '@/components/tests/egoOk/EgoOkScaleCou
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkInnerMindAnalysisRowId,
-  scrollEgoOkActiveTabPageHeaderToPanelTop,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -869,14 +868,8 @@ export default function EgoOkInnerMindPanel({
     if (!focusEgo) return;
     openedFromDetailLinkRef.current = true;
     setOpenEgoId(focusEgo);
-    if (tabNav?.analysisDetailFocus?.tab === 'inner') {
-      tabNav.clearAnalysisDetailFocus('inner');
-    }
+    if (singleEgoId) return;
     requestAnimationFrame(() => {
-      if (singleEgoId) {
-        scrollEgoOkActiveTabPageHeaderToPanelTop();
-        return;
-      }
       scrollAnalysisTitleToTop();
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(
@@ -885,6 +878,12 @@ export default function EgoOkInnerMindPanel({
       });
     });
   }, [embedMode, singleEgoId, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+
+  useEffect(() => {
+    if (tabNav?.analysisDetailFocus?.tab === 'inner') {
+      tabNav.clearAnalysisDetailFocus('inner');
+    }
+  }, [tabNav, tabNav?.analysisDetailFocus]);
 
   useEffect(() => {
     if (embedMode) return;

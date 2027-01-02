@@ -15,7 +15,6 @@ import { PolarityCounselSentence } from '@/components/tests/egoOk/EgoOkScaleCoun
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
-  scrollEgoOkActiveTabPageHeaderToPanelTop,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -641,14 +640,8 @@ export default function EgoOkEgogramPolarityPanel({
     if (!focusEgo) return;
     openedFromDetailLinkRef.current = true;
     setOpenEgoId(focusEgo);
-    if (tabNav?.analysisDetailFocus?.tab === 'polarity') {
-      tabNav.clearAnalysisDetailFocus('polarity');
-    }
+    if (singleEgoId) return;
     requestAnimationFrame(() => {
-      if (singleEgoId) {
-        scrollEgoOkActiveTabPageHeaderToPanelTop();
-        return;
-      }
       scrollAnalysisTitleToTop();
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(
@@ -657,6 +650,12 @@ export default function EgoOkEgogramPolarityPanel({
       });
     });
   }, [singleEgoId, tabNav, tabNav?.analysisDetailFocus, scrollAnalysisTitleToTop]);
+
+  useEffect(() => {
+    if (tabNav?.analysisDetailFocus?.tab === 'polarity') {
+      tabNav.clearAnalysisDetailFocus('polarity');
+    }
+  }, [tabNav, tabNav?.analysisDetailFocus]);
 
   useEffect(() => {
     if (singleEgoId) {

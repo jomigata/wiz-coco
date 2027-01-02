@@ -129,17 +129,60 @@ export function scrollEgoOkActiveTabPageHeaderToPanelTop(
   const root =
     scroller ??
     (document.querySelector('[data-ego-ok-report-panel-scroll]') as HTMLElement | null);
-  if (!root) return;
+  if (!root) return false;
   const header = root.querySelector('[data-ego-ok-tab-page-header]') as HTMLElement | null;
   if (!header) {
     root.scrollTo({ top: 0, behavior: 'auto' });
-    return;
+    return false;
   }
   const nextTop =
     root.scrollTop +
     (header.getBoundingClientRect().top - root.getBoundingClientRect().top) -
     root.clientTop;
   root.scrollTo({ top: Math.max(0, nextTop), behavior: 'auto' });
+  return true;
+}
+
+const DRILL_IN_TAB_PAGE_TITLE_SCROLL_MAX_ATTEMPTS = 48;
+
+/** 6~10 자아 → 속마음·부정성 상세보기 — 탭 패널이 붙은 뒤 pageTitle을 여러 프레임 재시도 */
+export function scheduleEgoOkDrillInTabPageTitleScroll(
+  getScroller: () => HTMLElement | null,
+  options?: { settleFrames?: number },
+) {
+  const settleFrames = options?.settleFrames ?? 4;
+  let attempts = 0;
+  let settled = 0;
+
+  const run = () => {
+    const scroller = getScroller();
+    if (!scroller) {
+      if (++attempts < DRILL_IN_TAB_PAGE_TITLE_SCROLL_MAX_ATTEMPTS) {
+        requestAnimationFrame(run);
+      }
+      return;
+    }
+
+    const header = scroller.querySelector('[data-ego-ok-tab-page-header]');
+    if (!header) {
+      if (++attempts < DRILL_IN_TAB_PAGE_TITLE_SCROLL_MAX_ATTEMPTS) {
+        requestAnimationFrame(run);
+      } else {
+        scroller.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      return;
+    }
+
+    scrollEgoOkActiveTabPageHeaderToPanelTop(scroller);
+    settled += 1;
+    if (settled < settleFrames && attempts < DRILL_IN_TAB_PAGE_TITLE_SCROLL_MAX_ATTEMPTS) {
+      attempts += 1;
+      requestAnimationFrame(run);
+      return;
+    }
+  };
+
+  requestAnimationFrame(run);
 }
 
 /** 패널 보이는 영역에서 element 상단을 N번째 줄 위치에 맞춤 (1=맨 위, 3=세 번째 줄) */

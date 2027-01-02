@@ -24,7 +24,7 @@ import {
   egoScaleIdFromAnalysisTab,
   formatEgoOkSectionTitle,
   isEgoOkScaleAnalysisTabId,
-  scrollEgoOkActiveTabPageHeaderToPanelTop,
+  scheduleEgoOkDrillInTabPageTitleScroll,
   scrollEgoScaleSummaryTitleToPanelTop,
   type EgoOkAnalysisDetailTab,
   type EgoOkAnalysisReturnTarget,
@@ -140,27 +140,25 @@ export default function EgoOkCounselorReportTabShell({
 
   useLayoutEffect(() => {
     if (counselFlowScrollToStep != null || scaleAnalysisScrollToSummary != null) return;
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeId, counselFlowScrollToStep, scaleAnalysisScrollToSummary]);
 
-  useLayoutEffect(() => {
     const view = singleEgoView;
-    if (!view || (view.tab !== 'polarity' && view.tab !== 'inner')) return;
-    if (activeId !== view.tab) return;
+    const drillInTabPageTitle =
+      view != null &&
+      (view.tab === 'polarity' || view.tab === 'inner') &&
+      activeId === view.tab;
 
-    let attempts = 0;
-    const alignPageTitle = () => {
-      const scroller = scrollRef.current;
-      if (!scroller) return;
-      const header = scroller.querySelector('[data-ego-ok-tab-page-header]');
-      if (header || attempts >= 16) {
-        scrollEgoOkActiveTabPageHeaderToPanelTop(scroller);
-        return;
-      }
-      attempts += 1;
-      requestAnimationFrame(alignPageTitle);
-    };
-    requestAnimationFrame(alignPageTitle);
+    if (drillInTabPageTitle) {
+      scheduleEgoOkDrillInTabPageTitleScroll(() => scrollRef.current);
+      return;
+    }
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeId, singleEgoView, counselFlowScrollToStep, scaleAnalysisScrollToSummary]);
+
+  useEffect(() => {
+    const view = singleEgoView;
+    if (!view || activeId !== view.tab) return;
+    if (view.tab !== 'polarity' && view.tab !== 'inner') return;
+    scheduleEgoOkDrillInTabPageTitleScroll(() => scrollRef.current);
   }, [activeId, singleEgoView]);
 
   const applyAnalysisDeeplink = useCallback((link: EgoOkAnalysisDeeplink | null) => {
@@ -174,6 +172,9 @@ export default function EgoOkCounselorReportTabShell({
     setActiveId(link.tab);
     setPreviewId(null);
     syncEgoOkAnalysisDeeplink(link);
+    if (link.tab === 'polarity' || link.tab === 'inner') {
+      scheduleEgoOkDrillInTabPageTitleScroll(() => scrollRef.current);
+    }
   }, []);
 
   useEffect(() => {
@@ -227,6 +228,7 @@ export default function EgoOkCounselorReportTabShell({
       setAnalysisDetailFocus(link);
       syncEgoOkAnalysisDeeplink(link);
       selectTab(tab, { preserveAnalysisReturn: true });
+      scheduleEgoOkDrillInTabPageTitleScroll(() => scrollRef.current);
     },
     [activeId, selectTab],
   );
