@@ -1096,7 +1096,14 @@ export function buildEgoScaleCounselFlowStatusPrompt(
   const scale = egogram.find((s) => s.id === scaleId);
   if (!scale) return null;
   const stage = rawScoreToPlus243Tier(scale.raw).stage;
-  const guidance = buildPlus243StageGuidance(scaleId, stage, stages);
+  const guidance = buildPlus243StageGuidance(
+    scaleId,
+    stage,
+    stages,
+    classifyEgogramNegativePct(
+      egoPolaritySharePercents(scale.positiveRaw, scale.negativeRaw).negPct,
+    ),
+  );
   const head = guidance[0];
   if (!head) return null;
   const prefix = `${scaleId} ·`;

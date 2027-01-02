@@ -125,6 +125,12 @@ export function classifyEgogramNegativePct(negativePct: number): EgogramNegative
   return 'over60';
 }
 
+export function egogramNegativeBandForScale(scale: EgoOkScaleScore): EgogramNegativeBand {
+  const total = scale.positiveRaw + scale.negativeRaw;
+  const negativePct = total > 0 ? Math.round((scale.negativeRaw / total) * 100) : 0;
+  return classifyEgogramNegativePct(negativePct);
+}
+
 type ScaleCopy = {
   strengths: string[];
   byBand: Record<Exclude<EgogramNegativeBand, 'within40'>, { cautions: string[]; remedies: string[] }>;

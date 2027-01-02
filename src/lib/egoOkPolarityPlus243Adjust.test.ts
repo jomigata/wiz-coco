@@ -1,6 +1,7 @@
 import {
   classifyPolarityPlus243AdjustKind,
   describePolarityPlus243AdjustmentCounsel,
+  describeStatusScaleEnergyRaiseLine,
 } from './egoOkPolarityPlus243Adjust';
 
 describe('polarityPlus243 adjust counsel', () => {
@@ -36,5 +37,17 @@ describe('polarityPlus243 adjust counsel', () => {
 
   it('maps peak stage + low neg to energy primary', () => {
     expect(classifyPolarityPlus243AdjustKind(9, 'within40')).toBe('energy_primary');
+  });
+
+  it('status raise line ties deficit + high neg to polarity before energy', () => {
+    const line = describeStatusScaleEnergyRaiseLine('FC', 3, '51-60');
+    expect(line).toMatch(/부정적인 표현·생각을 먼저/);
+    expect(line).not.toMatch(/먼저 FC 에너지를 한 단계 키우는 것이 중요/);
+  });
+
+  it('status raise line ties deficit + low neg to energy first', () => {
+    const line = describeStatusScaleEnergyRaiseLine('FC', 3, 'within40');
+    expect(line).toMatch(/먼저 FC 에너지를 한 단계 키우는 것이 중요/);
+    expect(line).toMatch(/부정적인 표현·생각을 짧게만/);
   });
 });

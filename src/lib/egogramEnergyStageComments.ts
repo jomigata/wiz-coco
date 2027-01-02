@@ -8,6 +8,7 @@ import {
   type Plus243StageBand,
   type Plus243Tier,
 } from '@/lib/egogram243Plus';
+import { egogramNegativeBandForScale } from '@/lib/egoOkEgogramPolarity';
 import {
   buildPlus243StageGuidance,
   buildManualNineStageInsight,
@@ -58,10 +59,14 @@ export function buildPeakEgogramEnergyInsight(
   const tier = rawScoreToPlus243Tier(scale.raw);
   const role = insightRoleForExtreme(tier.stage);
   const stages = egogram ? stagesFromEgogram(egogram) : undefined;
-  const manual = buildManualNineStageInsight(scale.id, scale.raw, role, stages);
+  const polarityBand = egogramNegativeBandForScale(scale);
+  const manual = buildManualNineStageInsight(scale.id, scale.raw, role, stages, polarityBand);
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const comment = `${scale.id} ${name} · ${manual.trait}`;
-  const cautions = [...manual.cautions, ...buildPlus243StageGuidance(scale.id, tier.stage, stages)];
+  const cautions = [
+    ...manual.cautions,
+    ...buildPlus243StageGuidance(scale.id, tier.stage, stages, polarityBand),
+  ];
   return wrapInsight(manual.tier, comment, manual.strengths, cautions);
 }
 
@@ -72,10 +77,14 @@ export function buildLowEgogramEnergyInsight(
   const tier = rawScoreToPlus243Tier(scale.raw);
   const role = insightRoleForExtreme(tier.stage);
   const stages = egogram ? stagesFromEgogram(egogram) : undefined;
-  const manual = buildManualNineStageInsight(scale.id, scale.raw, role, stages);
+  const polarityBand = egogramNegativeBandForScale(scale);
+  const manual = buildManualNineStageInsight(scale.id, scale.raw, role, stages, polarityBand);
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const comment = `${scale.id} ${name} · ${manual.trait}`;
-  const cautions = [...manual.cautions, ...buildPlus243StageGuidance(scale.id, tier.stage, stages)];
+  const cautions = [
+    ...manual.cautions,
+    ...buildPlus243StageGuidance(scale.id, tier.stage, stages, polarityBand),
+  ];
   return wrapInsight(manual.tier, comment, manual.strengths, cautions);
 }
 
@@ -92,7 +101,8 @@ export function buildOffRangeEgogramComment(
   if (isPlus243RecommendedStage(tier.stage)) return null;
 
   const stages = egogram ? stagesFromEgogram(egogram) : undefined;
-  const manual = buildManualNineStageInsight(scale.id, scale.raw, 'offRange', stages);
+  const polarityBand = egogramNegativeBandForScale(scale);
+  const manual = buildManualNineStageInsight(scale.id, scale.raw, 'offRange', stages, polarityBand);
   const name = EGO_ENERGY_DISPLAY_NAMES[scale.id];
   const bandLabel =
     tier.stage <= 3
@@ -104,7 +114,12 @@ export function buildOffRangeEgogramComment(
       ? '「자율치료」 탭의 상담·설명 안내를 참고하세요.'
       : '「자율치료」 탭의 상담·설명 안내를 참고하세요.';
 
-  const hints = buildPlus243StageGuidance(scale.id, tier.stage, stages).join(' ');
+  const hints = buildPlus243StageGuidance(
+    scale.id,
+    tier.stage,
+    stages,
+    egogramNegativeBandForScale(scale),
+  ).join(' ');
 
   return `${scale.id} ${name} · ${formatCurrentStageLeadIn(tier)}. ${bandLabel}. ${manual.trait} ${hints} ${steer}`;
 }

@@ -1,3 +1,4 @@
+import { egogramNegativeBandForScale } from '@/lib/egoOkEgogramPolarity';
 import type { EgoOkScaleScore } from '@/lib/egoOkScoring';
 import { normalizeEgoOkGender } from '@/lib/egoOkScoring';
 import {
@@ -153,7 +154,12 @@ function simpleBalanceHint(
 function scaleBlock(s: EgoOkScaleScore, stage: Plus243Stage, egogram: EgoOkScaleScore[]): string {
   const tier = rawScoreToPlus243Tier(s.raw);
   const lead = formatCurrentStageLeadIn(tier);
-  const guidance = buildPlus243StageGuidance(s.id, stage, stagesFromEgogram(egogram));
+  const guidance = buildPlus243StageGuidance(
+    s.id,
+    stage,
+    stagesFromEgogram(egogram),
+    egogramNegativeBandForScale(s),
+  );
   return [lead, ...guidance].join('\n\n');
 }
 

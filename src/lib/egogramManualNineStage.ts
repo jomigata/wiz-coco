@@ -26,6 +26,15 @@ import {
   plus243StageBand,
   rawScoreToPlus243Tier,
 } from '@/lib/egogram243Plus';
+import { egogramNegativeBandForScale, type EgogramNegativeBand } from '@/lib/egoOkEgogramPolarity';
+import {
+  describeStatusBothDeficitRaiseLine,
+  describeStatusDeficitRaisePriorityTail,
+  describeStatusDeficitRaiseRecommendTail,
+  describeStatusExcessLowerRecommendTail,
+  describeStatusRecommendedEnergyMicroAdjust,
+  describeStatusScaleEnergyRaiseLine,
+} from '@/lib/egoOkPolarityPlus243Adjust';
 
 export type ManualInsightRole = 'peak' | 'low' | 'inRange' | 'offRange';
 
@@ -327,8 +336,13 @@ export function stagesFromEgogram(egogram: readonly EgoOkScaleScore[]): EgogramS
  * 「서로 영향을 주고받을 힘이 약하므로 먼저 한 단계씩 키운다」를 쓴다.
  * 관련: mayUseExcessWording(≤5에 과잉 금지) · isUrgentRaiseStage(≤2는 키우기 급선무)
  */
-export function bothDeficitRaisePriorityLine(leftId: EgoScaleId, rightId: EgoScaleId): string {
-  return `${leftId}와 ${rightId} 에너지가 모두 낮은 편(부족)입니다. 서로 영향을 주고받을 힘이 약하므로, 높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.`;
+export function bothDeficitRaisePriorityLine(
+  leftId: EgoScaleId,
+  rightId: EgoScaleId,
+  focusStage: Plus243Stage = 2,
+  negativeBand?: EgogramNegativeBand,
+): string {
+  return describeStatusBothDeficitRaiseLine(leftId, rightId, focusStage, negativeBand);
 }
 
 function stageBandPlainKo(stage: number): string {
@@ -378,7 +392,11 @@ function cpAcTogetherHighCautionLine(stages: EgogramStageMap, originalLine: stri
   return '';
 }
 
-function npDeficitCpCautionLine(stages: EgogramStageMap): string {
+function npDeficitCpCautionLine(
+  stages: EgogramStageMap,
+  focusId?: EgoScaleId,
+  negativeBand?: EgogramNegativeBand,
+): string {
   const cp = stages.CP;
   const np = stages.NP;
   if (np == null || !isDeficitStage(np)) return '';
@@ -389,12 +407,17 @@ function npDeficitCpCautionLine(stages: EgogramStageMap): string {
     );
   }
   if (cp != null && isDeficitStage(cp)) {
-    return bothDeficitRaisePriorityLine('CP', 'NP');
+    const focusStage = focusId === 'CP' ? cp : np;
+    return bothDeficitRaisePriorityLine('CP', 'NP', focusStage, negativeBand);
   }
-  return `${SCALE_KO.NP}는 ${np}단계로 낮습니다. 먼저 NP 에너지를 한 단계 키우는 것이 중요합니다.`;
+  return `${SCALE_KO.NP}는 ${np}단계로 낮습니다. ${describeStatusScaleEnergyRaiseLine('NP', np, negativeBand)}`;
 }
 
-function cpDeficitFcCautionLine(stages: EgogramStageMap): string {
+function cpDeficitFcCautionLine(
+  stages: EgogramStageMap,
+  focusId?: EgoScaleId,
+  negativeBand?: EgogramNegativeBand,
+): string {
   const cp = stages.CP;
   const fc = stages.FC;
   if (cp == null || !isDeficitStage(cp)) return '';
@@ -405,12 +428,18 @@ function cpDeficitFcCautionLine(stages: EgogramStageMap): string {
     );
   }
   if (fc != null && isDeficitStage(fc)) {
-    return bothDeficitRaisePriorityLine('CP', 'FC');
+    const focusStage = focusId === 'FC' ? fc : cp;
+    return bothDeficitRaisePriorityLine('CP', 'FC', focusStage, negativeBand);
   }
-  return `${SCALE_KO.CP}는 ${cp}단계로 낮습니다. 먼저 CP 에너지를 한 단계 키우는 것이 중요합니다.`;
+  return `${SCALE_KO.CP}는 ${cp}단계로 낮습니다. ${describeStatusScaleEnergyRaiseLine('CP', cp, negativeBand)}`;
 }
 
-function fcDeficitCpAcCautionLine(stages: EgogramStageMap, originalLine: string): string {
+function fcDeficitCpAcCautionLine(
+  stages: EgogramStageMap,
+  originalLine: string,
+  focusId?: EgoScaleId,
+  negativeBand?: EgogramNegativeBand,
+): string {
   const fc = stages.FC;
   const cp = stages.CP;
   const ac = stages.AC;
@@ -432,17 +461,22 @@ function fcDeficitCpAcCautionLine(stages: EgogramStageMap, originalLine: string)
   if (cp != null && isDeficitStage(cp) && ac != null && isDeficitStage(ac)) {
     return (
       'FC·AC·CP 에너지가 모두 낮은 편입니다. 서로 영향을 주고받을 힘이 약하므로, ' +
-      '높낮이 비교보다 먼저 각각 한 단계씩 에너지를 키우는 것이 중요합니다.'
+      describeStatusDeficitRaisePriorityTail(fc, negativeBand)
     );
   }
   if ((cp != null && isDeficitStage(cp)) || (ac != null && isDeficitStage(ac))) {
     const peer: EgoScaleId = cp != null && isDeficitStage(cp) ? 'CP' : 'AC';
-    return bothDeficitRaisePriorityLine('FC', peer);
+    const peerStage = (peer === 'CP' ? cp : ac)!;
+    return bothDeficitRaisePriorityLine('FC', peer, focusId === peer ? peerStage : fc, negativeBand);
   }
-  return `${SCALE_KO.FC}는 ${fc}단계로 낮습니다. 먼저 FC 에너지를 한 단계 키우는 것이 중요합니다.`;
+  return `${SCALE_KO.FC}는 ${fc}단계로 낮습니다. ${describeStatusScaleEnergyRaiseLine('FC', fc, negativeBand)}`;
 }
 
-function acDeficitFcTraitLine(stages: EgogramStageMap): string {
+function acDeficitFcTraitLine(
+  stages: EgogramStageMap,
+  focusId?: EgoScaleId,
+  negativeBand?: EgogramNegativeBand,
+): string {
   const ac = stages.AC;
   const fc = stages.FC;
   if (ac == null || !isDeficitStage(ac)) return '';
@@ -453,9 +487,12 @@ function acDeficitFcTraitLine(stages: EgogramStageMap): string {
     );
   }
   if (fc != null && isDeficitStage(fc)) {
-    return bothDeficitRaisePriorityLine('AC', 'FC');
+    return bothDeficitRaisePriorityLine('AC', 'FC', focusId === 'FC' ? fc : ac, negativeBand);
   }
-  return `${SCALE_KO.AC}는 ${ac}단계로 낮습니다. 자기중심적으로 보일 수 있으니 AC 에너지를 한 단계 키우는 것이 중요합니다.`;
+  return (
+    `${SCALE_KO.AC}는 ${ac}단계로 낮습니다. 자기중심적으로 보일 수 있으니 ` +
+    `${describeStatusScaleEnergyRaiseLine('AC', ac, negativeBand)}`
+  );
 }
 
 function aExcessFcCautionLine(stages: EgogramStageMap): string {
@@ -472,33 +509,34 @@ function aExcessFcCautionLine(stages: EgogramStageMap): string {
 export function adaptCrossScaleCautionLines(
   lines: readonly string[],
   stages?: EgogramStageMap,
-  _focusId?: EgoScaleId,
+  focusId?: EgoScaleId,
+  negativeBand?: EgogramNegativeBand,
 ): string[] {
   if (!stages) return [...lines];
   return lines.map((line) => {
     if (line.includes('CP가 높은데 NP가 낮으면')) {
-      const adapted = npDeficitCpCautionLine(stages);
+      const adapted = npDeficitCpCautionLine(stages, focusId, negativeBand);
       if (adapted) return adapted;
     }
     if (line.includes('CP가 낮고 FC가 높으면')) {
-      const adapted = cpDeficitFcCautionLine(stages);
+      const adapted = cpDeficitFcCautionLine(stages, focusId, negativeBand);
       if (adapted) return adapted;
     }
     if (line.includes('AC·CP가 높으면 약한 FC')) {
-      return fcDeficitCpAcCautionLine(stages, line);
+      return fcDeficitCpAcCautionLine(stages, line, focusId, negativeBand);
     }
     if (line.includes('AC가 낮으면') && line.includes('FC가 높으면') && line.includes('자유방종')) {
-      const adapted = acDeficitFcTraitLine(stages);
+      const adapted = acDeficitFcTraitLine(stages, focusId, negativeBand);
       if (adapted) return adapted;
     }
     if (line.includes('AC가 낮으면') && line.includes('FC가 높으면')) {
       const ac = stages.AC;
       const fc = stages.FC;
       if (ac != null && fc != null && isDeficitStage(ac) && isDeficitStage(fc)) {
-        return bothDeficitRaisePriorityLine('AC', 'FC');
+        return bothDeficitRaisePriorityLine('AC', 'FC', focusId === 'FC' ? fc : ac, negativeBand);
       }
       if (ac != null && isDeficitStage(ac) && fc != null && !isExcessStage(fc)) {
-        return `${SCALE_KO.AC}는 ${ac}단계로 낮습니다. 먼저 AC 에너지를 한 단계 키우는 것이 중요합니다.`;
+        return `${SCALE_KO.AC}는 ${ac}단계로 낮습니다. ${describeStatusScaleEnergyRaiseLine('AC', ac, negativeBand)}`;
       }
     }
     if (line.includes('FC가 낮으면 일 중독')) {
@@ -522,30 +560,38 @@ export function buildPlus243StageGuidance(
   scaleId: EgoScaleId,
   stage: Plus243Stage,
   stages?: EgogramStageMap,
+  negativeBand?: EgogramNegativeBand,
 ): string[] {
   const lines: string[] = [];
   const block = getManualNineStageBlock(scaleId, stage);
   const prev = (stage - 1) as Plus243Stage;
   const next = (stage + 1) as Plus243Stage;
   const head = `${scaleId} ·`;
-  const adaptedCautions = adaptCrossScaleCautionLines(block.cautions, stages, scaleId);
+  const adaptedCautions = adaptCrossScaleCautionLines(block.cautions, stages, scaleId, negativeBand);
 
   const rec = PLUS243_RECOMMENDED_RANGE_LABEL;
   if (isPlus243RecommendedStage(stage)) {
     const strengthText = block.strengths.filter(Boolean).slice(0, 2).join(' ');
+    const micro = describeStatusRecommendedEnergyMicroAdjust(negativeBand);
     lines.push(
-      `${head} 지금 ${stage}단계를 유지하는 것이 좋습니다 (${rec}). ${strengthText} 에너지를 한 단계만 키우거나 낮춰도 ${rec} 안이면 굳이 바꿀 필요 없이, 지금처럼 쓰는 편이 안정적입니다.`,
+      `${head} 지금 ${stage}단계를 유지하는 것이 좋습니다 (${rec}). ${strengthText} ${micro}`,
     );
     if (prev === 3) {
       const b = getManualNineStageBlock(scaleId, 3);
-      const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId).filter(Boolean).slice(0, 2).join(' ');
+      const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId, negativeBand)
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(' ');
       lines.push(
         `${head} 주의: 한 단계 내려 3단계 (부족)가 되면 ${rec}을 벗어납니다. ${downs || b.trait}`,
       );
     }
     if (next === 7) {
       const b = getManualNineStageBlock(scaleId, 7);
-      const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId).filter(Boolean).slice(0, 2).join(' ');
+      const downs = adaptCrossScaleCautionLines(b.cautions, stages, scaleId, negativeBand)
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(' ');
       lines.push(
         `${head} 주의: 한 단계 올려 7단계 (과잉)가 되면 ${rec}을 벗어납니다. ${downs || b.trait}`,
       );
@@ -563,9 +609,14 @@ export function buildPlus243StageGuidance(
     lines.push(`${head} 현재 ${stage}단계 (부족)입니다. ${lack} ${adaptedCautions[0] ?? block.trait}`);
     if (isPlus243RecommendedStage(next)) {
       const b4 = getManualNineStageBlock(scaleId, next);
-      lines.push(
-        `${head} 권장: 한 단계 올리면 ${next}단계에 들어옵니다 (${rec}). ${b4.strengths[0] ?? b4.trait} 급하게 여러 단계를 올리지 말고, 한 단계만 목표로 하세요.`,
+      const tail = describeStatusDeficitRaiseRecommendTail(
+        scaleId,
+        stage,
+        next,
+        b4.strengths[0] ?? b4.trait,
+        negativeBand,
       );
+      lines.push(`${head} 권장: ${tail}`);
     } else {
       lines.push(
         `${head} 권장: 한 단계 올려도 아직 부족 구간일 수 있습니다. 조금씩 ${rec}을 향해 가세요.`,
@@ -585,9 +636,14 @@ export function buildPlus243StageGuidance(
     );
     if (isPlus243RecommendedStage(prev)) {
       const b6 = getManualNineStageBlock(scaleId, prev);
-      lines.push(
-        `${head} 권장: 한 단계 내리면 ${prev}단계에 가까워집니다 (${rec}). ${b6.strengths[0] ?? b6.trait} 한 번에 여러 단계 내리기보다 한 단계만 목표로 하세요.`,
+      const tail = describeStatusExcessLowerRecommendTail(
+        scaleId,
+        stage,
+        prev,
+        b6.strengths[0] ?? b6.trait,
+        negativeBand,
       );
+      lines.push(`${head} 권장: ${tail}`);
     } else {
       lines.push(
         `${head} 권장: 한 단계 내려도 아직 과잉일 수 있습니다. 조금씩 ${rec}을 향해 가세요.`,
@@ -1058,11 +1114,13 @@ export function buildManualNineStageInsight(
   raw: number,
   role: ManualInsightRole,
   stages?: EgogramStageMap,
+  negativeBand?: EgogramNegativeBand,
 ): ManualNineStageInsight {
   const tier = rawScoreToPlus243Tier(raw);
   const block = getManualNineStageBlock(scaleId, tier.stage);
   const stageLead = formatScaleIdWithExactStage(scaleId, tier.stage);
-  const adaptedTrait = adaptCrossScaleCautionLines([block.trait], stages, scaleId)[0] ?? block.trait;
+  const adaptedTrait =
+    adaptCrossScaleCautionLines([block.trait], stages, scaleId, negativeBand)[0] ?? block.trait;
 
   let trait: string;
   if (isPlus243RecommendedStage(tier.stage)) {
@@ -1087,7 +1145,12 @@ export function buildManualNineStageInsight(
     stage: tier.stage,
     trait,
     strengths: [...block.strengths],
-    cautions: adaptCrossScaleCautionLines(cautionsForStage([...block.cautions], tier.stage), stages, scaleId),
+    cautions: adaptCrossScaleCautionLines(
+      cautionsForStage([...block.cautions], tier.stage),
+      stages,
+      scaleId,
+      negativeBand,
+    ),
     measures,
   };
 }
@@ -1117,7 +1180,8 @@ export function buildSelfHelpTherapyScalePlan(
   const inRecommended = isPlus243RecommendedStage(tier.stage);
   const role = resolveManualInsightRole(tier.stage, 'neutral');
   const stages = egogram ? stagesFromEgogram(egogram) : undefined;
-  const focused = buildManualNineStageInsight(scale.id, scale.raw, role, stages);
+  const polarityBand = egogramNegativeBandForScale(scale);
+  const focused = buildManualNineStageInsight(scale.id, scale.raw, role, stages, polarityBand);
   let counselorTasks = [...COUNSELOR_TASKS[scale.id][band]];
   if (scale.id === 'NP' && band === 'deficit' && stages) {
     const cp = stages.CP;
@@ -1209,7 +1273,7 @@ export function buildSelfHelpTherapyScalePlan(
     stageLeadIn: formatCurrentStageLeadIn(tier),
     summary: applyPlus243StageWording(focused.trait, wordingCtx),
     inRecommended,
-    guidanceLines: buildPlus243StageGuidance(scale.id, tier.stage, stages).map((line) =>
+    guidanceLines: buildPlus243StageGuidance(scale.id, tier.stage, stages, polarityBand).map((line) =>
       applyPlus243StageWording(line, wordingCtx),
     ),
     counselorTasks: resolvedCounselorTasks.map((line) =>
