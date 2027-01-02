@@ -29,7 +29,7 @@ export function classifyPolarityPlus243AdjustKind(
   if (inRec && negHigh) return 'polarity_first';
 
   if (stage <= 3) {
-    return negElevated ? 'energy_first' : 'energy_first';
+    return negElevated ? 'polarity_first' : 'energy_first';
   }
   if (stage >= 7) {
     return negElevated ? 'both' : 'energy_primary';
@@ -46,12 +46,12 @@ const KIND_PROSE: Record<
     `${scaleId} ${stage}단계는 243+ 권장 에너지(4~6)이고 부정도 40% 이하이다. 이 자아는 잘 쓰이고 있는 편이니 유지하고, 시간은 다른 자아나 다른 탭에 둔다`,
   polarity_prevent: ({ scaleId, stage }) =>
     `${scaleId} ${stage}단계 에너지는 권장(4~6)에 가깝다. 1순위는 에너지를 건드리기보다 부정 말·생각이 더 오르지 않게 막는 것이고, 실전에서 쓸 대안 말 한 가지부터 본다`,
-  polarity_first: ({ scaleId, stage }) =>
-    `${scaleId} ${stage}단계 에너지는 권장(4~6)에 가깝다. 1순위는 에너지 양이 아니라 부정 진술 동의(비판·제약 쪽)를 줄이는 것이고, 부정성 탭 과제를 중심에 둔다`,
-  energy_first: ({ scaleId, stage, band }) =>
-    band === 'within40'
-      ? `${scaleId} ${stage}단계는 243+ 권장(4~6)보다 낮아 에너지가 부족한 편이다. 부정 %는 괜찮으니, 1순위는 243+에서 단계·에너지를 맞추는 것이고 부정 말·생각 다듬기는 그다음에 본다`
-      : `${scaleId} ${stage}단계는 243+ 권장(4~6)보다 낮아 에너지가 부족한 편이다. 부정 %가 높아도 무리하게 키우기보다 자기비판·무기력·회피부터 살핀다. 상담 순서는 1순위 243+ 에너지·단계 조절, 2순위 부정적인 말·생각 다루기다`,
+  polarity_first: ({ scaleId, stage, band }) =>
+    stage <= 3 && band !== 'within40'
+      ? `${scaleId} ${stage}단계는 243+ 권장(4~6)보다 낮아 에너지가 부족한 편이다. 부정 %가 높을 때는 무리하게 키우기보다 1순위로 자기비판·무기력·회피와 부정 말·생각을 본다. 243+ 단계·에너지 맞추기는 자아(243+) 탭에서 그다음에·함께 맞춘다`
+      : `${scaleId} ${stage}단계 에너지는 권장(4~6)에 가깝다. 1순위는 부정 진술 동의(비판·제약 쪽) 줄이기와 부정 말·생각 다루기이고, 부정성 탭 과제를 중심에 둔다`,
+  energy_first: ({ scaleId, stage }) =>
+    `${scaleId} ${stage}단계는 243+ 권장(4~6)보다 낮아 에너지가 부족한 편이다. 부정 %는 40% 이하이므로 1순위는 243+에서 단계·에너지를 맞추는 것이고, 부정 말·생각은 유지·보조로 본다`,
   both: ({ scaleId, stage }) =>
     `${scaleId} ${stage}단계는 243+ 과잉(7~9)이고 부정 동의도 높다. 에너지 조절과 부정 말·행동을 한 면담에서 함께 보고, 관계·충동·통제 쪽 리스크를 본다`,
   energy_primary: ({ scaleId, stage }) =>

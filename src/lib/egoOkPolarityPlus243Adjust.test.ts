@@ -18,11 +18,15 @@ describe('polarityPlus243 adjust counsel', () => {
     expect(classifyPolarityPlus243AdjustKind(4, '51-60')).toBe('polarity_first');
   });
 
-  it('maps deficit stage + high neg to energy first', () => {
-    expect(classifyPolarityPlus243AdjustKind(2, '51-60')).toBe('energy_first');
+  it('maps deficit stage + high neg to polarity first (speech before energy push)', () => {
+    expect(classifyPolarityPlus243AdjustKind(2, '51-60')).toBe('polarity_first');
     const line = describePolarityPlus243AdjustmentCounsel('NP', 2, '51-60');
-    expect(line).toMatch(/1순위.*243\+/);
-    expect(line).toMatch(/2순위/);
+    expect(line).toMatch(/1순위.*부정 말/);
+    expect(line).not.toMatch(/1순위.*243\+.*에너지/);
+  });
+
+  it('maps deficit stage + low neg to energy first', () => {
+    expect(classifyPolarityPlus243AdjustKind(3, 'within40')).toBe('energy_first');
   });
 
   it('maps peak stage + high neg to both', () => {
