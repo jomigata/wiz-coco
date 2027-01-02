@@ -1,6 +1,13 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { useEgoOkReportBlockPrintOptional } from '@/components/tests/egoOk/egoOkReportBlockPrintContext';
 import { EgoOkReportPrintImmediateButton } from '@/components/tests/egoOk/EgoOkReportPrintImmediateButton';
 import { EgoOkReportPrintableSection } from '@/components/tests/egoOk/EgoOkReportPrintableSection';
@@ -176,6 +183,7 @@ function SelfHelpSubsection({
   printContextHeader,
   printLead,
   headerActionsBesidePrint,
+  labelRef,
 }: {
   label: string;
   variant: 'violet' | 'teal' | 'indigo' | 'amber' | 'sky';
@@ -194,6 +202,8 @@ function SelfHelpSubsection({
   printLead?: ReactNode;
   /** 제목 행 우측 — 인쇄 버튼 왼쪽 (자율치료 안내 등) */
   headerActionsBesidePrint?: ReactNode;
+  /** 펼침 시 스크롤 앵커 — 「내담자 자율치료」 라벨 */
+  labelRef?: RefObject<HTMLParagraphElement | null>;
 }) {
   const shell: Record<typeof variant, string> = {
     violet: 'border-l-violet-400/70 bg-violet-950/25 ring-1 ring-inset ring-violet-400/10',
@@ -250,6 +260,7 @@ function SelfHelpSubsection({
       {blockPrint?.omitSectionHeadingInBundle ? null : printLead}
       <div className="flex items-start justify-between gap-2">
         <p
+          ref={labelRef}
           className={`min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide ${labelClass[variant]}`}
           data-ego-ok-print-keep-color
           {...(blockPrint?.omitSectionHeadingInBundle && printLead
@@ -791,13 +802,13 @@ function ClientTherapyGuideToggleButton({
       data-ego-ok-no-print
       className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-teal-400/40 bg-teal-950/45 px-2.5 py-1 font-medium text-teal-100 transition-colors hover:bg-teal-950/65 ${size}`}
       aria-expanded={isOpen}
-      aria-label={isOpen ? '상세 접기' : '상세보기'}
+      aria-label={isOpen ? '상세보기 닫기' : '상세보기 열기'}
       onClick={(e) => {
         e.stopPropagation();
         onToggle();
       }}
     >
-      상세보기
+      {isOpen ? '상세보기 닫기' : '상세보기 열기'}
       <EgoOkReportNavTriangle
         direction={isOpen ? 'up' : 'down'}
         sizeClass="h-[1em] w-[1em]"
@@ -819,6 +830,7 @@ function ClientTherapyExampleCard({
   hideGuideToggleOnCard = false,
   selfHelpPrintBlockId,
   onSelfHelpPrintBefore,
+  guideScrollTitleRef,
 }: {
   example: ClientTherapyExampleItem;
   index: number;
@@ -833,12 +845,19 @@ function ClientTherapyExampleCard({
   hideGuideToggleOnCard?: boolean;
   selfHelpPrintBlockId?: string;
   onSelfHelpPrintBefore?: () => void;
+  /** 부정성·속마음 단일 — 펼침 시 「내담자 자율치료」 라벨을 화면 상단으로 */
+  guideScrollTitleRef?: RefObject<HTMLParagraphElement | null>;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (isOpen) scrollReportPanelElementToVisibleLine(cardRef.current, 2);
-  }, [isOpen, example.title]);
+    if (!isOpen) return;
+    if (guideScrollTitleRef?.current) {
+      scrollReportPanelElementToVisibleTop(guideScrollTitleRef.current);
+      return;
+    }
+    scrollReportPanelElementToVisibleLine(cardRef.current, 2);
+  }, [guideScrollTitleRef, isOpen, example.title]);
 
   const shellClass = isOpen
     ? 'rounded-lg border-2 border-amber-400/65 bg-amber-950/25 shadow-inner shadow-amber-900/25 ring-1 ring-amber-300/30'
@@ -883,6 +902,30 @@ function ClientTherapyExampleCard({
     />
   );
 
+  const singleTopicActionsFooter =
+    titleVariant === 'subtitle' && isOpen ? (
+      <div
+        className="flex justify-end border-t border-amber-400/25 px-2.5 py-2"
+        data-ego-ok-no-print
+      >
+        <div className="flex flex-col items-end gap-1.5">
+          {selfHelpPrintBlockId ? (
+            <EgoOkReportPrintImmediateButton
+              mode="block"
+              blockId={selfHelpPrintBlockId}
+              compact
+              ariaLabel="내담자 자율치료 전체 인쇄"
+              className="!p-1"
+              onBeforePrint={onSelfHelpPrintBefore}
+            />
+          ) : null}
+          <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
+        </div>
+      </div>
+    ) : null;
+
+  const singleTopicHeaderToggles = titleVariant === 'subtitle' && isOpen;
+
   const topicTitle =
     titleVariant === 'subtitle' ? (
       <div className="min-w-0 flex-1">
@@ -890,19 +933,9 @@ function ClientTherapyExampleCard({
           <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-300/90">
             이번 주 실천 주제
           </p>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {selfHelpPrintBlockId && isOpen ? (
-              <EgoOkReportPrintImmediateButton
-                mode="block"
-                blockId={selfHelpPrintBlockId}
-                compact
-                ariaLabel="내담자 자율치료 전체 인쇄"
-                className="!p-1"
-                onBeforePrint={onSelfHelpPrintBefore}
-              />
-            ) : null}
+          {!isOpen ? (
             <ClientTherapyGuideToggleButton isOpen={isOpen} onToggle={onToggle} compact />
-          </div>
+          ) : null}
         </div>
         <div className="mt-1">
           {subtitleTopicMode === 'polarity' ? (
@@ -930,23 +963,32 @@ function ClientTherapyExampleCard({
           {...(hideGuideToggleOnCard ? { 'data-ego-ok-no-print': true } : {})}
         >
           <div
-            className="min-w-0 cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35"
-            role="presentation"
-            tabIndex={0}
-            aria-expanded={isOpen}
-            onClick={onToggle}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onToggle();
-              }
-            }}
+            className={`min-w-0 rounded-md outline-none ring-offset-2 ring-offset-slate-950 focus-visible:ring-2 focus-visible:ring-amber-400/35 ${
+              singleTopicHeaderToggles ? '' : 'cursor-pointer'
+            }`}
+            role={singleTopicHeaderToggles ? undefined : 'button'}
+            tabIndex={singleTopicHeaderToggles ? undefined : 0}
+            aria-expanded={singleTopicHeaderToggles ? undefined : isOpen}
+            onClick={singleTopicHeaderToggles ? undefined : onToggle}
+            onKeyDown={
+              singleTopicHeaderToggles
+                ? undefined
+                : (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onToggle();
+                    }
+                  }
+            }
           >
             {topicTitle}
           </div>
         </div>
         {isOpen ? (
-          <div data-ego-ok-print-self-help-detail>{guidanceBody}</div>
+          <>
+            <div data-ego-ok-print-self-help-detail>{guidanceBody}</div>
+            {singleTopicActionsFooter}
+          </>
         ) : null}
         {!isOpen ? (
           <div
@@ -1004,6 +1046,7 @@ export function ClientSelfHelpTherapyTealSection({
   const unregisterParentChildren = useEgoOkReportBlockPrintOptional()?.unregisterParentChildren;
   const printCtx = useEgoOkReportBlockPrintOptional();
   const [singleGuideOpen, setSingleGuideOpen] = useState(false);
+  const sectionTitleRef = useRef<HTMLParagraphElement>(null);
   const parentPrintSelected = blockPrint?.id ? (printCtx?.isSelected(blockPrint.id) ?? false) : false;
 
   useLayoutEffect(() => {
@@ -1056,6 +1099,7 @@ export function ClientSelfHelpTherapyTealSection({
       blockPrint={blockPrint}
       printContextHeader={printContextHeader}
       printLead={printLead}
+      labelRef={isSingle ? sectionTitleRef : undefined}
     >
       <p
         className="text-sm leading-relaxed text-slate-200"
@@ -1081,6 +1125,7 @@ export function ClientSelfHelpTherapyTealSection({
           if (isSingle) setSingleGuideOpen(true);
           onSelfHelpPrintBefore?.();
         }}
+        guideScrollTitleRef={isSingle ? sectionTitleRef : undefined}
       />
     </SelfHelpSubsection>
   );
@@ -1099,6 +1144,7 @@ function ClientTherapyExamplesList({
   hideCardGuideToggle = false,
   selfHelpPrintBlockId,
   onSelfHelpPrintBefore,
+  guideScrollTitleRef,
 }: {
   examples: ClientTherapyExampleItem[];
   titleVariant?: 'numbered' | 'subtitle';
@@ -1113,6 +1159,7 @@ function ClientTherapyExamplesList({
   hideCardGuideToggle?: boolean;
   selfHelpPrintBlockId?: string;
   onSelfHelpPrintBefore?: () => void;
+  guideScrollTitleRef?: RefObject<HTMLParagraphElement | null>;
 }) {
   const [internalOpenIndex, setInternalOpenIndex] = useState<number | null>(null);
   const controlled = controlledOpenIndex !== undefined;
@@ -1163,6 +1210,7 @@ function ClientTherapyExamplesList({
             hideGuideToggleOnCard={hideCardGuideToggle}
             selfHelpPrintBlockId={selfHelpPrintBlockId}
             onSelfHelpPrintBefore={onSelfHelpPrintBefore}
+            guideScrollTitleRef={guideScrollTitleRef}
           />
         );
       })}
@@ -1330,8 +1378,8 @@ export function EgoOkSelfHelpTherapyPanel({
             <span className="font-semibold text-white">상담사용</span> 자율치료 안내입니다. 243+플러스 9단계(1~9, 권장 4~6) 기준,
             블록은 <span className="font-semibold text-amber-200/90">상담 진행 순서</span>와 같이 다룰 우선순으로 정렬됩니다.
             권장은 <span className="font-semibold text-emerald-200/90">권장구간</span>입니다. 각 블록 오른쪽{' '}
-            <span className="text-slate-200">「상세보기」</span>·실천 주제 옆{' '}
-            <span className="text-slate-200">「상세보기」</span>를 펼치면 요약·이유·예상 효과를 볼 수 있습니다.
+            <span className="text-slate-200">「상세보기 열기」</span>·실천 주제 옆{' '}
+            <span className="text-slate-200">「상세보기 열기」</span>를 누르면 요약·이유·예상 효과를 볼 수 있습니다.
           </p>
         </div>
       ) : null}
