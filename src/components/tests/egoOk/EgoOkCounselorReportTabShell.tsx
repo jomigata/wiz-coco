@@ -24,6 +24,7 @@ import {
   egoScaleIdFromAnalysisTab,
   formatEgoOkSectionTitle,
   isEgoOkScaleAnalysisTabId,
+  scrollEgoOkActiveTabPageHeaderToPanelTop,
   scrollEgoScaleSummaryTitleToPanelTop,
   type EgoOkAnalysisDetailTab,
   type EgoOkAnalysisReturnTarget,
@@ -141,6 +142,26 @@ export default function EgoOkCounselorReportTabShell({
     if (counselFlowScrollToStep != null || scaleAnalysisScrollToSummary != null) return;
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeId, counselFlowScrollToStep, scaleAnalysisScrollToSummary]);
+
+  useLayoutEffect(() => {
+    const view = singleEgoView;
+    if (!view || (view.tab !== 'polarity' && view.tab !== 'inner')) return;
+    if (activeId !== view.tab) return;
+
+    let attempts = 0;
+    const alignPageTitle = () => {
+      const scroller = scrollRef.current;
+      if (!scroller) return;
+      const header = scroller.querySelector('[data-ego-ok-tab-page-header]');
+      if (header || attempts >= 16) {
+        scrollEgoOkActiveTabPageHeaderToPanelTop(scroller);
+        return;
+      }
+      attempts += 1;
+      requestAnimationFrame(alignPageTitle);
+    };
+    requestAnimationFrame(alignPageTitle);
+  }, [activeId, singleEgoView]);
 
   const applyAnalysisDeeplink = useCallback((link: EgoOkAnalysisDeeplink | null) => {
     if (!link) {

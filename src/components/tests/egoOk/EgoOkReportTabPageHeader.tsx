@@ -13,7 +13,7 @@ export default function EgoOkReportTabPageHeader({
   titleTrailing?: ReactNode;
 }) {
   return (
-    <header className={compact ? 'pb-0.5' : 'pb-1'}>
+    <header className={compact ? 'pb-0.5' : 'pb-1'} data-ego-ok-tab-page-header>
       <div
         className={`relative overflow-hidden rounded-xl border border-white/[0.14] bg-gradient-to-b from-slate-400/10 via-slate-900/40 to-slate-950/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.35),0_8px_28px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.06] ${compact ? 'px-3 py-2' : 'px-4 py-3'}`}
         role="presentation"

@@ -122,6 +122,26 @@ export function scrollReportPanelElementToVisibleTop(
   scrollReportPanelElementToVisibleLine(element, 1, 26, options?.insetPx ?? 0);
 }
 
+/** 10·11번 — SectionCard `pageTitle`(부정성·속마음 분석)을 패널 스크롤 최상단에 맞춤 */
+export function scrollEgoOkActiveTabPageHeaderToPanelTop(
+  scroller: HTMLElement | null | undefined = undefined,
+) {
+  const root =
+    scroller ??
+    (document.querySelector('[data-ego-ok-report-panel-scroll]') as HTMLElement | null);
+  if (!root) return;
+  const header = root.querySelector('[data-ego-ok-tab-page-header]') as HTMLElement | null;
+  if (!header) {
+    root.scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
+  const nextTop =
+    root.scrollTop +
+    (header.getBoundingClientRect().top - root.getBoundingClientRect().top) -
+    root.clientTop;
+  root.scrollTo({ top: Math.max(0, nextTop), behavior: 'auto' });
+}
+
 /** 패널 보이는 영역에서 element 상단을 N번째 줄 위치에 맞춤 (1=맨 위, 3=세 번째 줄) */
 export function scrollReportPanelElementToVisibleLine(
   element: HTMLElement | null,

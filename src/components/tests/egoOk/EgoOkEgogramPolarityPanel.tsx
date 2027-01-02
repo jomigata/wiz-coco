@@ -15,6 +15,7 @@ import { PolarityCounselSentence } from '@/components/tests/egoOk/EgoOkScaleCoun
 import { EgoOkCounselPointSectionHeading } from '@/components/tests/egoOk/EgoOkScaleAnalysisShortcutLink';
 import {
   egoOkPolarityAnalysisRowId,
+  scrollEgoOkActiveTabPageHeaderToPanelTop,
   scrollReportPanelElementToVisibleTop,
   useEgoOkReportTabNav,
 } from '@/components/tests/egoOk/egoOkReportTabNav';
@@ -644,8 +645,11 @@ export default function EgoOkEgogramPolarityPanel({
       tabNav.clearAnalysisDetailFocus('polarity');
     }
     requestAnimationFrame(() => {
+      if (singleEgoId) {
+        scrollEgoOkActiveTabPageHeaderToPanelTop();
+        return;
+      }
       scrollAnalysisTitleToTop();
-      if (singleEgoId) return;
       requestAnimationFrame(() => {
         scrollReportPanelElementToVisibleTop(
           document.getElementById(egoOkPolarityAnalysisRowId(focusEgo)),
