@@ -6,6 +6,7 @@ import { InnerMindBidirectionalGapBar } from '@/components/tests/egoOk/InnerMind
 import {
   EGO_OK_OVERVIEW_CHART_CARD_SHELL,
   EGO_OK_OVERVIEW_CHART_SURFACE_BG,
+  RefMarkLabelAtAnchor,
 } from '@/components/tests/egoOk/egoOkOverviewBarChartLayout';
 import { innerMindGapValueTextClass, type InnerMindAnalysisRow } from '@/lib/egoOkInnerMind';
 import { InnerMindGapPctLabel } from '@/components/tests/egoOk/InnerMindGapPctLabel';
@@ -56,8 +57,8 @@ function InnerMindOverviewChartCard({
           >
             <div className="relative h-full">
               <div className={ZERO_LINE_CLASS} />
-              <span className="absolute left-1/2 top-[-15px] -translate-x-1/2 text-[10px] font-semibold leading-none text-emerald-800">
-                0%
+              <span className="absolute left-1/2 top-[-15px]">
+                <RefMarkLabelAtAnchor percent={0} parenHint="기준%" />
               </span>
             </div>
           </div>
