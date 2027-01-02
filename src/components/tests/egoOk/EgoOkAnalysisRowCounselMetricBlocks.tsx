@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { InnerMindBidirectionalGapBar } from '@/components/tests/egoOk/InnerMindBidirectionalGapBar';
 import {
+  EgoOkGapBandColonSeparator,
   InnerMindGapDifferenceParen,
   InnerMindGapPctLabel,
 } from '@/components/tests/egoOk/InnerMindGapPctLabel';
@@ -255,9 +256,7 @@ export function InnerMindAnalysisRowPrintHeaderBlock({
           tone="onDark"
           trailing={
             <>
-              <span className="text-slate-300" aria-hidden>
-                {'   :   '}
-              </span>
+              <EgoOkGapBandColonSeparator />
               <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>
                 {row.bandLabel}
               </span>

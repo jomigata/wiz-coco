@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { EgoOkGapBandColonSeparator } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import {
   egogramPolarityBandChipCopy,
   EGOGRAM_NEGATIVE_RECOMMENDED_MAX_PCT,
@@ -118,9 +119,7 @@ export function PolarityEgoAnalysisMetricStrip({
       <span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
         <span className="text-slate-300">차이</span>
         <span className={`ml-1 font-semibold tabular-nums ${gapTone}`}>{diffLabel}</span>
-        <span className="text-slate-300" aria-hidden>
-          {'   :   '}
-        </span>
+        <EgoOkGapBandColonSeparator />
         <span className={`text-xs font-medium sm:text-[13px] ${bandTextTone}`}>{bandCopy.label}</span>
         {verdictSlot ? <span className="ml-1.5 inline-flex items-center">{verdictSlot}</span> : null}
       </span>

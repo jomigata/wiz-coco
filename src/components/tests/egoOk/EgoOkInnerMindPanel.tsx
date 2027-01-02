@@ -23,6 +23,7 @@ import { EGO_SCALE_PATTERN_ORDER } from '@/lib/egogram243Plus';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 import EgoOkInnerMindOverviewChart from '@/components/tests/egoOk/EgoOkInnerMindOverviewChart';
 import {
+  EgoOkGapBandColonSeparator,
   InnerMindGapDifferenceParen,
 } from '@/components/tests/egoOk/InnerMindGapPctLabel';
 import { INNER_MIND_CRITERIA_PCT_RANGE_CLASS } from '@/lib/egoOkInnerMind';
@@ -95,9 +96,7 @@ export function innerMindAnalysisRowPrintBlockId(egoId: EgoScaleId): string {
 function innerMindGapBandAfterDifference(bandLabel: string, bandTextTone: string) {
   return (
     <>
-      <span className="text-slate-300" aria-hidden>
-        {'   :   '}
-      </span>
+      <EgoOkGapBandColonSeparator />
       <span className={`${INNER_MIND_BAND_LABEL_CLASS} ${bandTextTone}`}>{bandLabel}</span>
     </>
   );

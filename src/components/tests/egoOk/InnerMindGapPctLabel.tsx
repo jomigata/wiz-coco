@@ -81,6 +81,17 @@ export function InnerMindGapPctLabel({
   );
 }
 
+/** 차이%·구간 라벨 사이 — 보이는 공백 3칸·콜론·공백 3칸 (일반 공백은 HTML에서 한 칸으로 붕괴) */
+export const EGO_OK_GAP_BAND_COLON_SEPARATOR = '\u00A0\u00A0\u00A0:\u00A0\u00A0\u00A0';
+
+export function EgoOkGapBandColonSeparator({ className = 'text-slate-300' }: { className?: string }) {
+  return (
+    <span className={className} aria-hidden>
+      {EGO_OK_GAP_BAND_COLON_SEPARATOR}
+    </span>
+  );
+}
+
 /** 목록·인쇄 — `차이 (+ 37%)` 괄호·공백 규칙 통일 */
 export function InnerMindGapDifferenceParen({
   okMinusEgo,
