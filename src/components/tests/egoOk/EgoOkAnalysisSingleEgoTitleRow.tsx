@@ -1,10 +1,13 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useEgoOkReportTabNav } from '@/components/tests/egoOk/egoOkReportTabNav';
+import {
+  egoOkScaleAnalysisTitle,
+  useEgoOkReportTabNav,
+} from '@/components/tests/egoOk/egoOkReportTabNav';
 import type { EgoScaleId } from '@/lib/egoOkScoring';
 
-/** 단일 자아 보기 — 섹션 타이틀 행 우측 「{자아} 요약으로 돌아가기」 */
+/** 단일 자아 보기 — 섹션 타이틀 행 우측 「CP 자아 돌아가기」 (상담 포인트 복귀와 동일 문구) */
 export function EgoOkAnalysisSingleEgoTitleRow({
   title,
   subtitle,
@@ -42,7 +45,7 @@ export function EgoOkAnalysisSingleEgoTitleRow({
           }`}
           onClick={() => tabNav.returnToAnalysisOrigin()}
         >
-          {egoScaleId} 요약으로 돌아가기
+          {egoOkScaleAnalysisTitle(egoScaleId)} 돌아가기
         </button>
       ) : null}
     </div>
