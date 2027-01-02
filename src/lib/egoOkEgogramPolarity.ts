@@ -42,6 +42,9 @@ const BAND_LABEL: Record<EgogramNegativeBand, string> = {
   over60: '부정 61% 이상 (즉시 개입 권고)',
 };
 
+/** 부정성 탭 해석 기준 카드 — 4구간 표 제목(첫 칸) */
+export const EGOGRAM_POLARITY_CRITERIA_BAND_TITLE = '4단계 부정 % 구간';
+
 /** 부정성 탭 해석 기준 표 — 자아별 긍·부정 5문항 합(각 5~25점) 비율 */
 export const EGOGRAM_POLARITY_INTERPRETATION_RULES: readonly {
   band: EgogramNegativeBand;
