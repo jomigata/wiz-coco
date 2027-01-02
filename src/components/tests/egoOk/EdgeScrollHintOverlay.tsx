@@ -18,13 +18,19 @@ const CHEVRON_PATH: Record<Side, string> = {
   right: 'M9 7 L15 12 L9 17',
 };
 
+/** 엣지 힌트 원형·체브론 — 기존 대비 2/3 */
+const HINT_BTN_SIZE =
+  'h-[calc(3.5rem*2/3)] w-[calc(3.5rem*2/3)] sm:h-[calc(4rem*2/3)] sm:w-[calc(4rem*2/3)]';
+const CHEVRON_SIZE =
+  'h-[calc(2.5rem*2/3)] w-[calc(2.5rem*2/3)] sm:h-[calc(2.75rem*2/3)] sm:w-[calc(2.75rem*2/3)]';
+
 /** 밝·어두 배경 공통 — 스크롤 중과 동일한 링·라인 (항상 적용) */
 const HINT_RING =
-  'bg-transparent shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.82),0_0_0_1.5px_rgba(15,23,42,0.42),0_0_0_3px_rgba(251,191,36,0.48),0_0_24px_rgba(251,191,36,0.22),0_8px_28px_rgba(0,0,0,0.18)]';
+  'bg-transparent shadow-[inset_0_0_0_1px_rgba(255,255,255,0.82),0_0_0_1px_rgba(15,23,42,0.42),0_0_0_2px_rgba(251,191,36,0.48),0_0_16px_rgba(251,191,36,0.22),0_5px_19px_rgba(0,0,0,0.18)]';
 
 const SCRIM_GRADIENT = 'from-white/[0.04] via-amber-100/[0.02]';
 
-function DualStrokeChevron({ side, sizeClass = 'h-10 w-10' }: { side: Side; sizeClass?: string }) {
+function DualStrokeChevron({ side, sizeClass = CHEVRON_SIZE }: { side: Side; sizeClass?: string }) {
   const d = CHEVRON_PATH[side];
   return (
     <svg className={`${sizeClass} drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]`} viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -51,7 +57,7 @@ function DualStrokeChevron({ side, sizeClass = 'h-10 w-10' }: { side: Side; size
 function ScrollChevron({ side }: { side: Side }) {
   return (
     <span className={`inline-flex scale-[1.12] ${NUDGE_CLASS[side]} transition-transform duration-200 ease-out`}>
-      <DualStrokeChevron side={side} sizeClass="h-10 w-10 sm:h-11 sm:w-11" />
+      <DualStrokeChevron side={side} sizeClass={CHEVRON_SIZE} />
     </span>
   );
 }
@@ -110,7 +116,7 @@ function EdgeHint({
     >
       {gradient ? <span className={`pointer-events-none ${gradient}`} /> : null}
       <span
-        className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-transparent sm:h-16 sm:w-16 ${HINT_RING}`}
+        className={`relative flex shrink-0 items-center justify-center rounded-full border border-transparent ${HINT_BTN_SIZE} ${HINT_RING}`}
         title={label}
       >
         <ScrollChevron side={side} />
